@@ -2937,11 +2937,627 @@
       "direct_call_site": "0x00436087"
     },
     {
+      "name": "UpdatePlayerPolygonMembership_421C70",
+      "address": "0x00421C70",
+      "size": 665,
+      "sha256": "fbf9a1cfd46832d498346b488bf99f882d4ee5506c9e2fd3c1b79fb46790e515",
+      "purpose": "Updates the player's polygon and runs transition and Quest secret-area handling when their position changes.",
+      "direct_call_site": "0x004F83AC"
+    },
+    {
+      "name": "SetFlagByName_4239C0",
+      "address": "0x004239C0",
+      "size": 79,
+      "sha256": "39ea33bc1dbf04dfbc80d8900c20ff329b95544b11c4b469f1ddde27ca2d670b",
+      "purpose": "Matches a flag name with its table entry and updates the destination bitmask.",
+      "direct_call_site": "0x0042399F"
+    },
+    {
       "name": "GameDiscDriveLetter_423EC0",
       "address": "0x00423EC0",
       "size": 6,
       "sha256": "4ac3789f6ecdabbac90a3f24938c9a50e7827f360dd982a75f1241f2aeb76c2a",
       "purpose": "Returns the recorded game-disc drive byte used by the install path builder."
+    },
+    {
+      "name": "SetSoundSetField_4240F0",
+      "address": "0x004240F0",
+      "size": 118,
+      "sha256": "40a54fbf3fad560dc2d0b416ed87a2f63c0e2beb4326302b5c5cb1bbf373b376",
+      "purpose": "Stores the sound ID for the named field of a voice set record.",
+      "direct_call_site": "0x00424281"
+    },
+    {
+      "name": "LoadSoundSetDefinitions_424170",
+      "address": "0x00424170",
+      "size": 321,
+      "sha256": "307070e615182c4eac499ba2b6882c6c8f74d489ab5c468b1879a7ea10aaa94b",
+      "purpose": "Reads the named sound-set records and resolves each field's sound ID.",
+      "direct_call_site": "0x00415484"
+    },
+    {
+      "name": "SetNPCVoiceSet_424320",
+      "address": "0x00424320",
+      "size": 40,
+      "sha256": "25a8a58937facb58a78790241041e981fca2d4582d9f6235ffdd55587bb64ad5",
+      "purpose": "Assigns the resolved voice set to the NPC's update state.",
+      "direct_call_site": "0x0052ADD0"
+    },
+    {
+      "name": "FindDefaultSoundSet_424350",
+      "address": "0x00424350",
+      "size": 97,
+      "sha256": "49fe2270c365a4569db04a217e62cb1043acc69013b8b4ae1666411460c86986",
+      "purpose": "Looks up the voice set used for the requested sound-set name.",
+      "direct_call_site": "0x0052ADC2"
+    },
+    {
+      "name": "SpellDefinitionTable_424820",
+      "address": "0x00424820",
+      "size": 6,
+      "sha256": "5836fbead4f12e9e2a2ead10535c5cfe350683975196f5098ecb1e7f356f0bb0",
+      "purpose": "Returns the address of the spell definition table.",
+      "direct_call_site": "0x0049BB9C"
+    },
+    {
+      "name": "NextSpellPhonemeNode_424830",
+      "address": "0x00424830",
+      "size": 29,
+      "sha256": "0bd4a9027cccec260b3447067901bc462f93b667880f31ca455f6ce0f9bde77f",
+      "purpose": "Looks up the successor node for the selected phoneme in the spell casting tree.",
+      "direct_call_site": "0x0049BC48"
+    },
+    {
+      "name": "SpellNameByID_424870",
+      "address": "0x00424870",
+      "size": 12,
+      "sha256": "57044c62815a3e77d8a49926b71434e97cd8a552727a472e2f374da9c220b82b",
+      "purpose": "Returns the internal name of the indexed spell.",
+      "direct_call_site": "0x00460AF5"
+    },
+    {
+      "name": "EnchantmentNameByID_4248F0",
+      "address": "0x004248F0",
+      "size": 12,
+      "sha256": "5aff53d1b2f2ea763c076f06debe2a2fd757a8d8d96f8ff6d35d46abf927e46a",
+      "purpose": "Returns the internal name of the indexed enchantment.",
+      "direct_call_site": "0x0052AB37"
+    },
+    {
+      "name": "SpellByTitle_424960",
+      "address": "0x00424960",
+      "size": 64,
+      "sha256": "07464bcee21ab61bdfee9aef039afc06cf35aeae8051d4e4f2ec804503490236",
+      "purpose": "Looks up the spell with the requested localized title.",
+      "direct_call_site": "0x00453C77"
+    },
+    {
+      "name": "SpellManaCost_4249A0",
+      "address": "0x004249A0",
+      "size": 126,
+      "sha256": "891b552f47cbe8bc512e66c9a2796d14189a1d1844158315cdd64fff9faf1df4",
+      "purpose": "Computes the mana cost for the requested spell and level.",
+      "direct_call_site": "0x0045C44E"
+    },
+    {
+      "name": "SpellPhoneme_424A20",
+      "address": "0x00424A20",
+      "size": 16,
+      "sha256": "f88a2949bbf0b7be76256fae056a42236fe76c439001966a4307dc3ebf708e17",
+      "purpose": "Returns the phoneme at the selected position of the spell gesture.",
+      "direct_call_site": "0x0049BBD9"
+    },
+    {
+      "name": "SpellDescription_424A30",
+      "address": "0x00424A30",
+      "size": 17,
+      "sha256": "ea994f850e92507f1b907676243f0d6cd9e6225e50165255e2797c12b304a063",
+      "purpose": "Returns the localized description of the selected spell.",
+      "direct_call_site": "0x0045C72B"
+    },
+    {
+      "name": "SpellHasFlags_424A50",
+      "address": "0x00424A50",
+      "size": 29,
+      "sha256": "a84038a4136dfb7e5848cceebcc9f61aa02396feba1c9caa878bc457df9039a6",
+      "purpose": "Tests the requested flag mask against the selected spell definition.",
+      "direct_call_site": "0x0045AF80"
+    },
+    {
+      "name": "SpellFlags_424A70",
+      "address": "0x00424A70",
+      "size": 17,
+      "sha256": "06778301afddbef0ab5af5f83fc3d4fcab59997cd882309ec8ac99e2c37a30cc",
+      "purpose": "Returns the flags of the selected spell definition.",
+      "direct_call_site": "0x00454090"
+    },
+    {
+      "name": "SpellIcon_424A90",
+      "address": "0x00424A90",
+      "size": 17,
+      "sha256": "b0e38e8866dd89da35e6fdc14f48d857c07bc577901c98514aed78bc858a0bd3",
+      "purpose": "Returns the normal icon registered for the selected spell.",
+      "direct_call_site": "0x004778FA"
+    },
+    {
+      "name": "SpellEnabledIcon_424AB0",
+      "address": "0x00424AB0",
+      "size": 17,
+      "sha256": "5c44b6126534bea39b128bbee0f7c130322ea4d8d0ed2e01dd794f3eb934bab5",
+      "purpose": "Returns the enabled icon registered for the selected spell.",
+      "direct_call_site": "0x0045FE5A"
+    },
+    {
+      "name": "FirstValidSpell_424AD0",
+      "address": "0x00424AD0",
+      "size": 30,
+      "sha256": "e581864f0aae0d6706c20d979741b447fd66340eedef3c5629d6695bea09c066",
+      "purpose": "Returns the index of the first valid spell definition.",
+      "direct_call_site": "0x0045AF21"
+    },
+    {
+      "name": "NextValidSpell_424AF0",
+      "address": "0x00424AF0",
+      "size": 44,
+      "sha256": "46ea7da32cfb5e94f8fb02a235a01c7eb6330ed3ad475d5af72aa67a62d2169e",
+      "purpose": "Finds the next valid spell after the supplied index.",
+      "direct_call_site": "0x0045AFBC"
+    },
+    {
+      "name": "SpellIsValid_424B50",
+      "address": "0x00424B50",
+      "size": 17,
+      "sha256": "fc9ae6f7568b77f5e487ce88f20e62cabceb06f60b141412ca72ba0ed92403e9",
+      "purpose": "Tests the validity flag of the spell definition.",
+      "direct_call_site": "0x00454083"
+    },
+    {
+      "name": "SpellIsEnabled_424B70",
+      "address": "0x00424B70",
+      "size": 17,
+      "sha256": "03e08deb6a0c8e37c4cdaf7328e001d42e08cf1962cf86fa647b43833bbf85c3",
+      "purpose": "Tests whether the spell is enabled.",
+      "direct_call_site": "0x004540A0"
+    },
+    {
+      "name": "EnableAllSpells_424BD0",
+      "address": "0x00424BD0",
+      "size": 28,
+      "sha256": "6b50ca0b39ae17c3d4271e90933444f41e3357e3f7aac875b1717103cd8965f5",
+      "purpose": "Sets the enabled state for the loaded spell table.",
+      "direct_call_site": "0x00458F47"
+    },
+    {
+      "name": "SpellPrice_424C40",
+      "address": "0x00424C40",
+      "size": 98,
+      "sha256": "a338f1a73213c2d0238125f97eb3dfaee0ef1f7ef8a10964fa76bfa5ef18c62d",
+      "purpose": "Returns the purchase price of the selected spell.",
+      "direct_call_site": "0x0050E46E"
+    },
+    {
+      "name": "CountUnitBuffs_424CB0",
+      "address": "0x00424CB0",
+      "size": 69,
+      "sha256": "3d2aec4fc9530eef8732d73dae4353b4df077b5f2f23440661b9cb27dde308bb",
+      "purpose": "Counts the active buffs on the supplied unit using the original iteration table.",
+      "direct_call_site": "0x0052AAEF"
+    },
+    {
+      "name": "FirstIterableBuff_424D00",
+      "address": "0x00424D00",
+      "size": 19,
+      "sha256": "b33f12400050c81f8667a8b9c00d74c84a4bc98dd493612d4e42dda8f231c1f5",
+      "purpose": "Returns the first buff ID in the original iteration table.",
+      "direct_call_site": "0x0052AB14"
+    },
+    {
+      "name": "NextIterableBuff_424D20",
+      "address": "0x00424D20",
+      "size": 58,
+      "sha256": "395acbc251d54ae810535f58b71a15a7228e5511c1ccb839b3c0faf980696e03",
+      "purpose": "Finds the next buff ID following the supplied one in the table.",
+      "direct_call_site": "0x0052ABD0"
+    },
+    {
+      "name": "AbilityInternalName_425250",
+      "address": "0x00425250",
+      "size": 12,
+      "sha256": "420e1231f5de3bd2cff60dc90df94f07fc95fe41b7aa222ce0ce59b8b291a7c2",
+      "purpose": "Returns the internal name of the selected ability.",
+      "direct_call_site": "0x00460AB9"
+    },
+    {
+      "name": "AbilityDisplayName_425260",
+      "address": "0x00425260",
+      "size": 42,
+      "sha256": "f6660737b95cd0913d00b66533d9cbbdf2a599dac846aef6ca7d02da2d823b6f",
+      "purpose": "Returns the localized display name of the selected ability.",
+      "direct_call_site": "0x0045BF44"
+    },
+    {
+      "name": "AbilityCooldownFrames_4252D0",
+      "address": "0x004252D0",
+      "size": 18,
+      "sha256": "c5e91b2a8d355951105d0c67e533cf5c3923a5a6b1015b019dcd2c88084682da",
+      "purpose": "Returns the cooldown duration for the ability in frames.",
+      "direct_call_site": "0x004FBD5D"
+    },
+    {
+      "name": "AbilityDescription_4252F0",
+      "address": "0x004252F0",
+      "size": 18,
+      "sha256": "876dbf327f30a511731511e686bb38789950fe7b4f3dc078a3f0627f7d6e230c",
+      "purpose": "Returns the description of the selected ability.",
+      "direct_call_site": "0x0045C341"
+    },
+    {
+      "name": "AbilityIcon_425310",
+      "address": "0x00425310",
+      "size": 24,
+      "sha256": "d7aa56f00c7530889945b65ba613279d511eea44247a795776ed610cc6618858",
+      "purpose": "Returns the selected ability's icon.",
+      "direct_call_site": "0x004778E6"
+    },
+    {
+      "name": "FirstLoadedAbility_425330",
+      "address": "0x00425330",
+      "size": 30,
+      "sha256": "730e97155e312a500dec631b7b0a48846d02e94e1e9ce5dcf6aa5c112d4afdb2",
+      "purpose": "Returns the first populated ability slot.",
+      "direct_call_site": "0x0045AEB3"
+    },
+    {
+      "name": "NextLoadedAbility_425350",
+      "address": "0x00425350",
+      "size": 43,
+      "sha256": "2bc2018f62e9c03e791fe077b18273740140da05d3b63f1fc76dbdd267681533",
+      "purpose": "Finds the next populated ability slot after the supplied index.",
+      "direct_call_site": "0x0045AF0E"
+    },
+    {
+      "name": "AbilityFlags_425450",
+      "address": "0x00425450",
+      "size": 18,
+      "sha256": "3685b3e29e88ff75db6f4cdac39d933e70d1e0d76ab1b6c943ade2b8fda883d6",
+      "purpose": "Returns the flags of the selected ability.",
+      "direct_call_site": "0x0045C2A8"
+    },
+    {
+      "name": "InitBitReader_4254A0",
+      "address": "0x004254A0",
+      "size": 20,
+      "sha256": "7bef3d4ea0537ce703fc33906703f81cce0c458ace198da4f2a34abfb805bbf1",
+      "purpose": "Initializes the read cursor and returns the first bit.",
+      "direct_call_site": "0x00425566"
+    },
+    {
+      "name": "ReadNextBit_4254C0",
+      "address": "0x004254C0",
+      "size": 55,
+      "sha256": "6efc35db8d0188790997a074854ea9de6fc08e90ab4eeb8c4154de36d91a1ec5",
+      "purpose": "Advances the read cursor and returns the selected bit.",
+      "direct_call_site": "0x004255B5"
+    },
+    {
+      "name": "InitBitWriter_425500",
+      "address": "0x00425500",
+      "size": 21,
+      "sha256": "e4ebd3f16c5fdf3e20b8d9f4ab3304e448d7c6995142c9afbe12d95328ccbeef",
+      "purpose": "Initializes the write cursor and stores the initial byte.",
+      "direct_call_site": "0x0042557E"
+    },
+    {
+      "name": "WriteNextBit_425520",
+      "address": "0x00425520",
+      "size": 47,
+      "sha256": "0fb8995b41fbe4b777d689def37a48685f2b8f95a1ff2866db5672bf4ada83d5",
+      "purpose": "Advances the write cursor and writes the supplied bit.",
+      "direct_call_site": "0x004255A7"
+    },
+    {
+      "name": "EncodeFramedBitstream_425550",
+      "address": "0x00425550",
+      "size": 148,
+      "sha256": "12fa52667be42ff064560b598408f3c1b0301a633f50a4ae8fdd7c7706a85a64",
+      "purpose": "Packs the input bits using the original frame marker rule.",
+      "direct_call_site": "0x004166F1"
+    },
+    {
+      "name": "InsertListNodeDescending_4257F0",
+      "address": "0x004257F0",
+      "size": 73,
+      "sha256": "9fb170e159bf1843be60bc223500a016651da80f7b972fb29f6be7050218c958",
+      "purpose": "Inserts a node into the intrusive list in descending key order.",
+      "direct_call_site": "0x00509C9F"
+    },
+    {
+      "name": "ListNodeAtIndex_4258C0",
+      "address": "0x004258C0",
+      "size": 32,
+      "sha256": "84bb938464463290d43ffd4f22bde0cb9ae400b75b5b01a602833024d9105d61",
+      "purpose": "Walks the intrusive list to return the requested node.",
+      "direct_call_site": "0x00456ED4"
+    },
+    {
+      "name": "InsertListNodeAfter_425900",
+      "address": "0x00425900",
+      "size": 23,
+      "sha256": "b9aa262fef37c67104d08c093dbc549c9e1ed5cfd918ee385dd7be3e04f738c4",
+      "purpose": "Links the new intrusive list node immediately after the supplied node.",
+      "direct_call_site": "0x004BD497"
+    },
+    {
+      "name": "PreviousListNode_425960",
+      "address": "0x00425960",
+      "size": 19,
+      "sha256": "7d253033f587813ee32cf87f1e9447707cd1c100a29eb61105c29bebe7e19f62",
+      "purpose": "Returns the preceding intrusive list entry or nil at the sentinel.",
+      "direct_call_site": "0x004BD609"
+    },
+    {
+      "name": "InitPrivateTeamRecords_4259C0",
+      "address": "0x004259C0",
+      "size": 33,
+      "sha256": "3b7f45880254efa99b7d11ac4347c1a9d64014f9d9553ecf51d49d86572ca800",
+      "purpose": "Initializes the storage for private team records.",
+      "direct_call_site": "0x004D16D1"
+    },
+    {
+      "name": "FreePrivateTeamRecords_4259F0",
+      "address": "0x004259F0",
+      "size": 93,
+      "sha256": "0864b50ff68ff8ed6ea6b96254b07595cc8caebf8e03e4e9d01f362f1900c4ed",
+      "purpose": "Releases the private team records and their membership lists.",
+      "direct_call_site": "0x004D322F"
+    },
+    {
+      "name": "FirstPrivateTeamRecord_425A50",
+      "address": "0x00425A50",
+      "size": 14,
+      "sha256": "149e918dd8cefec378c1ef4ad9396d6f67f684127fc6ed3120366e09db9f19d4",
+      "purpose": "Returns the first private team record.",
+      "direct_call_site": "0x004259F1"
+    },
+    {
+      "name": "NextPrivateTeamRecord_425A60",
+      "address": "0x00425A60",
+      "size": 14,
+      "sha256": "ce81b3bb5888e4017e9d75785a3cdc0d7da0d915089199c4af15546b261ceb61",
+      "purpose": "Returns the next private team record after the supplied record.",
+      "direct_call_site": "0x00425A00"
+    },
+    {
+      "name": "FindPrivateTeamRecord_425A70",
+      "address": "0x00425A70",
+      "size": 36,
+      "sha256": "868421a051da2af341123a957cafca98568c83cb5c412200f2f0f65631bbebf8",
+      "purpose": "Looks up a private team record by its identifier.",
+      "direct_call_site": "0x004DE7F2"
+    },
+    {
+      "name": "HasPrivateTeamRecord_425AA0",
+      "address": "0x00425AA0",
+      "size": 43,
+      "sha256": "d8bca9ac2ba79eee88670b0c6b0a52f7cfd2643edfae2f8b260e24b5636e5d39",
+      "purpose": "Reports whether a private team record exists for the identifier.",
+      "direct_call_site": "0x00425AD9"
+    },
+    {
+      "name": "CreatePrivateTeamRecord_425AD0",
+      "address": "0x00425AD0",
+      "size": 88,
+      "sha256": "d6d44e537bf885c42a4777d816d8e77f049b575adc886c17c354ddde14da42e7",
+      "purpose": "Creates a private team record with the supplied identifier and name.",
+      "direct_call_site": "0x0041D632"
+    },
+    {
+      "name": "AddPrivateTeamMember_425B30",
+      "address": "0x00425B30",
+      "size": 42,
+      "sha256": "82abd78f574c2abe7818679d524108fde28d4548ebfb68949aad661fb1a9717b",
+      "purpose": "Adds the peer identifier to the private team membership list.",
+      "direct_call_site": "0x0041D644"
+    },
+    {
+      "name": "RemovePrivateTeamMember_425B60",
+      "address": "0x00425B60",
+      "size": 93,
+      "sha256": "33e6cbf4f8c5a52c151c99f4d7fbff23752cfb778e2eada9f0e1209c284ca645",
+      "purpose": "Finds the matching peer identifier and removes it from the private team membership list.",
+      "direct_call_site": "0x004DE800"
+    },
+    {
+      "name": "FirstPrivateTeamMember_425BC0",
+      "address": "0x00425BC0",
+      "size": 17,
+      "sha256": "c400d0e99fe6be936cc5c1315513c8c2afbb9ec3742af374224c3928d0406a01",
+      "purpose": "Returns the first member of the supplied private team record.",
+      "direct_call_site": "0x00425A08"
+    },
+    {
+      "name": "NextPrivateTeamMember_425BE0",
+      "address": "0x00425BE0",
+      "size": 14,
+      "sha256": "a7de0ec809b91fc75480de92c3e12b27e4cc83f8923480066c018f601d7105b7",
+      "purpose": "Returns the next entry in the private team membership list.",
+      "direct_call_site": "0x00425A17"
+    },
+    {
+      "name": "CountClanLadderObservers_425BF0",
+      "address": "0x00425BF0",
+      "size": 72,
+      "sha256": "15891c3eb7265612f3294dd03c0f9786e8a3601c7ae573c621ebb072b6e5145c",
+      "purpose": "Counts observing players in clan ladder mode, excluding eliminated observers and the host slot.",
+      "direct_call_site": "0x005536ED"
+    },
+    {
+      "name": "RecordPlayerKillStats_425CA0",
+      "address": "0x00425CA0",
+      "size": 496,
+      "sha256": "f78b1a7f9d11deb61cb9302a52cc79c792643c23989f685d539eb746cb702cd6",
+      "purpose": "Registers the two participants as needed and records their pair for the session statistics report.",
+      "direct_call_site": "0x0054D859"
+    },
+    {
+      "name": "RecordPlayerStatsParticipation_425ED0",
+      "address": "0x00425ED0",
+      "size": 63,
+      "sha256": "54c988155a875c53db4dc2f5a90f3ad00f0e494fe8440c6bcfebc0487e0d6ce9",
+      "purpose": "Updates the tracked player's participation field in the session report.",
+      "direct_call_site": "0x004192C3"
+    },
+    {
+      "name": "BeginGameStats_426060",
+      "address": "0x00426060",
+      "size": 239,
+      "sha256": "525ba4f2ae88a9d70be4cf173149336b1aeb8b0eb2ad9f6b4e1ccfd25a61987c",
+      "purpose": "Initializes the session statistics and emits the initial online report where applicable.",
+      "direct_call_site": "0x004D2A23"
+    },
+    {
+      "name": "FillOnlineSessionStatsHeader_426150",
+      "address": "0x00426150",
+      "size": 456,
+      "sha256": "664f4102aaa64def5b4edd39eed080c8f9a6b9a98a57082028a0a14484b9ae50",
+      "purpose": "Fills the regular online report header from the current game settings.",
+      "direct_call_site": "0x0042611A"
+    },
+    {
+      "name": "FlushGameStatsReport_4263C0",
+      "address": "0x004263C0",
+      "size": 269,
+      "sha256": "d815c8532f75e1e1ff3f2cbfd8a2e82a7c88db3f6d9a7574c3174a1fd38d87a1",
+      "purpose": "Builds and sends the accumulated session statistics and resets the report state.",
+      "direct_call_site": "0x00425E89"
+    },
+    {
+      "name": "FinishGameStats_4264D0",
+      "address": "0x004264D0",
+      "size": 192,
+      "sha256": "71835be14b5a2ec94fde85fb3290565a76d2cace7e43477331e21d0f97bac329",
+      "purpose": "Completes the statistics report for the finished game and submits it.",
+      "direct_call_site": "0x0045926E"
+    },
+    {
+      "name": "MapTransferFlags_426A30",
+      "address": "0x00426A30",
+      "size": 6,
+      "sha256": "47eee3abf323ade6b20cf9a08dc8de9fe9abed69ff64d854594814445e230f79",
+      "purpose": "Returns the original map transfer flags.",
+      "direct_call_site": "0x0042A157"
+    },
+    {
+      "name": "SetMapTransferFileMode_426A50",
+      "address": "0x00426A50",
+      "size": 10,
+      "sha256": "47e13bff8a94bf5c7be493f0673a521029e5b5da1d4cd368f7fb92b1ce50447a",
+      "purpose": "Stores the original file mode word used by map transfer I/O.",
+      "direct_call_site": "0x00426922"
+    },
+    {
+      "name": "MapTransferFileHandle_426A60",
+      "address": "0x00426A60",
+      "size": 6,
+      "sha256": "6689d1d27444fd4ebe791be01134d70c90303ead5adcee2d405b33fd76f44393",
+      "purpose": "Returns the active file handle used by the map transfer.",
+      "direct_call_site": "0x004F5550"
+    },
+    {
+      "name": "FieldGuideIDByName_427010",
+      "address": "0x00427010",
+      "size": 90,
+      "sha256": "be72a0b6beba52cf9a360aab2824253950ec13771858d8cdd0c865888dd0293d",
+      "purpose": "Finds the field guide identifier for the supplied creature name.",
+      "direct_call_site": "0x004C2452"
+    },
+    {
+      "name": "LoadFieldGuideDefinitions_427070",
+      "address": "0x00427070",
+      "size": 435,
+      "sha256": "be595daf6f77b83c88b050b3e1a095d82dc9a407be7e9f7507cfe962afed0fa6",
+      "purpose": "Loads the field guide entries and associates them with creature types and presentation resources.",
+      "direct_call_site": "0x00435D1A"
+    },
+    {
+      "name": "FieldGuideDisplayName_427240",
+      "address": "0x00427240",
+      "size": 45,
+      "sha256": "682c78be4431ed71dc0edda822630e68666437af3a7a8e6427ba82abcdabe5bc",
+      "purpose": "Returns the localized display name of the field guide entry.",
+      "direct_call_site": "0x0045BEF8"
+    },
+    {
+      "name": "FieldGuideIDByCreatureType_4272B0",
+      "address": "0x004272B0",
+      "size": 41,
+      "sha256": "d5de15e1217f0bfaf27474e0001c3c5ddd5684e5dbe37e08e2f48e5cf7e0a3bb",
+      "purpose": "Finds the field guide entry for the supplied creature type.",
+      "direct_call_site": "0x005012B5"
+    },
+    {
+      "name": "FieldGuideDescription_4272E0",
+      "address": "0x004272E0",
+      "size": 21,
+      "sha256": "dbeb4c495d126ac938d988fbd218edd49e7e7c8cc776768f34273dcdd0ea7fb2",
+      "purpose": "Returns the description of the selected field guide entry.",
+      "direct_call_site": "0x0045C242"
+    },
+    {
+      "name": "FirstLoadedFieldGuide_427300",
+      "address": "0x00427300",
+      "size": 30,
+      "sha256": "f34dfffffe7ecf3b612fe454b7224d9953cbbf5866878106ad9ce9c8b75d3ced",
+      "purpose": "Returns the first populated entry in the field guide table.",
+      "direct_call_site": "0x0045AE30"
+    },
+    {
+      "name": "NextLoadedFieldGuide_427320",
+      "address": "0x00427320",
+      "size": 46,
+      "sha256": "488e39a4fe17286b6a0de134c7e52fc2524df5a546feb8fad70badd877f18dd4",
+      "purpose": "Finds the next populated field guide entry after the supplied index.",
+      "direct_call_site": "0x0045AE98"
+    },
+    {
+      "name": "FieldGuideBookImage_427400",
+      "address": "0x00427400",
+      "size": 33,
+      "sha256": "b1065095433368a0245cfc438b484ecd4e99d89eec4fbd31924a377b9a2bd45b",
+      "purpose": "Returns the creature image shown in the field guide.",
+      "direct_call_site": "0x0045C226"
+    },
+    {
+      "name": "FieldGuideCageImage_427430",
+      "address": "0x00427430",
+      "size": 33,
+      "sha256": "47cfb554984591272743b5acd4e5347e39c3f1da4dddb4a33f893a051ee6bbad",
+      "purpose": "Returns the creature image used for the cage presentation.",
+      "direct_call_site": "0x004C2458"
+    },
+    {
+      "name": "FieldGuideUnitSize_427460",
+      "address": "0x00427460",
+      "size": 21,
+      "sha256": "9293b9065cab03d7123c9783739746562bfc0c17df8227ffcc1ce11f0392ece3",
+      "purpose": "Returns the original unit size of the creature associated with the field guide entry.",
+      "direct_call_site": "0x0045C048"
+    },
+    {
+      "name": "TraceIntersectsEdge_427980",
+      "address": "0x00427980",
+      "size": 762,
+      "sha256": "fd9c7e7a8ba86e0ce81c53f4f68e24374af5fbaaedb754f68f260d60aa2f1be9",
+      "purpose": "Tests whether the map trace intersects the given edge and records the intersection when applicable.",
+      "direct_call_site": "0x0050B760"
+    },
+    {
+      "name": "MapRegionContainsPoint_4280E0",
+      "address": "0x004280E0",
+      "size": 129,
+      "sha256": "c8dc8583f78c2d85a7a514cfe1163072e92d8f7de0eff05c7964e97995b425a6",
+      "purpose": "Tests whether the position lies within the supplied map region.",
+      "direct_call_site": "0x00504D72"
     },
     {
       "name": "pointInClosedRectangle_4281F0",
@@ -2951,6 +3567,70 @@
       "purpose": "Compare both signed DWORD point coordinates against inclusive rectangle limits. Called by the inventory hover selector and Quest status icons."
     },
     {
+      "name": "FloatPointInsideRect_428220",
+      "address": "0x00428220",
+      "size": 66,
+      "sha256": "972cd41af2781b5b414ca1a7565e195d1c3c9c6b76db78fdb879264514ff6798",
+      "purpose": "Tests the floating-point position against the rectangle bounds.",
+      "direct_call_site": "0x0050DF4E"
+    },
+    {
+      "name": "SetStatsReportDestination_4282D0",
+      "address": "0x004282D0",
+      "size": 31,
+      "sha256": "aa55938fe280c666f3690dc13e0a2c934c37786ae3363e2b9acb8c345b06fe7c",
+      "purpose": "Stores the address and port used in the session statistics record.",
+      "direct_call_site": "0x00426088"
+    },
+    {
+      "name": "BuildStatsPlayerColumns_4282F0",
+      "address": "0x004282F0",
+      "size": 582,
+      "sha256": "55e330b3d8b6ef0c68adad9adad9730ad43a4392f98153df7ec6e97dfff3d519",
+      "purpose": "Allocates and fills the data columns for the tracked player records in the bulk session report.",
+      "direct_call_site": "0x004263FC"
+    },
+    {
+      "name": "BuildStatsKillPairColumns_428540",
+      "address": "0x00428540",
+      "size": 125,
+      "sha256": "3ae0784710bd31bebba0e6fb83d4b21bf124f84daf05d233c150fb2723ec08d8",
+      "purpose": "Builds the paired participant columns used by the bulk statistics report.",
+      "direct_call_site": "0x00426412"
+    },
+    {
+      "name": "BuildQuestStatsPlayerColumns_4285C0",
+      "address": "0x004285C0",
+      "size": 589,
+      "sha256": "df86684d8f63c83790dd2ba45a38195f0ebd461df32a6a516a3df71ed12f65ba",
+      "purpose": "Allocates and fills the player columns for the Quest statistics report.",
+      "direct_call_site": "0x0042656D"
+    },
+    {
+      "name": "SendBulkStatsReport_428810",
+      "address": "0x00428810",
+      "size": 125,
+      "sha256": "c13e219d12ce407e2c112ad6804de5ee3c05556cd13500cce7af682b56aaa29b",
+      "purpose": "Builds the regular statistics report and submits its envelope to the Westwood results service.",
+      "direct_call_site": "0x00426126"
+    },
+    {
+      "name": "SendQuestStatsReport_428890",
+      "address": "0x00428890",
+      "size": 113,
+      "sha256": "3d7934903ef0d055f31ee88962d5f07c65d159a8daba8ca492dd44a0525ab094",
+      "purpose": "Builds the Quest statistics report and submits its envelope to the Westwood results service.",
+      "direct_call_site": "0x00426577"
+    },
+    {
+      "name": "FreeQuestStatsPlayerColumns_4289D0",
+      "address": "0x004289D0",
+      "size": 340,
+      "sha256": "c8b788994b7ba00dfe0dc6c4fd5671aa12acfbecfeacd25d6c722cddba4c2dc8",
+      "purpose": "Releases the allocated data columns from the Quest statistics report.",
+      "direct_call_site": "0x004263AD"
+    },
+    {
       "name": "TransferWindowWalls_4292C0",
       "address": "0x004292C0",
       "size": 392,
@@ -2958,11 +3638,51 @@
       "purpose": "Original map section transfer callback registered as WindowWalls in the row at 00598250."
     },
     {
+      "name": "ClearBreakableWallCount_429520",
+      "address": "0x00429520",
+      "size": 11,
+      "sha256": "9423bb4e613af5ee4d321007d0ea9acc0f8db87de2afc3decc731de4a2130925",
+      "purpose": "Clears the counter used to read and write breakable map walls.",
+      "direct_call_site": "0x00429B50"
+    },
+    {
       "name": "TransferDestructibleWalls_429530",
       "address": "0x00429530",
       "size": 427,
       "sha256": "4965401f5305df582577d81797318b1fa0bc520752fbe29fdca2dca86b221d26",
       "purpose": "Original map section transfer callback registered as DestructableWalls in the row at 00598238."
+    },
+    {
+      "name": "ClearSecretWallCount_4297B0",
+      "address": "0x004297B0",
+      "size": 11,
+      "sha256": "99712b59622fca2576114f91ca458e5afeed8f23a661641e3e109e0556610d10",
+      "purpose": "Clears the counter used to read and write secret map walls.",
+      "direct_call_site": "0x00429B4B"
+    },
+    {
+      "name": "ReadMapWallGrid_42A150",
+      "address": "0x0042A150",
+      "size": 1266,
+      "sha256": "08c28d7f61f63bf4adc6c8ce3f0453960b0ecc9adfa0cfe97a64cf4d0829b6ec",
+      "purpose": "Reads the wall grid for the versioned map section and selected region.",
+      "direct_call_site": "0x00429B8C"
+    },
+    {
+      "name": "ApplyLegacyWallVariation_42A650",
+      "address": "0x0042A650",
+      "size": 102,
+      "sha256": "53ede124c270bc61d2451ac5b2db90e4510f04211ad365951712373235876610",
+      "purpose": "Selects the wall sprite variation from its grid position and checks the selected sprite.",
+      "direct_call_site": "0x0042A563"
+    },
+    {
+      "name": "MergeWallDirections_42A6C0",
+      "address": "0x0042A6C0",
+      "size": 32,
+      "sha256": "625dce6d61ce0e7d015db43fa5ba52134172b897e2213e1f21b2e34d662159d2",
+      "purpose": "Combines two wall directions using the original merge table.",
+      "direct_call_site": "0x0042A503"
     },
     {
       "name": "TransferMapInfo_42A6E0",

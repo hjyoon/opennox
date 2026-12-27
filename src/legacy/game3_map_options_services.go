@@ -97,10 +97,10 @@ func init() {
 }
 
 //export sub_4AD9B0
-func sub_4AD9B0(skip C.int) C.int { return C.int(bool2int(closeInGameOptions(skip != 0))) }
+func sub_4AD9B0(skip C.int) C.int { return C.int(bool2int(closeInGameOptions_4AD9B0(skip != 0))) }
 
 //export sub_4ADA40
-func sub_4ADA40() C.int { return C.int(showInGameOptions()) }
+func sub_4ADA40() C.int { return C.int(showInGameOptions_4ADA40()) }
 
 //export nox_game_initOptionsInGame_4ADAD0
 func nox_game_initOptionsInGame_4ADAD0() C.int { return C.int(Nox_game_initOptionsInGame_4ADAD0()) }

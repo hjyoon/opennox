@@ -63,7 +63,7 @@ func handleEscapeMenuButton(root *gui.Window, event int, control *gui.Window) in
 			func() { RequestClientQuit_4460C0(); ToggleEscapeMenu_445C40() }, func() { escapeMenuWindow_69DF34.Capture(true) })
 	case 9005:
 		ToggleEscapeMenu_445C40()
-		showInGameOptions()
+		showInGameOptions_4ADA40()
 	case 9006:
 		ToggleEscapeMenu_445C40()
 	case 9007:

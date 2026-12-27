@@ -6,7 +6,7 @@ func CloseMOTDWindow_446780()    { closeMOTD() }
 func CancelQuickbarDrag_460660() { cancelQuickbarInputDrag() }
 
 func CloseInGameOptions_4AD9B0(skipApply int) {
-	closeInGameOptions(int32(skipApply) != 0)
+	closeInGameOptions_4AD9B0(int32(skipApply) != 0)
 }
 
 // ServerOptionsWindow_6D3D70 exposes the window from the original PE32 pointer slot.

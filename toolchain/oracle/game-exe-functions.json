@@ -2760,6 +2760,14 @@
       "direct_call_site": "0x0040C763"
     },
     {
+      "name": "ReadNoxInstallRegistration_420120",
+      "address": "0x00420120",
+      "size": 142,
+      "sha256": "ec1c896a95fd18813ece39a3c17c43c791e7fee8c8c1b9ce31b6f6a41154e906",
+      "purpose": "Opens the machine-wide Nox registry entry, queries the installation value and closes the key.",
+      "direct_call_site": "0x00435B0B"
+    },
+    {
       "name": "WOLLadderServiceEndpoint_420230",
       "address": "0x00420230",
       "size": 291,
@@ -2782,6 +2790,54 @@
       "sha256": "75dc7b4cebddac22bec5c1b06b2138db7ca079241bed0948da63a563a8f0f46d",
       "purpose": "Returns the stored Westwood session record pointer.",
       "direct_call_site": "0x0041FE11"
+    },
+    {
+      "name": "ChangeClientLifecycleState_4207F0",
+      "address": "0x004207F0",
+      "size": 49,
+      "sha256": "3149a47eef0a3e82c29a9b7d4be240981115852c005d6d90cff0c387657f470d",
+      "purpose": "Invokes the current state's exit callback and the new state's entry callback when assigned.",
+      "direct_call_site": "0x0043759F"
+    },
+    {
+      "name": "ClearPendingPacketQueue_420830",
+      "address": "0x00420830",
+      "size": 82,
+      "sha256": "0bf6246bedea1e17365c3c61e9c799bb01b442fc58a4f79295c1e3f379dfdafd",
+      "purpose": "Releases queued payloads through the queue's cleanup callback, clears queue accounting and resets the node pool.",
+      "direct_call_site": "0x0040ED2D"
+    },
+    {
+      "name": "AppendPendingPacket_420940",
+      "address": "0x00420940",
+      "size": 126,
+      "sha256": "2c3f72f45862d0c270662ef0a2eea3b6bb8a820dcaa7f953c452964394506f5e",
+      "purpose": "Allocates a queue node, stores its payload and length, and updates the queued count and byte budget.",
+      "direct_call_site": "0x0040EC14"
+    },
+    {
+      "name": "RemovePendingPacket_420A90",
+      "address": "0x00420A90",
+      "size": 110,
+      "sha256": "18d6c13a2a64ad3c404f35de9321201c2b39253e29c76468c5cdb695cb8a8c62",
+      "purpose": "Unlinks and returns the first queued payload and reports its size while updating the byte budget.",
+      "direct_call_site": "0x0040ED8E"
+    },
+    {
+      "name": "PendingPacketCount_420BC0",
+      "address": "0x00420BC0",
+      "size": 8,
+      "sha256": "0ab58c975af7e630a05fdefb3c97ca72769ce338f968e6b81930ee8a9b8aaedd",
+      "purpose": "Returns the number of queued packets.",
+      "direct_call_site": "0x0040EB3E"
+    },
+    {
+      "name": "PendingPacketByteCount_420BD0",
+      "address": "0x00420BD0",
+      "size": 8,
+      "sha256": "6d06d2ba0b1848163f1f28febf20b4ad0c84fe182fb4d1d41d3e7d66b9037af4",
+      "purpose": "Returns the total size of queued payloads.",
+      "direct_call_site": "0x0040EAD8"
     },
     {
       "name": "AddMapPolygonVertexRemap_420C40",
@@ -3000,6 +3056,38 @@
       "direct_call_site": "0x004F83AC"
     },
     {
+      "name": "StoreNamedModifierFloatParameter_4235F0",
+      "address": "0x004235F0",
+      "size": 310,
+      "sha256": "129644f9ae37c7692311ae57fb55e4f6020cb22335ca134ecc03daadd8ac0b29",
+      "purpose": "Matches the modifier parameter name against the original float field names and assigns the specified slot.",
+      "direct_call_site": "0x004235D7"
+    },
+    {
+      "name": "ReadModifierFloatParameterToken_423730",
+      "address": "0x00423730",
+      "size": 66,
+      "sha256": "c2bd4bc5f3bb83feaf4c46e6388e80a3b9947c8cadb245c58ad288e91dc2e7fe",
+      "purpose": "Reads the next modifier parameter token as a floating-point value and uses the stored default when it is absent.",
+      "direct_call_site": "0x004235CA"
+    },
+    {
+      "name": "StoreNamedModifierIntegerParameter_4237B0",
+      "address": "0x004237B0",
+      "size": 310,
+      "sha256": "a6e366f6dc6296b9d25936d492105299450f07215de429b59721d83262956094",
+      "purpose": "Matches the modifier parameter name against the original integer field names and assigns the specified slot.",
+      "direct_call_site": "0x00423798"
+    },
+    {
+      "name": "ReadModifierIntegerParameterToken_4238F0",
+      "address": "0x004238F0",
+      "size": 63,
+      "sha256": "04e2ec637c20cc90bec98de600396d20cf270631e004eec44953787a0732dce5",
+      "purpose": "Reads the next modifier parameter token using the original decimal conversion and returns minus one if absent.",
+      "direct_call_site": "0x0042378A"
+    },
+    {
       "name": "SetFlagByName_4239C0",
       "address": "0x004239C0",
       "size": 79,
@@ -3061,6 +3149,14 @@
       "sha256": "0bd4a9027cccec260b3447067901bc462f93b667880f31ca455f6ce0f9bde77f",
       "purpose": "Looks up the successor node for the selected phoneme in the spell casting tree.",
       "direct_call_site": "0x0049BC48"
+    },
+    {
+      "name": "IsSpellPhonemeRoot_424850",
+      "address": "0x00424850",
+      "size": 18,
+      "sha256": "bfdc7ea93efafe76d284e373efc990159476b139ed6286f1bb06d88b55d677af",
+      "purpose": "Tests whether the supplied spell phoneme node is the tree root.",
+      "direct_call_site": "0x004FB2BD"
     },
     {
       "name": "SpellNameByID_424870",
@@ -3215,6 +3311,22 @@
       "direct_call_site": "0x0052ABD0"
     },
     {
+      "name": "LoadAbilityTimingDefaults_424DF0",
+      "address": "0x00424DF0",
+      "size": 270,
+      "sha256": "d8c1c1456b586b214dc18f2f6e710f7fe21c36a15b5ce4da1d0017870fd09db9",
+      "purpose": "Loads the ability timing values from game balance settings and converts them to the original integer fields.",
+      "direct_call_site": "0x004D163A"
+    },
+    {
+      "name": "ReadAbilityTimingSlot_425230",
+      "address": "0x00425230",
+      "size": 24,
+      "sha256": "5c046e5d70f3f4c7dd38bec9909f8ddcf984d5008f710f6a18d010a25f7626be",
+      "purpose": "Reads the selected timing slot from the ability configuration table.",
+      "direct_call_site": "0x004FBDFC"
+    },
+    {
       "name": "AbilityInternalName_425250",
       "address": "0x00425250",
       "size": 12,
@@ -3277,6 +3389,14 @@
       "sha256": "3685b3e29e88ff75db6f4cdac39d933e70d1e0d76ab1b6c943ade2b8fda883d6",
       "purpose": "Returns the flags of the selected ability.",
       "direct_call_site": "0x0045C2A8"
+    },
+    {
+      "name": "ReadAbilityDuration_425470",
+      "address": "0x00425470",
+      "size": 18,
+      "sha256": "12fea2ef1b005b55d99957be34fa4ce2d275b17aea47656cf958cb8d7f652eec",
+      "purpose": "Returns the configured duration used when activating the ability.",
+      "direct_call_site": "0x004FBB32"
     },
     {
       "name": "InitBitReader_4254A0",
@@ -3495,12 +3615,44 @@
       "direct_call_site": "0x0045926E"
     },
     {
+      "name": "AllocateGameDataNamespace_426590",
+      "address": "0x00426590",
+      "size": 16,
+      "sha256": "181bd47492e324dc7d6556da5af10c6e061a29abbb7f7ac196686b6a17ecb1ea",
+      "purpose": "Allocates and zeroes the root record used to store game balance data.",
+      "direct_call_site": "0x00419B39"
+    },
+    {
+      "name": "InsertGameDataValue_4267B0",
+      "address": "0x004267B0",
+      "size": 38,
+      "sha256": "113b28608d52d2f55054af06d53ce513a29f3cd75a94cded13a205a6b3c0f2f3",
+      "purpose": "Creates the requested game balance entry and attaches the supplied value to it.",
+      "direct_call_site": "0x00419D01"
+    },
+    {
+      "name": "FindGameDataValue_426890",
+      "address": "0x00426890",
+      "size": 29,
+      "sha256": "4eab455bee974e0f98869013ec06f1735d0c4973f14dd62ed4ff8d21ab60c789",
+      "purpose": "Fetches the value from the named game balance entry and returns zero if no entry is found.",
+      "direct_call_site": "0x00419D4C"
+    },
+    {
       "name": "MapTransferFlags_426A30",
       "address": "0x00426A30",
       "size": 6,
       "sha256": "47eee3abf323ade6b20cf9a08dc8de9fe9abed69ff64d854594814445e230f79",
       "purpose": "Returns the original map transfer flags.",
       "direct_call_site": "0x0042A157"
+    },
+    {
+      "name": "CurrentMapInputStream_426A40",
+      "address": "0x00426A40",
+      "size": 6,
+      "sha256": "302edb7e0e8ff9b520ddff689a2222091e5c325a7005469d040ca0a037922a16",
+      "purpose": "Returns the active map stream used by the aligned map item reader.",
+      "direct_call_site": "0x00426C5A"
     },
     {
       "name": "SetMapTransferFileMode_426A50",
@@ -3827,6 +3979,38 @@
       "direct_call_site": "0x00433266"
     },
     {
+      "name": "PlayerControlEventHasPayload_42D440",
+      "address": "0x0042D440",
+      "size": 15,
+      "sha256": "93ee495f8f3d24949b929971d52900f908e8779d568b85ea37e07d08d4b51c58",
+      "purpose": "Reads the 32-bit table field tested before copying the control event's payload into the input packet.",
+      "direct_call_site": "0x0042D5A7"
+    },
+    {
+      "name": "ReadPlayerControlEventSize_42D450",
+      "address": "0x0042D450",
+      "size": 15,
+      "sha256": "605fa4645f9d7cc93bdd7c2788308ccb206cff92a2f9884bc79d9ac6d83ecec8",
+      "purpose": "Fetches the byte-sized encoded data length for the indexed player control event.",
+      "direct_call_site": "0x0042D5BA"
+    },
+    {
+      "name": "IsControlCodeMagicRelated_42D460",
+      "address": "0x0042D460",
+      "size": 36,
+      "sha256": "dd278ad3f895a9e44d8799151d551d05cdccb9027f0ec594f2eb7a8201630a99",
+      "purpose": "Classifies original spell-related input commands using their full-width control codes.",
+      "direct_call_site": "0x0042E6AE"
+    },
+    {
+      "name": "IsControlCodeEligibleForRepeatSuppression_42D4B0",
+      "address": "0x0042D4B0",
+      "size": 36,
+      "sha256": "157c8f61335d504dd7a0c807b018253e20a6f9fe8b29df14c75febe26eb3a2ce",
+      "purpose": "Checks the original input command set used by repeat suppression in pause mode.",
+      "direct_call_site": "0x0042E6CD"
+    },
+    {
       "name": "PreparePlayerInputPackets_42D510",
       "address": "0x0042D510",
       "size": 408,
@@ -3923,12 +4107,60 @@
       "direct_call_site": "0x0048F9AE"
     },
     {
+      "name": "ReleaseVideoBagImageCache_42F030",
+      "address": "0x0042F030",
+      "size": 117,
+      "sha256": "52491d91ced0ce0222ebdffcfc621fea2924963814c342ca6a6a4d411082acb2",
+      "purpose": "Frees the cached image data and restores the video bag's cache and allocator bookkeeping.",
+      "direct_call_site": "0x0042F4D9"
+    },
+    {
+      "name": "ImagePixelDataUnavailable_42FAD0",
+      "address": "0x0042FAD0",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Returns zero on the image pixel lookup path when a usable cached image is unavailable.",
+      "direct_call_site": "0x0042FB60"
+    },
+    {
       "name": "GetImagePixelData_42FB30",
       "address": "0x0042FB30",
       "size": 762,
       "sha256": "55f5efa717db0f786399cb8fc6498ec4ae9159b28ce7578f5dba23011b86d41d",
       "purpose": "Resolves the requested image's pixel data according to its resource type.",
       "direct_call_site": "0x00480F45"
+    },
+    {
+      "name": "LoadVideoBagImageBlock_42FE30",
+      "address": "0x0042FE30",
+      "size": 347,
+      "sha256": "7c6647b9c3ec873cfd2accdb01140af9b57082ad6db40293b2bd89e1885a4d1b",
+      "purpose": "Seeks to the image block, reads its stored bytes and populates the caching descriptor from the raw or decoded block.",
+      "direct_call_site": "0x0042FBCF"
+    },
+    {
+      "name": "ReadRenderPaletteResource_42FFF0",
+      "address": "0x0042FFF0",
+      "size": 221,
+      "sha256": "c2d43230068d332810ef6a84e1f2d62ef186022897661008e91c7ac54bebc640",
+      "purpose": "Validates the palette resource header and reads its records into the render palette buffer.",
+      "direct_call_site": "0x004A9820"
+    },
+    {
+      "name": "HasVideoBagFile_4300D0",
+      "address": "0x004300D0",
+      "size": 35,
+      "sha256": "ce33e8f5c19687a1a25ad3182298fc50e7a97c0e46359c2d700a459894ead923",
+      "purpose": "Checks file availability for the original video archive selected by the current display mode.",
+      "direct_call_site": "0x004447B1"
+    },
+    {
+      "name": "SelectVideoBagFilename_430100",
+      "address": "0x00430100",
+      "size": 20,
+      "sha256": "ab87fd8100d7c8a0eb9011dd1281059963b556c8cf39ee619c91c88087896ebd",
+      "purpose": "Returns the video archive filename for the selected render mode.",
+      "direct_call_site": "0x004300D7"
     },
     {
       "name": "InitializeClientInput_430190",
@@ -3971,12 +4203,44 @@
       "direct_call_site": "0x004308A5"
     },
     {
+      "name": "SetFrameCallbackActive_430880",
+      "address": "0x00430880",
+      "size": 10,
+      "sha256": "f5339e5a0207d2accf3cf7385c0f8310fb0d881a92802b59721d39c36d6e2b73",
+      "purpose": "Stores the active flag used around the per-frame client callbacks.",
+      "direct_call_site": "0x0043E325"
+    },
+    {
       "name": "CheckClientInactivityTimeout_4308A0",
       "address": "0x004308A0",
       "size": 149,
       "sha256": "78ce20cf65c501aa3628285654198ad3a8fd295053a03f33527c452b4ac6b11a",
       "purpose": "Tests the online inactivity threshold and dispatches the appropriate client or host command.",
       "direct_call_site": "0x0043E32B"
+    },
+    {
+      "name": "GetKeyboardEventBuffer_430940",
+      "address": "0x00430940",
+      "size": 6,
+      "sha256": "6a1a8098071becf7c847999875ddbf66f2774082299c0cc7bffe80e2b8b635ab",
+      "purpose": "Returns the original address of the polled keyboard event records.",
+      "direct_call_site": "0x00437069"
+    },
+    {
+      "name": "ReadScanCodeModifierFlag_430950",
+      "address": "0x00430950",
+      "size": 17,
+      "sha256": "58c4630bed44741bc1751b244fe1ba18cd3f8b6df55376909ab166ce145c61a5",
+      "purpose": "Returns the scan-code table flag checked before updating modifier-key state.",
+      "direct_call_site": "0x0047FA1F"
+    },
+    {
+      "name": "ReadScanCodeKeyClass_430970",
+      "address": "0x00430970",
+      "size": 17,
+      "sha256": "bcc7495977e73722d5b0a11d0cc62e6df66580125b0ae72ae9e9b25158deda31",
+      "purpose": "Returns the scan-code table class used by the keyboard translation and modifier handlers.",
+      "direct_call_site": "0x0047F98C"
     },
     {
       "name": "MousePositionPointer_4309F0",
@@ -4057,6 +4321,14 @@
       "sha256": "55efb4c34c51d86d7c4cbfd461bfafb59276e2a7d2fc50c24cadc54ebc6c97df",
       "purpose": "Stores the width and height limits used for the video surface.",
       "direct_call_site": "0x00438060"
+    },
+    {
+      "name": "ReadMaximumVideoDimensions_430C50",
+      "address": "0x00430C50",
+      "size": 24,
+      "sha256": "6ae5c415b01d0ac01c1900f4e517cb65482ccb9420b9c2a8ea6bd348030a4cfa",
+      "purpose": "Writes the configured maximum UI width and height to the two caller-provided locations.",
+      "direct_call_site": "0x00455A98"
     },
     {
       "name": "FloorLightCoefficientMask_430D40",
@@ -4721,6 +4993,14 @@
       "purpose": "Compares the full packed material word and writes scalar RGB and optional channel lanes to a 48-byte material slot."
     },
     {
+      "name": "SetWorldBackgroundRenderFlag_434350",
+      "address": "0x00434350",
+      "size": 17,
+      "sha256": "4bc633e96543e4a638e25aa90236aadda9e79193b033229ba373f51007c61952",
+      "purpose": "Updates the renderer state flag used during world and blank-background drawing.",
+      "direct_call_site": "0x00436365"
+    },
+    {
       "name": "setSecondaryColorRGB_434430",
       "address": "0x00434430",
       "size": 43,
@@ -4776,6 +5056,14 @@
       "direct_call_site": "0x00433AA0"
     },
     {
+      "name": "UpdateDirectDrawPaletteEntries_4348C0",
+      "address": "0x004348C0",
+      "size": 93,
+      "sha256": "096081a610e07d067ab834077a965c85b77dde92df9c2c4c2a96acf1e6fa9b97",
+      "purpose": "Converts the current render colors and uploads them to the active DirectDraw palette when one is present.",
+      "direct_call_site": "0x00433BF5"
+    },
+    {
       "name": "SetRenderLightColor_434990",
       "address": "0x00434990",
       "size": 48,
@@ -4789,6 +5077,38 @@
       "size": 49,
       "sha256": "c19fa923803dfc95235caa5c762f879d57e73cf929d4246d2e8b79ceabe851f1",
       "purpose": "Stores three DWORD ambient channels at renderer offsets 0xF8, 0xFC and 0x100. PE32 file offset 0x0349C0."
+    },
+    {
+      "name": "InitializePackedRenderColorTables_434CC0",
+      "address": "0x00434CC0",
+      "size": 213,
+      "sha256": "b9cfe5a28bb926df7511e4df9f55658983ae0b9c6addfaaa82e778fc7b3340a8",
+      "purpose": "Allocates the packed render color tables and prepares the corresponding color conversion and draw state.",
+      "direct_call_site": "0x00433A48"
+    },
+    {
+      "name": "InitializeRenderFormatLookup_434DA0",
+      "address": "0x00434DA0",
+      "size": 211,
+      "sha256": "7827b422e230ead533ba330ba0c63dc184dcaf64211018b8e4c727ce1b31ebeb",
+      "purpose": "Builds the color lookup table for the selected packed video format.",
+      "direct_call_site": "0x00433A5B"
+    },
+    {
+      "name": "BuildPaletteIndexLookup_434F00",
+      "address": "0x00434F00",
+      "size": 170,
+      "sha256": "9129118cb2c84290d95dab3bc1fa1c05ff1b7a3d83f6ec6f196d270de341cdcd",
+      "purpose": "Maps the packed 15-bit color values to indices in the render palette.",
+      "direct_call_site": "0x00434816"
+    },
+    {
+      "name": "CreateDirectDrawRenderPalette_434FB0",
+      "address": "0x00434FB0",
+      "size": 133,
+      "sha256": "a00ff83ac1f2ee4dc200b7f6b907da8b998dc86eb603b598d84ed434effd3c3f",
+      "purpose": "Builds the entry array and creates the DirectDraw palette for an eligible display mode.",
+      "direct_call_site": "0x00433ACB"
     },
     {
       "name": "RebuildSortedRenderPalette_435040",
@@ -4827,6 +5147,54 @@
       "size": 81,
       "sha256": "98da0c8715ad324f8a0956beea2a4c6f82da5ec595d6049a58c69c6e3d2b3ca7",
       "purpose": "Decodes the low 16-bit word using the current render mode masks and shifts."
+    },
+    {
+      "name": "ReadDirectDrawCapabilities_4352E0",
+      "address": "0x004352E0",
+      "size": 158,
+      "sha256": "69f30b16f594fe74ecec9c8e9b0011b45189e483e666a9bfc361fb1952df2945",
+      "purpose": "Queries the display driver's capability records and passes them to the active renderer callback.",
+      "direct_call_site": "0x00433BFA"
+    },
+    {
+      "name": "ReleaseRenderPaletteInterface_435380",
+      "address": "0x00435380",
+      "size": 25,
+      "sha256": "ff282deb9080a5646d9486f8ad7fc4038e1bbeca1184186972f4ac35c3f4a46b",
+      "purpose": "Releases and clears the supplied original COM interface during palette teardown.",
+      "direct_call_site": "0x00433C2B"
+    },
+    {
+      "name": "ReleaseSecondaryRenderPaletteInterface_4353A0",
+      "address": "0x004353A0",
+      "size": 25,
+      "sha256": "ff282deb9080a5646d9486f8ad7fc4038e1bbeca1184186972f4ac35c3f4a46b",
+      "purpose": "Releases and clears the second original COM interface during palette teardown.",
+      "direct_call_site": "0x00433C35"
+    },
+    {
+      "name": "ReadWin32SystemPalette_4353C0",
+      "address": "0x004353C0",
+      "size": 41,
+      "sha256": "0b99135ff6a244028cff467123b8c1649d0191ee0a2aa9b524473adde932ac3a",
+      "purpose": "Obtains the device context, reads the system palette and releases the context.",
+      "direct_call_site": "0x00433A76"
+    },
+    {
+      "name": "CreateWin32SystemPalette_4353F0",
+      "address": "0x004353F0",
+      "size": 252,
+      "sha256": "faa250e885b25bf49214ebee0714729efe0112060aadd68e1ac92b4634c8b1f9",
+      "purpose": "Builds a logical palette and stores the resulting GDI palette handle when required by the render mode.",
+      "direct_call_site": "0x0043480C"
+    },
+    {
+      "name": "DestroyWin32SystemPalette_435550",
+      "address": "0x00435550",
+      "size": 27,
+      "sha256": "0182439a6dc0c873073295feac272bbd807486cb49442d5a670bea4da4e924dc",
+      "purpose": "Deletes the held GDI palette and clears its handle.",
+      "direct_call_site": "0x00433CB7"
     },
     {
       "name": "SetCameraShakeIntensity_4355B0",
@@ -4875,6 +5243,38 @@
       "sha256": "3ab2041430415a26ed14eda5e09a845e7e846c8610408c7597e087505fca60fc",
       "purpose": "Copies the server address into the client connection address buffer.",
       "direct_call_site": "0x00437205"
+    },
+    {
+      "name": "StartClientFrameWorkTimer_435740",
+      "address": "0x00435740",
+      "size": 12,
+      "sha256": "7cbb7f53ccc2c56cac9a8d02d3d13bfb3859c2edb5cfd7078d2c029811f303eb",
+      "purpose": "Snapshots the clock before the input and draw work of the current frame.",
+      "direct_call_site": "0x0043E31F"
+    },
+    {
+      "name": "FinishClientFrameWorkTimer_435750",
+      "address": "0x00435750",
+      "size": 18,
+      "sha256": "c9825aee76d1ba37917eed3b46ed74ecc4286f1c5f4f1827bd24a6caaa571400",
+      "purpose": "Records the elapsed input and draw work time after the present path.",
+      "direct_call_site": "0x0043E7C2"
+    },
+    {
+      "name": "StartClientUpdateCallbackTimer_435770",
+      "address": "0x00435770",
+      "size": 12,
+      "sha256": "515fc1b558e7375e82fbff9186c62c60e4498a21496c8e34ca13a3a691749902",
+      "purpose": "Snapshots the clock before calling the current client update function.",
+      "direct_call_site": "0x0043E307"
+    },
+    {
+      "name": "FinishClientUpdateCallbackTimer_435780",
+      "address": "0x00435780",
+      "size": 18,
+      "sha256": "7c98d22f0eece6bdb9560579afe4219cacf70a556ddd1f33cf6635653148fe10",
+      "purpose": "Records the elapsed time spent in the client update callback.",
+      "direct_call_site": "0x0043E31A"
     },
     {
       "name": "RefreshObserverStatusIcon_4357A0",
@@ -4930,6 +5330,14 @@
       "sha256": "bfa0b14cda928105f7008b83b0b8717ff4870e3ec9f2ac6047a6cf5afded2fbe",
       "purpose": "Closes the client session and runs the transition cleanup.",
       "direct_call_site": "0x004019C1"
+    },
+    {
+      "name": "ToggleRenderPerformanceMonitor_435F40",
+      "address": "0x00435F40",
+      "size": 19,
+      "sha256": "e943b8ce4ed78bcb573c9f5b61ce1b0542043e311f48af96fa4ba91ee42b74aa",
+      "purpose": "Flips the renderer's performance monitor state.",
+      "direct_call_site": "0x004414BF"
     },
     {
       "name": "checkSceneClockReset_436100",
@@ -7349,6 +7757,14 @@
       "purpose": "stores the join error at 0069B36C and advances the dispatcher to its error state"
     },
     {
+      "name": "SelectGameFromWestwoodFindResult_43AFC0",
+      "address": "0x0043AFC0",
+      "size": 276,
+      "sha256": "fa1c1e7bb724f06d27f8ae1aca75384f2e2f93202d9e5a98b5b5e6a5ccf8cb17",
+      "purpose": "Resolves the found user's listed game, updates the browser selection and records a join error when the game cannot be located.",
+      "direct_call_site": "0x004490D3"
+    },
+    {
       "name": "nox_client_getServerAddr_43B300",
       "address": "0x0043B300",
       "size": 27,
@@ -7574,6 +7990,14 @@
       "direct_call_site": "0x00435A28"
     },
     {
+      "name": "StoreSelectedDisplayMode_43BEF0",
+      "address": "0x0043BEF0",
+      "size": 30,
+      "sha256": "b110a185731372a195b63a57233b518bce90106bc2cb3affe3ce14cd4c24cf40",
+      "purpose": "Records the selected video width, height and color depth for later application.",
+      "direct_call_site": "0x004447F5"
+    },
+    {
       "name": "BeginClientMenuWait_43BFE0",
       "address": "0x0043BFE0",
       "size": 60,
@@ -7629,6 +8053,22 @@
       "direct_call_site": "0x00446206"
     },
     {
+      "name": "AdvanceMenuWindowAnimations_43C380",
+      "address": "0x0043C380",
+      "size": 369,
+      "sha256": "654555470939335bed8a974cdf4dfe666aa822433fad3b93d8fef9f4817166ab",
+      "purpose": "Updates the positions and transition state of the active menu animations and invokes their callbacks.",
+      "direct_call_site": "0x0043E459"
+    },
+    {
+      "name": "FindMenuAnimationForState_43C520",
+      "address": "0x0043C520",
+      "size": 27,
+      "sha256": "07a0ce505cc44223818505ada3255c598fc77c9cb52e04985c6233de60b07603",
+      "purpose": "Returns the first animation associated with the supplied menu state.",
+      "direct_call_site": "0x0043C1F7"
+    },
+    {
       "name": "AllocateMenuAnimation_43C540",
       "address": "0x0043C540",
       "size": 45,
@@ -7673,6 +8113,14 @@
       "size": 6,
       "sha256": "40c420adafba0fb91c8e42ecc288338f2c72f6a38c7d2edc6206881ecaa351dc",
       "purpose": "Reads the client connection state used by the MSG_TEAM_MSG operation arms. PE32 file offset 0x03C700."
+    },
+    {
+      "name": "IsGameSessionLoopActive_43C710",
+      "address": "0x0043C710",
+      "size": 14,
+      "sha256": "e95d3daae7e546f6aeda4428e3c10478bf0ec0a2d3db0190a166718ab1988771",
+      "purpose": "Tests the game-session-loop flag before a Westwood state change.",
+      "direct_call_site": "0x0041E31B"
     },
     {
       "name": "setClientConnectionWord_43C720",
@@ -7824,6 +8272,14 @@
       "direct_call_site": "0x0043D3A9"
     },
     {
+      "name": "UpdateMusicPlaybackState_43D440",
+      "address": "0x0043D440",
+      "size": 501,
+      "sha256": "f23197c4af927ab821558104d1ff726eeac5f70dbdbbe6c3caf9ff42aa346113",
+      "purpose": "Advances the background audio stream state and applies its timer, pause and resume transitions.",
+      "direct_call_site": "0x00431303"
+    },
+    {
       "name": "closeMusicStream_43D650",
       "address": "0x0043D650",
       "size": 37,
@@ -7954,6 +8410,14 @@
       "direct_call_site": "0x0044D41B"
     },
     {
+      "name": "PopMusicPauseState_43DBE0",
+      "address": "0x0043DBE0",
+      "size": 28,
+      "sha256": "b5afbe0046e67894bf1d1004846286a5e9e2c75803331c20e04ef869a04b1f7d",
+      "purpose": "Removes one level of music pausing while guarding the empty pause count.",
+      "direct_call_site": "0x0044D43B"
+    },
+    {
       "name": "DisableMusic_43DC00",
       "address": "0x0043DC00",
       "size": 11,
@@ -8025,6 +8489,14 @@
       "direct_call_site": "0x0040B038"
     },
     {
+      "name": "SetFrameRateLimiterEnabled_43DDE0",
+      "address": "0x0043DDE0",
+      "size": 10,
+      "sha256": "5842ac8a8eb4684a9638ba311840d2e70ef8548d5b2d1fb5a344108188ad2f0b",
+      "purpose": "Stores the flag read by the client frame limiter.",
+      "direct_call_site": "0x00440FFC"
+    },
+    {
       "name": "setGameTickHandler_43DDF0",
       "address": "0x0043DDF0",
       "size": 29,
@@ -8037,6 +8509,14 @@
       "size": 6,
       "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
       "purpose": "Default game tick returns success."
+    },
+    {
+      "name": "SetClientIdleDrawCallback_43DE20",
+      "address": "0x0043DE20",
+      "size": 29,
+      "sha256": "223c7bccb7c21169a6c41f244eaa6b16b14b9def187d50aef355059ccf3eb2e6",
+      "purpose": "Installs the client draw callback used by menu and session transitions, or the default callback when passed zero.",
+      "direct_call_site": "0x00435DB5"
     },
     {
       "name": "SetMainLoopCallback_43DE40",
@@ -8215,6 +8695,14 @@
       "direct_call_site": "0x0043DF17"
     },
     {
+      "name": "ServiceDigitalAudioDevice_43F1A0",
+      "address": "0x0043F1A0",
+      "size": 30,
+      "sha256": "2b0fe2b164e1ddf63e9b9b0cc1f6c3fef7ce4abb01e7e5b4aff512d8d3cbd69d",
+      "purpose": "Applies the active digital audio setting and tail-dispatches to the Miles audio service routine.",
+      "direct_call_site": "0x0043DF27"
+    },
+    {
       "name": "loadFontCatalog_43F1C0",
       "address": "0x0043F1C0",
       "size": 274,
@@ -8332,6 +8820,14 @@
       "size": 40,
       "sha256": "6ad326bc71dfc909d6e37c9c682d4c3ff798771c6d5fb213115bd220805a6e9b",
       "purpose": "Embedded branch addresses and byte selectors for measurement tabs, line breaks, spaces and glyphs. PE32 file offset 0x03F9B8."
+    },
+    {
+      "name": "FindFittingTextPrefixUTF16_43F9E0",
+      "address": "0x0043F9E0",
+      "size": 157,
+      "sha256": "076bed7c38ff4a4beaff8b1853dfbc93c4df93d355ea753c0edab432aed8d2d1",
+      "purpose": "Measures glyphs and returns the longest prefix of the input UTF-16 text that fits the requested width.",
+      "direct_call_site": "0x0047A151"
     },
     {
       "name": "measureStyledWrappedText_43FA80",
@@ -10594,6 +11090,14 @@
       "direct_call_site": "0x00450FA9"
     },
     {
+      "name": "ReloadConsoleColors_451100",
+      "address": "0x00451100",
+      "size": 417,
+      "sha256": "c9dec299f3a1f2fd61efcdb8bd5ce9826d5b1fba745066141b8c2268b96c8171",
+      "purpose": "Reapplies global colors to the available client console windows and their text controls after loading a map.",
+      "direct_call_site": "0x004AC59D"
+    },
+    {
       "name": "HideGUIConsole_4512B0",
       "address": "0x004512B0",
       "size": 153,
@@ -10616,6 +11120,30 @@
       "sha256": "0e6a275cc6fbabca2ee90064791fc6368c667ac153e5df47208884a048ac09e9",
       "purpose": "Read the console window style and invert its hidden bit to report visibility.",
       "direct_call_site": "0x00436586"
+    },
+    {
+      "name": "PlatformDiagnosticCallbackStub_4514E0",
+      "address": "0x004514E0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Original immediate-return hook used by diagnostic dialog and replay handling.",
+      "direct_call_site": "0x00451753"
+    },
+    {
+      "name": "RotateDiagnosticMessageBuffer_451610",
+      "address": "0x00451610",
+      "size": 32,
+      "sha256": "ddb0688551ef97ae4c4eae0392722676ee4ef58e3f2d462fe858392a487d478c",
+      "purpose": "Rotates the diagnostic string-buffer entries by one slot.",
+      "direct_call_site": "0x004516CE"
+    },
+    {
+      "name": "InitializePlatformDiagnosticLog_451630",
+      "address": "0x00451630",
+      "size": 134,
+      "sha256": "866bad6a38f344a579116bfd879202672912801cc5f6c60c1c5955496911230d",
+      "purpose": "Opens the diagnostic output and initializes the cached message buffers for the platform diagnostic dialog.",
+      "direct_call_site": "0x004516C9"
     },
     {
       "name": "ShowPlatformDiagnosticDialog_4516C0",
@@ -10848,6 +11376,14 @@
       "sha256": "090c9ff4b757de0e380983a980510b3272409aea146eda953c6bb79658a2543a",
       "purpose": "Advance over the initial length-prefixed bytes and call the AVNT record skipping routine.",
       "direct_call_site": "0x00415596"
+    },
+    {
+      "name": "SkipAudioEventRecords_452B30",
+      "address": "0x00452B30",
+      "size": 114,
+      "sha256": "2bddce052ca91d56de7a9a117044cb99cf8b708a335cf738ad8b87e75c45701a",
+      "purpose": "Advances the thing-definition input past the audio event records.",
+      "direct_call_site": "0x00452B24"
     },
     {
       "name": "PlaySoundEffectAtVolume_452D80",
@@ -12359,6 +12895,14 @@
       "direct_call_site": "0x0045D58D"
     },
     {
+      "name": "CreateGameplayQuickbarWindows_45E190",
+      "address": "0x0045E190",
+      "size": 3475,
+      "sha256": "6cd416e7916225082d25d1cba06dbdd1aaa2aa6527696625b313d01776bdd0ee",
+      "purpose": "Allocates and lays out quickbar windows and associates their control and tooltip data.",
+      "direct_call_site": "0x00460E6F"
+    },
+    {
       "name": "SwapQuickbarSlots_45F300",
       "address": "0x0045F300",
       "size": 137,
@@ -12528,6 +13072,21 @@
       "sha256": "e011f6916bc2bfb1fb9a6ed6d4505bb0271f3b1616b2df0059d6b1e8bc0a5346",
       "purpose": "Hide the expanded row windows and restore the selected row and its ordinary slot icons.",
       "direct_call_site": "0x0045D588"
+    },
+    {
+      "name": "OpenExpandedQuickbar_4607D0",
+      "address": "0x004607D0",
+      "size": 329,
+      "sha256": "7db91439fbbea49bb194687a7b2469232070dfc5598cc72fae407d42cd0fc48f",
+      "purpose": "Checks the current quickbar and pause state, then expands the quickbar rows and updates their selected slots. Original quickbar dispatch tail jump at 0046092E."
+    },
+    {
+      "name": "ToggleExpandedQuickbar_460920",
+      "address": "0x00460920",
+      "size": 19,
+      "sha256": "b3870fabb7812ebbe09c3eaaca7036b0e6664169c85f10fc4af51f958bd10d0f",
+      "purpose": "Tail-dispatches to the quickbar collapse or expansion routine according to the expanded flag.",
+      "direct_call_site": "0x00460C95"
     },
     {
       "name": "TransferSavedQuickbarContent_460940",
@@ -13324,6 +13883,14 @@
       "sha256": "bdf9e7c6e3282bf999dca1e9f3ccd612961f03514976f624942348cae0da3dc5",
       "purpose": "Close transient map UI, clear drawable and ray state, and reset the ambient color, walls, and floor for a non-host map transition.",
       "direct_call_site": "0x00435EE2"
+    },
+    {
+      "name": "BeforePlayerSaveTransferStub_467F20",
+      "address": "0x00467F20",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Original immediate-return hook called before building the outbound player save buffer.",
+      "direct_call_site": "0x0041CC03"
     },
     {
       "name": "AccumulateLightGridCell_4695E0",
@@ -14405,6 +14972,14 @@
       "direct_call_site": "0x0043E778"
     },
     {
+      "name": "DrawGameCursorAndTargeting_477A30",
+      "address": "0x00477A30",
+      "size": 1060,
+      "sha256": "e45b14420ae3fbedd2c901203f6b3eea87de210ac3e00b7db5329d313e118abf",
+      "purpose": "Draws the current game cursor and handles the quickbar spell and ability targeting visuals.",
+      "direct_call_site": "0x0047792A"
+    },
+    {
       "name": "ShopWindowActive_478030",
       "address": "0x00478030",
       "size": 6,
@@ -14620,6 +15195,14 @@
       "direct_call_site": "0x004449F6"
     },
     {
+      "name": "ReleaseClientInputHookStub_47D2B0",
+      "address": "0x0047D2B0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Original immediate-return hook reached during client render and input teardown.",
+      "direct_call_site": "0x00444C62"
+    },
+    {
       "name": "SetHorizontalSpriteClip_47D380",
       "address": "0x0047D380",
       "size": 110,
@@ -14642,6 +15225,14 @@
       "sha256": "e7260ae648a05b7a380d8bfaa9cfc7ba0d6c54770f52befaf3b113053fc87df5",
       "purpose": "Query the Windows joystick capabilities and initialize the axis and button handling state.",
       "direct_call_site": "0x004301DD"
+    },
+    {
+      "name": "ApplyBufferedMouseEvent_47DA70",
+      "address": "0x0047DA70",
+      "size": 127,
+      "sha256": "a945cbe164115211789e32dd8a0381eb04eca2ec8311e0621cab9552ce57b3a4",
+      "purpose": "Maps an original DirectInput offset to the matching motion or button field and retains the button timestamp.",
+      "direct_call_site": "0x0047DB87"
     },
     {
       "name": "ReadBufferedDirectInputMouse_47DB20",
@@ -15850,6 +16441,30 @@
       "direct_call_site": "0x004A0CBD"
     },
     {
+      "name": "ParseWidgetDataField_4A10A0",
+      "address": "0x004A10A0",
+      "size": 923,
+      "sha256": "fbecfe4a2dba7b5fb9e395e21a7159ae4cb8135d3e4aa0f022e6a6b874d9ea28",
+      "purpose": "Parses the DATA options for the specific window widget type and fills its reusable option record.",
+      "direct_call_site": "0x004A0F85"
+    },
+    {
+      "name": "CreateWindowFromParsedDefinition_4A1440",
+      "address": "0x004A1440",
+      "size": 175,
+      "sha256": "9a586fc07f4840c7c95a3b88cb99c05835ecfc76e97fc3f31e1c026592228f65",
+      "purpose": "Creates a window or widget from the parsed bounds, style and options and assigns its window ID.",
+      "direct_call_site": "0x004A0FFA"
+    },
+    {
+      "name": "ParseNestedWindowDefinitions_4A1780",
+      "address": "0x004A1780",
+      "size": 283,
+      "sha256": "b83d6cb34c11c16713045f6fa24caa416284b60c266ec514ef0b5dcb5bc62a7b",
+      "purpose": "Reads nested window definition records and applies their scoped default settings.",
+      "direct_call_site": "0x004A1011"
+    },
+    {
       "name": "SetBackButtonLabel_4A19F0",
       "address": "0x004A19F0",
       "size": 66,
@@ -16276,6 +16891,14 @@
       "direct_call_site": "0x0043C091"
     },
     {
+      "name": "LoadClientPresentationImages_4AA1F0",
+      "address": "0x004AA1F0",
+      "size": 124,
+      "sha256": "0e67bb4816a1596d25905806fb2a5b4ae7eaf2e3ea8bf11adf8cf69ee3ee762e",
+      "purpose": "Loads and caches the named UI images used by client presentation.",
+      "direct_call_site": "0x0043C06A"
+    },
+    {
       "name": "ShowConnectionMenu_4AA270",
       "address": "0x004AA270",
       "size": 469,
@@ -16405,6 +17028,30 @@
       "direct_call_site": "0x004AC74D"
     },
     {
+      "name": "ReadClientMapObeliskPayload_4AD040",
+      "address": "0x004AD040",
+      "size": 183,
+      "sha256": "1dfd30cf28361f7c0657135425daade44aa3c3e39a7ef0a436b9b7769645f759",
+      "purpose": "Reads the obelisk's map fields and installs the corresponding client drawable and minimap information.",
+      "direct_call_site": "0x004AC778"
+    },
+    {
+      "name": "ReleaseClientVideoHookStub_4AD140",
+      "address": "0x004AD140",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Original immediate-return hook in the client video cleanup sequence.",
+      "direct_call_site": "0x00444C80"
+    },
+    {
+      "name": "CopyClientBackBuffer_4AD170",
+      "address": "0x004AD170",
+      "size": 6,
+      "sha256": "8d94e53d39821d77592c15d6822d0ea41597ac252ddb4ca9f2bae0a8e18104cf",
+      "purpose": "Dispatches through the currently registered back-buffer copy callback.",
+      "direct_call_site": "0x0043E7B8"
+    },
+    {
       "name": "DismissServerGeneralListOnPointerExit_4AD570",
       "address": "0x004AD570",
       "size": 95,
@@ -16442,6 +17089,62 @@
       "direct_call_site": "0x00442D74"
     },
     {
+      "name": "CloseInGameOptions_4AD9B0",
+      "address": "0x004AD9B0",
+      "size": 131,
+      "sha256": "cfefa9171a2626585d5eb96df77077ef75fea66b00aad97265ef912f93b243c4",
+      "purpose": "Closes the in-game options modal, optionally applying and saving the settings before returning to the escape menu.",
+      "direct_call_site": "0x00477589"
+    },
+    {
+      "name": "ShowInGameOptions_4ADA40",
+      "address": "0x004ADA40",
+      "size": 143,
+      "sha256": "aee5e84d39faffae37581bd3713f01f151b8cc62f891e11d3c4f1498d467f7b7",
+      "purpose": "Pauses cooperative play, shows the in-game options modal, and synchronizes its controls before adjusting tab width.",
+      "direct_call_site": "0x00443600"
+    },
+    {
+      "name": "DestroyInGameOptions_4AE3B0",
+      "address": "0x004AE3B0",
+      "size": 25,
+      "sha256": "db3e9e77631bd18b390b78a526a989f43d953c8e0d8c9dcd58f2d52f43a549d0",
+      "purpose": "Destroys the in-game options window tree and clears its root.",
+      "direct_call_site": "0x0047384F"
+    },
+    {
+      "name": "AreInGameOptionsOrBindingsVisible_4AE3D0",
+      "address": "0x004AE3D0",
+      "size": 36,
+      "sha256": "30ab63860dffd38cf99449df88c77373d6e71f89e97bae56ac01c5e7d6e1561e",
+      "purpose": "Reports whether either in-game options or the input-binding window is showing.",
+      "direct_call_site": "0x0045B019"
+    },
+    {
+      "name": "ReleaseWindowResourceHookStub_4AE410",
+      "address": "0x004AE410",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Original immediate-return hook called after releasing the client font catalog.",
+      "direct_call_site": "0x00444CBC"
+    },
+    {
+      "name": "ReleaseClientPresentationStorage_4AE540",
+      "address": "0x004AE540",
+      "size": 57,
+      "sha256": "f6b783145e172baac86a24f27aee8d271333fd02ab1d74e15043c5b418598f83",
+      "purpose": "Releases the allocated client presentation buffer and clears its stored pointers and allocation state.",
+      "direct_call_site": "0x00444CAD"
+    },
+    {
+      "name": "ReleaseParticleRenderHookStub_4AEE90",
+      "address": "0x004AEE90",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Original immediate-return hook reached after release of the sprite-particle image buffers.",
+      "direct_call_site": "0x00444CA8"
+    },
+    {
       "name": "SpawnSampledOrangeGlows_4AEEA0",
       "address": "0x004AEEA0",
       "size": 43,
@@ -16472,6 +17175,150 @@
       "sha256": "a208797db159f9a6e61a25e19fec15752b7ac0a849e057cb24dfa6f87b959519",
       "purpose": "Initialize the client drawable used for the fading particle trail.",
       "direct_call_site": "0x00492638"
+    },
+    {
+      "name": "SampleSourceSpritePixels_4AF690",
+      "address": "0x004AF690",
+      "size": 462,
+      "sha256": "1a99e4c8c33485769f75ead5976bd8134f21858dc54208bdeba90ebd73b81138",
+      "purpose": "Counts and samples the opaque runs of the original sprite data in their drawing order.",
+      "direct_call_site": "0x004AEEC1"
+    },
+    {
+      "name": "SetParticleSourceImagePosition_4AF890",
+      "address": "0x004AF890",
+      "size": 46,
+      "sha256": "b74490f780828d5a632fb646f3146b222a4a0a315e0d79ba6f74e528fda329a4",
+      "purpose": "Applies the source image anchor to the particle sampling origin.",
+      "direct_call_site": "0x004AEEB6"
+    },
+    {
+      "name": "SetParticleSourceImage_4AF8C0",
+      "address": "0x004AF8C0",
+      "size": 13,
+      "sha256": "7bf890782d7d87c32bc98a3c3722054957a241b8a645672a39a97758f0e251c9",
+      "purpose": "Stores the image selected as the source of sprite particles.",
+      "direct_call_site": "0x004AEEA6"
+    },
+    {
+      "name": "ReleaseParticleSourceBuffers_4AF950",
+      "address": "0x004AF950",
+      "size": 59,
+      "sha256": "b33788bfddd6ee0c7933037d67d3c724b9d35f21416e0bb52b886d867aaccb40",
+      "purpose": "Releases the allocated sprite sampling buffers and clears their shared state.",
+      "direct_call_site": "0x00444CA3"
+    },
+    {
+      "name": "SetParticleRenderState_4AFB00",
+      "address": "0x004AFB00",
+      "size": 12,
+      "sha256": "c3cc0f6c1c642c23c55f81bbaaf7917d6839ccc5f680ffce47e3bb571d5b8324",
+      "purpose": "Assigns the render particle record used by a particle effect.",
+      "direct_call_site": "0x004AF49B"
+    },
+    {
+      "name": "SetParticleFollowDrawable_4AFB10",
+      "address": "0x004AFB10",
+      "size": 35,
+      "sha256": "ea53cfb49772c09968867ac2e0ed2dcaa63b80b96d8aa028d81ded5b23a36f12",
+      "purpose": "Assigns or clears the followed drawable and updates the matching particle flag.",
+      "direct_call_site": "0x004AEFF7"
+    },
+    {
+      "name": "SetParticleSpriteViewport_4AFB40",
+      "address": "0x004AFB40",
+      "size": 12,
+      "sha256": "83b6a54c0d7f52118fdfc314ecbad5437d7d959a820e43720a7c4a0b03d9bbe7",
+      "purpose": "Assigns the viewport used when drawing the particle's sprite.",
+      "direct_call_site": "0x004AF5C4"
+    },
+    {
+      "name": "SetParticlePointSize_4AFB50",
+      "address": "0x004AFB50",
+      "size": 12,
+      "sha256": "b5d9d5255e2ded34adfd209ce16ab46e41c1a9a5890f92118d022c1ecd3a6f5a",
+      "purpose": "Sets the particle's drawn point size.",
+      "direct_call_site": "0x004AF011"
+    },
+    {
+      "name": "SetParticleUpdateCallback_4AFB60",
+      "address": "0x004AFB60",
+      "size": 15,
+      "sha256": "b4e7271aff6e6d8dfee1dfdd8b5bc0c33bc5b6f32f18b8c56badde226773da46",
+      "purpose": "Installs the routine that updates the particle during a frame.",
+      "direct_call_site": "0x004AF035"
+    },
+    {
+      "name": "SetParticleDrawCallback_4AFB70",
+      "address": "0x004AFB70",
+      "size": 12,
+      "sha256": "47172a23c3538bb8aec7cf3f7cb9cbb58201903373ce63f36b2f8fb94041c921",
+      "purpose": "Installs the routine that draws the particle during a frame.",
+      "direct_call_site": "0x004AF5DD"
+    },
+    {
+      "name": "SetParticleMovementDelay_4AFB90",
+      "address": "0x004AFB90",
+      "size": 12,
+      "sha256": "9b45eeaaf3bbf9206edee85cd76c87f8a2b6223a8ec2ce25cc2e2390ce229384",
+      "purpose": "Sets the number of ticks before particle movement starts.",
+      "direct_call_site": "0x004AF009"
+    },
+    {
+      "name": "SetParticleVelocityX_4AFBD0",
+      "address": "0x004AFBD0",
+      "size": 12,
+      "sha256": "a5ac2eec9e05fa90fde47a60a53f0d331ef42f4badbb3b442329d7f2c3feba23",
+      "purpose": "Sets the 16.16 horizontal velocity component.",
+      "direct_call_site": "0x004AF55B"
+    },
+    {
+      "name": "SetParticleVelocityY_4AFBE0",
+      "address": "0x004AFBE0",
+      "size": 12,
+      "sha256": "d5813d594452ece358ee1000eb38e77130e269c53ca963c5abddd0186aa675b8",
+      "purpose": "Sets the second 16.16 velocity component on the map plane.",
+      "direct_call_site": "0x004AF02A"
+    },
+    {
+      "name": "SetParticleVelocityZ_4AFBF0",
+      "address": "0x004AFBF0",
+      "size": 12,
+      "sha256": "d04ca6c251ecc6fbe3f0041641292e3a9025459b2ac474ca70857fccecabdb45",
+      "purpose": "Sets the 16.16 vertical velocity component.",
+      "direct_call_site": "0x004AF57E"
+    },
+    {
+      "name": "SetParticleVerticalAcceleration_4AFC50",
+      "address": "0x004AFC50",
+      "size": 12,
+      "sha256": "4b09bf88387ab8573c80cd822aa9998cb17981878ae5494152a2bcd5e8fe9aad",
+      "purpose": "Sets the 16.16 acceleration applied to the vertical velocity during the particle update.",
+      "direct_call_site": "0x004AF53E"
+    },
+    {
+      "name": "SetParticleBounce_4AFC60",
+      "address": "0x004AFC60",
+      "size": 43,
+      "sha256": "5f7e4fd3b9cf6e140e82aa2cbf4e3ca87f236b0bdf0a8d02f7fb47635749f8ba",
+      "purpose": "Toggles the bounce flag and stores the velocity damping factor.",
+      "direct_call_site": "0x004AF54B"
+    },
+    {
+      "name": "RegisterParticleEmitter_4AFCF0",
+      "address": "0x004AFCF0",
+      "size": 70,
+      "sha256": "7ecf458575f1845f2b031cc2736efe158082161376e586cb71a6c649ae903b31",
+      "purpose": "Installs the spawn callback and timing in the first available emitter slot and records its controller.",
+      "direct_call_site": "0x004AF4AC"
+    },
+    {
+      "name": "AttachParticleDrawable_4AFE20",
+      "address": "0x004AFE20",
+      "size": 84,
+      "sha256": "5dfbdc9cca349e515353f1993394f8e5cad553d33d11620e0235efcb05cfef49",
+      "purpose": "Creates and links a named client drawable to the particle effect.",
+      "direct_call_site": "0x004AF51E"
     },
     {
       "name": "ParticleDraw_4AFE80",
@@ -59347,6 +60194,38 @@
   ],
   "data": [
     {
+      "name": "isControlCodeMagicRelatedDispatch_42D484",
+      "address": "0x0042D484",
+      "size": 8,
+      "sha256": "5264abdba3c33059e2395a9b2d91254d0a24af1bb519c3a29f9fc669e9d94634",
+      "purpose": "Original jump targets of 0042D474 after the bound check at 0042D467.",
+      "executable_section": true
+    },
+    {
+      "name": "isControlCodeMagicRelatedSelector_42D48C",
+      "address": "0x0042D48C",
+      "size": 26,
+      "sha256": "602e546305fed94cfd81f700d4c1c62c218d735e3042dc6e4b706dd0452ba2c8",
+      "purpose": "Original byte selectors for the indexed jump at 0042D474.",
+      "executable_section": true
+    },
+    {
+      "name": "controlCodeRepeatSuppressionDispatch_42D4D4",
+      "address": "0x0042D4D4",
+      "size": 8,
+      "sha256": "bccb2e90d217f5d552323a827f7b326238e6062124d32807b13b8c8e57ca711a",
+      "purpose": "Original jump targets of 0042D4C4 after the bound check at 0042D4B7.",
+      "executable_section": true
+    },
+    {
+      "name": "controlCodeRepeatSuppressionSelector_42D4DC",
+      "address": "0x0042D4DC",
+      "size": 51,
+      "sha256": "1a95981492a42d4a4654e6abd14f9b00a3a9e9a87d44daa7b774de4cb93cf202",
+      "purpose": "Original byte selectors for the indexed jump at 0042D4C4.",
+      "executable_section": true
+    },
+    {
       "name": "noxWorldUserActionDispatch_43A7B4",
       "address": "0x0043A7B4",
       "size": 32,
@@ -59360,6 +60239,22 @@
       "size": 51,
       "sha256": "796fa09c0e96134fc4f553e904c25a2de76b72341c0fab980700171b76fb3c4e",
       "purpose": "Byte indices selecting destinations in the original table at 0043A7B4.",
+      "executable_section": true
+    },
+    {
+      "name": "updateMusicPlaybackStateDispatch_43D638",
+      "address": "0x0043D638",
+      "size": 20,
+      "sha256": "9ac0a94d0b57470c01d431e8546b7109266cbd27d009ceedbe562068062a8a1b",
+      "purpose": "Original jump targets of 0043D46E after the bound check at 0043D465.",
+      "executable_section": true
+    },
+    {
+      "name": "skipAudioEventRecordsDispatch_452BA4",
+      "address": "0x00452BA4",
+      "size": 44,
+      "sha256": "cb777721f80928ff7513a66306a27df6cff39b706ddc71d006c5aa66deccbf2b",
+      "purpose": "Original jump targets of 00452B54 after the bound check at 00452B4F.",
       "executable_section": true
     },
     {
@@ -59419,6 +60314,14 @@
       "executable_section": true
     },
     {
+      "name": "drawGameCursorAndTargetingDispatch_477E54",
+      "address": "0x00477E54",
+      "size": 64,
+      "sha256": "748ab23e95820c5c868a547ce32a609c1f472ff3373b2fcd15748dd30565ab4d",
+      "purpose": "Original jump targets of 00477ADA after the bound check at 00477AD1.",
+      "executable_section": true
+    },
+    {
       "name": "NPCDialogPointerEventTargets_479C24",
       "address": "0x00479C24",
       "size": 8,
@@ -59432,6 +60335,22 @@
       "size": 11,
       "sha256": "0b5d46e86afb4c881cdcc97d0236f6a1353a8e83fc3a686ca0f31d1e66778a1d",
       "purpose": "Original event or control selectors indexing the branch targets at 00479C24.",
+      "executable_section": true
+    },
+    {
+      "name": "applyBufferedMouseEventDispatch_47DAF0",
+      "address": "0x0047DAF0",
+      "size": 28,
+      "sha256": "dac94d40c42389a17ea16c3f7a65c8982d68737dcb997fa839957817a09eb442",
+      "purpose": "Original jump targets of 0047DA83 after the bound check at 0047DA76.",
+      "executable_section": true
+    },
+    {
+      "name": "applyBufferedMouseEventSelector_47DB0C",
+      "address": "0x0047DB0C",
+      "size": 15,
+      "sha256": "ddfde295600b42bf864a06fd0c527ce3670237f733db15b15fee7a3da24c58f8",
+      "purpose": "Original byte selectors for the indexed jump at 0047DA83.",
       "executable_section": true
     },
     {
@@ -59488,6 +60407,22 @@
       "size": 19,
       "sha256": "77014df28ae7a1159298a6b19f2fbcada83ecf4732f7a50a66bdfe68847b1e0c",
       "purpose": "Nineteen control selectors indexing the original targets at 004AD7EC.",
+      "executable_section": true
+    },
+    {
+      "name": "sampleSourceSpritePixelsDispatch_4AF860",
+      "address": "0x004AF860",
+      "size": 24,
+      "sha256": "98482dc4fe17f544ced14003b98e209c7ee8cd7fca8556ffff5ce3bb0592ee6a",
+      "purpose": "Original jump targets of 004AF717 after the bound check at 004AF712.",
+      "executable_section": true
+    },
+    {
+      "name": "sampleSourceSpritePixelsDispatch_4AF878",
+      "address": "0x004AF878",
+      "size": 24,
+      "sha256": "2caba64998679f3e61791839d3cb159dfcbec0282e4edcb0c6ba23a70c03892c",
+      "purpose": "Original jump targets of 004AF798 after the bound check at 004AF787.",
       "executable_section": true
     },
     {

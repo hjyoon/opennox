@@ -37,7 +37,7 @@ func inGameOptionsVisible() bool {
 	return root != nil && !root.GetFlags().IsHidden()
 }
 
-func closeInGameOptions(skip bool) bool {
+func closeInGameOptions_4AD9B0(skip bool) bool {
 	if !inGameOptionsVisible() {
 		return false
 	}
@@ -54,7 +54,7 @@ func closeInGameOptions(skip bool) bool {
 	return true
 }
 
-func showInGameOptions() int32 {
+func showInGameOptions_4ADA40() int32 {
 	SetCoopPaused_413A00(1)
 	root := inGameOptionsWindows.root
 	root.ShowModal()
@@ -168,13 +168,13 @@ func handleInGameOptions(event int, sender *gui.Window, arg uintptr) int32 {
 		case OptionsFullscreenID:
 			Nox_video_setFullScreen(1)
 		case 341:
-			closeInGameOptions(false)
+			closeInGameOptions_4AD9B0(false)
 			ToggleEscapeMenu_445C40()
 			openInGameInputBindings_4C4260()
 		case optionsEffectsCheckboxID, optionsDialogCheckboxID, optionsMusicCheckboxID:
 			activateOptionsAudioCheckbox(id)
 		case 371:
-			closeInGameOptions(false)
+			closeInGameOptions_4AD9B0(false)
 		}
 		Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundShellClick, 100)
 		return 1
@@ -208,7 +208,7 @@ func destroyInGameOptions_4AE3B0() int32 {
 func DestroyInGameOptions_4AE3B0() { destroyInGameOptions_4AE3B0() }
 
 func ConsoleMenuVideoOptions(_, _ int, _ func(int) *uint16) bool {
-	showInGameOptions()
+	showInGameOptions_4ADA40()
 	return true
 }
 

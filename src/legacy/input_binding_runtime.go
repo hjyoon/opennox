@@ -418,7 +418,7 @@ func closeGameInputBindings_4C35B0(cancel bool) int32 {
 		WriteConfigLegacy("nox.cfg")
 		gameInputWindow_716EA0.Hide()
 		refreshPotionShortcutLabels_472280()
-		showInGameOptions()
+		showInGameOptions_4ADA40()
 	}
 	return 1
 }

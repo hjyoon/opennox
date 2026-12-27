@@ -25,10 +25,10 @@ func TestGUIParserWidgetOptionsReuseParserStorage(t *testing.T) {
 	} {
 		t.Run(tc.kind, func(t *testing.T) {
 			var text gui.TextSources
-			data, ok := parser.parseDataField(tc.kind, tc.data, &text)
+			data, ok := parser.parseWidgetDataField_4A10A0(tc.kind, tc.data, &text)
 			require.True(t, ok)
 			require.False(t, alloc.TryFreePtr(data.CWidgetData()), "parsing allocated a foreign widget record")
-			reused, ok := parser.parseDataField(tc.kind, tc.data, &text)
+			reused, ok := parser.parseWidgetDataField_4A10A0(tc.kind, tc.data, &text)
 			require.True(t, ok)
 			require.Same(t, data, reused)
 		})

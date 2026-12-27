@@ -242,7 +242,7 @@ func (p *guiParser) parseWindowRoot(fnc gui.WindowFunc) *gui.Window {
 		case "DATA":
 			p.skipToken() // skip '='
 			sdata, _ := p.nextToken()
-			d, ok := p.parseDataField(typ, sdata, &text)
+			d, ok := p.parseWidgetDataField_4A10A0(typ, sdata, &text)
 			if !ok {
 				return nil
 			}
@@ -251,9 +251,9 @@ func (p *guiParser) parseWindowRoot(fnc gui.WindowFunc) *gui.Window {
 			if win != nil {
 				return win
 			}
-			return p.parseWindowOrWidget(typ, id, draw.Status, px, py, w, h, draw, data, text, fnc)
+			return p.createWindowFromParsedDefinition_4A1440(typ, id, draw.Status, px, py, w, h, draw, data, text, fnc)
 		case "CHILD":
-			win = p.parseWindowOrWidget(typ, id, draw.Status, px, py, w, h, draw, data, text, fnc)
+			win = p.createWindowFromParsedDefinition_4A1440(typ, id, draw.Status, px, py, w, h, draw, data, text, fnc)
 			if win == nil {
 				return nil
 			}
@@ -307,7 +307,7 @@ func (p *guiParser) textSource(key string) func() string {
 	return func() string { return sm.GetStringInFile(strman.ID(key), "psscript.c") }
 }
 
-func (p *guiParser) parseDataField(typ string, buf string, text *gui.TextSources) (gui.WidgetData, bool) {
+func (p *guiParser) parseWidgetDataField_4A10A0(typ string, buf string, text *gui.TextSources) (gui.WidgetData, bool) {
 	var (
 		s string
 		v uint
@@ -398,7 +398,7 @@ func (p *guiParser) parseDataField(typ string, buf string, text *gui.TextSources
 	return nil, true
 }
 
-func (p *guiParser) parseWindowOrWidget(typ string, id uint, status gui.StatusFlags, px, py, w, h int, drawData *gui.WindowData, data gui.WidgetData, text gui.TextSources, fnc gui.WindowFunc) *gui.Window {
+func (p *guiParser) createWindowFromParsedDefinition_4A1440(typ string, id uint, status gui.StatusFlags, px, py, w, h int, drawData *gui.WindowData, data gui.WidgetData, text gui.TextSources, fnc gui.WindowFunc) *gui.Window {
 	parent := p.parentsTop()
 	if typ == "USER" {
 		win := p.g.NewUserWindow(parent, id, status, px, py, w, h, drawData, fnc)

@@ -37,7 +37,7 @@ func Nox_xxx_consoleEsc_49B7A0() {
 	closed = closeMOTD() || closed
 	closed = Nox_xxx_guiServerOptionsTryHide_4574D0() != 0 || closed
 	closed = closeClientVoteWindow_48CAD0() != 0 || closed
-	closed = closeInGameOptions(true) || closed
+	closed = closeInGameOptions_4AD9B0(true) || closed
 	closed = closeGameInputBindings_4C35B0(true) != 0 || closed
 	if HideCampaignSaveWindow_46D6F0() != 0 || closed {
 		return

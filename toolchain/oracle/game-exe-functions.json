@@ -29687,7 +29687,7 @@
       "purpose": "the exact fourteen NOP bytes before the shared roam-byte setter"
     },
     {
-      "name": "sub_515C80",
+      "name": "setMonsterRoamFlag_515C80",
       "address": "0x00515C80",
       "size": 33,
       "sha256": "d50581e9fef802e63983781d23742ec0e91b019f19ca7f39d12ca9a8ed2ce1f7",
@@ -30338,7 +30338,7 @@
       "purpose": "the exact three NOP alignment bytes separating pending-ownership initialization from teardown"
     },
     {
-      "name": "sub_516F10",
+      "name": "freePendingOwnership_516F10",
       "address": "0x00516F10",
       "size": 27,
       "sha256": "3338e8f9c943d4ee89aa1be4a18aac84cc8c7add7461609f6150e11752731928",
@@ -30352,7 +30352,7 @@
       "purpose": "the exact five NOP alignment bytes separating pending-ownership teardown from clear"
     },
     {
-      "name": "sub_516F30",
+      "name": "clearPendingOwnership_516F30",
       "address": "0x00516F30",
       "size": 25,
       "sha256": "f092ca80aaba0fe2f9a13935f39b53050f9a0647dde5f638e7d49419fc1872da",
@@ -30366,7 +30366,7 @@
       "purpose": "the exact seven NOP alignment bytes after pending-ownership clear"
     },
     {
-      "name": "sub_516F90",
+      "name": "enqueuePendingOwnership_516F90",
       "address": "0x00516F90",
       "size": 46,
       "sha256": "551b58cd908b21bed13822eae3ee6ca9f8dc7597191b361f0297ede61961045b",
@@ -30380,7 +30380,7 @@
       "purpose": "the exact two NOP alignment bytes separating pending-ownership append from resolution"
     },
     {
-      "name": "sub_516FC0",
+      "name": "restoreMapObjectOwnership_516FC0",
       "address": "0x00516FC0",
       "size": 67,
       "sha256": "3c2919dbe1c52d743dacf82d416a514a6c20974089ed0b310f83c8f61c6b1145",
@@ -30506,7 +30506,7 @@
       "purpose": "Refreshes the indexed player slot and uses the transfer record recipient for world object synchronization."
     },
     {
-      "name": "sub_51A1F0",
+      "name": "applyQuestTheme_51A1F0",
       "address": "0x0051A1F0",
       "size": 755,
       "sha256": "8a48248b3d69df53f4772773f4edaad6c7c4942926079c2727c67348163ebe8c",
@@ -30534,7 +30534,7 @@
       "purpose": "the exact twelve NOP bytes between the generator-selector table and creature-to-generator lookup"
     },
     {
-      "name": "sub_51A500",
+      "name": "findQuestGeneratorType_51A500",
       "address": "0x0051A500",
       "size": 77,
       "sha256": "ff5e3ebb16627fd0380291143185f992c7afe2ff77a40b4b5ea3809aa8294f78",
@@ -30548,7 +30548,7 @@
       "purpose": "the three NOP bytes separating generator lookup and mapping cache initialization"
     },
     {
-      "name": "sub_51A550",
+      "name": "initQuestGeneratorTypes_51A550",
       "address": "0x0051A550",
       "size": 71,
       "sha256": "5e24dd592de11f9bc9b4c6d527e77d84b0231cde317b715b677a1000c99ae7be",
@@ -31269,21 +31269,21 @@
       "purpose": "complete original theme reader body; native name, FILE and child theme pointer transport with unchanged original fixed-layout defaults and dispatch"
     },
     {
-      "name": "sub_51E670",
+      "name": "dispatchMapgenConditionalToken_51E670",
       "address": "0x0051E670",
       "size": 164,
       "sha256": "f3cc76f49a72999f2c57d8754e37419045a0b6cc16b991a1a2ea51636826e5ec",
       "purpose": "complete conditional-token dispatcher; native FILE transport with original IF/ELSE/ENDIF recursion"
     },
     {
-      "name": "sub_51E800",
+      "name": "evaluateMapgenCondition_51E800",
       "address": "0x0051E800",
       "size": 714,
       "sha256": "5dc18009055cf1b5d6012477239cef6d499db5eb8e6d691689cd29c66beaca15",
       "purpose": "complete conditional-expression evaluator; native FILE and player iteration with original class, count, experience and percentage rules"
     },
     {
-      "name": "sub_51EAF0",
+      "name": "readMapgenComparison_51EAF0",
       "address": "0x0051EAF0",
       "size": 177,
       "sha256": "6b54e4e557f2f13dd6b80829ddca0ad941d48c6517a7f5b545a6ce4825c6579c",
@@ -31430,7 +31430,7 @@
       "purpose": "Complete original GAME.EXE fill producer body, observed by REA/Ghidra and independently matched to immutable PE bytes; contiguous two-float callback coordinates, original binary32 arithmetic operands, signed bounds, and callback/RNG order for native R305 source-bound regression."
     },
     {
-      "name": "sub_5262F0",
+      "name": "analyzeMapgenPrefab_5262F0",
       "address": "0x005262F0",
       "size": 594,
       "sha256": "fe17067c1ccb22c6ef2ebe0e1303d045ec0f70028da29e38fce99a9f6d95d4d6",
@@ -31465,7 +31465,7 @@
       "purpose": "consume the original scaled integer draws with the two triangular rejection comparisons"
     },
     {
-      "name": "sub_526BC0",
+      "name": "randomFloat32InRange_526BC0",
       "address": "0x00526BC0",
       "size": 48,
       "sha256": "ca34b228f1629b959e5a3208ae08a3e50189abf9f34f62f61de4fccb39f99794",
@@ -32704,14 +32704,14 @@
       "purpose": "the fifteen NOP bytes between Tag create and update"
     },
     {
-      "name": "sub_530250",
+      "name": "updateTagSpell_530250",
       "address": "0x00530250",
       "size": 32,
       "sha256": "8478e70d26df088753eb760e38e327d6d03420f7164d434a5613eca11280e4dd",
       "purpose": "Tag update: end the duration when its target is absent or has object-flag bit 5 set"
     },
     {
-      "name": "sub_530270",
+      "name": "destroyTagSpell_530270",
       "address": "0x00530270",
       "size": 154,
       "sha256": "7c093ee530a423746716084c4924a7f0e83c2b5e400619a83a51c71113d2a359",
@@ -33264,7 +33264,7 @@
       "purpose": "the exact fifteen NOP bytes after hurt-sound scheduling before the next routine at 00532880"
     },
     {
-      "name": "sub_532880",
+      "name": "latchMonsterDamageFrame_532880",
       "address": "0x00532880",
       "size": 33,
       "sha256": "73e524dcc8ceaeacaa15850d264310cd0465da1085324a7de94b6564b55e5b7c",
@@ -33404,7 +33404,7 @@
       "purpose": "the exact decoded direct rel32 call at 005341E0 targeting spell buff removal at 004FF5B0"
     },
     {
-      "name": "sub_534340",
+      "name": "monsterHasInterruptibleAction_534340",
       "address": "0x00534340",
       "size": 72,
       "sha256": "467b1f4802b0cea280b1877cf5404dc002ce82379fc4230951f810b8f8801f4e",
@@ -33418,7 +33418,7 @@
       "purpose": "the exact eight NOP bytes after the NPC weapon-block action predicate before the following routine at 00534390"
     },
     {
-      "name": "sub_534440",
+      "name": "hasLowAggression_534440",
       "address": "0x00534440",
       "size": 38,
       "sha256": "cac926f4037c51da38dfd5b9520859f626b8a1f8d18266949d883fcca87ac4ed",
@@ -33761,14 +33761,14 @@
       "purpose": "Selects and stores the object's damage sound callback. PE32 file offset 0x136CF0."
     },
     {
-      "name": "sub_536D80",
+      "name": "readProjectileCollisionParameter_536D80",
       "address": "0x00536D80",
       "size": 29,
       "sha256": "71a18430ea742f50cb5a811f008acc62769f0dd059f09f04d58bfe6bd65a918a",
       "purpose": "scan one signed decimal integer with percent-d into the first 32-bit word of each shared eight-byte projectile collide record, preserve both words on conversion failure except for a successful first-word store, and return one unconditionally"
     },
     {
-      "name": "sub_536DA0",
+      "name": "readAudioCollisionSound_536DA0",
       "address": "0x00536DA0",
       "size": 61,
       "sha256": "1c44965b16300375965b59e1418c3dcab52123069a2619794b00bc813dc13946",
@@ -33803,7 +33803,7 @@
       "purpose": "tokenize the ManaDrainCollide definition on spaces, store atoi's low unsigned byte at offset zero while preserving the remaining seven bytes, and return one unconditionally after the store"
     },
     {
-      "name": "sub_536E80",
+      "name": "readMonsterArrowCollisionDamage_536E80",
       "address": "0x00536E80",
       "size": 60,
       "sha256": "2b61eef432d91f5b23d82afaf0d5903edaeca816fdbcc973c0a8cd790d250f6a",
@@ -33915,14 +33915,14 @@
       "purpose": "the exact decoded direct rel32 call from Harpoon cleanup after clearing the cached target and before deleting the live Harpoon object"
     },
     {
-      "name": "sub_537760",
+      "name": "objectTraceHitPoint_537760",
       "address": "0x00537760",
       "size": 15,
       "sha256": "e8cb109fd495638b8b15a659c4e8b284098b02413e1df16a78895da2cfebc689",
       "purpose": "return the fixed trace-hit point at 0x00833EB8 only when the full ready dword at 0x00833EC0 is nonzero; the DeathBall-reachable native-pointer path is restored here while the five remaining raw C callers retain a separate ABI32 return boundary"
     },
     {
-      "name": "sub_537770",
+      "name": "dispatchProjectileCollision_537770",
       "address": "0x00537770",
       "size": 223,
       "sha256": "c85797033907eb29b537c5f27e05a39471f705383cfa4c587853faca62159bdc",
@@ -34104,7 +34104,7 @@
       "purpose": "the exact four NOP alignment bytes separating projectile modifier dispatch from fan-chakram auto-equip at 00539FB0"
     },
     {
-      "name": "sub_539FB0",
+      "name": "equipNextFanChakram_539FB0",
       "address": "0x00539FB0",
       "size": 64,
       "sha256": "3de96337d0f34fe18549e5a19bde9f24d7bbcdb506e7113147596bf3de1cda64",
@@ -34209,7 +34209,7 @@
       "purpose": "the exact decoded direct rel32 call that auto-equips an Oblivion item after successful pickup"
     },
     {
-      "name": "sub_53AB90",
+      "name": "applySecondaryWeaponReport_53AB90",
       "address": "0x0053AB90",
       "size": 101,
       "sha256": "027bf4642be3ffa14c734106303d3987dc418c342dbd6e643a134d2dff169680",
@@ -34314,7 +34314,7 @@
       "purpose": "the exact seven NOP alignment bytes separating InvisiblePentagramUpdate from its unit callback at 0053C140"
     },
     {
-      "name": "sub_53C140",
+      "name": "teleportUnitThroughInvisiblePentagram_53C140",
       "address": "0x0053C140",
       "size": 28,
       "sha256": "382054df52bfbaca6e3d9c4bd25ada95885827bde1adfe67ac2d5f7d43303c5b",
@@ -34440,7 +34440,7 @@
       "purpose": "the exact decoded direct rel32 call from NPC armor dequip that applies live item disengage effects and discards the machine return register"
     },
     {
-      "name": "sub_53E430",
+      "name": "dequipArmor_53E430",
       "address": "0x0053E430",
       "size": 239,
       "sha256": "c2201e67d970c3d12e7b7af186cbecdda9f76b5cdae3660d526a216fb70023cf",
@@ -35070,14 +35070,14 @@
       "purpose": "the exact six NOP alignment bytes after callback-name qualification"
     },
     {
-      "name": "sub_5435C0",
+      "name": "qualifyScriptCallbackName_5435C0",
       "address": "0x005435C0",
       "size": 96,
       "sha256": "9029fa45bc580d5f3142aea7c37f9928fd88cbe8758224365bde5b218de4e6d3",
       "purpose": "the complete original callback-name helper formatting a name and three signed decimal qualifiers with a 128-byte result bound"
     },
     {
-      "name": "sub_543620",
+      "name": "qualifyScriptObjectName_543620",
       "address": "0x00543620",
       "size": 83,
       "sha256": "2d47184a73819f58d2841c4cd05dcba2b9769e156ed91d4a6826cee926fab397",
@@ -35301,7 +35301,7 @@
       "purpose": "the complete original ACTION_DEAD update interval used to validate the ordinary non-zombie removal and delayed-delete admission"
     },
     {
-      "name": "sub_544F70",
+      "name": "clearDeadMonsterTargetsAndWaypoints_544F70",
       "address": "0x00544F70",
       "size": 176,
       "sha256": "40c0383d458d1901ca55eff1f5f1694910fecf6fec346b3f167a2eec563c78bb",
@@ -35567,7 +35567,7 @@
       "purpose": "the exact fifteen NOP bytes separating lateral dodge selection from the next monster helper at 00547DB0"
     },
     {
-      "name": "sub_547EE0",
+      "name": "waypointEnabledWithFlags_547EE0",
       "address": "0x00547EE0",
       "size": 44,
       "sha256": "7bc20c48663a58b23024ee68907bc879e2c74bd51c99c7c14abe68dec2e31383",
@@ -35581,14 +35581,14 @@
       "purpose": "the exact four NOP bytes separating waypoint validation from shared path-status consumption"
     },
     {
-      "name": "sub_547F10",
+      "name": "readAndClearWaypointSearchStatus_547F10",
       "address": "0x00547F10",
       "size": 16,
       "sha256": "a6cbd31b4d6e0dc456d5110f105caef699ed9dbfeb0b40e86137a18244fb5cc0",
       "purpose": "return and clear the shared waypoint breadth-first-search status"
     },
     {
-      "name": "sub_547F20",
+      "name": "buildMonsterCoarseWaypointPath_547F20",
       "address": "0x00547F20",
       "size": 80,
       "sha256": "38cd83cee1c4dcf43ae81dbe3607e8f7d2e7ea472da8f66e3d614e74815fe9a7",
@@ -35609,7 +35609,7 @@
       "purpose": "the exact seven NOP bytes separating waypoint breadth-first routing from collision helpers at 00548100"
     },
     {
-      "name": "sub_548100",
+      "name": "openSecretWallOnContact_548100",
       "address": "0x00548100",
       "size": 177,
       "sha256": "09d20eb49334ad101a9ef326b499063c395883118427c547208dc568a3554c59",
@@ -35987,7 +35987,7 @@
       "purpose": "the exact seven NOP bytes after weapon creation before the ArmorCreate routine at 0054C950"
     },
     {
-      "name": "sub_54C950",
+      "name": "initArmorDurability_54C950",
       "address": "0x0054C950",
       "size": 183,
       "sha256": "13f7827192f920954cababd3c79f98be0335275bcbd918803f843a629eb0df4e",
@@ -36001,7 +36001,7 @@
       "purpose": "the exact nine NOP bytes after armor creation before the ObeliskCreate routine at 0054CA10"
     },
     {
-      "name": "sub_54CBD0",
+      "name": "applyQuestDeathPenalty_54CBD0",
       "address": "0x0054CBD0",
       "size": 109,
       "sha256": "b15e7966f497b8e425acf0d38f099a4899b4bbec13ca7c554c70fe3b9c7a2bfa",
@@ -36015,7 +36015,7 @@
       "purpose": "the exact three NOP bytes after the Quest death penalty dispatcher before equipped weapon loss at 0054CC40"
     },
     {
-      "name": "sub_54CC40",
+      "name": "loseQuestWeapon_54CC40",
       "address": "0x0054CC40",
       "size": 238,
       "sha256": "5a53584386ae8e100849c6ddd2cf2ec2154d201b702787b083a55161caa51c5c",
@@ -36029,7 +36029,7 @@
       "purpose": "the exact two NOP bytes after equipped weapon loss before random equipped armor loss at 0054CD30"
     },
     {
-      "name": "sub_54CD30",
+      "name": "loseQuestArmor_54CD30",
       "address": "0x0054CD30",
       "size": 203,
       "sha256": "9247e85f499304daaefbc975fe6c4b3a184bc8952a4896c7aa5c51b0439e1104",
@@ -36162,7 +36162,7 @@
       "purpose": "select the live learned eligible ordinal, clear only its DWORD, load the recipient byte after clearing, send F0/18 with the little-endian ability word and unsequenced/remove-one flags, or retain the final EAX low byte on no-match paths"
     },
     {
-      "name": "sub_54D080",
+      "name": "loseQuestGems_54D080",
       "address": "0x0054D080",
       "size": 545,
       "sha256": "9ca8eb14b89146636bb27199ca79d390cffc3e3cc9d3b75baaf4f92cf6588e89",
@@ -36260,7 +36260,7 @@
       "purpose": "the exact decoded direct rel32 call from object destruction handling to the script callback dispatcher at 00502490"
     },
     {
-      "name": "sub_54E810",
+      "name": "findProjectileSampleObject_54E810",
       "address": "0x0054E810",
       "size": 59,
       "sha256": "82e5eddb31726ef5c14d8deb57aa8e36e5a3dba7cc25d9947ccb9fc7fca3d079",
@@ -36274,7 +36274,7 @@
       "purpose": "the exact five NOP bytes separating projectile object sampling at 0054E810 from its traversal callback at 0054E850"
     },
     {
-      "name": "sub_54E850",
+      "name": "considerProjectileSampleObject_54E850",
       "address": "0x0054E850",
       "size": 216,
       "sha256": "e507ca0c69367651176c9a1c5c501d75bf53bbdd4accff17963c2292c52486dd",
@@ -36589,7 +36589,7 @@
       "purpose": "Reads the pending waypoint head at 0083C800. PE32 file offset 0x179890."
     },
     {
-      "name": "sub_5798A0",
+      "name": "nextPendingWaypoint_5798A0",
       "address": "0x005798A0",
       "size": 18,
       "sha256": "5066d2b3f728a0c9a7f7a5c9a22d7b7dfbc5a218dee1595d04098bd621fd0866",
@@ -36694,7 +36694,7 @@
       "purpose": "Returns the first published waypoint accepted by the namespace-aware script name comparison. PE32 file offset 0x179E30."
     },
     {
-      "name": "sub_579E70",
+      "name": "allocateGeneratedWaypoint_579E70",
       "address": "0x00579E70",
       "size": 31,
       "sha256": "b1023235eece97ad64f16d4576febe9857f4ca974c0d988616938ca7539d04c9",
@@ -36715,7 +36715,7 @@
       "purpose": "Marks a generated waypoint, inserts it at the pending head and registers it in the host map index. PE32 file offset 0x179E90."
     },
     {
-      "name": "sub_579EE0",
+      "name": "waypointHasAnyLinkFlag_579EE0",
       "address": "0x00579EE0",
       "size": 23,
       "sha256": "06ca6b370da4c06da76f9fa0cb2c3a01e2f5f352192d8ef62596f445b9c00c94",
@@ -36834,7 +36834,7 @@
       "purpose": "Checks the local player and drawable, applies the separate Glyph pickup cache and class check, and tests the item's class mask with the original byte shift. PE32 file offset 0x17B450."
     },
     {
-      "name": "sub_57B770",
+      "name": "reflectDeathBallFromDoor_57B770",
       "address": "0x0057B770",
       "size": 146,
       "sha256": "ab858b4ab5a99da6329c790cf084811511964e0270a8c38ea2a5de18ebf4af40",
@@ -40838,28 +40838,28 @@
       "purpose": "Complete original raw death callback, independently executed in both PC53 FPU profiles before native ABI changes; declared world services and their read faults are separately recorded. This seal alone supplies no native-port credit."
     },
     {
-      "name": "sub_54A310",
+      "name": "handleSkeletonDeath_54A310",
       "address": "0x0054A310",
       "size": 124,
       "sha256": "fc81e1cbc8cf0c7d255a3ce89924495fc208b5af1811684b20e7fdffd549f274",
       "purpose": "Complete raw Skeleton death/debris/drop body, independently executed before native-pointer port under PC53/to-zero and PC53/nearest; padding excluded. Earlier constituent call-site seals are retained."
     },
     {
-      "name": "sub_54A390",
+      "name": "dropMonsterItemsAndPlayDeathSound_54A390",
       "address": "0x0054A390",
       "size": 297,
       "sha256": "a7456c5dea5f19a123f5570f4e705d30fd1e44f4d3d497b43481ef88f2c227e8",
       "purpose": "Complete raw Skeleton death/debris/drop body, independently executed before native-pointer port under PC53/to-zero and PC53/nearest; padding excluded. Earlier constituent call-site seals are retained."
     },
     {
-      "name": "sub_54A4C0",
+      "name": "spawnSkeletonDeathDebris_54A4C0",
       "address": "0x0054A4C0",
       "size": 644,
       "sha256": "ed201956c5e80ca9a6581eccaf71698954cd9ab249da5c07a6e4c0a25eb061fd",
       "purpose": "Complete raw Skeleton death/debris/drop body, independently executed before native-pointer port under PC53/to-zero and PC53/nearest; padding excluded. Earlier constituent call-site seals are retained."
     },
     {
-      "name": "sub_54A750",
+      "name": "handleSkeletonLordDeath_54A750",
       "address": "0x0054A750",
       "size": 124,
       "sha256": "3f9bd64fe0debb63b37176b6c1f0bf6aee4d760ebd2ba096b1d4be8c1062a51b",
@@ -40915,14 +40915,14 @@
       "purpose": "complete original raw Skull/ArrowTrap body; executed for independent 753-input PC53 tozero/nearest references before native C entry changes, including original callbacks/reentry/faults; excludes following alignment and standalone RET stubs"
     },
     {
-      "name": "sub_54FBB0",
+      "name": "updateSkullTrapArming_54FBB0",
       "address": "0x0054FBB0",
       "size": 51,
       "sha256": "42356876554beba9c143631ba4fdc958744d9a73fe567ff437c1d75423e0d5e0",
       "purpose": "complete original raw Skull/ArrowTrap body; executed for independent 753-input PC53 tozero/nearest references before native C entry changes, including original callbacks/reentry/faults; excludes following alignment and standalone RET stubs"
     },
     {
-      "name": "sub_54FBF0",
+      "name": "scanSkullTrapTargets_54FBF0",
       "address": "0x0054FBF0",
       "size": 94,
       "sha256": "215b664efef388461519e9d1e18a74d13ec447b2a1b7d7574a05fc32e82cc9d8",

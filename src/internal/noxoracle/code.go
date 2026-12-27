@@ -3,6 +3,7 @@ package main
 import (
 	"crypto/sha256"
 	"debug/pe"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -17,12 +18,13 @@ import (
 const codeManifestSchema = "opennox-game-exe-code-v2"
 
 type codeRecord struct {
-	Name              string `json:"name"`
-	Address           string `json:"address"`
-	Size              uint32 `json:"size"`
-	SHA256            string `json:"sha256"`
-	Purpose           string `json:"purpose"`
-	ExecutableSection bool   `json:"executable_section,omitempty"`
+	Name                string `json:"name"`
+	Address             string `json:"address"`
+	Size                uint32 `json:"size"`
+	SHA256              string `json:"sha256"`
+	Purpose             string `json:"purpose"`
+	ExecutableSection   bool   `json:"executable_section,omitempty"`
+	CallbackTableStride uint32 `json:"callback_table_stride,omitempty"`
 }
 
 type codeManifest struct {
@@ -37,7 +39,15 @@ type codeManifest struct {
 	Data                   []codeRecord `json:"data,omitempty"`
 }
 
-func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeManifest, error) {
+type codeVerification struct {
+	OracleID        string
+	CodeRanges      int
+	DataRanges      int
+	CallbackTables  int
+	CallbackEntries int
+}
+
+func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerification, error) {
 	m, err := readCodeManifest(manifestPath)
 	if err != nil {
 		return nil, err
@@ -92,6 +102,7 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeManif
 		return nil, fmt.Errorf("%s image base is %#x, want %s", m.Path, oh.ImageBase, m.ImageBase)
 	}
 
+	functionStarts := make(map[uint64]struct{}, len(m.Functions))
 	for _, rec := range m.Functions {
 		va, _ := parseCodeAddress(rec.Address)
 		data, section, err := readCodeRange(f, va, rec.Size)
@@ -102,7 +113,10 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeManif
 		if hex.EncodeToString(got[:]) != rec.SHA256 {
 			return nil, fmt.Errorf("%s at %s in %s has SHA-256 %x, want %s", rec.Name, rec.Address, section, got, rec.SHA256)
 		}
+		functionStarts[va] = struct{}{}
 	}
+	callbackStarts := make(map[uint64]struct{})
+	callbackTables := 0
 	for _, rec := range m.Data {
 		va, _ := parseCodeAddress(rec.Address)
 		// Some original jump tables are data embedded in .text. Require an
@@ -116,8 +130,48 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeManif
 		if hex.EncodeToString(got[:]) != rec.SHA256 {
 			return nil, fmt.Errorf("%s at %s in %s has SHA-256 %x, want %s", rec.Name, rec.Address, section, got, rec.SHA256)
 		}
+		if rec.CallbackTableStride != 0 {
+			if err := verifyCallbackTable(f, data, int(rec.CallbackTableStride), functionStarts, callbackStarts); err != nil {
+				return nil, fmt.Errorf("%s at %s: %w", rec.Name, rec.Address, err)
+			}
+			callbackTables++
+		}
 	}
-	return m, nil
+	return &codeVerification{
+		OracleID:        m.OracleID,
+		CodeRanges:      len(m.Functions),
+		DataRanges:      len(m.Data),
+		CallbackTables:  callbackTables,
+		CallbackEntries: len(callbackStarts),
+	}, nil
+}
+
+// verifyCallbackTable reads the name and function pointers at the front of each
+// original PE32 record. A zero callback is a valid named registration.
+func verifyCallbackTable(f *pe.File, data []byte, stride int, functionStarts, callbackStarts map[uint64]struct{}) error {
+	end := len(data) - stride
+	for _, value := range data[end:] {
+		if value != 0 {
+			return errors.New("callback table is missing its zero terminator")
+		}
+	}
+	for offset := 0; offset < end; offset += stride {
+		row := data[offset : offset+stride]
+		name := binary.LittleEndian.Uint32(row)
+		firstByte, _, err := readDataRange(f, uint64(name), 1)
+		if err != nil || firstByte[0] == 0 {
+			return fmt.Errorf("callback row %d has invalid name pointer %#08x", offset/stride, name)
+		}
+		entry := uint64(binary.LittleEndian.Uint32(row[4:]))
+		if entry == 0 {
+			continue
+		}
+		if _, ok := functionStarts[entry]; !ok {
+			return fmt.Errorf("callback row %d points to unregistered function start 0x%08X", offset/stride, entry)
+		}
+		callbackStarts[entry] = struct{}{}
+	}
+	return nil
 }
 
 func readCodeManifest(name string) (*codeManifest, error) {
@@ -204,6 +258,14 @@ func validateCodeRecords(kind string, records []codeRecord, base uint64, names m
 		end := va + uint64(rec.Size)
 		if end < va {
 			return fmt.Errorf("%s range overflow for %q", kind, rec.Name)
+		}
+		if stride := rec.CallbackTableStride; stride != 0 {
+			if kind != "data" || rec.ExecutableSection {
+				return fmt.Errorf("callback_table_stride is only valid for non-executable data records: %q", rec.Name)
+			}
+			if stride < 8 || stride%4 != 0 || rec.Size%stride != 0 || rec.Size/stride < 2 {
+				return fmt.Errorf("invalid callback table stride %d for %q", stride, rec.Name)
+			}
 		}
 		if !allowOverlaps && i > 0 && va < previousEnd {
 			return fmt.Errorf("%s ranges are not sorted and disjoint at %q", kind, rec.Name)

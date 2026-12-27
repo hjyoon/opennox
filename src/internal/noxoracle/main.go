@@ -110,11 +110,14 @@ func run(args []string, stdout io.Writer) error {
 		if fs.NArg() != 0 || *root == "" || *manifestPath == "" || *oracleManifestPath == "" {
 			return errors.New("code-verify requires -root, -manifest, and -oracle-manifest")
 		}
-		m, err := verifyCodeOracle(*root, *manifestPath, *oracleManifestPath)
+		result, err := verifyCodeOracle(*root, *manifestPath, *oracleManifestPath)
 		if err != nil {
 			return err
 		}
-		fmt.Fprintf(stdout, "verified %s: %d GAME.EXE code ranges, %d data ranges\n", m.OracleID, len(m.Functions), len(m.Data))
+		fmt.Fprintf(stdout, "verified %s: %d GAME.EXE code ranges, %d data ranges\n", result.OracleID, result.CodeRanges, result.DataRanges)
+		if result.CallbackTables != 0 {
+			fmt.Fprintf(stdout, "verified %d distinct callback starts in %d original registration tables\n", result.CallbackEntries, result.CallbackTables)
+		}
 		return nil
 
 	default:

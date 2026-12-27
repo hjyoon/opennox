@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"debug/pe"
+	"encoding/binary"
 	"strings"
 	"testing"
 )
@@ -47,6 +48,19 @@ func TestValidateCodeManifest(t *testing.T) {
 			name: "duplicate name across kinds",
 			edit: func(m *codeManifest) { m.Data[0].Name = m.Functions[0].Name },
 			want: "duplicate data name",
+		},
+		{
+			name: "callback table with a partial row",
+			edit: func(m *codeManifest) { m.Data[0].CallbackTableStride = 12 },
+			want: "invalid callback table stride",
+		},
+		{
+			name: "callback table in executable section",
+			edit: func(m *codeManifest) {
+				m.Data[0].CallbackTableStride = 8
+				m.Data[0].ExecutableSection = true
+			},
+			want: "only valid for non-executable data",
 		},
 	}
 	for _, tc := range tests {
@@ -125,6 +139,43 @@ func TestReadCodeRange(t *testing.T) {
 	}
 	if _, _, err := readDataRange(f, 0x00401001, 1); err == nil || !strings.Contains(err.Error(), "data range is in an executable") {
 		t.Fatalf("executable data read error = %v", err)
+	}
+}
+
+func TestVerifyCallbackTableRequiresExactFunctionStarts(t *testing.T) {
+	const (
+		label = 0x00402000
+		entry = 0x00401000
+	)
+	f := &pe.File{
+		OptionalHeader: &pe.OptionalHeader32{ImageBase: 0x00400000},
+		Sections: []*pe.Section{{
+			SectionHeader: pe.SectionHeader{Name: ".data", VirtualAddress: 0x2000, Size: 2},
+			ReaderAt:      bytes.NewReader([]byte{'A', 0}),
+		}},
+	}
+	const stride = 12
+	table := make([]byte, 4*stride)
+	for i := 0; i < 3; i++ {
+		binary.LittleEndian.PutUint32(table[i*stride:], label)
+	}
+	binary.LittleEndian.PutUint32(table[4:], entry)
+	binary.LittleEndian.PutUint32(table[stride+4:], entry)
+	starts := map[uint64]struct{}{entry: {}}
+	targets := make(map[uint64]struct{})
+	if err := verifyCallbackTable(f, table, stride, starts, targets); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := targets[entry]; !ok || len(targets) != 1 {
+		t.Fatalf("callback aliases and null target resolved to %v", targets)
+	}
+	binary.LittleEndian.PutUint32(table[4:], entry+1)
+	if err := verifyCallbackTable(f, table, stride, starts, targets); err == nil || !strings.Contains(err.Error(), "unregistered function start 0x00401001") {
+		t.Fatalf("interior callback target = %v, want unregistered start", err)
+	}
+	table[len(table)-1] = 1
+	if err := verifyCallbackTable(f, table, stride, starts, targets); err == nil || !strings.Contains(err.Error(), "zero terminator") {
+		t.Fatalf("callback terminator = %v, want invalid terminator", err)
 	}
 }
 

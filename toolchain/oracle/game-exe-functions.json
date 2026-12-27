@@ -1155,6 +1155,27 @@
       "purpose": "Compare both signed DWORD point coordinates against inclusive rectangle limits. Called by the inventory hover selector and Quest status icons."
     },
     {
+      "name": "TransferWindowWalls_4292C0",
+      "address": "0x004292C0",
+      "size": 392,
+      "sha256": "2d79b6b5281dc74584b2fd8c97e87909046b93458fb6fde4f1c07aebf55afdc4",
+      "purpose": "Original map section transfer callback registered as WindowWalls in the row at 00598250."
+    },
+    {
+      "name": "TransferDestructibleWalls_429530",
+      "address": "0x00429530",
+      "size": 427,
+      "sha256": "4965401f5305df582577d81797318b1fa0bc520752fbe29fdca2dca86b221d26",
+      "purpose": "Original map section transfer callback registered as DestructableWalls in the row at 00598238."
+    },
+    {
+      "name": "TransferMapInfo_42A6E0",
+      "address": "0x0042A6E0",
+      "size": 464,
+      "sha256": "de8edb4a124c4786dcbde0113ffb2624bb099424b41f4668437a73882c188965",
+      "purpose": "Original map section transfer callback registered as MapInfo in the row at 00598218."
+    },
+    {
       "name": "setParticleColor_433F10",
       "address": "0x00433F10",
       "size": 302,
@@ -5633,6 +5654,279 @@
       "size": 29,
       "sha256": "59319e17bd8d2a5cfd79d3d614ee38e8da10c91259559ac1611f0a670f30460d",
       "purpose": "Destroys the General panel, clears its root, and closes Performance Options."
+    },
+    {
+      "name": "ParticleDraw_4AFE80",
+      "address": "0x004AFE80",
+      "size": 47,
+      "sha256": "efcb65b1db2e4725cca4e1d3dc0dbca26c48821c8dd3cc1355eea18e74fd2a56",
+      "purpose": "Original client drawable rendering callback registered as ParticleDraw in the row at 005A3728."
+    },
+    {
+      "name": "HarpoonRopeDraw_4B61F0",
+      "address": "0x004B61F0",
+      "size": 435,
+      "sha256": "9ad9be65f7b6a13c6dcdea3d1ec92abfbf571192e1cf04b3f105d49f977f759e",
+      "purpose": "Original client drawable rendering callback registered as HarpoonRopeDraw in the row at 005A3968."
+    },
+    {
+      "name": "HarpoonDraw_4B64A0",
+      "address": "0x004B64A0",
+      "size": 19,
+      "sha256": "766763f8c897b1e46e47cea3c19fcbaba367642fd7a1febc084837f735e2805f",
+      "purpose": "Original client drawable rendering callback registered as HarpoonDraw in the row at 005A3958."
+    },
+    {
+      "name": "MagicSparkleDraw_4B6B00",
+      "address": "0x004B6B00",
+      "size": 92,
+      "sha256": "f7dcabc7dae739324a0fb210e4f9b3c02eae3381c68ce42f6c355d420a299f53",
+      "purpose": "Original client drawable rendering callback registered as MagicSparkleDraw in the row at 005A3808."
+    },
+    {
+      "name": "PixieDraw_4B6E80",
+      "address": "0x004B6E80",
+      "size": 348,
+      "sha256": "4157aca9d780a3fd4eb1b95aa22aecbb3140c198de69983aceb4c7be449695e5",
+      "purpose": "Original client drawable rendering callback registered as PixieDraw in the row at 005A3708."
+    },
+    {
+      "name": "PixieDustDraw_4B6FE0",
+      "address": "0x004B6FE0",
+      "size": 92,
+      "sha256": "e9320989de750207819a5bc3e07cd7ff9ad6237c874169c029d51d09336c8038",
+      "purpose": "Original client drawable rendering callback registered as PixieDustDraw in the row at 005A3718."
+    },
+    {
+      "name": "RainOrbDraw_4B7310",
+      "address": "0x004B7310",
+      "size": 556,
+      "sha256": "5579181978256e3b6118815e2717a8b48ff5e65fb185e39daa8995b3af6f61ad",
+      "purpose": "Original client drawable rendering callback registered as RainOrbDraw in the row at 005A3948."
+    },
+    {
+      "name": "LevelUpDraw_4B7700",
+      "address": "0x004B7700",
+      "size": 52,
+      "sha256": "e453f3c163c9f5fa59187ead88b74a90dfaf47eb65be786729c1dd4ba5aec700",
+      "purpose": "Original client drawable rendering callback registered as LevelUpDraw in the row at 005A3928."
+    },
+    {
+      "name": "OblivionUpDraw_4B77D0",
+      "address": "0x004B77D0",
+      "size": 52,
+      "sha256": "2115694f4b234345f83904a0a7539091dfc8b1f4ea2774626989195561a4dce5",
+      "purpose": "Original client drawable rendering callback registered as OblivionUpDraw in the row at 005A3938."
+    },
+    {
+      "name": "BlueRainDraw_4B7810",
+      "address": "0x004B7810",
+      "size": 272,
+      "sha256": "fdd6f80bd74319acc63856c5b3a77cd5d78fe6d500b4b774f0bea22ab618b87a",
+      "purpose": "Original client drawable rendering callback registered as BlueRainDraw in the row at 005A3918."
+    },
+    {
+      "name": "UndeadKillerDraw_4B7A80",
+      "address": "0x004B7A80",
+      "size": 408,
+      "sha256": "26ef23ba32d7fbc65f07446f01d1bf761be22d21650be6a5a2500ff5f2e8374c",
+      "purpose": "Original client drawable rendering callback registered as UndeadKillerDraw in the row at 005A38C8."
+    },
+    {
+      "name": "ReleasedSoulDraw_4B7C20",
+      "address": "0x004B7C20",
+      "size": 19,
+      "sha256": "909c5fb5dfac6621a58755c73e0c6a38f80b805e7d15b7366862510ad093e7ec",
+      "purpose": "Original client drawable rendering callback registered as ReleasedSoulDraw in the row at 005A38B8."
+    },
+    {
+      "name": "SphericalShieldDraw_4B8020",
+      "address": "0x004B8020",
+      "size": 105,
+      "sha256": "680b39300c2824188c3a287a63954810dab698d4caddda879f19ab0b42cbc75d",
+      "purpose": "Original client drawable rendering callback registered as SphericalShieldDraw in the row at 005A3898."
+    },
+    {
+      "name": "PlayerDraw_4B8270",
+      "address": "0x004B8270",
+      "size": 1773,
+      "sha256": "b37bfd7d1170077857580a1eacbda9b69a1781500b5e651833d685747da63f7b",
+      "purpose": "Original client drawable rendering callback registered as PlayerDraw in the row at 005A35E8. Its equipment branches have continuations in the reference executable's optimus section."
+    },
+    {
+      "name": "BaseDraw_4B95B0",
+      "address": "0x004B95B0",
+      "size": 24,
+      "sha256": "aff98c72b0ee087e57d4d5c5f0e0fcf7ac34a2f2117ebe4cd6f920c9a2f43d91",
+      "purpose": "Original client drawable rendering callback registered as BaseDraw in the row at 005A3878."
+    },
+    {
+      "name": "WeaponDraw_4B9690",
+      "address": "0x004B9690",
+      "size": 27,
+      "sha256": "b2303da1dfe9f1e58f1a2555bb9be2971a0c0b8eee22e191c91ed0656f1c2e61",
+      "purpose": "Original client drawable rendering callback registered as WeaponDraw in the row at 005A3828."
+    },
+    {
+      "name": "WeaponAnimateDraw_4B96B0",
+      "address": "0x004B96B0",
+      "size": 27,
+      "sha256": "9522f76583d75761176339bce6a1f8d6cfc33532427313f77f342674693d1bb8",
+      "purpose": "Original client drawable rendering callback registered as WeaponAnimateDraw in the row at 005A3848."
+    },
+    {
+      "name": "ArmorDraw_4B96D0",
+      "address": "0x004B96D0",
+      "size": 27,
+      "sha256": "0c5fb0a8d4f71da6f5191c9567719fd07c0c8f0ebb256073d00ec30d06aed00e",
+      "purpose": "Original client drawable rendering callback registered as ArmorDraw in the row at 005A3838."
+    },
+    {
+      "name": "ArmorAnimateDraw_4B9770",
+      "address": "0x004B9770",
+      "size": 27,
+      "sha256": "ac3d5b1d53084c837ba615ff9261b5ec5547ee2a06dbc3b7072d8b8927488e69",
+      "purpose": "Original client drawable rendering callback registered as ArmorAnimateDraw in the row at 005A3858."
+    },
+    {
+      "name": "DrainManaDraw_4B9B40",
+      "address": "0x004B9B40",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Original client drawable rendering callback registered as DrainManaDraw in the row at 005A3798."
+    },
+    {
+      "name": "BoulderDraw_4B9B50",
+      "address": "0x004B9B50",
+      "size": 273,
+      "sha256": "a34dfb29550a95ba49948d66c6d98d820176a52a30e2a6327628d8d6b0f4e0fe",
+      "purpose": "Original client drawable rendering callback registered as BoulderDraw in the row at 005A3788."
+    },
+    {
+      "name": "GlyphDraw_4B9C70",
+      "address": "0x004B9C70",
+      "size": 252,
+      "sha256": "383788349d417e173ea84e03ed89f2cfb081ff4443e77bc9d9e5f353c9509c20",
+      "purpose": "Original client drawable rendering callback registered as GlyphDraw in the row at 005A3778."
+    },
+    {
+      "name": "SpiderSpitDraw_4B9D70",
+      "address": "0x004B9D70",
+      "size": 350,
+      "sha256": "56f8a2d5344cb6018a415da9a935a2cbeebc33f475d9f7d07659c9a6ba2ca205",
+      "purpose": "Original client drawable rendering callback registered as SpiderSpitDraw in the row at 005A3768."
+    },
+    {
+      "name": "BlackPowderDraw_4B9ED0",
+      "address": "0x004B9ED0",
+      "size": 119,
+      "sha256": "a3c414689eadf6db0661143865bc9812ba12c6709c5cfa84d516885c57b32943",
+      "purpose": "Original client drawable rendering callback registered as BlackPowderDraw in the row at 005A3758."
+    },
+    {
+      "name": "VortexDraw_4B9F50",
+      "address": "0x004B9F50",
+      "size": 723,
+      "sha256": "40715b6b96e86916261c0bd9b26d2df41bd776f7c30cda4a2cb44ef02092e66b",
+      "purpose": "Original client drawable rendering callback registered as VortexDraw in the row at 005A3748."
+    },
+    {
+      "name": "PlasmaDraw_4BA980",
+      "address": "0x004BA980",
+      "size": 429,
+      "sha256": "62bf51306c49741bcb61f23d8a9eb29172fcaba73263d4acc8d8bb831fc24305",
+      "purpose": "Original client drawable rendering callback registered as PlasmaDraw in the row at 005A3668."
+    },
+    {
+      "name": "LightningDraw_4BAC80",
+      "address": "0x004BAC80",
+      "size": 474,
+      "sha256": "134fb44543d36cd0503201305ad562f4a886f17b2f3e62ab935cc721f8d6a75b",
+      "purpose": "Original client drawable rendering callback registered as LightningDraw in the row at 005A3628."
+    },
+    {
+      "name": "ChainLightningBoltDraw_4BB3F0",
+      "address": "0x004BB3F0",
+      "size": 468,
+      "sha256": "d6ce58ef746440379bf5b0b22a6c8655ae4d87b78e73d60ea6e33a83dc9d7560",
+      "purpose": "Original client drawable rendering callback registered as ChainLightningBoltDraw in the row at 005A3638."
+    },
+    {
+      "name": "EnergyBoltDraw_4BB5D0",
+      "address": "0x004BB5D0",
+      "size": 472,
+      "sha256": "1715030e3d7551abd9d9d368f0648136aed08a787df4bcca6f0b31bdea57ef6d",
+      "purpose": "Original client drawable rendering callback registered as EnergyBoltDraw in the row at 005A3648."
+    },
+    {
+      "name": "GreenBoltDraw_4BB7B0",
+      "address": "0x004BB7B0",
+      "size": 521,
+      "sha256": "bc4e9048f9598d8f6898b1c2a5685c7bab2e65797828a7da57c00b562467050d",
+      "purpose": "Original client drawable rendering callback registered as GreenBoltDraw in the row at 005A3658."
+    },
+    {
+      "name": "SlaveDraw_4BBD30",
+      "address": "0x004BBD30",
+      "size": 47,
+      "sha256": "94156ddb5c1173c870b15f0e946794bbed44fda70900bb86e2d22d64a5ace937",
+      "purpose": "Original client drawable rendering callback registered as SlaveDraw in the row at 005A35F8."
+    },
+    {
+      "name": "AnimateStateDraw_4BBF10",
+      "address": "0x004BBF10",
+      "size": 117,
+      "sha256": "37d47879619a503f1191d944320bb4fd339b853f46f646a75eb33dd82f7011e0",
+      "purpose": "Original client drawable rendering callback registered as AnimateStateDraw in the row at 005A35D8."
+    },
+    {
+      "name": "MaidenDraw_4BBF90",
+      "address": "0x004BBF90",
+      "size": 226,
+      "sha256": "6eaa529742c365dec8394e31fe163eb12423670a3949ad764e1512b3224008ff",
+      "purpose": "Original client drawable rendering callback registered as MaidenDraw in the row at 005A35C8."
+    },
+    {
+      "name": "MonsterDraw_4BC180",
+      "address": "0x004BC180",
+      "size": 782,
+      "sha256": "dbd62ac93e8762f520268c8c5108403c24cadee1c98bfc4343fe997c28c01266",
+      "purpose": "Original client drawable rendering callback registered as MonsterDraw in the row at 005A35B8."
+    },
+    {
+      "name": "VectorAnimateDraw_4BC700",
+      "address": "0x004BC700",
+      "size": 26,
+      "sha256": "44e99ca7838400ecb4e3a81cdcb6dd021f9cf5b72265082ba6af49621dfc3e94",
+      "purpose": "Original client drawable rendering callback registered as VectorAnimateDraw in the row at 005A35A8."
+    },
+    {
+      "name": "MonsterGeneratorUpdateDraw_4BC920",
+      "address": "0x004BC920",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Original client drawable update callback registered as MonsterGeneratorUpdateDraw in the row at 005B1CA0."
+    },
+    {
+      "name": "StaticDraw_4BCC20",
+      "address": "0x004BCC20",
+      "size": 54,
+      "sha256": "81996dca3d99f7829a71fa0d85d301d0a393e48cfdb6d167c076911a4872b1c5",
+      "purpose": "Original client drawable rendering callback registered as StaticDraw in the row at 005A3548."
+    },
+    {
+      "name": "StaticRandomDraw_4BCC60",
+      "address": "0x004BCC60",
+      "size": 43,
+      "sha256": "5733b7e23bde5ae35452bd7842cf18e23d4c4a2ecc0e78ed8a06fa90dbe92d57",
+      "purpose": "Original client drawable rendering callback registered as StaticRandomDraw in the row at 005A3558."
+    },
+    {
+      "name": "DebugDraw_4BCC90",
+      "address": "0x004BCC90",
+      "size": 889,
+      "sha256": "adfa15bd244c8abc3288cb2ef5761fd4e55101efc53b6a2f156be3cc9df39f7c",
+      "purpose": "Original client drawable rendering callback registered as DebugDraw in the row at 005A3538."
     },
     {
       "name": "CloseServerPerformanceOptions_4BE610",
@@ -14371,6 +14665,13 @@
       "purpose": "Derived radius-conversion prefix of004CCAC0, not a full function: original419D40 loads a binary32 record and419A70 converts it to signed DWORD, retaining integer-indefinite for invalid input under the explicit gameplay chop context. Native balance closure and actual charge are independently tested."
     },
     {
+      "name": "UndeadKillerClientUpdate_4CCCF0",
+      "address": "0x004CCCF0",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Original client drawable update callback registered as UndeadKillerClientUpdate in the row at 005B1C80."
+    },
+    {
       "name": "updateMeteorDrawable_4CCD00",
       "address": "0x004CCD00",
       "size": 168,
@@ -16604,6 +16905,27 @@
       "purpose": "the exact four NOP bytes after the regeneration callback"
     },
     {
+      "name": "ResilienceEffect_4E03A0",
+      "address": "0x004E03A0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Original defense effect callback registered as ResilienceEffect in the row at 0058D998. This callback immediately returns."
+    },
+    {
+      "name": "BreakingEffect_4E03B0",
+      "address": "0x004E03B0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Original defense effect callback registered as BreakingEffect in the row at 0058D9BC. This callback immediately returns."
+    },
+    {
+      "name": "PunctureProneEffect_4E03C0",
+      "address": "0x004E03C0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Original defense effect callback registered as PunctureProneEffect in the row at 0058D9C8. This callback immediately returns."
+    },
+    {
       "name": "nox_xxx_inversionEffect_4E03D0",
       "address": "0x004E03D0",
       "size": 22,
@@ -16623,6 +16945,69 @@
       "size": 22,
       "sha256": "0ea4bb7047e57a59eaa5ee0ebf55591a37f990c49ab8cde7aae8bafdc3924a9f",
       "purpose": "write and return one exactly when the modifier's signed strength at offset 96 is below one, preserving read-before-output-store order and leaving the other callback arguments unused"
+    },
+    {
+      "name": "StunEffect_4E04D0",
+      "address": "0x004E04D0",
+      "size": 118,
+      "sha256": "fa9bfa4504c8be67bc5650ef2aee0e12f32a3bfa351b904c92e0a8727c900438",
+      "purpose": "Original attack effect callback registered as StunEffect in the row at 0058D8B4."
+    },
+    {
+      "name": "FireEffect_4E0550",
+      "address": "0x004E0550",
+      "size": 94,
+      "sha256": "b3a0c2b396121483dbf2b794414edfafb181db9d01b80f28bc8127029bf3588f",
+      "purpose": "Original attack effect callback registered as FireEffect in the row at 0058D8C0."
+    },
+    {
+      "name": "FireRingEffect_4E05B0",
+      "address": "0x004E05B0",
+      "size": 63,
+      "sha256": "3247df958949476624e86ad981bbb86626a7170a723138e35de9a8c4c7e5230d",
+      "purpose": "Original attack effect callback registered as FireRingEffect in the row at 0058D8CC."
+    },
+    {
+      "name": "BlueFireRingEffect_4E05F0",
+      "address": "0x004E05F0",
+      "size": 63,
+      "sha256": "6297809d05967fb150ad954cc528e2010c3c145b87cd5d244d5ccc478b214cd3",
+      "purpose": "Original attack effect callback registered as BlueFireRingEffect in the row at 0058D8D8."
+    },
+    {
+      "name": "FrostEffect_4E0630",
+      "address": "0x004E0630",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Original attack effect callback registered as FrostEffect in the row at 0058D8E4. This callback immediately returns."
+    },
+    {
+      "name": "RecoilEffect_4E0640",
+      "address": "0x004E0640",
+      "size": 41,
+      "sha256": "9feb480ebe08cf452dd64c9eddf2fe218eb2173626da7015a263044d7755605c",
+      "purpose": "Original attack effect callback registered as RecoilEffect in the row at 0058D8F0."
+    },
+    {
+      "name": "ConfuseEffect_4E0670",
+      "address": "0x004E0670",
+      "size": 118,
+      "sha256": "48f122a0493b6e6e06293e940997c3fdc9d4ef30c1f960845f706715f1118e63",
+      "purpose": "Original attack effect callback registered as ConfuseEffect in the row at 0058D8FC."
+    },
+    {
+      "name": "LightningEffect_4E06F0",
+      "address": "0x004E06F0",
+      "size": 75,
+      "sha256": "352081796e0ff01966ee7e0d7a3effa003249c7d015b4637adb70385e534bb4f",
+      "purpose": "Original attack effect callback registered as LightningEffect in the row at 0058D908."
+    },
+    {
+      "name": "DrainManaEffect_4E0740",
+      "address": "0x004E0740",
+      "size": 120,
+      "sha256": "824367392d4bd621002fc4d4e07a578ddae9423a942ef40ed36a4e52bbb206b4",
+      "purpose": "Original attack effect callback registered as DrainManaEffect in the row at 0058D914."
     },
     {
       "name": "nox_xxx_unitGetOldMana_4EEC80_call_4E0778",
@@ -16660,6 +17045,13 @@
       "purpose": "the exact decoded direct rel32 call from mana transfer that adds the source's available amount after subtracting it"
     },
     {
+      "name": "VampirismEffect_4E07C0",
+      "address": "0x004E07C0",
+      "size": 129,
+      "sha256": "27e8349e595e9fad95bc10fae2a7c14f7dded22531ed49d9ac1d900bed293628",
+      "purpose": "Original attack effect callback registered as VampirismEffect in the row at 0058D920."
+    },
+    {
       "name": "nox_xxx_unitGetHP_4EE780_call_4E080E",
       "address": "0x004E080E",
       "size": 5,
@@ -16667,11 +17059,25 @@
       "purpose": "the exact decoded direct rel32 call from VampirismEffect that caps transferred health by the victim's current HP"
     },
     {
+      "name": "PoisonEffect_4E0850",
+      "address": "0x004E0850",
+      "size": 133,
+      "sha256": "8fc76f702ef6e0413720b05df64e06ddf5a9ec7b7a4d6c760ab95a6083d82b6b",
+      "purpose": "Original attack effect callback registered as PoisonEffect in the row at 0058D92C."
+    },
+    {
       "name": "nox_xxx_activatePoison_4EE7E0_call_4E0895",
       "address": "0x004E0895",
       "size": 5,
       "sha256": "7f8244e46be96ff5b8fd617e6e9192cbd998269e4381816437b8d69b3b0c27df",
       "purpose": "the exact decoded direct rel32 call from PoisonEffect that passes increment one and the live effect cap, then gates player feedback on the activation result"
+    },
+    {
+      "name": "SympathyEffect_4E08E0",
+      "address": "0x004E08E0",
+      "size": 93,
+      "sha256": "2e50f5cffb2a7b432f5454def3ac50ba0f123e34d1fc6659ee7cefa74a0a6c9d",
+      "purpose": "Original attack effect callback registered as SympathyEffect in the row at 0058D944."
     },
     {
       "name": "nox_xxx_unitGetHP_4EE780_call_4E090E",
@@ -16688,6 +17094,13 @@
       "purpose": "the exact decoded direct rel32 call from SympathyEffect that applies its x87-converted damage to the target"
     },
     {
+      "name": "PanicEffect_4E0940",
+      "address": "0x004E0940",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Original attack effect callback registered as PanicEffect in the row at 0058D938. This callback immediately returns."
+    },
+    {
       "name": "ReadinessEffectIdentity_4E0950",
       "address": "0x004E0950",
       "size": 1,
@@ -16700,6 +17113,13 @@
       "size": 68,
       "sha256": "dd2e32642e9c728d4d6c6efb83957760d70c9cc4d7054fbc042d32e3db9319a8",
       "purpose": "Looks for the Readiness identity in the item's two enchantment slots and returns the matched strength."
+    },
+    {
+      "name": "ReplenishmentEffect_4E09D0",
+      "address": "0x004E09D0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Original attack effect callback registered as ReplenishmentEffect in the row at 0058D968. This callback immediately returns."
     },
     {
       "name": "nox_xxx_projectileReflect_4E0A70",
@@ -16931,6 +17351,13 @@
       "size": 56,
       "sha256": "77db4b7fc2ed8ecbe27b17b67a200cb0cc896a8732d088d4a0616e8d9c1152f7",
       "purpose": "Dispatches the fixed high damage value for the accepted damage types."
+    },
+    {
+      "name": "MonsterGeneratorDamage_4E27D0",
+      "address": "0x004E27D0",
+      "size": 468,
+      "sha256": "cd12035dc94af44fc34d9eb3fcec0e8b0f1e679ef1b046f96712a1b0061b3349",
+      "purpose": "Original object damage callback registered as MonsterGeneratorDamage in the row at 005CA0A8."
     },
     {
       "name": "nox_xxx_unitGetHP_4EE780_call_4E28A8",
@@ -26019,6 +26446,13 @@
       "purpose": "the exact twelve NOP bytes separating temporary map-object removal from ObjectData section transfer"
     },
     {
+      "name": "TransferMapObjectData_504CF0",
+      "address": "0x00504CF0",
+      "size": 665,
+      "sha256": "ba45639f1d20f090a748209edb4779d209e798ba836853e8a13aafa193131d12",
+      "purpose": "Original map section transfer callback registered as ObjectData in the row at 00598290."
+    },
+    {
       "name": "nox_xxx_servMapLoadPlaceObj_4F3F50_call_504F37",
       "address": "0x00504F37",
       "size": 5,
@@ -27207,6 +27641,13 @@
       "size": 807,
       "sha256": "0207804f1eea069a5a801d780d1fe7023e579539c09acb23c23aaa4de9c23b81",
       "purpose": "the original MonsterDie suffix after the already sealed drop-all-items call through the next function boundary at 0050A850"
+    },
+    {
+      "name": "MonsterUpdate_50A5C0",
+      "address": "0x0050A5C0",
+      "size": 652,
+      "sha256": "47d666496c792c6788a340391bf27b3b3e47c7d08995db0f1d5289b225aaa511",
+      "purpose": "Original server object update callback registered as MonsterUpdate in the row at 005C90B8."
     },
     {
       "name": "nox_xxx_updateNPCAnimData_50A850",
@@ -28432,6 +28873,13 @@
       "size": 10,
       "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
       "purpose": "the exact ten NOP bytes after Quest shop-session cleanup before sentry-globe reset at 00510E50"
+    },
+    {
+      "name": "SentryGlobeUpdate_510E60",
+      "address": "0x00510E60",
+      "size": 366,
+      "sha256": "471913ed0cb37028c7e5ae0e73f67e64da8716445ad3d55ca79ed670e739da52",
+      "purpose": "Original server object update callback registered as SentryGlobeUpdate in the row at 005C9248."
     },
     {
       "name": "unlinkMapSpring_511360",
@@ -34895,11 +35343,25 @@
       "purpose": "the exact decoded direct rel32 call from WeaponPickup to default pickup"
     },
     {
+      "name": "OblivionPickup_53A9C0",
+      "address": "0x0053A9C0",
+      "size": 230,
+      "sha256": "fbb6e9228a2c722d17a62c0125e215055fc1f142ab835c2e4602f435aae2221e",
+      "purpose": "Original object pickup callback registered as OblivionPickup in the row at 005C981C."
+    },
+    {
       "name": "nox_xxx_playerTryEquip_4F2F70_call_53AA98",
       "address": "0x0053AA98",
       "size": 5,
       "sha256": "97e14b26fe70a661273beebbe67df2fdb7be54f45e61ee853db37ac3c2f146be",
       "purpose": "the exact decoded direct rel32 call that auto-equips an Oblivion item after successful pickup"
+    },
+    {
+      "name": "WeaponDrop_53AB10",
+      "address": "0x0053AB10",
+      "size": 115,
+      "sha256": "149374ed0212368c139403b8e5e27287bfe8d5f5de1ccb780abb1202c9e1acf4",
+      "purpose": "Original object drop callback registered as WeaponDrop in the row at 005C9D80."
     },
     {
       "name": "applySecondaryWeaponReport_53AB90",
@@ -34916,6 +35378,48 @@
       "purpose": "The eleven NOP bytes separating secondary-weapon selection from the HomingProjectileUpdate return at 0053AC00."
     },
     {
+      "name": "ProjectileUpdate_53AC10",
+      "address": "0x0053AC10",
+      "size": 52,
+      "sha256": "cace2df425c1d8ebc5f01be5c744e9b8b462de4e80509d9d7b1525aec4c01e63",
+      "purpose": "Original server object update callback registered as ProjectileUpdate in the row at 005C9018."
+    },
+    {
+      "name": "DoorUpdate_53AC50",
+      "address": "0x0053AC50",
+      "size": 353,
+      "sha256": "55a28c56bb430af3d812e971d3b0719307d1b80a150554f9f30ff2c3c2877aa4",
+      "purpose": "Original server object update callback registered as DoorUpdate in the row at 005C9058."
+    },
+    {
+      "name": "SparkUpdate_53ADC0",
+      "address": "0x0053ADC0",
+      "size": 53,
+      "sha256": "b10466ff02616bd21e59559a8e056e1455289c6e3bb29f44ec936cf59c377518",
+      "purpose": "Original server object update callback registered as SparkUpdate in the row at 005C9068."
+    },
+    {
+      "name": "ProjectileTrailUpdate_53AEC0",
+      "address": "0x0053AEC0",
+      "size": 355,
+      "sha256": "9755fd280100f1207d7e7c0e5ca996ab5104c9b36e8be5018992ccc1f4c83f43",
+      "purpose": "Original server object update callback registered as ProjectileTrailUpdate in the row at 005C9078."
+    },
+    {
+      "name": "PushUpdate_53B030",
+      "address": "0x0053B030",
+      "size": 38,
+      "sha256": "2056e96ada8a2a55b90cd7c06180f8ddd887ec367f3079b22ef7b2d59329b9e7",
+      "purpose": "Original server object update callback registered as PushUpdate in the row at 005C9088."
+    },
+    {
+      "name": "ToggleUpdate_53B060",
+      "address": "0x0053B060",
+      "size": 332,
+      "sha256": "df1378f18206a73823c061db842e711e4b13d0da75871a29610866fa632ede1a",
+      "purpose": "Original server object update callback registered as ToggleUpdate in the row at 005C90A8."
+    },
+    {
       "name": "nox_xxx_scriptCallByEventBlock_502490_call_53B118",
       "address": "0x0053B118",
       "size": 5,
@@ -34930,6 +35434,13 @@
       "purpose": "the exact decoded direct rel32 call from object update completion to the script callback dispatcher at 00502490"
     },
     {
+      "name": "TriggerUpdate_53B1B0",
+      "address": "0x0053B1B0",
+      "size": 327,
+      "sha256": "75472d77f936ae56e8a10c854b43f06270ee79130b32836c663d351252ac672d",
+      "purpose": "Original server object update callback registered as TriggerUpdate in the row at 005C9098."
+    },
+    {
       "name": "nox_xxx_scriptCallByEventBlock_502490_call_53B27E",
       "address": "0x0053B27E",
       "size": 5,
@@ -34942,6 +35453,34 @@
       "size": 5,
       "sha256": "5104ffbe1b88cf7f74ddf511d6ba5f942e1714900779eb5fe82ed2daec0f861a",
       "purpose": "the exact decoded direct rel32 call from scripted object death handling to the script callback dispatcher at 00502490"
+    },
+    {
+      "name": "LoopAndDamageUpdate_53B300",
+      "address": "0x0053B300",
+      "size": 26,
+      "sha256": "533f5586537f238ba2c5303e5fce3190beba08471ff5fcf68bfcf1eca1e71e3d",
+      "purpose": "Original server object update callback registered as LoopAndDamageUpdate in the row at 005C90C8."
+    },
+    {
+      "name": "SwitchUpdate_53B320",
+      "address": "0x0053B320",
+      "size": 91,
+      "sha256": "e6654c70336300f43046e2859f9ff37a39bb9f0916b8feb971f7e7203523e8f1",
+      "purpose": "Original server object update callback registered as SwitchUpdate in the row at 005C9198."
+    },
+    {
+      "name": "ElevatorShaftUpdate_53B380",
+      "address": "0x0053B380",
+      "size": 142,
+      "sha256": "86f1d63cf9aa5fef9aec0c06cea8d6d9dad64924f4807aaf2332a7e636c1665a",
+      "purpose": "Original server object update callback registered as ElevatorShaftUpdate in the row at 005C90E8."
+    },
+    {
+      "name": "ElevatorUpdate_53B5D0",
+      "address": "0x0053B5D0",
+      "size": 367,
+      "sha256": "7c1f86cf97dc9965a8e1c9d2e1cf1f720f2a1041cce16fe01205c44ee8f736f4",
+      "purpose": "Original server object update callback registered as ElevatorUpdate in the row at 005C90D8. Its four state targets are stored in the switch table at 0053B740."
     },
     {
       "name": "updatePhantomPlayer_53B860",
@@ -34963,6 +35502,27 @@
       "size": 11,
       "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
       "purpose": "the exact eleven NOP bytes separating LifetimeUpdate from SpellProjectileUpdate at 0053B940"
+    },
+    {
+      "name": "SpellProjectileUpdate_53B940",
+      "address": "0x0053B940",
+      "size": 437,
+      "sha256": "f66267439bd17688fc82fad83e646547ec2de9317da1052972b16b3258558658",
+      "purpose": "Original server object update callback registered as SpellProjectileUpdate in the row at 005C9038."
+    },
+    {
+      "name": "AntiSpellProjectileUpdate_53BB00",
+      "address": "0x0053BB00",
+      "size": 513,
+      "sha256": "6c87b8021ad094209ea45ed1e033e37f5b338e8679949aa1f6e67e6cf45a0d4c",
+      "purpose": "Original server object update callback registered as AntiSpellProjectileUpdate in the row at 005C9048."
+    },
+    {
+      "name": "MagicMissileUpdate_53BDA0",
+      "address": "0x0053BDA0",
+      "size": 322,
+      "sha256": "f3293522311f95c3cacc52fe90cf9a62a130f214114ff8f14e4eaa425e56f093",
+      "purpose": "Original server object update callback registered as MagicMissileUpdate in the row at 005C9128."
     },
     {
       "name": "nox_xxx_updateTeleportPentagram_53BEF0",
@@ -35021,6 +35581,27 @@
       "purpose": "the exact four NOP alignment bytes separating the invisible Pentagram callback from BlowUpdate at 0053C160"
     },
     {
+      "name": "BlowUpdate_53C160",
+      "address": "0x0053C160",
+      "size": 223,
+      "sha256": "5e71b36841cdd60f19b5630697194aba043ddd870aee3f2add53890500a4707e",
+      "purpose": "Original server object update callback registered as BlowUpdate in the row at 005C91A8."
+    },
+    {
+      "name": "ObeliskUpdate_53C580",
+      "address": "0x0053C580",
+      "size": 957,
+      "sha256": "2e967bba269d9c37d13cf70d039d24685c1a253565c38247ef31723834fdb636",
+      "purpose": "Original server object update callback registered as ObeliskUpdate in the row at 005C9108."
+    },
+    {
+      "name": "BlackPowderBarrelUpdate_53C9A0",
+      "address": "0x0053C9A0",
+      "size": 448,
+      "sha256": "2ddc8d32fca6a56e1bf41dcee95ddc2588599a7ea8f2911a0f3f17fc20866bde",
+      "purpose": "Original server object update callback registered as BlackPowderBarrelUpdate in the row at 005C91C8."
+    },
+    {
       "name": "nox_xxx_updateOneSecondDie_53CB60",
       "address": "0x0053CB60",
       "size": 36,
@@ -35049,11 +35630,53 @@
       "purpose": "the complete original fire-object rectangle callback interval through its alignment NOPs: class 0x2000, live barrel position, circle radius at offset 176, distance at most 40, and delayed deletion"
     },
     {
+      "name": "SelfDestructUpdate_53CC90",
+      "address": "0x0053CC90",
+      "size": 29,
+      "sha256": "3ec5f00a5018863a06b37e0a2d29fc972852bb061e967e59aa3c2865b7d95598",
+      "purpose": "Original server object update callback registered as SelfDestructUpdate in the row at 005C91F8."
+    },
+    {
+      "name": "BlackPowderBurnUpdate_53CCB0",
+      "address": "0x0053CCB0",
+      "size": 98,
+      "sha256": "c46ad4e6d7f40b7135eac2a083f36e9066e7f8590a64ede38c9442185c1b6e5c",
+      "purpose": "Original server object update callback registered as BlackPowderBurnUpdate in the row at 005C9208."
+    },
+    {
+      "name": "PixieUpdate_53CD20",
+      "address": "0x0053CD20",
+      "size": 611,
+      "sha256": "d4262d721b4d096e3539a9b4acb97020e2a3f14e34bd23ca13ace8a5b80c77f5",
+      "purpose": "Original server object update callback registered as PixieUpdate in the row at 005C9138."
+    },
+    {
       "name": "nox_xxx_teleportPixie_4FD050_call_53CF6B",
       "address": "0x0053CF6B",
       "size": 5,
       "sha256": "dd4712bb9d11e561102254178cc2782e250cdb098a0c79305e13b60dac58328c",
       "purpose": "the exact decoded direct rel32 call from PixieUpdate after unsigned owner-visibility timeout expiry"
+    },
+    {
+      "name": "DeathBallUpdate_53D080",
+      "address": "0x0053D080",
+      "size": 230,
+      "sha256": "9ef688cc658ec2f25dc7e20287cda2a1959a2c8ff83d1d9e8b0bfdd3fbe27db0",
+      "purpose": "Original server object update callback registered as DeathBallUpdate in the row at 005C9218."
+    },
+    {
+      "name": "DeathBallFragmentUpdate_53D220",
+      "address": "0x0053D220",
+      "size": 74,
+      "sha256": "f5dac4b7f16b967ab7677551520a5d212ad980ff3ae9f21403edbcd901066e91",
+      "purpose": "Original server object update callback registered as DeathBallFragmentUpdate in the row at 005C9228."
+    },
+    {
+      "name": "MoonglowUpdate_53D270",
+      "address": "0x0053D270",
+      "size": 192,
+      "sha256": "359a81c01bfa7c7c664f07a73529e48a5f5b2edb7dd1e887afa6ac905899931a",
+      "purpose": "Original server object update callback registered as MoonglowUpdate in the row at 005C9238."
     },
     {
       "name": "nox_xxx_spellBuffOff_4FF5B0_call_53D323",
@@ -35063,11 +35686,46 @@
       "purpose": "the exact decoded direct rel32 call at 0053D323 targeting spell buff removal at 004FF5B0"
     },
     {
+      "name": "TelekinesisUpdate_53D330",
+      "address": "0x0053D330",
+      "size": 202,
+      "sha256": "875663aaa661c19935d1cb1a3eddf717a40e276f5bf7422c8d51aaf3f2ab5c00",
+      "purpose": "Original server object update callback registered as TelekinesisUpdate in the row at 005C9258."
+    },
+    {
       "name": "nox_xxx_spellBuffOff_4FF5B0_call_53D3ED",
       "address": "0x0053D3ED",
       "size": 5,
       "sha256": "097031554583eb72e4538fc8b13ff2422741efa153a392a7e23668c05e7dd4ff",
       "purpose": "the exact decoded direct rel32 call at 0053D3ED targeting spell buff removal at 004FF5B0"
+    },
+    {
+      "name": "FistUpdate_53D400",
+      "address": "0x0053D400",
+      "size": 264,
+      "sha256": "d2248b66579027a737aff8e547257abb8fc3c0d8099135100647b235fabfb345",
+      "purpose": "Original server object update callback registered as FistUpdate in the row at 005C9268."
+    },
+    {
+      "name": "MeteorShowerUpdate_53D5A0",
+      "address": "0x0053D5A0",
+      "size": 319,
+      "sha256": "0588ceb86c3f027978f4f175abe2b3589f15892de5ed078e60821bdfdec82f70",
+      "purpose": "Original server object update callback registered as MeteorShowerUpdate in the row at 005C9278."
+    },
+    {
+      "name": "MeteorUpdate_53D6E0",
+      "address": "0x0053D6E0",
+      "size": 368,
+      "sha256": "b3eaf9066c668ccd49594c685ef1aa4c1b769baec0abb578c4d79069662fa572",
+      "purpose": "Original server object update callback registered as MeteorUpdate in the row at 005C9288."
+    },
+    {
+      "name": "ToxicCloudUpdate_53D850",
+      "address": "0x0053D850",
+      "size": 110,
+      "sha256": "99802f19774c683c99041cb0ac33796cc7b78bc29a331fb89db42f2a75d86443",
+      "purpose": "Original server object update callback registered as ToxicCloudUpdate in the row at 005C9298."
     },
     {
       "name": "nox_xxx_activatePoison_4EE7E0_call_53D94E",
@@ -35077,11 +35735,25 @@
       "purpose": "the exact decoded direct rel32 call from the large ToxicCloud target callback that applies one poison level to an enemy and discards the result"
     },
     {
+      "name": "SmallToxicCloudUpdate_53D960",
+      "address": "0x0053D960",
+      "size": 110,
+      "sha256": "9f125d04819295f6cdf3da696e063853b390338a1d0c415a1ca46eb1bb36aa7c",
+      "purpose": "Original server object update callback registered as SmallToxicCloudUpdate in the row at 005C92A8."
+    },
+    {
       "name": "nox_xxx_activatePoison_4EE7E0_call_53DA45",
       "address": "0x0053DA45",
       "size": 5,
       "sha256": "a71f2d75d6c288a5dac7471e9944d5fd15bfeac663b3f29f6242549067b77cad",
       "purpose": "the exact decoded direct rel32 call from the small ToxicCloud target callback that applies one poison level to an enemy and discards the result"
+    },
+    {
+      "name": "ArachnaphobiaUpdate_53DA60",
+      "address": "0x0053DA60",
+      "size": 157,
+      "sha256": "ef83f5a597c9f308978dfcfef2fc726509c863ecafc7f9cd89ede1fd211583d3",
+      "purpose": "Original server object update callback registered as ArachnaphobiaUpdate in the row at 005C92B8."
     },
     {
       "name": "nox_xxx_updateExpire_53DB00",
@@ -35098,6 +35770,27 @@
       "purpose": "the exact fourteen NOP bytes separating ExpireUpdate from BreakUpdate at 0053DB30"
     },
     {
+      "name": "BreakUpdate_53DB30",
+      "address": "0x0053DB30",
+      "size": 124,
+      "sha256": "cee51daed8bbe54fdd347b295880019617c2b8f1cf0daa2f8d196251f84918c8",
+      "purpose": "Original server object update callback registered as BreakUpdate in the row at 005C92D8."
+    },
+    {
+      "name": "OpenUpdate_53DBB0",
+      "address": "0x0053DBB0",
+      "size": 116,
+      "sha256": "8051975331e654a0889bc08c528b7609d5e405c73e2b71ac6e4d4dad72d4ec0c",
+      "purpose": "Original server object update callback registered as OpenUpdate in the row at 005C92E8."
+    },
+    {
+      "name": "BreakAndRemoveUpdate_53DC30",
+      "address": "0x0053DC30",
+      "size": 134,
+      "sha256": "b88079e5e46c7aac93ef84d250a2e7042d96093f621ee22ab9d4d0d2db65a5fc",
+      "purpose": "Original server object update callback registered as BreakAndRemoveUpdate in the row at 005C92F8."
+    },
+    {
       "name": "nox_xxx_updateChakramInMotion_53DCC0",
       "address": "0x0053DCC0",
       "size": 296,
@@ -35110,6 +35803,34 @@
       "size": 8,
       "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
       "purpose": "the exact eight NOP alignment bytes separating ChakramInMotionUpdate from FlagUpdate"
+    },
+    {
+      "name": "FlagUpdate_53DDF0",
+      "address": "0x0053DDF0",
+      "size": 135,
+      "sha256": "ea68ccdfd9d0ddf36e14c4e36d614259721f726bd6c18e6152286dd24b5effba",
+      "purpose": "Original server object update callback registered as FlagUpdate in the row at 005C9318."
+    },
+    {
+      "name": "TrapDoorUpdate_53DE80",
+      "address": "0x0053DE80",
+      "size": 184,
+      "sha256": "b406b1da8dd052cce83e2a987f10c5b903cfdaeb1010312ecddc887909fc945d",
+      "purpose": "Original server object update callback registered as TrapDoorUpdate in the row at 005C9328."
+    },
+    {
+      "name": "BallUpdate_53DF40",
+      "address": "0x0053DF40",
+      "size": 580,
+      "sha256": "adf1ceb16cba7f943819248fef93a4648c34cb406e0524ff1b710a39639c0ba3",
+      "purpose": "Original server object update callback registered as BallUpdate in the row at 005C9338."
+    },
+    {
+      "name": "UndeadKillerUpdate_53E190",
+      "address": "0x0053E190",
+      "size": 58,
+      "sha256": "9e6dd1f9e0923330d6335d766bf2eb2b9d07d8d8fcf349f3a8af25578aeaa12b",
+      "purpose": "Original server object update callback registered as UndeadKillerUpdate in the row at 005C9358."
     },
     {
       "name": "nox_xxx_updateCrown_53E1D0",
@@ -35175,6 +35896,13 @@
       "purpose": "the exact decoded direct rel32 call from ArmorPickup to default pickup"
     },
     {
+      "name": "ArmorDrop_53EB70",
+      "address": "0x0053EB70",
+      "size": 115,
+      "sha256": "fa45f9d03f12978963c0965b0631c11cbbfb02708b2d52d4945e0c46c7c08508",
+      "purpose": "Original object drop callback registered as ArmorDrop in the row at 005C9D74."
+    },
+    {
       "name": "nox_xxx_ItemIsDroppable_53EBF0",
       "address": "0x0053EBF0",
       "size": 69,
@@ -35217,6 +35945,13 @@
       "purpose": "the exact seven NOP alignment bytes separating the item drop mask query from the function at 0x0053ECE0"
     },
     {
+      "name": "MushroomUse_53ECE0",
+      "address": "0x0053ECE0",
+      "size": 116,
+      "sha256": "d84073eff06573b80bc8addbcf3361658e97f074dba869bf8c067ff090705aa0",
+      "purpose": "Original object use callback registered as MushroomUse in the row at 005C8E28."
+    },
+    {
       "name": "nox_xxx_removePoison_4EE9D0_call_53ECF0",
       "address": "0x0053ECF0",
       "size": 5,
@@ -35231,11 +35966,25 @@
       "purpose": "the exact decoded direct rel32 call at 0053ED3B targeting buff application at 004FF380"
     },
     {
+      "name": "EnchantUse_53ED60",
+      "address": "0x0053ED60",
+      "size": 46,
+      "sha256": "20a265fbab8fb35203e2f924854347bdee81da1277e5a51d3d3d665d621c26a0",
+      "purpose": "Original object use callback registered as EnchantUse in the row at 005C8E18."
+    },
+    {
       "name": "nox_xxx_buffApplyTo_4FF380_call_53ED79",
       "address": "0x0053ED79",
       "size": 5,
       "sha256": "cd00d4ccaa22ab1c4a36ad65a50ed044df6e8533c733d5b820f769a7e26ed8a3",
       "purpose": "the exact decoded direct rel32 call at 0053ED79 targeting buff application at 004FF380"
+    },
+    {
+      "name": "CastUse_53ED90",
+      "address": "0x0053ED90",
+      "size": 121,
+      "sha256": "c0a042e3a784e033c24de5a02522d7b6b40626913da86fd8cd210ec405cecd49",
+      "purpose": "Original object use callback registered as CastUse in the row at 005C8E08."
     },
     {
       "name": "nox_xxx_spellAccept_4FD400_call_53EDF1",
@@ -35245,11 +35994,32 @@
       "purpose": "the exact decoded direct rel32 call from CastUse applying its embedded spell at fixed level four before deleting the item"
     },
     {
+      "name": "ConsumeUse_53EE10",
+      "address": "0x0053EE10",
+      "size": 238,
+      "sha256": "a649a965bd8ec9cfb16c3b47eed6ab4c0ce2cbb9dea2e7fd1d0e67c502ba85cc",
+      "purpose": "Original object use callback registered as ConsumeUse in the row at 005C8DD8."
+    },
+    {
+      "name": "ConsumeConfuseUse_53EF00",
+      "address": "0x0053EF00",
+      "size": 98,
+      "sha256": "5d167f0b622cf725e642a605556a80d37d6ffa7b96084ca4929c64db5f586b45",
+      "purpose": "Original object use callback registered as ConsumeConfuseUse in the row at 005C8DE8."
+    },
+    {
       "name": "nox_xxx_buffApplyTo_4FF380_call_53EF2A",
       "address": "0x0053EF2A",
       "size": 5,
       "sha256": "378b6c2fccf740d80224daa96b8d512be77f55a184bf3d90805803232fc9f5e2",
       "purpose": "the exact decoded direct rel32 call at 0053EF2A targeting buff application at 004FF380"
+    },
+    {
+      "name": "PotionUse_53EF70",
+      "address": "0x0053EF70",
+      "size": 797,
+      "sha256": "06adb58701d42cc762bbf42ca8b127a34aef15058c24114db1ec663a49c56d57",
+      "purpose": "Original object use callback registered as PotionUse in the row at 005C8EA8."
     },
     {
       "name": "nox_xxx_playerManaAdd_4EEB80_call_53F0A2",
@@ -35329,11 +36099,32 @@
       "purpose": "the exact decoded direct rel32 call at 0053F26A targeting buff application at 004FF380"
     },
     {
+      "name": "WandUse_53F290",
+      "address": "0x0053F290",
+      "size": 495,
+      "sha256": "6b1f5e5968a2ba6a3674fbbe80039bdb59f97b3cf022cacc71e3a01738a80013",
+      "purpose": "Original object use callback registered as WandUse in the row at 005C8E58."
+    },
+    {
+      "name": "WandCastUse_53F4F0",
+      "address": "0x0053F4F0",
+      "size": 370,
+      "sha256": "ef2a143fdb758425352bf1b4107131a2e9fcb1a482423f6839d1a86701fb1552",
+      "purpose": "Original object use callback registered as WandCastUse in the row at 005C8E68."
+    },
+    {
       "name": "nox_xxx_spellAccept_4FD400_call_53F5D9",
       "address": "0x0053F5D9",
       "size": 5,
       "sha256": "b79f7cc99148cbca274fe8eaaf1dbfda65b471a9136f1a3a1dd7614bfabbea5d",
       "purpose": "the exact decoded direct rel32 call from WandCastSpell applying its configured spell at fixed level four before cooldown and charge updates"
+    },
+    {
+      "name": "FireWandUse_53F670",
+      "address": "0x0053F670",
+      "size": 331,
+      "sha256": "9b6675678a06cc1ccbf198c93cf1857462a2910a4b48504fc3f51165be8cc2db",
+      "purpose": "Original object use callback registered as FireWandUse in the row at 005C8DF8."
     },
     {
       "name": "nox_xxx_useRead_53F7C0",
@@ -36666,6 +37457,13 @@
       "purpose": "the exact eleven NOP bytes after automatic monster spell initialization before the next routine at 0054C480"
     },
     {
+      "name": "MonsterCreate_54C480",
+      "address": "0x0054C480",
+      "size": 649,
+      "sha256": "2f6598d41788751aba88f47455bad7dd8caa0180c308e2cb7969c57f26e7d054",
+      "purpose": "Original object creation callback registered as MonsterCreate in the row at 005C99B4."
+    },
+    {
       "name": "nox_xxx_createWeapon_54C710",
       "address": "0x0054C710",
       "size": 569,
@@ -36692,6 +37490,41 @@
       "size": 9,
       "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
       "purpose": "the exact nine NOP bytes after armor creation before the ObeliskCreate routine at 0054CA10"
+    },
+    {
+      "name": "ObeliskCreate_54CA10",
+      "address": "0x0054CA10",
+      "size": 39,
+      "sha256": "4a49a9184312b9f4a9c0debf4c84c688f94047583bcc106f0772acd3d1a5f561",
+      "purpose": "Original object creation callback registered as ObeliskCreate in the row at 005C99E4."
+    },
+    {
+      "name": "AnimCreate_54CA50",
+      "address": "0x0054CA50",
+      "size": 16,
+      "sha256": "985f21afbdb3593a70a9998874f546fc23a994a59e54ce50ab154bbfea8775f5",
+      "purpose": "Original object creation callback registered as AnimCreate in the row at 005C99F0."
+    },
+    {
+      "name": "TriggerCreate_54CA60",
+      "address": "0x0054CA60",
+      "size": 33,
+      "sha256": "e709fce0b0cc0877cffdac4857a44a4360767181a7675660c58b83aafcbbee2b",
+      "purpose": "Original object creation callback registered as TriggerCreate in the row at 005C99FC."
+    },
+    {
+      "name": "MonsterGeneratorCreate_54CA90",
+      "address": "0x0054CA90",
+      "size": 33,
+      "sha256": "68e3dec2d839df0d8f33f22eb71f56fe5117bbe551f19a438bd9081bb1b4cb58",
+      "purpose": "Original object creation callback registered as MonsterGeneratorCreate in the row at 005C9A08."
+    },
+    {
+      "name": "RewardMarkerCreate_54CAC0",
+      "address": "0x0054CAC0",
+      "size": 27,
+      "sha256": "e1056d76a6444c730c7966a6e129ca118130f95676aa91fbb46deeae70181a00",
+      "purpose": "Original object creation callback registered as RewardMarkerCreate in the row at 005C9A14."
     },
     {
       "name": "applyQuestDeathPenalty_54CBD0",
@@ -36897,6 +37730,20 @@
       "purpose": "resolve crown and team ownership for King of the Realm deaths and apply the gameplay x87 score conversions, score reports, and crown drops"
     },
     {
+      "name": "GlyphDie_54DF30",
+      "address": "0x0054DF30",
+      "size": 16,
+      "sha256": "3570a4e78bfdd95e186a63f9bdb01283ec153e9f542747f3417a5335a32e8433",
+      "purpose": "Original object death callback registered as GlyphDie in the row at 005C9ED0."
+    },
+    {
+      "name": "BarrelDie_54DFA0",
+      "address": "0x0054DFA0",
+      "size": 102,
+      "sha256": "a987f71bcce42a27c3d4fee29fd8a7439aa4f60772eac96871228492e2a4d350",
+      "purpose": "Original object death callback registered as BarrelDie in the row at 005C9EE0."
+    },
+    {
       "name": "nox_xxx_dieCreateObject_54E010",
       "address": "0x0054E010",
       "size": 82,
@@ -36946,6 +37793,13 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting random reachable-point selection at 004ED970"
     },
     {
+      "name": "GameBallDie_54E620",
+      "address": "0x0054E620",
+      "size": 12,
+      "sha256": "27be43fe9dcd93facb21f3fbcc32d46f579e9aea9edebb70126e4fca2c93ca1d",
+      "purpose": "Original object death callback registered as GameBallDie in the row at 005C9F60."
+    },
+    {
       "name": "nox_xxx_scriptCallByEventBlock_502490_call_54E65A",
       "address": "0x0054E65A",
       "size": 5,
@@ -36988,6 +37842,13 @@
       "purpose": "the complete MonsterGenerator runtime through 0054F37F: rate and active-limit update, player-relative placement, collision and visibility checks, template creature cloning, health initialization, spawn registration, script callback, effects, and inventory/equipment cloning"
     },
     {
+      "name": "HarpoonUpdate_54F380",
+      "address": "0x0054F380",
+      "size": 953,
+      "sha256": "324b13ca873d3be106dcc8785e0f0febcf549294985d3220dfaedfa57c2e2273",
+      "purpose": "Original server object update callback registered as HarpoonUpdate in the row at 005C9368."
+    },
+    {
       "name": "nox_xxx_unitUpdateMover_54F740",
       "address": "0x0054F740",
       "size": 608,
@@ -37007,6 +37868,13 @@
       "size": 1,
       "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
       "purpose": "The registered SpikeBlockUpdate callback immediately returns. PE32 file offset 0x14FCC0."
+    },
+    {
+      "name": "TriggerCollide_54FCD0",
+      "address": "0x0054FCD0",
+      "size": 163,
+      "sha256": "56b329da3eb31b1cb58599ee84041aa57ca49f5124fa31795b294e9398580617",
+      "purpose": "Original object collision callback registered as TriggerCollide in the row at 005CA308."
     },
     {
       "name": "nox_xxx_scriptCallByEventBlock_502490_call_54FD58",
@@ -41685,11 +42553,25 @@
       "purpose": "Free any old bank, allocate and zero 1,347,584 bytes (1024 records of 0x524 bytes) and publish the new pointer at 006FD9A0. PE32 file offset 0x1D6EEE."
     },
     {
+      "name": "DrawPlayerEquipmentAlternateContinuation_980F13",
+      "address": "0x00980F13",
+      "size": 52,
+      "sha256": "69db5e30237baeacf3b34c9fcac57b55ffac3123e491d9208c22df4f8c2e553b",
+      "purpose": "The retained equipment block's jump at 004B8653 reaches this section. Calls the armor and weapon draw functions before returning to 004B8658."
+    },
+    {
       "name": "convertMissingScriptStringToWide_980F6A",
       "address": "0x00980F6A",
       "size": 38,
       "sha256": "e35d55d1398076beee41e28a2be8e37171b6212dfd2197804696b6f9a4ad0ff4",
       "purpose": "Converts the original unqualified or qualified UTF-8 query to UTF-16, retains the temporary allocation and returns its wide text. PE32 file offset 0x1D6F6A."
+    },
+    {
+      "name": "DrawPlayerEquipmentContinuation_980F95",
+      "address": "0x00980F95",
+      "size": 45,
+      "sha256": "6e3272e3381422c1e1c1ad453588d85d0f2fb06454938eaef160a1cb5122fc3c",
+      "purpose": "Jumped to by PlayerDraw at 004B8621 in the reference executable. Calls the armor and weapon draw functions before returning to 004B865D."
     },
     {
       "name": "optimusAllocateClientNPC_980FC7",
@@ -41955,11 +42837,43 @@
       "executable_section": true
     },
     {
+      "name": "ElevatorUpdateStateSwitch_53B740",
+      "address": "0x0053B740",
+      "size": 16,
+      "sha256": "90a90ec2f7b610d9342457b2de2dd8030d7340d1d6ad6956b6ce8681c2421cdf",
+      "purpose": "Four case targets for the unsigned elevator state dispatch in ElevatorUpdate_53B5D0.",
+      "executable_section": true
+    },
+    {
       "name": "frameClockMillisToSeconds_58308C",
       "address": "0x0058308C",
       "size": 4,
       "sha256": "0835a5c87ba00a93f8d84fb3bdf20866024a13fc710fc1225e3d67073543bba0",
       "purpose": "IEEE binary32 factor used to convert the signed millisecond difference to seconds."
+    },
+    {
+      "name": "AttackModifierRegistrationTable_58D8A8",
+      "address": "0x0058D8A8",
+      "size": 216,
+      "sha256": "df5bb1ee8c0adabc87ab11f46843ba7748f7dcc882285c1951bccc757038a070",
+      "purpose": "Original attack effect registration table with 17 named rows, their callback pointers, and the terminating zero row. Original reference at 004123BA.",
+      "callback_table_stride": 12
+    },
+    {
+      "name": "DefendModifierRegistrationTable_58D980",
+      "address": "0x0058D980",
+      "size": 96,
+      "sha256": "79d4f7c43cb5211cab6feedd7bed61968b365fab5e89651aeb7252a6a251707b",
+      "purpose": "Original defense effect registration table with 7 named rows, their callback pointers, and the terminating zero row. Original reference at 004124CA.",
+      "callback_table_stride": 12
+    },
+    {
+      "name": "EquipmentModifierRegistrationTable_58DA20",
+      "address": "0x0058DA20",
+      "size": 156,
+      "sha256": "151d121002a628f0dda10b71ce4865942247c02f111a8c0b8ea3a53ef73b16f2",
+      "purpose": "Original equipment effect registration table with 12 named rows, their callback pointers, and the terminating zero row. Original reference at 004125BA.",
+      "callback_table_stride": 12
     },
     {
       "name": "frameClockSecondsPerFrame_594498",
@@ -41974,6 +42888,14 @@
       "size": 4,
       "sha256": "1f613c5fb98ec8154a3ef40e4cd50bc046433d84b1b7308de0bbceee1047cb3b",
       "purpose": "IEEE binary32 frame duration for the legacy sleep deadline in milliseconds."
+    },
+    {
+      "name": "MapSectionTransferRegistrationTable_598218",
+      "address": "0x00598218",
+      "size": 136,
+      "sha256": "590ff87758cac5c1a727e3fd3ed803911b2d728bb5c04ea61ba11bd464dff97f",
+      "purpose": "Original map section transfer registration table with 16 named rows, their callback pointers, and the terminating zero row. Original reference at 00426F14.",
+      "callback_table_stride": 8
     },
     {
       "name": "sceneClockResetIntervalMS_59BEF4",
@@ -42848,7 +43770,8 @@
       "address": "0x005A3528",
       "size": 1120,
       "sha256": "ab57a447e7ecd80e510bada44c24c711510d4f83d9a820a58dcdaabb553424bb",
-      "purpose": "The sixteen-byte draw registration records used by the client THNG loader, including the terminator. PE32 file offset 0x1A3528."
+      "purpose": "The sixteen-byte draw registration records used by the client THNG loader, including the terminator. PE32 file offset 0x1A3528.",
+      "callback_table_stride": 16
     },
     {
       "name": "bubble_draw_registration_record",
@@ -44367,7 +45290,8 @@
       "address": "0x005B1BE0",
       "size": 208,
       "sha256": "e6fe835189e0b014718bd2832c664fd964249e81fbd9c1c0d2312f1bee5821e8",
-      "purpose": "The original client update name and callback table, including its terminator. PE32 file offset 0x1B1BE0."
+      "purpose": "The original client update name and callback table, including its terminator. PE32 file offset 0x1B1BE0.",
+      "callback_table_stride": 8
     },
     {
       "name": "monster_generator_draw_4bc750_source",
@@ -48262,6 +49186,14 @@
       "purpose": "the original DefaultXfer registration record binding name pointer 0x005C8C30 to callback 0x004F49A0"
     },
     {
+      "name": "ObjectFileTransferRegistrationTable_5C8B48",
+      "address": "0x005C8B48",
+      "size": 232,
+      "sha256": "216ebd8273a45927a9cf1733172f8ef413e8a983e71292a1d02cfe2a3c27d242",
+      "purpose": "Original object archive transfer registration table with 28 named rows, their callback pointers, and the terminating zero row. Original reference at 00536117.",
+      "callback_table_stride": 8
+    },
+    {
       "name": "spell_page_pedestal_xfer_registration_record",
       "address": "0x005C8B50",
       "size": 8,
@@ -48626,6 +49558,14 @@
       "purpose": "the exact NUL-terminated RewardMarkerXfer name referenced by the registration record at 0x005C8C20"
     },
     {
+      "name": "ObjectUseRegistrationTable_5C8DD8",
+      "address": "0x005C8DD8",
+      "size": 272,
+      "sha256": "5c58b950d813b107aadf4af5c8747de11954c363293243f5a11f99398062921b",
+      "purpose": "Original object use registration table with 16 named rows, their callback pointers, and the terminating zero row. Original reference at 00536475.",
+      "callback_table_stride": 16
+    },
+    {
       "name": "warp_read_use_registration_record",
       "address": "0x005C8E48",
       "size": 16,
@@ -48666,6 +49606,14 @@
       "size": 14,
       "sha256": "fd8156beb41f10acf6a15894969863273d037587aec9ef8f9603951b015b0db2",
       "purpose": "the exact NUL-terminated FieldGuideUse name referenced by the registration record at 0x005C8E98"
+    },
+    {
+      "name": "ObjectUpdateRegistrationTable_5C8FF8",
+      "address": "0x005C8FF8",
+      "size": 944,
+      "sha256": "380632e9928fec778ae99cdac7db6eeb468d4aa5ba92b749ed6dfae5b9224784",
+      "purpose": "Original server object update registration table with 58 named rows, their callback pointers, and the terminating zero row. Original reference at 005366A5.",
+      "callback_table_stride": 16
     },
     {
       "name": "player_update_registration_record",
@@ -48813,6 +49761,14 @@
       "size": 12,
       "sha256": "bb631c3114ff47f0c4ebe018cbee361a2ed8b124b4d1b2f8b69ef2857ced29b5",
       "purpose": "the original DefaultPickup registration record binding name pointer 0x005C98AC, four-argument callback 0x004F31E0, and null parser"
+    },
+    {
+      "name": "ObjectPickupRegistrationTable_5C97E0",
+      "address": "0x005C97E0",
+      "size": 204,
+      "sha256": "96f49930aab4a2df06c68a59f451fd9f3e87783aea3a12c3f51e31037f7632c0",
+      "purpose": "Original object pickup registration table with 16 named rows, their callback pointers, and the terminating zero row. Original reference at 0053678A.",
+      "callback_table_stride": 12
     },
     {
       "name": "food_pickup_registration_record",
@@ -48997,6 +49953,14 @@
       "purpose": "the exact aligned space-tab-linefeed-carriage-return delimiter passed by the AudEventPickup parser when requesting its single sound-name token"
     },
     {
+      "name": "ObjectCreateRegistrationTable_5C99A8",
+      "address": "0x005C99A8",
+      "size": 132,
+      "sha256": "64b391852c6ef91463774896a55fccd21f5bc23ce2b6d37faad78d565406b67d",
+      "purpose": "Original object creation registration table with 10 named rows, their callback pointers, and the terminating zero row. Original reference at 005368AA.",
+      "callback_table_stride": 12
+    },
+    {
       "name": "armor_create_registration_record",
       "address": "0x005C99C0",
       "size": 12,
@@ -49023,6 +49987,14 @@
       "size": 16,
       "sha256": "4f769d4595f6f93ed1cd98ad82d0935e5a2f50b029fa1f73cb91609c75f32567",
       "purpose": "the exact aligned NUL-terminated WeaponCreate registration name referenced by the record at 0x005C99CC"
+    },
+    {
+      "name": "ObjectInitRegistrationTable_5C9AD8",
+      "address": "0x005C9AD8",
+      "size": 352,
+      "sha256": "b75fa46e068d103fe146e41b9f2dc6beaa00960ea672e8f6e839315785373c82",
+      "purpose": "Original object initialization registration table with 21 named rows, their callback pointers, and the terminating zero row. Original reference at 005369B5.",
+      "callback_table_stride": 16
     },
     {
       "name": "monster_init_registration_record",
@@ -49270,6 +50242,14 @@
       "purpose": "the original DefaultDrop registration record binding name pointer 0x005C9DF8, callback 0x004ED290, and null parser"
     },
     {
+      "name": "ObjectDropRegistrationTable_5C9D68",
+      "address": "0x005C9D68",
+      "size": 144,
+      "sha256": "dee761f78e31822d280803651b5c4fe790c17a99db2110aeb7c08e65f874c046",
+      "purpose": "Original object drop registration table with 11 named rows, their callback pointers, and the terminating zero row. Original reference at 00536A9A.",
+      "callback_table_stride": 12
+    },
+    {
       "name": "treasure_drop_registration_record",
       "address": "0x005C9D8C",
       "size": 12,
@@ -49396,6 +50376,14 @@
       "purpose": "the exact space, tab, line-feed, carriage-return, and NUL delimiter string consumed by the AudEventDrop parser"
     },
     {
+      "name": "ObjectDeathRegistrationTable_5C9EA0",
+      "address": "0x005C9EA0",
+      "size": 240,
+      "sha256": "d93492c378fb59bacd350f3f2227586511ac852335521ddac1209e59fc21c66f",
+      "purpose": "Original object death registration table with 14 named rows, their callback pointers, and the terminating zero row. Original reference at 00536C0C.",
+      "callback_table_stride": 16
+    },
+    {
       "name": "create_object_death_registration_record",
       "address": "0x005C9EF0",
       "size": 16,
@@ -49436,6 +50424,22 @@
       "size": 8,
       "sha256": "575817f793f87899db074261d66d78311a286ed9f2006367e8d9eae0a8b861d5",
       "purpose": "the exact percent-s space percent-s format string plus alignment consumed by the shared CreateObjectDie and SpawnObjectDie parser"
+    },
+    {
+      "name": "ObjectDamageRegistrationTable_5CA058",
+      "address": "0x005CA058",
+      "size": 96,
+      "sha256": "4e302049d3c043ab796ccae5319f70e35d2a235102096e952ca5af782a6f0bf1",
+      "purpose": "Original object damage registration table with 11 named rows, their callback pointers, and the terminating zero row. Original reference at 00536CD7.",
+      "callback_table_stride": 8
+    },
+    {
+      "name": "ObjectCollideRegistrationTable_5CA1B8",
+      "address": "0x005CA1B8",
+      "size": 880,
+      "sha256": "acece5d6266abb2acfb9fbf939dfcc118a82c259f350f2a75fee5e8e7b659aa0",
+      "purpose": "Original object collision registration table with 54 named rows, their callback pointers, and the terminating zero row. Original reference at 00536F4C.",
+      "callback_table_stride": 16
     },
     {
       "name": "exit_collision_registration_record",
@@ -50164,6 +51168,14 @@
       "size": 16,
       "sha256": "572be3fc3e94d1d54dc2149be781e91b65dbab60e6296020ebd20374f35a2c78",
       "purpose": "the exact NUL-terminated SmallToxicCloud type key lazily cached after ToxicCloud by the dangerous-unit predicate"
+    },
+    {
+      "name": "MonsterStrikeRegistrationTable_5CD178",
+      "address": "0x005CD178",
+      "size": 96,
+      "sha256": "601f1c90672027313cd4a734f643348ed8cd7c1a700b000e5d02cc109d66732d",
+      "purpose": "Original monster strike registration table with 11 named rows, their callback pointers, and the terminating zero row. Original reference at 005490C8.",
+      "callback_table_stride": 8
     },
     {
       "name": "weapon_create_type_modifier_and_balance_keys",

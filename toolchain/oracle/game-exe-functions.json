@@ -84,6 +84,13 @@
       "purpose": "unsigned 64-bit remainder used to wrap the timestamp sample cursor modulo sixty"
     },
     {
+      "name": "GameModeRuleIndex_409A70",
+      "address": "0x00409A70",
+      "size": 36,
+      "sha256": "5a3c58d018faf2c8889bd558f93fe852724eb63760b96cbb12fe53a78c06466e",
+      "purpose": "Returns the first of six rule slots matching the masked mode, with zero as the default."
+    },
+    {
       "name": "currentMapFilename_409B30",
       "address": "0x00409B30",
       "size": 6,
@@ -96,6 +103,20 @@
       "size": 6,
       "sha256": "f1bf19506c2583e3d93bf4fc7acdb0c47dd9ac6c6a04ceaa973a1075b5646300",
       "purpose": "Returns the fixed map stem buffer at 0085B420."
+    },
+    {
+      "name": "CopyPendingMapStem_409B50",
+      "address": "0x00409B50",
+      "size": 41,
+      "sha256": "39f4f1088bbfd476b125556405887c8220aa5912fb70137f4620cc0ab6bf5ee4",
+      "purpose": "Copies the terminated map stem into the fixed pending-map buffer."
+    },
+    {
+      "name": "PendingMapStemPointer_409B80",
+      "address": "0x00409B80",
+      "size": 6,
+      "sha256": "2171b26dc3b3aa41e6ec1720367d741f96c119ebcb5d114d8851f6e0c3f8ff34",
+      "purpose": "Returns the address of the pending-map stem buffer."
     },
     {
       "name": "currentMapFilePath_409B90",
@@ -126,11 +147,109 @@
       "purpose": "return the original data-root character buffer at 005D4B08, consumed immediately by ScriptObject path formatting"
     },
     {
+      "name": "ReplaceServerRuleFlags_409E40",
+      "address": "0x00409E40",
+      "size": 30,
+      "sha256": "473eaf282cfdd1ecc1062b9bd4c997226d643fe81d6ec7622dcb4075d17d81f9",
+      "purpose": "Replaces the server rule word and marks the settings dirty when the word changes."
+    },
+    {
+      "name": "EnableServerRuleFlags_409E70",
+      "address": "0x00409E70",
+      "size": 69,
+      "sha256": "3f93bbe4e67979c9e6a91afa183e405700463c559884065f64d2b3cb3818e03f",
+      "purpose": "Enables missing server rule bits and refreshes the host camping state when the mask enables the camper alarm."
+    },
+    {
+      "name": "DisableServerRuleFlags_409EC0",
+      "address": "0x00409EC0",
+      "size": 35,
+      "sha256": "4289d13faf1bdf516aba42b930c492a9c1e42f9a6fedd87206bdd355c836832d",
+      "purpose": "Marks the server settings dirty and clears the selected rule bits when any are set."
+    },
+    {
+      "name": "ToggleServerRuleFlags_409EF0",
+      "address": "0x00409EF0",
+      "size": 70,
+      "sha256": "3a071e5eb48bfe35637a42eb907761a1dce4a8efa2017e6f07be99b07c41585a",
+      "purpose": "Toggles rule bits, refreshes host camping state when the camper alarm becomes enabled, and marks settings dirty."
+    },
+    {
+      "name": "ServerSettingFlagEnabled_409F40",
+      "address": "0x00409F40",
+      "size": 52,
+      "sha256": "115924a8514d6d4e5c73ca4dee816822fdc78f90776ecbfaff5c7c92b3d930db",
+      "purpose": "Tests a rule mask and treats the camper alarm as enabled in Elimination and CTF."
+    },
+    {
+      "name": "GameModeTimeLimitMinutes_40A180",
+      "address": "0x0040A180",
+      "size": 20,
+      "sha256": "40d3a96ea93a9545e0be4a2b3a10a740708d75c404008b451b96f9dd2f315623",
+      "purpose": "Looks up the byte holding the selected mode's time limit in minutes."
+    },
+    {
+      "name": "SetMatchTimerEnabled_40A1F0",
+      "address": "0x0040A1F0",
+      "size": 41,
+      "sha256": "66a0cbd510c68594484fcd533800cc3d61a81a8cb2cb450497a9a22202fff56c",
+      "purpose": "Stores the timer-enable word and reports it to remote players when hosting."
+    },
+    {
+      "name": "MatchTimerEnabled_40A220",
+      "address": "0x0040A220",
+      "size": 6,
+      "sha256": "521efd20a25640c232fbb3acbfd00f7d9d9ad7114ec46bcb15f43ce50ecf18df",
+      "purpose": "Returns the raw match timer enabled word."
+    },
+    {
+      "name": "MatchTimerRemainingMillis_40A230",
+      "address": "0x0040A230",
+      "size": 25,
+      "sha256": "616adad2144e7091e9d85bec1d322069f91705d30d61be7dabe61ef60086cdd8",
+      "purpose": "Subtracts the low clock word from the low match deadline word."
+    },
+    {
+      "name": "ResetMatchTimerDeadlineFromModeLimit_40A250",
+      "address": "0x0040A250",
+      "size": 73,
+      "sha256": "25b342f3ecfc8590a1173f304f91d6b9f94f5d0aa71201934c7b690323b418d1",
+      "purpose": "Sets the match deadline to the current clock plus the selected mode's time limit."
+    },
+    {
+      "name": "SetMatchTimerDeadlineFromRemainingMillis_40A310",
+      "address": "0x0040A310",
+      "size": 33,
+      "sha256": "0707eeba0af3932c60064ed3fb36f06f75b71df3d485d35bc38c4e6c0953f31c",
+      "purpose": "Sets the match deadline by adding signed remaining milliseconds to the current clock."
+    },
+    {
+      "name": "SetDefaultServerPort_40A3C0",
+      "address": "0x0040A3C0",
+      "size": 24,
+      "sha256": "e21c29e98182e12a80453b1379eb4012096fac92feb493ce5cfee692d658c8ed",
+      "purpose": "Stores the fallback server port when the argument is strictly between 2048 and 32768."
+    },
+    {
       "name": "unset_game_flags_40A540",
       "address": "0x0040A540",
       "size": 67,
       "sha256": "75a34f81d25a75b52aa7846c864e9230ed2b059c452cc4038ff35e484852b216",
       "purpose": "clears the requested game flag mask; the round-end path clears bit three"
+    },
+    {
+      "name": "SetLatencyCompensationReportPending_40A6A0",
+      "address": "0x0040A6A0",
+      "size": 10,
+      "sha256": "a9057db446124eb9e0214de1f396a1c5937e99100d5f20e8ac87a5342cf4039a",
+      "purpose": "Stores the pending latency compensation report word."
+    },
+    {
+      "name": "LatencyCompensationReportPending_40A6B0",
+      "address": "0x0040A6B0",
+      "size": 6,
+      "sha256": "3bfca2c22d28bfb0c7df6f6033106ce03e115cd0c0318d334647c0d2aa65dab6",
+      "purpose": "Returns the pending latency compensation report word."
     },
     {
       "name": "original_server_update_interval_40A6C0",
@@ -154,11 +273,60 @@
       "purpose": "Returns the value of the first matching key in five packed connection-rate rows, or one if none matches."
     },
     {
+      "name": "PrivateChatTeamsEnabled_40A740",
+      "address": "0x0040A740",
+      "size": 42,
+      "sha256": "aa3e7199bf2ca97d2c5513730a0b1a17583bbe6c554aa09fb3881efb428b1011",
+      "purpose": "Checks the private-team rule bit while Chat mode is active."
+    },
+    {
+      "name": "CountRoundParticipants_40A770",
+      "address": "0x0040A770",
+      "size": 188,
+      "sha256": "bc5b76dc0ca5acd554af246f4033377d1d99fded521149870f37344a302c0cc7",
+      "purpose": "Counts eligible individual players or eligible teams for the round, with the dedicated host excluded."
+    },
+    {
+      "name": "ResetSuddenDeath_40A970",
+      "address": "0x0040A970",
+      "size": 140,
+      "sha256": "1d3f9bdbb7849e919cd55b710ef1c478bf9c5f627dce035e07767f6717b05192",
+      "purpose": "Records the Elimination start frame, resets the death report and player status, and reloads the sudden-death settings."
+    },
+    {
       "name": "nox_xxx_playerUnsetStatus_417530_call_40A9D6",
       "address": "0x0040A9D6",
       "size": 5,
       "sha256": "e031821388eab0423f58b0ca45a33e55ddb9a14f31052e417c2e06addeb50f2a",
       "purpose": "the exact decoded direct rel32 call instruction targeting player status removal at 00417530"
+    },
+    {
+      "name": "EliminationGraceElapsed_40AA00",
+      "address": "0x0040AA00",
+      "size": 32,
+      "sha256": "acce58ef6924d9b508f4b5a06aab9455a6e5bd174ff5e3859964aca9ee80bd8c",
+      "purpose": "Checks whether elapsed game frames strictly exceed twenty seconds at the current tick rate."
+    },
+    {
+      "name": "EliminationDeathStatusReported_40AA20",
+      "address": "0x0040AA20",
+      "size": 6,
+      "sha256": "a0c7c6d328434556f58dc6909b97b95e653373eba7abfed1460815016095828e",
+      "purpose": "Returns the raw word used to track the first Elimination death report."
+    },
+    {
+      "name": "SetEliminationDeathStatusReported_40AA30",
+      "address": "0x0040AA30",
+      "size": 10,
+      "sha256": "c365ca73d61895b78feff84c83ef52e6dfee9147262b6bf3a9dcaace9ac46f6f",
+      "purpose": "Stores the raw word used to track the first Elimination death report."
+    },
+    {
+      "name": "SuddenDeathPlayerThreshold_40AA40",
+      "address": "0x0040AA40",
+      "size": 6,
+      "sha256": "0059f6268212a1eab8ae97a2839deac034b90859d3ac546b0aca55a9f5aa7d33",
+      "purpose": "Returns the configured player threshold for sudden death."
     },
     {
       "name": "setMatchReentryAllowed_40AA60",
@@ -222,6 +390,13 @@
       "size": 38,
       "sha256": "2d632f3b90d7e1e0a851c92d5b9040e41e15e46ed3145e3a5a1ddb5434541976",
       "purpose": "Dispatches the listed game to the active Westwood service and returns one for a nonnegative transport result."
+    },
+    {
+      "name": "EnableWOLServiceCalls_40E090",
+      "address": "0x0040E090",
+      "size": 11,
+      "sha256": "f1d673332eed707710c8d9c4d8aa55256ed90e981d3fcb6daff4c5a3e703fecc",
+      "purpose": "Clears the Westwood Online service-disabled word."
     },
     {
       "name": "reset_host_packet_queue_40ED10",
@@ -462,6 +637,20 @@
       "purpose": "the exact fifteen NOP bytes separating secret-wall list removal from breakable-wall cleanup at 00410810"
     },
     {
+      "name": "ResolveFloorTileAtPoint_411350",
+      "address": "0x00411350",
+      "size": 67,
+      "sha256": "60224a5865b44a61e30802be5ad6e254b8eef2b7cb3c262db4ec2df2abcdb5b6",
+      "purpose": "Walks the floor overlay list and returns the last matching tile or the supplied base tile."
+    },
+    {
+      "name": "FloorEdgeCoversPoint_4113A0",
+      "address": "0x004113A0",
+      "size": 181,
+      "sha256": "bc0f871fb561815f2e689992b87197c5191fbb7ef4b5920e0a2be9bff0a8f909",
+      "purpose": "Tests a point against the diagonal regions for the selected floor edge shape."
+    },
+    {
       "name": "itemEnchantmentIcon_413420",
       "address": "0x00413420",
       "size": 91,
@@ -490,11 +679,74 @@
       "purpose": "the exact three NOP bytes separating item-enchantment tooltip lookup from the debug assertion stub at 004134C0"
     },
     {
+      "name": "InitStartupPauseState_4134D0",
+      "address": "0x004134D0",
+      "size": 32,
+      "sha256": "f045275ffd1ee5b78fd6054c6bda6f92a0ad15fdc6e52387c43f1d6ef743ef80",
+      "purpose": "Clears five startup state words and tail-calls the original game-disc state initializer."
+    },
+    {
+      "name": "ResumeStartupMusic_4137E0",
+      "address": "0x004137E0",
+      "size": 25,
+      "sha256": "7d47aa8a1405527eb928cba99f811baa3d0d3ba3430c82fb7648454a2f6fde1d",
+      "purpose": "Clears the startup music resume flag and invokes the resume service when it had been set."
+    },
+    {
+      "name": "InitGameDiscState_413850",
+      "address": "0x00413850",
+      "size": 25,
+      "sha256": "6c8f0e448e16be319df224d560642f343539ffebc6adf09d6c1f7c413c2c233b",
+      "purpose": "Initializes the original game-disc state on its first invocation."
+    },
+    {
+      "name": "LegacyCDInstallPath_413890",
+      "address": "0x00413890",
+      "size": 80,
+      "sha256": "d4b0ebf55ff6db9c8c76369e2ec7c1d0aea079009f13fe0491fbc3ec3023dbad",
+      "purpose": "Builds the original install path from the recorded game-disc drive letter or returns null when none is recorded."
+    },
+    {
+      "name": "PauseOnFocusLoss_4138E0",
+      "address": "0x004138E0",
+      "size": 19,
+      "sha256": "c4798977618867e93f8928067e2b4d43da136f6971dfac27bd6f8f09841bfb80",
+      "purpose": "Records whether the game was already paused and requests a pause when focus is lost."
+    },
+    {
+      "name": "RestorePauseOnFocusGain_413900",
+      "address": "0x00413900",
+      "size": 27,
+      "sha256": "26129c15e92bcb85fc5c60f9427a8743058643d24ae749514b5c75ca33009e77",
+      "purpose": "Clears the focus pause when the current game state permits it and the game was not previously paused."
+    },
+    {
+      "name": "RegisterPauseFocusCallbacks_413920",
+      "address": "0x00413920",
+      "size": 57,
+      "sha256": "93760ec9dfa28dc815ea9a69c7fe0c7665964d438cbd194dd7879bf14704bd49",
+      "purpose": "Registers the focus gain and loss pause callbacks and resets the timed co-op pause word."
+    },
+    {
+      "name": "IsTimedCoopPauseActive_4139B0",
+      "address": "0x004139B0",
+      "size": 14,
+      "sha256": "9d16810d8841da8f022fe40699fd58fecdf2a60c5bff14be7f7024b5ed6d57bb",
+      "purpose": "Tests whether the timed co-op pause word is nonzero."
+    },
+    {
       "name": "setCoopPaused_413A00",
       "address": "0x00413A00",
       "size": 67,
       "sha256": "72127cb1ae30df77a22215a835e00fa4ab3c26702448f32294047d7ffa1c1f55",
       "purpose": "Checks cooperative mode and the timed pause before releasing the gameplay pause flag."
+    },
+    {
+      "name": "CompareMemDumpCounts_413F60",
+      "address": "0x00413F60",
+      "size": 17,
+      "sha256": "ca248b4257a125be41dae2244d8e357bbbe5118a565e2f3e06242fb5f8399369",
+      "purpose": "Returns the difference between the two allocation counts used to sort the memory dump."
     },
     {
       "name": "writeReplayLogicIndex_415F30",
@@ -642,6 +894,13 @@
       "size": 78,
       "sha256": "0e7fab30c030333e2dee24f1b929ae98424a56f2536a502a17bdd9188aee5825",
       "purpose": "Calculate the signed low-DWORD delay from the original millisecond scale and call Sleep only when positive."
+    },
+    {
+      "name": "GameDiscDriveLetter_423EC0",
+      "address": "0x00423EC0",
+      "size": 6,
+      "sha256": "4ac3789f6ecdabbac90a3f24938c9a50e7827f360dd982a75f1241f2aeb76c2a",
+      "purpose": "Returns the recorded game-disc drive byte used by the install path builder."
     },
     {
       "name": "pointInClosedRectangle_4281F0",
@@ -16184,6 +16443,20 @@
       "purpose": "the exact decoded direct rel32 call from SympathyEffect that applies its x87-converted damage to the target"
     },
     {
+      "name": "ReadinessEffectIdentity_4E0950",
+      "address": "0x004E0950",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Returns immediately and provides the callback identity used by the Readiness modifier lookup."
+    },
+    {
+      "name": "ItemReadinessEffectStrength_4E0960",
+      "address": "0x004E0960",
+      "size": 68,
+      "sha256": "dd2e32642e9c728d4d6c6efb83957760d70c9cc4d7054fbc042d32e3db9319a8",
+      "purpose": "Looks for the Readiness identity in the item's two enchantment slots and returns the matched strength."
+    },
+    {
       "name": "nox_xxx_projectileReflect_4E0A70",
       "address": "0x004E0A70",
       "size": 192,
@@ -16373,11 +16646,46 @@
       "purpose": "the exact nine NOP bytes after shield-block durability before the following routine at 004E23C0"
     },
     {
+      "name": "SkeletonDamage_4E23C0",
+      "address": "0x004E23C0",
+      "size": 237,
+      "sha256": "ea97dd6ef4df3626d89519a91eb7698663adf409dfac526b47f31072819ad466",
+      "purpose": "Handles the Skeleton's protected damage and frontal block cases before dispatching the remaining damage."
+    },
+    {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_4E23CE",
       "address": "0x004E23CE",
       "size": 5,
       "sha256": "ae9f57770e0e6c341054ce5422242c8b8a5b84aad97cf84dea725cc91f84420e",
       "purpose": "the exact decoded direct rel32 call at 004E23CE targeting unit buff membership testing at 004FF350"
+    },
+    {
+      "name": "StoneDamage_4E24B0",
+      "address": "0x004E24B0",
+      "size": 34,
+      "sha256": "36292f1a417badd3ba058d2b1f189205e185299e3e0518a4b1bde936a6eb9738",
+      "purpose": "Forwards the Stone damage arguments to the default object damage handler."
+    },
+    {
+      "name": "MechGolemDamage_4E24E0",
+      "address": "0x004E24E0",
+      "size": 52,
+      "sha256": "14a54c161033426e0de778a01725f8c26e692a4b9b788ae7070dd10f8dfa6ada",
+      "purpose": "Doubles damage for the two selected damage types before dispatching default damage."
+    },
+    {
+      "name": "FlammableDamage_4E2520",
+      "address": "0x004E2520",
+      "size": 54,
+      "sha256": "905956060dbdc76ec76198cad89c47047db83260a67e6975ff029c182e6200af",
+      "purpose": "Substitutes high damage for the selected damage types before dispatching default damage."
+    },
+    {
+      "name": "BlackPowderDamage_4E2560",
+      "address": "0x004E2560",
+      "size": 56,
+      "sha256": "77db4b7fc2ed8ecbe27b17b67a200cb0cc896a8732d088d4a0616e8d9c1152f7",
+      "purpose": "Dispatches the fixed high damage value for the accepted damage types."
     },
     {
       "name": "nox_xxx_unitGetHP_4EE780_call_4E28A8",

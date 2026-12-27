@@ -351,6 +351,10 @@ func TestGame1SplitTextAndAddressNativeCABI(t *testing.T) {
 			t.Fatalf("clip limit=%d got=%q want=%q", limit, got, want)
 		}
 	}
+	copy(text, []uint16{'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 0})
+	if p := g1sPointer(4, 100, unsafe.Pointer(&text[0]), nil); p != unsafe.Pointer(&text[0]) || GoWString((*wchar2_t)(p)) != "abcdefghijkl" {
+		t.Fatal("100px column must leave a 10px margin")
+	}
 	buf, freeBuf := alloc.MakeHigh([]byte{}, 512)
 	defer freeBuf()
 	for _, addr := range []string{"127.0.0.1", "::1", strings.Repeat("x", 200)} {
@@ -402,14 +406,27 @@ func TestGame1SplitOriginalTextCorpusCABI(t *testing.T) {
 				text[j] = 0xa7a7
 			}
 			p := unsafe.Pointer(&text[8])
+			want := row.Units
 			switch row.Kind {
 			case "clip":
 				for j := 0; j < row.Length; j++ {
 					text[8+j] = uint16('a' + j)
 				}
 				text[8+row.Length] = 0
+				// The archived outputs used the old C port's 5px margin.
+				// GAME.EXE measures these 7px characters against limit minus 10px.
+				kept := min(row.Length, max(0, (row.Limit-10)/7))
+				want = append([]uint16(nil), text[8:8+kept]...)
 				if g1sPointer(4, row.Limit, p, nil) != p {
 					t.Fatal("clip return identity")
+				}
+				for j := kept; j <= row.Length; j++ {
+					if text[8+j] != 0 {
+						t.Fatalf("removed unit[%d]=%x", j, text[8+j])
+					}
+				}
+				if text[9+row.Length] != 0xa7a7 {
+					t.Fatal("clip suffix canary")
 				}
 			case "suffix":
 				for j := range name {
@@ -425,12 +442,12 @@ func TestGame1SplitOriginalTextCorpusCABI(t *testing.T) {
 			default:
 				t.Fatal("unknown original case")
 			}
-			for j, v := range row.Units {
+			for j, v := range want {
 				if text[8+j] != v {
 					t.Fatalf("unit[%d]=%x != %x", j, text[8+j], v)
 				}
 			}
-			if text[8+len(row.Units)] != 0 || text[7] != 0xa7a7 {
+			if text[8+len(want)] != 0 || text[7] != 0xa7a7 {
 				t.Fatal("text NUL/prefix canary")
 			}
 		})

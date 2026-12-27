@@ -74,22 +74,10 @@ func sub_43BC10(text *wchar2_t, limit C.uchar) *C.ushort {
 	if text == nil {
 		return nil
 	}
-	n := int(nox_wcslen(text))
-	for {
-		var width C.int
-		if h := game1SplitTestHooks; h != nil && h.StringWidth != nil {
-			width = C.int(h.StringWidth(text))
-		} else {
-			nox_xxx_drawGetStringSize_43F840(nil, text, &width, nil, 0)
-		}
-		*(*uint16)(unsafe.Add(unsafe.Pointer(text), 2*n)) = 0
-		// The original measures before removing the previous last character.
-		// An empty string is the lower bound, including limits smaller than 5.
-		if int32(width)+5 <= int32(limit) || n == 0 {
-			return (*C.ushort)(unsafe.Pointer(text))
-		}
-		n--
-	}
+	ClipWOLRowLabel_43BC10(alloc.String16Units((*uint16)(unsafe.Pointer(text))), int(limit), func(_ []uint16) int {
+		return int(game1TextWidth(text))
+	})
+	return (*C.ushort)(unsafe.Pointer(text))
 }
 
 //export nox_sprintAddrPort_43BC80
@@ -210,7 +198,7 @@ func nox_xxx_drawMessageLines_445530() C.int {
 		frame:      game1CenterFrame,
 		color:      game1CenterColor,
 		memory:     game1CenterMemory,
-		width:      func(text *uint16) int32 { return game1CenterWidth((*wchar2_t)(unsafe.Pointer(text))) },
+		width:      func(text *uint16) int32 { return game1TextWidth((*wchar2_t)(unsafe.Pointer(text))) },
 		draw:       func(text *uint16, x, y int32) { game1CenterDraw((*wchar2_t)(unsafe.Pointer(text)), x, y) },
 		fontHeight: game1CenterFontHeight,
 	}))
@@ -242,7 +230,7 @@ func game1CenterColor(color uint32) {
 	}
 	nox_xxx_drawSetTextColor_434390(int32(color))
 }
-func game1CenterWidth(text *wchar2_t) int32 {
+func game1TextWidth(text *wchar2_t) int32 {
 	if h := game1SplitTestHooks; h != nil && h.StringWidth != nil {
 		return h.StringWidth(text)
 	}

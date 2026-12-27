@@ -343,7 +343,7 @@
       "purpose": "Finds the first registered breakable wall whose 16-bit replication ID matches and sets its Broken flag. PE32 file offset 0x010520."
     },
     {
-      "name": "sub_410550",
+      "name": "findSecretWallByReplicationID_410550",
       "address": "0x00410550",
       "size": 46,
       "sha256": "d7df9eb5429070343a974a83bae7502a5056c6cd1b1b1707bd6185d2f1de0257",
@@ -371,7 +371,7 @@
       "purpose": "Traverses the wall list at 00611C34 via node offset 0x14 and omits wall flags 0x30. PE32 file offset 0x10640."
     },
     {
-      "name": "sub_410730",
+      "name": "clearSecretWalls_410730",
       "address": "0x00410730",
       "size": 46,
       "sha256": "049b524cad80b619e695e0d7e4034a4c93b0ba557733ac43cb95244c6bdd9183",
@@ -427,7 +427,7 @@
       "purpose": "the exact two NOP bytes separating the secret-wall next-node getter from list removal at 004107A0"
     },
     {
-      "name": "sub_4107A0",
+      "name": "removeSecretWall_4107A0",
       "address": "0x004107A0",
       "size": 97,
       "sha256": "3c6b4f5006baf4dd6a9eaa780a6ad86bc527b5e0bbd961dd64465966b1b4caec",
@@ -1064,7 +1064,7 @@
       "purpose": "Unchanged original color-light direction checkpoint: acos-spill; gameplay precision53/chop with CRT acos temporarily selecting nearest; checked static lookup and process math-error policy boundaries are documented in the fixture."
     },
     {
-      "name": "sub_419E10",
+      "name": "setPlayerSaveLoading_419E10",
       "address": "0x00419E10",
       "size": 71,
       "sha256": "f3e4fb1166a1d400078a803c98d55f3df572ac518d43d9f7e6ebc8809d296057",
@@ -1099,7 +1099,7 @@
       "purpose": "the exact nine NOP bytes after client-owned player section loading"
     },
     {
-      "name": "sub_41A590",
+      "name": "transferSaveAttributes_41A590",
       "address": "0x0041A590",
       "size": 1183,
       "sha256": "34a80dbcdc8a35139d18f835d7abe9f6e2f42f66f09b89a27f6a6bee39f333b6",
@@ -1428,7 +1428,7 @@
       "purpose": "the exact six NOP bytes separating enchantment transfer from journal transfer at 0041BEC0"
     },
     {
-      "name": "sub_41BEC0",
+      "name": "transferSaveJournal_41BEC0",
       "address": "0x0041BEC0",
       "size": 443,
       "sha256": "f89fdc55cad9839ee9cfe30d9fcd943ed4011115f40df7ad5ed6397b51120cc5",
@@ -1512,7 +1512,7 @@
       "purpose": "Looks up the current user's listing, returns the dispatch outcome, and marks the listing pending after the dispatch attempt."
     },
     {
-      "name": "sub_4210E0",
+      "name": "nextActiveMapPolygon_4210E0",
       "address": "0x004210E0",
       "size": 76,
       "sha256": "464da99004d13ff2e0bb544be3437049bfdc7aaee8ce9af42b78fd1c50f65402",
@@ -1554,7 +1554,7 @@
       "purpose": "the exact decoded direct rel32 call from polygon transition handling to the script callback dispatcher at 00502490"
     },
     {
-      "name": "sub_421F10",
+      "name": "findScriptedPolygonAt_421F10",
       "address": "0x00421F10",
       "size": 224,
       "sha256": "48a3f9116c14ac6ba8a73c81acebe133142fd5113ed816d31381bffac95cf681",
@@ -1764,7 +1764,7 @@
       "purpose": "initializes the receive queue sentinel with self-links and its sentinel marker"
     },
     {
-      "name": "sub_425770",
+      "name": "initIntrusiveList_425770",
       "address": "0x00425770",
       "size": 32,
       "sha256": "569ecbae56b2a10f18f872d2fe70aa5f49f16adfc1f828f9c7970d74bf36480c",
@@ -2058,7 +2058,7 @@
       "purpose": "Applies the original world bounds, integer grid conversion and left/right diamond edges to the signed coordinate pair. PE32 file offset 0x27F30."
     },
     {
-      "name": "sub_428170",
+      "name": "mapRegionBoundsForCorners_428170",
       "address": "0x00428170",
       "size": 124,
       "sha256": "5bb75668aafb2b9e0f410e17416c05c71f3ba52580ad7781069a6fa6fef1e0f2",
@@ -2114,7 +2114,7 @@
       "purpose": "the exact six NOP bytes separating the secret-wall section reader/writer from its counting callback at 00429A00"
     },
     {
-      "name": "sub_429A00",
+      "name": "countSecretWallsInMapRegion_429A00",
       "address": "0x00429A00",
       "size": 86,
       "sha256": "2783e4e8f08db2ee75acb7b3af398b45c86155c3097ef43e54e0a7d80d1b044f",
@@ -2128,7 +2128,7 @@
       "purpose": "the exact ten NOP bytes separating the secret-wall counting callback from its serialization callback at 00429A60"
     },
     {
-      "name": "sub_429A60",
+      "name": "writeSecretWallsInMapRegion_429A60",
       "address": "0x00429A60",
       "size": 183,
       "sha256": "51734086f14e9120352108312c3300cd0ac0f419fa9e8e96d0aab729387bb9d2",
@@ -2156,7 +2156,7 @@
       "purpose": "the exact fifteen NOP bytes separating wall-map transfer from its full-map bounds callback at 0042A0F0"
     },
     {
-      "name": "sub_42A0F0",
+      "name": "includeWallInMapBounds_42A0F0",
       "address": "0x0042A0F0",
       "size": 90,
       "sha256": "50eff8dd7d0396dd7a353a14dad5f678e9e3b7c7e9efb5dcf904783ea519ba7d",
@@ -2429,7 +2429,7 @@
       "purpose": "the exact fourteen NOP alignment bytes after the screen-particle list insertion routine"
     },
     {
-      "name": "sub_4316C0",
+      "name": "unlinkScreenParticle_4316C0",
       "address": "0x004316C0",
       "size": 60,
       "sha256": "3631e774260f5e66bddb514c475350b7bde0692582512f2fd8d587d0fca2b7e5",
@@ -2443,7 +2443,7 @@
       "purpose": "the exact four NOP alignment bytes after the screen-particle unlink routine"
     },
     {
-      "name": "sub_431700",
+      "name": "freeScreenParticle_431700",
       "address": "0x00431700",
       "size": 28,
       "sha256": "5a4e354bb55d11ebccb22bf76507c8caf07188a961662a32a501fea553e9548e",
@@ -2723,7 +2723,7 @@
       "purpose": "Moves the browser animation into state 2 before requesting ShellSlideOut"
     },
     {
-      "name": "sub_4383A0",
+      "name": "showLobbyGameList_4383A0",
       "address": "0x004383A0",
       "size": 210,
       "sha256": "33ca00fdc5c296512dad050f470bf9248bce2ebec95a46d30f7e02e44fed99c3",
@@ -3682,7 +3682,7 @@
       "purpose": "Draws the chat icon at the window's accumulated origin plus its image offset."
     },
     {
-      "name": "sub_445C40",
+      "name": "toggleEscapeMenu_445C40",
       "address": "0x00445C40",
       "size": 938,
       "sha256": "9a9d5181a058c93f1fd7ae1c2c9cd70fa2b7bdc4ab5244edb0ffe2786d76e1dc",
@@ -4396,7 +4396,7 @@
       "purpose": "Stops active screen fades, suppresses world drawing, and queues a black retained fill on the requested layer. PE32 file offset 0x04E0B0."
     },
     {
-      "name": "sub_44E110",
+      "name": "initQuestPreviewDrawables_44E110",
       "address": "0x0044E110",
       "size": 527,
       "sha256": "c8ea9849ea00dca65faa31a0caa13322b31fe3336569fed05b478df9d766d54c",
@@ -4417,7 +4417,7 @@
       "purpose": "Builds the chapter beginning and loss keys, writes the image, text, narration and music slots, and returns the stored credits text."
     },
     {
-      "name": "sub_44E560",
+      "name": "createBriefingWindow_44E560",
       "address": "0x0044E560",
       "size": 208,
       "sha256": "5c284412016d45964da1ad7d500285906685f817e9e6ba3259018c46e53f24f8",
@@ -4431,7 +4431,7 @@
       "purpose": "draws the briefing and subtracts the full start tick before testing the strict 15000 ms gameplay threshold"
     },
     {
-      "name": "sub_44E8E0",
+      "name": "drawQuestBriefingScore_44E8E0",
       "address": "0x0044E8E0",
       "size": 2057,
       "sha256": "a6a1bbb66d529bde80cd58e40d160d8b3b595049227f00559e522ee4996a1f4e",
@@ -4452,7 +4452,7 @@
       "purpose": "Draws the quest stage and reloads its message before drawing. The continue prompt samples one frame and saves the display origin and white DWORD before text lookup. PE32 file offset 0x04F0F0."
     },
     {
-      "name": "sub_44F300",
+      "name": "drawQuestBriefing_44F300",
       "address": "0x0044F300",
       "size": 3669,
       "sha256": "3960a887fd69ab104d5173adadfc3dea92f5b84a28339dda76cb12be108f9bb8",
@@ -4494,7 +4494,7 @@
       "purpose": "the exact five NOP bytes following the Quest score packet consumer"
     },
     {
-      "name": "sub_450960",
+      "name": "compareQuestScoreRows_450960",
       "address": "0x00450960",
       "size": 28,
       "sha256": "b1e03125200f701a74dfdce41042c13e9eb1e6396c4588df755ab04ec22919a3",
@@ -5341,7 +5341,7 @@
       "purpose": "Searches the nine equipped drawable lists in slot and link order for a matching type DWORD."
     },
     {
-      "name": "sub_4625D0",
+      "name": "drawAlternateWeaponSlot_4625D0",
       "address": "0x004625D0",
       "size": 232,
       "sha256": "b2a035027a4dd473573bea0189e833107c74710c8ab4e7da1dc77710307bc0ce",
@@ -5656,7 +5656,7 @@
       "purpose": "Test the paper doll regions in table order. The disputed hand area uses the live off-hand list and the shield subclass test."
     },
     {
-      "name": "sub_465CD0",
+      "name": "acceptInventoryDropAmount_465CD0",
       "address": "0x00465CD0",
       "size": 122,
       "sha256": "99c72fbc2be1cd1a539d77c541c4bb239f9ae2849ffa205eaf1a81a0b98905a4",
@@ -5796,7 +5796,7 @@
       "purpose": "Read the control ID and use the seven-entry dispatch table to select the inventory panel label. Unrecognized controls keep the cursor text."
     },
     {
-      "name": "sub_466F50",
+      "name": "drawIdentifyItemIcon_466F50",
       "address": "0x00466F50",
       "size": 251,
       "sha256": "60a37dd5394ba7cd28e791697fd9e242db628615838cd8fb762fce85a737d427",
@@ -6811,7 +6811,7 @@
       "purpose": "Gate the overlay on the original GUI word, draw the local minimap when enabled, then draw client message lines. PE32 file offset 0x0738E0."
     },
     {
-      "name": "sub_473930",
+      "name": "loadClientStatusAnimations_473930",
       "address": "0x00473930",
       "size": 34,
       "sha256": "976084db7f2e4734f490ec2661fbc28c2ba366a21bf58c2d17fe7a61ab6ce616",
@@ -6825,7 +6825,7 @@
       "purpose": "the exact fourteen NOP bytes separating status animation cache initialization from reset at 00473960"
     },
     {
-      "name": "sub_473960",
+      "name": "clearClientStatusAnimations_473960",
       "address": "0x00473960",
       "size": 13,
       "sha256": "92d3325facf64fbd7c1eaad4447f63a40e303d74cad1b91d84c949e7cbcd6904",
@@ -6916,14 +6916,14 @@
       "purpose": "Cancels inventory drag before checking the current spell drag source and releasing mouse capture."
     },
     {
-      "name": "sub_478080",
+      "name": "findActiveShopItemDrawable_478080",
       "address": "0x00478080",
       "size": 32,
       "sha256": "ea410797a370ac04ceadd8f0f0b4e1b2828ce1c40391c6e4221968f55dc5aa82",
       "purpose": "the exact PE32 active-shop gate and net-code-to-drawable lookup whose returned pointer now remains native width"
     },
     {
-      "name": "sub_4780A0",
+      "name": "findShopStockCellByNetCode_4780A0",
       "address": "0x004780A0",
       "size": 108,
       "sha256": "ad283edd02746dfb737f3474de72bdf450de6121eca0698c12bef3097327f273",
@@ -6951,7 +6951,7 @@
       "purpose": "the exact twelve NOP bytes after shop-window initialization"
     },
     {
-      "name": "sub_478730",
+      "name": "openShopBuyAmountDialog_478730",
       "address": "0x00478730",
       "size": 286,
       "sha256": "39b4eecb83350e898bfe85488ba9964a5debd659132063ac73702da288624798",
@@ -6965,7 +6965,7 @@
       "purpose": "the exact two NOP bytes after shop-buy cell selection"
     },
     {
-      "name": "sub_478850",
+      "name": "acceptShopBuyAmount_478850",
       "address": "0x00478850",
       "size": 47,
       "sha256": "901cdcdfc03925c945aad5f165acd4a7272096f6d226cb9c547625c9c6a3a38b",
@@ -7035,7 +7035,7 @@
       "purpose": "the exact ten NOP bytes after the shop hover callback"
     },
     {
-      "name": "sub_478F10",
+      "name": "resetShopStock_478F10",
       "address": "0x00478F10",
       "size": 103,
       "sha256": "0dc11b2e0800da28e2316994553fb8a406b803c638bed681b264d1eff0c766f6",
@@ -7056,7 +7056,7 @@
       "purpose": "Clears both shop greeting slots for an empty input key, otherwise stores the matched or fallback text and checks the separate voice reference after the portrait callback."
     },
     {
-      "name": "sub_479300",
+      "name": "insertShopStockItem_479300",
       "address": "0x00479300",
       "size": 188,
       "sha256": "bd09d78a887bfdaff8a36e23a216a208c9413b673a9343e3834b801ece715263",
@@ -7070,7 +7070,7 @@
       "purpose": "the exact four NOP bytes after shop-item insertion"
     },
     {
-      "name": "sub_4793C0",
+      "name": "findCompatibleShopStockCell_4793C0",
       "address": "0x004793C0",
       "size": 109,
       "sha256": "9cb936bac3d101e97da74f0246f5ec333067a83ed2d2a3bfc138bbaed4354ae2",
@@ -7084,7 +7084,7 @@
       "purpose": "the exact three NOP bytes after compatible shop-stack search"
     },
     {
-      "name": "sub_479430",
+      "name": "findEmptyShopStockCell_479430",
       "address": "0x00479430",
       "size": 75,
       "sha256": "b72c4b4da3af350be02b17d2483bb084310ea054db52af68f5ea0192ad786695",
@@ -7098,7 +7098,7 @@
       "purpose": "the exact five NOP bytes after first-empty shop-cell search"
     },
     {
-      "name": "sub_479480",
+      "name": "removeShopStockItem_479480",
       "address": "0x00479480",
       "size": 70,
       "sha256": "28569a9bf330afda21f2c66d8a1252f4cdb4e10bea9cd03f9a748c75cd6865c0",
@@ -7112,7 +7112,7 @@
       "purpose": "the exact ten NOP bytes after shop-item removal"
     },
     {
-      "name": "sub_4794D0",
+      "name": "removeShopStockNetCode_4794D0",
       "address": "0x004794D0",
       "size": 68,
       "sha256": "04e6e1a24c4559188315c9972f4e95ad844df7785da1c613b6e9f4589f7b8e43",
@@ -7126,14 +7126,14 @@
       "purpose": "the exact twelve NOP bytes after shop net-code compaction"
     },
     {
-      "name": "sub_4795E0",
+      "name": "openShopSellAmountDialog_4795E0",
       "address": "0x004795E0",
       "size": 160,
       "sha256": "4cf236523bbb849a4f1453cc37fd42b59e82cab68520ff0797ed3ad12e01ee1f",
       "purpose": "the exact PE32 shop-sell amount-dialog opener that forwards the drawable's five-word modifier record, stack limit, accept callback 00479690, and cancel callback 00479680"
     },
     {
-      "name": "sub_479680",
+      "name": "cancelShopSellAmount_479680",
       "address": "0x00479680",
       "size": 11,
       "sha256": "37cd5dc8c74284c6d9b8611380659df0f466876b9945e8aac5e5a5e5836a02b4",
@@ -7147,7 +7147,7 @@
       "purpose": "the exact five NOP bytes after the shop-sell cancel callback"
     },
     {
-      "name": "sub_479690",
+      "name": "acceptShopSellAmount_479690",
       "address": "0x00479690",
       "size": 52,
       "sha256": "d011cfc855982ff8772e15c13305e1c07c57b527217ab2402632b3e23726103d",
@@ -7161,7 +7161,7 @@
       "purpose": "the exact twelve NOP bytes after the shop-sell accept callback"
     },
     {
-      "name": "sub_479740",
+      "name": "openShopRepairAmountDialog_479740",
       "address": "0x00479740",
       "size": 203,
       "sha256": "ffa105da43b86004cc771eb48dc75efa46a2c750711f2de1c07330e1e5e4bf73",
@@ -7175,7 +7175,7 @@
       "purpose": "the exact five NOP bytes after the shop-repair amount-dialog opener"
     },
     {
-      "name": "sub_479810",
+      "name": "cancelShopRepairAmount_479810",
       "address": "0x00479810",
       "size": 11,
       "sha256": "f06e925010804eba59e4aa2018d784d285cc330eae906d0c2501f4d1df10f8a3",
@@ -7189,7 +7189,7 @@
       "purpose": "the exact five NOP bytes after the shop-repair cancel callback"
     },
     {
-      "name": "sub_479820",
+      "name": "acceptShopRepairAmount_479820",
       "address": "0x00479820",
       "size": 24,
       "sha256": "c1d3bb4f930b9e80f1e675110abc59cf5be93df3b068c76e34487509300c032f",
@@ -7203,7 +7203,7 @@
       "purpose": "the exact eight NOP bytes after the shop-repair accept callback"
     },
     {
-      "name": "sub_4798A0",
+      "name": "findShopItemDrawableAtPoint_4798A0",
       "address": "0x004798A0",
       "size": 166,
       "sha256": "80e91e6807d41979dd0532b14527049df0b2ef9996f9e897210cc2c25fe6c7b3",
@@ -7217,7 +7217,7 @@
       "purpose": "the exact ten NOP bytes after point-to-shop-drawable lookup"
     },
     {
-      "name": "sub_479D30",
+      "name": "showNPCDialog_479D30",
       "address": "0x00479D30",
       "size": 737,
       "sha256": "aff55e57893c177e5f4fc444ac688e7f71b295bdf4887ab6e01c5e198ac82060",
@@ -7343,7 +7343,7 @@
       "purpose": "the exact five NOP bytes after the DirectInput mouse initializer's final return"
     },
     {
-      "name": "sub_47DBC0",
+      "name": "readMouseButtonCount_47DBC0",
       "address": "0x0047DBC0",
       "size": 6,
       "sha256": "12fe2a1633c5326cdec725c9fc09afee93f3ff19e4ab580e9ffa443fedc29d12",
@@ -7875,14 +7875,14 @@
       "purpose": "Updates the same focused edit field counter in the image-backed draw path. PE32 file offset 0x088B06."
     },
     {
-      "name": "sub_488B60",
+      "name": "initEntryFieldInputHelper_488B60",
       "address": "0x00488B60",
       "size": 64,
       "sha256": "5793edf4d490dc1645bac000e7b002b68767099b75db57de93271a9d7ea06738",
       "purpose": "the exact PE32 language-input helper initializer whose 32-bit allocation cannot be retained in a native-pointer process"
     },
     {
-      "name": "sub_488BA0",
+      "name": "freeEntryFieldInputHelper_488BA0",
       "address": "0x00488BA0",
       "size": 48,
       "sha256": "101bd0acf49732fa4faec2d58174b5a66660e3cc4d2c8c0fcecc5b2a89481017",
@@ -8953,7 +8953,7 @@
       "purpose": "the exact thirteen NOP bytes separating friend-list allocation from reset at 004959B0"
     },
     {
-      "name": "sub_4959B0",
+      "name": "resetClientFriendList_4959B0",
       "address": "0x004959B0",
       "size": 25,
       "sha256": "b5856290fa2e71a02b0b67c99447681b8bdd6454909f09cd1bd7e992768decd1",
@@ -8967,7 +8967,7 @@
       "purpose": "the exact seven NOP bytes separating friend-list reset from allocator teardown at 004959D0"
     },
     {
-      "name": "sub_4959D0",
+      "name": "freeClientFriendList_4959D0",
       "address": "0x004959D0",
       "size": 27,
       "sha256": "be694e3f5fe9a70218bdf85826dc9a571d7a64423383fff4825ba52b8007903b",
@@ -8995,7 +8995,7 @@
       "purpose": "the exact nine NOP bytes separating friend insertion from removal at 00495A20"
     },
     {
-      "name": "sub_495A20",
+      "name": "removeClientFriend_495A20",
       "address": "0x00495A20",
       "size": 82,
       "sha256": "5d0248b61f75fc262e2719d6089260d35e7157738542cd2ff8c25a34ee967bc2",
@@ -9009,7 +9009,7 @@
       "purpose": "the exact fourteen NOP bytes separating friend removal from membership lookup at 00495A80"
     },
     {
-      "name": "sub_495A80",
+      "name": "clientFriendListed_495A80",
       "address": "0x00495A80",
       "size": 33,
       "sha256": "5df6e538f835a58ea71e3fc2480c43c5ea0c490c592e34e7255fb9cea52d4ae3",
@@ -9926,7 +9926,7 @@
       "purpose": "the exact thirteen NOP bytes separating health-change initialization from list reset at 0049A630"
     },
     {
-      "name": "sub_49A630",
+      "name": "resetHealthChangeIndicators_49A630",
       "address": "0x0049A630",
       "size": 25,
       "sha256": "3f7979e962bcac32821d638d868c0adb5dc4a16092f22ecf3c0c729e32051a41",
@@ -9954,7 +9954,7 @@
       "purpose": "the exact one NOP byte separating health-change insertion from rendering at 0049A6A0"
     },
     {
-      "name": "sub_49A6A0",
+      "name": "drawHealthChangeIndicators_49A6A0",
       "address": "0x0049A6A0",
       "size": 470,
       "sha256": "3824d76d5ed6688e461e01ab57fb38c1897323ff93fe6cb0227f1159497d98ae",
@@ -9968,7 +9968,7 @@
       "purpose": "the exact ten NOP bytes separating health-change rendering from unlink at 0049A880"
     },
     {
-      "name": "sub_49A880",
+      "name": "removeHealthChangeIndicator_49A880",
       "address": "0x0049A880",
       "size": 57,
       "sha256": "f8775dc0e3049c9a1fb6b7e0658edf513f06004dcf6a822341f0e1e61001693f",
@@ -9982,7 +9982,7 @@
       "purpose": "the exact seven NOP bytes separating health-change unlink from shutdown at 0049A8C0"
     },
     {
-      "name": "sub_49A8C0",
+      "name": "freeHealthChangeIndicators_49A8C0",
       "address": "0x0049A8C0",
       "size": 32,
       "sha256": "2e6833f3f7d0caecee28025f91b2325682a3a76fdb0035898049f8e5c6aed15b",
@@ -10073,7 +10073,7 @@
       "purpose": "Hide and disable the live result window and release GUI focus."
     },
     {
-      "name": "sub_49B6E0",
+      "name": "updateQuestGameOverCountdown_49B6E0",
       "address": "0x0049B6E0",
       "size": 190,
       "sha256": "7fd36d514f05347daab284cd0c7eefa361c113837c8b68dbf042b7d8969e089b",
@@ -10682,7 +10682,7 @@
       "purpose": "the exact four NOP alignment bytes after the PE32 sort-button dispatcher and jump table"
     },
     {
-      "name": "sub_4A0360",
+      "name": "refreshLobbyMapRows_4A0360",
       "address": "0x004A0360",
       "size": 43,
       "sha256": "4dc0d46f2ef0ca935a05f1385e5408e7fc40a77721ca5980bad2eeb2feebe441",
@@ -10696,7 +10696,7 @@
       "purpose": "the exact five NOP alignment bytes after the PE32 sorted-result renderer"
     },
     {
-      "name": "sub_4A0390",
+      "name": "resortLobbyResults_4A0390",
       "address": "0x004A0390",
       "size": 125,
       "sha256": "d7f6363974a715a976aee40c62edb23a7a199b9a36aa727dc795066d1e32da6f",
@@ -10710,7 +10710,7 @@
       "purpose": "the exact three NOP alignment bytes after the PE32 server-result re-sort routine"
     },
     {
-      "name": "sub_4A0410",
+      "name": "isNewLobbyServerEndpoint_4A0410",
       "address": "0x004A0410",
       "size": 120,
       "sha256": "1b29da20275b036500f4b67a886bec5d9ff7dca2f9fef9af7788f5374a075de0",
@@ -12439,7 +12439,7 @@
       "purpose": "Draw armor by directional layering rules for the cloak and shields, suppress overlapping pieces and use the selected material before dispatching each sprite. PE32 file offset 0x0B8960."
     },
     {
-      "name": "sub_4B8CA0",
+      "name": "applyArmorMaterials_4B8CA0",
       "address": "0x004B8CA0",
       "size": 150,
       "sha256": "65a32d094384fa21137002c9edc795f42a5cc8a84ae91856aa244606f67da0d0",
@@ -12460,7 +12460,7 @@
       "purpose": "Draw weapon layers one through 26 in order of their set bits, using the alternating freeze palette for enchantment 25. PE32 file offset 0x0B8D40."
     },
     {
-      "name": "sub_4B8E10",
+      "name": "applyWeaponMaterials_4B8E10",
       "address": "0x004B8E10",
       "size": 150,
       "sha256": "9bc6d962f25517278289ba12483d71f135aa6babd05fcab2888719d5aa1c13f6",
@@ -12740,7 +12740,7 @@
       "purpose": "the exact eight NOP bytes after the tooltip language jump table and before the next function"
     },
     {
-      "name": "sub_4BFD40",
+      "name": "toggleItemAmountDialog_4BFD40",
       "address": "0x004BFD40",
       "size": 134,
       "sha256": "005cafb6b0c9baa31d90d02a5c2462ec837a19151b9bfd64681d1f47075d5ec2",
@@ -12754,7 +12754,7 @@
       "purpose": "the exact ten NOP bytes after the item-amount dialog toggle"
     },
     {
-      "name": "sub_4BFDD0",
+      "name": "handleItemAmountRootEvent_4BFDD0",
       "address": "0x004BFDD0",
       "size": 67,
       "sha256": "721d7ae0fdc951229aef0c5f831b869e6bce2f2c170fc87070270b5449fd896d",
@@ -12775,7 +12775,7 @@
       "purpose": "the exact eleven-entry PE32 absolute jump table for item-amount root events 5 through 15"
     },
     {
-      "name": "sub_4BFE40",
+      "name": "cancelItemAmountDialog_4BFE40",
       "address": "0x004BFE40",
       "size": 176,
       "sha256": "8f0d2aff77c8214cd879225a63660cfdefc1f0f220be337a0099369de1c8ebbf",
@@ -12796,7 +12796,7 @@
       "purpose": "the exact four NOP bytes after the item-amount initializer"
     },
     {
-      "name": "sub_4C0030",
+      "name": "drawItemAmountDialog_4C0030",
       "address": "0x004C0030",
       "size": 394,
       "sha256": "75eec8f9a1603c8c8fb67ec564a80bad018ab3fc97caa4781590d1d83f812cac",
@@ -12810,7 +12810,7 @@
       "purpose": "the exact six NOP bytes after the item-amount draw path"
     },
     {
-      "name": "sub_4C01C0",
+      "name": "handleItemAmountButton_4C01C0",
       "address": "0x004C01C0",
       "size": 517,
       "sha256": "d383ce700c68a4a6ea2191b14293943d9a69c9ce14a3a77cf7e9fcb7f995d164",
@@ -12866,7 +12866,7 @@
       "purpose": "the exact twelve NOP bytes after the item-amount opener"
     },
     {
-      "name": "sub_4C0560",
+      "name": "positionItemAmountDialog_4C0560",
       "address": "0x004C0560",
       "size": 130,
       "sha256": "a27b8084bf4b4e460a45547302fe019717d628aaf6b4ca603529b37e74502419",
@@ -12880,7 +12880,7 @@
       "purpose": "the exact fourteen NOP bytes after item-amount positioning"
     },
     {
-      "name": "sub_4C05F0",
+      "name": "setItemAmountUnitPrice_4C05F0",
       "address": "0x004C05F0",
       "size": 20,
       "sha256": "78725c5c8ea1c733a1e6f9040db6902627a4d2d028ed0192f3591ed3ed5a73fe",
@@ -13034,7 +13034,7 @@
       "purpose": "Reads the order DWORD at 005B4080. Resolves localized Guard, Escort or Hunt text for orders 3, 4 and 5. PE32 file offset 0x0C2CE0."
     },
     {
-      "name": "sub_4C31D0",
+      "name": "findActiveSummon_4C31D0",
       "address": "0x004C31D0",
       "size": 49,
       "sha256": "ec0720a1800e48c6c606c786118077219af2ea01c01f985bc6074b576c80f67c",
@@ -14812,7 +14812,7 @@
       "purpose": "Returns the address of all 72 live editor settings bytes, including the last scratch flag."
     },
     {
-      "name": "sub_4D3C80",
+      "name": "orderMapRegionCorners_4D3C80",
       "address": "0x004D3C80",
       "size": 258,
       "sha256": "053d7f1977ae1bb38b41bddf3071fb132a38255c563acbbd373e8279779d953e",
@@ -14938,7 +14938,7 @@
       "purpose": "Runs the alternate generation path. It requires both temporary object files, leaves the generated objects active, and clears the generation flag on success. PE32 file offset 0xD5F30."
     },
     {
-      "name": "sub_4D6000",
+      "name": "resetQuestPlayerStats_4D6000",
       "address": "0x004D6000",
       "size": 164,
       "sha256": "af29358f2b2ba8b1d7ea525d86144e169659de0ba5e9c6dd4f4700b18803278e",
@@ -14952,7 +14952,7 @@
       "purpose": "the exact twelve NOP bytes separating one-player Quest reset from the all-player traversal at 004D60B0"
     },
     {
-      "name": "sub_4D6130",
+      "name": "recordQuestPlayerDeath_4D6130",
       "address": "0x004D6130",
       "size": 58,
       "sha256": "d0fcd0da06a1eafde40c5bb445b3f4b6cd5862f741263c59cd1607bd128d2c6a",
@@ -14980,7 +14980,7 @@
       "purpose": "apply the stock binary64 stage exponent and binary32 score weights before the gameplay x87 result spill and signed conversion"
     },
     {
-      "name": "sub_4D6A20",
+      "name": "sendQuestDoorUnlock_4D6A20",
       "address": "0x004D6A20",
       "size": 49,
       "sha256": "4e67b8abc6c492a85e78faaeeeef722b199802f8a0750daff02f86d15e2c7287",
@@ -15288,7 +15288,7 @@
       "purpose": "Sends the four raw class multiplier words with opcode 0xEF. Unknown classes return the raw class minus two."
     },
     {
-      "name": "sub_4D9D60",
+      "name": "sendQuestExtraLives_4D9D60",
       "address": "0x004D9D60",
       "size": 67,
       "sha256": "c4fd908221d4f02d90ade3c40f1a8958c09e2e81f7e1dcb2912481d9c6c3e7c3",
@@ -15540,7 +15540,7 @@
       "purpose": "Marks the load pending, services audio across map I/O and records the current game frame."
     },
     {
-      "name": "sub_4DBA30",
+      "name": "restoreSavedMapObjects_4DBA30",
       "address": "0x004DBA30",
       "size": 986,
       "sha256": "3e0b24fc1e41a2ded62074f41218ca7f3241fe7e1c77e6a21f9466d5438dffc4",

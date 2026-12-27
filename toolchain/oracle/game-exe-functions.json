@@ -896,6 +896,167 @@
       "purpose": "Tests a point against the diagonal regions for the selected floor edge shape."
     },
     {
+      "name": "ParseEquipmentDescription_411B90",
+      "address": "0x00411B90",
+      "size": 171,
+      "sha256": "dcecda1acd9e67374d9227243b3189000e4890079ea3a3c331c9a9031b3f8604",
+      "purpose": "Original equipment definition property parser registered for DESC. Registration rows at 0058DFB8."
+    },
+    {
+      "name": "ParseEquipmentColorSlot_411C40",
+      "address": "0x00411C40",
+      "size": 54,
+      "sha256": "7067dfc1561686ad5a964c4b5fe2e62a884824a8c9b20f26f940b31c57ffb4ef",
+      "purpose": "Original equipment definition property parser registered for COLOR1, COLOR2, COLOR3, COLOR4, COLOR5, COLOR6. Registration rows at 0058DFC0, 0058DFC8, 0058DFD0, 0058DFD8, 0058DFE0, 0058DFE8."
+    },
+    {
+      "name": "ParseEquipmentSymbolicProperty_411D90",
+      "address": "0x00411D90",
+      "size": 195,
+      "sha256": "06a63f0e100f0064e5944d223bbcb790f03ca6f4923f46205eb86fd397c8a6d3",
+      "purpose": "Original equipment definition property parser registered for EFFECTIVENESS, MATERIAL, PRIMARYENCHANTMENT, SECONDARYENCHANTMENT. Registration rows at 0058DFF0, 0058DFF8, 0058E000, 0058E008."
+    },
+    {
+      "name": "ParseEquipmentAllowedClasses_411E60",
+      "address": "0x00411E60",
+      "size": 108,
+      "sha256": "96d9c397b950019cf33ec592302f70037da93b9c50cd22b5f0a8c2e7fe587530",
+      "purpose": "Original equipment definition property parser registered for CLASSUSE. Registration rows at 0058E010."
+    },
+    {
+      "name": "ParseEquipmentDurability_411ED0",
+      "address": "0x00411ED0",
+      "size": 75,
+      "sha256": "c1ffc52007199729515e200cff06cae53f37d1459392faa26b5c4624e0e50b1c",
+      "purpose": "Original equipment definition property parser registered for DURABILITY. Registration rows at 0058E018."
+    },
+    {
+      "name": "ParseEquipmentRequiredStrength_411F20",
+      "address": "0x00411F20",
+      "size": 76,
+      "sha256": "2e967628cb24b8343ee72747611cceba6bc8b9c1f66077e7967c227c0ec2ab28",
+      "purpose": "Original equipment definition property parser registered for REQUIRED_STRENGTH. Registration rows at 0058E020."
+    },
+    {
+      "name": "ParseEquipmentMinimumDamage_411F70",
+      "address": "0x00411F70",
+      "size": 76,
+      "sha256": "cae3fe8bcd88f0dbf0041daa7a3e9ba1ff263347898786ae9cecaca1b8d3b4f7",
+      "purpose": "Original equipment definition property parser registered for DAMAGE_MIN. Registration rows at 0058E028."
+    },
+    {
+      "name": "ParseEquipmentDamageCoefficient_411FC0",
+      "address": "0x00411FC0",
+      "size": 75,
+      "sha256": "2a8be0023cb1cf12d5e6ec16a756e3316d57fe0cee391978c9dfcdb6668ea971",
+      "purpose": "Original equipment definition property parser registered for DAMAGE_COEFFICIENT. Registration rows at 0058E030."
+    },
+    {
+      "name": "ParseEquipmentDamageType_412010",
+      "address": "0x00412010",
+      "size": 80,
+      "sha256": "b39bf2397e18ebe28d4e6033e04949b0f5587d8292ee7e509681febc3b584d88",
+      "purpose": "Original equipment definition property parser registered for DAMAGE_TYPE. Registration rows at 0058E038."
+    },
+    {
+      "name": "ParseEquipmentRange_412060",
+      "address": "0x00412060",
+      "size": 75,
+      "sha256": "31ae5914a98889ec120b5309719b8d3fcde0abf95a249b1779bb7a0fb3f3bc90",
+      "purpose": "Original equipment definition property parser registered for RANGE. Registration rows at 0058E040."
+    },
+    {
+      "name": "ParseEquipmentArmorValue_4120B0",
+      "address": "0x004120B0",
+      "size": 75,
+      "sha256": "a66685d8e66431c5cc3050d210c785ae8bdcf4e9a5216c9067a673e9fbd52344",
+      "purpose": "Original equipment definition property parser registered for ARMOR_VALUE. Registration rows at 0058E048."
+    },
+    {
+      "name": "ParseModifierPrimaryDescription_412100",
+      "address": "0x00412100",
+      "size": 171,
+      "sha256": "19047bb1e23686b34d03a47f66e2251c9b725003c3dc80cadd53ad146c9eaef4",
+      "purpose": "Original modifier definition property parser registered for DESC, PRIMARYDESC. Registration rows at 0058E058, 0058E060."
+    },
+    {
+      "name": "ParseModifierSecondaryDescription_4121B0",
+      "address": "0x004121B0",
+      "size": 171,
+      "sha256": "add8ed6c32e946f49b6a17f2803006adbd26f61eef2c00e2832dd3f018385944",
+      "purpose": "Original modifier definition property parser registered for SECONDARYDESC. Registration rows at 0058E068."
+    },
+    {
+      "name": "ParseModifierIdentifyDescription_412260",
+      "address": "0x00412260",
+      "size": 171,
+      "sha256": "a79e9b52ba868585876d521cff27efd94cdb6adc35d78bb53e141d64f9a4fa09",
+      "purpose": "Original modifier definition property parser registered for IDENTIFYDESC. Registration rows at 0058E070."
+    },
+    {
+      "name": "ParseModifierWorth_412310",
+      "address": "0x00412310",
+      "size": 75,
+      "sha256": "18f36ed6e099759b3344d09dc420620ccb64d785d33c272f13a1859d7e39f1de",
+      "purpose": "Original modifier definition property parser registered for WORTH. Registration rows at 0058E078."
+    },
+    {
+      "name": "ParseModifierColor_412360",
+      "address": "0x00412360",
+      "size": 28,
+      "sha256": "381229cda67253e08fc4cceb94d04f5236fab5bc8fc4583104e1492ee64d0ce1",
+      "purpose": "Original modifier definition property parser registered for COLOR. Registration rows at 0058E080."
+    },
+    {
+      "name": "ParseModifierAttackEffect_412380",
+      "address": "0x00412380",
+      "size": 258,
+      "sha256": "1e4e4390447d98516c02aad4758ebd25f02d414bff0f4af42f86523b5e04e2f3",
+      "purpose": "Original modifier definition property parser registered for ATTACKEFFECT, ATTACKPREHITEFFECT, ATTACKPREDAMAGEEFFECT. Registration rows at 0058E088, 0058E090, 0058E098."
+    },
+    {
+      "name": "ParseModifierDefendEffect_412490",
+      "address": "0x00412490",
+      "size": 228,
+      "sha256": "cf176d01fd8d4046cb4e28311bda105a934520a022508bd18b8e8bf5489e12fc",
+      "purpose": "Original modifier definition property parser registered for DEFENDEFFECT, DEFENDCOLLIDEEFFECT. Registration rows at 0058E0A0, 0058E0A8."
+    },
+    {
+      "name": "ParseModifierEngageOrDisengageEffect_412580",
+      "address": "0x00412580",
+      "size": 228,
+      "sha256": "fd649ffaf34e6d6efd03b5da1a3bf24cbc9fccaebf054958de416996a9f762f4",
+      "purpose": "Original modifier definition property parser registered for ENGAGEEFFECT, DISENGAGEEFFECT. Registration rows at 0058E0B0, 0058E0B8."
+    },
+    {
+      "name": "ParseModifierUpdateEffect_412670",
+      "address": "0x00412670",
+      "size": 198,
+      "sha256": "1f60ce59d055f2cc4a0a3560952d558a0a8438f3825105302983412a24dc75ae",
+      "purpose": "Original modifier definition property parser registered for UPDATEEFFECT. Registration rows at 0058E0C0."
+    },
+    {
+      "name": "ParseModifierAllowedWeapons_412740",
+      "address": "0x00412740",
+      "size": 28,
+      "sha256": "d7d12fb31f07ecd20948a00411cb8b079b946c157f5cbc786d0aba513342ae02",
+      "purpose": "Original modifier definition property parser registered for ALLOWED_WEAPONS. Registration rows at 0058E0C8."
+    },
+    {
+      "name": "ParseModifierAllowedArmor_4128A0",
+      "address": "0x004128A0",
+      "size": 28,
+      "sha256": "fff1b3c235f6a5e80df11f26708b21190e626e1e5bde24f4fb25a2ebbac9b00f",
+      "purpose": "Original modifier definition property parser registered for ALLOWED_ARMOR. Registration rows at 0058E0D0."
+    },
+    {
+      "name": "ParseModifierAllowedPosition_4128C0",
+      "address": "0x004128C0",
+      "size": 108,
+      "sha256": "91068d9c2e9853ee5af00e46fef18b65d27e269d9d3dbcbac7ee841ca8985ea9",
+      "purpose": "Original modifier definition property parser registered for ALLOWED_POSITION. Registration rows at 0058E0D8."
+    },
+    {
       "name": "itemEnchantmentIcon_413420",
       "address": "0x00413420",
       "size": 91,
@@ -4459,11 +4620,25 @@
       "purpose": "Writes the equipment record size and loads eight facing frame arrays using the count from the owning player animation."
     },
     {
+      "name": "ParseMonsterDrawData_44BB80",
+      "address": "0x0044BB80",
+      "size": 195,
+      "sha256": "595f82b57bd62090202dda3a4dd6e9da089c08ed49d5ff77aca46f94ccd07953",
+      "purpose": "Original client draw data parser registered for MonsterDraw. Registration rows at 005A35B8."
+    },
+    {
       "name": "readAnimationVectorFacingFrames_44BC50",
       "address": "0x0044BC50",
       "size": 266,
       "sha256": "93504915d56b97c6acf8813ecb2b72d0ef874dc45851dc8bad2dabddb6a35786",
       "purpose": "Skips the center slot, allocates eight direction arrays and resolves each frame from a bag index or a NUL-terminated external filename."
+    },
+    {
+      "name": "ParseMaidenDrawData_44BD60",
+      "address": "0x0044BD60",
+      "size": 33,
+      "sha256": "60b215018d43394e1a025c437d3adecdeae70035220ea9fcecc0941e480cd69d",
+      "purpose": "Original client draw data parser registered for MaidenDraw. Registration rows at 005A35C8."
     },
     {
       "name": "nox_things_animate_state_draw_parse_44BD90",
@@ -4492,6 +4667,13 @@
       "size": 6,
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
       "purpose": "the exact six-byte NOP padding after the AnimateStateDraw frame loader"
+    },
+    {
+      "name": "ParseVectorAnimationDrawData_44BF60",
+      "address": "0x0044BF60",
+      "size": 59,
+      "sha256": "b95fdb72e612eb1ff9f67bcf90bf42f55608cd2e83708563d0f59a90c760ceca",
+      "purpose": "Original client draw data parser registered for VectorAnimateDraw, ReleasedSoulDraw. Registration rows at 005A35A8, 005A38B8."
     },
     {
       "name": "parseStaticRandomDraw_44BFD0",
@@ -5647,6 +5829,132 @@
       "size": 37,
       "sha256": "e0b71781877f1eb635e55951148e79b72e26008ccff10e4b01b0678482873945",
       "purpose": "Clears the Access panel root and optionally destroys the window first."
+    },
+    {
+      "name": "ParseWindowBackgroundColor_4A0650",
+      "address": "0x004A0650",
+      "size": 61,
+      "sha256": "6bdc6542ef95352d1b1d854b0bcda1c095370f8edcd6380415141002a206ec5a",
+      "purpose": "Original window property parser registered for BACKGROUNDCOLOR. Registration rows at 005AFBD0."
+    },
+    {
+      "name": "ParseWindowEnabledColor_4A0690",
+      "address": "0x004A0690",
+      "size": 61,
+      "sha256": "6b40d615af316c6634dc22fd1e5189a89a1e260a13a41e5ab2cf36789aaaf421",
+      "purpose": "Original window property parser registered for ENABLEDCOLOR. Registration rows at 005AFBE0."
+    },
+    {
+      "name": "ParseWindowDisabledColor_4A06D0",
+      "address": "0x004A06D0",
+      "size": 61,
+      "sha256": "e87d133d938d6704a416f711df323138733fc73f48cfb7f88dd7de96be8a6820",
+      "purpose": "Original window property parser registered for DISABLEDCOLOR. Registration rows at 005AFBF0."
+    },
+    {
+      "name": "ParseWindowHighlightColor_4A0710",
+      "address": "0x004A0710",
+      "size": 61,
+      "sha256": "cb95de6bc6f7226ea60653016f953758198dc6cbd2ac8063a6269756c6f2c806",
+      "purpose": "Original window property parser registered for HILITECOLOR. Registration rows at 005AFC00."
+    },
+    {
+      "name": "ParseWindowSelectedColor_4A0750",
+      "address": "0x004A0750",
+      "size": 61,
+      "sha256": "d7c9c514bcef94d9992139c51820cc743edf0cb93460178ba4d350a42c71c84d",
+      "purpose": "Original window property parser registered for SELECTEDCOLOR. Registration rows at 005AFC10."
+    },
+    {
+      "name": "ParseWindowTextColor_4A0790",
+      "address": "0x004A0790",
+      "size": 61,
+      "sha256": "5ec69ca891a6b52a43618afe718f5227811e2c7ab120f92791b2bb416061b202",
+      "purpose": "Original window property parser registered for TEXTCOLOR. Registration rows at 005AFC28."
+    },
+    {
+      "name": "ParseWindowFont_4A07D0",
+      "address": "0x004A07D0",
+      "size": 36,
+      "sha256": "42ea1ec92ec32d0234ef1f27d693dc37253855e358b96f5da594c719cc14f9b2",
+      "purpose": "Original window property parser registered for FONT. Registration rows at 005AFC38."
+    },
+    {
+      "name": "ParseWindowTooltip_4A0800",
+      "address": "0x004A0800",
+      "size": 42,
+      "sha256": "23c17b623979bafc853da7af8f3fbe2cb80ec9b70b21cf69af7b90b448b68604",
+      "purpose": "Original window property parser registered for TOOLTIP. Registration rows at 005AFC40."
+    },
+    {
+      "name": "ParseWindowImageOffset_4A0830",
+      "address": "0x004A0830",
+      "size": 60,
+      "sha256": "8cf22fb55248ac79b329dd4fb1ab09f80b6ab6cfc2a393de224e3b0a482d4136",
+      "purpose": "Original window property parser registered for IMAGEOFFSET. Registration rows at 005AFC20."
+    },
+    {
+      "name": "ParseWindowBackgroundImage_4A0870",
+      "address": "0x004A0870",
+      "size": 75,
+      "sha256": "19460e46896afcf4925e593d61e074dcbe26f4c7c43e0eaf51dd5d21e86d687c",
+      "purpose": "Original window property parser registered for BACKGROUNDIMAGE. Registration rows at 005AFBD8."
+    },
+    {
+      "name": "ParseWindowEnabledImage_4A08C0",
+      "address": "0x004A08C0",
+      "size": 75,
+      "sha256": "bd75e1eb7ea1d8bb17185fc4ddf54f2737653de19ef7c5708e6c2c3b31c74124",
+      "purpose": "Original window property parser registered for ENABLEDIMAGE. Registration rows at 005AFBE8."
+    },
+    {
+      "name": "ParseWindowDisabledImage_4A0910",
+      "address": "0x004A0910",
+      "size": 75,
+      "sha256": "11abff1f72563107e3850247cb78e93606034e02a117a92af7131fe73a8fc5d2",
+      "purpose": "Original window property parser registered for DISABLEDIMAGE. Registration rows at 005AFBF8."
+    },
+    {
+      "name": "ParseWindowSelectedImage_4A0960",
+      "address": "0x004A0960",
+      "size": 75,
+      "sha256": "ab5e5f187438baed8220035dec6254cb9fd7619aa23623b77323d63019733281",
+      "purpose": "Original window property parser registered for SELECTEDIMAGE. Registration rows at 005AFC18."
+    },
+    {
+      "name": "ParseWindowHighlightImage_4A09B0",
+      "address": "0x004A09B0",
+      "size": 75,
+      "sha256": "05a532e733bce1ef4a48e74c2d061088fb69194aed7965f1d0b25bd965ba56d6",
+      "purpose": "Original window property parser registered for HILITEIMAGE. Registration rows at 005AFC08."
+    },
+    {
+      "name": "ParseWindowStatus_4A0A00",
+      "address": "0x004A0A00",
+      "size": 38,
+      "sha256": "b905f7a27646caa51ff298d5f23c3e62172f35b35f24f49643434e73107fb699",
+      "purpose": "Original window property parser registered for STATUS. Registration rows at 005AFBB8."
+    },
+    {
+      "name": "ParseWindowStyle_4A0A30",
+      "address": "0x004A0A30",
+      "size": 38,
+      "sha256": "4c6c2b60759939b83675c4379a43cb664f4d571e7b8578d685df44107697fb44",
+      "purpose": "Original window property parser registered for STYLE. Registration rows at 005AFBC0."
+    },
+    {
+      "name": "ParseWindowGroup_4A0A60",
+      "address": "0x004A0A60",
+      "size": 37,
+      "sha256": "dd2c2acb8d26d423fd2dafcff441115bfec49709f5d9edb0ea742f61389271d6",
+      "purpose": "Original window property parser registered for GROUP. Registration rows at 005AFBC8."
+    },
+    {
+      "name": "ParseWindowText_4A0A90",
+      "address": "0x004A0A90",
+      "size": 61,
+      "sha256": "4931a8979ad8f9a0fe2066a186226c9e4ac247a3ec77feaaf453bc63d0fd6e04",
+      "purpose": "Original window property parser registered for TEXT. Registration rows at 005AFC30."
     },
     {
       "name": "closeServerGeneral_4AD820",
@@ -16903,6 +17211,27 @@
       "size": 4,
       "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
       "purpose": "the exact four NOP bytes after the regeneration callback"
+    },
+    {
+      "name": "ParasiteUpdate_4E02A0",
+      "address": "0x004E02A0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Original periodic modifier registered for ParasiteUpdate. Registration rows at 0058D9EC. This callback immediately returns."
+    },
+    {
+      "name": "AttractionUpdate_4E02B0",
+      "address": "0x004E02B0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Original periodic modifier registered for AttractionUpdate. Registration rows at 0058D9F8. This callback immediately returns."
+    },
+    {
+      "name": "ContinualReplenishmentUpdate_4E02C0",
+      "address": "0x004E02C0",
+      "size": 137,
+      "sha256": "56ba4d3256e141aacd6eeae507571aebead435fefb43e2205049fcf34c93edc0",
+      "purpose": "Original periodic modifier registered for ContinualReplenishmentUpdate. Registration rows at 0058DA04."
     },
     {
       "name": "ResilienceEffect_4E03A0",
@@ -34419,6 +34748,20 @@
       "purpose": "the exact fifteen NOP bytes separating the successful-hit timestamp tail from PlayerDamageSound at 005328B0"
     },
     {
+      "name": "PlayerDamageSound_5328B0",
+      "address": "0x005328B0",
+      "size": 120,
+      "sha256": "3aee968330912d6cfc42ac4a23c7716d31841fd183242d90621a0995a7c2a7b3",
+      "purpose": "Original object damage sound registered for PlayerDamageSound. Registration rows at 005CA0C0."
+    },
+    {
+      "name": "DefaultDamageSound_532E20",
+      "address": "0x00532E20",
+      "size": 154,
+      "sha256": "4bd640a0cfe1b1ac807d2b4a194f6f98a21cea85d648a0e9ff10060c73624d4a",
+      "purpose": "Original object damage sound registered for DefaultDamageSound. Registration rows at 005CA0B8."
+    },
+    {
       "name": "nox_xxx_scriptCallByEventBlock_502490_call_533067",
       "address": "0x00533067",
       "size": 5,
@@ -34769,11 +35112,88 @@
       "purpose": "Selects the saved-object transfer callback for the server type. PE32 file offset 0x1360A0."
     },
     {
+      "name": "ParseEnchantUseData_536130",
+      "address": "0x00536130",
+      "size": 80,
+      "sha256": "8460730fa17a11c57b1a2673235ef12d5dd5b29ba628c55d5cba8d13dec6a2ee",
+      "purpose": "Original object use data parser registered for EnchantUse. Registration rows at 005C8E18."
+    },
+    {
+      "name": "ParseCastUseData_536180",
+      "address": "0x00536180",
+      "size": 44,
+      "sha256": "484eeed5039145717e9b71a1f938684884e207573743e84dd6c4748268919686",
+      "purpose": "Original object use data parser registered for CastUse. Registration rows at 005C8E08."
+    },
+    {
+      "name": "ParseWandCastUseData_5361B0",
+      "address": "0x005361B0",
+      "size": 174,
+      "sha256": "db8e5fb7f18fb644697653feef27f77f916c17975af846e6d4845baccefa5e00",
+      "purpose": "Original object use data parser registered for WandCastUse. Registration rows at 005C8E68."
+    },
+    {
+      "name": "ParseWandUseData_536260",
+      "address": "0x00536260",
+      "size": 289,
+      "sha256": "dc9c98e7cae1e4697aa6b21e44d534c9df131aecda42214f695ab0a7a70a37bf",
+      "purpose": "Original object use data parser registered for WandUse. Registration rows at 005C8E58."
+    },
+    {
+      "name": "ParseConsumeUseData_536390",
+      "address": "0x00536390",
+      "size": 44,
+      "sha256": "b4a2d48b6e2cd2171b5cef22fc14a06231802c50d43f7b222b0e64e6ab0c2ae9",
+      "purpose": "Original object use data parser registered for ConsumeUse, ConsumeConfuseUse. Registration rows at 005C8DD8, 005C8DE8."
+    },
+    {
+      "name": "ParsePotionUseData_5363C0",
+      "address": "0x005363C0",
+      "size": 44,
+      "sha256": "b7e863adbd1cc273f14ff4a21edf15c593cd5f4da051a41d27b587fab12e929f",
+      "purpose": "Original object use data parser registered for PotionUse. Registration rows at 005C8EA8."
+    },
+    {
       "name": "parseUse_5363F0",
       "address": "0x005363F0",
       "size": 240,
       "sha256": "2816579a6d90d3f4bde3139620d2557e58dbfff2c7c991d7ad22be1c041afae0",
       "purpose": "Selects the item use callback and delegates to its registered data parser. PE32 file offset 0x1363F0."
+    },
+    {
+      "name": "ParseSkullUpdateData_5364E0",
+      "address": "0x005364E0",
+      "size": 97,
+      "sha256": "925768067eaeef898e02f39a4c28a64747b842169e337129c8ffc7dd626d57cc",
+      "purpose": "Original object update data parser registered for SkullUpdate. Registration rows at 005C9168."
+    },
+    {
+      "name": "ParsePushUpdateData_536550",
+      "address": "0x00536550",
+      "size": 40,
+      "sha256": "e971c371b4d5d344eab031efddd1561463616798bf6ae97e232c913d1aae4a89",
+      "purpose": "Original object update data parser registered for PushUpdate. Registration rows at 005C9088."
+    },
+    {
+      "name": "ParseLoopAndDamageUpdateData_536580",
+      "address": "0x00536580",
+      "size": 37,
+      "sha256": "611fd4eb33ea5f7e718aa2a4d420b62683ee31a367da212676907741da87a2a8",
+      "purpose": "Original object update data parser registered for LoopAndDamageUpdate. Registration rows at 005C90C8."
+    },
+    {
+      "name": "ParseTriggerAndToggleUpdateData_5365B0",
+      "address": "0x005365B0",
+      "size": 77,
+      "sha256": "5b19a1a83eeff18c122a52f1cd2b6c7f98ffb1a915c186f4b411225d0745bcbc",
+      "purpose": "Original object update data parser registered for TriggerUpdate, ToggleUpdate. Registration rows at 005C9098, 005C90A8."
+    },
+    {
+      "name": "ParseLifetimeUpdateData_536600",
+      "address": "0x00536600",
+      "size": 29,
+      "sha256": "22255e27f78c994dbc0a81227ba3fa7d5cc2ad89e2567ef8306aef6c3b2ca65b",
+      "purpose": "Original object update data parser registered for LifetimeUpdate. Registration rows at 005C9118."
     },
     {
       "name": "parseUpdate_536620",
@@ -37408,6 +37828,13 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting random reachable-point selection at 004ED970"
     },
     {
+      "name": "BomberDead_54A150",
+      "address": "0x0054A150",
+      "size": 245,
+      "sha256": "0614b56fab9af6c2ec7ba18575eaba7ebfd6836e7bbea38cdc59732f3392f9b8",
+      "purpose": "Original monster dead-state action registered for BomberDead. Registration rows at 005CD200."
+    },
+    {
       "name": "randomReachablePointAround_4ED970_call_54A3D5",
       "address": "0x0054A3D5",
       "size": 5,
@@ -37427,6 +37854,41 @@
       "size": 5,
       "sha256": "29e5bcd4efc32f99d55884c19b946304585a49daa0c27992f05b74fcd8aa9b46",
       "purpose": "the exact decoded direct rel32 call instruction targeting random reachable-point selection at 004ED970"
+    },
+    {
+      "name": "SwordsmanDie_54A7D0",
+      "address": "0x0054A7D0",
+      "size": 114,
+      "sha256": "d1ef52a70309248000d89239466eb2f228485b094dffa4314e09cdcc2117ada3",
+      "purpose": "Original monster death action registered for SwordsmanDie. Registration rows at 005CD240."
+    },
+    {
+      "name": "UrchinShamanDie_54A850",
+      "address": "0x0054A850",
+      "size": 64,
+      "sha256": "4946c5e923c4632d41bf74f191b39131dba4dfcf29cd36e0f4449feee20be18c",
+      "purpose": "Original monster death action registered for UrchinShamanDie. Registration rows at 005CD248."
+    },
+    {
+      "name": "ArcherDie_54A890",
+      "address": "0x0054A890",
+      "size": 105,
+      "sha256": "8893097700f35a3576eecd1eb66f99a152f6c8b9ea38801a622ed467b0bf6ed2",
+      "purpose": "Original monster death action registered for ArcherDie. Registration rows at 005CD230."
+    },
+    {
+      "name": "OgreDie_54A900",
+      "address": "0x0054A900",
+      "size": 67,
+      "sha256": "0b5bc9c609daebef87c481ec89c56e3947bb92499603a53dba1471dfc6884584",
+      "purpose": "Original monster death action registered for OgreDie. Registration rows at 005CD238."
+    },
+    {
+      "name": "OgreWarlordDie_54A950",
+      "address": "0x0054A950",
+      "size": 61,
+      "sha256": "fe4cc30aca2f12752b8340c5c0f908666c27b8cec8bb662c5e9af2ccc4cabdeb",
+      "purpose": "Original monster death action registered for OgreWarlordDie. Registration rows at 005CD250."
     },
     {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_54AFF2",
@@ -42857,7 +43319,11 @@
       "size": 216,
       "sha256": "df5bb1ee8c0adabc87ab11f46843ba7748f7dcc882285c1951bccc757038a070",
       "purpose": "Original attack effect registration table with 17 named rows, their callback pointers, and the terminating zero row. Original reference at 004123BA.",
-      "callback_table_stride": 12
+      "callback_table_stride": 12,
+      "callback_table_offsets": [
+        4,
+        8
+      ]
     },
     {
       "name": "DefendModifierRegistrationTable_58D980",
@@ -42865,7 +43331,23 @@
       "size": 96,
       "sha256": "79d4f7c43cb5211cab6feedd7bed61968b365fab5e89651aeb7252a6a251707b",
       "purpose": "Original defense effect registration table with 7 named rows, their callback pointers, and the terminating zero row. Original reference at 004124CA.",
-      "callback_table_stride": 12
+      "callback_table_stride": 12,
+      "callback_table_offsets": [
+        4,
+        8
+      ]
+    },
+    {
+      "name": "PeriodicModifierRegistrationTable_58D9E0",
+      "address": "0x0058D9E0",
+      "size": 60,
+      "sha256": "cbda70ef489c9f0ebd1f3c61a4da9956503f5aa17b26bd36704f00613669996f",
+      "purpose": "Original periodic modifier registration table with 4 named rows and a terminating zero row. Original reference at 004126AA.",
+      "callback_table_stride": 12,
+      "callback_table_offsets": [
+        4,
+        8
+      ]
     },
     {
       "name": "EquipmentModifierRegistrationTable_58DA20",
@@ -42873,7 +43355,27 @@
       "size": 156,
       "sha256": "151d121002a628f0dda10b71ce4865942247c02f111a8c0b8ea3a53ef73b16f2",
       "purpose": "Original equipment effect registration table with 12 named rows, their callback pointers, and the terminating zero row. Original reference at 004125BA.",
-      "callback_table_stride": 12
+      "callback_table_stride": 12,
+      "callback_table_offsets": [
+        4,
+        8
+      ]
+    },
+    {
+      "name": "EquipmentDefinitionPropertyRegistrationTable_58DFB8",
+      "address": "0x0058DFB8",
+      "size": 160,
+      "sha256": "2bdd7b760475f9bec99dfa271b8a4f5ed136c0080f60153ca26fd553334a7b72",
+      "purpose": "Original equipment definition property parser registration table with 19 named rows and a terminating zero row. Original reference at 00412E30.",
+      "callback_table_stride": 8
+    },
+    {
+      "name": "ModifierDefinitionPropertyRegistrationTable_58E058",
+      "address": "0x0058E058",
+      "size": 144,
+      "sha256": "0f92633936ae9cda6da1ef094edf7ee15f59eb436f1359a90ab00abb83ecbeb3",
+      "purpose": "Original modifier definition property parser registration table with 17 named rows and a terminating zero row. Original reference at 00412BCB.",
+      "callback_table_stride": 8
     },
     {
       "name": "frameClockSecondsPerFrame_594498",
@@ -42903,6 +43405,14 @@
       "size": 4,
       "sha256": "40e736c02a102a050e1555781b4171020a4279adaa7ed9ca3cc9633a0ade9c37",
       "purpose": "Original unsigned milliseconds threshold for a new scene clock anchor."
+    },
+    {
+      "name": "WindowPropertyRegistrationTable_5AFBB8",
+      "address": "0x005AFBB8",
+      "size": 152,
+      "sha256": "826478a0757a09c80f80d606752dd7661c1d1fdde5f9d31a7adb895e1e10486b",
+      "purpose": "Original window property parser registration table with 18 named rows and a terminating zero row. Original reference at 004A0ED4.",
+      "callback_table_stride": 8
     },
     {
       "name": "shieldBalanceKeys_5C6A48",
@@ -43771,7 +44281,11 @@
       "size": 1120,
       "sha256": "ab57a447e7ecd80e510bada44c24c711510d4f83d9a820a58dcdaabb553424bb",
       "purpose": "The sixteen-byte draw registration records used by the client THNG loader, including the terminator. PE32 file offset 0x1A3528.",
-      "callback_table_stride": 16
+      "callback_table_stride": 16,
+      "callback_table_offsets": [
+        4,
+        12
+      ]
     },
     {
       "name": "bubble_draw_registration_record",
@@ -43799,7 +44313,8 @@
       "address": "0x005A4CF8",
       "size": 176,
       "sha256": "ade19ab5d115955e2f5c133854e279aea153e44c8a1d34737fd0884303b0a8d4",
-      "purpose": "The original client attribute names and handler pointers, with twenty-one entries and their terminator. PE32 file offset 0x1A4CF8."
+      "purpose": "The original client attribute names and handler pointers, with twenty-one entries and their terminator. PE32 file offset 0x1A4CF8.",
+      "callback_table_stride": 8
     },
     {
       "name": "thingAttributeDelimiters_5A4FD4",
@@ -45816,7 +46331,8 @@
       "address": "0x005B82B0",
       "size": 232,
       "sha256": "d5ad0dc02458ae46c47e7261c69418177297c0d3df02205c49092200e9ec455c",
-      "purpose": "The 28 server attribute name and callback pairs with their null terminator. PE32 file offset 0x1B82B0."
+      "purpose": "The 28 server attribute name and callback pairs with their null terminator. PE32 file offset 0x1B82B0.",
+      "callback_table_stride": 8
     },
     {
       "name": "serverThingAttributeNames_5B8398",
@@ -49563,7 +50079,11 @@
       "size": 272,
       "sha256": "5c58b950d813b107aadf4af5c8747de11954c363293243f5a11f99398062921b",
       "purpose": "Original object use registration table with 16 named rows, their callback pointers, and the terminating zero row. Original reference at 00536475.",
-      "callback_table_stride": 16
+      "callback_table_stride": 16,
+      "callback_table_offsets": [
+        4,
+        12
+      ]
     },
     {
       "name": "warp_read_use_registration_record",
@@ -49613,7 +50133,11 @@
       "size": 944,
       "sha256": "380632e9928fec778ae99cdac7db6eeb468d4aa5ba92b749ed6dfae5b9224784",
       "purpose": "Original server object update registration table with 58 named rows, their callback pointers, and the terminating zero row. Original reference at 005366A5.",
-      "callback_table_stride": 16
+      "callback_table_stride": 16,
+      "callback_table_offsets": [
+        4,
+        12
+      ]
     },
     {
       "name": "player_update_registration_record",
@@ -49768,7 +50292,11 @@
       "size": 204,
       "sha256": "96f49930aab4a2df06c68a59f451fd9f3e87783aea3a12c3f51e31037f7632c0",
       "purpose": "Original object pickup registration table with 16 named rows, their callback pointers, and the terminating zero row. Original reference at 0053678A.",
-      "callback_table_stride": 12
+      "callback_table_stride": 12,
+      "callback_table_offsets": [
+        4,
+        8
+      ]
     },
     {
       "name": "food_pickup_registration_record",
@@ -49994,7 +50522,11 @@
       "size": 352,
       "sha256": "b75fa46e068d103fe146e41b9f2dc6beaa00960ea672e8f6e839315785373c82",
       "purpose": "Original object initialization registration table with 21 named rows, their callback pointers, and the terminating zero row. Original reference at 005369B5.",
-      "callback_table_stride": 16
+      "callback_table_stride": 16,
+      "callback_table_offsets": [
+        4,
+        12
+      ]
     },
     {
       "name": "monster_init_registration_record",
@@ -50247,7 +50779,11 @@
       "size": 144,
       "sha256": "dee761f78e31822d280803651b5c4fe790c17a99db2110aeb7c08e65f874c046",
       "purpose": "Original object drop registration table with 11 named rows, their callback pointers, and the terminating zero row. Original reference at 00536A9A.",
-      "callback_table_stride": 12
+      "callback_table_stride": 12,
+      "callback_table_offsets": [
+        4,
+        8
+      ]
     },
     {
       "name": "treasure_drop_registration_record",
@@ -50381,7 +50917,11 @@
       "size": 240,
       "sha256": "d93492c378fb59bacd350f3f2227586511ac852335521ddac1209e59fc21c66f",
       "purpose": "Original object death registration table with 14 named rows, their callback pointers, and the terminating zero row. Original reference at 00536C0C.",
-      "callback_table_stride": 16
+      "callback_table_stride": 16,
+      "callback_table_offsets": [
+        4,
+        12
+      ]
     },
     {
       "name": "create_object_death_registration_record",
@@ -50434,12 +50974,24 @@
       "callback_table_stride": 8
     },
     {
+      "name": "ObjectDamageSoundRegistrationTable_5CA0B8",
+      "address": "0x005CA0B8",
+      "size": 24,
+      "sha256": "a2eeb2a3ebb42872977015908880c1e3e8046ba43f12a54101b42fc1b6aba317",
+      "purpose": "Original object damage sound registration table with 2 named rows and a terminating zero row. Original reference at 00536D67.",
+      "callback_table_stride": 8
+    },
+    {
       "name": "ObjectCollideRegistrationTable_5CA1B8",
       "address": "0x005CA1B8",
       "size": 880,
       "sha256": "acece5d6266abb2acfb9fbf939dfcc118a82c259f350f2a75fee5e8e7b659aa0",
       "purpose": "Original object collision registration table with 54 named rows, their callback pointers, and the terminating zero row. Original reference at 00536F4C.",
-      "callback_table_stride": 16
+      "callback_table_stride": 16,
+      "callback_table_offsets": [
+        4,
+        12
+      ]
     },
     {
       "name": "exit_collision_registration_record",
@@ -51175,6 +51727,22 @@
       "size": 96,
       "sha256": "601f1c90672027313cd4a734f643348ed8cd7c1a700b000e5d02cc109d66732d",
       "purpose": "Original monster strike registration table with 11 named rows, their callback pointers, and the terminating zero row. Original reference at 005490C8.",
+      "callback_table_stride": 8
+    },
+    {
+      "name": "MonsterDeadRegistrationTable_5CD1D8",
+      "address": "0x005CD1D8",
+      "size": 88,
+      "sha256": "d2bd22b8c9166c37760458b0dd89a55d422bc509171e5f489d28e1dcdbfe013d",
+      "purpose": "Original monster dead-state action registration table with 10 named rows and a terminating zero row. Original reference at 00549208.",
+      "callback_table_stride": 8
+    },
+    {
+      "name": "MonsterDieRegistrationTable_5CD230",
+      "address": "0x005CD230",
+      "size": 48,
+      "sha256": "d2318e107179b4ca46b45c3587c6e70db5f8f9679a731845d1684fc009e717f9",
+      "purpose": "Original monster death action registration table with 5 named rows and a terminating zero row. Original reference at 00549168.",
       "callback_table_stride": 8
     },
     {

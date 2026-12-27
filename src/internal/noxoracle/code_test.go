@@ -62,6 +62,22 @@ func TestValidateCodeManifest(t *testing.T) {
 			},
 			want: "only valid for non-executable data",
 		},
+		{
+			name: "callback offset outside row",
+			edit: func(m *codeManifest) {
+				m.Data[0].CallbackTableStride = 8
+				m.Data[0].CallbackTableOffsets = []uint32{4, 8}
+			},
+			want: "invalid callback table offset 8",
+		},
+		{
+			name: "callback offset overlaps name pointer",
+			edit: func(m *codeManifest) {
+				m.Data[0].CallbackTableStride = 8
+				m.Data[0].CallbackTableOffsets = []uint32{0}
+			},
+			want: "invalid callback table offset 0",
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -154,7 +170,7 @@ func TestVerifyCallbackTableRequiresExactFunctionStarts(t *testing.T) {
 			ReaderAt:      bytes.NewReader([]byte{'A', 0}),
 		}},
 	}
-	const stride = 12
+	const stride = 16
 	table := make([]byte, 4*stride)
 	for i := 0; i < 3; i++ {
 		binary.LittleEndian.PutUint32(table[i*stride:], label)
@@ -163,18 +179,29 @@ func TestVerifyCallbackTableRequiresExactFunctionStarts(t *testing.T) {
 	binary.LittleEndian.PutUint32(table[stride+4:], entry)
 	starts := map[uint64]struct{}{entry: {}}
 	targets := make(map[uint64]struct{})
-	if err := verifyCallbackTable(f, table, stride, starts, targets); err != nil {
+	if err := verifyCallbackTable(f, table, stride, nil, starts, targets); err != nil {
 		t.Fatal(err)
 	}
 	if _, ok := targets[entry]; !ok || len(targets) != 1 {
 		t.Fatalf("callback aliases and null target resolved to %v", targets)
 	}
+	binary.LittleEndian.PutUint32(table[12:], entry+2)
+	if err := verifyCallbackTable(f, table, stride, []uint32{4, 12}, starts, targets); err == nil || !strings.Contains(err.Error(), "offset 12 points to unregistered function start 0x00401002") {
+		t.Fatalf("auxiliary callback target = %v, want unregistered start", err)
+	}
+	starts[entry+2] = struct{}{}
+	if err := verifyCallbackTable(f, table, stride, []uint32{4, 12}, starts, targets); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := targets[entry+2]; !ok || len(targets) != 2 {
+		t.Fatalf("auxiliary callback resolved to %v", targets)
+	}
 	binary.LittleEndian.PutUint32(table[4:], entry+1)
-	if err := verifyCallbackTable(f, table, stride, starts, targets); err == nil || !strings.Contains(err.Error(), "unregistered function start 0x00401001") {
+	if err := verifyCallbackTable(f, table, stride, nil, starts, targets); err == nil || !strings.Contains(err.Error(), "unregistered function start 0x00401001") {
 		t.Fatalf("interior callback target = %v, want unregistered start", err)
 	}
 	table[len(table)-1] = 1
-	if err := verifyCallbackTable(f, table, stride, starts, targets); err == nil || !strings.Contains(err.Error(), "zero terminator") {
+	if err := verifyCallbackTable(f, table, stride, nil, starts, targets); err == nil || !strings.Contains(err.Error(), "zero terminator") {
 		t.Fatalf("callback terminator = %v, want invalid terminator", err)
 	}
 }

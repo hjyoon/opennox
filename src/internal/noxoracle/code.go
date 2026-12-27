@@ -18,13 +18,14 @@ import (
 const codeManifestSchema = "opennox-game-exe-code-v2"
 
 type codeRecord struct {
-	Name                string `json:"name"`
-	Address             string `json:"address"`
-	Size                uint32 `json:"size"`
-	SHA256              string `json:"sha256"`
-	Purpose             string `json:"purpose"`
-	ExecutableSection   bool   `json:"executable_section,omitempty"`
-	CallbackTableStride uint32 `json:"callback_table_stride,omitempty"`
+	Name                 string   `json:"name"`
+	Address              string   `json:"address"`
+	Size                 uint32   `json:"size"`
+	SHA256               string   `json:"sha256"`
+	Purpose              string   `json:"purpose"`
+	ExecutableSection    bool     `json:"executable_section,omitempty"`
+	CallbackTableStride  uint32   `json:"callback_table_stride,omitempty"`
+	CallbackTableOffsets []uint32 `json:"callback_table_offsets,omitempty"`
 }
 
 type codeManifest struct {
@@ -131,7 +132,7 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerif
 			return nil, fmt.Errorf("%s at %s in %s has SHA-256 %x, want %s", rec.Name, rec.Address, section, got, rec.SHA256)
 		}
 		if rec.CallbackTableStride != 0 {
-			if err := verifyCallbackTable(f, data, int(rec.CallbackTableStride), functionStarts, callbackStarts); err != nil {
+			if err := verifyCallbackTable(f, data, int(rec.CallbackTableStride), rec.CallbackTableOffsets, functionStarts, callbackStarts); err != nil {
 				return nil, fmt.Errorf("%s at %s: %w", rec.Name, rec.Address, err)
 			}
 			callbackTables++
@@ -146,9 +147,12 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerif
 	}, nil
 }
 
-// verifyCallbackTable reads the name and function pointers at the front of each
-// original PE32 record. A zero callback is a valid named registration.
-func verifyCallbackTable(f *pe.File, data []byte, stride int, functionStarts, callbackStarts map[uint64]struct{}) error {
+// verifyCallbackTable reads the original PE32 name and callback pointers.
+// A zero callback is a valid named registration.
+func verifyCallbackTable(f *pe.File, data []byte, stride int, callbackOffsets []uint32, functionStarts, callbackStarts map[uint64]struct{}) error {
+	if len(callbackOffsets) == 0 {
+		callbackOffsets = []uint32{4}
+	}
 	end := len(data) - stride
 	for _, value := range data[end:] {
 		if value != 0 {
@@ -162,14 +166,16 @@ func verifyCallbackTable(f *pe.File, data []byte, stride int, functionStarts, ca
 		if err != nil || firstByte[0] == 0 {
 			return fmt.Errorf("callback row %d has invalid name pointer %#08x", offset/stride, name)
 		}
-		entry := uint64(binary.LittleEndian.Uint32(row[4:]))
-		if entry == 0 {
-			continue
+		for _, callbackOffset := range callbackOffsets {
+			entry := uint64(binary.LittleEndian.Uint32(row[callbackOffset:]))
+			if entry == 0 {
+				continue
+			}
+			if _, ok := functionStarts[entry]; !ok {
+				return fmt.Errorf("callback row %d at offset %d points to unregistered function start 0x%08X", offset/stride, callbackOffset, entry)
+			}
+			callbackStarts[entry] = struct{}{}
 		}
-		if _, ok := functionStarts[entry]; !ok {
-			return fmt.Errorf("callback row %d points to unregistered function start 0x%08X", offset/stride, entry)
-		}
-		callbackStarts[entry] = struct{}{}
 	}
 	return nil
 }
@@ -259,12 +265,22 @@ func validateCodeRecords(kind string, records []codeRecord, base uint64, names m
 		if end < va {
 			return fmt.Errorf("%s range overflow for %q", kind, rec.Name)
 		}
-		if stride := rec.CallbackTableStride; stride != 0 {
+		if stride := rec.CallbackTableStride; stride != 0 || len(rec.CallbackTableOffsets) != 0 {
 			if kind != "data" || rec.ExecutableSection {
 				return fmt.Errorf("callback_table_stride is only valid for non-executable data records: %q", rec.Name)
 			}
 			if stride < 8 || stride%4 != 0 || rec.Size%stride != 0 || rec.Size/stride < 2 {
 				return fmt.Errorf("invalid callback table stride %d for %q", stride, rec.Name)
+			}
+			seenOffsets := make(map[uint32]struct{}, len(rec.CallbackTableOffsets))
+			for _, offset := range rec.CallbackTableOffsets {
+				if offset < 4 || offset%4 != 0 || offset > stride-4 {
+					return fmt.Errorf("invalid callback table offset %d for %q", offset, rec.Name)
+				}
+				if _, ok := seenOffsets[offset]; ok {
+					return fmt.Errorf("duplicate callback table offset %d for %q", offset, rec.Name)
+				}
+				seenOffsets[offset] = struct{}{}
 			}
 		}
 		if !allowOverlaps && i > 0 && va < previousEnd {

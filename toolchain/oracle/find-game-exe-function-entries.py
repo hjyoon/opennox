@@ -11,7 +11,7 @@ from pathlib import Path
 import struct
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32, CS_GRP_CALL, CS_GRP_JUMP, CS_GRP_RET
-from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG
+from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_ESP
 
 WINDOW_CALLBACK_COUNTS = {
     0x46B070: 1,
@@ -20,6 +20,19 @@ WINDOW_CALLBACK_COUNTS = {
     0x46B340: 1,
     0x46B430: 3,
 }
+# The index is zero-based in the original cdecl argument list.
+SPATIAL_CALLBACK_ARGUMENTS = {
+    0x517B70: 1,  # Single grid cell
+    0x517C10: 1,  # Objects in a rectangle
+    0x517DC0: 1,  # Missiles in a rectangle
+    0x517ED0: 1,  # Objects and missiles in a rectangle
+    0x517F00: 1,  # Secret walls in a rectangle
+    0x517F90: 2,  # Objects in a circle
+    0x518040: 2,  # Objects intersecting a circle
+    0x518170: 2,  # Missiles in a circle
+}
+REGISTER_OPERATIONS = {"add", "and", "dec", "inc", "lea", "mov", "movsx", "movzx", "or", "sub", "xor"}
+NO_STACK_WRITES = {"fadd", "fdiv", "fild", "fld", "fmul", "fsub", "nop"}
 LOW_BYTE_REGISTERS = {"eax": "al", "ebx": "bl", "ecx": "cl", "edx": "dl"}
 
 
@@ -34,6 +47,7 @@ class Section:
     size: int
     offset: int
     executable: bool
+    mapped_size: int
 
     def contains(self, start, size):
         return self.start <= start and start + size <= self.start + self.size
@@ -69,9 +83,10 @@ class PE32:
             flags, = struct.unpack_from("<I", data, start + 36)
             if offset + raw_size > len(data):
                 raise ValueError("truncated PE section")
+            mapped_size = virtual_size or raw_size
             self.sections.append(Section(
                 name.rstrip(b"\0").decode("ascii"), self.base + rva,
-                min(raw_size, virtual_size or raw_size), offset, bool(flags & 0x20000000),
+                min(raw_size, mapped_size), offset, bool(flags & 0x20000000), mapped_size,
             ))
 
     def section(self, start, size=1):
@@ -98,6 +113,52 @@ def merge_intervals(intervals):
 def immediate(insn):
     if insn.operands and insn.operands[0].type == X86_OP_IMM:
         return insn.operands[0].imm & 0xFFFFFFFF
+    return None
+
+
+def immediate_callback_push(argument, site, previous, branch_targets, mapped_data):
+    """Find a callback argument pushed on one decoded path to a cdecl call."""
+    for _ in range(16):
+        if site in branch_targets:
+            return None
+        insn = previous.get(site)
+        if insn is None:
+            return None
+        site = insn.address
+        if insn.mnemonic == "push" and insn.operands[0].size == 4:
+            if argument == 0:
+                return insn if insn.bytes[0] == 0x68 else None
+            argument -= 1
+            continue
+        if insn.mnemonic in NO_STACK_WRITES:
+            continue
+
+        dest = insn.operands[0] if insn.operands else None
+        if insn.mnemonic in ("mov", "fst", "fstp") and dest.type == X86_OP_MEM:
+            memory = dest.mem
+            if memory.index or memory.segment:
+                return None
+            start, end = memory.disp, memory.disp + dest.size
+            if memory.base == X86_REG_ESP:
+                slot = argument * 4
+                if start < slot + 4 and slot < end:
+                    return None
+            elif memory.base or not any(lo <= start and end <= hi for lo, hi in mapped_data):
+                return None
+            continue
+        if insn.mnemonic not in REGISTER_OPERATIONS or dest.type != X86_OP_REG or dest.size != 4:
+            return None
+        if dest.reg != X86_REG_ESP:
+            continue
+        if insn.mnemonic != "sub":
+            return None
+        size = insn.operands[1]
+        if size.type != X86_OP_IMM or size.imm != 4:
+            return None
+        # Some radius values are written by the x87 store into a reserved slot.
+        if argument == 0:
+            return None
+        argument -= 1
     return None
 
 
@@ -214,6 +275,10 @@ class EntrySearch:
         self.switches = set()
         self.indirect = {}
         self.jumps = defaultdict(set)
+        self.mapped_data = [
+            (section.start, section.start + section.mapped_size)
+            for section in image.sections if not section.executable
+        ]
         ranges, callback_tables = [], []
         for record in manifest["data"]:
             executable = record.get("executable_section", False)
@@ -363,6 +428,11 @@ class EntrySearch:
                 self.add_entry(dest, "direct_calls", va)
                 if dest in WINDOW_CALLBACK_COUNTS:
                     self.add_window_callbacks(dest, va, previous, branch_targets)
+                if dest in SPATIAL_CALLBACK_ARGUMENTS:
+                    argument = SPATIAL_CALLBACK_ARGUMENTS[dest]
+                    push = immediate_callback_push(argument, va, previous, branch_targets, self.mapped_data)
+                    if push is not None:
+                        self.add_entry(immediate(push), "spatial_callbacks", push.address)
 
     def report(self):
         for start, end in self.code:
@@ -423,6 +493,7 @@ def main():
     unregistered = [row for row in entries if not row["registered_names"]]
     print(f"Referenced entry addresses: {len(entries)} ({len(unregistered)} with no registered start)")
     print(f"Referenced addresses with a registered start: {len(entries) - len(unregistered)}/{len(entries)}")
+    print(f"Spatial callback addresses: {sum('spatial_callbacks' in row['references'] for row in entries)}")
     print(f"Unregistered addresses within other verified ranges: {sum(r['in_registered_range'] for r in unregistered)}")
     print(f"Other jump destinations requiring entry review: {len(report['possible_tail_entries'])}")
     print(f"Resolved switches: {len(report['resolved_switches'])}")

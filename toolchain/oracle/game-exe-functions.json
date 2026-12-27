@@ -15300,6 +15300,14 @@
       "direct_call_site": "0x004A0684"
     },
     {
+      "name": "ParseWindowColorAttribute_4A05E0",
+      "address": "0x004A05E0",
+      "size": 97,
+      "sha256": "dc4b73b9749e1c0fc647463d97f2f0d7806a1736e7fd4c7e0fbbcc7a3bd07c41",
+      "purpose": "Reads the color value after the attribute delimiter and resolves either the transparent marker or the RGB components.",
+      "direct_call_site": "0x004A0C54"
+    },
+    {
       "name": "ParseWindowBackgroundColor_4A0650",
       "address": "0x004A0650",
       "size": 61,
@@ -15432,6 +15440,38 @@
       "sha256": "28557c0a187bac627727325edf501d7ad4418cce7b9e892ad0a35fb2922eb2e7",
       "purpose": "Builds the window asset path, reads the definition, and dispatches parsed controls to the window loader.",
       "direct_call_site": "0x00437A8A"
+    },
+    {
+      "name": "ResetWindowParseStack_4A0CF0",
+      "address": "0x004A0CF0",
+      "size": 27,
+      "sha256": "b3576fba9e4519182bc194fb6fc585d319dbda1d6f978e7417773cfb5fbb9177",
+      "purpose": "Clears the window parser's ten saved nesting slots and resets its current slot pointer.",
+      "direct_call_site": "0x004A0AF9"
+    },
+    {
+      "name": "ResetWindowAttributeDefaults_4A0D10",
+      "address": "0x004A0D10",
+      "size": 46,
+      "sha256": "c69f8bdbe424439536e35e2370dee153f76d06fd51469424c7cff9fab9dde2d0",
+      "purpose": "Restores the shared defaults for the window's color slots and clears its font override.",
+      "direct_call_site": "0x004A0AFE"
+    },
+    {
+      "name": "ParseWindowFontAttribute_4A0D40",
+      "address": "0x004A0D40",
+      "size": 60,
+      "sha256": "a67d78cafe601db5ddd7293ed960f30e62c9ed43a5608f1ae43d00cfe9458d0f",
+      "purpose": "Reads the font name after the delimiter and returns the matching font catalog entry.",
+      "direct_call_site": "0x004A0C85"
+    },
+    {
+      "name": "ParseWindowDefinitionBlock_4A0D80",
+      "address": "0x004A0D80",
+      "size": 798,
+      "sha256": "90589ac066464bb871bc1782e3f04a1be02363a77ab9265f1a9cd938c10ad491",
+      "purpose": "Reads a window's style, size, font, and child definitions and dispatches attributes to the appropriate parsers.",
+      "direct_call_site": "0x004A0CBD"
     },
     {
       "name": "SetBackButtonLabel_4A19F0",
@@ -30465,6 +30505,13 @@
       "direct_call_site": "0x004E9970"
     },
     {
+      "name": "ApplyRadialDamageToCandidate_4E2700",
+      "address": "0x004E2700",
+      "size": 208,
+      "sha256": "ae45d6f522a15b3295237c58558c8aec3c35468191c2a3c19dc4fffb07ead144",
+      "purpose": "Checks a candidate's range and line through the map and applies the radial damage amount. Original spatial callback argument at 004E2615."
+    },
+    {
       "name": "MonsterGeneratorDamage_4E27D0",
       "address": "0x004E27D0",
       "size": 468,
@@ -41892,6 +41939,13 @@
       "direct_call_site": "0x0054F0AA"
     },
     {
+      "name": "CheckMonsterSpawnVisibility_50DFB0",
+      "address": "0x0050DFB0",
+      "size": 113,
+      "sha256": "23d4a5b9b6d83303170e197b67c46db25281ea05111550a042e3d7bd651cabf8",
+      "purpose": "Tests each nearby candidate's eligibility and ray to the pending spawn point and records when the point is visible. Original spatial callback argument at 0050DF5F."
+    },
+    {
       "name": "RegisterSpawnedMonster_50E030",
       "address": "0x0050E030",
       "size": 222,
@@ -42400,6 +42454,13 @@
       "size": 366,
       "sha256": "471913ed0cb37028c7e5ae0e73f67e64da8716445ad3d55ca79ed670e739da52",
       "purpose": "Original server object update callback registered as SentryGlobeUpdate in the row at 005C9248."
+    },
+    {
+      "name": "ApplySentryGlobeBeamToCandidate_511020",
+      "address": "0x00511020",
+      "size": 214,
+      "sha256": "78b2f2ca36d8ed374c8b9e0044b35bba9863ee8cc943b248544e533e3090456b",
+      "purpose": "Projects a candidate against the sentry's beam, applies the hit, and queues its impact feedback. Original spatial callback argument at 00510FB2."
     },
     {
       "name": "unlinkMapSpring_511360",
@@ -45042,6 +45103,14 @@
       "purpose": "the exact thirteen NOP alignment bytes separating pending-ownership resolution from monster-bin loading"
     },
     {
+      "name": "FreeMonsterDefinitions_5174F0",
+      "address": "0x005174F0",
+      "size": 39,
+      "sha256": "2f84273aaa7692da364592d338c1bf96eaa7ca5fccfa774891723319e327d7f8",
+      "purpose": "Walks and frees the definition list and clears its head.",
+      "direct_call_site": "0x0051754F"
+    },
+    {
       "name": "ResolveMonsterDefinitionTypes_517520",
       "address": "0x00517520",
       "size": 56,
@@ -45066,6 +45135,14 @@
       "direct_call_site": "0x004E67AA"
     },
     {
+      "name": "ConvertWorldCoordToObjectGridIndex_5175E0",
+      "address": "0x005175E0",
+      "size": 88,
+      "sha256": "4f11c31ed4d46043359d5eb27c4c3185e456de37291e6579e4209936d30f3296",
+      "purpose": "Converts a world coordinate to its signed spatial cell index for the object grid.",
+      "direct_call_site": "0x0051759B"
+    },
+    {
       "name": "IndexWorldObjectInGrid_517640",
       "address": "0x00517640",
       "size": 305,
@@ -45074,12 +45151,28 @@
       "direct_call_site": "0x004DAD12"
     },
     {
+      "name": "LinkObjectIndexNode_517780",
+      "address": "0x00517780",
+      "size": 231,
+      "sha256": "52a8a490cd634bfad6643c1c9e4056149e6cd5d7801431dde871e3c22f18d7f5",
+      "purpose": "Links an object index node into the selected spatial cell list.",
+      "direct_call_site": "0x00517712"
+    },
+    {
       "name": "UnindexWorldObjectFromGrid_517870",
       "address": "0x00517870",
       "size": 104,
       "sha256": "5cde05a8217f05e2c40f6a7d53c92335ac1ec874d9e047c0b5ef9ae5fc369c8c",
       "purpose": "Removes the center and occupied-cell links, clears the stored link count, and resets the indexed flag.",
       "direct_call_site": "0x004DAE24"
+    },
+    {
+      "name": "UnlinkObjectIndexNode_5178E0",
+      "address": "0x005178E0",
+      "size": 140,
+      "sha256": "0cc502467f380de611eee7926b60bc592e60394b60c24560ce719c02b75fc34b",
+      "purpose": "Unlinks an object index node from its list and updates the grid links.",
+      "direct_call_site": "0x00517886"
     },
     {
       "name": "ReindexObjectAfterMovement_517970",
@@ -45138,6 +45231,14 @@
       "direct_call_site": "0x004E263F"
     },
     {
+      "name": "VisitMissilesInRect_517DC0",
+      "address": "0x00517DC0",
+      "size": 259,
+      "sha256": "a1c86e370c9cf03c21b6568c8d4bd13ee6339275c940099cbfa2db113012594d",
+      "purpose": "Searches the missile links in the cells covered by the rectangle and invokes the supplied candidate callback.",
+      "direct_call_site": "0x00517EEA"
+    },
+    {
       "name": "VisitObjectsAndMissilesInRect_517ED0",
       "address": "0x00517ED0",
       "size": 38,
@@ -45162,12 +45263,42 @@
       "direct_call_site": "0x004E6ED7"
     },
     {
+      "name": "VisitObjectInsideCircle_518000",
+      "address": "0x00518000",
+      "size": 57,
+      "sha256": "19862e6e0a63af8e7be61b1d5d6140552d6b178c9ebffa8eb442bb7b5ff7af8f",
+      "purpose": "Tests a rectangle candidate's position against the squared radius and invokes the caller's visitor when it is inside. Original spatial callback argument at 00517FE6."
+    },
+    {
+      "name": "ScanPlayerAttackCircle_518040",
+      "address": "0x00518040",
+      "size": 108,
+      "sha256": "c9387db9841d77f239f0a4b9a73b93c191f23304982eb3c2f6545b3d7357fc88",
+      "purpose": "Constructs the melee attack's bounds and feeds rectangle candidates to the circle intersection check.",
+      "direct_call_site": "0x0053837D"
+    },
+    {
+      "name": "VisitObjectIntersectingAttackCircle_5180B0",
+      "address": "0x005180B0",
+      "size": 181,
+      "sha256": "a0d7a262119c6f7914ce1c0df40904b652de67d5d1b59ce9fbb19449478737ae",
+      "purpose": "Tests point, circular, or box geometry against the attack circle before visiting the candidate. Original spatial callback argument at 00518079."
+    },
+    {
       "name": "VisitMissilesInCircle_518170",
       "address": "0x00518170",
       "size": 351,
       "sha256": "2c68bc41fd554cfbaacedb897604f4bb790a6c47d8509be4d94c39d8257da0d8",
       "purpose": "Searches missile links in nearby grid cells and invokes the provided callback for missiles within the circle.",
       "direct_call_site": "0x0053BB86"
+    },
+    {
+      "name": "FindNearestWaypointByFlags_518460",
+      "address": "0x00518460",
+      "size": 239,
+      "sha256": "51d328760ad7f5655a93dfd4be8b2df3adc83fea0af4ab2c2bcd23114b644578",
+      "purpose": "Searches the spatial waypoint index for the nearest matching waypoint and optionally checks visibility.",
+      "direct_call_site": "0x0051874C"
     },
     {
       "name": "FindNearestVisibleWaypoint_518740",
@@ -45327,6 +45458,14 @@
       "size": 49,
       "sha256": "eec90022cf48992319ffb61cf5715fcfb2a81e5bf68eb57a14358a27b31c5ece",
       "purpose": "Subtract the unsigned millisecond timestamps, retain the low DWORD of the whole seconds, and calculate the archive byte rate. Uses the archive size when the elapsed seconds are zero. PE32 file offset 0x119B6B."
+    },
+    {
+      "name": "SendMapTransferAbort_519C80",
+      "address": "0x00519C80",
+      "size": 145,
+      "sha256": "d39a1cf2572d46acf41c6161e795fe593bcfb9bf22a056778c946cc861071814",
+      "purpose": "Builds the abort message using the player transfer record and submits it to the map transfer channel.",
+      "direct_call_site": "0x005198D5"
     },
     {
       "name": "startSharedMapSend_519D20",
@@ -46749,6 +46888,14 @@
       "purpose": "the exact decoded direct rel32 call from vampire-ray FX construction to the viewport-filtered all-client FX broadcaster"
     },
     {
+      "name": "PredictLinearClientObjectMotion_523530",
+      "address": "0x00523530",
+      "size": 191,
+      "sha256": "e45abef12fd5b5672a2eff2e5bfa850b29256536cab4c5568f85fa60faf28fb4",
+      "purpose": "Extrapolates the client object's linear position from its saved movement and the elapsed frame count.",
+      "direct_call_site": "0x0052D85C"
+    },
+    {
       "name": "nox_xxx_mapGenSetFlags_5235F0",
       "address": "0x005235F0",
       "size": 125,
@@ -47627,6 +47774,14 @@
       "purpose": "the exact decoded direct rel32 call that advances Counterspell's active duration-spell scan"
     },
     {
+      "name": "DispelSpellMissile_52BC90",
+      "address": "0x0052BC90",
+      "size": 149,
+      "sha256": "5b28987ea3eee16150b81aa20697d65065993bbb17fce523c7407c4336223c71",
+      "purpose": "Handles the dispel effect for an eligible spell missile and schedules the projectile for removal.",
+      "direct_call_site": "0x0052BE64"
+    },
+    {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_52BDCE",
       "address": "0x0052BDCE",
       "size": 5,
@@ -48106,11 +48261,26 @@
       "direct_call_site": "0x004E0660"
     },
     {
+      "name": "IsObjectMovableByForce_52E020",
+      "address": "0x0052E020",
+      "size": 28,
+      "sha256": "df6643a1f4d2a530c36b04c631bef3a1f44e484484553e3bbc9af419ce5e9dc9",
+      "purpose": "Checks the object flag combination required for the normal radial force path.",
+      "direct_call_site": "0x0052DF87"
+    },
+    {
       "name": "mapPushUnitsAround_52E040",
       "address": "0x0052E040",
       "size": 156,
       "sha256": "5e103c6143e14b68b215504f629a698f3d25d150ef9544e6ba77560c72e4034c",
       "purpose": "Builds the push bounds and carries the outer and inner radii, force, source, callback and callback argument into the unit enumeration. PE32 file offset 0x12E040."
+    },
+    {
+      "name": "ApplyRadialPushToCandidate_52E0E0",
+      "address": "0x0052E0E0",
+      "size": 294,
+      "sha256": "29e2729e504f45d68a175679d5d3c0183ef5815089f88754c28c840d6d1b6221",
+      "purpose": "Checks range, flags, and the wall ray before applying the radial push to a candidate. Original spatial callback argument at 0052E0CD."
     },
     {
       "name": "invokeMapPushBeforeForceCallback_52E1C1",
@@ -49265,6 +49435,22 @@
       "direct_call_site": "0x00532E7D"
     },
     {
+      "name": "PlaySolidWallHitSound_532FE0",
+      "address": "0x00532FE0",
+      "size": 33,
+      "sha256": "a1302109bb0ddbb5490370cf5b6563466662ebc780b1f6537cb03934fb5cd690",
+      "purpose": "Queues the impact sound used by the wall damage path for a solid wall.",
+      "direct_call_site": "0x00534D7F"
+    },
+    {
+      "name": "PlayBreakableWallHitSound_533010",
+      "address": "0x00533010",
+      "size": 28,
+      "sha256": "7c4d6e4533690e9d018ebb0d5afe153aec8677fe5bd0643a177ac993526e0efd",
+      "purpose": "Queues the impact sound used by the wall damage path for a breakable wall.",
+      "direct_call_site": "0x00534D4C"
+    },
+    {
       "name": "nox_xxx_scriptCallByEventBlock_502490_call_533067",
       "address": "0x00533067",
       "size": 5,
@@ -49319,6 +49505,21 @@
       "size": 64,
       "sha256": "e57e9bea6d072fab4ce98ea3c800a9525a1b04b7c9cd05da9b87389dc43c10e1",
       "purpose": "Outside Quest, a monster considers a WillOWisp hostile if the wisp's action stack contains Fight. PE32 file offset 0x1332C2."
+    },
+    {
+      "name": "IsVisibleTargetInMonsterFacing_533360",
+      "address": "0x00533360",
+      "size": 131,
+      "sha256": "84d9d1339d8bca36ef755c1678cda155e1aab8b567809c214b7280bf36782766",
+      "purpose": "Checks whether the monster can interact with the candidate and whether the normalized direction lies in its forward field of view.",
+      "direct_call_site": "0x00546C3A"
+    },
+    {
+      "name": "ConsiderVisibleEnemyCandidate_533460",
+      "address": "0x00533460",
+      "size": 266,
+      "sha256": "01d507b0afda8d4f4f1d8818e86aba7545f3fea3dd2dcf9b1890cf1c524dbc63",
+      "purpose": "Checks hostility, visibility, and range and records the eligible enemy for nearby target selection. Original spatial callback argument at 005335B1, 005335E7."
     },
     {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_53352D",
@@ -49400,6 +49601,13 @@
       "sha256": "2d03424b68390a08cdae26620f3ddb74d0916b6a55242f98b14358f721b14cd6",
       "purpose": "Scans missiles around a monster and returns the projectile selected by the shield-block callback.",
       "direct_call_site": "0x004F84D2"
+    },
+    {
+      "name": "ConsiderIncomingMissileForShieldBlock_533EB0",
+      "address": "0x00533EB0",
+      "size": 361,
+      "sha256": "9c39a8fa9d96093bb618614058a21f6919ebb5567005b3296614730ce61513d4",
+      "purpose": "Checks a missile's approach and updates the candidate for the monster's shield-block action. Original spatial callback argument at 00533E7F."
     },
     {
       "name": "FindPlayerOrMonsterOwner_534160",
@@ -50198,6 +50406,14 @@
       "direct_call_site": "0x004E994D"
     },
     {
+      "name": "InitializeScorchObjectTypes_537BD0",
+      "address": "0x00537BD0",
+      "size": 64,
+      "sha256": "7a0313ef5a4a6bccec9a5deb99023171d1cbd042aa97f622b15271c003379a29",
+      "purpose": "Resolves the scorch types used by the scorch-mark creator and caches the IDs.",
+      "direct_call_site": "0x00537AF9"
+    },
+    {
       "name": "TriggerSpellGlyph_537C10",
       "address": "0x00537C10",
       "size": 434,
@@ -50232,6 +50448,13 @@
       "size": 5,
       "sha256": "149315af632ef31aa2c5e013100b20fe61c5ebbaabcd0388b7635c7526fe1678",
       "purpose": "the exact decoded direct rel32 call applying an eligible Glyph spell as non-Player at fixed level two"
+    },
+    {
+      "name": "QueueNearbyGlyphReaction_537DD0",
+      "address": "0x00537DD0",
+      "size": 137,
+      "sha256": "749bca40a735f39a93adc520f8762c957005dc30a52fd7ff65b5c977c4332cdd",
+      "purpose": "Checks the other glyph's type and line of sight, installs its reaction update, and queues the glyph for updating. Original spatial callback argument at 00537D82."
     },
     {
       "name": "nox_xxx_checkSummonedCreaturesLimit_500D70_call_5380B7",
@@ -50282,6 +50505,21 @@
       "sha256": "e5be7fd70b51daa40e1721e675a50588e331f77abbda090c0f8f8540c2e7b0ca",
       "purpose": "Traces the equipped attack to eligible units and walls and dispatches damage using the attack's range and properties.",
       "direct_call_site": "0x00538D40"
+    },
+    {
+      "name": "ApplyPlayerAttackToCandidate_538510",
+      "address": "0x00538510",
+      "size": 386,
+      "sha256": "ec5d9034bbb230373968c40ea12accedac36a4ca1df2396900388acfc4cd1a27",
+      "purpose": "Checks attack direction and line of sight, runs pre-attack effects, and applies damage and force to the eligible target. Original spatial callback argument at 00538373.",
+      "direct_call_site": "0x005383BF"
+    },
+    {
+      "name": "ConsiderPlayerMeleeTarget_5386A0",
+      "address": "0x005386A0",
+      "size": 413,
+      "sha256": "2bd0ea2df40a6a949fae5b73a12e001756308e4398b7939f29303844417667f3",
+      "purpose": "Checks melee target eligibility and contact geometry and updates the attack's selected candidate. Original spatial callback argument at 005383A2."
     },
     {
       "name": "nox_xxx_itemApplyAttackEffect_538840",
@@ -50499,6 +50737,14 @@
       "purpose": "the exact decoded direct rel32 call from player weapon equip that applies live item engage effects and discards the machine return register"
     },
     {
+      "name": "EquipFirstInventoryBow_53A680",
+      "address": "0x0053A680",
+      "size": 61,
+      "sha256": "3ee58f964593ef93d86db6a16d84b5a2996edfe661817051788f6003e07f5d2d",
+      "purpose": "Searches the player's inventory for the first bow or crossbow and calls the weapon equip routine.",
+      "direct_call_site": "0x0053A54C"
+    },
+    {
       "name": "PlayWeaponPickupSound_53A6C0",
       "address": "0x0053A6C0",
       "size": 93,
@@ -50655,6 +50901,13 @@
       "purpose": "Original server object update callback registered as ElevatorShaftUpdate in the row at 005C90E8."
     },
     {
+      "name": "CarryElevatorPassengerDown_53B410",
+      "address": "0x0053B410",
+      "size": 125,
+      "sha256": "ea1ae29214d8355dbd483fb79747e16612f473fae0c8ef6def297c3dd8ed9098",
+      "purpose": "Moves an eligible object down with the elevator shaft. Original spatial callback argument at 0053B3D9."
+    },
+    {
       "name": "PlayElevatorMotionSound_53B490",
       "address": "0x0053B490",
       "size": 316,
@@ -50668,6 +50921,13 @@
       "size": 367,
       "sha256": "7c1f86cf97dc9965a8e1c9d2e1cf1f720f2a1041cce16fe01205c44ee8f736f4",
       "purpose": "Original server object update callback registered as ElevatorUpdate in the row at 005C90D8. Its four state targets are stored in the switch table at 0053B740."
+    },
+    {
+      "name": "CarryElevatorPassengerUp_53B750",
+      "address": "0x0053B750",
+      "size": 259,
+      "sha256": "4f156fb3c9ac571b1ddb27af3778f41ffdb5709263edf558dcf8d3412366f769",
+      "purpose": "Checks the elevator footprint and moves an eligible passenger upward with the platform. Original spatial callback argument at 0053B707."
     },
     {
       "name": "updatePhantomPlayer_53B860",
@@ -50703,6 +50963,13 @@
       "size": 513,
       "sha256": "6c87b8021ad094209ea45ed1e033e37f5b338e8679949aa1f6e67e6cf45a0d4c",
       "purpose": "Original server object update callback registered as AntiSpellProjectileUpdate in the row at 005C9048."
+    },
+    {
+      "name": "ConsiderAntiSpellProjectileTarget_53BD10",
+      "address": "0x0053BD10",
+      "size": 131,
+      "sha256": "723dbe666ce4a96ef16998eb968e2da7f97562635896a9ee0bbb69ec32d63cce",
+      "purpose": "Checks a missile for ownership and interaction constraints and updates the AntiSpell target selection. Original spatial callback argument at 0053BB68."
     },
     {
       "name": "MagicMissileUpdate_53BDA0",
@@ -50773,6 +51040,13 @@
       "size": 223,
       "sha256": "5e71b36841cdd60f19b5630697194aba043ddd870aee3f2add53890500a4707e",
       "purpose": "Original server object update callback registered as BlowUpdate in the row at 005C91A8."
+    },
+    {
+      "name": "ApplyBlowToCandidate_53C240",
+      "address": "0x0053C240",
+      "size": 691,
+      "sha256": "6429a076daa443044d96d6ae3c613ef32f83856f806588cdb14c6f37a9601915",
+      "purpose": "Checks the direction, interaction, and object mass before applying the Blow update's motion effect. Original spatial callback argument at 0053C22C."
     },
     {
       "name": "RechargeItem_53C520",
@@ -50869,6 +51143,13 @@
       "direct_call_site": "0x0053CEEF"
     },
     {
+      "name": "SteerPixieAroundSibling_53D010",
+      "address": "0x0053D010",
+      "size": 110,
+      "sha256": "973b34122eea97b12656304e48d39cfcd0b117a54017eb70e9ba35d96d093b52",
+      "purpose": "Adjusts the pixie's path when another pixie with the same owner is found nearby. Original spatial callback argument at 0053CE3B."
+    },
+    {
       "name": "DeathBallUpdate_53D080",
       "address": "0x0053D080",
       "size": 230,
@@ -50939,6 +51220,13 @@
       "purpose": "Original server object update callback registered as ToxicCloudUpdate in the row at 005C9298."
     },
     {
+      "name": "ApplyToxicCloudToCandidate_53D8C0",
+      "address": "0x0053D8C0",
+      "size": 156,
+      "sha256": "cd6275b8d52c027550f7de10c46953b7c4601d4ada19ff4c88444efdb9128c86",
+      "purpose": "Applies the regular toxic cloud's candidate damage and poison checks. Original spatial callback argument at 0053D86D."
+    },
+    {
       "name": "nox_xxx_activatePoison_4EE7E0_call_53D94E",
       "address": "0x0053D94E",
       "size": 5,
@@ -50951,6 +51239,13 @@
       "size": 110,
       "sha256": "9f125d04819295f6cdf3da696e063853b390338a1d0c415a1ca46eb1bb36aa7c",
       "purpose": "Original server object update callback registered as SmallToxicCloudUpdate in the row at 005C92A8."
+    },
+    {
+      "name": "ApplySmallToxicCloudToCandidate_53D9D0",
+      "address": "0x0053D9D0",
+      "size": 131,
+      "sha256": "501647b87739923d59fe933c46b7e17ff85fcdbd7f0a6494d901df6766515491",
+      "purpose": "Applies the small toxic cloud's candidate poison checks. Original spatial callback argument at 0053D97D."
     },
     {
       "name": "nox_xxx_activatePoison_4EE7E0_call_53DA45",
@@ -51508,6 +51803,14 @@
       "direct_call_site": "0x004F7FD6"
     },
     {
+      "name": "InitializeCorpsePartTypes_53FCA0",
+      "address": "0x0053FCA0",
+      "size": 475,
+      "sha256": "4839f28ddec854c4682a6ec6d3f0dafe37260d6fb39bba0be5b09e2f9cdb431c",
+      "purpose": "Resolves the corpse part types for the original direction variants and marks the lookup table initialized.",
+      "direct_call_site": "0x0053FBC9"
+    },
+    {
       "name": "ActivateBerserkerCharge_53FEB0",
       "address": "0x0053FEB0",
       "size": 140,
@@ -51601,6 +51904,13 @@
       "purpose": "the exact decoded direct rel32 call that reports Warcry ability two active after its area effect and enchantment and shield teardown"
     },
     {
+      "name": "ApplyWarCryToCandidate_53FFB0",
+      "address": "0x0053FFB0",
+      "size": 187,
+      "sha256": "4a837d8df454e2a51bf44556624d606d065238ce90fdb77ed38821927d254ff2",
+      "purpose": "Filters War Cry targets by class, state, hostility and line of sight before dispatching the spell effect. Original spatial callback argument at 0053FF74."
+    },
+    {
       "name": "nox_xxx_spellAccept_4FD400_call_54005D",
       "address": "0x0054005D",
       "size": 5,
@@ -51666,6 +51976,13 @@
       "sha256": "a2dbee6c89adfa1502016f5ac190cfc3371cd192d91a83157cde6900da2993fe",
       "purpose": "Searches nearby objects and line of sight to choose an eligible target for the spell projectile.",
       "direct_call_site": "0x004FDE21"
+    },
+    {
+      "name": "ConsiderSpellProjectileTarget_540780",
+      "address": "0x00540780",
+      "size": 279,
+      "sha256": "e3647c33da31cd2e287b6a04103a58f30095315d5e5694075c7400f932ae9a36",
+      "purpose": "Checks the candidate's relationship, class, and interaction with the spell projectile and keeps the best target distance. Original spatial callback argument at 00540732."
     },
     {
       "name": "IsMonsterCasting_5408A0",
@@ -51784,6 +52101,13 @@
       "purpose": "the exact ten NOP bytes after monster heal selection before the candidate callback at 005412A0"
     },
     {
+      "name": "ConsiderMonsterHealTarget_5412A0",
+      "address": "0x005412A0",
+      "size": 89,
+      "sha256": "9a0836f266046f19a2676ea7ef2ead20cc2c61bba2eb13e24ac18f55e0a02d9d",
+      "purpose": "Checks if a nearby candidate is an eligible ally in need of healing and updates the monster's selected recipient. Original spatial callback argument at 0054123A."
+    },
+    {
       "name": "nox_xxx_mobCast_541300_before_cast_call",
       "address": "0x00541300",
       "size": 55,
@@ -51860,6 +52184,38 @@
       "sha256": "0da2cd8917a90a74a2179b6f414103e819d19444fab4be5173c267e97b74b7ff",
       "purpose": "Opens the map script inputs, merges parsed records, and writes the result to the output script stream.",
       "direct_call_site": "0x0054178F"
+    },
+    {
+      "name": "MergeMapScriptStrings_5418C0",
+      "address": "0x005418C0",
+      "size": 397,
+      "sha256": "572d1ae47f2d8bb65db7a4981bccd4710292e15dd709af6d8256d31035297261",
+      "purpose": "Combines the input string sections, adjusting their count and serializing their stored entries.",
+      "direct_call_site": "0x0054184A"
+    },
+    {
+      "name": "MergeMapScriptFunctions_541A50",
+      "address": "0x00541A50",
+      "size": 816,
+      "sha256": "6af26863bafd782bc28a15e8cba24c26bb39b5778a3c28f7dcc710fa1f43a141",
+      "purpose": "Reads the script function sections and writes the merged set with updated counts and indices.",
+      "direct_call_site": "0x00541852"
+    },
+    {
+      "name": "TransferMapScriptLocals_541D80",
+      "address": "0x00541D80",
+      "size": 191,
+      "sha256": "283bd8e59521ecefb7af84d9a620424b9eee14daea12600974330fde94fee3fa",
+      "purpose": "Transfers the script's local variable records during a merge.",
+      "direct_call_site": "0x00543495"
+    },
+    {
+      "name": "RelocateMergedScriptBytecode_542380",
+      "address": "0x00542380",
+      "size": 1730,
+      "sha256": "326cf062b83428b1fca4391845bcf6eecb8b3caff91c3bcb8f0b5d6dba1a582e",
+      "purpose": "Reads and dispatches original opcodes and adjusts operands that reference relocated script records.",
+      "direct_call_site": "0x005434F0"
     },
     {
       "name": "qualifyObjectScriptCallbacks_before_trigger_identity_compare_542BF0",
@@ -51995,6 +52351,14 @@
       "sha256": "62326be045bd7d1cbb7c43cc6d040e7fdf3a5b4409bcebb3af4c36b541a91e7d",
       "purpose": "Selects a generated floor edge variant using its definition and the surrounding floor configuration.",
       "direct_call_site": "0x00543D38"
+    },
+    {
+      "name": "FindMapgenFloorEdgeIndex_543FB0",
+      "address": "0x00543FB0",
+      "size": 102,
+      "sha256": "332f41520ed0736a57a7e33b8dd1b7ee1761f0b7786b8239751b10fc1eb82221",
+      "purpose": "Searches the loaded floor-edge definitions by name and returns the matching index or minus one.",
+      "direct_call_site": "0x00544042"
     },
     {
       "name": "SelectMapgenFloorEdgeByName_544020",
@@ -52145,6 +52509,13 @@
       "sha256": "9babac75817c5759db2c526621f26fd4acf8c0b272a83cc38527f41fde7be88f",
       "purpose": "Searches around the monster with the weapon-selection callback and returns the chosen item.",
       "direct_call_site": "0x00547C16"
+    },
+    {
+      "name": "ConsiderMonsterWeaponCandidate_544B20",
+      "address": "0x00544B20",
+      "size": 109,
+      "sha256": "425873e0a0b2d4836130341e73be136f4bb6794d14631367202c3c6b247161aa",
+      "purpose": "Checks the nearby item's weapon eligibility and distance and updates the monster's weapon selection. Original spatial callback argument at 00544AE9."
     },
     {
       "name": "nox_xxx_inventoryServPlace_4F36F0_call_544BF4",
@@ -52954,6 +53325,14 @@
       "purpose": "Original monster death action registered for OgreWarlordDie. Registration rows at 005CD250."
     },
     {
+      "name": "FindCircleBoxContact_54A990",
+      "address": "0x0054A990",
+      "size": 911,
+      "sha256": "bfc5e192ad9626315b351284b03363031b3f2bb46355e964921f90f0b252da2c",
+      "purpose": "Finds circle contact with the box's faces or corners and reports the collision point and normal.",
+      "direct_call_site": "0x0054AD74"
+    },
+    {
       "name": "ResolveCircleBoxCollision_54AD50",
       "address": "0x0054AD50",
       "size": 486,
@@ -52968,6 +53347,13 @@
       "sha256": "7a5db9b17d17e6a53f4aac4dea70188f8f4546dbd5b5faab899df64596835516",
       "purpose": "Searches near the cursor position and returns the object selected by the hit-test callback.",
       "direct_call_site": "0x0054732B"
+    },
+    {
+      "name": "ConsiderServerCursorObject_54AFB0",
+      "address": "0x0054AFB0",
+      "size": 786,
+      "sha256": "6126f45d7e70b7b88d1229d7156f6f4bb6c343519f250bfcc9af2e285cf5cc21",
+      "purpose": "Checks cursor target visibility, ownership restrictions, height, and geometry to select the object under the pointer. Original spatial callback argument at 0054AF72."
     },
     {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_54AFF2",
@@ -52990,6 +53376,38 @@
       "sha256": "ffd4f9297b14fb94872924fd6a84245c4d0df5386494776457a84a149e3c4292",
       "purpose": "Chooses a direction-specific connection from the prefab access point to an adjoining room.",
       "direct_call_site": "0x005267E3"
+    },
+    {
+      "name": "ConnectVerticalPrefabHall_54B810",
+      "address": "0x0054B810",
+      "size": 588,
+      "sha256": "f89d496b2426e29528e6a7bb025109d23e69813dd4cf5ab334223850665f411c",
+      "purpose": "Builds and publishes the straight or offset vertical corridor joining two prefab connection points.",
+      "direct_call_site": "0x0054B340"
+    },
+    {
+      "name": "ConnectHorizontalPrefabHall_54BB20",
+      "address": "0x0054BB20",
+      "size": 614,
+      "sha256": "46c88beaf88ef21f9572126bfc1eb8fddb8a1572ac1446c803b7fd93848f9d04",
+      "purpose": "Builds and publishes the straight or offset horizontal corridor joining two prefab connection points.",
+      "direct_call_site": "0x0054B5B1"
+    },
+    {
+      "name": "ConnectNorthPrefabElbow_54BD90",
+      "address": "0x0054BD90",
+      "size": 393,
+      "sha256": "dfdd516f15c89916788553a8124858e6d644847da375ad9eeff57cb4774f61b4",
+      "purpose": "Builds the northbound elbow for a prefab connection and links the resulting halls to both rooms.",
+      "direct_call_site": "0x0054B3BF"
+    },
+    {
+      "name": "ConnectSouthPrefabElbow_54BF20",
+      "address": "0x0054BF20",
+      "size": 403,
+      "sha256": "e32272709a2fb6b7d8c2d0ecf54dcdf08c8b0a63829922eb58b50ee362c5dbd3",
+      "purpose": "Builds the southbound elbow for a prefab connection and links the resulting halls to both rooms.",
+      "direct_call_site": "0x0054B4F7"
     },
     {
       "name": "nox_xxx_monsterAutoSpells_54C0C0",
@@ -53534,6 +53952,14 @@
       "sha256": "e11b8f6710a195b015cca7a1b5dff809d4bc5ce46b5e61838175023baa0dd1be",
       "purpose": "Converts the circle extents to wall grid coordinates and applies the wall contact response.",
       "direct_call_site": "0x00548209"
+    },
+    {
+      "name": "FindCircleCollisionAtWallCell_54FFC0",
+      "address": "0x0054FFC0",
+      "size": 692,
+      "sha256": "13d20435e36c7251c5c5120b62b4d99c6c99963b1e60b7618f9a24a2cb3216ad",
+      "purpose": "Tests the circle against the wall geometry in the supplied cell and accumulates matching contact records.",
+      "direct_call_site": "0x0054FF84"
     },
     {
       "name": "collideElevator_551AE0",
@@ -54290,6 +54716,14 @@
       "size": 147,
       "sha256": "17292613d77b65f97bec22f5cd1c337bedc204cd963ddbd567ff7ef1206053c5",
       "purpose": "Allocate a PE32 map debug record, copy its key and value including NUL, and prepend it to the doubly linked list."
+    },
+    {
+      "name": "ClampPointToSegment_57C790",
+      "address": "0x0057C790",
+      "size": 261,
+      "sha256": "3961d001d672538f232babf1b06b1b81c410307d116fc4474c52b573d698ead1",
+      "purpose": "Projects a point onto a segment and clamps the result to its ends.",
+      "direct_call_site": "0x0054893E"
     },
     {
       "name": "nox_xxx_mathPointOnTheLine_57C8A0",
@@ -58233,6 +58667,14 @@
       "purpose": "Complete original generator-destruction credit helper independently executed for 286 inputs in both PC53 profiles, without service substitutions, before native entry changes; full heap/image/helper/caller/register/FPU guards and exact fault sites. Includes live player reload after counter write and declared PE32 alias cases; no general native alias or implementation credit."
     },
     {
+      "name": "TraceRayAgainstWallCell_57C9A0",
+      "address": "0x0057C9A0",
+      "size": 906,
+      "sha256": "daa038dfd0765d5e38fbb5a5a17228cd0f67fabaff2dfbd05d39d42ebe741f04",
+      "purpose": "Checks the selected wall cell's diagonals and stores up to two ray contacts in original order.",
+      "direct_call_site": "0x0053531F"
+    },
+    {
       "name": "ignoreNearbyWindow_57C9E0",
       "address": "0x0057C9E0",
       "size": 71,
@@ -59097,11 +59539,43 @@
       "executable_section": true
     },
     {
+      "name": "applyBlowToCandidateDispatch_53C4F4",
+      "address": "0x0053C4F4",
+      "size": 36,
+      "sha256": "1e27e972836e768ba1229da0e531f5ce89eef40c0966904c93fd78f24afeb90a",
+      "purpose": "Original jump targets for 0053C311 after the bound check at 0053C308.",
+      "executable_section": true
+    },
+    {
+      "name": "initializeCorpsePartTypesDispatch_53FE7C",
+      "address": "0x0053FE7C",
+      "size": 36,
+      "sha256": "9e8adfe48b98df7dd14ecb3de7e9faa39729473ecc4cb43af421ae05f84e76cf",
+      "purpose": "Original jump targets for 0053FCB1 after the bound check at 0053FCA8.",
+      "executable_section": true
+    },
+    {
+      "name": "relocateMergedScriptBytecodeDispatch_542A44",
+      "address": "0x00542A44",
+      "size": 296,
+      "sha256": "4529967871adc1840d520b2eb662ae6136143fc7bffd20054502d7b24d2cb70a",
+      "purpose": "Original jump targets for 0054239E after the bound check at 00542395.",
+      "executable_section": true
+    },
+    {
       "name": "evaluateMonsterActionDependenciesDispatch_547094",
       "address": "0x00547094",
       "size": 128,
       "sha256": "aa156ebedfd81447e9d4789ccb51de5ea2a7a5fcd2e13fb73ff9193d7af14adb",
       "purpose": "Original indexed destinations of the jump at 00546AE2 after the bound check at 00546AD9.",
+      "executable_section": true
+    },
+    {
+      "name": "findCircleBoxContactDispatch_54AD20",
+      "address": "0x0054AD20",
+      "size": 44,
+      "sha256": "a111a35e16905d35cca9ddd44fcd4f3e2c1ebd123d931538cbab1a0711068582",
+      "purpose": "Original jump targets for 0054AADE after the bound check at 0054AAD5.",
       "executable_section": true
     },
     {

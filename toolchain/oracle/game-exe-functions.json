@@ -91,6 +91,34 @@
       "purpose": "Returns the first of six rule slots matching the masked mode, with zero as the default."
     },
     {
+      "name": "ClientProtocolVersion_409AD0",
+      "address": "0x00409AD0",
+      "size": 6,
+      "sha256": "221fa4cef19b5dd24a1a9c89e7301afa1816e34ce1a180dcfb2fa04453c30939",
+      "purpose": "Returns the protocol version word used for a client connection."
+    },
+    {
+      "name": "SetClientProtocolVersion_409AE0",
+      "address": "0x00409AE0",
+      "size": 30,
+      "sha256": "92a4a0161b6af00fac7995470203436d30f9f1d803b5bbe8006e3bd23b300566",
+      "purpose": "Sets the client protocol version and marks the server settings dirty when it changes."
+    },
+    {
+      "name": "CurrentMapCRC_409B00",
+      "address": "0x00409B00",
+      "size": 6,
+      "sha256": "5a9907f5eb2b6207e83b617eea1f8bde501e6a772e17b576c27421ef3b9c369f",
+      "purpose": "Returns the stored CRC of the active map."
+    },
+    {
+      "name": "SetCurrentMapCRC_409B10",
+      "address": "0x00409B10",
+      "size": 20,
+      "sha256": "7844140bb878d1b381831b739b5a3814a47a4a2be0b1edbea207451dbc2f5e5b",
+      "purpose": "Stores the current map CRC if it has changed."
+    },
+    {
       "name": "currentMapFilename_409B30",
       "address": "0x00409B30",
       "size": 6,
@@ -154,6 +182,13 @@
       "purpose": "Replaces the server rule word and marks the settings dirty when the word changes."
     },
     {
+      "name": "ServerRuleFlags_409E60",
+      "address": "0x00409E60",
+      "size": 6,
+      "sha256": "e5d99a896f24d16d97510add9a48a4419d878f9ca21715a5708449c81de09b76",
+      "purpose": "Returns the full server rule flags word."
+    },
+    {
       "name": "EnableServerRuleFlags_409E70",
       "address": "0x00409E70",
       "size": 69,
@@ -182,11 +217,53 @@
       "purpose": "Tests a rule mask and treats the camper alarm as enabled in Elimination and CTF."
     },
     {
+      "name": "SetServerPlayerLimit_409F80",
+      "address": "0x00409F80",
+      "size": 30,
+      "sha256": "889de392fd2a46296865fb9477ff969a4f7c3cf383de708dbee939e54fe58d0d",
+      "purpose": "Stores the player limit and marks the server settings dirty when the limit changes."
+    },
+    {
+      "name": "ServerPlayerLimit_409FA0",
+      "address": "0x00409FA0",
+      "size": 6,
+      "sha256": "fa0ecade6baea6613ecdb01944827eaf6ed148e524bbc1080101f45a524a4611",
+      "purpose": "Returns the player limit word."
+    },
+    {
+      "name": "SetGameModeScoreLimit_409FB0",
+      "address": "0x00409FB0",
+      "size": 110,
+      "sha256": "82753d7ddbefb45b90bb62b1633b0166758447224a519179f18cd4cb38d6c1a9",
+      "purpose": "Updates a mode's score limit with the original 999 cap and reports the change."
+    },
+    {
+      "name": "GameModeScoreLimit_40A020",
+      "address": "0x0040A020",
+      "size": 22,
+      "sha256": "963b95020321883be19bfe1243e902cf85f45c65891928f95377e3e129ec7f0b",
+      "purpose": "Returns the signed score limit for the selected mode."
+    },
+    {
+      "name": "SetGameModeTimeLimitMinutes_40A040",
+      "address": "0x0040A040",
+      "size": 308,
+      "sha256": "3c059dc1be8a82cbbe17455db0ec39f227973672a553b0e012918cc08a230b23",
+      "purpose": "Updates a mode's time limit and deadline with the original sudden-death and forced-countdown guards."
+    },
+    {
       "name": "GameModeTimeLimitMinutes_40A180",
       "address": "0x0040A180",
       "size": 20,
       "sha256": "40d3a96ea93a9545e0be4a2b3a10a740708d75c404008b451b96f9dd2f315623",
       "purpose": "Looks up the byte holding the selected mode's time limit in minutes."
+    },
+    {
+      "name": "MatchTimerExpired_40A1A0",
+      "address": "0x0040A1A0",
+      "size": 68,
+      "sha256": "1559a221503010fbab65ef656f71a228391aaeeec7468c79371ed9f04c322006",
+      "purpose": "Tests whether an enabled match timer with a configured limit or countdown override has passed its deadline."
     },
     {
       "name": "SetMatchTimerEnabled_40A1F0",
@@ -217,11 +294,60 @@
       "purpose": "Sets the match deadline to the current clock plus the selected mode's time limit."
     },
     {
+      "name": "StartMatchCountdownOverride_40A2A0",
+      "address": "0x0040A2A0",
+      "size": 82,
+      "sha256": "b54e1e109ee95a74e3837c9147c0a6e4be5f0b189cb938cd788327dbce1dc58c",
+      "purpose": "Sets the deadline from a duration in seconds, enables the timer, and announces the optional notice before enabling the override."
+    },
+    {
+      "name": "MatchCountdownOverrideActive_40A300",
+      "address": "0x0040A300",
+      "size": 6,
+      "sha256": "db36a1fb62aa81f3e0c7ee396f4c558bd18afe90e8b06ecd3d62dfe4e76ad093",
+      "purpose": "Returns the raw match countdown override word."
+    },
+    {
       "name": "SetMatchTimerDeadlineFromRemainingMillis_40A310",
       "address": "0x0040A310",
       "size": 33,
       "sha256": "0707eeba0af3932c60064ed3fb36f06f75b71df3d485d35bc38c4e6c0953f31c",
       "purpose": "Sets the match deadline by adding signed remaining milliseconds to the current clock."
+    },
+    {
+      "name": "SetLastGameSettingsFrame_40A340",
+      "address": "0x0040A340",
+      "size": 10,
+      "sha256": "8525a7c4679703816ec2a531b91635554304d044f2ba7f2ea8ddacc807fc5939",
+      "purpose": "Stores the frame associated with the last game settings update."
+    },
+    {
+      "name": "LastGameSettingsFrame_40A350",
+      "address": "0x0040A350",
+      "size": 6,
+      "sha256": "b4f869e1d3c6b5a1e7df913e6b0a51341d7d17fac03466c920065974bebd92e0",
+      "purpose": "Returns the frame associated with the last game settings update."
+    },
+    {
+      "name": "SetMapAnnouncementFrame_40A360",
+      "address": "0x0040A360",
+      "size": 10,
+      "sha256": "f7b51d593aeffec0376aa7a0d0d9dacbadd42938d78f83bdb1167049969828c0",
+      "purpose": "Stores the server frame carried in the map announcement."
+    },
+    {
+      "name": "MapAnnouncementFrame_40A370",
+      "address": "0x0040A370",
+      "size": 6,
+      "sha256": "2e892e70b1f0f5c792b7e2559c6660f4dd6d1fc190991a2a92de688cd3a572a6",
+      "purpose": "Returns the server frame used by the join path after the map announcement."
+    },
+    {
+      "name": "ResetLocalGameSettings_40A380",
+      "address": "0x0040A380",
+      "size": 55,
+      "sha256": "d51cbfe49eb1775545d245330120892d21d04fe94a8a2f7dbd0823716153c6f4",
+      "purpose": "Clears the settings and announcement frames, resets the map filename and flags, and marks the settings dirty."
     },
     {
       "name": "SetDefaultServerPort_40A3C0",
@@ -231,11 +357,109 @@
       "purpose": "Stores the fallback server port when the argument is strictly between 2048 and 32768."
     },
     {
+      "name": "SetClientNetworkPort_40A410",
+      "address": "0x0040A410",
+      "size": 10,
+      "sha256": "c6ffbc7396717c701378e3f36e9b60a17a560788f956e6e46b1e97f42dfb6816",
+      "purpose": "Stores the client network port word."
+    },
+    {
+      "name": "ClientNetworkPort_40A420",
+      "address": "0x0040A420",
+      "size": 6,
+      "sha256": "7f8b06471ce188e002f622e6d594b15a9197d3ddcb046625b48ce72301d22686",
+      "purpose": "Returns the client network port word."
+    },
+    {
+      "name": "ServerNetworkPort_40A430",
+      "address": "0x0040A430",
+      "size": 15,
+      "sha256": "045395f7a3c8cee51e54395f812270bd9fbeaebe67d723ab8bcc1713b3a0a355",
+      "purpose": "Returns the server network port with the configured default as the fallback for zero."
+    },
+    {
+      "name": "SetServerName_40A440",
+      "address": "0x0040A440",
+      "size": 113,
+      "sha256": "416fb456162430cbbb0fc94ba74ff66e36346037663cf1b38af13c7bfafb1367",
+      "purpose": "Copies the bounded server name and marks settings dirty when it changes or is cleared."
+    },
+    {
+      "name": "ServerNamePointer_40A4C0",
+      "address": "0x0040A4C0",
+      "size": 6,
+      "sha256": "040731675c81fb92521aa23bdf709cc179fa9fc405dc56e55e4b334926088b99",
+      "purpose": "Returns the address of the stored server name."
+    },
+    {
+      "name": "SetGameFlags_40A4D0",
+      "address": "0x0040A4D0",
+      "size": 101,
+      "sha256": "f7b5156503ee129770677463d545a06e509070ec55774bdfbb818f6f0b47e6fa",
+      "purpose": "Sets missing game flags, updates the Chat-dependent GUI state, and announces host sudden death when requested."
+    },
+    {
       "name": "unset_game_flags_40A540",
       "address": "0x0040A540",
       "size": 67,
       "sha256": "75a34f81d25a75b52aa7846c864e9230ed2b059c452cc4038ff35e484852b216",
       "purpose": "clears the requested game flag mask; the round-end path clears bit three"
+    },
+    {
+      "name": "GameFlags_40A5B0",
+      "address": "0x0040A5B0",
+      "size": 6,
+      "sha256": "743ad9ae8246b39aaf5fd9fc3e694e98d03b4e2175fcdac5c9273b873cbc9cd6",
+      "purpose": "Returns the full active game flags word."
+    },
+    {
+      "name": "SetAutoRespawnRule_40A5E0",
+      "address": "0x0040A5E0",
+      "size": 10,
+      "sha256": "b33f3cab6a987edcf26924758a766f0b6557a62896638133d59e9e91fd946244",
+      "purpose": "Stores the server's raw automatic respawn setting."
+    },
+    {
+      "name": "AutoRespawnRule_40A5F0",
+      "address": "0x0040A5F0",
+      "size": 28,
+      "sha256": "fe042cec0ec2db59e9b0937c31a5c83c1990d158f5b9ca3363a95315685d5797",
+      "purpose": "Returns the automatic respawn setting with a zero result in Quest mode."
+    },
+    {
+      "name": "SetSysopPassword_40A610",
+      "address": "0x0040A610",
+      "size": 19,
+      "sha256": "d61b25b143630d6a0ffc4a366ec0367dfa1317e18c2561d805e4ccf1a8bd5169",
+      "purpose": "Copies the terminated wide password into the legacy server settings buffer."
+    },
+    {
+      "name": "SysopPasswordPointer_40A630",
+      "address": "0x0040A630",
+      "size": 6,
+      "sha256": "99812e1b93cda432b6e4dd71bddd941c8e97e57ab7233317839ef445e70bc142",
+      "purpose": "Returns the address of the stored wide server password."
+    },
+    {
+      "name": "MarkServerSettingsDirty_40A670",
+      "address": "0x0040A670",
+      "size": 11,
+      "sha256": "41420eb87805f7380969bc45b2c8c061d9ba7d0c27082d73d782b5b07fb0eb1b",
+      "purpose": "Sets the server settings dirty word to one."
+    },
+    {
+      "name": "ServerSettingsDirty_40A680",
+      "address": "0x0040A680",
+      "size": 6,
+      "sha256": "798d262612518c7caeecf5437f815ebf9db787a5f7cd5d0003b3fe5c33a5af9c",
+      "purpose": "Returns the raw server settings dirty word."
+    },
+    {
+      "name": "ClearServerSettingsDirty_40A690",
+      "address": "0x0040A690",
+      "size": 11,
+      "sha256": "6b1375dc429b9f26b343f3df85debc867aabf618a28bac3825beb7df5271da93",
+      "purpose": "Clears the server settings dirty word."
     },
     {
       "name": "SetLatencyCompensationReportPending_40A6A0",
@@ -287,6 +511,20 @@
       "purpose": "Counts eligible individual players or eligible teams for the round, with the dedicated host excluded."
     },
     {
+      "name": "CountActiveTeamMembers_40A830",
+      "address": "0x0040A830",
+      "size": 109,
+      "sha256": "8fed063101233a0e3b047eea82652b33f822ad8e44ba0b74f87d471aad64fdc8",
+      "purpose": "Counts team members linked to the player roster, excluding spectators and the dedicated host."
+    },
+    {
+      "name": "HasMatchOpponents_40A8A0",
+      "address": "0x0040A8A0",
+      "size": 194,
+      "sha256": "8b8ea1d334bcfa0ade4261237bf48453bf44192d413cc13b377a78bfd44a0da1",
+      "purpose": "Checks whether the current player or team rosters contain enough competitors, including eliminated players where applicable."
+    },
+    {
       "name": "ResetSuddenDeath_40A970",
       "address": "0x0040A970",
       "size": 140,
@@ -327,6 +565,13 @@
       "size": 6,
       "sha256": "0059f6268212a1eab8ae97a2839deac034b90859d3ac546b0aca55a9f5aa7d33",
       "purpose": "Returns the configured player threshold for sudden death."
+    },
+    {
+      "name": "SuddenDeathLifeTime_40AA50",
+      "address": "0x0040AA50",
+      "size": 6,
+      "sha256": "8a8f43962d77331a449714d65bd92e4a0f944447cc5894c865d0e93bdad0eb58",
+      "purpose": "Returns the configured lifetime applied to the sudden-death health drain."
     },
     {
       "name": "setMatchReentryAllowed_40AA60",

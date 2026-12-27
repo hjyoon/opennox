@@ -65,9 +65,17 @@
     {
       "name": "WindowsCRTStartup_402644",
       "address": "0x00402644",
-      "size": 301,
-      "sha256": "98453fc27810cfd8d2feac30f8e671ad1b36ccba059f23940a07188afbc45261",
-      "purpose": "Initialize the Windows C runtime, load process startup arguments, call WinMain and handle exit and startup exceptions."
+      "size": 264,
+      "sha256": "01dd4ef81d46744107b193b5eb2fd76250d83dee457139d35b59ff0cb3f9e2de",
+      "purpose": "Initializes the Windows C runtime, loads the startup arguments, calls WinMain, and handles startup exceptions through the CRT exit routine."
+    },
+    {
+      "name": "ReportFatalCRTRuntimeError_40274C",
+      "address": "0x0040274C",
+      "size": 37,
+      "sha256": "78c1b07f209c702cd664c5ea6e4ac4e4ce0581288bb4241075e6280f7bc1d55f",
+      "purpose": "Initializes runtime error reporting when requested, reports the supplied runtime error code, and invokes the configured CRT exit callback with status 255.",
+      "direct_call_site": "0x00402851"
     },
     {
       "name": "ExitAfterCRTStartupFailure_402771",
@@ -94,11 +102,243 @@
       "direct_call_site": "0x004027CE"
     },
     {
+      "name": "GetCRTThreadRecord_4027FC",
+      "address": "0x004027FC",
+      "size": 103,
+      "sha256": "2afa2fecb57e5dc3254fd9e8ee86bec65ed3f6a1ae5ccedc46b0a47dc3d4a7cf",
+      "purpose": "Returns the current thread's CRT record, allocating and initializing its TLS entry when needed and preserving the Win32 last-error value.",
+      "direct_call_site": "0x00402000"
+    },
+    {
+      "name": "FlushCRTStreamByte_402903",
+      "address": "0x00402903",
+      "size": 280,
+      "sha256": "89e49851f8e9268b883a65d0b91a88ce5f212fc0cd40ca1b4f0c3d74fce4b80c",
+      "purpose": "Flushes the CRT output buffer where necessary and writes the pending stream byte.",
+      "direct_call_site": "0x00402078"
+    },
+    {
       "name": "gameplay_precision_53_4031F2",
       "address": "0x004031F2",
       "size": 18,
       "sha256": "e387205e111882b2e30d2ff33bd79a2de217c56e228fb967fd597181acef2ff8",
       "purpose": "the CRT initialization call setting the x87 precision-control mask to 53-bit significands before gameplay"
+    },
+    {
+      "name": "AcquireCRTLock_4033EC",
+      "address": "0x004033EC",
+      "size": 97,
+      "sha256": "06a39d9d9bd37ac487a073a1d5bca894446c5ecc1a668ed3a03aff50892696f9",
+      "purpose": "Initializes the requested CRT critical section on first use and enters it.",
+      "direct_call_site": "0x00407B70"
+    },
+    {
+      "name": "ReleaseCRTLock_40344D",
+      "address": "0x0040344D",
+      "size": 21,
+      "sha256": "02e03e1fddd2f85dfdfcad021bfc3b97ab765b5a70a08acf94701023a92d659b",
+      "purpose": "Leaves the critical section for the requested CRT lock index.",
+      "direct_call_site": "0x00407BC1"
+    },
+    {
+      "name": "AllocateCRTMemory_403560",
+      "address": "0x00403560",
+      "size": 18,
+      "sha256": "426ae1ba85c8f0ac245967da63c58c97a35047787c6bb56de3b176bf21813bff",
+      "purpose": "Allocates a block of the requested size using the configured CRT allocation retry mode.",
+      "direct_call_site": "0x0040B2EE"
+    },
+    {
+      "name": "AllocateCRTMemoryWithRetry_403572",
+      "address": "0x00403572",
+      "size": 44,
+      "sha256": "02a4a70cec3718b0dc42286a111eea5a82aef81d3c32ab7ab3e4e5643b70e103",
+      "purpose": "Attempts the allocation and calls the allocation failure handler before retrying when the caller enables retries.",
+      "direct_call_site": "0x005667D1"
+    },
+    {
+      "name": "SetCRTErrorFromWindowsError_4035EC",
+      "address": "0x004035EC",
+      "size": 115,
+      "sha256": "89e6feea0910bf2382a513aad4fd5842781a233aca0e0b360032fc74ed4b7492",
+      "purpose": "Translates a Win32 error into the CRT error code and stores both values in the current thread record.",
+      "direct_call_site": "0x005672A4"
+    },
+    {
+      "name": "CRTErrorPointer_40365F",
+      "address": "0x0040365F",
+      "size": 9,
+      "sha256": "19706d0c086abd04f9bf9b2b5c1dad41776977f3e130522ac3dbc14539fbec6b",
+      "purpose": "Returns the current thread's CRT error code address.",
+      "direct_call_site": "0x004DB1FD"
+    },
+    {
+      "name": "WindowsCRTErrorPointer_403668",
+      "address": "0x00403668",
+      "size": 9,
+      "sha256": "1c62c52ccf6bc03ddf805a8f3c93ae069a9f0baf81c079461fef752022178bc2",
+      "purpose": "Returns the current thread's stored Win32 error code address.",
+      "direct_call_site": "0x005672C4"
+    },
+    {
+      "name": "ClassifyNarrowCharacter_403671",
+      "address": "0x00403671",
+      "size": 117,
+      "sha256": "f0ab2176d8b55fbb032a3a1e050a601e3f03c2365b9d41d44993c17aff28dc14",
+      "purpose": "Returns the requested character-type bits using the CRT narrow table or its multibyte classification path.",
+      "direct_call_site": "0x0040234E"
+    },
+    {
+      "name": "MultiplyQwordsLow_4036F0",
+      "address": "0x004036F0",
+      "size": 52,
+      "sha256": "3d0898d998acc8af3ea17032ff56fd1b963c685b072f669c52d4b8267f9d0a78",
+      "purpose": "Returns the low 64 bits of the product of the two supplied 64-bit operands.",
+      "direct_call_site": "0x00567B96"
+    },
+    {
+      "name": "RunCRTInitializers_403724",
+      "address": "0x00403724",
+      "size": 45,
+      "sha256": "fd4c94977ed2559fedd40b64a4452c75408e4ecaddb6445d7216a0c91edf2d65",
+      "purpose": "Calls the optional startup hook and walks the two original CRT initializer ranges.",
+      "direct_call_site": "0x004026E9"
+    },
+    {
+      "name": "ExitCRTWithStatus_403751",
+      "address": "0x00403751",
+      "size": 17,
+      "sha256": "eb00d73ae511ddb6d11845de8f595e51c02f123dc8c11097756e577820909e43",
+      "purpose": "Passes the supplied exit code to the CRT teardown and process exit routine.",
+      "direct_call_site": "0x00402728"
+    },
+    {
+      "name": "HandleWindowsCRTException_403844",
+      "address": "0x00403844",
+      "size": 318,
+      "sha256": "da8427da10a2ab5cfd5e8e6504098a6f0a940a4c3fea9b557d8817733adb3827",
+      "purpose": "Uses the current thread record to dispatch a matching CRT exception handler or forwards the exception to the Windows filter.",
+      "direct_call_site": "0x00402739"
+    },
+    {
+      "name": "SkipExecutableInWindowsCommandLine_4039BC",
+      "address": "0x004039BC",
+      "size": 88,
+      "sha256": "1046724bcead2a8bc83adc15f62f155400638e3a551f69c8c1606aee3babac17",
+      "purpose": "Skips the quoted or unquoted executable token and following whitespace to locate the application arguments.",
+      "direct_call_site": "0x004026FB"
+    },
+    {
+      "name": "InitializeCRTEnvironmentVector_403A14",
+      "address": "0x00403A14",
+      "size": 185,
+      "sha256": "7108f47fb759aebd8d29a0829e0a8983de3fe66bd376efdc4cfc208b54a78091",
+      "purpose": "Builds the narrow environment pointer array from the process environment block.",
+      "direct_call_site": "0x004026E4"
+    },
+    {
+      "name": "InitializeCRTArguments_403ACD",
+      "address": "0x00403ACD",
+      "size": 153,
+      "sha256": "4196e6565dd8ce3a145b1a13a979abc5a93fa610cd430f89bdba2336826ece95",
+      "purpose": "Uses the executable path and command line to build the CRT argument count and pointer array.",
+      "direct_call_site": "0x004026DF"
+    },
+    {
+      "name": "ReadCRTEnvironmentBlock_403D1A",
+      "address": "0x00403D1A",
+      "size": 306,
+      "sha256": "4572ca7054881ae343c5f699cd3a5d78d2df203194aec340686d6d2c52cbc04b",
+      "purpose": "Obtains the original Windows environment block and converts it to the narrow form consumed by CRT initialization.",
+      "direct_call_site": "0x004026D5"
+    },
+    {
+      "name": "InitializeCRTFileDescriptors_403E4C",
+      "address": "0x00403E4C",
+      "size": 444,
+      "sha256": "62b0b09477ea183e65c69fa930a69291360b2761d7f95805e378fb4bb824087d",
+      "purpose": "Allocates the CRT descriptor table and fills its initial entries from inherited handles and standard streams.",
+      "direct_call_site": "0x004026C5"
+    },
+    {
+      "name": "InitializeCRTHeap_404008",
+      "address": "0x00404008",
+      "size": 60,
+      "sha256": "bf4379a2a0eb32bc2dc48141b5415a13e87029c530189260c0319bd21c9e597b",
+      "purpose": "Creates the process CRT heap and initializes the allocator state attached to it.",
+      "direct_call_site": "0x0040269D"
+    },
+    {
+      "name": "ReportCRTRuntimeError_40407D",
+      "address": "0x0040407D",
+      "size": 339,
+      "sha256": "79ca5d43d38de155450d8a03290552266f778b50f43af61481d7a21437874179",
+      "purpose": "Looks up the CRT runtime message and writes it through the selected console or Windows reporting path.",
+      "direct_call_site": "0x00402783"
+    },
+    {
+      "name": "AllocateZeroedCRTMemory_4041D0",
+      "address": "0x004041D0",
+      "size": 141,
+      "sha256": "d6d0a735d5967688d9de229662478e5780f5c684aae218043484a5a3dabd6a7a",
+      "purpose": "Allocates the requested element array and clears its storage before returning it.",
+      "direct_call_site": "0x004027AF"
+    },
+    {
+      "name": "ReleaseCRTMemory_40425D",
+      "address": "0x0040425D",
+      "size": 72,
+      "sha256": "114db123e7ab3b1102550f6474425e6e3cecf5f46c9606308569625312b89914",
+      "purpose": "Releases a CRT allocation through the small-block allocator or the process heap and accepts a null pointer.",
+      "direct_call_site": "0x0040B3E9"
+    },
+    {
+      "name": "WriteCRTDescriptorBytes_40437D",
+      "address": "0x0040437D",
+      "size": 101,
+      "sha256": "c5e7a53b8d20968c872983a0b367a1b8811c9a3731e8154479e6841523a04845",
+      "purpose": "Validates and locks the file descriptor, sends the requested bytes, and returns the write result.",
+      "direct_call_site": "0x00415F3C"
+    },
+    {
+      "name": "LockCRTStream_404696",
+      "address": "0x00404696",
+      "size": 47,
+      "sha256": "c66127d8c852053605d2ffb6e8838c14ccc8cc225aaa6752795f566867a0ff04",
+      "purpose": "Locks a CRT stream using its standard stream index or its attached critical section.",
+      "direct_call_site": "0x00566796"
+    },
+    {
+      "name": "LockCRTStreamByIndex_4046C5",
+      "address": "0x004046C5",
+      "size": 35,
+      "sha256": "5a39021ce7620825b6b35e6ab2aca86739c6d8e8103a0be5491135fca18f1522",
+      "purpose": "Acquires the standard stream lock for the supplied index or the lock attached to a dynamic stream.",
+      "direct_call_site": "0x005672DF"
+    },
+    {
+      "name": "UnlockCRTStream_4046E8",
+      "address": "0x004046E8",
+      "size": 47,
+      "sha256": "c6e228e2073ed0f9c9844d699fb9188dffdc05d142f73ddb512bc4682dcbc242",
+      "purpose": "Unlocks a CRT stream using its standard stream index or its attached critical section.",
+      "direct_call_site": "0x005667B5"
+    },
+    {
+      "name": "UnlockCRTStreamByIndex_404717",
+      "address": "0x00404717",
+      "size": 35,
+      "sha256": "783cd053c5753ce3b4ce3e4fb2ddeee42f452214123c06c96f52f95b96a11d25",
+      "purpose": "Releases the standard stream lock for the supplied index or the lock attached to a dynamic stream.",
+      "direct_call_site": "0x00567307"
+    },
+    {
+      "name": "NarrowStringLength_404F50",
+      "address": "0x00404F50",
+      "size": 123,
+      "sha256": "ee3a394138000e43710e1f46da55d9eed3240ac7510488da765689c5aea446c7",
+      "purpose": "Counts bytes before the zero terminator using the original alignment and word checks.",
+      "direct_call_site": "0x0056692B"
     },
     {
       "name": "divide_unsigned_qword_405100",
@@ -120,6 +360,118 @@
       "size": 821,
       "sha256": "b6ae6ec5830ff1c20715cfa2429ff1c6e7b8a6d3ef7823e5a41be5152b755da7",
       "purpose": "Copies the bytes forward or backward according to the relative source and destination, with separate alignment and remainder paths. Original callback store at 004800D3 uses slot 00975D4C."
+    },
+    {
+      "name": "FillMemoryBytes_406880",
+      "address": "0x00406880",
+      "size": 88,
+      "sha256": "2af9ec6db955aa74b3de79ebe2752b3fa148e02935ac40304eb9ffc13ccf0d2c",
+      "purpose": "Writes the supplied byte across the requested range and returns the original destination.",
+      "direct_call_site": "0x00568C32"
+    },
+    {
+      "name": "FlushCRTStream_406C3A",
+      "address": "0x00406C3A",
+      "size": 47,
+      "sha256": "ba0aa6b1dc8bf42f578d7361bf0d7f6563b08da101d21dbf1da2e7891c493f12",
+      "purpose": "Flushes all writable streams for a null argument or locks and flushes the selected stream.",
+      "direct_call_site": "0x00451724"
+    },
+    {
+      "name": "ProbeCRTStackPages_4072E0",
+      "address": "0x004072E0",
+      "size": 47,
+      "sha256": "4be32df90e8e3db3f5eed0d31857bddd88255c7ed09ae57e0e20e4510124a255",
+      "purpose": "Touches intervening stack pages before reserving the requested stack frame.",
+      "direct_call_site": "0x00469BC5"
+    },
+    {
+      "name": "CloseCRTStream_407533",
+      "address": "0x00407533",
+      "size": 49,
+      "sha256": "c098074d94bdde91d1cd84efa98a811bdd0cb83e48b361288a690c477e68b02a",
+      "purpose": "Locks and closes the supplied CRT stream or clears the state of the special buffer-backed stream.",
+      "direct_call_site": "0x0040F3C3"
+    },
+    {
+      "name": "CompareBoundedNarrowStrings_407720",
+      "address": "0x00407720",
+      "size": 56,
+      "sha256": "e2f944563c7483cd4085f1878325de050424e2b192c3220c5e73a802f698e0da",
+      "purpose": "Compares the narrow strings through the specified count or the first terminator.",
+      "direct_call_site": "0x0041FE9C"
+    },
+    {
+      "name": "FormatSignedIntegerWithBase_407A6A",
+      "address": "0x00407A6A",
+      "size": 45,
+      "sha256": "0b10051bfe983a39084ed57ab72f0bd42db98bbb410280c695c0bf184fb02308",
+      "purpose": "Formats the signed integer in the requested base, emitting its minus sign for negative decimal input.",
+      "direct_call_site": "0x0042129C"
+    },
+    {
+      "name": "InitializeCRTTimezoneOnce_407CD1",
+      "address": "0x00407CD1",
+      "size": 46,
+      "sha256": "43df6458ce90ddc1abe87d5cfda7bbd6b7853a6337ebe6f396c3ffd389e6ae9e",
+      "purpose": "Initializes the CRT timezone data on first use under its original lock.",
+      "direct_call_site": "0x00566A86"
+    },
+    {
+      "name": "LowercaseNarrowCharacter_408302",
+      "address": "0x00408302",
+      "size": 203,
+      "sha256": "b2cda4ac2ec7ea74fdb49769b2e6ac3cc4c47391f7116d22720ff22b0baac0cd",
+      "purpose": "Folds the narrow character using the ASCII fast path or the active CRT locale.",
+      "direct_call_site": "0x00407B94"
+    },
+    {
+      "name": "ResizeCRTMemory_4089E5",
+      "address": "0x004089E5",
+      "size": 312,
+      "sha256": "121a950d9089a44755e7cc862ae8c2790d73a1629cc0106f25954cc561104487",
+      "purpose": "Resizes a CRT allocation through the small-block allocator or the process heap.",
+      "direct_call_site": "0x004266B5"
+    },
+    {
+      "name": "DuplicateNarrowString_408BB4",
+      "address": "0x00408BB4",
+      "size": 43,
+      "sha256": "7e454afe9c6e20c720349002bbdf7809c26218be74888f7248aacbf7ccda8a02",
+      "purpose": "Allocates a new narrow string buffer and copies the supplied zero-terminated text into it.",
+      "direct_call_site": "0x00512E51"
+    },
+    {
+      "name": "OpenBinfile_408CC0",
+      "address": "0x00408CC0",
+      "size": 122,
+      "sha256": "e57d9e204f7e486140dd824af743caf0a437cdc9f85ed3577d82c27c95aa0e96",
+      "purpose": "Opens a file in the selected binfile mode and initializes the active file and transfer state.",
+      "direct_call_site": "0x00412971"
+    },
+    {
+      "name": "CloseBinfile_408D90",
+      "address": "0x00408D90",
+      "size": 167,
+      "sha256": "4b49358d7277e5bb3679c71fc9a276ee88b87e7980ccaac40795f446228e906d",
+      "purpose": "Finishes any pending binfile output and closes the active stream.",
+      "direct_call_site": "0x00412A74"
+    },
+    {
+      "name": "ReadBinfileRecords_408E40",
+      "address": "0x00408E40",
+      "size": 412,
+      "sha256": "ecfd3b2b471d4c0afc9dca347d811c4dec05267a07a0d1e52c1e577005117ac8",
+      "purpose": "Reads the requested records through the binfile buffer and updates the active read position and status.",
+      "direct_call_site": "0x00409002"
+    },
+    {
+      "name": "BinfileReadStatus_409370",
+      "address": "0x00409370",
+      "size": 20,
+      "sha256": "d1e580758ad411d89aab7cb828fcc6f7a9f69c3b3d55e0a8c61819b1c42b66aa",
+      "purpose": "Returns zero or minus one from the shared binfile error state.",
+      "direct_call_site": "0x0040949A"
     },
     {
       "name": "GameModeRuleIndex_409A70",
@@ -668,6 +1020,22 @@
       "purpose": "Tests the result of stat on the campaign map path at 00588428. PE32 file offset 0xABD0."
     },
     {
+      "name": "LoadResourceIntoMemoryBuffer_40ABF0",
+      "address": "0x0040ABF0",
+      "size": 171,
+      "sha256": "ae79efdab23f78e78414a1d84bd00236d3d10896b725890a0c60ce3dcaab9639",
+      "purpose": "Opens the requested game data file, reads its contents into an allocated buffer, and initializes its cursor.",
+      "direct_call_site": "0x004154BB"
+    },
+    {
+      "name": "ReleaseGameDataBuffer_40ACA0",
+      "address": "0x0040ACA0",
+      "size": 31,
+      "sha256": "eef893c10b3d9079cfd4e4a4124a4901615e7d161f09610682abff3cbedc1a20",
+      "purpose": "Releases the resource buffer payload and its enclosing cursor record.",
+      "direct_call_site": "0x00415625"
+    },
+    {
       "name": "readMemFileItems_40ACC0",
       "address": "0x0040ACC0",
       "size": 73,
@@ -675,11 +1043,27 @@
       "purpose": "Copies consecutive fixed-size items from a memory file, advances its PE32 cursor and returns the count of complete items. PE32 file offset 0x00ACC0."
     },
     {
+      "name": "SeekGameDataBuffer_40AD10",
+      "address": "0x0040AD10",
+      "size": 80,
+      "sha256": "820451a406eefedd29958b6cbaa8176bc3faddb477153977d45a3a332f96fcef",
+      "purpose": "Repositions the in-memory file cursor relative to the start, current offset, or end.",
+      "direct_call_site": "0x004154D2"
+    },
+    {
       "name": "readAlignedMemFileItem_40AD60",
       "address": "0x0040AD60",
       "size": 105,
       "sha256": "763483d6e9587d7ef58cfbc2c6b02187129f43191243e6688d39933cb5ea7fbf",
       "purpose": "Aligns the offset relative to the start of the archive, reads eight bytes and copies the requested prefix to the destination. WALL counts request one byte. PE32 file offset 0x00AD60."
+    },
+    {
+      "name": "ReadRawBinfileRecords_40ADD0",
+      "address": "0x0040ADD0",
+      "size": 177,
+      "sha256": "50d0e50bae8cde9712d420b1a7c3d72e0bc807b3e0b067a58d0a62d99d2a9d37",
+      "purpose": "Reads the requested data through the raw binfile entry used by data and localization loaders.",
+      "direct_call_site": "0x004090C6"
     },
     {
       "name": "compareSoundLookupName_40AEB0",
@@ -694,6 +1078,14 @@
       "size": 41,
       "sha256": "81a443fe7e7ec8719bfc79aef1ee4e1a4d6dfc439e82dba857b523a1d0eabe49",
       "purpose": "Searches the sorted sound names and returns the original sound ID, or zero for a miss. PE32 file offset 0x00AF50."
+    },
+    {
+      "name": "SoundNameByIndex_40AF80",
+      "address": "0x0040AF80",
+      "size": 12,
+      "sha256": "2df96a78c5558462074d518242135470458c567577b6389eeb26705abf37d785",
+      "purpose": "Returns the sound name at the supplied index in the original sound table.",
+      "direct_call_site": "0x00451863"
     },
     {
       "name": "AcknowledgeTransferChunk_40BF60",
@@ -1485,6 +1877,22 @@
       "direct_call_site": "0x0042E78F"
     },
     {
+      "name": "OpenNetworkLog_413CC0",
+      "address": "0x00413CC0",
+      "size": 51,
+      "sha256": "bc474fc166e65518275f5c7fa6e94d67e488262e1698e3c04e0c982e6b731c04",
+      "purpose": "Opens the network log stream and writes the original opening message.",
+      "direct_call_site": "0x004D17BA"
+    },
+    {
+      "name": "CloseNetworkLog_413D00",
+      "address": "0x00413D00",
+      "size": 35,
+      "sha256": "3d158f68793d6a9e021c70800b7ad5cba8e9683194a49f27d20eaf80803a3d47",
+      "purpose": "Writes the network log closing message, closes the stream, and clears the stored stream pointer.",
+      "direct_call_site": "0x004D32B8"
+    },
+    {
       "name": "PrintNetworkLog_413D30",
       "address": "0x00413D30",
       "size": 224,
@@ -1506,6 +1914,70 @@
       "size": 17,
       "sha256": "ca248b4257a125be41dae2244d8e357bbbe5118a565e2f3e06242fb5f8399369",
       "purpose": "Returns the difference between the two allocation counts used to sort the memory dump."
+    },
+    {
+      "name": "AllocateStringCopy_413F90",
+      "address": "0x00413F90",
+      "size": 73,
+      "sha256": "2a69196128d6ae162b1a8be5b700bf537c1d33a7a71663932a5af5f33521975b",
+      "purpose": "Allocates enough storage for the text and its terminator and copies the bytes.",
+      "direct_call_site": "0x0042671E"
+    },
+    {
+      "name": "CreateRecordPool_413FE0",
+      "address": "0x00413FE0",
+      "size": 240,
+      "sha256": "a286979674697ac43b8e16067777a40b230b76d12e516bdebb342df9a7f58e77",
+      "purpose": "Allocates a named pool descriptor and initializes its record layout, size, and accounting.",
+      "direct_call_site": "0x004313A5"
+    },
+    {
+      "name": "CreateGrowingRecordPool_4140D0",
+      "address": "0x004140D0",
+      "size": 35,
+      "sha256": "6cfd6268bb811c4b147f82b41aee2fc44dd04b035a52e2d4085c27fe38a47d00",
+      "purpose": "Creates a record pool and enables its growth flag after successful allocation.",
+      "direct_call_site": "0x004E50D5"
+    },
+    {
+      "name": "DestroyRecordPool_414100",
+      "address": "0x00414100",
+      "size": 45,
+      "sha256": "257e561ca8ec346f05c29a525839d6e4f42f8221e401d3d38f299942a7c3ce32",
+      "purpose": "Releases the pool's backing records and allocation descriptor.",
+      "direct_call_site": "0x004314DA"
+    },
+    {
+      "name": "TakeRecordFromPool_414190",
+      "address": "0x00414190",
+      "size": 352,
+      "sha256": "fd7602b894ba372180d7114b2b2ca85f5bbf14c086998f10267ace90a3757e4c",
+      "purpose": "Takes an available record from the pool or prepares additional backing storage when the pool permits growth.",
+      "direct_call_site": "0x004E347B"
+    },
+    {
+      "name": "AllocatePoolRecord_4142F0",
+      "address": "0x004142F0",
+      "size": 51,
+      "sha256": "2309787ea108b6852be57967dede2b47a1f77e071b702228d0ebd30118ce6bf1",
+      "purpose": "Takes a record from the pool and zeroes the payload using the recorded size.",
+      "direct_call_site": "0x00420949"
+    },
+    {
+      "name": "ReturnRecordToPool_414330",
+      "address": "0x00414330",
+      "size": 150,
+      "sha256": "3f9e8a67944e1220d89c400140d9f3034f6b732fc791c5532249118e06e783c5",
+      "purpose": "Releases the supplied record to the pool and updates its allocation and reuse state.",
+      "direct_call_site": "0x004209CD"
+    },
+    {
+      "name": "ResetRecordPool_4144D0",
+      "address": "0x004144D0",
+      "size": 141,
+      "sha256": "e583a1c0ef72dc0e94b0f869fa23d968ee8a25057cd4eec7adae40d37fbb88c7",
+      "purpose": "Clears the pool's current allocations and reconstructs the original reusable record state.",
+      "direct_call_site": "0x00420876"
     },
     {
       "name": "SightRayOffsetY_414BD0",
@@ -2016,6 +2488,30 @@
       "sha256": "9f6f4a987c00e24db766f3aca16ad42100ea6af47bc3a898aa07c2304440f348",
       "purpose": "Writes the server access records and releases the list entries.",
       "direct_call_site": "0x004D327C"
+    },
+    {
+      "name": "SetPlatformFramePeriod_416C70",
+      "address": "0x00416C70",
+      "size": 86,
+      "sha256": "d3b84584ce8c4df1bd8b6a50d1276bdfdb32e75911042afb4e141243d350bbe7",
+      "purpose": "Computes the millisecond frame period from the requested rate and initializes the original timing counters.",
+      "direct_call_site": "0x0043E2F5"
+    },
+    {
+      "name": "PlatformFrameDeadlineReached_416CD0",
+      "address": "0x00416CD0",
+      "size": 45,
+      "sha256": "fea58943a1f6fdf4bc362d248e86ac9937ec93f97250b4cccab392f7380f1711",
+      "purpose": "Samples the platform clock and checks whether the next frame deadline has arrived.",
+      "direct_call_site": "0x0043E844"
+    },
+    {
+      "name": "PlatformFrameTimeRemaining_416D00",
+      "address": "0x00416D00",
+      "size": 60,
+      "sha256": "17e1ab5bd5de152ec9273b22200728c0f6cc2cc64e0baccb6a4a68dbf9b9460f",
+      "purpose": "Calculates the remaining milliseconds before the next frame deadline.",
+      "direct_call_site": "0x0043E82D"
     },
     {
       "name": "resetFrameClock_416D40",
@@ -30758,11 +31254,11 @@
       "direct_call_site": "0x004EF2FC"
     },
     {
-      "name": "HasCampaignSaveDirectory_4DB1D0",
+      "name": "EnsureCoopSaveRootDirectory_4DB1D0",
       "address": "0x004DB1D0",
       "size": 76,
       "sha256": "f2fc2bc5a3b8f225db8c9dde62b5cb7eb03dd94ea1d17dd6ace15686fb388476",
-      "purpose": "Checks the Save directory at the configured data root and reports its absence for the original file-not-found result.",
+      "purpose": "Attempts to create the Save directory below the configured data root. Returns zero only when creation fails with CRT errno 2.",
       "direct_call_site": "0x004DB3BF"
     },
     {
@@ -30824,19 +31320,19 @@
       "direct_call_site": "0x004D2C05"
     },
     {
-      "name": "CheckCampaignSaveDirectory_4DB540",
+      "name": "EnsureCoopSaveSlotDirectory_4DB540",
       "address": "0x004DB540",
       "size": 81,
       "sha256": "433a773e4db93ae435683558712666085d8ba1f26644596b098c3f00cef4a8a5",
-      "purpose": "Check a named directory below the original campaign save root.",
+      "purpose": "Attempts to create the named directory below the cooperative save root. Returns zero only when creation fails with CRT errno 2.",
       "direct_call_site": "0x004DC15A"
     },
     {
-      "name": "HasCampaignSaveEntry_4DB5A0",
+      "name": "EnsureCoopSaveChildDirectory_4DB5A0",
       "address": "0x004DB5A0",
       "size": 86,
       "sha256": "a67d52743b49cab88a197738aab473ed9507914241ffc147d6dbd42533945bc1",
-      "purpose": "Checks a file in the named campaign save directory and reports its absence for the original file-not-found result.",
+      "purpose": "Attempts to create the child directory below the named cooperative save directory. Returns zero only when creation fails with CRT errno 2.",
       "direct_call_site": "0x004DB3EC"
     },
     {
@@ -56748,6 +57244,22 @@
       "direct_call_site": "0x00552D5D"
     },
     {
+      "name": "ReleaseCRTObjectStorage_565830",
+      "address": "0x00565830",
+      "size": 11,
+      "sha256": "b2928c574c7f275e1d27e3fcdc091e09d1b7956ce399040e5b4f05abb93d7d1a",
+      "purpose": "Returns the supplied object storage to the CRT allocator.",
+      "direct_call_site": "0x00488BB3"
+    },
+    {
+      "name": "OpenSharedCRTStream_56583B",
+      "address": "0x0056583B",
+      "size": 49,
+      "sha256": "7472a6360823d02a8dc35137bfd415aa5715411a32091b96273be5531e547dda",
+      "purpose": "Obtains a CRT stream descriptor, opens it with the caller's mode and sharing flag, and releases its lock.",
+      "direct_call_site": "0x00565876"
+    },
+    {
       "name": "OpenCRTStream_56586C",
       "address": "0x0056586C",
       "size": 19,
@@ -56756,12 +57268,52 @@
       "direct_call_site": "0x0040F3A3"
     },
     {
+      "name": "CRTStreamPosition_56587F",
+      "address": "0x0056587F",
+      "size": 34,
+      "sha256": "1a7ecd7777038ad3e0bff6c566e33794dbee6495b45c0d164f2ae47db8d93d64",
+      "purpose": "Returns the current position in the locked CRT file stream.",
+      "direct_call_site": "0x00409080"
+    },
+    {
+      "name": "WriteCRTStreamElements_565A02",
+      "address": "0x00565A02",
+      "size": 47,
+      "sha256": "861a425c2949ef72f8dfe59f8393b4a96cb80057ec7fca38b89064cf5b8603fc",
+      "purpose": "Writes the requested number of elements to the CRT file stream while holding its lock.",
+      "direct_call_site": "0x00409142"
+    },
+    {
+      "name": "SeekCRTStream_565B3B",
+      "address": "0x00565B3B",
+      "size": 44,
+      "sha256": "80bd8b1e94efd209f2dfb22f26c92d068af1ffc8e16ee3405a85783fa70e6b2b",
+      "purpose": "Repositions a locked CRT file stream using the supplied origin and offset.",
+      "direct_call_site": "0x00409095"
+    },
+    {
       "name": "FormatNarrowBuffer_565C27",
       "address": "0x00565C27",
       "size": 82,
       "sha256": "1028de56af519f8b2514b9f7baa5255c46ed83f7e686f92745f50386db030613",
       "purpose": "Formats the variadic arguments into the caller's byte buffer and appends a terminator.",
       "direct_call_site": "0x0040B062"
+    },
+    {
+      "name": "ReadCRTFileStatus_565E0D",
+      "address": "0x00565E0D",
+      "size": 699,
+      "sha256": "927975e6b39ef037dbff4e6da343572948f47041403a95e87a98b4cc90f05fd5",
+      "purpose": "Queries Windows file attributes and timestamps and fills the CRT file status record.",
+      "direct_call_site": "0x0040ABDD"
+    },
+    {
+      "name": "ReadCRTStreamElements_566138",
+      "address": "0x00566138",
+      "size": 47,
+      "sha256": "5d1b902b28be2332e9c8d3d7f29a597a2deff4e8810bab62500b16144a0f16b4",
+      "purpose": "Reads the requested number of elements from the CRT file stream while holding its lock.",
+      "direct_call_site": "0x00426B73"
     },
     {
       "name": "SortSmallPartition_5663A3",
@@ -56836,6 +57388,14 @@
       "direct_call_site": "0x0042CE09"
     },
     {
+      "name": "FormatCRTTimeRecord_566981",
+      "address": "0x00566981",
+      "size": 202,
+      "sha256": "a85c8a4edf16fdd5ca613ab68698f72d775ec79ad027890356911360d01f9b9d",
+      "purpose": "Formats the broken-down time record into the current CRT thread's printable time buffer.",
+      "direct_call_site": "0x00413D89"
+    },
+    {
       "name": "ConvertEpochSecondsToLocalTime_566A73",
       "address": "0x00566A73",
       "size": 352,
@@ -56882,12 +57442,28 @@
       "purpose": "temporarily select x87 truncate-toward-zero mode, store ST0 as a signed qword, restore the original control word, and return its EDX:EAX bits including integer-indefinite on invalid conversion"
     },
     {
+      "name": "ReadCRTDescriptorBytes_566DF3",
+      "address": "0x00566DF3",
+      "size": 101,
+      "sha256": "ece565352302917762edd5da85f0b0ade9fc34b678a2cd833605da5ac4a27598",
+      "purpose": "Validates and locks the file descriptor, reads the requested bytes, and returns the read result.",
+      "direct_call_site": "0x00415F5C"
+    },
+    {
       "name": "ScanBufferWithFormat_56711F",
       "address": "0x0056711F",
       "size": 52,
       "sha256": "c0f457a2e6aae2b24c52d858c2c6ed33130b534d5b40977ddb00328f8f74bca7",
       "purpose": "Wraps the input string in a CRT stream record and parses it with the supplied format and arguments.",
       "direct_call_site": "0x00423B4B"
+    },
+    {
+      "name": "UppercaseNarrowCharacter_567153",
+      "address": "0x00567153",
+      "size": 111,
+      "sha256": "cce6e8b3c9e36ed449eb43d457b7184e15eca1aabda1794cdf0bc80ee5dc9ff0",
+      "purpose": "Converts the narrow character to uppercase using the ASCII fast path or the CRT locale.",
+      "direct_call_site": "0x0044CD41"
     },
     {
       "name": "CheckFileAccess_56728E",
@@ -56929,6 +57505,14 @@
       "direct_call_site": "0x0043BAF5"
     },
     {
+      "name": "SetCRTFileAccessMode_5676C2",
+      "address": "0x005676C2",
+      "size": 63,
+      "sha256": "e8904a7f74b9e5441c23c805669e407db3b21ade1f3bbced481d6ab677e13205",
+      "purpose": "Applies the requested read-only attribute to the Windows file and stores the CRT error when the request fails.",
+      "direct_call_site": "0x0043E245"
+    },
+    {
       "name": "formatWideBuffer_5677C0",
       "address": "0x005677C0",
       "size": 110,
@@ -56957,6 +57541,14 @@
       "sha256": "32a4d488063c2dacce370bb4992ac15030125848360c5507e7b28c2f66d6ac3d",
       "purpose": "Compares up to the specified number of bytes, stopping at a difference or terminator.",
       "direct_call_site": "0x004AB9F9"
+    },
+    {
+      "name": "FindWideCharacter_567B13",
+      "address": "0x00567B13",
+      "size": 41,
+      "sha256": "f45ff00e5df9e3b318f3b9c169bd370598888a3ff42554f2c6a4ad9aca4b4793",
+      "purpose": "Searches the wide string for the requested code unit and returns its first position when found.",
+      "direct_call_site": "0x00488F8A"
     },
     {
       "name": "ReadUnixTimeFromFileTime_567B7D",
@@ -57022,6 +57614,54 @@
       "direct_call_site": "0x004B01BF"
     },
     {
+      "name": "OpenCRTFileDescriptor_568176",
+      "address": "0x00568176",
+      "size": 23,
+      "sha256": "81a6f29a9d93c5bea70fdb7a2b1f8970da7d25ee872f61e95693d99d1e489688",
+      "purpose": "Opens a file descriptor with the caller's flags and the default CRT sharing mode.",
+      "direct_call_site": "0x004D337F"
+    },
+    {
+      "name": "RenameCRTPath_56845C",
+      "address": "0x0056845C",
+      "size": 46,
+      "sha256": "3802b2b83713118a59b31b219976ececf608bc785001b66cbf8260e593fcf1ca",
+      "purpose": "Renames the source path with the Win32 move operation and translates errors to the CRT result.",
+      "direct_call_site": "0x00503207"
+    },
+    {
+      "name": "RemoveCRTFile_56848A",
+      "address": "0x0056848A",
+      "size": 42,
+      "sha256": "9d433a3e5734f02ef713c36f27da93a145ae98fa59b80f2fc845f30a03e0a298",
+      "purpose": "Deletes the specified Windows file and updates the CRT error state on failure.",
+      "direct_call_site": "0x005031D9"
+    },
+    {
+      "name": "UnlinkCRTFile_5684B4",
+      "address": "0x005684B4",
+      "size": 11,
+      "sha256": "9537981ff6b8419b0167b1d1702be0025ae394f513e7b37c074181eebb00b9aa",
+      "purpose": "Forwards the path to the CRT file removal routine.",
+      "direct_call_site": "0x004AB734"
+    },
+    {
+      "name": "CompareCaseInsensitiveWideStrings_5684F0",
+      "address": "0x005684F0",
+      "size": 223,
+      "sha256": "c11c2f768a697cdb8c32f28e0e28514d2326b7b2a60876f9c1bce89337d598de",
+      "purpose": "Compares wide strings with ASCII case folding in the C locale or the configured Windows locale conversion.",
+      "direct_call_site": "0x0041597D"
+    },
+    {
+      "name": "CreateCRTDirectory_5685CF",
+      "address": "0x005685CF",
+      "size": 44,
+      "sha256": "b582af042501c899f83c75890af4909da5a21a25a5ba499a9be6bc3454c1e8e5",
+      "purpose": "Attempts to create the requested Windows directory and translates any error into the CRT result.",
+      "direct_call_site": "0x004D4456"
+    },
+    {
       "name": "formatFixedNumber_568B45",
       "address": "0x00568B45",
       "size": 85,
@@ -57041,6 +57681,14 @@
       "size": 81,
       "sha256": "44b7a47fd466967e627031bbdcb26ae436194d897e0dcf10dddaa1fd2e23fabf",
       "purpose": "Dispatches the native fixed, exponent or general format based on the original conversion character. PE32 file offset 0x168CD4."
+    },
+    {
+      "name": "ConvertLocalCalendarToEpochSeconds_568F51",
+      "address": "0x00568F51",
+      "size": 194,
+      "sha256": "6195ff2a78a45d5fd7a0a32f7ed032931cbcc0c3e76b40b60cc86bc196a14362",
+      "purpose": "Converts the original local calendar fields to an epoch value using the CRT timezone and daylight-saving rules.",
+      "direct_call_site": "0x00566C9C"
     },
     {
       "name": "original_color_light_CRT_error_frame_56A037",
@@ -61849,6 +62497,14 @@
       "sha256": "d9b8bb24fc066beb6279f117cb6cbaf657af4e887f5c22826844b6f52968fa32",
       "purpose": "Classifies the ray position within the wall cell against its two diagonals.",
       "direct_call_site": "0x0057CDC3"
+    },
+    {
+      "name": "WriteCRTStringToStream_57F85D",
+      "address": "0x0057F85D",
+      "size": 78,
+      "sha256": "1d3e35e3f678f9c5b9aeef06399816596e0b4c6e8ee587b74cf501a0d373072c",
+      "purpose": "Writes the narrow string bytes to the locked CRT stream and returns the original output status.",
+      "direct_call_site": "0x0057AC1C"
     },
     {
       "name": "optimusLookupClientNPC_980E03",

@@ -126,7 +126,7 @@ var (
 	noxCmdCheat = &console.Command{Token: "cheat", HelpID: "cheathelp", Flags: console.Server | console.Cheat, Sub: []*console.Command{
 		{Token: "ability", HelpID: "cheatabilityhelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleCheatAbility)},
 		{Token: "level", HelpID: "cheatlevelhelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleCheatLevel)},
-		{Token: "re-enter", HelpID: "", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleReenter)},
+		{Token: "re-enter", HelpID: "", Flags: console.Server, LegacyFunc: legacy.BindMapRuleConsoleCommand(legacy.ConsoleReenterInServer)},
 	}}
 	noxCommands = []*console.Command{
 		noxCmdList,

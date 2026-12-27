@@ -62,13 +62,18 @@ func CheckMatchEntryEligibility_40AA70(p *server.Player) int {
 	return int(checkMatchEntryEligibilityNative_40AA70(unsafe.Pointer(p)))
 }
 
+// CheckMatchEntryEligibilityInWorld_40AA70 checks the player's match settings,
+// roster and re-entry rules in the original order.
+func CheckMatchEntryEligibilityInWorld_40AA70(world *server.Server, player *server.Player) int {
+	if usesSharedMapState(world) {
+		return CheckMatchEntryEligibility_40AA70(player)
+	}
+	return int(checkMatchEntryEligibilityInWorld40AA70(world, unsafe.Pointer(player)))
+}
+
 // CheckRoundEntryEligibilityInWorld_40AA70 checks the round-wide entry restrictions.
 func CheckRoundEntryEligibilityInWorld_40AA70(world *server.Server) int {
-	if usesSharedMapState(world) {
-		return CheckMatchEntryEligibility_40AA70(nil)
-	}
-	settingEligibilityServiceInWorld40AA70(world, 0x40AA72)
-	return int(checkRoundEntryEligibility40AA70(world))
+	return CheckMatchEntryEligibilityInWorld_40AA70(world, nil)
 }
 func Nox_xxx_playerUnsetStatus_417530(p *server.Player, mask int) {
 	playerUnsetNative417530(p, uint32(mask))

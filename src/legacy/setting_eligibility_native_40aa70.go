@@ -118,19 +118,19 @@ func settingEligibilityNativeRead40AA70(site uint32, field int, base unsafe.Poin
 	return value
 }
 
-func settingEligibilityNativeReadGlobal40AA70() uint32 {
+func settingEligibilityNativeReadGlobal40AA70(world *server.Server) uint32 {
 	var cell unsafe.Pointer
 	if observer := settingEligibilityNativeObserverCurrent40AA70(); observer != nil {
 		cell = observer.GlobalCell
 	}
 	if cell == nil {
-		cell = settingEligibilityNativeCell40AA70()
+		if world == nil {
+			cell = settingEligibilityNativeCell40AA70()
+		} else {
+			cell = unsafe.Pointer(&world.Elimination.ReentryAllowed_5D5348)
+		}
 	}
 	return settingEligibilityNativeRead40AA70(0x40AAB3, 4, cell, 0, 4)
-}
-
-func settingEligibilityNativeService40AA70(site uint32, arguments ...settingEligibilityNativeArg40AA70) settingEligibilityNativeReply40AA70 {
-	return settingEligibilityServiceInWorld40AA70(nil, site, arguments...)
 }
 
 func settingEligibilityServiceInWorld40AA70(world *server.Server, site uint32, arguments ...settingEligibilityNativeArg40AA70) settingEligibilityNativeReply40AA70 {
@@ -143,52 +143,59 @@ func settingEligibilityServiceInWorld40AA70(world *server.Server, site uint32, a
 		}
 	}
 	if world != nil {
-		return roundEntryServiceInWorld40AA70(world, site, arguments)
+		return matchEntryServiceInWorld40AA70(world, site, arguments)
 	}
 	return settingEligibilityNativeServiceDefault40AA70(site, arguments)
 }
 
 func checkMatchEntryEligibilityNative_40AA70(player unsafe.Pointer) int32 {
+	return checkMatchEntryEligibilityInWorld40AA70(nil, player)
+}
+
+func checkMatchEntryEligibilityInWorld40AA70(world *server.Server, player unsafe.Pointer) int32 {
 	defer func() { runtime.KeepAlive(player) }()
+	service := func(site uint32, args ...settingEligibilityNativeArg40AA70) settingEligibilityNativeReply40AA70 {
+		return settingEligibilityServiceInWorld40AA70(world, site, args...)
+	}
 	// The actual getter is called first and its full pointer remains cached.
-	info := settingEligibilityNativeService40AA70(0x40AA72).Pointer
+	info := service(0x40AA72).Pointer
 	defer func() { runtime.KeepAlive(info) }()
 	if player != nil {
-		if settingEligibilityNativeService40AA70(0x40AA8A, settingEligibilityNativeArg40AA70{Word: 0x1000}).Word != 0 {
-			count := settingEligibilityNativeService40AA70(0x40AA96).Word
+		if service(0x40AA8A, settingEligibilityNativeArg40AA70{Word: 0x1000}).Word != 0 {
+			count := service(0x40AA96).Word
 			if int32(count) < 6 {
 				return 1
 			}
 			return 0
 		}
 		status := settingEligibilityNativeRead40AA70(0x40AAA8, 1, player, unsafe.Offsetof(server.Player{}.StatusFlags), 4)
-		if status&0x100 != 0 && settingEligibilityNativeReadGlobal40AA70() == 0 {
+		if status&0x100 != 0 && settingEligibilityNativeReadGlobal40AA70(world) == 0 {
 			return 0
 		}
-		if settingEligibilityNativeService40AA70(0x40AAC1).Word != 0 ||
-			settingEligibilityNativeService40AA70(0x40AACF, settingEligibilityNativeArg40AA70{Word: 0x8000}).Word != 0 {
+		if service(0x40AAC1).Word != 0 ||
+			service(0x40AACF, settingEligibilityNativeArg40AA70{Word: 0x8000}).Word != 0 {
 			key := settingEligibilityNativeRead40AA70(0x40AADF, 2, player, unsafe.Offsetof(server.Player{}.PrivateTeamID), 4)
 			if key == 0 {
 				return 0
 			}
-			team := settingEligibilityNativeService40AA70(0x40AAED, settingEligibilityNativeArg40AA70{Word: key}).Pointer
+			team := service(0x40AAED, settingEligibilityNativeArg40AA70{Word: key}).Pointer
 			if team == nil {
 				limit := settingEligibilityNativeRead40AA70(0x40AAFD, 0, info, 52, 1)
-				clamp := settingEligibilityNativeService40AA70(0x40AB02, settingEligibilityNativeArg40AA70{Word: 96}).Word != 0
-				if !clamp && settingEligibilityNativeService40AA70(0x40AB10, settingEligibilityNativeArg40AA70{Word: 16}).Word != 0 {
-					clamp = settingEligibilityNativeService40AA70(0x40AB1E, settingEligibilityNativeArg40AA70{Word: 4}).Word != 0
+				clamp := service(0x40AB02, settingEligibilityNativeArg40AA70{Word: 96}).Word != 0
+				if !clamp && service(0x40AB10, settingEligibilityNativeArg40AA70{Word: 16}).Word != 0 {
+					clamp = service(0x40AB1E, settingEligibilityNativeArg40AA70{Word: 4}).Word != 0
 				}
 				if clamp && int32(limit) > 2 {
 					limit = 2
 				}
-				count := settingEligibilityNativeService40AA70(0x40AB34).Word & 0xff
+				count := service(0x40AB34).Word & 0xff
 				if int32(count) >= int32(limit) {
 					return 0
 				}
 				// The second Check96 and char call are independent sites.
-				if settingEligibilityNativeService40AA70(0x40AB49, settingEligibilityNativeArg40AA70{Word: 96}).Word != 0 {
-					second := settingEligibilityNativeService40AA70(0x40AB56).Word & 0xff
-					maximum := settingEligibilityNativeService40AA70(0x40AB63).Word
+				if service(0x40AB49, settingEligibilityNativeArg40AA70{Word: 96}).Word != 0 {
+					second := service(0x40AB56).Word & 0xff
+					maximum := service(0x40AB63).Word
 					if int32(second) >= int32(maximum) {
 						return 0
 					}
@@ -196,7 +203,7 @@ func checkMatchEntryEligibilityNative_40AA70(player unsafe.Pointer) int32 {
 			}
 		}
 	}
-	return checkRoundEntryEligibility40AA70(nil)
+	return checkRoundEntryEligibility40AA70(world)
 }
 
 func checkRoundEntryEligibility40AA70(world *server.Server) int32 {

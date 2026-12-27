@@ -198,9 +198,24 @@ func setGameModeScoreLimitInWorld_409FB0(world *server.Server, mode int16, limit
 	}
 }
 
-func ConsoleReenter(_, _ int, _ func(int) *uint16) bool {
-	if !noxflags.HasGame(noxflags.GameOnline) {
+func ConsoleReenter(index, count int, token func(int) *uint16) bool {
+	return ConsoleReenterInServer(nil, index, count, token)
+}
+
+// ConsoleReenterInServer applies the original offline gate to the match
+// executing a map rule.
+func ConsoleReenterInServer(game Server, _, _ int, _ func(int) *uint16) bool {
+	var world *server.Server
+	if game != nil {
+		world = game.S()
+	}
+	if GameFlagsInWorld_40A5B0(world).Has(noxflags.GameOnline) {
+		return true
+	}
+	if usesSharedMapState(world) {
 		setMatchReentryAllowed_40AA60(1)
+	} else {
+		world.Elimination.ReentryAllowed_5D5348 = 1
 	}
 	return true
 }

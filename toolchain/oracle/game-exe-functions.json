@@ -154,6 +154,20 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player status removal at 00417530"
     },
     {
+      "name": "setMatchReentryAllowed_40AA60",
+      "address": "0x0040AA60",
+      "size": 10,
+      "sha256": "c18a7be1e677154b66f5dbd3f7a063489e1489ea7183d3d0655582cf84b231cc",
+      "purpose": "Store the supplied DWORD in the original match re-entry word at 005D5348 and return it."
+    },
+    {
+      "name": "checkMatchEntryEligibility_40AA70",
+      "address": "0x0040AA70",
+      "size": 346,
+      "sha256": "9ecbe9b78c9959a64f71f057c82494dea51f3b3cc261d56c4a8a70f5bf449000",
+      "purpose": "Check the Quest roster, re-entry status, private team and objective capacity for a player, then apply the round-wide Chat and Elimination gates."
+    },
+    {
       "name": "hasSoloCampaignMaps_40ABD0",
       "address": "0x0040ABD0",
       "size": 27,
@@ -3533,6 +3547,13 @@
       "size": 5,
       "sha256": "823bf2069e1b281bc3821863af0f0d192fab7bdd59ed7708d83b2e7f2451b736",
       "purpose": "the sole decoded direct rel32 call from the level cheat command to the player level setter"
+    },
+    {
+      "name": "consoleReenter_4420F0",
+      "address": "0x004420F0",
+      "size": 33,
+      "sha256": "e922d5b050d774280a1c1eb1b1338ecca1af25c520d22363e81be658bf05ef35",
+      "purpose": "Handle cheat re-enter, enabling the match re-entry word only when the online game flag is clear."
     },
     {
       "name": "nox_xxx_setGod_4EF500_call_442423",

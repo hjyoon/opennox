@@ -8085,12 +8085,28 @@
       "purpose": "Applies an armor rule only when the named type changes. Disabling queues removal of matching instances before marking the server settings dirty. PE32 file offset 0x042ED0."
     },
     {
+      "name": "DispatchParsedConsoleCommand_443A20",
+      "address": "0x00443A20",
+      "size": 450,
+      "sha256": "af3a410910503e75ace29851b703b5430c4d8bd758a9457b41340c97d91ba0d1",
+      "purpose": "Search the legacy table for the current argument, recurse into a matching subcommand table, or dispatch its command handler.",
+      "direct_call_site": "0x00443DEE"
+    },
+    {
       "name": "DispatchConsoleCommandText_443C80",
       "address": "0x00443C80",
       "size": 439,
       "sha256": "89a7d361343284aa3b00f778a5b6748f470373d2ca1b7b133083472df07612e1",
       "purpose": "Stage the UTF-16 input, split bare and quoted arguments, and pass the tokens and command mode to the original console command table.",
       "direct_call_site": "0x00435E93"
+    },
+    {
+      "name": "ResolveConsoleTokenAlias_443E40",
+      "address": "0x00443E40",
+      "size": 69,
+      "sha256": "1cbb93314798b07433e80d49c7ac57fb9fe460c9cdfecd640668bcbd7833640e",
+      "purpose": "Search the registered wide-text console token aliases and return the replacement token on a match.",
+      "direct_call_site": "0x00443D68"
     },
     {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_443FD4",
@@ -8485,12 +8501,28 @@
       "purpose": "Reports whether the MOTD window exists and is visible."
     },
     {
+      "name": "OpenWestwoodChatLobby_447620",
+      "address": "0x00447620",
+      "size": 1455,
+      "sha256": "8d4f716954cfcb715ff065659cc2e59c3ed2da4e2b933f6c938322a9a47629e6",
+      "purpose": "Create and populate the Westwood chat window, setting up the channel and message controls and its menu slide.",
+      "direct_call_site": "0x0043C172"
+    },
+    {
       "name": "ShowWestwoodFindResult_4490C0",
       "address": "0x004490C0",
       "size": 225,
       "sha256": "c3ab0c116fb8bb0a84837b42b474fa33a8ab52738dcb5f5ea6c807dcef7e9588",
       "purpose": "Check the active lobby state and present the localized result of a Westwood Find request.",
       "direct_call_site": "0x0040C74C"
+    },
+    {
+      "name": "ReportWestwoodFindUserOffline_4491B0",
+      "address": "0x004491B0",
+      "size": 78,
+      "sha256": "6fafad6052ba81ef8d37d6e97d7d25b8199106874226ca508d81d00debe17a73",
+      "purpose": "Complete the outstanding Find state transition or put the localized user-not-online result in the open Find window.",
+      "direct_call_site": "0x00449199"
     },
     {
       "name": "OpenModalDialogWithText_449A10",
@@ -8579,6 +8611,14 @@
       "sha256": "8eedcba39e8eef03bd46549309ef0542e086eaa03fd5e3029aff53658c93c438",
       "purpose": "Look up the cancel control and send its activation event to the active modal dialog.",
       "direct_call_site": "0x0049B81C"
+    },
+    {
+      "name": "OpenWestwoodOnlineMenu_44A560",
+      "address": "0x0044A560",
+      "size": 1247,
+      "sha256": "df241059d873949f07dc0c93bdef0b234598a62082d3b7f33199f3f0baee2c3e",
+      "purpose": "Initialize the Westwood connection and menu state and configure the login and connection controls.",
+      "direct_call_site": "0x0043C15E"
     },
     {
       "name": "MarkWestwoodConnectionLost_44B000",
@@ -8878,6 +8918,14 @@
       "direct_call_site": "0x00435F03"
     },
     {
+      "name": "FreeClientObjectNameBuckets_44C620",
+      "address": "0x0044C620",
+      "size": 40,
+      "sha256": "2f729ac70f620d38c37f140b67c85c18fd0aaea56f31c910015e1e6d2fdde774",
+      "purpose": "Release and clear the pointer buckets used by the client object type name lookup.",
+      "direct_call_site": "0x0044C5F3"
+    },
+    {
       "name": "freeDrawData_44C650",
       "address": "0x0044C650",
       "size": 269,
@@ -9069,6 +9117,14 @@
       "purpose": "Searches the original bucket and returns the type pointer from the matching row. PE32 file offset 0x04D340."
     },
     {
+      "name": "ClientObjectTypeCount_44D390",
+      "address": "0x0044D390",
+      "size": 6,
+      "sha256": "b23eb4f979bbfb7a0c2fa15420e7c1e9b2be1da8d9b2478c77b62ca5ae3285b1",
+      "purpose": "Read the client object type count used with the client map type table.",
+      "direct_call_site": "0x0042BF45"
+    },
+    {
       "name": "updateDialogAudio_44D3A0",
       "address": "0x0044D3A0",
       "size": 532,
@@ -9165,6 +9221,14 @@
       "direct_call_site": "0x004AA8AE"
     },
     {
+      "name": "ResetScreenFadeSlotFlags_44D9D0",
+      "address": "0x0044D9D0",
+      "size": 23,
+      "sha256": "6be537dd29ff591efa02a6df76c4e066fba4e562d691bf8e671bbc1b329ffef2",
+      "purpose": "Zero the flags in each of the four screen fade records.",
+      "direct_call_site": "0x00444C8A"
+    },
+    {
       "name": "drawFadeLayer_44D9F0",
       "address": "0x0044D9F0",
       "size": 108,
@@ -9248,6 +9312,22 @@
       "sha256": "a97774a72bac13761325057b6999e075a667e138e64c5228bf23b1d190218a9d",
       "purpose": "Search the four screen fade slots for the first slot without the active flag.",
       "direct_call_site": "0x0044DA77"
+    },
+    {
+      "name": "DisableActiveScreenFades_44DF70",
+      "address": "0x0044DF70",
+      "size": 25,
+      "sha256": "97d813fd2c56410151560674339f823c7b59925218cd33fe8cb3596377139711",
+      "purpose": "Clear the active flag in each of the four screen fade records.",
+      "direct_call_site": "0x004371C7"
+    },
+    {
+      "name": "FindActiveScreenFadeByDrawCallback_44DFD0",
+      "address": "0x0044DFD0",
+      "size": 33,
+      "sha256": "3c3528f1db67c045bc32ff5f921f1e8f47560e9d6f341c20ae4a5b23cb122c18",
+      "purpose": "Find the first active fade whose draw callback matches and return its record pointer.",
+      "direct_call_site": "0x0044E0D5"
     },
     {
       "name": "suppressWorldDrawAfterFade_44E000",
@@ -9529,12 +9609,44 @@
       "direct_call_site": "0x0046F72D"
     },
     {
+      "name": "ClearGUIConsoleScrollback_450B70",
+      "address": "0x00450B70",
+      "size": 24,
+      "sha256": "ce7228fa53890a0d5b2adafb1a4af0ee4e7406d25e7acdb208afcfe74302794a",
+      "purpose": "Send the list-clear event to the console scrollback control.",
+      "direct_call_site": "0x004DB972"
+    },
+    {
+      "name": "EnableGUIConsoleOutput_450BE0",
+      "address": "0x00450BE0",
+      "size": 11,
+      "sha256": "fb0a9ee841ae17b941e4428a44f3d03e177722b5908078d6a40006d5d670ac69",
+      "purpose": "Set the flag admitting GUI console output.",
+      "direct_call_site": "0x004737DC"
+    },
+    {
+      "name": "DisableGUIConsoleOutput_450BF0",
+      "address": "0x00450BF0",
+      "size": 11,
+      "sha256": "c574186c637af2fac3c1c221ffa702f21169913cfb164166e6bbd3597aef402e",
+      "purpose": "Clear the flag admitting GUI console output.",
+      "direct_call_site": "0x00473840"
+    },
+    {
       "name": "PrintConsoleTextOrGenericError_450C30",
       "address": "0x00450C30",
       "size": 64,
       "sha256": "2976ac6c4b0861affa89eaeafb6a0811e29c4c02a45177108c9bfd2957062029",
       "purpose": "Print the supplied console line or fetch and print the fallback error text when no line was supplied.",
       "direct_call_site": "0x00451058"
+    },
+    {
+      "name": "CreateGUIConsoleWindow_450C70",
+      "address": "0x00450C70",
+      "size": 524,
+      "sha256": "ff86f957e831141d8937c6022b9bdd7a1ac84ca2fefd05b631011977030d6b14",
+      "purpose": "Create the console and its scrollback and command input controls, install their callbacks, and initialize the console state.",
+      "direct_call_site": "0x00473755"
     },
     {
       "name": "SubmitConsoleEntry_450FD0",
@@ -9559,6 +9671,14 @@
       "sha256": "0e6a275cc6fbabca2ee90064791fc6368c667ac153e5df47208884a048ac09e9",
       "purpose": "Read the console window style and invert its hidden bit to report visibility.",
       "direct_call_site": "0x00436586"
+    },
+    {
+      "name": "ShowPlatformDiagnosticDialog_4516C0",
+      "address": "0x004516C0",
+      "size": 397,
+      "sha256": "e5250573743522232eb95e4f894c1e1962c0e9997fd41c309afd2a150690531e",
+      "purpose": "Prepare the localized warning or fatal error text and present it through the platform diagnostic dialog path.",
+      "direct_call_site": "0x0042EBF7"
     },
     {
       "name": "InitializeAudioEventService_451850",
@@ -9799,6 +9919,14 @@
       "sha256": "77f25a7045b810b86c73f12c12723643faa86264c73ccd37002186e4d3562844",
       "purpose": "Set gain and pan on a newly allocated sound event and set its playback category to two before advancing playback.",
       "direct_call_site": "0x00491998"
+    },
+    {
+      "name": "ResetAudioEventHandle_452E60",
+      "address": "0x00452E60",
+      "size": 18,
+      "sha256": "2ccc7e9bb0c02b27eb1d802b1245a877a98c4ae14b199748ef2b40b8500de998",
+      "purpose": "Clear the first two words of an audio event handle before it is attached to a drawable.",
+      "direct_call_site": "0x0045A383"
     },
     {
       "name": "SetImmediateAudioEventGain_452EE0",
@@ -10778,6 +10906,14 @@
       "direct_call_site": "0x00497264"
     },
     {
+      "name": "NextSightOccluderDrawable_45A040",
+      "address": "0x0045A040",
+      "size": 18,
+      "sha256": "305d490e700e016b3c281b09af4b9eb0bd1adb47f204b7ac7a30a3aea55b5c66",
+      "purpose": "Return the next sight occluder from the drawable's occluder link, or zero when given no drawable.",
+      "direct_call_site": "0x0049748C"
+    },
+    {
       "name": "FirstClientDrawable_45A060",
       "address": "0x0045A060",
       "size": 6,
@@ -10800,6 +10936,30 @@
       "sha256": "6e63dbbb22c3b1246d8fddfc4d16b4f5c8f643d96e00928be2de340d8796f01f",
       "purpose": "Return the head of the drawables with ambient looping sounds.",
       "direct_call_site": "0x0045AB41"
+    },
+    {
+      "name": "NextAmbientLoopDrawable_45A0A0",
+      "address": "0x0045A0A0",
+      "size": 18,
+      "sha256": "4d1a8a49a46575441bd1055bdfac73de0bbbc8e26d44c4be0526da274b16dd50",
+      "purpose": "Return the next drawable from the ambient sound link, or zero when given no drawable.",
+      "direct_call_site": "0x0045AB66"
+    },
+    {
+      "name": "InitializeClientDrawablePool_45A1D0",
+      "address": "0x0045A1D0",
+      "size": 38,
+      "sha256": "8b90b58a090cc598cd1b45fcdf798a8a19e0c9a43d211fb1725775a6b970a8c9",
+      "purpose": "Create the client drawable allocator with the original record size and requested capacity.",
+      "direct_call_site": "0x00435CE3"
+    },
+    {
+      "name": "ReleaseClientDrawablePool_45A200",
+      "address": "0x0045A200",
+      "size": 52,
+      "sha256": "f11d7bff0ff68f94ea7772b94213313fa90b1be3b2852b0963edd78ac585fb44",
+      "purpose": "Release the client drawable allocator and reset the linked drawable, occluder, and eviction state.",
+      "direct_call_site": "0x00435F0D"
     },
     {
       "name": "NewDrawableForObjectType_45A240",
@@ -11568,6 +11728,150 @@
       "sha256": "fde30e4654d3a69feaa44df5b8a07ada1d3c7f940f1fbf5a975c92db88ef4f9d",
       "purpose": "Set up the packed render colors from a player's material colors for the client sprite.",
       "direct_call_site": "0x0041A89C"
+    },
+    {
+      "name": "InventoryQuestLevel_465DF0",
+      "address": "0x00465DF0",
+      "size": 6,
+      "sha256": "e9259675184b0053f9f194fc1cbb272ead435a22035489b0a81f910b67ae0e8d",
+      "purpose": "Read the client inventory quest level used when writing a received character save.",
+      "direct_call_site": "0x0041CA36"
+    },
+    {
+      "name": "LinkTopLevelWindow_46A920",
+      "address": "0x0046A920",
+      "size": 59,
+      "sha256": "23850d2b5a6de23e77446fb8d055c74dfbd5ab65a5a700632da1db0ba5d67f8b",
+      "purpose": "Insert a root window at the front of the top-level window ordering and update the endpoints.",
+      "direct_call_site": "0x0046A8EE"
+    },
+    {
+      "name": "UnlinkTopLevelWindow_46A960",
+      "address": "0x0046A960",
+      "size": 75,
+      "sha256": "ea720f8d57e7728c97ddecc8ae441593ba97b128e07de499edd35e63ee16b740",
+      "purpose": "Remove a root window from the top-level ordering and repair its neighboring links and list endpoints.",
+      "direct_call_site": "0x0046A8E8"
+    },
+    {
+      "name": "ReadWindowDimensions_46AB70",
+      "address": "0x0046AB70",
+      "size": 55,
+      "sha256": "18d9a26e6013d0685b8be4dce3558dc8ec20cbb585fbf8a2cb91e18f5f0ab508",
+      "purpose": "Write the window width and height to the output words, using two zeros when the window is absent.",
+      "direct_call_site": "0x004701A6"
+    },
+    {
+      "name": "UnlinkChildWindow_46B180",
+      "address": "0x0046B180",
+      "size": 115,
+      "sha256": "d93d1d9d8eec06a1f43f7abe308e849e242ce2f4f03fd325ede24b5f320cf0d0",
+      "purpose": "Detach a child from its current position in the sibling links and update the parent's last child when needed.",
+      "direct_call_site": "0x0046B142"
+    },
+    {
+      "name": "LinkWindowAsLastChild_46B200",
+      "address": "0x0046B200",
+      "size": 63,
+      "sha256": "25a561642d2a584295dbe5f7d53930959245ca9acf06c4781f92c2b677025010",
+      "purpose": "Assign the parent and append the window after the current last child.",
+      "direct_call_site": "0x0046B16B"
+    },
+    {
+      "name": "DrawTopLevelWindowsInLayerOrder_46C2E0",
+      "address": "0x0046C2E0",
+      "size": 131,
+      "sha256": "2e3faaffb831117658e1c519072514ad165ff1ff76956e754c59b0aaa86339a6",
+      "purpose": "Walk the root windows in separate passes according to their layer flags and invoke their drawing paths.",
+      "direct_call_site": "0x0043E71A"
+    },
+    {
+      "name": "CreateGUIWindow_46C3E0",
+      "address": "0x0046C3E0",
+      "size": 244,
+      "sha256": "2bae44f54753730ec0cf60fb15d1c5a776bd3c9bf9a513160473729b32971e5f",
+      "purpose": "Allocate and initialize a GUI window, link it to its parent or the root list, and dispatch its creation event.",
+      "direct_call_site": "0x0043E1C2"
+    },
+    {
+      "name": "DestroyAllGUIWindows_46C5D0",
+      "address": "0x0046C5D0",
+      "size": 54,
+      "sha256": "1503c00eaa33ba9af88977f01363f62a1690072d6c875ebe1af70541103e3fb9",
+      "purpose": "Destroy the root windows, process pending window releases, and release their allocator storage.",
+      "direct_call_site": "0x004371C2"
+    },
+    {
+      "name": "CreateFPSCounterWindow_470710",
+      "address": "0x00470710",
+      "size": 93,
+      "sha256": "5b29a6c86adbd55c7ce4c38894928ee4f5178420144d4d6344c163a2b041eea7",
+      "purpose": "Load the FPS window, set its draw callback, place it relative to the viewport, and select the numbers font.",
+      "direct_call_site": "0x004736A6"
+    },
+    {
+      "name": "AllocateClientDrawQueues_473A40",
+      "address": "0x00473A40",
+      "size": 234,
+      "sha256": "214625d3c5ce6efd608fa76a0d7ae821fb11381f1ffa16278e33201d72a7f8f5",
+      "purpose": "Allocate the client drawable queues and related draw buffers and initialize the queue state.",
+      "direct_call_site": "0x00435D5B"
+    },
+    {
+      "name": "ReleaseClientDrawQueues_473B30",
+      "address": "0x00473B30",
+      "size": 220,
+      "sha256": "96e89eba9163f457c3d5a483dccb68f8b4092f1e9424489134b08d33b660b17d",
+      "purpose": "Release each allocated draw queue buffer and clear the pointers and queue state.",
+      "direct_call_site": "0x00435EF4"
+    },
+    {
+      "name": "InitializeWindowsJoystickInput_47D660",
+      "address": "0x0047D660",
+      "size": 320,
+      "sha256": "e7260ae648a05b7a380d8bfaa9cfc7ba0d6c54770f52befaf3b113053fc87df5",
+      "purpose": "Query the Windows joystick capabilities and initialize the axis and button handling state.",
+      "direct_call_site": "0x004301DD"
+    },
+    {
+      "name": "ReadBufferedDirectInputMouse_47DB20",
+      "address": "0x0047DB20",
+      "size": 155,
+      "sha256": "cca4ddd7c52f169392e23fcc6b00bf9d7a8f262b1a57180668871af568a0c22c",
+      "purpose": "Read the buffered native mouse events and convert them into the game's mouse state record.",
+      "direct_call_site": "0x004306C3"
+    },
+    {
+      "name": "InitializeDirectInputKeyboard_47FB10",
+      "address": "0x0047FB10",
+      "size": 420,
+      "sha256": "f2cfeeb69fa29f8dee97a65bbf3fc7a7cc1873a3e05ad9402f59b7b4676dc246",
+      "purpose": "Open and acquire the DirectInput keyboard device, configure its input format, and initialize the scan-code text layout.",
+      "direct_call_site": "0x00430191"
+    },
+    {
+      "name": "ReleaseDirectInputKeyboard_47FCC0",
+      "address": "0x0047FCC0",
+      "size": 23,
+      "sha256": "202abc6583d14455c8f8095a37f9422072afd92db44b7a5e74ed9d538b0851d7",
+      "purpose": "Unacquire the keyboard device and release the DirectInput interface.",
+      "direct_call_site": "0x00430210"
+    },
+    {
+      "name": "InitializeWindowsVideoSurfaces_48A040",
+      "address": "0x0048A040",
+      "size": 217,
+      "sha256": "19da0f1608cc1c37a2a832d20716f046c13118625a6b6a724dd776998ee0a36e",
+      "purpose": "Prepare the Windows video state and open the required render surfaces and palette resources.",
+      "direct_call_site": "0x00444C31"
+    },
+    {
+      "name": "ClassifyWindowsVersionForVideo_48C870",
+      "address": "0x0048C870",
+      "size": 206,
+      "sha256": "53e82f93131fd2491d50ed6bbc14cce3224d8e41bdede533232a9db61ed0fffd",
+      "purpose": "Query the Windows version and map it to the legacy video implementation's platform class.",
+      "direct_call_site": "0x00444B0C"
     },
     {
       "name": "ParseWindowBackgroundColor_4A0650",

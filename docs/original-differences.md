@@ -1610,6 +1610,7 @@
 | Q238 활성 화면 페이드의 검색 키와 반환값 | `0044DFD0`은 활성 페이드 네 칸을 그리기 콜백 주소로 검색하고 일치하는 레코드의 주소를 반환한다. | Go 렌더러의 `CheckFade`는 같은 네 칸을 `FadeKey`로 검색하고 존재 여부를 불리언으로 반환한다. 키는 각 원본 그리기 콜백과 대응한다. [키와 슬롯](../src/client/noxrender/fade.go#L11) · [검색](../src/client/noxrender/fade.go#L119) |
 | Q239 네이티브 입력 백엔드 | `0047D660`은 Windows 조이스틱의 기능을 조회한다. `0047DB20`과 `0047FB10`은 DirectInput 마우스 이벤트 조회와 키보드 초기화를 맡는다. | Go 입력 처리기는 플랫폼 백엔드가 전달한 마우스·키보드·텍스트 이벤트를 받아 게임 입력으로 넘긴다. 데스크톱 SDL 경로와 Headless 경로에서도 같은 처리기를 사용한다. [Go 입력 처리기](../src/client/input/input.go#L310) · [SDL 입력](../src/third_party/opennox-libs/client/seat/sdl/input.go#L117) |
 | Q240 클라이언트 그리기 대기열의 저장소 | `00473A40`과 `00473B30`은 드로어블과 벽의 PE32 버퍼를 직접 할당·해제하고 해당 전역 포인터를 갱신한다. | Go는 네이티브 포인터 슬라이스를 그리기 제한에 맞춰 초기화하고 종료 때 참조를 지운다. 화면·벽·레이어별 대기열의 등록 상한은 원본 비교 지점에서 가져온다. [대기열 제한과 소유권](../src/client/drawable.go#L27) |
+| Q241 인벤토리 스택 제거 진입점의 인수와 범위 검사 | `00461E60`은 칸 주소와 스택 인덱스를 담은 `00461EF0`의 조회 결과 레코드를 받는다. 코드 이동 뒤 개수를 한 개 줄이며 인덱스 유효성은 호출자에게 맡긴다. | OpenNox의 선택적 C 호환 진입점은 칸 포인터와 스택 인덱스를 별도 인수로 받는다. 내부 Go 구현은 칸이 비어 있거나 인덱스가 범위를 벗어나면 반환한다. 원본 형식의 조회 결과는 `sub_461EF0` 호환 경로에서 읽을 수 있다. [스택 제거](../src/legacy/client_inventory_stack_compaction.go#L74) · [호환 인수](../src/legacy/client_inventory_stack_native.go#L58) · [조회 결과](../src/legacy/inventory_lookup_native_entry.go#L33) |
 
 ## 검증 기록을 읽을 때
 

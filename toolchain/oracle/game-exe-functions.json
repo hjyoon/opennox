@@ -11730,12 +11730,564 @@
       "direct_call_site": "0x0041A89C"
     },
     {
+      "name": "SetAlternateInventoryWeapon_461550",
+      "address": "0x00461550",
+      "size": 111,
+      "sha256": "7315dbe3294270fcb602d505c1f0c24d0cbebbd600909d18a82906ffde35415e",
+      "purpose": "Clear old alternate-slot indicators, set the chosen inventory cell, and report the alternate weapon to the server.",
+      "direct_call_site": "0x00461913"
+    },
+    {
+      "name": "SendInventoryPickupFailure_461630",
+      "address": "0x00461630",
+      "size": 38,
+      "sha256": "c12829c3c8181db34f6cd4386cda0e49368293a66dda89245e375e1de88878cb",
+      "purpose": "Send the inventory rejection packet with the received item network code.",
+      "direct_call_site": "0x00490550"
+    },
+    {
+      "name": "AcceptInventoryPickupReport_461660",
+      "address": "0x00461660",
+      "size": 340,
+      "sha256": "1e15b85ec23dda46c5a1f197627bcceb12ddd4c6963c72b548b35f00aaa6b969",
+      "purpose": "Stack the picked-up item or allocate a new inventory cell and update the pickup feedback and item displays.",
+      "direct_call_site": "0x00467D25"
+    },
+    {
+      "name": "InsertNewInventoryPickup_4617C0",
+      "address": "0x004617C0",
+      "size": 368,
+      "sha256": "49c572803e8e7472e587171d82b72a3b128e7303f8cea43fed46b03005ed1295",
+      "purpose": "Allocate an item drawable for an unused cell, initialize its pickup state, and choose an alternate weapon when applicable.",
+      "direct_call_site": "0x004616C8"
+    },
+    {
+      "name": "HasEquippedInventoryWeaponClass_461930",
+      "address": "0x00461930",
+      "size": 50,
+      "sha256": "18a54a77e1161fd817e6f1741c9897c922d301a2cd961d9598690ae96b72456a",
+      "purpose": "Walk the equipped drawable lists and test for the original weapon class bits.",
+      "direct_call_site": "0x004618BD"
+    },
+    {
+      "name": "StackPickedUpInventoryItem_461970",
+      "address": "0x00461970",
+      "size": 127,
+      "sha256": "2926ef71369e0b5e18c37abcee425a51b53f6ddfff3304902c7c1eefa44a1af1",
+      "purpose": "Search the inventory for a compatible stack with room and append the picked-up network code.",
+      "direct_call_site": "0x004616AC"
+    },
+    {
+      "name": "ClearAlternateInventoryMarkers_4619F0",
+      "address": "0x004619F0",
+      "size": 63,
+      "sha256": "562bff5a439f2830dac3151a0c45b519ec8b5e7df8c646bd10302e37524d1050",
+      "purpose": "Walk the inventory cells and clear the marker indicating the alternate weapon.",
+      "direct_call_site": "0x00461578"
+    },
+    {
+      "name": "RemoveDroppedInventoryItem_461A80",
+      "address": "0x00461A80",
+      "size": 203,
+      "sha256": "74bac2a3e65dbe8b50bfffafec9bca7b68ee78c089aaadcbc8cc802d3859c2a0",
+      "purpose": "Find the reported item, remove the matching inventory code or equipped drawable, and update the drag and item displays.",
+      "direct_call_site": "0x00490636"
+    },
+    {
+      "name": "CompactInventoryBag_461B50",
+      "address": "0x00461B50",
+      "size": 774,
+      "sha256": "51188c83f220db15449c4f85a0459f3191afb16060b8711e951c6339bdad3de9",
+      "purpose": "Fill empty bag cells in order, merging eligible stacks and relocating the alternate selection as cells move.",
+      "direct_call_site": "0x00461AB9"
+    },
+    {
+      "name": "RemoveInventoryStackEntry_461E60",
+      "address": "0x00461E60",
+      "size": 141,
+      "sha256": "5c46427b08cee8d4f9f89d02f495d539512fe36b105da8c489f129586c7bc446",
+      "purpose": "Remove a code using the lookup result cell and stack index, then clear the empty drawable or alternate state when needed.",
+      "direct_call_site": "0x00461AA8"
+    },
+    {
+      "name": "FindInventoryCellAndStackIndex_461EF0",
+      "address": "0x00461EF0",
+      "size": 150,
+      "sha256": "f4930c8bd2c62beea8e64611c35df816345571db79a857835c53fca25de25c56",
+      "purpose": "Search item codes in the grid and return the original result record holding the cell address and stack index.",
+      "direct_call_site": "0x00461A8A"
+    },
+    {
+      "name": "DetachEquippedInventoryDrawable_461F90",
+      "address": "0x00461F90",
+      "size": 163,
+      "sha256": "6e89602006b5d10f5e519b7fa0b636ce0f29e496243262a45fa91c981c8df8ae",
+      "purpose": "Find an equipped drawable by its item code, unlink it from the equipment list, and update its meter state.",
+      "direct_call_site": "0x00461ABF"
+    },
+    {
+      "name": "ApplyInventoryEquipReport_462040",
+      "address": "0x00462040",
+      "size": 668,
+      "sha256": "c4c00040ac0db85a8dc1f328fc531c072dc1d05c23456505d9af360fff819e0a",
+      "purpose": "Find the item addressed by an equip report, populate its equipped drawable and slot, and continue any pending alternate change.",
+      "direct_call_site": "0x00490993"
+    },
+    {
+      "name": "InventoryEquipmentSlotForDrawable_4622E0",
+      "address": "0x004622E0",
+      "size": 199,
+      "sha256": "19ba5e894e2536dfcb26984eea1bd6dce126bc29e0612e876d54654d0f3b2cb1",
+      "purpose": "Select the equipment list index for the item using its class and equipment flags.",
+      "direct_call_site": "0x00462060"
+    },
+    {
+      "name": "SendInventoryEquipRequest_4623B0",
+      "address": "0x004623B0",
+      "size": 41,
+      "sha256": "7e08cb3f664882737eac1d3714ddfc83db3b602e84ba4cc55793590ac3dc0bb6",
+      "purpose": "Build and queue the equip request using the drawable's client network code.",
+      "direct_call_site": "0x004621AC"
+    },
+    {
+      "name": "InsertEquippedInventoryDrawable_4623E0",
+      "address": "0x004623E0",
+      "size": 228,
+      "sha256": "36fc9a2b0771d25819e6fd58d7f1a99888d2d95bc70d365c3cbb1d95f83d12ee",
+      "purpose": "Insert the drawable into its equipment slot's linked list with the original equipment ordering.",
+      "direct_call_site": "0x00462130"
+    },
+    {
+      "name": "ApplyInventoryDequipReport_4624D0",
+      "address": "0x004624D0",
+      "size": 253,
+      "sha256": "c62f9e99617337299444506547fe8009f17c228470f8f218b6ee33c25f389a4d",
+      "purpose": "Remove the reported item from the equipped lists, update its bag state, and continue any pending alternate equipment change.",
+      "direct_call_site": "0x004909D5"
+    },
+    {
+      "name": "InventoryLightningHitModifierAmount_4626C0",
+      "address": "0x004626C0",
+      "size": 63,
+      "sha256": "5b7ec1c7439840797206c7e003ce3195f30a0213add7f462c71aeae91a5293ad",
+      "purpose": "Return the lightning hit modifier's amount from the eligible item's attack modifier slots.",
+      "direct_call_site": "0x00462D93"
+    },
+    {
+      "name": "InventoryFireHitModifierAmount_462700",
+      "address": "0x00462700",
+      "size": 63,
+      "sha256": "b67c4b776d6a14809d5ca27f46c4b4d77033de9072227ab537300332fe77bede",
+      "purpose": "Return the fire hit modifier's amount from the eligible item's attack modifier slots.",
+      "direct_call_site": "0x00462DA3"
+    },
+    {
+      "name": "InventoryPointerWindowCoordinates_463370",
+      "address": "0x00463370",
+      "size": 53,
+      "sha256": "eb6071861ec523c150b0e2d87e17ef962299029c680cec8475b664644f8c9a55",
+      "purpose": "Translate the supplied screen position to inventory-window coordinates and store both components.",
+      "direct_call_site": "0x0046285F"
+    },
+    {
+      "name": "SetInventoryQuestExtraLives_463420",
+      "address": "0x00463420",
+      "size": 10,
+      "sha256": "6c17b7f9c750d3113b45cb74da5de7748f6790a2d05548eb2a683882c2620959",
+      "purpose": "Store the extra lives value to show in the Quest inventory display.",
+      "direct_call_site": "0x00493C2A"
+    },
+    {
+      "name": "PlaceInventoryDrawable_4649B0",
+      "address": "0x004649B0",
+      "size": 389,
+      "sha256": "8b16a17eaf32b6a8ce08169211c72e4a9babcd7787a17bb1b9b1a49da483d944",
+      "purpose": "Place the item drawable at the requested inventory cell, handling stack compatibility and allowed destinations.",
+      "direct_call_site": "0x00465C5F"
+    },
+    {
+      "name": "SendInventoryDequipRequest_464B70",
+      "address": "0x00464B70",
+      "size": 41,
+      "sha256": "3c030a21206a95e2013db312154a72668fdf439d51127ef25218ed27a68a813a",
+      "purpose": "Build and queue the dequip request using the drawable's client network code.",
+      "direct_call_site": "0x00467369"
+    },
+    {
+      "name": "DispatchInventoryPointerEvent_464BD0",
+      "address": "0x00464BD0",
+      "size": 2987,
+      "sha256": "e2019ff2581cc5b64af547b51b8a94d16918e1d4f26410f4d61e159b8f1b429f",
+      "purpose": "Translate the pointer to the inventory window, check the interaction state, then dispatch the event using the selector and destination tables.",
+      "direct_call_site": "0x00466BBD"
+    },
+    {
+      "name": "BeginInventoryPointerDrag_4658A0",
+      "address": "0x004658A0",
+      "size": 239,
+      "sha256": "522d61fb74296f7aadaa5763470b73410e85b1394a8e364608ac0a0d6ae2c21f",
+      "purpose": "Hit-test the inventory pointer against its controls, equipped zones, and bag cells and begin the applicable drag.",
+      "direct_call_site": "0x00464FA4"
+    },
+    {
+      "name": "UpdateInventoryDragSprite_465A30",
+      "address": "0x00465A30",
+      "size": 429,
+      "sha256": "4df159c10100a62a166a6fa79a7d64d4ce73aae3621c6e0209cd239a7982c7b2",
+      "purpose": "Create or update the dragged item drawable and remove the dragged entry from its original stack.",
+      "direct_call_site": "0x00465988"
+    },
+    {
+      "name": "DropDraggedInventoryItem_465BE0",
+      "address": "0x00465BE0",
+      "size": 72,
+      "sha256": "5dc2d324aea2ab019292c14998caa73b8bbbd0395aa2411520ed17fc407661f7",
+      "purpose": "Queue a drop request carrying the dragged item's network code and the selected drop position.",
+      "direct_call_site": "0x00465D2B"
+    },
+    {
+      "name": "EquipInventoryItemByCell_465C30",
+      "address": "0x00465C30",
+      "size": 58,
+      "sha256": "1ba00165a0751051acc653e8a740af282ea8afdbfe01f57b181cee35616b0905",
+      "purpose": "Start an equip request for the selected bag cell and restore the temporary drag drawable to the inventory.",
+      "direct_call_site": "0x0046531F"
+    },
+    {
+      "name": "SendInventoryUseRequest_465C70",
+      "address": "0x00465C70",
+      "size": 44,
+      "sha256": "f16da3c8340ad0419695762b7efd545aee3a7a033a809f465a499fc3a1e99be7",
+      "purpose": "Build and queue the use request using the selected item's client network code.",
+      "direct_call_site": "0x00467512"
+    },
+    {
+      "name": "OpenInventoryIdentifyWindow_465CA0",
+      "address": "0x00465CA0",
+      "size": 46,
+      "sha256": "3d6c0d4308b647b8f2e11cbe46f27e1d7510a85951de7e6b662593233a372b30",
+      "purpose": "Show the identify window, select its interaction mode and cursor, and capture its input.",
+      "direct_call_site": "0x00465092"
+    },
+    {
       "name": "InventoryQuestLevel_465DF0",
       "address": "0x00465DF0",
       "size": 6,
       "sha256": "e9259675184b0053f9f194fc1cbb272ead435a22035489b0a81f910b67ae0e8d",
       "purpose": "Read the client inventory quest level used when writing a received character save.",
       "direct_call_site": "0x0041CA36"
+    },
+    {
+      "name": "CreateInventoryPanelButtons_466C40",
+      "address": "0x00466C40",
+      "size": 479,
+      "sha256": "915f0c96739fb18501fddca3e746b60225c8b0b601083751f1ee15df65197a9c",
+      "purpose": "Create and configure the inventory buttons under the specified parent.",
+      "direct_call_site": "0x00465F8D"
+    },
+    {
+      "name": "CreateInventoryIdentifyWindow_466ED0",
+      "address": "0x00466ED0",
+      "size": 116,
+      "sha256": "5d696bf7c5dd846e662fa7f82713aa08127fc349cfaf6a6bbf0dd40176851901",
+      "purpose": "Load the item identify window, size and attach it to its parent, and set its item drawing callback.",
+      "direct_call_site": "0x00465FA3"
+    },
+    {
+      "name": "LoadInventoryImages_467050",
+      "address": "0x00467050",
+      "size": 397,
+      "sha256": "54e4310836f0b56d8711e15a5de21da7997a82fc1e3606bc35aba6bb32c6e827",
+      "purpose": "Resolve the named images and draw resources used by the inventory panels.",
+      "direct_call_site": "0x00465E02"
+    },
+    {
+      "name": "SwapAlternateInventoryWeapon_4672C0",
+      "address": "0x004672C0",
+      "size": 300,
+      "sha256": "d7c6e4a9d8b01545d6cf3acb72fa2e6b3fd7a049932f10cf224931786e6b98c4",
+      "purpose": "Check the player and UI gates and switch to the stored alternate weapon or reload the selected quiver.",
+      "direct_call_site": "0x0042E178"
+    },
+    {
+      "name": "SetInventoryPickupCell_4673F0",
+      "address": "0x004673F0",
+      "size": 20,
+      "sha256": "2dbfe44765f1a4a2f51ab1665e52f31dc6ba1e1b9ef4b5456c7bbe83a8ac8565",
+      "purpose": "Record the column and row of the inventory cell that received a pickup.",
+      "direct_call_site": "0x004617A1"
+    },
+    {
+      "name": "SetClientItemEnchantmentFlags_467420",
+      "address": "0x00467420",
+      "size": 10,
+      "sha256": "5375a98717ea48a9ba03b5bb8c8ac60d99b2d92652d8a4052d709efc8673b255",
+      "purpose": "Store the reported byte of local item enchantment flags.",
+      "direct_call_site": "0x00490ACF"
+    },
+    {
+      "name": "ClientItemEnchantmentFlags_467430",
+      "address": "0x00467430",
+      "size": 6,
+      "sha256": "9c57d9cdb298d686820ca17e53844739419d2d7b581baff91a6541a23104d517",
+      "purpose": "Read the local item enchantment byte.",
+      "direct_call_site": "0x0045A89F"
+    },
+    {
+      "name": "SetInventoryExperience_467440",
+      "address": "0x00467440",
+      "size": 10,
+      "sha256": "deb332231b53601eb588da00d4e4b9d0eb87007ae4720212473f5b7e9169381c",
+      "purpose": "Write the experience value shown in the client inventory.",
+      "direct_call_site": "0x0044629C"
+    },
+    {
+      "name": "SetClientGoldAmount_467490",
+      "address": "0x00467490",
+      "size": 10,
+      "sha256": "bb4fde3d1ef5f334b89c57608b7522d9450abb1e6abbb7abda28b3d6ebee0b1a",
+      "purpose": "Write the amount of gold held by the local player.",
+      "direct_call_site": "0x004904B7"
+    },
+    {
+      "name": "ClientGoldAmount_4674A0",
+      "address": "0x004674A0",
+      "size": 6,
+      "sha256": "0c1d2c1f15929424236aeeb090744b0f51579ecef13db94cbe58659e433d0459",
+      "purpose": "Read the stored gold amount of the local player.",
+      "direct_call_site": "0x004787B4"
+    },
+    {
+      "name": "UseInventoryPotionByType_4674E0",
+      "address": "0x004674E0",
+      "size": 57,
+      "sha256": "9e9491f570724930e9f04107b55dcdbfe797ac1ec7cab683b1699099e4f0beb1",
+      "purpose": "Check whether the HUD and game state permit use, then request use of the first matching potion in the bag.",
+      "direct_call_site": "0x00472233"
+    },
+    {
+      "name": "FirstInventoryItemOfType_467520",
+      "address": "0x00467520",
+      "size": 99,
+      "sha256": "7dc85a3f04fd76525c2f8df490cbcab7b6eec8f0ce6d19a51e70e5fa2f84ecfe",
+      "purpose": "Find the first inventory cell containing an item of the specified thing type.",
+      "direct_call_site": "0x004674F8"
+    },
+    {
+      "name": "LocalPlayerSaveLevel_467590",
+      "address": "0x00467590",
+      "size": 23,
+      "sha256": "db4196bf58182a82266ceff9fa2eb4dc15f9e848850a0efd5f703231d9d08fd5",
+      "purpose": "Return the local player's signed level byte or the initial level if there is no local player record.",
+      "direct_call_site": "0x0041C6B4"
+    },
+    {
+      "name": "InventoryInteractionMode_4675B0",
+      "address": "0x004675B0",
+      "size": 6,
+      "sha256": "9a7495f292c6b12e5f10ffba9f47f1963daa2a2b8d454cc28098f8c972d98f52",
+      "purpose": "Read the current inventory interaction mode.",
+      "direct_call_site": "0x0046BDEE"
+    },
+    {
+      "name": "SetInventoryItemDurability_4675E0",
+      "address": "0x004675E0",
+      "size": 101,
+      "sha256": "7f4981818160be378a96f690a69c15a3bbd27a888dd502bd8de49a331bfd845d",
+      "purpose": "Apply current and maximum durability to the matching bag item or dragged item.",
+      "direct_call_site": "0x004902B4"
+    },
+    {
+      "name": "ClearInventoryShopMode_467680",
+      "address": "0x00467680",
+      "size": 20,
+      "sha256": "853c9d897742c804aa31ffc737c38d76dc75f55e739c9c3310a57c50e016f95a",
+      "purpose": "Clear the inventory interaction mode if the shop mode is active.",
+      "direct_call_site": "0x0047806A"
+    },
+    {
+      "name": "InventoryWindowPointer_4676A0",
+      "address": "0x004676A0",
+      "size": 6,
+      "sha256": "1be0e141a012417c7dff039b1e62f8b89b7ddd7b98dcfa34690f0cb6b47cd044",
+      "purpose": "Return the inventory root window pointer.",
+      "direct_call_site": "0x0046BF07"
+    },
+    {
+      "name": "FindClientInventoryDrawable_4676D0",
+      "address": "0x004676D0",
+      "size": 45,
+      "sha256": "0b16e1716058a8e72c659abecc62e212e6e50c7a9fe2f4e3019f41f9ef461bd3",
+      "purpose": "Find the drawable in the matching inventory cell or return the matching dragged item.",
+      "direct_call_site": "0x00479600"
+    },
+    {
+      "name": "CountItemsInInventoryCodeStack_467700",
+      "address": "0x00467700",
+      "size": 60,
+      "sha256": "24b4cc7c2688396b84f1eb6c03c02ad535ad5c3868fd7f09da21329d12a6d28d",
+      "purpose": "Return the number of entries in the stack holding the network code or one for the matching dragged item.",
+      "direct_call_site": "0x00479639"
+    },
+    {
+      "name": "SetLastInventoryQuiverCode_467740",
+      "address": "0x00467740",
+      "size": 10,
+      "sha256": "0a4fe1dc74ad35d6f896b74cd14baf2878950954df9e422d5c75c2bb34bb1197",
+      "purpose": "Record the last selected quiver's network code for alternate equipment handling.",
+      "direct_call_site": "0x0041B20F"
+    },
+    {
+      "name": "InventoryCellItemCount_467810",
+      "address": "0x00467810",
+      "size": 61,
+      "sha256": "8120378a4278c686b64f6f13e93ea93ee8248df033cf64b2bd97cfccb3c9ef78",
+      "purpose": "Check the supplied playable column and row and return the cell's stack count.",
+      "direct_call_site": "0x0041B3BB"
+    },
+    {
+      "name": "FirstInventoryStackCountByType_467850",
+      "address": "0x00467850",
+      "size": 31,
+      "sha256": "92497504db898bc95c03647b07a01876a2064d0016ad3bfe6718a0866c3d7198",
+      "purpose": "Return the item count in the first inventory stack of the requested type.",
+      "direct_call_site": "0x00472317"
+    },
+    {
+      "name": "InventoryCellItemCodes_467870",
+      "address": "0x00467870",
+      "size": 57,
+      "sha256": "9e870d5a62605d58fcb9b3c78e12b45d7bc32fb64e48d541c17f57253ac2d6b7",
+      "purpose": "Return the pointer to the first item code in the requested playable inventory cell.",
+      "direct_call_site": "0x0041AE14"
+    },
+    {
+      "name": "AlternateInventoryItemCode_4678B0",
+      "address": "0x004678B0",
+      "size": 16,
+      "sha256": "c5b8e60cde360e3b1fed85930dbbbc257751420e8eb0f310f65bef5ce6b089d8",
+      "purpose": "Return the first item network code in the selected alternate inventory cell.",
+      "direct_call_site": "0x0041AFBC"
+    },
+    {
+      "name": "LastInventoryQuiverCode_4678C0",
+      "address": "0x004678C0",
+      "size": 6,
+      "sha256": "1b18b5394a44aca22556737de9666de581e50ca3af9052593288180f29a693db",
+      "purpose": "Read the last recorded quiver's network code.",
+      "direct_call_site": "0x0041B002"
+    },
+    {
+      "name": "FindEquippedWeaponForDurabilityMeter_4678D0",
+      "address": "0x004678D0",
+      "size": 92,
+      "sha256": "d5c0a497623665cdbb0cf00743c94841acad256e61f43155ee3675c01417a6b9",
+      "purpose": "Find the equipped weapon and its matching inventory drawable for the durability display.",
+      "direct_call_site": "0x00470FE4"
+    },
+    {
+      "name": "SetInventoryItemCharges_467930",
+      "address": "0x00467930",
+      "size": 74,
+      "sha256": "a239f94c6655a52110ea648e82c27e428611bc9bd990b1b760d0d49d78f17ca6",
+      "purpose": "Update the charges of the matching inventory drawable and refresh the charge meter when it is equipped.",
+      "direct_call_site": "0x00491749"
+    },
+    {
+      "name": "ResetClientInventory_467980",
+      "address": "0x00467980",
+      "size": 383,
+      "sha256": "88bcb0ac18f5ebd7707f720d7a0cc5ae208b5eb96885ba782373b468a1491687",
+      "purpose": "Free client inventory drawables, clear interaction and equipment state, and reset the inventory windows.",
+      "direct_call_site": "0x004738AE"
+    },
+    {
+      "name": "OpenInventoryTray_467BB0",
+      "address": "0x00467BB0",
+      "size": 91,
+      "sha256": "519ed47e2dc48f04d574c5966dabb85ff853da9b8ff006390976b15751ff797e",
+      "purpose": "Apply the game and UI gates and start the opening transition with the stored inventory scroll position.",
+      "direct_call_site": "0x004C13F2"
+    },
+    {
+      "name": "CloseInventoryTray_467C10",
+      "address": "0x00467C10",
+      "size": 75,
+      "sha256": "2f875842207e05356076a4d4654810e72b9775afc0db2a3368d9cf326df7a49b",
+      "purpose": "Start the tray's close transition and dismiss the identify or drag state according to the current interaction mode.",
+      "direct_call_site": "0x004792C9"
+    },
+    {
+      "name": "ToggleInventoryTray_467C60",
+      "address": "0x00467C60",
+      "size": 19,
+      "sha256": "c2779ccac03558ebb1b3ac546bc451258b64e5fe4840202388f36609cb6b2064",
+      "purpose": "Select the opening or closing path based on the tray's active state.",
+      "direct_call_site": "0x00466563"
+    },
+    {
+      "name": "InventoryTrayOpenOrOpening_467C80",
+      "address": "0x00467C80",
+      "size": 22,
+      "sha256": "a411f92deebda8821bd591120493eb0db1e06bccb3282d8945d8a4c62e9c4f9f",
+      "purpose": "Return true for the opening and fully open inventory tray states.",
+      "direct_call_site": "0x00467C1F"
+    },
+    {
+      "name": "ResetInventoryScrollWhenClosed_467CA0",
+      "address": "0x00467CA0",
+      "size": 47,
+      "sha256": "2c397016f4bfa3d058b0182a98d13b0d42ffd934bbac0a6461bf91d59ff9d8ae",
+      "purpose": "Reset the saved inventory scroll and notify its control while the tray is closed.",
+      "direct_call_site": "0x0048FFC5"
+    },
+    {
+      "name": "ClearClientMapState_467DF0",
+      "address": "0x00467DF0",
+      "size": 294,
+      "sha256": "bdf9e7c6e3282bf999dca1e9f3ccd612961f03514976f624942348cae0da3dc5",
+      "purpose": "Close transient map UI, clear drawable and ray state, and reset the ambient color, walls, and floor for a non-host map transition.",
+      "direct_call_site": "0x00435EE2"
+    },
+    {
+      "name": "AccumulateLightGridCell_4695E0",
+      "address": "0x004695E0",
+      "size": 204,
+      "sha256": "ee132131c6ab906b44e0a3e8501ab0ac00ee4afca5f9ff3baa16fad430a684e7",
+      "purpose": "Add or subtract fixed-point light contributions for the three channels and clip the resulting cell color.",
+      "direct_call_site": "0x004698D2"
+    },
+    {
+      "name": "RasterizeLightTriangle_4696B0",
+      "address": "0x004696B0",
+      "size": 272,
+      "sha256": "781f4fa2df599ffcf0bde144b3cde39f189d7243f52eee2975cae37167c7903c",
+      "purpose": "Order the light triangle vertices by height, rasterize their edges, and shade both groups of scanlines.",
+      "direct_call_site": "0x004695A9"
+    },
+    {
+      "name": "ShadeLightTriangleRows_4697C0",
+      "address": "0x004697C0",
+      "size": 343,
+      "sha256": "b316147f2a2d826b679b075bbaeceea9ffca7b3a193d54e847b1f33fbfdbbbac",
+      "purpose": "Step through the covered rows and columns and apply each cell's attenuated light contribution.",
+      "direct_call_site": "0x00469740"
+    },
+    {
+      "name": "SetMapAmbientColor_469B90",
+      "address": "0x00469B90",
+      "size": 30,
+      "sha256": "cff0077547d1e54ace7df13cd3977484c74b4ff60f80bffb1fba05fff5e27500",
+      "purpose": "Copy the three supplied color words into the map ambient color record.",
+      "direct_call_site": "0x00522A28"
+    },
+    {
+      "name": "MapAmbientColorPointer_469BB0",
+      "address": "0x00469BB0",
+      "size": 6,
+      "sha256": "c3f721ab760ffc32cf79563fb6ea38febef5c227a81b08a8a29fe24c790e2a08",
+      "purpose": "Return the address of the map ambient color record.",
+      "direct_call_site": "0x00421C10"
     },
     {
       "name": "LinkTopLevelWindow_46A920",
@@ -11776,6 +12328,14 @@
       "sha256": "25a561642d2a584295dbe5f7d53930959245ca9acf06c4781f92c2b677025010",
       "purpose": "Assign the parent and append the window after the current last child.",
       "direct_call_site": "0x0046B16B"
+    },
+    {
+      "name": "UpdateClientCursorAndMouseDispatch_46B740",
+      "address": "0x0046B740",
+      "size": 2510,
+      "sha256": "49aca0acd4757fb5ad866491f4f10364f4e8e9df61d2fd1d7d66f74d584f53e3",
+      "purpose": "Dispatch GUI mouse states and choose and act on the world cursor. The nine-target mouse table follows the function return and two-byte alignment.",
+      "direct_call_site": "0x0043E333"
     },
     {
       "name": "DrawTopLevelWindowsInLayerOrder_46C2E0",
@@ -58375,6 +58935,30 @@
       "size": 17,
       "sha256": "04acda0cbba672c44baa7861a20a4e3e45f77227ca7a373e1e0ab56d2c48a08e",
       "purpose": "Original NUL-terminated ItemGroupElement allocator name. PE32 file offset 0x1D3760."
+    },
+    {
+      "name": "InventoryPointerEventDestinations_46577C",
+      "address": "0x0046577C",
+      "size": 32,
+      "sha256": "bcff9d2e22a3b7d6a08dc8b64902331bb26abcee785dca181491e1cf1c32af78",
+      "purpose": "Eight executable-section code pointers reached from the inventory pointer dispatch at 00464C2F.",
+      "executable_section": true
+    },
+    {
+      "name": "InventoryPointerEventSelectors_46579C",
+      "address": "0x0046579C",
+      "size": 16,
+      "sha256": "0ce8aad4d3521db45035f23378acb8e7e07eac510245dac4af439b620eb09084",
+      "purpose": "Sixteen byte selectors corresponding to event codes 5 through 20 in the inventory pointer dispatch.",
+      "executable_section": true
+    },
+    {
+      "name": "ClientCursorMouseEventDestinations_46C110",
+      "address": "0x0046C110",
+      "size": 36,
+      "sha256": "ed170ec2326c6303519074c16fe8bb18af6aae2c19bd32e06635e3c03c15e43b",
+      "purpose": "Nine executable-section code pointers for original mouse event states 0 through 8 at 0046B8B3.",
+      "executable_section": true
     }
   ],
   "allow_overlapping_ranges": true

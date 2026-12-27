@@ -4366,11 +4366,99 @@
       "purpose": "Decodes the low 16-bit word using the current render mode masks and shifts."
     },
     {
+      "name": "UpdateCameraCenter_435600",
+      "address": "0x00435600",
+      "size": 98,
+      "sha256": "369df2695e6ba3e7255e8d5cfec7a8aa0900680c5faeb735b8cde4cde523af34",
+      "purpose": "Updates the camera coordinates while retaining the preceding center for viewport updates.",
+      "direct_call_site": "0x00494C0A"
+    },
+    {
+      "name": "CopyCameraCenter_435670",
+      "address": "0x00435670",
+      "size": 22,
+      "sha256": "bd5b4b975764d455d091941ffa108b0cf8b88618def6ebdbb34a71bb24e58766",
+      "purpose": "Copies the current camera center into the destination coordinate pair.",
+      "direct_call_site": "0x00421B97"
+    },
+    {
+      "name": "CopyPreviousCameraCenter_435690",
+      "address": "0x00435690",
+      "size": 22,
+      "sha256": "0654e1d6f1a0a9b8146326481fd63570b91b696bc73b70c69e02324bb4f8297f",
+      "purpose": "Copies the preceding camera center into the destination coordinate pair.",
+      "direct_call_site": "0x00421BA1"
+    },
+    {
+      "name": "MarkDrawableLoadError_4356E0",
+      "address": "0x004356E0",
+      "size": 11,
+      "sha256": "2c3c36b45281c1f51f1ba3952dd392ada3a07696fe15304c96a80e64db2a112b",
+      "purpose": "Sets the original drawable-loading failure flag.",
+      "direct_call_site": "0x0043E138"
+    },
+    {
+      "name": "SetServerConnectAddress_435720",
+      "address": "0x00435720",
+      "size": 21,
+      "sha256": "3ab2041430415a26ed14eda5e09a845e7e846c8610408c7597e087505fca60fc",
+      "purpose": "Copies the server address into the client connection address buffer.",
+      "direct_call_site": "0x00437205"
+    },
+    {
+      "name": "RefreshObserverStatusIcon_4357A0",
+      "address": "0x004357A0",
+      "size": 38,
+      "sha256": "1e32ce0df01c71f6da0cb87632208b0fbf883cfa4bbbd1aae810a63cbdb84252",
+      "purpose": "Shows or hides the observer icon according to the local player's current status.",
+      "direct_call_site": "0x00436095"
+    },
+    {
+      "name": "InitializeClientSession_4357D0",
+      "address": "0x004357D0",
+      "size": 205,
+      "sha256": "e3e5d30a5f2aeb6062ede7a0356b557a39742784f9912a9f1cdf93fd66efe547",
+      "purpose": "Prepares client session state and the services needed before connecting or starting the game.",
+      "direct_call_site": "0x00401779"
+    },
+    {
+      "name": "RandomClientName_4358A0",
+      "address": "0x004358A0",
+      "size": 360,
+      "sha256": "04e67487264726c9c9e0a376d8290e0913dd9475429015b949504aea0ab8de60",
+      "purpose": "Selects a fallback player name from the original name table.",
+      "direct_call_site": "0x004357E7"
+    },
+    {
+      "name": "EstablishGameSession_435A10",
+      "address": "0x00435A10",
+      "size": 674,
+      "sha256": "6acf774f85836520f59f414867d2b7010712df748175a889c4f1cf27a3dcc4f4",
+      "purpose": "Performs the client or host session connection and the initial map handoff.",
+      "direct_call_site": "0x004017E8"
+    },
+    {
       "name": "createLocalHostPlayer_435BD9",
       "address": "0x00435BD9",
       "size": 12,
       "sha256": "17e6a38ab987ac907069ca424089bb44eaf3cefaf37392a4fe1536ac8c35ba56",
       "purpose": "The original local host creates reserved player slot 31 before publishing game settings."
+    },
+    {
+      "name": "InitGameSession_435CC0",
+      "address": "0x00435CC0",
+      "size": 493,
+      "sha256": "e0597a8299dd56458ea1274b46b95446bb6a42ab91599bc2bd00c66ae4535e91",
+      "purpose": "Initializes game session resources and state for the selected mode.",
+      "direct_call_site": "0x004018EF"
+    },
+    {
+      "name": "TeardownClientSession_435EB0",
+      "address": "0x00435EB0",
+      "size": 129,
+      "sha256": "bfa0b14cda928105f7008b83b0b8717ff4870e3ec9f2ac6047a6cf5afded2fbe",
+      "purpose": "Closes the client session and runs the transition cleanup.",
+      "direct_call_site": "0x004019C1"
     },
     {
       "name": "checkSceneClockReset_436100",
@@ -4394,11 +4482,115 @@
       "purpose": "If the scene is skipped, preserve its previous draw stamps. Otherwise clear suppression and publish the entry clock and live frame."
     },
     {
+      "name": "DrawViewportChatBubbles_437180",
+      "address": "0x00437180",
+      "size": 12,
+      "sha256": "f62065a204f015281b87ce34c69cb244e6f52aac482f920e7212701b596a65f2",
+      "purpose": "Invokes the chat bubble renderer for the current viewport.",
+      "direct_call_site": "0x0043E70A"
+    },
+    {
+      "name": "ReleaseClientSession_437190",
+      "address": "0x00437190",
+      "size": 178,
+      "sha256": "ccd4f73e48df250f7ee0debd56adada0d746b30a54a327b4c6a3c77844a50276",
+      "purpose": "Releases the state retained by the client session when leaving the game.",
+      "direct_call_site": "0x004016C2"
+    },
+    {
+      "name": "PlayerAnimationBlocksInput_4372B0",
+      "address": "0x004372B0",
+      "size": 39,
+      "sha256": "f37c12e22ef37f86d814710121ac83ceca21a2876b37cafca07436067c4870c8",
+      "purpose": "Checks the local player sprite animation state used to gate actions.",
+      "direct_call_site": "0x0045DA5A"
+    },
+    {
+      "name": "ClientIsObserver_4372E0",
+      "address": "0x004372E0",
+      "size": 36,
+      "sha256": "56b7bb361cb1715012f19af45488a3c94b8269cb06eb55ace7136e51cbf461ed",
+      "purpose": "Tests the observer bit in the local client's player record.",
+      "direct_call_site": "0x00471C17"
+    },
+    {
+      "name": "UpdateWOLMapRowIcon_437320",
+      "address": "0x00437320",
+      "size": 121,
+      "sha256": "325616af34a6fbf8c1a867fc683cd8fe73fff1732c360ffa0afe79756dd7bb0b",
+      "purpose": "Updates the map or game mode icon associated with a Westwood browser row.",
+      "direct_call_site": "0x0043B8CD"
+    },
+    {
+      "name": "SetLobbyMapMarkersEnabled_4375C0",
+      "address": "0x004375C0",
+      "size": 41,
+      "sha256": "806493ba953a335e4b8c22da439eb8a36c5399cef013117b6a251c2ac491903b",
+      "purpose": "Sets whether the lobby's map markers are displayed.",
+      "direct_call_site": "0x00437439"
+    },
+    {
+      "name": "LobbyMapRegionAt_437860",
+      "address": "0x00437860",
+      "size": 65,
+      "sha256": "7139c7351cec00f518a035fcad680538ae8c2d625fbfd986cc956dd54a0314b4",
+      "purpose": "Finds the lobby map region containing the requested position.",
+      "direct_call_site": "0x0043B817"
+    },
+    {
+      "name": "ClearLobbyServerListRows_4379C0",
+      "address": "0x004379C0",
+      "size": 33,
+      "sha256": "44c4743659490411a2583e87f49cf386f239b078796a7159e160bf43857eabe8",
+      "purpose": "Clears the rows and associated list state in the server browser.",
+      "direct_call_site": "0x004378DE"
+    },
+    {
+      "name": "BindGameListColumn_438480",
+      "address": "0x00438480",
+      "size": 751,
+      "sha256": "7c553ea44ab65d90700bd0e30f6ddfbc1315f43aa0fbdd4e9fa89051168f4bcb",
+      "purpose": "Sets up one synchronized game list column and binds it to the lobby window.",
+      "direct_call_site": "0x00437FE1"
+    },
+    {
+      "name": "ShowWOLConnectionError_438BD0",
+      "address": "0x00438BD0",
+      "size": 166,
+      "sha256": "eb4d5b2abcfd6e6004b09602a22cb258147d1133d50e0be9eb522dfb75336c4e",
+      "purpose": "Displays the localized Westwood browser error for the current connection failure.",
+      "direct_call_site": "0x004387C7"
+    },
+    {
+      "name": "LobbyMapPanelContainsPoint_438DD0",
+      "address": "0x00438DD0",
+      "size": 89,
+      "sha256": "36f254931d8efa5463a563b417b0284ca1cfee2baf99cf9bf2456e27cb0bbbb7",
+      "purpose": "Tests the cursor position against the lobby map panel bounds for the current region selection.",
+      "direct_call_site": "0x00438D9A"
+    },
+    {
       "name": "extractWOLGameHost_439CC0",
       "address": "0x00439CC0",
       "size": 55,
       "sha256": "d16875f6e1d62dc3627c62cbf65b513982486cff8ca84ae8101446a5d3436e7c",
       "purpose": "The original detail window extracts the account name from the Westwood game record's channel before the game's suffix."
+    },
+    {
+      "name": "ShowLobbyMapPanel_43A810",
+      "address": "0x0043A810",
+      "size": 265,
+      "sha256": "757445c816208b8e24355641b8c39935d9791d7ec39ef9b48ff77c664c9c5fc0",
+      "purpose": "Shows the selected region in the map panel and updates the heading for the current join or host mode.",
+      "direct_call_site": "0x0043A518"
+    },
+    {
+      "name": "CloseLobbyBrowser_43A9D0",
+      "address": "0x0043A9D0",
+      "size": 154,
+      "sha256": "cd5a7315c65e939068bfce990c58ce36aacb052aa40e3e74250a0e9905ba0ee9",
+      "purpose": "Closes and releases the lobby browser and its window resources.",
+      "direct_call_site": "0x0043B4DE"
     },
     {
       "name": "copyInitialPublishedWOLRules_43AAC0",
@@ -6613,6 +6805,46 @@
       "purpose": "Headless Westwood posting decrements both the original occupied player count and capacity as bytes."
     },
     {
+      "name": "WOLServerRecordReady_43AF30",
+      "address": "0x0043AF30",
+      "size": 6,
+      "sha256": "c22a609079bd6d7aecbf40775554dd15a2d16fe95b608d9d2dab0a733e9e88d5",
+      "purpose": "Returns the flag marking the Westwood server record ready.",
+      "direct_call_site": "0x00554058"
+    },
+    {
+      "name": "WOLHostSelectionActive_43AF40",
+      "address": "0x0043AF40",
+      "size": 6,
+      "sha256": "504a5baa67abfe8dac433fdef7b48b850b8058e7da31933b793f0b2f399c249e",
+      "purpose": "Returns the Westwood host selection state.",
+      "direct_call_site": "0x0040193B"
+    },
+    {
+      "name": "SetConnectionMode_43AF50",
+      "address": "0x0043AF50",
+      "size": 24,
+      "sha256": "0828c0ed8f5d04bb34d0a2bdb66513b5d0b92179bb6972986d9347e71427bf71",
+      "purpose": "Stores the selected connection mode and the corresponding Internet game flag.",
+      "direct_call_site": "0x004AA2A4"
+    },
+    {
+      "name": "ConnectionMode_43AF70",
+      "address": "0x0043AF70",
+      "size": 6,
+      "sha256": "00cdb67d982ea41a212ed50c49bc39be55b2ccc8918353608089b905c2087265",
+      "purpose": "Returns the current lobby connection mode.",
+      "direct_call_site": "0x00416693"
+    },
+    {
+      "name": "ClientJoinState_43AF80",
+      "address": "0x0043AF80",
+      "size": 6,
+      "sha256": "aefac4a18dc02c2b0790d72516274a81c53779e824936fff89e11bcdb32c863f",
+      "purpose": "Returns the state word used to join a selected game.",
+      "direct_call_site": "0x004490C4"
+    },
+    {
       "name": "set_client_join_state_43AF90",
       "address": "0x0043AF90",
       "size": 10,
@@ -6669,6 +6901,14 @@
       "purpose": "the exact four NOP alignment bytes before the next PE32 NoxWorld connection routine"
     },
     {
+      "name": "JoinSelectedLobbyServer_43B440",
+      "address": "0x0043B440",
+      "size": 30,
+      "sha256": "29016604e12500e209dae627b406a6d4f5b30679ad2a5332b429882943177959",
+      "purpose": "Initiates a join with the endpoint selected in the lobby.",
+      "direct_call_site": "0x0043B4F9"
+    },
+    {
       "name": "suspendNoxWorldForPlayerSelection_43B460",
       "address": "0x0043B460",
       "size": 47,
@@ -6683,11 +6923,43 @@
       "purpose": "Keeps the browser and details hidden during player selection, restores the select cursor, and handles the Westwood Online exit"
     },
     {
+      "name": "StartNetworkHostOrJoinFromLobby_43B4D0",
+      "address": "0x0043B4D0",
+      "size": 51,
+      "sha256": "dc90bad9a39b63ac0760667e8f330d282e3bcefcc5096715e5c2ee7a4f651786",
+      "purpose": "Dispatches the Network lobby's host or join path.",
+      "direct_call_site": "0x004A511E"
+    },
+    {
+      "name": "SwitchChatMap_43B510",
+      "address": "0x0043B510",
+      "size": 284,
+      "sha256": "b827225272e43be57713b0059346d2d03916c898a9c4414f5c0473d36606e5ab",
+      "purpose": "Performs the Chat map transition and associated interface state changes.",
+      "direct_call_site": "0x0043B4D9"
+    },
+    {
       "name": "showWOLConnectingDialog_43B630",
       "address": "0x0043B630",
       "size": 64,
       "sha256": "c1583b06a92171cb73006a370853e0895177ca66eca54d6efbc34e81b63a5b73",
       "purpose": "Pop the server details, look up the connecting text and open an owned cancel dialog with an absent title."
+    },
+    {
+      "name": "StartWestwoodHostOrJoinFromLobby_43B670",
+      "address": "0x0043B670",
+      "size": 86,
+      "sha256": "74a4c7df50ab6d41d3e955dd89d6d7b194bc4ceaa7c7c76b5521177e432b3cff",
+      "purpose": "Dispatches the Westwood lobby's host or join path.",
+      "direct_call_site": "0x004A5134"
+    },
+    {
+      "name": "LobbyJoinRequestPending_43B6D0",
+      "address": "0x0043B6D0",
+      "size": 6,
+      "sha256": "a98d948a3962410471914511f19361a52de2eedaf3d240ff51026f68285cf1de",
+      "purpose": "Returns the pending join request flag.",
+      "direct_call_site": "0x00554EE3"
     },
     {
       "name": "notifyWOLKick_43B6E0",
@@ -6711,11 +6983,27 @@
       "purpose": "Renders a server result. List mode inserts a UTF-16 space in the master and lays out the five columns. The name column formats a missing name as address and port, then clips the default font text with a ten-pixel margin at 0043BC10. PE32 file offset 0x03B7C0."
     },
     {
+      "name": "ClipWOLRowLabel_43BC10",
+      "address": "0x0043BC10",
+      "size": 104,
+      "sha256": "08749d6188db62b4ce560f846a0eacb01251220d6b001195c6b3143994a7acc7",
+      "purpose": "Shortens a wide server row label according to its available display width.",
+      "direct_call_site": "0x0043BA15"
+    },
+    {
       "name": "nox_gui_wol_newServerLine_43B7C0_padding",
       "address": "0x0043BC78",
       "size": 8,
       "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
       "purpose": "the exact eight NOP alignment bytes after the PE32 server-row renderer"
+    },
+    {
+      "name": "FormatServerAddressAndPort_43BC80",
+      "address": "0x0043BC80",
+      "size": 34,
+      "sha256": "70deb2ec2eaf388ab553a7c1a3d4d6307fce73db88f5d41cee55aad5b8859157",
+      "purpose": "Formats the server address and unsigned port for display.",
+      "direct_call_site": "0x004A27BD"
     },
     {
       "name": "nox_gui_wol_gameModeString_43BCB0",
@@ -6732,6 +7020,94 @@
       "purpose": "the exact twelve NOP alignment bytes after the PE32 localized game-mode mapper"
     },
     {
+      "name": "LobbyLaunchFlags_43BDB0",
+      "address": "0x0043BDB0",
+      "size": 6,
+      "sha256": "e6ef61bfc42f9f6e2dffaaa963c6edf4d436fcf6b6e6ccafbc924b7756d5be77",
+      "purpose": "Returns the lobby launch flags used when opening a host game.",
+      "direct_call_site": "0x00439DE3"
+    },
+    {
+      "name": "PopMenuState_43BDC0",
+      "address": "0x0043BDC0",
+      "size": 7,
+      "sha256": "9fd945a670d7dbe3c921a04abf9f7e02360cced1a6549671ae4ab49a4e322f5c",
+      "purpose": "Decrements the active menu state stack index.",
+      "direct_call_site": "0x0043C2C7"
+    },
+    {
+      "name": "PushMenuState_43BDD0",
+      "address": "0x0043BDD0",
+      "size": 59,
+      "sha256": "79cd3071dd167f94ffc880fc220611a7810999ec8c6e1506b63afae8b350c717",
+      "purpose": "Adds the selected menu state to the original stack.",
+      "direct_call_site": "0x004A1C11"
+    },
+    {
+      "name": "CurrentMenuState_43BE10",
+      "address": "0x0043BE10",
+      "size": 18,
+      "sha256": "592b7c74859321cfb99f01dbb328b00208342c1514e97ddd549440fad10f4f05",
+      "purpose": "Returns the menu state at the top of the stack.",
+      "direct_call_site": "0x0043B490"
+    },
+    {
+      "name": "MenuAnimationState_43BE30",
+      "address": "0x0043BE30",
+      "size": 6,
+      "sha256": "5732ba85e8842b9699e75774cc2c0eb2a2b668e7232b62b0c53c2ebbb9d8de86",
+      "purpose": "Returns the current menu slide state.",
+      "direct_call_site": "0x0043A94A"
+    },
+    {
+      "name": "SetMenuAnimationState_43BE40",
+      "address": "0x0043BE40",
+      "size": 10,
+      "sha256": "85542cd31a980987875b6b0bcd04c4530f7245029b16185cf13f7d1ad34d6078",
+      "purpose": "Stores the current menu slide state.",
+      "direct_call_site": "0x0043C60C"
+    },
+    {
+      "name": "CurrentVideoModeID_43BE50",
+      "address": "0x0043BE50",
+      "size": 45,
+      "sha256": "949d1c16feed0df1bb1a3ed7fd9c04401c0728ff50bfe180c8072fef8658ef32",
+      "purpose": "Finds the video mode entry for the current dimensions.",
+      "direct_call_site": "0x00554110"
+    },
+    {
+      "name": "QueryGameVideoMode_43BEB0",
+      "address": "0x0043BEB0",
+      "size": 49,
+      "sha256": "365f21252f5b003830d5bff710fa5c4bbcc0fd486127f0db1e2f22339d61ef76",
+      "purpose": "Copies the original game video width, height and depth to the supplied output fields.",
+      "direct_call_site": "0x00435A28"
+    },
+    {
+      "name": "BeginClientMenuWait_43BFE0",
+      "address": "0x0043BFE0",
+      "size": 60,
+      "sha256": "d74b2e9335b96b0bee3bb42871fd4265d5b39b46da43e7e934a20dc5c5081e5b",
+      "purpose": "Initializes the client wait state before a menu or session transition.",
+      "direct_call_site": "0x00401690"
+    },
+    {
+      "name": "InitializeClientPresentation_43C060",
+      "address": "0x0043C060",
+      "size": 61,
+      "sha256": "764abdb09ba0201b8e6f0e2ebe6051f2c2ebbd6521d3953bb3c5d0b003d0488f",
+      "purpose": "Prepares the client display and presentation resources.",
+      "direct_call_site": "0x00401683"
+    },
+    {
+      "name": "ShowCurrentMenuStateCallback_43C0A0",
+      "address": "0x0043C0A0",
+      "size": 306,
+      "sha256": "8dc254d07bac31372de63ddf454eeb5d9196fc4a60f1d80ef98cfa08cb0bbc27",
+      "purpose": "Dispatches the current menu state to its presentation callback.",
+      "direct_call_site": "0x0043C012"
+    },
+    {
       "name": "returnToPreviousMenu_43C1E0",
       "address": "0x0043C1E0",
       "size": 54,
@@ -6739,11 +7115,67 @@
       "purpose": "Starts the current menu's slide-out, installs the previous-menu callback, and pops the current state"
     },
     {
+      "name": "OpenOptionsAfterSlideOut_43C220",
+      "address": "0x0043C220",
+      "size": 49,
+      "sha256": "4b65fc8ffdceaf161829eb6a1de700a683523a4bc143b6be57076c577ff60837",
+      "purpose": "Starts the current menu's slide out and opens Options after it finishes.",
+      "direct_call_site": "0x004A1B96"
+    },
+    {
+      "name": "ReturnToWestwoodLogin_43C260",
+      "address": "0x0043C260",
+      "size": 129,
+      "sha256": "35194493f3640f8014197a6a20021d1e1a0a6a4b9ce567a7e67c9ae8a0b3c7f4",
+      "purpose": "Returns to the Westwood login state through the menu slide transition.",
+      "direct_call_site": "0x004461DE"
+    },
+    {
+      "name": "ReturnToMainMenu_43C2F0",
+      "address": "0x0043C2F0",
+      "size": 129,
+      "sha256": "f4a9e3df2f5fb8e3312175a1df61ea6781c0cb6c70660f9faf4eb99b22d43767",
+      "purpose": "Restores the main menu state and its slide transition.",
+      "direct_call_site": "0x00446206"
+    },
+    {
+      "name": "AllocateMenuAnimation_43C540",
+      "address": "0x0043C540",
+      "size": 45,
+      "sha256": "864f3e8b3ea2f496aecb6493c5020e74399b6cd4d757bdfa914cd304f55e33e6",
+      "purpose": "Allocates a record for a window animation.",
+      "direct_call_site": "0x0043C5B1"
+    },
+    {
+      "name": "FreeMenuAnimation_43C570",
+      "address": "0x0043C570",
+      "size": 55,
+      "sha256": "6ec66099f0157094e5fa0cbf83b42bf6e9b8f1ed55c39e76e9e806de18fe6c3b",
+      "purpose": "Unlinks and frees the supplied menu animation record.",
+      "direct_call_site": "0x0043833A"
+    },
+    {
+      "name": "CreateMenuSlideAnimation_43C5B0",
+      "address": "0x0043C5B0",
+      "size": 134,
+      "sha256": "7baef8d2d8e93e1547da121e9094b19c990d018fdf9bb4727d777b6254347b7e",
+      "purpose": "Creates the window's start, end and movement state for its menu slide.",
+      "direct_call_site": "0x004A1C6C"
+    },
+    {
       "name": "record_server_timestamp_interval_43C650",
       "address": "0x0043C650",
       "size": 138,
       "sha256": "66b67af95724ca439eb62cd30bbc79c3adf75436a02653c3c23cb2e801904f7d",
       "purpose": "stores the full tick in 0069B810, the uint64 difference in the ring at 0069B608, and updates its cursor and count"
+    },
+    {
+      "name": "ClientConnectionResponsive_43C6E0",
+      "address": "0x0043C6E0",
+      "size": 27,
+      "sha256": "6006c72f70b6ec2cdcdbc5d0cb1e7ced8b70e05e4acda1ba77a604c2582e033f",
+      "purpose": "Tests the client timeout indicator and disconnect dialog state.",
+      "direct_call_site": "0x00445969"
     },
     {
       "name": "readClientConnected_43C700",
@@ -6758,6 +7190,30 @@
       "size": 47,
       "sha256": "b693f575dcf39cb08f88595d056b535936ffaffb6ee88f804a79ae9a96536858",
       "purpose": "stores the full connection DWORD, then closes Gameplay Controls and clears the acquired-settings flag when the value changes to zero"
+    },
+    {
+      "name": "ReceivedServerUpdateInterval_43C790",
+      "address": "0x0043C790",
+      "size": 6,
+      "sha256": "01c788404a72673f7302e492075ea1cf23d6273dd3552988bc4fea0a5e3a5e59",
+      "purpose": "Returns the update interval reported by the server.",
+      "direct_call_site": "0x0043CCF4"
+    },
+    {
+      "name": "SetReceivedServerUpdateInterval_43C7A0",
+      "address": "0x0043C7A0",
+      "size": 10,
+      "sha256": "69e744d7f479094f898750999ba74682995756b2e2c4205b2bed017bd500cc7f",
+      "purpose": "Stores the interval obtained from the server.",
+      "direct_call_site": "0x0049046D"
+    },
+    {
+      "name": "ConnectToGameServer_43C7B0",
+      "address": "0x0043C7B0",
+      "size": 168,
+      "sha256": "039a95532d498b829cd69480bb0e2eb8e648b80a846e81842721a391fc9619d9",
+      "purpose": "Starts the client connection to the selected game server.",
+      "direct_call_site": "0x00435C47"
     },
     {
       "name": "original_send_client_map_ready_43C9F0",
@@ -6809,11 +7265,43 @@
       "purpose": "Send MSG_OUTGOING_CLIENT, wait for its sequence, then poll without hooks before clearing queue kind 0. PE32 file offset 0x03CB50."
     },
     {
+      "name": "CloseClientConnection_43CC80",
+      "address": "0x0043CC80",
+      "size": 25,
+      "sha256": "c53976688e28e323c0e15ac1977a8cf68317bfa14939968bc43936d03c93266c",
+      "purpose": "Closes the client's connection to the game server.",
+      "direct_call_site": "0x004371DA"
+    },
+    {
+      "name": "ProcessClientNetworkFrame_43CCA0",
+      "address": "0x0043CCA0",
+      "size": 519,
+      "sha256": "11b2685314382284a6e1e6f3ac0df8aab5c1c6845eb8923b098db1d25eb0d90b",
+      "purpose": "Receives game updates and processes the client's pending network work for the frame.",
+      "direct_call_site": "0x004AB663"
+    },
+    {
       "name": "average_server_timestamp_intervals_43CEB0",
       "address": "0x0043CEB0",
       "size": 143,
       "sha256": "457376a0f07a5bafef6fbff71d216d61c25fc08e8e8da2b319f5a5b80c344dee",
       "purpose": "averages at most sixty unsigned 64-bit timestamp intervals, with a 33 ms default through sample ten"
+    },
+    {
+      "name": "DismissClientDisconnectDialog_43CF40",
+      "address": "0x0043CF40",
+      "size": 35,
+      "sha256": "c7d4df6c84db6d1ce4c2114818d8cd8f49caa7a88bbd8d85798ab51e38cc30d8",
+      "purpose": "Closes the disconnect dialog and restarts its delay timer.",
+      "direct_call_site": "0x0043C8E5"
+    },
+    {
+      "name": "OpenClientDisconnectDialog_43CF70",
+      "address": "0x0043CF70",
+      "size": 94,
+      "sha256": "66bd650172d63a427db73a4cd200ab8f868340f724cf3b6656e19df2b889a68d",
+      "purpose": "Displays the disconnect dialog and requests a full timestamp for the local player.",
+      "direct_call_site": "0x0043CE9C"
     },
     {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_43CFAD",
@@ -6830,6 +7318,22 @@
       "purpose": "Complete first-map wait. Receives, flushes and resets the host packet queue, services reliable traffic and checks the map announcement before comparing elapsed ticks with ten seconds."
     },
     {
+      "name": "UpdateMusicVolume_43D2D0",
+      "address": "0x0043D2D0",
+      "size": 229,
+      "sha256": "9cf344ec305952ae9f890760ff706bf9a6d282ab91baf119cbc650bb1cbc87ce",
+      "purpose": "Advances the music volume controls and applies the current level.",
+      "direct_call_site": "0x0043E9D5"
+    },
+    {
+      "name": "ApplyTrackVolume_43D3C0",
+      "address": "0x0043D3C0",
+      "size": 125,
+      "sha256": "3da919aa2aaf6cb464b2925377403d148b105e76e769e5313157b46e53873bb1",
+      "purpose": "Applies the selected volume to the active playback stream.",
+      "direct_call_site": "0x0043D3A9"
+    },
+    {
       "name": "closeMusicStream_43D650",
       "address": "0x0043D650",
       "size": 37,
@@ -6837,11 +7341,51 @@
       "purpose": "Clears the live music stream handle before the Miles close call, then clears the playing track index."
     },
     {
+      "name": "PauseMusicStream_43D680",
+      "address": "0x0043D680",
+      "size": 24,
+      "sha256": "d55374c80f2f6509018c1a92570646f2c962941f0e0cda90de54abeec226663c",
+      "purpose": "Pauses playback of the given music stream.",
+      "direct_call_site": "0x0043D5EF"
+    },
+    {
+      "name": "ResumeMusicStream_43D6A0",
+      "address": "0x0043D6A0",
+      "size": 24,
+      "sha256": "4b97702aea30269017ea277dd65add28ec8895244682bd5c3e822c546a82fa72",
+      "purpose": "Resumes playback of the given music stream.",
+      "direct_call_site": "0x0043D5B6"
+    },
+    {
       "name": "startMusicTrack_43D6C0",
       "address": "0x0043D6C0",
       "size": 529,
       "sha256": "0f8ec7affcd17fc80d27902e3b69c97cf552284deb2d8eec9eb8d07f208efeaf",
       "purpose": "Closes the old track and clears the CD path flag before checking the driver, then opens, seeks, sets volume and starts the new track before publishing it."
+    },
+    {
+      "name": "InitMusicPlayback_43D8E0",
+      "address": "0x0043D8E0",
+      "size": 136,
+      "sha256": "16e6222b20bafa5973a3852eb1025d4f3fd7ca7514a8bc8444add58c1695c899",
+      "purpose": "Initializes the original music playback state.",
+      "direct_call_site": "0x0043111D"
+    },
+    {
+      "name": "ShutdownMusicPlayback_43D970",
+      "address": "0x0043D970",
+      "size": 25,
+      "sha256": "c6a1b69c3d5d0564c6ff4187462795bd5156b12b9b5135759b72cd2efd38b6d9",
+      "purpose": "Releases the original music playback services.",
+      "direct_call_site": "0x004311BA"
+    },
+    {
+      "name": "QueueMusicStop_43D990",
+      "address": "0x0043D990",
+      "size": 25,
+      "sha256": "4a65ceb12185375cfe2b7d974569512e721d00dd783dcdc73ebc3dee6a48c760",
+      "purpose": "Queues the command that stops the current music stream.",
+      "direct_call_site": "0x0043DCD2"
     },
     {
       "name": "QueueMusicTrack_43D9B0",
@@ -6872,11 +7416,123 @@
       "purpose": "Decrements a positive signed depth once and queues the selected request record, clearing only empty or invalid negative depths. PE32 file offset 0x03DAD0."
     },
     {
+      "name": "ScriptMusicStackDepth_43DB20",
+      "address": "0x0043DB20",
+      "size": 6,
+      "sha256": "790a983b98bbbbea5df735e2839e2c0060de24a314361e3b48723b5a51b279d3",
+      "purpose": "Returns the depth of the script music state stack.",
+      "direct_call_site": "0x0041C7F0"
+    },
+    {
+      "name": "SetScriptMusicStackDepth_43DB30",
+      "address": "0x0043DB30",
+      "size": 10,
+      "sha256": "9fadb3cc185404d3e4fab45f3065c9c4ac120e286ebb67586640fbf2f657fd14",
+      "purpose": "Stores the depth of the script music state stack.",
+      "direct_call_site": "0x0041C8DD"
+    },
+    {
+      "name": "ScriptMusicStackSlot_43DB40",
+      "address": "0x0043DB40",
+      "size": 24,
+      "sha256": "90926286eddf929e1a3e65db307b9fc53ece51b80d22caf6d64827fc2dbafbe5",
+      "purpose": "Returns the original stack entry address for the selected script music state.",
+      "direct_call_site": "0x0041C859"
+    },
+    {
+      "name": "PushScriptMusicScope_43DB60",
+      "address": "0x0043DB60",
+      "size": 61,
+      "sha256": "c2f9ee633954ef0cc42205f9d76ddcb198e2fc8febe03464a60a492a48aa6fba",
+      "purpose": "Saves the current script music state for a nested playback scope.",
+      "direct_call_site": "0x004016D8"
+    },
+    {
+      "name": "PopScriptMusicScope_43DBA0",
+      "address": "0x0043DBA0",
+      "size": 43,
+      "sha256": "0d26c44612aa76e81384061100452e0a88d08a6664723888da8f8de0937a526f",
+      "purpose": "Restores the script music state when the nested playback scope ends.",
+      "direct_call_site": "0x004016A1"
+    },
+    {
+      "name": "PushMusicPause_43DBD0",
+      "address": "0x0043DBD0",
+      "size": 16,
+      "sha256": "fdc0d7150313a55d60a76be17d3e51cb5ca9699e0a1dc3c1987b74ea83e128a1",
+      "purpose": "Increments the current music pause state.",
+      "direct_call_site": "0x0044D41B"
+    },
+    {
+      "name": "DisableMusic_43DC00",
+      "address": "0x0043DC00",
+      "size": 11,
+      "sha256": "c792d3f5e73dab1f3eeff4782542e31cd405581d0a88898384492f709c2b8713",
+      "purpose": "Disables music playback.",
+      "direct_call_site": "0x004AAD49"
+    },
+    {
+      "name": "EnableMusicAudio_43DC10",
+      "address": "0x0043DC10",
+      "size": 20,
+      "sha256": "620988195b1a726434d1228bb7f91719aa27b324b2e5b0674e20de38de522da0",
+      "purpose": "Enables music playback and initializes the necessary audio state.",
+      "direct_call_site": "0x004AAD50"
+    },
+    {
+      "name": "MusicEnabled_43DC30",
+      "address": "0x0043DC30",
+      "size": 6,
+      "sha256": "1a991a54e8ccf0ae4049a86b26064581e5953b932946849951bc29feb419a6a9",
+      "purpose": "Returns the music enabled state.",
+      "direct_call_site": "0x004AA970"
+    },
+    {
+      "name": "MusicStreamActive_43DC40",
+      "address": "0x0043DC40",
+      "size": 49,
+      "sha256": "3c25d07e5277b309909bc024e2200ef552afd9502e39749f50d8b08da7db1866",
+      "purpose": "Tests whether the music stream is active.",
+      "direct_call_site": "0x0044D49E"
+    },
+    {
+      "name": "DrainMusicPlayback_43DCC0",
+      "address": "0x0043DCC0",
+      "size": 72,
+      "sha256": "d0fb320dbc3fd09b8494a0f206710124b969ae89bbc1e33aced3f55bc4ec2d56",
+      "purpose": "Services playback while the pending music work drains.",
+      "direct_call_site": "0x0043D979"
+    },
+    {
       "name": "CurrentMusicRequest_43DD10",
       "address": "0x0043DD10",
       "size": 87,
       "sha256": "e4feb2cb370903cd0d4ff4f516aa74028dc007aaa987e6ef4d62ee29b170e6d1",
       "purpose": "Copies the current request record and substitutes the live stream position only when its track is still playing. PE32 file offset 0x03DD10."
+    },
+    {
+      "name": "BeginMusicOverride_43DD70",
+      "address": "0x0043DD70",
+      "size": 39,
+      "sha256": "0c8f5ce15a003c0523744f43c13379c6f65c7927eed69614ad44068b87da7e81",
+      "purpose": "Starts the temporary music override and preserves the current track state.",
+      "direct_call_site": "0x00450511"
+    },
+    {
+      "name": "EndMusicOverride_43DDA0",
+      "address": "0x0043DDA0",
+      "size": 22,
+      "sha256": "c3554a684b661ae563b14d2a8e082eebbd7ebd9cfbd21e642dfedf80ffa7b7d8",
+      "purpose": "Finishes the music override and restores the prior track.",
+      "direct_call_site": "0x0046C9C7"
+    },
+    {
+      "name": "SetMenuOrHostLoopEnabled_43DDD0",
+      "address": "0x0043DDD0",
+      "size": 10,
+      "sha256": "ab80618b239b8b42b2e64af303e6e49f23b000a5daa9865b3539e7ea3cbe70b2",
+      "purpose": "Stores whether the outer loop can return to the menu or run a host session.",
+      "direct_call_site": "0x0040B038"
     },
     {
       "name": "setGameTickHandler_43DDF0",
@@ -6893,11 +7549,43 @@
       "purpose": "Default game tick returns success."
     },
     {
+      "name": "SetMainLoopCallback_43DE40",
+      "address": "0x0043DE40",
+      "size": 29,
+      "sha256": "a981e470a46ad1b082bec4de1381069baafe70a411617dc5c0d38a6820d1657f",
+      "purpose": "Installs the supplied game loop service callback or the default callback.",
+      "direct_call_site": "0x0043AA61"
+    },
+    {
+      "name": "RequestGameLoopExit_43DE60",
+      "address": "0x0043DE60",
+      "size": 53,
+      "sha256": "20fe1ba26dac6527b9622e18e33241a5ecf560dcc55ff23b318117d9548d072e",
+      "purpose": "Clears the main loop continuation state and marks the client disconnected.",
+      "direct_call_site": "0x0040B040"
+    },
+    {
+      "name": "ChangeClientMap_43DEB0",
+      "address": "0x0043DEB0",
+      "size": 750,
+      "sha256": "056be30cb17523217e6f6d2415e9b1305dc854de3b126754848af1534331902d",
+      "purpose": "Handles the client's map transition and prepares the replacement level.",
+      "direct_call_site": "0x0043E2D3"
+    },
+    {
       "name": "clientMapFilenameForLoad_43DED8",
       "address": "0x0043DED8",
       "size": 21,
       "sha256": "d8b42febd4ac79a0abcb2ad2aa196a6eaba4864810161ebf75811dfbdbdd6776",
       "purpose": "Chooses the saved path for any nonzero source DWORD, otherwise uses the announced map name."
+    },
+    {
+      "name": "ShowShellBackdrop_43E1A0",
+      "address": "0x0043E1A0",
+      "size": 86,
+      "sha256": "ae4537d45ef1515e8dc9c146d304b59935214add2d6871a9864af65fdb9e4c2a",
+      "purpose": "Updates the visibility of the client shell backdrop.",
+      "direct_call_site": "0x0043E06E"
     },
     {
       "name": "cancelMapOverwrite_43E200",
@@ -6912,6 +7600,14 @@
       "size": 86,
       "sha256": "ccd47f7d83dad2af73e68769e3507fcb998a9dfe7217e5835709fc161545277c",
       "purpose": "Resolves and makes the MAP writable before resolving and making the NXZ writable, then requests the download. A failed permission call cancels the overwrite. PE32 file offset 0x03E230."
+    },
+    {
+      "name": "RunGameLoop_43E290",
+      "address": "0x0043E290",
+      "size": 1557,
+      "sha256": "ca8393dcdd3211cae7f833d69542e3ddcf587c4fd742d090d7a08f913f553417",
+      "purpose": "Runs the original client or host game loop and its frame processing.",
+      "direct_call_site": "0x004016AD"
     },
     {
       "name": "InitServerRulesPublishFrame_43E299",
@@ -6947,6 +7643,86 @@
       "size": 5,
       "sha256": "2fb1c9e1ced802199488b0bf2bd9d29a6e170e541b0f9a69d5dbb4db1a2d4404",
       "purpose": "Call the original signed millisecond wait while limiting a local game frame."
+    },
+    {
+      "name": "SetMouseSparksDisabled_43E8C0",
+      "address": "0x0043E8C0",
+      "size": 10,
+      "sha256": "981193562debe4f695cf564a129db403cb9c34bcf013f9b92e785690904721f7",
+      "purpose": "Stores whether the cursor's screen particle effect is disabled.",
+      "direct_call_site": "0x0043C089"
+    },
+    {
+      "name": "PauseAudioOnFocusLoss_43E8E0",
+      "address": "0x0043E8E0",
+      "size": 37,
+      "sha256": "a91b8f09f88e6ce501cf54f8833f051d24f1e217747efe28d147bda8fb363fdc",
+      "purpose": "Pauses the original playback state when the window loses focus.",
+      "direct_call_site": "0x004B03C5"
+    },
+    {
+      "name": "ResumeAudioOnFocusGain_43E910",
+      "address": "0x0043E910",
+      "size": 37,
+      "sha256": "5cae68b6b41c0ff4022bdd7ade7e93050639e65d48fcffe9ae313394987b56db",
+      "purpose": "Resumes the original playback state when the window regains focus.",
+      "direct_call_site": "0x004B0596"
+    },
+    {
+      "name": "BuildPCMWaveFormat_43EA90",
+      "address": "0x0043EA90",
+      "size": 59,
+      "sha256": "c4ab30c30fa2535dfa0dbe0b79df90e3818c4a8e9126d3634636aa6c88807c44",
+      "purpose": "Builds the Windows PCM format record from the selected playback settings.",
+      "direct_call_site": "0x0043EA31"
+    },
+    {
+      "name": "OpenWaveOutDriver_43EAD0",
+      "address": "0x0043EAD0",
+      "size": 315,
+      "sha256": "56939d6bc66d18eb3a8eec6ecc761288a9f0577c9cf32726c7613d26119220f3",
+      "purpose": "Opens the Windows wave output driver for the selected audio format.",
+      "direct_call_site": "0x0043EA48"
+    },
+    {
+      "name": "FillAudioSampleBuffers_43EE00",
+      "address": "0x0043EE00",
+      "size": 456,
+      "sha256": "bb048ebccbb3c4ed2076c559352a490087f1f6db12a0827d727d42f325c375a4",
+      "purpose": "Fills the pending playback buffers for the original sample stream.",
+      "direct_call_site": "0x0043ED98"
+    },
+    {
+      "name": "ApplyAudioVoiceMix_43F060",
+      "address": "0x0043F060",
+      "size": 110,
+      "sha256": "570e6e69f4accb02ba19b5ae9525b8206ff081f8a5409cbaa6245dcdfb0e1c92",
+      "purpose": "Applies the voice's format and mixing parameters to the playback driver.",
+      "direct_call_site": "0x0043ED63"
+    },
+    {
+      "name": "AudioSampleFormatFlags_43F0E0",
+      "address": "0x0043F0E0",
+      "size": 76,
+      "sha256": "d3fec30c40afc253577b02661ff33675793bb01d4fcdf5faf850e8d5938cd73e",
+      "purpose": "Derives the original sample format flags from the playback settings record.",
+      "direct_call_site": "0x0043ED36"
+    },
+    {
+      "name": "DigitalAudioDriver_43F130",
+      "address": "0x0043F130",
+      "size": 6,
+      "sha256": "1df6fd1545bdf9bc37f42cf2ea7eb62d98784c681ce4b9d20c4283239391af21",
+      "purpose": "Returns the active digital audio driver handle.",
+      "direct_call_site": "0x0043D8F3"
+    },
+    {
+      "name": "ServiceAudioDuringBlockingWork_43F140",
+      "address": "0x0043F140",
+      "size": 96,
+      "sha256": "19657b5182ee96d4ef262239a8d0224aceea2cc56ee69dbd2134ca24cccd57a2",
+      "purpose": "Services the original audio driver while a blocking operation is in progress.",
+      "direct_call_site": "0x0043DF17"
     },
     {
       "name": "loadFontCatalog_43F1C0",
@@ -7194,6 +7970,22 @@
       "purpose": "Repeats the full primary color DWORD across each framebuffer row. PE32 file offset 0x040900."
     },
     {
+      "name": "SendServerConsoleCommand_440950",
+      "address": "0x00440950",
+      "size": 125,
+      "sha256": "4f59a5fc6f62b2114dfd8a01f49a18c3318c486cc385eca50f382cf0eb1cca68",
+      "purpose": "Encodes a player console command and sends it to the game host.",
+      "direct_call_site": "0x00430908"
+    },
+    {
+      "name": "SendSysopPasswordRequest_4409D0",
+      "address": "0x004409D0",
+      "size": 66,
+      "sha256": "c9f49159fb651182f27c2934d76881428b550851025a476f0c51ffac0a6c1d60",
+      "purpose": "Queues the supplied sysop login request for the current game host.",
+      "direct_call_site": "0x00443CF7"
+    },
+    {
       "name": "consoleShowInfo_4414E0",
       "address": "0x004414E0",
       "size": 26,
@@ -7206,6 +7998,14 @@
       "size": 21,
       "sha256": "b780e1231a64aedc3c5bfeef515b3c64cf7617f1cd1171e041adfdcdc4c6224a",
       "purpose": "Accepts the two-token Show MOTD console command and displays the stored notice."
+    },
+    {
+      "name": "AppendMapCycleFilename_4417E0",
+      "address": "0x004417E0",
+      "size": 131,
+      "sha256": "3fe6051c92754cb22dd4da3e0263b5a8f88b0ccb430093d8ccac8bac7ab11821",
+      "purpose": "Appends the map filename with its extension to the wide map cycle text.",
+      "direct_call_site": "0x00441769"
     },
     {
       "name": "nox_xxx_playerCancelAbils_4FC180_call_441D58",

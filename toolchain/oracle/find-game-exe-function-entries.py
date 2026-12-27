@@ -1,0 +1,427 @@
+#!/usr/bin/env python3
+"""Find potential GAME.EXE function entries from verified original code and data."""
+import argparse
+from bisect import bisect_left, bisect_right
+from collections import defaultdict
+from dataclasses import dataclass
+from functools import lru_cache
+import hashlib
+import json
+from pathlib import Path
+import struct
+
+from capstone import Cs, CS_ARCH_X86, CS_MODE_32, CS_GRP_CALL, CS_GRP_JUMP, CS_GRP_RET
+from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG
+
+WINDOW_CALLBACK_COUNTS = {
+    0x46B070: 1,
+    0x46B2C0: 1,
+    0x46B300: 1,
+    0x46B340: 1,
+    0x46B430: 3,
+}
+LOW_BYTE_REGISTERS = {"eax": "al", "ebx": "bl", "ecx": "cl", "edx": "dl"}
+
+
+def address(value):
+    return f"0x{value:08X}"
+
+
+@dataclass(frozen=True)
+class Section:
+    name: str
+    start: int
+    size: int
+    offset: int
+    executable: bool
+
+    def contains(self, start, size):
+        return self.start <= start and start + size <= self.start + self.size
+
+
+class PE32:
+    def __init__(self, data):
+        self.data = data
+        header, = struct.unpack_from("<I", data, 0x3C)
+        if data[:2] != b"MZ" or data[header:header + 4] != b"PE\0\0":
+            raise ValueError("expected a PE image")
+        machine, section_count, _, _, _, optional_size, _ = struct.unpack_from("<HHIIIHH", data, header + 4)
+        optional = header + 24
+        magic, = struct.unpack_from("<H", data, optional)
+        if machine != 0x14C or magic != 0x10B or optional_size < 96:
+            raise ValueError("expected an I386 PE32 image")
+
+        self.base, = struct.unpack_from("<I", data, optional + 28)
+        entry, = struct.unpack_from("<I", data, optional + 16)
+        self.entry = self.base + entry
+        count, = struct.unpack_from("<I", data, optional + 92)
+        self.iat_start = self.iat_end = 0
+        if count >= 13 and optional_size >= 96 + 8 * 13:
+            rva, size = struct.unpack_from("<II", data, optional + 96 + 8 * 12)
+            if rva and size:
+                self.iat_start = self.base + rva
+                self.iat_end = self.iat_start + size
+
+        self.sections = []
+        for index in range(section_count):
+            start = optional + optional_size + 40 * index
+            name, virtual_size, rva, raw_size, offset = struct.unpack_from("<8sIIII", data, start)
+            flags, = struct.unpack_from("<I", data, start + 36)
+            if offset + raw_size > len(data):
+                raise ValueError("truncated PE section")
+            self.sections.append(Section(
+                name.rstrip(b"\0").decode("ascii"), self.base + rva,
+                min(raw_size, virtual_size or raw_size), offset, bool(flags & 0x20000000),
+            ))
+
+    def section(self, start, size=1):
+        return next((section for section in self.sections if section.contains(start, size)), None)
+
+    def read(self, start, size):
+        section = self.section(start, size)
+        if section is None:
+            return None
+        offset = section.offset + start - section.start
+        return self.data[offset:offset + size]
+
+
+def merge_intervals(intervals):
+    merged = []
+    for start, end in sorted(intervals):
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    return merged
+
+
+def immediate(insn):
+    if insn.operands and insn.operands[0].type == X86_OP_IMM:
+        return insn.operands[0].imm & 0xFFFFFFFF
+    return None
+
+
+def range_bytes(image, record, executable):
+    start = int(record["address"], 16)
+    size = record["size"]
+    section = image.section(start, size)
+    data = image.read(start, size)
+    if size <= 0 or section is None or section.executable != executable:
+        raise ValueError(f"{record['name']} is outside its expected PE section")
+    if hashlib.sha256(data).hexdigest() != record["sha256"]:
+        raise ValueError(f"{record['name']} at {address(start)} has a range hash mismatch")
+    return start, data
+
+
+def callback_sites(image, start, data, record):
+    stride = record["callback_table_stride"]
+    offsets = record.get("callback_table_offsets", [4])
+    if stride < 8 or len(data) % stride or any(data[-stride:]) or any(
+        offset < 4 or offset + 4 > stride for offset in offsets
+    ):
+        raise ValueError(f"{record['name']} is not a terminated original callback table")
+    for row in range(0, len(data) - stride, stride):
+        name, = struct.unpack_from("<I", data, row)
+        section = image.section(name)
+        if section is None or section.executable or image.read(name, 1) == b"\0":
+            raise ValueError(f"{record['name']} has an invalid callback name pointer")
+        for offset in offsets:
+            callback, = struct.unpack_from("<I", data, row + offset)
+            if callback:
+                yield callback, start + row + offset
+
+
+def switch_destinations(image, jump, previous, sealed_tables, inside_code):
+    operand = jump.operands[0]
+    if operand.type != X86_OP_MEM:
+        return ()
+    table = operand.mem
+    if table.base or table.segment or not table.index or table.scale != 4:
+        return ()
+    destinations = sealed_tables.get(table.disp, ())
+    if destinations and all(inside_code(dest) for dest in destinations):
+        return destinations
+
+    index = table.index
+    lookup = previous.get(jump.address)
+    selector = None
+    guard = lookup
+    if lookup is not None and lookup.mnemonic in ("mov", "movzx"):
+        dest, src = lookup.operands
+        if (dest.type != X86_OP_REG or src.type != X86_OP_MEM or src.size != 1 or
+                not src.mem.base or src.mem.index or src.mem.segment):
+            return ()
+        guard = previous.get(lookup.address)
+        if lookup.mnemonic == "mov":
+            if LOW_BYTE_REGISTERS.get(lookup.reg_name(index)) != lookup.reg_name(dest.reg):
+                return ()
+            if guard is None or guard.mnemonic != "xor" or any(
+                op.type != X86_OP_REG or op.reg != index for op in guard.operands
+            ):
+                return ()
+            guard = previous.get(guard.address)
+        elif dest.reg != index:
+            return ()
+        index = src.mem.base
+        selector = src.mem.disp
+
+    if guard is None or guard.mnemonic not in ("ja", "jae"):
+        return ()
+    compare = previous.get(guard.address)
+    if compare is None or compare.mnemonic != "cmp":
+        return ()
+    left, right = compare.operands
+    if left.type != X86_OP_REG or left.reg != index or right.type != X86_OP_IMM:
+        return ()
+    count = right.imm + int(guard.mnemonic == "ja")
+    if not 2 <= count <= 256:
+        return ()
+
+    if selector is not None:
+        choices = image.read(selector, count)
+        if choices is None:
+            return ()
+        table_count = max(choices) + 1
+    else:
+        table_count = count
+    data = image.read(table.disp, 4 * table_count)
+    if data is None:
+        return ()
+
+    destinations = struct.unpack(f"<{table_count}I", data)
+    for dest in destinations:
+        if (not inside_code(dest) or table.disp <= dest < table.disp + len(data) or
+                (selector is not None and selector <= dest < selector + count)):
+            return ()
+    return destinations
+
+
+class EntrySearch:
+    def __init__(self, image, manifest):
+        self.image = image
+        self.disassembler = Cs(CS_ARCH_X86, CS_MODE_32)
+        self.disassembler.detail = True
+        self.entries = defaultdict(lambda: defaultdict(set))
+        self.names = defaultdict(list)
+        self.code = []
+        self.sealed_tables = {}
+        self.switches = set()
+        self.indirect = {}
+        self.jumps = defaultdict(set)
+        ranges, callback_tables = [], []
+        for record in manifest["data"]:
+            executable = record.get("executable_section", False)
+            start, data = range_bytes(image, record, executable)
+            if executable:
+                ranges.append((start, start + len(data)))
+                if len(data) % 4 == 0 and 8 <= len(data) <= 1024:
+                    self.sealed_tables[start] = struct.unpack(f"<{len(data) // 4}I", data)
+            if "callback_table_stride" in record:
+                callback_tables.append((start, data, record))
+        self.data_ranges = merge_intervals(ranges)
+        self.data_starts = [start for start, _ in self.data_ranges]
+
+        for record in manifest["functions"]:
+            start, data = range_bytes(image, record, True)
+            self.code.append((start, start + len(data)))
+            self.names[start].append(record["name"])
+            if site := record.get("direct_call_site"):
+                call = self.instruction(int(site, 16))
+                if (call is None or call.bytes[0] != 0xE8 or immediate(call) != start or
+                        start == call.address + call.size or self.touches_data(call.address, call.address + call.size)):
+                    raise ValueError(f"{record['name']} has an invalid declared call site")
+                self.add_entry(start, "direct_calls", int(site, 16))
+            if registration := record.get("window_callback_registration"):
+                if not self.verify_window_callback(start, registration):
+                    raise ValueError(f"{record['name']} has an invalid declared window callback")
+                self.add_entry(start, "window_callbacks", int(registration["push_site"], 16))
+        for start, data, record in callback_tables:
+            for destination, site in callback_sites(image, start, data, record):
+                if not self.add_entry(destination, "table_callbacks", site):
+                    raise ValueError(f"{record['name']} has a callback outside original code")
+        if not self.add_entry(image.entry, "pe_entry", image.entry):
+            raise ValueError("PE entry point is outside original code")
+
+    def touches_data(self, start, end):
+        index = bisect_left(self.data_starts, end) - 1
+        return index >= 0 and start < self.data_ranges[index][1]
+
+    def add_entry(self, destination, source, site):
+        section = self.image.section(destination)
+        if section is None or not section.executable or self.touches_data(destination, destination + 1):
+            return False
+        self.entries[destination][source].add(site)
+        return True
+
+    @lru_cache(maxsize=16384)
+    def instruction(self, va):
+        section = self.image.section(va)
+        if section is None or not section.executable:
+            return None
+        size = min(15, section.start + section.size - va)
+        return next(self.disassembler.disasm(self.image.read(va, size), va, count=1), None)
+
+    def verify_window_callback(self, destination, registration):
+        push_site = int(registration["push_site"], 16)
+        call_site = int(registration["call_site"], 16)
+        if not 6 <= call_site - push_site <= 20 or self.touches_data(push_site, call_site + 5):
+            return False
+        call = self.instruction(call_site)
+        push = self.instruction(push_site)
+        if (call is None or call.bytes[0] != 0xE8 or push is None or push.bytes[0] != 0x68 or
+                immediate(push) != destination):
+            return False
+        limit = WINDOW_CALLBACK_COUNTS.get(immediate(call), 0)
+        cursor = push_site + push.size
+        count = 0
+        while cursor < call_site and count < limit:
+            arg = self.instruction(cursor)
+            if arg is None or arg.mnemonic != "push":
+                return False
+            cursor += arg.size
+            count += 1
+        return count > 0 and cursor == call_site
+
+    def add_window_callbacks(self, destination, site, previous, branch_targets):
+        arguments = []
+        for _ in range(WINDOW_CALLBACK_COUNTS[destination] + 1):
+            push = previous.get(site)
+            if push is None or push.mnemonic != "push":
+                return
+            arguments.append(push)
+            site = push.address
+        if any(push.address in branch_targets for push in arguments[:-1]):
+            return
+        for push in arguments[1:]:
+            if push.bytes[0] == 0x68:
+                self.add_entry(immediate(push), "window_callbacks", push.address)
+
+    def indirect_site(self, insn):
+        operand = insn.operands[0]
+        if operand.type == X86_OP_MEM:
+            memory = operand.mem
+            if (not memory.base and not memory.index and not memory.segment and
+                    self.image.iat_start <= memory.disp < self.image.iat_end):
+                return
+        self.indirect[insn.address] = insn.mnemonic
+
+    def walk(self, start, end):
+        def inside_code(va):
+            return start <= va < end and not self.touches_data(va, va + 1)
+
+        pending, reached, previous = [start], {}, {}
+        branch_targets = set()
+        while pending:
+            va = pending.pop()
+            if va in reached or not inside_code(va):
+                continue
+            insn = self.instruction(va)
+            if insn is None:
+                continue
+            following = va + insn.size
+            if following > end or self.touches_data(va, following):
+                continue
+            reached[va] = insn
+            previous[following] = None if following in previous else insn
+            if insn.group(CS_GRP_RET) or insn.mnemonic in ("int3", "ud2"):
+                continue
+            if insn.group(CS_GRP_JUMP):
+                dest = immediate(insn)
+                if dest is not None:
+                    if inside_code(dest):
+                        pending.append(dest)
+                        branch_targets.add(dest)
+                    elif insn.mnemonic == "jmp":
+                        section = self.image.section(dest)
+                        if section is not None and section.executable and not self.touches_data(dest, dest + 1):
+                            self.jumps[dest].add(va)
+                elif insn.mnemonic == "jmp":
+                    destinations = switch_destinations(self.image, insn, previous, self.sealed_tables, inside_code)
+                    if destinations:
+                        self.switches.add(va)
+                        pending.extend(destinations)
+                        branch_targets.update(destinations)
+                    else:
+                        self.indirect_site(insn)
+                if insn.mnemonic == "jmp":
+                    continue
+            pending.append(following)
+
+        for va, insn in reached.items():
+            if not insn.group(CS_GRP_CALL):
+                continue
+            dest = immediate(insn)
+            if dest is None:
+                self.indirect_site(insn)
+            elif insn.bytes[0] == 0xE8 and dest != va + insn.size:
+                self.add_entry(dest, "direct_calls", va)
+                if dest in WINDOW_CALLBACK_COUNTS:
+                    self.add_window_callbacks(dest, va, previous, branch_targets)
+
+    def report(self):
+        for start, end in self.code:
+            self.walk(start, end)
+        code_and_data = merge_intervals(self.code + self.data_ranges)
+        starts = [start for start, _ in code_and_data]
+        entries = []
+        for va, proofs in sorted(self.entries.items()):
+            index = bisect_right(starts, va) - 1
+            covered = index >= 0 and va < code_and_data[index][1]
+            entries.append({
+                "address": address(va),
+                "registered_names": self.names.get(va, []),
+                "in_registered_range": covered,
+                "references": {kind: [address(site) for site in sorted(sites)] for kind, sites in sorted(proofs.items())},
+            })
+        return {
+            "entries": entries,
+            "possible_tail_entries": {
+                address(dest): [address(site) for site in sorted(sites)]
+                for dest, sites in sorted(self.jumps.items())
+                if dest not in self.entries and dest not in self.names
+            },
+            "unresolved_indirect_sites": {
+                address(site): kind for site, kind in sorted(self.indirect.items()) if site not in self.switches
+            },
+            "resolved_switches": [address(site) for site in sorted(self.switches)],
+        }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--exe", required=True, type=Path, help="private original GAME.EXE")
+    parser.add_argument("--manifest", type=Path, default=Path(__file__).with_name("game-exe-functions.json"))
+    parser.add_argument("--json", type=Path, help="write the address report to this path")
+    args = parser.parse_args()
+
+    try:
+        original, catalog = args.exe.read_bytes(), args.manifest.read_bytes()
+        manifest = json.loads(catalog)
+        digest = hashlib.sha256(original).hexdigest()
+        if manifest["schema"] != "opennox-game-exe-code-v2" or digest != manifest["file_sha256"]:
+            raise ValueError("manifest schema or original GAME.EXE SHA-256 mismatch")
+        image = PE32(original)
+        if int(manifest["image_base"], 16) != image.base:
+            raise ValueError("manifest image base does not match GAME.EXE")
+        report = EntrySearch(image, manifest).report()
+        report["game_exe_sha256"] = digest
+        report["manifest_sha256"] = hashlib.sha256(catalog).hexdigest()
+        if args.json:
+            with args.json.open("x") as output:
+                json.dump(report, output, indent=2)
+                output.write("\n")
+    except (KeyError, ValueError, OSError, struct.error) as exc:
+        parser.exit(1, f"{exc}\n")
+
+    entries = report["entries"]
+    unregistered = [row for row in entries if not row["registered_names"]]
+    print(f"Referenced entry addresses: {len(entries)} ({len(unregistered)} with no registered start)")
+    print(f"Referenced addresses with a registered start: {len(entries) - len(unregistered)}/{len(entries)}")
+    print(f"Unregistered addresses within other verified ranges: {sum(r['in_registered_range'] for r in unregistered)}")
+    print(f"Other jump destinations requiring entry review: {len(report['possible_tail_entries'])}")
+    print(f"Resolved switches: {len(report['resolved_switches'])}")
+    print(f"Indirect sites without a resolved target: {len(report['unresolved_indirect_sites'])}")
+
+
+if __name__ == "__main__":
+    main()

@@ -12290,6 +12290,78 @@
       "direct_call_site": "0x00421C10"
     },
     {
+      "name": "StartClientChatInput_46A430",
+      "address": "0x0046A430",
+      "size": 110,
+      "sha256": "8af3c2780b66c9fa3308a30dfce976b07c9e5591fec860f93cb06e00598b4d73",
+      "purpose": "Open the correct chat input mode, show its modal window, and focus the entry control.",
+      "direct_call_site": "0x0042E035"
+    },
+    {
+      "name": "ClientChatInputActive_46A4A0",
+      "address": "0x0046A4A0",
+      "size": 6,
+      "sha256": "13d90383cf93f68cb04636591db1ca972ed04e2fb198d3b45b4dd47c4ca52b14",
+      "purpose": "Read the active in-game chat entry flag.",
+      "direct_call_site": "0x00437060"
+    },
+    {
+      "name": "SendClientChatMessage_46A4B0",
+      "address": "0x0046A4B0",
+      "size": 284,
+      "sha256": "c63082cd2c268e15453257e07354e7721a6f184b16e88c4cc8d4abba5de74326",
+      "purpose": "Build the chat packet with the player's code and position, choose the narrow or wide encoding, and queue it.",
+      "direct_call_site": "0x0046A841"
+    },
+    {
+      "name": "CloseClientChatInput_46A6A0",
+      "address": "0x0046A6A0",
+      "size": 130,
+      "sha256": "eafbca49b8f1adc70dcb7d92527c4f231c4f40d3ded8bc970af56be3680da60e",
+      "purpose": "Hide the in-game chat entry, release its focus and modal state, and mark the viewport margins for redraw.",
+      "direct_call_site": "0x0046A849"
+    },
+    {
+      "name": "CreateClientChatWindow_46A730",
+      "address": "0x0046A730",
+      "size": 172,
+      "sha256": "2901373a39de983df6147053df535260d94495a2eda4e1ce96a06181c59525af",
+      "purpose": "Load and position the chat window and install the draw and input handlers on its entry control.",
+      "direct_call_site": "0x00473764"
+    },
+    {
+      "name": "DestroyClientChatWindow_46A860",
+      "address": "0x0046A860",
+      "size": 53,
+      "sha256": "1864d3338e477fdd631a468d6e3d77714cf2fdbfd69c04bd34dca839640d2e8e",
+      "purpose": "Destroy the in-game chat window and clear its controls and input state.",
+      "direct_call_site": "0x0047389A"
+    },
+    {
+      "name": "ReturnZeroForWestwoodWindowHook_46A8A0",
+      "address": "0x0046A8A0",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Return zero for the optional window hook invoked by the Westwood menu and chat flows.",
+      "direct_call_site": "0x004A4946"
+    },
+    {
+      "name": "ReturnZeroForControlEventHook_46A8B0",
+      "address": "0x0046A8B0",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Return zero for the optional hook invoked by the original window controls on event two.",
+      "direct_call_site": "0x00487E26"
+    },
+    {
+      "name": "ShowTopLevelWindowModal_46A8C0",
+      "address": "0x0046A8C0",
+      "size": 81,
+      "sha256": "ce1b1532bb323ae6909cd861c53955652729c996ad82b23db3b6b45d37e3ba42",
+      "purpose": "Find the top-level window, raise it in the root list, and clear its hidden flag.",
+      "direct_call_site": "0x00449B7D"
+    },
+    {
       "name": "LinkTopLevelWindow_46A920",
       "address": "0x0046A920",
       "size": 59,
@@ -12306,12 +12378,196 @@
       "direct_call_site": "0x0046A8E8"
     },
     {
+      "name": "ReadWindowLocalOffset_46AA20",
+      "address": "0x0046AA20",
+      "size": 55,
+      "sha256": "69fa0f0c817618c20f46caab9613a9b2251e45c344771756e311e40f7f14d5f0",
+      "purpose": "Write the window's local X and Y offsets or two zeros for a missing window.",
+      "direct_call_site": "0x0045BD59"
+    },
+    {
       "name": "ReadWindowDimensions_46AB70",
       "address": "0x0046AB70",
       "size": 55,
       "sha256": "18d9a26e6013d0685b8be4dce3558dc8ec20cbb585fbf8a2cb91e18f5f0ab508",
       "purpose": "Write the window width and height to the output words, using two zeros when the window is absent.",
       "direct_call_site": "0x004701A6"
+    },
+    {
+      "name": "SetWindowAndChildrenEnabled_46ABB0",
+      "address": "0x0046ABB0",
+      "size": 73,
+      "sha256": "08d26a4551532c282f91e01bae63b98f299de0b93411f765ce78ce88c10c1f28",
+      "purpose": "Set or clear the window's enabled flag and apply the same state to its child windows.",
+      "direct_call_site": "0x0045478C"
+    },
+    {
+      "name": "WindowIsHidden_46ACC0",
+      "address": "0x0046ACC0",
+      "size": 24,
+      "sha256": "bf27d9d462f0ce14dcd943856bd69d6916feba137a1db4f98d0ebd629882b18c",
+      "purpose": "Return the window's hidden bit and report hidden when no window was supplied.",
+      "direct_call_site": "0x00449EC6"
+    },
+    {
+      "name": "SetWindowIDRangeHidden_46ACE0",
+      "address": "0x0046ACE0",
+      "size": 51,
+      "sha256": "c562a6dec3659d9b254e180ecbe646acdcc5591a0bcb32f6a571bc4eeacac822",
+      "purpose": "Look up each ID in the inclusive range and set its window hidden state.",
+      "direct_call_site": "0x0043A8C9"
+    },
+    {
+      "name": "SetWindowIDRangeEnabled_46AD20",
+      "address": "0x0046AD20",
+      "size": 51,
+      "sha256": "9b98c34bf93c0e924e0e0eb5418f2c8e22f3d95354c2a1b6c4a84e2dcdce6bda",
+      "purpose": "Look up each ID in the inclusive range and set its window enabled state.",
+      "direct_call_site": "0x004375E0"
+    },
+    {
+      "name": "AddWindowFlags_46AD60",
+      "address": "0x0046AD60",
+      "size": 31,
+      "sha256": "e196d401e9c95f7fffb9a7ee4f609b7fa7fa47188511cbcae71ed75cb91312bf",
+      "purpose": "Apply the requested flags and return the preceding flags when a window exists.",
+      "direct_call_site": "0x00455ED3"
+    },
+    {
+      "name": "ClearWindowFlags_46AD80",
+      "address": "0x0046AD80",
+      "size": 29,
+      "sha256": "817d05aa8ea9068833f6dd1867f81e665768d6fc6cf99f9c526f23825843acd8",
+      "purpose": "Clear the requested flags and return the preceding flags when a window exists.",
+      "direct_call_site": "0x00455E96"
+    },
+    {
+      "name": "ReadWindowFlags_46ADA0",
+      "address": "0x0046ADA0",
+      "size": 18,
+      "sha256": "7efae305537442fc99f7aee361214e6d79d53928ca808be91c56392a1184a447",
+      "purpose": "Return the window flags or the missing-window status value.",
+      "direct_call_site": "0x00445C26"
+    },
+    {
+      "name": "CaptureWindowInput_46ADC0",
+      "address": "0x0046ADC0",
+      "size": 27,
+      "sha256": "7e106cbf204688574888dd64c05027b4d7d731d76413619fb3c3c6adb3ddb41c",
+      "purpose": "Set the mouse capture target if capture is free, or return the already-captured status.",
+      "direct_call_site": "0x0044A417"
+    },
+    {
+      "name": "SetWindowDrawHighlight_46AE10",
+      "address": "0x0046AE10",
+      "size": 33,
+      "sha256": "03c765506556a6bfb385d2849ee7f9f894b2073799642031ee7fe79eed65c8a2",
+      "purpose": "Set or clear the draw-state bit that selects the highlighted image.",
+      "direct_call_site": "0x0045DE3A"
+    },
+    {
+      "name": "SetWindowImageOffset_46AE40",
+      "address": "0x0046AE40",
+      "size": 23,
+      "sha256": "951f2db4869c88d2d8b317435221fe9073c5500ea11582a4ce916503efa7138c",
+      "purpose": "Set the drawable image's X and Y offsets relative to the window.",
+      "direct_call_site": "0x00460243"
+    },
+    {
+      "name": "SetWindowBackgroundImage_46AE60",
+      "address": "0x0046AE60",
+      "size": 24,
+      "sha256": "b776ce2a99924da86dc46d3a2ffa4f059e3be0544d9b5ed3def763e1a305b9c0",
+      "purpose": "Store the normal window image handle.",
+      "direct_call_site": "0x0043A845"
+    },
+    {
+      "name": "SetWindowHighlightedImage_46AEA0",
+      "address": "0x0046AEA0",
+      "size": 24,
+      "sha256": "436fee0b6a61ba1df293abdef474c944152a9a61a1f9672cbc140cbe7be24ccb",
+      "purpose": "Store the window image handle for highlighted controls.",
+      "direct_call_site": "0x004600BD"
+    },
+    {
+      "name": "SetWindowSelectedImage_46AEC0",
+      "address": "0x0046AEC0",
+      "size": 24,
+      "sha256": "545ad59adaf38e5952df93c621cdec8d503bf02f9a9075b297d16a72529e43b7",
+      "purpose": "Store the window image handle for selected controls.",
+      "direct_call_site": "0x00467A97"
+    },
+    {
+      "name": "SetWindowText_46AEE0",
+      "address": "0x0046AEE0",
+      "size": 28,
+      "sha256": "845c78d6774a491c8306467be700d389d2584a8f88cfdb05f32cd56f98e76ce1",
+      "purpose": "Dispatch the text-setting event to the window with the supplied wide string.",
+      "direct_call_site": "0x0046C8AE"
+    },
+    {
+      "name": "ReadWindowText_46AF00",
+      "address": "0x0046AF00",
+      "size": 62,
+      "sha256": "90a99c77ec2c5126da5a3bfdfc250de088b094444b18de2c691973d6e36cc200",
+      "purpose": "Dispatch the corresponding text query for supported window styles and return the wide text pointer.",
+      "direct_call_site": "0x004BFE5C"
+    },
+    {
+      "name": "ReadWindowFontPointer_46AF40",
+      "address": "0x0046AF40",
+      "size": 16,
+      "sha256": "58b50623984f29031de1fd59092af0a1eb3f26c98ae02c9ddd6c16f4c8a37d95",
+      "purpose": "Return the font handle from the window's draw data.",
+      "direct_call_site": "0x004CC53C"
+    },
+    {
+      "name": "CopyWindowDrawData_46AF80",
+      "address": "0x0046AF80",
+      "size": 47,
+      "sha256": "78415082c887cc29ed53970c27e3dc28dde81cece3ab03ebef1594c635dc851b",
+      "purpose": "Copy the original draw record into the window's draw data fields.",
+      "direct_call_site": "0x004A9230"
+    },
+    {
+      "name": "SetWindowTooltipCallback_46B070",
+      "address": "0x0046B070",
+      "size": 15,
+      "sha256": "8640831dc9912b14cc20f0c74ffb0cf992398e7f307dcfdfe0569fd57665aa91",
+      "purpose": "Write the tooltip callback pointer into the window record.",
+      "direct_call_site": "0x00466CE1"
+    },
+    {
+      "name": "SetWindowID_46B080",
+      "address": "0x0046B080",
+      "size": 23,
+      "sha256": "ae27c639f2f76a361119998b20105f37a8502ea574000b3617eb01e6dd6abab3",
+      "purpose": "Set the window identity field from the supplied ID.",
+      "direct_call_site": "0x00466CD0"
+    },
+    {
+      "name": "ReadWindowID_46B0A0",
+      "address": "0x0046B0A0",
+      "size": 17,
+      "sha256": "fd54e122e9973bea9aea00fde8bf329a451a253d2294eaeab6fc83fc0c909411",
+      "purpose": "Read the window identity field or the missing-window status.",
+      "direct_call_site": "0x00439296"
+    },
+    {
+      "name": "FindGUIWindowByID_46B0C0",
+      "address": "0x0046B0C0",
+      "size": 72,
+      "sha256": "fa4f2629d432514feea9ff0fc75d7fe4af1313c3e59520df7c9da1e47aa481cb",
+      "purpose": "Search the supplied window and its descendants and siblings for the ID, or start with the top-level window list when no start window is supplied.",
+      "direct_call_site": "0x00446010"
+    },
+    {
+      "name": "ReparentGUIWindow_46B120",
+      "address": "0x0046B120",
+      "size": 87,
+      "sha256": "32713b0a3990d0a0949916b79a957ee596404dc4b0f01a09d2d57aa75ed9a995",
+      "purpose": "Unlink the window from its parent or root list and attach it to the specified parent or root list.",
+      "direct_call_site": "0x004384AE"
     },
     {
       "name": "UnlinkChildWindow_46B180",
@@ -12328,6 +12584,38 @@
       "sha256": "25a561642d2a584295dbe5f7d53930959245ca9acf06c4781f92c2b677025010",
       "purpose": "Assign the parent and append the window after the current last child.",
       "direct_call_site": "0x0046B16B"
+    },
+    {
+      "name": "SetWindowDrawDataOwner_46B280",
+      "address": "0x0046B280",
+      "size": 34,
+      "sha256": "3e9b5ed66e8654f1600409de0b4d44e2b3cdd75add5788a385627dac1b54035a",
+      "purpose": "Set the window reference in the draw data, using the window itself as the default owner.",
+      "direct_call_site": "0x00479A8A"
+    },
+    {
+      "name": "DrawDefaultGUIWindow_46B370",
+      "address": "0x0046B370",
+      "size": 181,
+      "sha256": "a6ca927ddfeb7f3e1bb92ee51ce8ab991edadb88a5fbd121abd7533f8dab9e16",
+      "purpose": "Draw the window's normal or highlighted image at its screen offset, or fill its configured background rectangle.",
+      "direct_call_site": "0x0046B599"
+    },
+    {
+      "name": "FocusedWindowPointer_46B4F0",
+      "address": "0x0046B4F0",
+      "size": 6,
+      "sha256": "621a4ec46473dc308ec3fea1573718a5381449c724106d244d3a1e55cc8a3f0a",
+      "purpose": "Return the client GUI window that currently owns keyboard focus.",
+      "direct_call_site": "0x004512C6"
+    },
+    {
+      "name": "FocusGUIWindow_46B500",
+      "address": "0x0046B500",
+      "size": 125,
+      "sha256": "9ad9553322279f368177886057cedc1d57f0e34db5f2cc4a4304fec47f7b2556",
+      "purpose": "Report focus loss, try the requested window and its parents for focus gain, and clear a rejected focus.",
+      "direct_call_site": "0x0043AA3D"
     },
     {
       "name": "UpdateClientCursorAndMouseDispatch_46B740",
@@ -12354,6 +12642,14 @@
       "direct_call_site": "0x0043E1C2"
     },
     {
+      "name": "DestroyGUIWindowTree_46C4E0",
+      "address": "0x0046C4E0",
+      "size": 229,
+      "sha256": "9e3f4a92be395958afb474fff56e6c3e8fa4a0598058974a6e7f3a6de0f94509",
+      "purpose": "Clear related input state and capture, recursively destroy child windows, and unlink the window for release.",
+      "direct_call_site": "0x0043AA08"
+    },
+    {
       "name": "DestroyAllGUIWindows_46C5D0",
       "address": "0x0046C5D0",
       "size": 54,
@@ -12362,12 +12658,428 @@
       "direct_call_site": "0x004371C2"
     },
     {
+      "name": "PushWindowOnInputStack_46C690",
+      "address": "0x0046C690",
+      "size": 72,
+      "sha256": "19480430caf96574d24f3bffc04646b24fbe05ba47e1da970c41f2f708924ddc",
+      "purpose": "Allocate and push a top-level window on the GUI input stack.",
+      "direct_call_site": "0x00449B89"
+    },
+    {
+      "name": "PopWindowFromInputStack_46C6E0",
+      "address": "0x0046C6E0",
+      "size": 54,
+      "sha256": "5961481beadc06da425861cea7f6daa56e42715a5c6862824c8572fc8c5a44ae",
+      "purpose": "Pop and release the stack node for the supplied window when it is at the head.",
+      "direct_call_site": "0x0043A9FC"
+    },
+    {
+      "name": "LeftButtonWindowPointer_46C720",
+      "address": "0x0046C720",
+      "size": 6,
+      "sha256": "9033314fab13678c321b7fee0d3dcce36a6ecf52c27224c3bde93c91290e2f19",
+      "purpose": "Return the window associated with the current left-button interaction.",
+      "direct_call_site": "0x004AADB7"
+    },
+    {
+      "name": "InitializeCampaignSaveWindow_46C730",
+      "address": "0x0046C730",
+      "size": 490,
+      "sha256": "893885208fd88d3410d5de84eb7bac9e920bf76de49a09c220e44f7896304422",
+      "purpose": "Load the campaign save window, bind its controls and callbacks, and initialize its position and text.",
+      "direct_call_site": "0x00473705"
+    },
+    {
+      "name": "DestroyCampaignSaveWindow_46CCB0",
+      "address": "0x0046CCB0",
+      "size": 32,
+      "sha256": "b68ba8ffa62cf727b642500d6d44a7df3f7e6903c9f19a7e7295ec470323f68c",
+      "purpose": "Destroy the campaign save window and clear its stored window pointers.",
+      "direct_call_site": "0x0047384A"
+    },
+    {
+      "name": "CampaignSaveSlotTextColor_46CD70",
+      "address": "0x0046CD70",
+      "size": 72,
+      "sha256": "1f3dab8362ad3848d8787e80d97a0892ec783721c8cd5a3e4985ddb159a23270",
+      "purpose": "Choose the text color based on the save's flags and whether its name identifies the autosave.",
+      "direct_call_site": "0x0046D3D9"
+    },
+    {
+      "name": "NewestCampaignSaveSlot_46CDC0",
+      "address": "0x0046CDC0",
+      "size": 118,
+      "sha256": "53102926a378ed61fef7f5e19f75af46914192acc2c454e1bdf4456637b6205c",
+      "purpose": "Walk the populated campaign slots and retain the first slot with the latest save timestamp.",
+      "direct_call_site": "0x0046D521"
+    },
+    {
+      "name": "PopulateCampaignSaveSlots_46CE40",
+      "address": "0x0046CE40",
+      "size": 1853,
+      "sha256": "d812f745e0e71f5c17e75425f768aec9f20b38f500de76dfe24d7f7fccf5397e",
+      "purpose": "Scan save files, load previews, and update the save-slot list and its latest selection.",
+      "direct_call_site": "0x0046D5BC"
+    },
+    {
+      "name": "ShowCampaignSaveWindow_46D580",
+      "address": "0x0046D580",
+      "size": 363,
+      "sha256": "215ba86c31cb888e8c102c129306286050ee731f7c30cab623547037a3bbc695",
+      "purpose": "Populate and display the campaign save window under the correct title, capture, and pause state.",
+      "direct_call_site": "0x0044E879"
+    },
+    {
+      "name": "HideCampaignSaveWindow_46D6F0",
+      "address": "0x0046D6F0",
+      "size": 92,
+      "sha256": "0ae88876f31851dbf6588170132f24ac00eee399fcd4632242a3b8caba4c5ce5",
+      "purpose": "Hide the campaign save window and release its capture, modal state, and cooperative pause.",
+      "direct_call_site": "0x0046C9E0"
+    },
+    {
+      "name": "AppendFormattedRankListRow_46DC30",
+      "address": "0x0046DC30",
+      "size": 44,
+      "sha256": "af13eb8737a6973758f400cf56694042f1d04ae6370b87c8fc005fc23bea1e86",
+      "purpose": "Format a wide rank-list row using the supplied arguments and append it to the requested column.",
+      "direct_call_site": "0x00470091"
+    },
+    {
+      "name": "DrawQuestRankDisplay_46FFD0",
+      "address": "0x0046FFD0",
+      "size": 1047,
+      "sha256": "d4434543e5614afdd994a5639584f9c9478c30e4e3ab611139018df5ba2b2b79",
+      "purpose": "Build the Quest rank data and draw the team rows, counters, and objective status.",
+      "direct_call_site": "0x0046F660"
+    },
+    {
+      "name": "SetRankFlagCarrierCodes_4705F0",
+      "address": "0x004705F0",
+      "size": 89,
+      "sha256": "85ca38b26288544247b4f6b19be86dd7dbf9541a9ed38804a78fbe39afd81861",
+      "purpose": "Update or clear the two team flag carrier codes for the rankings display.",
+      "direct_call_site": "0x004935C4"
+    },
+    {
+      "name": "SetRankBallCarrierCode_470650",
+      "address": "0x00470650",
+      "size": 42,
+      "sha256": "5f80546356913015c71873b3503a7195aad2afa2fe6127f8eb1579e884c43d7c",
+      "purpose": "Update or clear the FlagBall carrier code for the rankings display.",
+      "direct_call_site": "0x004935EF"
+    },
+    {
+      "name": "ClearRankObjectiveCarrierCodes_470680",
+      "address": "0x00470680",
+      "size": 21,
+      "sha256": "540c7586c227d5a5cb5b16c4a6d0a637c8f3639a49dccc249a0c5109a7f43f29",
+      "purpose": "Zero the two flag carrier codes and the ball carrier code.",
+      "direct_call_site": "0x004AC5A7"
+    },
+    {
+      "name": "UpdateFPSCounterVisibility_4706C0",
+      "address": "0x004706C0",
+      "size": 69,
+      "sha256": "463fa76efda13caa31b0561f0f46ccddd470d635d27be003bde994574de855df",
+      "purpose": "Show the enabled FPS counter when requested and currently hidden. Hide the counter on the other branches.",
+      "direct_call_site": "0x00470A74"
+    },
+    {
       "name": "CreateFPSCounterWindow_470710",
       "address": "0x00470710",
       "size": 93,
       "sha256": "5b29a6c86adbd55c7ce4c38894928ee4f5178420144d4d6344c163a2b041eea7",
       "purpose": "Load the FPS window, set its draw callback, place it relative to the viewport, and select the numbers font.",
       "direct_call_site": "0x004736A6"
+    },
+    {
+      "name": "ToggleFPSCounter_470A60",
+      "address": "0x00470A60",
+      "size": 27,
+      "sha256": "a60973f9375ed491691432210a7a5b5beb40e299efd84dbce3c39aefe3c94e64",
+      "purpose": "Invert the FPS counter enable flag and refresh its visibility.",
+      "direct_call_site": "0x0042E208"
+    },
+    {
+      "name": "CountReceivedClientPacket_470A80",
+      "address": "0x00470A80",
+      "size": 8,
+      "sha256": "cf55b1bef39e55145d268a7e0906653b5b7b123128e6efb41f49ed562002af8a",
+      "purpose": "Increase the 16-bit packet counter used by the client FPS and traffic display.",
+      "direct_call_site": "0x0048EA9B"
+    },
+    {
+      "name": "FloatingPlayerMeterVisibility_470A90",
+      "address": "0x00470A90",
+      "size": 6,
+      "sha256": "8037fb608691e570f6b3437427f87248b37372f4e0674245e4f6e6a77f0f74f9",
+      "purpose": "Read the visibility word used for player meters drawn above the character.",
+      "direct_call_site": "0x004B8917"
+    },
+    {
+      "name": "SetFloatingPlayerMetersVisible_470AA0",
+      "address": "0x00470AA0",
+      "size": 85,
+      "sha256": "8ede8eaee8452f76691fd4bb6300a436f8a6e272d64429e919658badfa192415",
+      "purpose": "Store whether floating meters are visible and apply the visibility to the player tube windows.",
+      "direct_call_site": "0x00439FE9"
+    },
+    {
+      "name": "InitializeHealthManaMeterColors_470B00",
+      "address": "0x00470B00",
+      "size": 279,
+      "sha256": "a0a60ed95900b519ea87cb25a6cc00f1eed3b6b4eb2de67e8a883075c4ab9fb3",
+      "purpose": "Pack and store the palette colors used by the health, mana, and related meter displays.",
+      "direct_call_site": "0x00471A2D"
+    },
+    {
+      "name": "SetHealthMeterPoisoned_470C40",
+      "address": "0x00470C40",
+      "size": 59,
+      "sha256": "4a9a2e9eb2ca5a3587692d8f0a20e738dc5bd5deb3c16fd7ecfdc0d437ea5503",
+      "purpose": "Store the poison flag and switch the visible health meter colors to the corresponding palette.",
+      "direct_call_site": "0x0049094B"
+    },
+    {
+      "name": "SetClientHealthAndMaximum_470C80",
+      "address": "0x00470C80",
+      "size": 45,
+      "sha256": "5bb22861067dfabadf965b4ee5f30e5dc9ac51e1391ead77117b9638a61c39df",
+      "purpose": "Store health and maximum health, update the player maximum, and arm the meter display counter.",
+      "direct_call_site": "0x00490156"
+    },
+    {
+      "name": "SetClientCurrentHealth_470CB0",
+      "address": "0x00470CB0",
+      "size": 10,
+      "sha256": "829e37e4ab2b6d32702255bfd733a5de89b2a6fbc96fa7223abeea381db9eabb",
+      "purpose": "Store the reported current health in the HUD meter.",
+      "direct_call_site": "0x004901B0"
+    },
+    {
+      "name": "ClientCurrentHealth_470CC0",
+      "address": "0x00470CC0",
+      "size": 6,
+      "sha256": "907f23e5affa1809474b4c46fd2eb4745efd3de82b83652bc9d739a07aa40eb6",
+      "purpose": "Read the current health from the HUD meter state.",
+      "direct_call_site": "0x004700DF"
+    },
+    {
+      "name": "ClientMaximumHealth_470CD0",
+      "address": "0x00470CD0",
+      "size": 6,
+      "sha256": "a8a98b7fc644a84f72c474644f670d174a968b519b447e892f60f9ff0b3b934a",
+      "purpose": "Read the maximum health from the HUD meter state.",
+      "direct_call_site": "0x004700CE"
+    },
+    {
+      "name": "SetClientManaAndMaximum_470CE0",
+      "address": "0x00470CE0",
+      "size": 45,
+      "sha256": "5ff27c8d02105977a0185c75eafdca1f09eaee95b2876845074e8dbd8a9bf85d",
+      "purpose": "Store mana and maximum mana, update the player maximum, and arm the meter display counter.",
+      "direct_call_site": "0x00490315"
+    },
+    {
+      "name": "SetClientCurrentMana_470D10",
+      "address": "0x00470D10",
+      "size": 10,
+      "sha256": "60f9d5f5a5b3c03a29d12d07b5bc35971bac051601c087be34d28f7ccae272fe",
+      "purpose": "Store the reported current mana in the HUD meter.",
+      "direct_call_site": "0x0049036F"
+    },
+    {
+      "name": "SetClientStaminaMeter_470D20",
+      "address": "0x00470D20",
+      "size": 32,
+      "sha256": "b93b32af7ec52c461e0b8443f1a34dbde7c3a7fe0d1c6004458b40eebbdae597",
+      "purpose": "Store current and maximum stamina and mark its input timing slot when the values differ.",
+      "direct_call_site": "0x00490496"
+    },
+    {
+      "name": "HideWeaponChargeIndicators_470D70",
+      "address": "0x00470D70",
+      "size": 31,
+      "sha256": "94a73cb0a9e60afdf4c138af948059adcda9497e49d3ede9d4c831ad44ab24b7",
+      "purpose": "Hide both the weapon charge meter and its number window.",
+      "direct_call_site": "0x0046202A"
+    },
+    {
+      "name": "SetWeaponChargeIndicators_470D90",
+      "address": "0x00470D90",
+      "size": 61,
+      "sha256": "f8c0ff1126c2491ab44141f92fc0b2ea435982761ee511abb199946b95f12e1a",
+      "purpose": "Show both charge windows and store the current and maximum charges in their meter records.",
+      "direct_call_site": "0x0046225B"
+    },
+    {
+      "name": "ClientCurrentMana_470DD0",
+      "address": "0x00470DD0",
+      "size": 6,
+      "sha256": "f7e4b462b74f7766b6f0f411e1dd6d7617bf5613b8d7c39352e24e83ceb0c6a1",
+      "purpose": "Read the current mana from the HUD meter state.",
+      "direct_call_site": "0x00463C32"
+    },
+    {
+      "name": "PlayLowHealthHeartbeat_470DE0",
+      "address": "0x00470DE0",
+      "size": 163,
+      "sha256": "6060f483d97d9db7a9adb871849652da26095371bec339df7fbd141eb57c6327",
+      "purpose": "Check the local player's health and timing state and play the low-health heartbeat effect when due.",
+      "direct_call_site": "0x00435FD1"
+    },
+    {
+      "name": "CreateEquippedWeaponMeter_470EE0",
+      "address": "0x00470EE0",
+      "size": 85,
+      "sha256": "4bdd4a17d37474d7fa8e49a97e1571299e0d5c00b40f472200745dd89bbdfed1",
+      "purpose": "Create the current weapon meter as a child window and install its event, draw, and tooltip callbacks.",
+      "direct_call_site": "0x0046603A"
+    },
+    {
+      "name": "CreateWeaponChargeIndicators_471160",
+      "address": "0x00471160",
+      "size": 227,
+      "sha256": "0d9080f2f86e2a340c9b9446999995079717a248f8bf12cadf04438e55e22476",
+      "purpose": "Create the weapon charge meter and its number window and configure their callbacks and tooltips.",
+      "direct_call_site": "0x00466051"
+    },
+    {
+      "name": "InitializeClientHealthManaWindows_4714E0",
+      "address": "0x004714E0",
+      "size": 1437,
+      "sha256": "834b3f1b470bfd70ee8565289db6c499f0d9f3a35a3c07899c58fe5ab76a03e2",
+      "purpose": "Create the common player meters, initialize their palette and potion controls, and set their starting visibility.",
+      "direct_call_site": "0x004721FC"
+    },
+    {
+      "name": "RegenerateDisplayedStamina_472080",
+      "address": "0x00472080",
+      "size": 49,
+      "sha256": "c55f9286d0a7b4dce7a8e74b1543dd155ddd970311746a797803449476242104",
+      "purpose": "If current and maximum stamina differ and the timing gate allows it, add the original frame-rate-scaled increment.",
+      "direct_call_site": "0x00472061"
+    },
+    {
+      "name": "SetClientMeterVisible_4721A0",
+      "address": "0x004721A0",
+      "size": 43,
+      "sha256": "f95af33cef958cf4aa483b25f70f9df93d08e1d108197243882025f2f1f43c76",
+      "purpose": "Set the root meter window to the requested visibility state.",
+      "direct_call_site": "0x0047220D"
+    },
+    {
+      "name": "RebuildGameplayMeterWindows_4721D0",
+      "address": "0x004721D0",
+      "size": 68,
+      "sha256": "9b8d5126443b72fdefbbb08e8807897e9a2c0d4d8207eb2fd666343580d31a2c",
+      "purpose": "Destroy the old gameplay meters, initialize their replacement, and refresh the potion and visibility state.",
+      "direct_call_site": "0x00435E62"
+    },
+    {
+      "name": "UseQuickHealthPotion_472220",
+      "address": "0x00472220",
+      "size": 26,
+      "sha256": "d9ae1e762963eb8f6709118c98905122c8987520254b612d7a20d79bc0e4e326",
+      "purpose": "Use the cached health potion type through the inventory potion handler when the HUD permits it.",
+      "direct_call_site": "0x0042E188"
+    },
+    {
+      "name": "UseQuickManaPotion_472240",
+      "address": "0x00472240",
+      "size": 26,
+      "sha256": "7a9364e97def4256f70b06c313cdef16ef4b3c335857d2c7668ac64f0dae2435",
+      "purpose": "Use the cached mana potion type through the inventory potion handler when the HUD permits it.",
+      "direct_call_site": "0x0042E198"
+    },
+    {
+      "name": "UseQuickCurePoisonPotion_472260",
+      "address": "0x00472260",
+      "size": 26,
+      "sha256": "ae8f08b8c59c6a4c7d3520de0319eb6a75a1be0d2db1dc33c1f8dead0cd50e26",
+      "purpose": "Use the cached poison cure type through the inventory potion handler when the HUD permits it.",
+      "direct_call_site": "0x0042E1A8"
+    },
+    {
+      "name": "RefreshPotionShortcutLabels_472280",
+      "address": "0x00472280",
+      "size": 136,
+      "sha256": "4b7bb8b39007dc8b1157794a85eba10560856cb902dfb95c5e131d6c7db428bd",
+      "purpose": "Read the potion bindings and update the three shortcut labels on the meter windows.",
+      "direct_call_site": "0x00471A28"
+    },
+    {
+      "name": "RefreshQuickPotionInventoryItems_472310",
+      "address": "0x00472310",
+      "size": 454,
+      "sha256": "0de80b757b1064b90abe278ce1a44c46e516ba8077f2f4d68d6cd74811c85f0b",
+      "purpose": "Refresh the potion meters' item counts and drawables from the corresponding inventory stacks.",
+      "direct_call_site": "0x00461723"
+    },
+    {
+      "name": "InitializeGameplayGUI_473680",
+      "address": "0x00473680",
+      "size": 442,
+      "sha256": "9f250221317d9f4c98dfac542e4c5d526587910a325d8c2be8b05b31b1c63f32",
+      "purpose": "Create the gameplay HUD, dialogs, inventory, input controls, chat and multiplayer displays and initialize their visibility.",
+      "direct_call_site": "0x00435D30"
+    },
+    {
+      "name": "DestroyGameplayGUI_473840",
+      "address": "0x00473840",
+      "size": 136,
+      "sha256": "698bc5021959b530fc55ab7ea4cdec1c01f59a8658b3ac8084400de9008efd39",
+      "purpose": "Disable console output, close the active gameplay panels, and free the GUI windows and inventory state.",
+      "direct_call_site": "0x00435EFE"
+    },
+    {
+      "name": "CloseSpellbookForCoopLoad_4738D0",
+      "address": "0x004738D0",
+      "size": 16,
+      "sha256": "91fbd2465617e84ac28ba282c9667ddf9384ade30c9a6991c5d82a2946e16b6a",
+      "purpose": "Hide the spellbook before loading a cooperative save.",
+      "direct_call_site": "0x004DB81A"
+    },
+    {
+      "name": "RequestWorldWhiteFlash_473920",
+      "address": "0x00473920",
+      "size": 11,
+      "sha256": "0976fc562f2c36bcd13e69126e8d8f3afb2452b19344dd60f229c6917fcffaee",
+      "purpose": "Set the pending white world-flash flag used by the client renderer.",
+      "direct_call_site": "0x0049250F"
+    },
+    {
+      "name": "TranslateScreenPointToWorld_473970",
+      "address": "0x00473970",
+      "size": 33,
+      "sha256": "0cec5ed40650c80c33301a7b86f1ce48ee8806f641d8b14690d2df304db3a956",
+      "purpose": "Add the saved viewport origin to the two input coordinates.",
+      "direct_call_site": "0x00476FE5"
+    },
+    {
+      "name": "TranslateWorldPointToScreen_4739A0",
+      "address": "0x004739A0",
+      "size": 33,
+      "sha256": "61ec22c356a922c53fcd4651cafcd8a400161ce9845ce1589d8d3d9c9a17582d",
+      "purpose": "Subtract the saved viewport origin from the two input coordinates.",
+      "direct_call_site": "0x004AFEE1"
+    },
+    {
+      "name": "TranslateWorldYToScreen_4739D0",
+      "address": "0x004739D0",
+      "size": 13,
+      "sha256": "36213cfdf63105a8c5ed78a7079ab99237462dc153e806ab1fc0c0783c9d7fc5",
+      "purpose": "Subtract the viewport Y origin from the supplied world Y coordinate.",
+      "direct_call_site": "0x0042DC5B"
+    },
+    {
+      "name": "TranslateViewportPointToWorld_473A10",
+      "address": "0x00473A10",
+      "size": 46,
+      "sha256": "3524fc01eec510137070ffc27f494155f84687e0114473dd5331f74b24c0897d",
+      "purpose": "Translate the point from the viewport screen origin to the viewport world origin.",
+      "direct_call_site": "0x0044F46D"
     },
     {
       "name": "AllocateClientDrawQueues_473A40",
@@ -12384,6 +13096,158 @@
       "sha256": "96e89eba9163f457c3d5a483dccb68f8b4092f1e9424489134b08d33b660b17d",
       "purpose": "Release each allocated draw queue buffer and clear the pointers and queue state.",
       "direct_call_site": "0x00435EF4"
+    },
+    {
+      "name": "BuildWorldDrawQueues_4754F0",
+      "address": "0x004754F0",
+      "size": 102,
+      "sha256": "192064391dd61186803b8690f366bc522b4efdc03af75cc2199bbaaa8fc1055e",
+      "purpose": "Reset the current drawable queues and visit the view rectangle to classify the sprites for drawing.",
+      "direct_call_site": "0x00475AAB"
+    },
+    {
+      "name": "AppendSpriteToOverlayQueue_4757A0",
+      "address": "0x004757A0",
+      "size": 40,
+      "sha256": "3e89fdf3e006b4075041df6914905d72559b648c0cc0d2adcd1db3f663597b3d",
+      "purpose": "Append a drawable to the overlay draw queue subject to its capacity limit.",
+      "direct_call_site": "0x004755CC"
+    },
+    {
+      "name": "AppendSpriteToWorldQueue_4757D0",
+      "address": "0x004757D0",
+      "size": 56,
+      "sha256": "a17af07224a0ca511784e84742babd452b52c14e26f0095d86478a3a756cdae3",
+      "purpose": "Append a drawable to the world draw queue subject to its capacity limit.",
+      "direct_call_site": "0x004755FF"
+    },
+    {
+      "name": "DrawDebugAIOverlay_476270",
+      "address": "0x00476270",
+      "size": 894,
+      "sha256": "6c4fa9eac7df5f7186148f40e3941102911f62374798f7726001fceb957ebdd3",
+      "purpose": "Draw the selected AI path, sound position, path-grid cells, and related debugging marks.",
+      "direct_call_site": "0x00475ED9"
+    },
+    {
+      "name": "ApplyMotionDrawQuality_4765F0",
+      "address": "0x004765F0",
+      "size": 138,
+      "sha256": "451d0f186d6be8e64a03bf539edcadfefd464e63307a52b0aa4df1314c2c92e7",
+      "purpose": "Save the render quality flags, lower the floor and wall settings for the original camera motion cases, and store the view position.",
+      "direct_call_site": "0x00475AA5"
+    },
+    {
+      "name": "RestoreDrawQuality_476680",
+      "address": "0x00476680",
+      "size": 23,
+      "sha256": "c9c78a4e7b72cba7a3824fd370339850d018e007acd969e2e89ced74794b4f3e",
+      "purpose": "Restore the floor and front-wall quality flags saved at the start of the draw.",
+      "direct_call_site": "0x00475EF5"
+    },
+    {
+      "name": "ViewportCutPercent_4766D0",
+      "address": "0x004766D0",
+      "size": 6,
+      "sha256": "44698ed0c9e41fc41a80a50a549ef0f624e31d00a1d18b94ec4c6602f5cdcbf0",
+      "purpose": "Read the configured percentage used to size the in-game viewport.",
+      "direct_call_site": "0x00435E18"
+    },
+    {
+      "name": "IncreaseViewportCutSetting_4766E0",
+      "address": "0x004766E0",
+      "size": 13,
+      "sha256": "970933dac300a049146f51bd174a514cc2c8d480d66dd8e03d257974d6fe85af",
+      "purpose": "Invoke the viewport cut update with the positive direction argument.",
+      "direct_call_site": "0x0042E0C3"
+    },
+    {
+      "name": "DecreaseViewportCutSetting_4766F0",
+      "address": "0x004766F0",
+      "size": 13,
+      "sha256": "b6f052ade72a47c41f2f1054099eb84568897761f245fa5696a1f04764b68e5a",
+      "purpose": "Invoke the viewport cut update with the negative direction argument.",
+      "direct_call_site": "0x0042E0E2"
+    },
+    {
+      "name": "CreateClientSpellGestureWindow_476E20",
+      "address": "0x00476E20",
+      "size": 111,
+      "sha256": "6f8f5c79a653bda009012d4e33f49806d02e5f85b1752b16d3d0f220972163ca",
+      "purpose": "Load the gesture image, create its display window, and install the gesture window callbacks.",
+      "direct_call_site": "0x004736C4"
+    },
+    {
+      "name": "ClearDrawableCursorReferences_476F10",
+      "address": "0x00476F10",
+      "size": 37,
+      "sha256": "895dcfc4730c6356444c665d9a9385289277b20b27f6eef745011706022d4954",
+      "purpose": "Clear the highlighted or interaction drawable pointer if it references the removed drawable.",
+      "direct_call_site": "0x0045A527"
+    },
+    {
+      "name": "HighlightedDrawableNetworkCode_476F40",
+      "address": "0x00476F40",
+      "size": 22,
+      "sha256": "e9c4ea62424540b31a1b80985b999d2840b9df3d85c7d733c26d6f1b949529fe",
+      "purpose": "Return the highlighted drawable's network code or zero when nothing is highlighted.",
+      "direct_call_site": "0x0042D855"
+    },
+    {
+      "name": "HighlightedDrawablePointer_476F80",
+      "address": "0x00476F80",
+      "size": 6,
+      "sha256": "895c960413f76e5ebf42431d7ae04d973f728b8ffa16ad6e13f2963e478391d7",
+      "purpose": "Return the drawable stored as the currently highlighted object.",
+      "direct_call_site": "0x0042DC4A"
+    },
+    {
+      "name": "CursorInteractionTargetPointer_476F90",
+      "address": "0x00476F90",
+      "size": 6,
+      "sha256": "2a93209aa6cfbbd46876bff604bc4b390bb84fd1c14b81aaceb52f971959a9ac",
+      "purpose": "Return the drawable stored as the current cursor interaction target.",
+      "direct_call_site": "0x0046BE0B"
+    },
+    {
+      "name": "UpdateCursorDrawableTargets_476FA0",
+      "address": "0x00476FA0",
+      "size": 163,
+      "sha256": "e59b3e8efec1a617b8d4423a2171162bcb412a65617c9b266670285f8c1cc538",
+      "purpose": "Clear the current targets and enumerate candidate drawables around the cursor's world position.",
+      "direct_call_site": "0x00435FEF"
+    },
+    {
+      "name": "SetClientCursorType_477610",
+      "address": "0x00477610",
+      "size": 10,
+      "sha256": "71ec3e19d33da02358beb2d8bdfed6c0982f905c9c9e61652db55fbc72627f6e",
+      "purpose": "Store the client cursor type chosen by the current input state.",
+      "direct_call_site": "0x0043AA5A"
+    },
+    {
+      "name": "PreviousClientCursorType_477630",
+      "address": "0x00477630",
+      "size": 6,
+      "sha256": "bbcfe6e15b5f34802510d08419ea4e7ad19795623e6edcf95de318546cb3efad",
+      "purpose": "Read the cursor type stored from the preceding draw.",
+      "direct_call_site": "0x004650D4"
+    },
+    {
+      "name": "LoadClientCursorImages_477710",
+      "address": "0x00477710",
+      "size": 278,
+      "sha256": "dd31258d3201ec4474c81bd4d1806cfac2f616776eceb105548924928c1fce3c",
+      "purpose": "Resolve the named cursor image resources for the client's cursor set.",
+      "direct_call_site": "0x00477841"
+    },
+    {
+      "name": "DrawClientCursorAndTooltips_477830",
+      "address": "0x00477830",
+      "size": 510,
+      "sha256": "cc754853301771a49ca2c6a4520e423a69a40592b724a281aa0f1588893cc867",
+      "purpose": "Draw any dragged item or spell, the current mouse cursor, and its tooltip.",
+      "direct_call_site": "0x0043E778"
     },
     {
       "name": "InitializeWindowsJoystickInput_47D660",

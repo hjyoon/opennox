@@ -3692,11 +3692,563 @@
       "purpose": "Original map section transfer callback registered as MapInfo in the row at 00598218."
     },
     {
+      "name": "AllocateMapObjectTypeTOC_42BF10",
+      "address": "0x0042BF10",
+      "size": 97,
+      "sha256": "683c60fb5b0a5d5554113d9a830b9a442b8c2aa4fc28274d1b885cd2750368f1",
+      "purpose": "Allocates the map object type code table for the active host, client or editor type definitions.",
+      "direct_call_site": "0x0044CC82"
+    },
+    {
+      "name": "FreeMapObjectTypeTOC_42BF80",
+      "address": "0x0042BF80",
+      "size": 39,
+      "sha256": "de9af2164269b74ad9662346afbc2c793bcff4d6628a406acd67b235d0f43e73",
+      "purpose": "Releases the table used to translate map object type codes.",
+      "direct_call_site": "0x0044C606"
+    },
+    {
+      "name": "BuildMapObjectTypeTOC_42BFE0",
+      "address": "0x0042BFE0",
+      "size": 553,
+      "sha256": "9b27b810a38feca98c6b9cbc1a592a2174ba68292ab284cc98c63e83332dc9f0",
+      "purpose": "Enumerates map objects and assigns file type codes to their object definitions.",
+      "direct_call_site": "0x00428B74"
+    },
+    {
+      "name": "RegisterGeneratorTemplateTypes_42C210",
+      "address": "0x0042C210",
+      "size": 158,
+      "sha256": "baaee7a624a1d48009b28be491ebd7f6e320d02b9b5c2b738c64b64ef5127f20",
+      "purpose": "Adds the object types referenced by a monster generator's spawn templates to the map type table.",
+      "direct_call_site": "0x0042C099"
+    },
+    {
+      "name": "MapObjectTypeCodeOnFile_42C2E0",
+      "address": "0x0042C2E0",
+      "size": 22,
+      "sha256": "77784aeb2c76d849f90ae04580362774d5f0d54705d5bf19a69e6ec9c4aaf11b",
+      "purpose": "Looks up the file type code assigned to the requested object type index.",
+      "direct_call_site": "0x0051DFA2"
+    },
+    {
+      "name": "MapObjectTypeCodeCountOnFile_42C300",
+      "address": "0x0042C300",
+      "size": 7,
+      "sha256": "e0d2da5bacb624bacd688c1565f230dd0c2788ac0098249cee5d016796473e97",
+      "purpose": "Returns the number of assigned object type codes.",
+      "direct_call_site": "0x00428B79"
+    },
+    {
+      "name": "ResetControlBindingsAndQueues_42CD90",
+      "address": "0x0042CD90",
+      "size": 96,
+      "sha256": "580bc29f137755a36844df85d9bd001da602900c0e0f4529cb564df4934468e3",
+      "purpose": "Clears the input binding list and resets the player control queue indices.",
+      "direct_call_site": "0x004317B2"
+    },
+    {
+      "name": "ParseConfigHotkeysLine_42CF50",
+      "address": "0x0042CF50",
+      "size": 713,
+      "sha256": "b1ee7bf5213249c8e5187b2ee6ca6c122b710d4c6517df21accbf9b2afd61076",
+      "purpose": "Parses the key combination and control binding from a legacy hotkey line.",
+      "direct_call_site": "0x00433266"
+    },
+    {
+      "name": "PreparePlayerInputPackets_42D510",
+      "address": "0x0042D510",
+      "size": 408,
+      "sha256": "75b97448ad653ab1c136aebe63294376522509585b2242d768b44ab048d3b61d",
+      "purpose": "Selects queued control events and encodes the packets for the player input stream.",
+      "direct_call_site": "0x0042D41E"
+    },
+    {
+      "name": "QueuePlayerControl_42E670",
+      "address": "0x0042E670",
+      "size": 258,
+      "sha256": "9a9333f6ea16a500cbbd0d499a8d913cdb4209f6cef704e417847f80fb591853",
+      "purpose": "Checks queue capacity and the active player's input rules before adding the control event.",
+      "direct_call_site": "0x0042E7A2"
+    },
+    {
+      "name": "QueueUnpausedPlayerControl_42E780",
+      "address": "0x0042E780",
+      "size": 43,
+      "sha256": "c8c3910a45e6faebec2e381031e39f1f906041bd2f4aad4d75121335b07df8bf",
+      "purpose": "Queues a player control while the unit accepts updates and the game is unpaused.",
+      "direct_call_site": "0x0042D85D"
+    },
+    {
+      "name": "SendClientTalk_42E7B0",
+      "address": "0x0042E7B0",
+      "size": 90,
+      "sha256": "e024457528c3464d31872488b86d6a365d1e34e551e280c30ff9703c059ba34c",
+      "purpose": "Builds and sends the local player's chat message.",
+      "direct_call_site": "0x0042D808"
+    },
+    {
+      "name": "KeyByLocalizedTitle_42E960",
+      "address": "0x0042E960",
+      "size": 70,
+      "sha256": "fa745f4908d093d7529d03e223a6e3c43590aa3dcd3aad46bf5a9ab62e82a8c2",
+      "purpose": "Looks up a key code using its localized title.",
+      "direct_call_site": "0x004C3674"
+    },
+    {
+      "name": "KeyTitleByCode_42EA00",
+      "address": "0x0042EA00",
+      "size": 55,
+      "sha256": "7cc97b0fbfbe153707c9edba080b3afd76bf556aa33c606dd48964e0baab1774",
+      "purpose": "Returns the title displayed for the requested key code.",
+      "direct_call_site": "0x004C4106"
+    },
+    {
+      "name": "BindingEventByLocalizedTitle_42EA40",
+      "address": "0x0042EA40",
+      "size": 71,
+      "sha256": "0364a6343a9a12082842733bc127d84a8f697df1a21a22ffe197c0cd96e0f08f",
+      "purpose": "Finds the control binding event matching the supplied localized title.",
+      "direct_call_site": "0x004C3658"
+    },
+    {
+      "name": "SetDeferredEscapeRequest_42EB90",
+      "address": "0x0042EB90",
+      "size": 10,
+      "sha256": "c3f7d23f4de97d350aca2095475ed58739176c79c6bf55a337e7e23bb1854c40",
+      "purpose": "Stores the deferred Escape request for the client interface.",
+      "direct_call_site": "0x0042E3A5"
+    },
+    {
+      "name": "DeferredEscapeRequest_42EBA0",
+      "address": "0x0042EBA0",
+      "size": 6,
+      "sha256": "f74e8834a300acc635d58d9c784591085906e6b485e7e1fd3587d90d52e0d715",
+      "purpose": "Returns the deferred Escape request state.",
+      "direct_call_site": "0x004360CD"
+    },
+    {
+      "name": "RegisterFocusCallback_42EBB0",
+      "address": "0x0042EBB0",
+      "size": 365,
+      "sha256": "930d3609e813793a021bb07c79af52bb8522273ae1c4f2d7eae141584884759a",
+      "purpose": "Appends the labeled callback and argument to the focus gain or loss list.",
+      "direct_call_site": "0x004301FC"
+    },
+    {
+      "name": "ResetFocusCallbacks_42EDC0",
+      "address": "0x0042EDC0",
+      "size": 57,
+      "sha256": "baf8eb8bfa9610ee2789bda12cab7382f99a51ffb8c881dc7da1c8d386477b84",
+      "purpose": "Releases the original focus callback lists and resets their state.",
+      "direct_call_site": "0x00401AA8"
+    },
+    {
+      "name": "GetImagePixelData_42FB30",
+      "address": "0x0042FB30",
+      "size": 762,
+      "sha256": "55f5efa717db0f786399cb8fc6498ec4ae9159b28ce7578f5dba23011b86d41d",
+      "purpose": "Resolves the requested image's pixel data according to its resource type.",
+      "direct_call_site": "0x00480F45"
+    },
+    {
+      "name": "InitializeClientInput_430190",
+      "address": "0x00430190",
+      "size": 122,
+      "sha256": "bb3b770d71eb2f11072537c47fda2dde88298f0b4216d3309c9d98a9a0484d10",
+      "purpose": "Sets up client mouse and keyboard input and installs the focus reset callback.",
+      "direct_call_site": "0x004015E2"
+    },
+    {
+      "name": "ReleaseKeyboardInput_430210",
+      "address": "0x00430210",
+      "size": 21,
+      "sha256": "9c4a161b38d3a54d729bb715698df00c61efb6cb8d0c83d16bb84064349a380e",
+      "purpose": "Disables and releases the original keyboard event input state.",
+      "direct_call_site": "0x00401A94"
+    },
+    {
+      "name": "MouseButtonState_430230",
+      "address": "0x00430230",
+      "size": 103,
+      "sha256": "bd4ec11460514341b2b26e76bc197dee9e2a44b87499595bf2cf8c8e7efde70c",
+      "purpose": "Returns the current input state code for the selected mouse button.",
+      "direct_call_site": "0x004302E6"
+    },
+    {
+      "name": "ApplyMouseEvents_4302A0",
+      "address": "0x004302A0",
+      "size": 1013,
+      "sha256": "fca6e67afad1ff01a22bb31f12be46e998aaec363e5d97e333344ca337ccfff1",
+      "purpose": "Advances the mouse position and applies the buffered button events.",
+      "direct_call_site": "0x004306E2"
+    },
+    {
+      "name": "ReadMouseEvents_4306A0",
+      "address": "0x004306A0",
+      "size": 102,
+      "sha256": "b4a4a6e4de2292c0b3b42a22792ee3ff8cd806e80f3e660ff21faef785aee6c9",
+      "purpose": "Collects the original mouse events for the current input update.",
+      "direct_call_site": "0x004308A5"
+    },
+    {
+      "name": "CheckClientInactivityTimeout_4308A0",
+      "address": "0x004308A0",
+      "size": 149,
+      "sha256": "78ce20cf65c501aa3628285654198ad3a8fd295053a03f33527c452b4ac6b11a",
+      "purpose": "Tests the online inactivity threshold and dispatches the appropriate client or host command.",
+      "direct_call_site": "0x0043E32B"
+    },
+    {
+      "name": "MousePositionPointer_4309F0",
+      "address": "0x004309F0",
+      "size": 6,
+      "sha256": "9c635327aa14c0c1eadbc6453b3b415f1759984ff72b82974971f9a7edcf5b77",
+      "purpose": "Returns the address of the current mouse position.",
+      "direct_call_site": "0x0043E47D"
+    },
+    {
+      "name": "ChangeMousePosition_430A00",
+      "address": "0x00430A00",
+      "size": 107,
+      "sha256": "417d8a0892933654af2907d6d952967c1d36c1f4917153ca210d9529ebc8b09c",
+      "purpose": "Moves the pointer using absolute or relative coordinates.",
+      "direct_call_site": "0x00430305"
+    },
+    {
+      "name": "SetMouseBounds_430A70",
+      "address": "0x00430A70",
+      "size": 39,
+      "sha256": "ee39bb7dc8c06bf29fcc4b1ec28952d8532eaeab230a603244be2755219a6810",
+      "purpose": "Stores the rectangle used to constrain the pointer.",
+      "direct_call_site": "0x004301D1"
+    },
+    {
+      "name": "SetPickupMouseButton_430AA0",
+      "address": "0x00430AA0",
+      "size": 73,
+      "sha256": "e5a3d5d5846c18aa61720a28bae4283f19466f9b11513b5bff9239afb1c96161",
+      "purpose": "Selects the physical mouse button and input event used to pick up items.",
+      "direct_call_site": "0x0042D036"
+    },
+    {
+      "name": "PickupMouseButton_430AF0",
+      "address": "0x00430AF0",
+      "size": 6,
+      "sha256": "fe9ac0f9ab82b6925a08cedecb276a476dc472d540eab473950fd2e00779bddb",
+      "purpose": "Returns the mouse button index used for pickup.",
+      "direct_call_site": "0x004C393E"
+    },
+    {
+      "name": "PickupMouseDownCode_430B00",
+      "address": "0x00430B00",
+      "size": 6,
+      "sha256": "8590a774adbd8c5424ac6fa5779ab64d6cab690a9a58b13db4629d8c86563cea",
+      "purpose": "Returns the mouse-down event code for the selected pickup button.",
+      "direct_call_site": "0x0046C03D"
+    },
+    {
+      "name": "SetMousePosition_430B10",
+      "address": "0x00430B10",
+      "size": 21,
+      "sha256": "0dd417ba0d6ae5a2a366cb18b4da6122d4118bbd6676381a1b662baeac684c5a",
+      "purpose": "Stores the supplied absolute mouse coordinates.",
+      "direct_call_site": "0x0043A209"
+    },
+    {
+      "name": "SetViewportClipBounds_430B50",
+      "address": "0x00430B50",
+      "size": 39,
+      "sha256": "d427a082f2a96969cad76faf40a52ae5017f5cfcace9269745ad38c7f2a1e5c1",
+      "purpose": "Updates the client viewport clipping rectangle.",
+      "direct_call_site": "0x00431738"
+    },
+    {
+      "name": "SetVideoMaxSize_430C30",
+      "address": "0x00430C30",
+      "size": 20,
+      "sha256": "55efb4c34c51d86d7c4cbfd461bfafb59276e2a7d2fc50c24cadc54ebc6c97df",
+      "purpose": "Stores the width and height limits used for the video surface.",
+      "direct_call_site": "0x00438060"
+    },
+    {
+      "name": "FloorLightCoefficientMask_430D40",
+      "address": "0x00430D40",
+      "size": 17,
+      "sha256": "dd07c7a66056a4e3c1274306e12c98ccba60507cfe5b327e7e10b99ba621a234",
+      "purpose": "Returns the light coefficient selection used by the floor renderer.",
+      "direct_call_site": "0x00430CF2"
+    },
+    {
+      "name": "AllocateFloorBuffer_430DB0",
+      "address": "0x00430DB0",
+      "size": 189,
+      "sha256": "4d6eea0e6b34938040907d9baae64f9357cf27170d71dac4e123d998ffa64da9",
+      "purpose": "Allocates the off-screen floor rendering buffer and initializes its dimensions.",
+      "direct_call_site": "0x00430C9C"
+    },
+    {
+      "name": "ReleaseFloorBuffer_430EC0",
+      "address": "0x00430EC0",
+      "size": 39,
+      "sha256": "5cce0565fa90e8cc72038e38ba25190ac6c1d2f75200e8b58cd5a8ef26232bd8",
+      "purpose": "Releases the floor rendering buffer and clears its owner pointer.",
+      "direct_call_site": "0x00430BA0"
+    },
+    {
+      "name": "InitializeNativeAudioPlayback_4311F0",
+      "address": "0x004311F0",
+      "size": 126,
+      "sha256": "444c0bbfe10820da3e50d4cfbffc7f620890f5e957eda0f81b678c8573f9fc2c",
+      "purpose": "Initializes the original playback context and audio services.",
+      "direct_call_site": "0x004310BD"
+    },
+    {
+      "name": "ReleasePlaybackAudioContext_431270",
+      "address": "0x00431270",
+      "size": 29,
+      "sha256": "bcba3477834ab71bf181ccdaee44a4ead5ebc7abdc7e7a99fa88eeb20d7e7636",
+      "purpose": "Releases the original audio playback context.",
+      "direct_call_site": "0x004311E5"
+    },
+    {
+      "name": "StopPlaybackAudioVoices_431290",
+      "address": "0x00431290",
+      "size": 21,
+      "sha256": "a23448581a7db9266cb0d41c0d9101ccddf0bebd5d9a4dfa660bd52633e8f0be",
+      "purpose": "Stops the voices attached to the active playback context.",
+      "direct_call_site": "0x004312B0"
+    },
+    {
+      "name": "StopClientPlayback_4312B0",
+      "address": "0x004312B0",
+      "size": 15,
+      "sha256": "16c28661317c7872031cddb953d4e01fa6023c2a5283c181f8e2dd22042b25f1",
+      "purpose": "Stops the client playback services for shutdown.",
+      "direct_call_site": "0x004311B5"
+    },
+    {
+      "name": "UpdateClientAudio_4312C0",
+      "address": "0x004312C0",
+      "size": 100,
+      "sha256": "0744a141413d5770f2ee4124e8c5559dcc054cf0e82d19001fe81fe1a3362d20",
+      "purpose": "Services the audio timers and advances dialog and music at their update interval.",
+      "direct_call_site": "0x0040AE20"
+    },
+    {
+      "name": "InitTextInputHelper_431370",
+      "address": "0x00431370",
+      "size": 12,
+      "sha256": "0a6a691ac069efc1cc8c72ad4862d4b6f4163be5e2c2bc99b1fb4ccd073fe689",
+      "purpose": "Initializes the original helper used by text input.",
+      "direct_call_site": "0x004015A1"
+    },
+    {
+      "name": "ReleaseTextInputHelpers_431380",
+      "address": "0x00431380",
+      "size": 16,
+      "sha256": "4098cde6e8a13874035d3e9e992aa70743ea370bb87693c9132f2cf089a6b531",
+      "purpose": "Releases the original text input helper and text line buffer.",
+      "direct_call_site": "0x00401A7B"
+    },
+    {
+      "name": "InitScreenParticles_431390",
+      "address": "0x00431390",
+      "size": 79,
+      "sha256": "29f0cd7b0fc0c446e7ee8e2889bba25067ee85cdc35d06bd5ae12ae0a50c300d",
+      "purpose": "Allocates the screen particle state and prepares it for drawing.",
+      "direct_call_site": "0x00401650"
+    },
+    {
+      "name": "LoadScreenParticlePalette_4313E0",
+      "address": "0x004313E0",
+      "size": 233,
+      "sha256": "72a9a79d06f2c454db5cd0f06eb4f990d7f241176112c02566155cec1fef51c1",
+      "purpose": "Loads the color values used by the screen particle effect.",
+      "direct_call_site": "0x004313D4"
+    },
+    {
+      "name": "FreeScreenParticles_4314D0",
+      "address": "0x004314D0",
+      "size": 49,
+      "sha256": "ab8c4db65f61b355ea44ad4351de1b322c34a276a35ba58e2b8a3087d730b78d",
+      "purpose": "Releases the storage used by the screen particles.",
+      "direct_call_site": "0x00401A71"
+    },
+    {
+      "name": "ResetScreenParticles_431510",
+      "address": "0x00431510",
+      "size": 43,
+      "sha256": "244b53366ffc3d7080b8ba3f4139b5321896a19b03d6668a813918d1b8ccd8aa",
+      "purpose": "Resets the screen particle list state.",
+      "direct_call_site": "0x0044F313"
+    },
+    {
+      "name": "StoreClientServerEndpoint_431790",
+      "address": "0x00431790",
+      "size": 25,
+      "sha256": "c239dce746968e0e1ff6b0832185214d9b25625e736f4516cfebf32efdfb3a7e",
+      "purpose": "Stores the server address and port for the client connection.",
+      "direct_call_site": "0x0043B3C0"
+    },
+    {
+      "name": "ReadLegacyConfig_4317B0",
+      "address": "0x004317B0",
+      "size": 209,
+      "sha256": "8d1b0007ad9cb4fe3ad3bca4d8f454ea9776d65fc54c9c846fe2604d601cd679",
+      "purpose": "Opens the legacy settings file and applies the requested config sections.",
+      "direct_call_site": "0x004C3AE6"
+    },
+    {
+      "name": "ParseLegacyConfigSettings_431890",
+      "address": "0x00431890",
+      "size": 1831,
+      "sha256": "5965ee8e503135e6cb3517173d4fe4c73030a55b65dc64326801c28baf9b2c48",
+      "purpose": "Reads and applies the original client and server settings lines from the legacy file.",
+      "direct_call_site": "0x004317D8"
+    },
+    {
+      "name": "ApplyLegacyMapCycleIndex_432C70",
+      "address": "0x00432C70",
+      "size": 57,
+      "sha256": "2f98b3fb2b152fe353b332ade72f7d9e750141339479dedbf23ea8320dabbac0",
+      "purpose": "Applies the configured map rotation index to the matching game mode.",
+      "direct_call_site": "0x00431F90"
+    },
+    {
+      "name": "ApplyLegacyAudioVolume_432CB0",
+      "address": "0x00432CB0",
+      "size": 91,
+      "sha256": "60c7fc00488e75429f8026d4afa26376be0ff298d367d2eb3ede8ebf58268612",
+      "purpose": "Parses and clamps the configured volume for the selected audio channel.",
+      "direct_call_site": "0x004319A0"
+    },
+    {
+      "name": "ApplyLegacyModeLimits_432D10",
+      "address": "0x00432D10",
+      "size": 105,
+      "sha256": "996773abfd2429772f97063cdf332fd5ec814037d058e6bf216cf371ba3f4463",
+      "purpose": "Applies the comma-separated config limits to the game modes in original table order.",
+      "direct_call_site": "0x00431CE6"
+    },
+    {
+      "name": "ParseLegacyConfigServerFilter_432E50",
+      "address": "0x00432E50",
+      "size": 510,
+      "sha256": "8d576a75a3583e7ae255a91e20873d0fc52ba9099fd79e9a4de3c646c221f6cb",
+      "purpose": "Reads the stored fields for the selected server browser filter.",
+      "direct_call_site": "0x00431CBF"
+    },
+    {
+      "name": "ParseLegacyConfigHotkeys_4331E0",
+      "address": "0x004331E0",
+      "size": 163,
+      "sha256": "90d03d8761aec6f0d949ca6e8af1501e489bb13d80f468299c894c963bdc3f68",
+      "purpose": "Reads the hotkey configuration block and dispatches its binding lines.",
+      "direct_call_site": "0x0043180F"
+    },
+    {
+      "name": "WriteLegacyConfig_433290",
+      "address": "0x00433290",
+      "size": 66,
+      "sha256": "e0632fa6425a26702663821981f78eb5ea144c1eaf8bf71309134c6fcbc94dda",
+      "purpose": "Writes the legacy configuration file through its section writers.",
+      "direct_call_site": "0x00431871"
+    },
+    {
+      "name": "FormatLegacyConfigScoreLimits_4337B0",
+      "address": "0x004337B0",
+      "size": 104,
+      "sha256": "535c158b17b898995a59591bdb568631fb7256dad103e331844f77af34f77f94",
+      "purpose": "Formats the game modes' score limits in the original config order.",
+      "direct_call_site": "0x00433596"
+    },
+    {
+      "name": "FormatLegacyConfigTimeLimits_433820",
+      "address": "0x00433820",
+      "size": 104,
+      "sha256": "0b897d4a7c8b2b85e78c06f866b7859ccd11138756ea465d94b55dd018ee00aa",
+      "purpose": "Formats the game modes' time limits in the original config order.",
+      "direct_call_site": "0x004335A7"
+    },
+    {
+      "name": "EncodeLegacyConfigServerName_433890",
+      "address": "0x00433890",
+      "size": 58,
+      "sha256": "8da96456482b9b3b4214675a84166ce3dda77b57d6e9592b38cf3386ab597d4f",
+      "purpose": "Converts spaces in the server name to underscores for the legacy config record.",
+      "direct_call_site": "0x004333C9"
+    },
+    {
+      "name": "ResetRenderStateAndPalette_4338D0",
+      "address": "0x004338D0",
+      "size": 836,
+      "sha256": "2757a301418e43ad315c82749841d8f045f5a8a986f4dcae3659fe34db699a16",
+      "purpose": "Initializes the render state, display palette and material colors.",
+      "direct_call_site": "0x00444A28"
+    },
+    {
+      "name": "ReleaseRenderPaletteResources_433C20",
+      "address": "0x00433C20",
+      "size": 164,
+      "sha256": "37121fa6947f1a7f9e9f28cb97f330f115c9c1ea55f34b70a5edf9d7c8bb0abf",
+      "purpose": "Releases the original renderer's palette-related resources and clears the applied palette flag.",
+      "direct_call_site": "0x00444C7B"
+    },
+    {
+      "name": "SetColorMultiplierAndIntensityRGB_433CD0",
+      "address": "0x00433CD0",
+      "size": 353,
+      "sha256": "1ce91d21f9abcddfd7da797891c2917e239a73f628682b74cde67985b2477d86",
+      "purpose": "Sets the RGB channel multipliers and their intensity for drawing.",
+      "direct_call_site": "0x00433E6C"
+    },
+    {
+      "name": "SetPackedColorMultiplierAndIntensity_433E40",
+      "address": "0x00433E40",
+      "size": 53,
+      "sha256": "e3af8367db894673a8d00f108b6acffb8bab8cb631da578fa7860f94771bae6b",
+      "purpose": "Unpacks the supplied render color and sets the channel multiplier and intensity.",
+      "direct_call_site": "0x004C4A85"
+    },
+    {
+      "name": "SetSecondaryRenderRGB_433E80",
+      "address": "0x00433E80",
+      "size": 65,
+      "sha256": "9851f2cdaea67f153a0df4ce528357b0015e92b8a8d6753baf346067a53aaae6",
+      "purpose": "Stores the secondary RGB color used by the renderer.",
+      "direct_call_site": "0x00433EFC"
+    },
+    {
       "name": "setParticleColor_433F10",
       "address": "0x00433F10",
       "size": 302,
       "sha256": "3a03a60a6dc2f145847a26931c1d688b1c7f45f37137b89954c484710afdb2b8",
       "purpose": "Stores the low byte of each particle RGB argument in the current renderer and updates the optional SIMD color lanes."
+    },
+    {
+      "name": "SetRayHaloColor_434040",
+      "address": "0x00434040",
+      "size": 53,
+      "sha256": "5471662de7c501f24291dc7507faa91a29d6f3af3ab194ed895161e27237b444",
+      "purpose": "Unpacks the supplied color and sets the halo RGB components.",
+      "direct_call_site": "0x0049CD9F"
+    },
+    {
+      "name": "SetRenderParticleRadius_434080",
+      "address": "0x00434080",
+      "size": 17,
+      "sha256": "0c65a33b5ed79e4d3d75a55cb14e58067ab85549405eeef57ed52a765e682510",
+      "purpose": "Stores the radius used to draw render particles.",
+      "direct_call_site": "0x0049CDA9"
+    },
+    {
+      "name": "SetMaterialRGB_4340A0",
+      "address": "0x004340A0",
+      "size": 292,
+      "sha256": "9f39f01c32e13dd6c2639a414ace934e9420aa5c811bbbd5d3f2911d14269419",
+      "purpose": "Updates the material slot and its derived color values.",
+      "direct_call_site": "0x00433AE6"
     },
     {
       "name": "setPackedMaterial_4341D0",
@@ -3713,11 +4265,91 @@
       "purpose": "Dispatches RGB packing into the full secondary color word at renderer offset 244."
     },
     {
+      "name": "PackRenderRGB_4344A0",
+      "address": "0x004344A0",
+      "size": 48,
+      "sha256": "4079c253662e1be2fafd1fb251a3a1cf950158aa7214128e7b33843c4223888f",
+      "purpose": "Converts the RGB components to the current packed render color.",
+      "direct_call_site": "0x004313EF"
+    },
+    {
+      "name": "EnableDrawAlpha_434560",
+      "address": "0x00434560",
+      "size": 18,
+      "sha256": "a1d584f3ba5ca96f59b19e1e405129b7623055a61d4299599da90e5d8fc28eed",
+      "purpose": "Sets the render flag that controls alpha blending.",
+      "direct_call_site": "0x004C4B64"
+    },
+    {
+      "name": "SetDrawAlpha_434580",
+      "address": "0x00434580",
+      "size": 104,
+      "sha256": "cb29fe0ad63010c325c753c6931f51b58812ef0c8751b2e8bc9453935d3f9bb6",
+      "purpose": "Sets the alpha value and updates its derived render constants.",
+      "direct_call_site": "0x004C4BB4"
+    },
+    {
+      "name": "SetColorMultiplication_4345F0",
+      "address": "0x004345F0",
+      "size": 14,
+      "sha256": "7c5ed4dbddaa66df91a4c1e21ef5424fe14b46495d7537b095ef1a925f55a1f4",
+      "purpose": "Sets the renderer's color multiplication state.",
+      "direct_call_site": "0x004C4AC0"
+    },
+    {
+      "name": "SetColorization_434600",
+      "address": "0x00434600",
+      "size": 14,
+      "sha256": "2b9789802d2446fbcbc631cb62a4060a2f7c3026904a21948bdc63a8e7b2eb19",
+      "purpose": "Sets the renderer's colorization state.",
+      "direct_call_site": "0x004C4A7A"
+    },
+    {
+      "name": "LoadRenderPalette_4347F0",
+      "address": "0x004347F0",
+      "size": 48,
+      "sha256": "9fe1e9e0d6f65e84c545caa3bc0c9ba39137b08d021acadfbeebe90ba006633d",
+      "purpose": "Installs the packed render palette and updates the transparency key color.",
+      "direct_call_site": "0x00433AA0"
+    },
+    {
+      "name": "SetRenderLightColor_434990",
+      "address": "0x00434990",
+      "size": 48,
+      "sha256": "6cbd9856a52ddbcc052680f41f5281140d6b2b22eacdcfe681cc6cfa3576f895",
+      "purpose": "Stores the red, green and blue components of the render light color.",
+      "direct_call_site": "0x00421C57"
+    },
+    {
       "name": "setRenderAmbientColor_4349C0",
       "address": "0x004349C0",
       "size": 49,
       "sha256": "c19fa923803dfc95235caa5c762f879d57e73cf929d4246d2e8b79ceabe851f1",
       "purpose": "Stores three DWORD ambient channels at renderer offsets 0xF8, 0xFC and 0x100. PE32 file offset 0x0349C0."
+    },
+    {
+      "name": "RebuildSortedRenderPalette_435040",
+      "address": "0x00435040",
+      "size": 154,
+      "sha256": "22c485e02979e546a03c40806bde730091f1b1fae81271286204c6507c2d8450",
+      "purpose": "Builds the display palette's sorted RGB table and preserves the original indices.",
+      "direct_call_site": "0x00434811"
+    },
+    {
+      "name": "ExpandRenderPaletteRGB_435120",
+      "address": "0x00435120",
+      "size": 48,
+      "sha256": "94200eaf71adf430b635e3d9013827c591b5ec9fa1a28c2a6ffbb924a68bb7e4",
+      "purpose": "Expands packed RGB triples into the original renderer palette entries.",
+      "direct_call_site": "0x00434804"
+    },
+    {
+      "name": "PackRenderPaletteRGB_435150",
+      "address": "0x00435150",
+      "size": 39,
+      "sha256": "3e6e4ffac07fe96185a4ce6f75a8523065284bd95a31d626ed7e38f3083ea91e",
+      "purpose": "Packs the renderer palette entries into RGB triples.",
+      "direct_call_site": "0x00433AB4"
     },
     {
       "name": "packRGB555_4351C0",

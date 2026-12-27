@@ -63,6 +63,37 @@
       "purpose": "tokenize with a byte delimiter bitmap and thread-local continuation pointer, skipping consecutive delimiters and returning null for an exhausted nonempty-token stream"
     },
     {
+      "name": "WindowsCRTStartup_402644",
+      "address": "0x00402644",
+      "size": 301,
+      "sha256": "98453fc27810cfd8d2feac30f8e671ad1b36ccba059f23940a07188afbc45261",
+      "purpose": "Initialize the Windows C runtime, load process startup arguments, call WinMain and handle exit and startup exceptions."
+    },
+    {
+      "name": "ExitAfterCRTStartupFailure_402771",
+      "address": "0x00402771",
+      "size": 36,
+      "sha256": "c03f7b35eb7ed47189b1196121b323b1951cd6c20d9ae275b4901258384f9301",
+      "purpose": "Report a startup error and exit the process through the original Windows import.",
+      "direct_call_site": "0x004026A9"
+    },
+    {
+      "name": "InitializeCRTThreadData_402795",
+      "address": "0x00402795",
+      "size": 84,
+      "sha256": "aaf38314366630ceb868ff1ce64e859b6eedfedc232f7ca45f222c473d787e15",
+      "purpose": "Allocate the runtime TLS slot and initialize the first thread's CRT record.",
+      "direct_call_site": "0x004026AF"
+    },
+    {
+      "name": "InitializeCRTThreadRecord_4027E9",
+      "address": "0x004027E9",
+      "size": 19,
+      "sha256": "8ffdb0512e7af6fdd9b43e2de2f82e1afdf5fcbc15a15e5871f0ce96c3cabfd3",
+      "purpose": "Initialize the runtime thread data's locale and default state.",
+      "direct_call_site": "0x004027CE"
+    },
+    {
       "name": "gameplay_precision_53_4031F2",
       "address": "0x004031F2",
       "size": 18,
@@ -10002,6 +10033,14 @@
       "direct_call_site": "0x0042EBF7"
     },
     {
+      "name": "AppendPlatformDiagnosticWarning_4517A0",
+      "address": "0x004517A0",
+      "size": 173,
+      "sha256": "7ad0f8036ad20b0982957abd33062271babfd595342d1a950147766ced7e80ed",
+      "purpose": "Add the formatted warning to the diagnostic log and the in-memory history.",
+      "direct_call_site": "0x0047D723"
+    },
+    {
       "name": "InitializeAudioEventService_451850",
       "address": "0x00451850",
       "size": 207,
@@ -15754,6 +15793,14 @@
       "purpose": "Destroys the General panel, clears its root, and closes Performance Options."
     },
     {
+      "name": "RefreshServerGeneralOptions_4AD840",
+      "address": "0x004AD840",
+      "size": 366,
+      "sha256": "0546c76f3a59f1c6396eac11c4faee6eb86c0235c7351fbe495378fa511724ce",
+      "purpose": "Refresh the rules and controls for the visible server general panel.",
+      "direct_call_site": "0x00442D74"
+    },
+    {
       "name": "SpawnSampledOrangeGlows_4AEEA0",
       "address": "0x004AEEA0",
       "size": 43,
@@ -16460,6 +16507,14 @@
       "sha256": "b74487080282d6707b83eefe9213bb7475e554ac2313af6f210308f8c92755c0",
       "purpose": "Refreshes the controls of an open Advanced server options pane from the supplied settings.",
       "direct_call_site": "0x00459C68"
+    },
+    {
+      "name": "RefreshAdvancedServerOptions_4BDF90",
+      "address": "0x004BDF90",
+      "size": 55,
+      "sha256": "4978df6137b5c820b70aed10bcc9ffdf52480d517a7c0630f7a0e0ec4ab8e9e1",
+      "purpose": "Apply the advanced filters from the settings record and dispatch to the active tab's refresh callback.",
+      "direct_call_site": "0x004BDF7E"
     },
     {
       "name": "CloseServerPerformanceOptions_4BE610",
@@ -40253,6 +40308,46 @@
       "purpose": "the complete Quest monster-spawn registry lifecycle through 0050E29F: pool allocation and reset, timed visibility culling, generator placement admission, spawn-link registration, glyph inventory attachment, unlinking, and deletion cleanup"
     },
     {
+      "name": "ResetMonsterSpawnRegistry_50D7E0",
+      "address": "0x0050D7E0",
+      "size": 57,
+      "sha256": "fb74289bff4fdfc6fe898ea72f019b707af685d4d82617d4ebac0da2bd218ac4",
+      "purpose": "Reset the spawn lists and both allocation pools.",
+      "direct_call_site": "0x004D1586"
+    },
+    {
+      "name": "FreeMonsterSpawnRegistry_50D820",
+      "address": "0x0050D820",
+      "size": 61,
+      "sha256": "9db431a6a6b91082df8814aae61f1ac27906b8fad73b7e8f8e21da181bf6c40a",
+      "purpose": "Release the monster spawn registry's pools and clear its list state.",
+      "direct_call_site": "0x004D3272"
+    },
+    {
+      "name": "ReleaseMonsterSpawnRegistration_50E140",
+      "address": "0x0050E140",
+      "size": 99,
+      "sha256": "71b09967c87f601a034f668257b81feb39538b480450899e65d8a2b794569757",
+      "purpose": "Release the monster's active generator count and remove its linked spawn record.",
+      "direct_call_site": "0x00501647"
+    },
+    {
+      "name": "ReleaseSpawnRegistrationUnlessZombie_50E1E0",
+      "address": "0x0050E1E0",
+      "size": 34,
+      "sha256": "139235444adf6a0295c9914230b47eb530e3b2feea89759418bea92d541964e1",
+      "purpose": "Release spawn ownership for a valid monster that does not have the zombie exemption.",
+      "direct_call_site": "0x0050A3EF"
+    },
+    {
+      "name": "DeleteTrackedMonsterSpawn_50E210",
+      "address": "0x0050E210",
+      "size": 134,
+      "sha256": "f0a8f3bf07b8717d396fdb6d31071c21b705734a3e5ef1a9d6cb53c821c7d030",
+      "purpose": "Queue the tracked Bomber's glyph for deletion and remove the monster from its spawn registry.",
+      "direct_call_site": "0x004E5D44"
+    },
+    {
       "name": "nox_xxx_registerShopClasses_50E2A0",
       "address": "0x0050E2A0",
       "size": 96,
@@ -47821,6 +47916,14 @@
       "purpose": "the exact decoded direct rel32 call from player armor equip that applies live item engage effects and discards the machine return register"
     },
     {
+      "name": "FindEquippedArmorOfSameSubclass_53E7B0",
+      "address": "0x0053E7B0",
+      "size": 64,
+      "sha256": "ceebf53aaa4366ad43070819726d184b16b25cf8b653861d902af229b7d62460",
+      "purpose": "Find the owner's equipped armor matching the full subclass of the given armor.",
+      "direct_call_site": "0x0053E69B"
+    },
+    {
       "name": "nox_xxx_pickupDefault_4F31E0_call_53E904",
       "address": "0x0053E904",
       "size": 5,
@@ -49880,6 +49983,22 @@
       "purpose": "the complete MonsterGenerator runtime through 0054F37F: rate and active-limit update, player-relative placement, collision and visibility checks, template creature cloning, health initialization, spawn registration, script callback, effects, and inventory/equipment cloning"
     },
     {
+      "name": "PickMonsterGeneratorSpawnPosition_54EBA0",
+      "address": "0x0054EBA0",
+      "size": 427,
+      "sha256": "9e6401b0dfc918b771e7a1517efc04551295e84ff3ff5d40615f720afced22f2",
+      "purpose": "Try to choose a valid spawn position for the generator and supplied creature template.",
+      "direct_call_site": "0x0054EB52"
+    },
+    {
+      "name": "SpawnMonsterFromGenerator_54F070",
+      "address": "0x0054F070",
+      "size": 571,
+      "sha256": "672cf737e4544aac1d8859df50e123ab3db03b76375bb92465fbcfd493e43673",
+      "purpose": "Create and initialize the selected creature at the supplied location and update the generator's active count.",
+      "direct_call_site": "0x0054EB66"
+    },
+    {
       "name": "HarpoonUpdate_54F380",
       "address": "0x0054F380",
       "size": 953,
@@ -49971,11 +50090,35 @@
       "purpose": "Skips slot 31, checks that the first sample is positive as a signed DWORD, and reloads the slot and sample for a wrapping sum followed by signed division."
     },
     {
+      "name": "SortSmallPartition_5663A3",
+      "address": "0x005663A3",
+      "size": 78,
+      "sha256": "e9602fb435ba6e492a49997a9809e95763bc31dcb8f36acdd7a1bdd6620b72de",
+      "purpose": "Sort a short range of records using the caller's comparison and record width.",
+      "direct_call_site": "0x005662A5"
+    },
+    {
+      "name": "SwapSortRecords_5663F1",
+      "address": "0x005663F1",
+      "size": 44,
+      "sha256": "8cc073e4161c512ba0dc2a7bb381d401f4f08e67cba8d2176b495fd552a36df1",
+      "purpose": "Exchange two records through their byte spans for the original CRT sorter.",
+      "direct_call_site": "0x005662D8"
+    },
+    {
       "name": "original_color_light_acos_566D00",
       "address": "0x00566D00",
       "size": 204,
       "sha256": "610dc2ab9838ccf508e6333a1fbcc6a77a2b2df6ebc4e1c125db95e57627809c",
       "purpose": "Unchanged original color-light direction checkpoint: acos; gameplay precision53/chop with CRT acos temporarily selecting nearest; checked static lookup and process math-error policy boundaries are documented in the fixture."
+    },
+    {
+      "name": "ComputeArcCosineFromX87Stack_566D1D",
+      "address": "0x00566D1D",
+      "size": 174,
+      "sha256": "09b4160c237a1bfbf024934a4a7b1642c764893e34fc3ba464bbdf3a76a43099",
+      "purpose": "Compute arc cosine using the incoming x87 argument and pass special values through the CRT math helpers.",
+      "direct_call_site": "0x00566D0B"
     },
     {
       "name": "nox_x87_trunc_signed_qword_566DCC",
@@ -50013,6 +50156,14 @@
       "purpose": "Selects the wide character digit and alphanumeric classification masks used by the edit field."
     },
     {
+      "name": "IsWideAlphanumericCharacter_567C45",
+      "address": "0x00567C45",
+      "size": 17,
+      "sha256": "01363f24783fad730b8c32e6834b45b298cef90c53057f5288d99a0242d40931",
+      "purpose": "Test the original wide-character alphabetic and decimal digit classes for the entry field.",
+      "direct_call_site": "0x00487F4A"
+    },
+    {
       "name": "formatFixedNumber_568B45",
       "address": "0x00568B45",
       "size": 85,
@@ -50046,6 +50197,14 @@
       "size": 192,
       "sha256": "19254c50b6f16141cbd7e3955573b9ab238dfa774fa5cba5d117faa4b08b7c64",
       "purpose": "Unchanged original color-light direction checkpoint: CRT-acos-support; gameplay precision53/chop with CRT acos temporarily selecting nearest; checked static lookup and process math-error policy boundaries are documented in the fixture."
+    },
+    {
+      "name": "ReadX87ArgumentExponent_56A108",
+      "address": "0x0056A108",
+      "size": 22,
+      "sha256": "4adcaaeddff7fc3980a56d0f0bd062f443e97ac27181910e7fc475851b93b5d9",
+      "purpose": "Read the binary64 exponent and preserve the high word when the exponent signals infinity or NaN.",
+      "direct_call_site": "0x00566D06"
     },
     {
       "name": "roundFixedDecimalDigits_56C170",
@@ -55073,6 +55232,13 @@
       "sha256": "90a90ec2f7b610d9342457b2de2dd8030d7340d1d6ad6956b6ce8681c2421cdf",
       "purpose": "Four case targets for the unsigned elevator state dispatch in ElevatorUpdate_53B5D0.",
       "executable_section": true
+    },
+    {
+      "name": "windowsCRTStartupScopeTable_581460",
+      "address": "0x00581460",
+      "size": 12,
+      "sha256": "6793a05be80ff4425e33bd63a7d152ab173ba59cb1003dfddf6bc3c61664c22c",
+      "purpose": "Original top-level CRT startup scope with filter and exception handler addresses."
     },
     {
       "name": "frameClockMillisToSeconds_58308C",

@@ -47,7 +47,7 @@ func sub_4BDF70(settings *C.int) C.int {
 
 //export sub_4BDF90
 func sub_4BDF90(settings *C.int) C.int {
-	return C.int(refreshAdvancedServerOptions((*server.GameSettingsRecord)(unsafe.Pointer(settings))))
+	return C.int(refreshAdvancedServerOptions_4BDF90((*server.GameSettingsRecord)(unsafe.Pointer(settings))))
 }
 
 func init() {

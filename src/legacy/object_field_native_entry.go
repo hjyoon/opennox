@@ -92,7 +92,8 @@ func nox_xxx_npcSetItemEquipFlags_4E4B20(ptr, item *nox_object_t, equipped C.int
 
 //export nox_xxx_armorHaveSameSubclass_53E7B0
 func nox_xxx_armorHaveSameSubclass_53E7B0(owner *C.nox_object_t, item *C.object_field_const_object_t) *C.nox_object_t {
-	return (*C.nox_object_t)(asObjectC(objectFieldSameArmor53E7B0(asObjectS((*nox_object_t)(owner)), asObjectS((*nox_object_t)(unsafe.Pointer(item))))))
+	equipped := findEquippedArmorOfSameSubclass_53E7B0(asObjectS((*nox_object_t)(owner)), asObjectS((*nox_object_t)(unsafe.Pointer(item))))
+	return (*C.nox_object_t)(asObjectC(equipped))
 }
 
 //export nox_xxx_netGetUnitCodeCli_578B00

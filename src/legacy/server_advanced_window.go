@@ -133,10 +133,10 @@ func refreshOpenAdvancedServerOptions_4BDF70(settings *server.GameSettingsRecord
 	if advancedServerWindow == nil {
 		return 0
 	}
-	return refreshAdvancedServerOptions(settings)
+	return refreshAdvancedServerOptions_4BDF90(settings)
 }
 
-func refreshAdvancedServerOptions(settings *server.GameSettingsRecord) int32 {
+func refreshAdvancedServerOptions_4BDF90(settings *server.GameSettingsRecord) int32 {
 	if settings == nil {
 		return 0
 	}

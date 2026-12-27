@@ -118,7 +118,7 @@ func armorPickup53E7F0(owner, item *server.Object, reportPickup, reportEquip int
 		return 0
 	}
 	if owner.ObjClass.Has(object.ClassPlayer) {
-		equipped := objectFieldSameArmor53E7B0(owner, item)
+		equipped := findEquippedArmorOfSameSubclass_53E7B0(owner, item)
 		update := owner.UpdateDataPlayer()
 		if !world.Players.IsPlayerSaveLoading_419E60(owner) && shouldEquipPickedArmor53E7F0(item, equipped, update) {
 			playerArmorEquip53E650(owner, item, reportEquip, false)

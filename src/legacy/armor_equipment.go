@@ -77,7 +77,7 @@ func playerArmorEquip53E650(owner, item *server.Object, report int32, playSound 
 	if update == nil || update.Player == nil {
 		return 0
 	}
-	equipped := objectFieldSameArmor53E7B0(owner, item)
+	equipped := findEquippedArmorOfSameSubclass_53E7B0(owner, item)
 	if !PlayerClassCanUseItem_57B3D0(item, update.Player.PlayerClass()) {
 		return rejectEquipment(owner, "armor.c:ArmorEquipClassFail", playSound)
 	}
@@ -137,7 +137,7 @@ func npcArmorEquip53E520(owner, item *server.Object, recalculate, dequipConflict
 		item.Flags().Has(object.FlagEquipped) || !inventoryHasEquipment(owner, item) {
 		return 0
 	}
-	if equipped := objectFieldSameArmor53E7B0(owner, item); equipped != nil {
+	if equipped := findEquippedArmorOfSameSubclass_53E7B0(owner, item); equipped != nil {
 		npcArmorDequip53E3A0(owner, equipped, recalculate)
 	}
 	item.ObjFlags |= object.FlagEquipped
@@ -155,7 +155,7 @@ func npcArmorEquip53E520(owner, item *server.Object, recalculate, dequipConflict
 	return 1
 }
 
-func objectFieldSameArmor53E7B0(owner, item *server.Object) *server.Object {
+func findEquippedArmorOfSameSubclass_53E7B0(owner, item *server.Object) *server.Object {
 	for it := owner.InvFirstItem; it != nil; it = it.InvNextItem {
 		if it.Flags().Has(object.FlagEquipped) && it.ObjClass.Has(object.ClassArmor) && it.ObjSubClass == item.ObjSubClass {
 			return it

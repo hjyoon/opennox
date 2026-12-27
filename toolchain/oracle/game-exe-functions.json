@@ -1833,6 +1833,94 @@
       "purpose": "Copies 58 live rules bytes into the published record beginning at 0062F13F. PE32 file offset 0x0166B8."
     },
     {
+      "name": "ServerAccessListHead_416720",
+      "address": "0x00416720",
+      "size": 78,
+      "sha256": "afb5f81338cc37c39eb3be965ba41c86764c6331810bebf3d7b6946429405fe9",
+      "purpose": "Initializes the access list heads on first use and returns the selected allow or ban list head.",
+      "direct_call_site": "0x004D2DE5"
+    },
+    {
+      "name": "AddServerBan_416770",
+      "address": "0x00416770",
+      "size": 165,
+      "sha256": "ecfa79453e8fe7821fab18c78220db2db2890dd30a827f51777cf75e933743b0",
+      "purpose": "Appends a banned user with the given name, serial identifier and optional expiry.",
+      "direct_call_site": "0x004E4351"
+    },
+    {
+      "name": "RemoveBannedUserAt_416820",
+      "address": "0x00416820",
+      "size": 59,
+      "sha256": "0f36b1712165de8f74a1f59d49a17f1d8673952bea2c2fbcdcba7f341a037a6f",
+      "purpose": "Finds the indexed entry of the ban list and removes it.",
+      "direct_call_site": "0x0041675B"
+    },
+    {
+      "name": "RemoveAllowedUserAt_416860",
+      "address": "0x00416860",
+      "size": 59,
+      "sha256": "2d5695fab50f0ab161b30538c36dc11226a2a222f8fe8edb79609f9a6f1c9730",
+      "purpose": "Finds the indexed entry of the allow list and removes it.",
+      "direct_call_site": "0x004550FE"
+    },
+    {
+      "name": "AddAllowedUser_4168A0",
+      "address": "0x004168A0",
+      "size": 51,
+      "sha256": "53e42a831ff79e7344099237405ad3e6652b6abe787b72dd24ab13d6bce09c33",
+      "purpose": "Appends a named account to the server allow list.",
+      "direct_call_site": "0x004E43DA"
+    },
+    {
+      "name": "FirstAllowedUser_4168E0",
+      "address": "0x004168E0",
+      "size": 14,
+      "sha256": "c4fed4380aa4e3923b62b83252be4556631537ff113b17f82e16c4b23f69f842",
+      "purpose": "Returns the first account entry of the server allow list.",
+      "direct_call_site": "0x00416862"
+    },
+    {
+      "name": "NextAllowedUser_4168F0",
+      "address": "0x004168F0",
+      "size": 14,
+      "sha256": "aa9e67805f323f39b5492e1d3f101ac4b71879b418012d0f8f710db3c197be3d",
+      "purpose": "Advances to the next account entry of the server allow list.",
+      "direct_call_site": "0x00416879"
+    },
+    {
+      "name": "FirstBannedUser_416900",
+      "address": "0x00416900",
+      "size": 14,
+      "sha256": "04618b7fbd06a77afbca3503e74408bb2415619d91187ebeefec5d348f07ddc8",
+      "purpose": "Returns the first account entry of the server ban list.",
+      "direct_call_site": "0x00416724"
+    },
+    {
+      "name": "NextBannedUser_416910",
+      "address": "0x00416910",
+      "size": 14,
+      "sha256": "f3af6062e91fa817a882ec5ce540c9420cb1c72abdc0fb058ec2976f9a8cf240",
+      "purpose": "Advances to the next account entry of the server ban list.",
+      "direct_call_site": "0x00416731"
+    },
+    {
+      "name": "LoadServerAccessLists_416920",
+      "address": "0x00416920",
+      "size": 34,
+      "sha256": "994d360402090955c9d855e2fec532f71fd7ec73bf47d75f8e19c5d35c0167bd",
+      "purpose": "Initializes the allow and ban lists and loads the persisted access records.",
+      "direct_call_site": "0x004D1783"
+    },
+    {
+      "name": "SaveAndReleaseServerAccessLists_416950",
+      "address": "0x00416950",
+      "size": 98,
+      "sha256": "9f6f4a987c00e24db766f3aca16ad42100ea6af47bc3a898aa07c2304440f348",
+      "purpose": "Writes the server access records and releases the list entries.",
+      "direct_call_site": "0x004D327C"
+    },
+    {
       "name": "resetFrameClock_416D40",
       "address": "0x00416D40",
       "size": 42,
@@ -1852,6 +1940,606 @@
       "size": 78,
       "sha256": "0e7fab30c030333e2dee24f1b929ae98424a56f2536a502a17bdd9188aee5825",
       "purpose": "Calculate the signed low-DWORD delay from the original millisecond scale and call Sleep only when positive."
+    },
+    {
+      "name": "PlayerByName_4170D0",
+      "address": "0x004170D0",
+      "size": 71,
+      "sha256": "6178ebdf830a3d380a2445d8358ea2664d17fb6baa5faa092478ca4e853a0356",
+      "purpose": "Searches the player roster for the requested name.",
+      "direct_call_site": "0x004557A5"
+    },
+    {
+      "name": "MarkMinimapObject_417190",
+      "address": "0x00417190",
+      "size": 219,
+      "sha256": "e032294551903526b8641a3b83146d5dc918d2b60fcdbf6c3d11f39a967df8f0",
+      "purpose": "Marks an object in a player's minimap tracking list and applies the supplied reason bits.",
+      "direct_call_site": "0x004174D1"
+    },
+    {
+      "name": "MinimapTrackedObjectCount_417270",
+      "address": "0x00417270",
+      "size": 70,
+      "sha256": "9ede2fd1eddfc5f369739cecf35e183b9d615fc2e70191a74aa4832354fc979f",
+      "purpose": "Counts the objects in a player's minimap tracking list.",
+      "direct_call_site": "0x00519724"
+    },
+    {
+      "name": "NextMinimapObject_4172C0",
+      "address": "0x004172C0",
+      "size": 62,
+      "sha256": "a2f7b490308f2a57eb364eb24cdd8bed6a9deccef6227897dfeeb147613324eb",
+      "purpose": "Returns the selected tracked object and advances the circular minimap position.",
+      "direct_call_site": "0x00519788"
+    },
+    {
+      "name": "UnmarkMinimapObject_417300",
+      "address": "0x00417300",
+      "size": 202,
+      "sha256": "b8d90ca755d4465fffef029ad7633a308888739fa4c7a15416d1d6d961c8ea66",
+      "purpose": "Removes the specified tracking reasons or unlinks the marker once all reasons have cleared.",
+      "direct_call_site": "0x0041744D"
+    },
+    {
+      "name": "PlayerMinimapTracksObject_4173D0",
+      "address": "0x004173D0",
+      "size": 85,
+      "sha256": "53cb496cb7bebdf06d542195b7b0d8b1105e935acc1cd24c838fc309aa7bb2ab",
+      "purpose": "Checks whether a player's minimap list contains the object.",
+      "direct_call_site": "0x005191FA"
+    },
+    {
+      "name": "UnmarkMinimapObjectForAll_417430",
+      "address": "0x00417430",
+      "size": 52,
+      "sha256": "d7bf34435cdb785743c2a722b4eca616ccd9f369905b3dd60fa71c7b9e73471c",
+      "purpose": "Clears the minimap object marker for all players.",
+      "direct_call_site": "0x0051979D"
+    },
+    {
+      "name": "UnmarkMinimapReasonsForAll_417470",
+      "address": "0x00417470",
+      "size": 57,
+      "sha256": "ce93377dea9693a6a64ba21fed1816c99bce59def3084ad0337716513fa29065",
+      "purpose": "Removes the specified reasons for the object's minimap marker from every player's list.",
+      "direct_call_site": "0x004EA74A"
+    },
+    {
+      "name": "MarkMinimapObjectForAll_4174B0",
+      "address": "0x004174B0",
+      "size": 57,
+      "sha256": "078de254e554b24342def09e117b6dcf6f9e112ca55aef00ef07debc3738d016",
+      "purpose": "Applies the specified minimap tracking reasons to the object for all players.",
+      "direct_call_site": "0x004181BE"
+    },
+    {
+      "name": "SendAllPlayerStatuses_4175C0",
+      "address": "0x004175C0",
+      "size": 99,
+      "sha256": "813f23daef2bfaa5691e41703f5f92ba756a0ac76fc2d935e8b84dd982d3f3bb",
+      "purpose": "Reports the current roster's player status records to the supplied recipient.",
+      "direct_call_site": "0x004DE1CD"
+    },
+    {
+      "name": "RespawnClientPlayer_417680",
+      "address": "0x00417680",
+      "size": 1044,
+      "sha256": "aff437ccf8b3472b65c656593e598abf24a749008c514d3f555bd797b562b41f",
+      "purpose": "Restores the respawning player's client-side unit and presentation state.",
+      "direct_call_site": "0x0048F422"
+    },
+    {
+      "name": "ApplyClientEquipment_417AA0",
+      "address": "0x00417AA0",
+      "size": 222,
+      "sha256": "4843890ded0a6e53b6e97a21f93987669df94cfb861eb5678495fbbcea3fa973",
+      "purpose": "Applies the equipment update for a player's visible unit.",
+      "direct_call_site": "0x0041778B"
+    },
+    {
+      "name": "RemoveClientEquipment_417B80",
+      "address": "0x00417B80",
+      "size": 127,
+      "sha256": "8bbdbd1b6a51e7c6dee29a287c2e01b83134955f2c69119cbdaeb174df09b3a7",
+      "purpose": "Applies the unequip update and releases the relevant client appearance state.",
+      "direct_call_site": "0x004908A0"
+    },
+    {
+      "name": "RemoveActiveTeams_417CF0",
+      "address": "0x00417CF0",
+      "size": 9,
+      "sha256": "56f303009495dfbab689c9639ff32355747301cc421e08ffd2cb373b2ce6d9bc",
+      "purpose": "Invokes the active team cleanup with client notification disabled.",
+      "direct_call_site": "0x00437229"
+    },
+    {
+      "name": "SetGameplayFlags_417D50",
+      "address": "0x00417D50",
+      "size": 19,
+      "sha256": "b7b180232403d265d0bee0dd3c1ad5bff595489a4189fcea581f0de3afe7fcdf",
+      "purpose": "Sets the supplied bits in the gameplay flags word.",
+      "direct_call_site": "0x0041839E"
+    },
+    {
+      "name": "UnsetGameplayFlags_417D70",
+      "address": "0x00417D70",
+      "size": 21,
+      "sha256": "0c6325c79949a96e302779a9178d52141b3629246580526b8338ac01bee2219b",
+      "purpose": "Clears the supplied bits in the gameplay flags word.",
+      "direct_call_site": "0x00419033"
+    },
+    {
+      "name": "GameplayFlags_417D90",
+      "address": "0x00417D90",
+      "size": 6,
+      "sha256": "6e91615e665d206667b6ef3b85778a251a81c5e3816d6d57c740cf24ed690553",
+      "purpose": "Returns the gameplay flags word.",
+      "direct_call_site": "0x0054E719"
+    },
+    {
+      "name": "HasGameplayFlags_417DA0",
+      "address": "0x00417DA0",
+      "size": 18,
+      "sha256": "e46a64c5b2478870c8922561e9f35b6d7dae03f250ea8e9afee6594cfd67ac79",
+      "purpose": "Tests the supplied gameplay flag mask.",
+      "direct_call_site": "0x0040A8A6"
+    },
+    {
+      "name": "MapFlagObjectCount_417DC0",
+      "address": "0x00417DC0",
+      "size": 6,
+      "sha256": "071ed66d042af138fb2699e3c1e7320804bc4fb24d398477e3e868f4595b6826",
+      "purpose": "Returns the flag object count established during map setup.",
+      "direct_call_site": "0x0040AB63"
+    },
+    {
+      "name": "ActiveTeamCount_417DD0",
+      "address": "0x00417DD0",
+      "size": 6,
+      "sha256": "02848bc8205197ccab342c1c5fcf53d55c508965df99a862f29c0accfe625d09",
+      "purpose": "Returns the stored active team count.",
+      "direct_call_site": "0x004D2EB2"
+    },
+    {
+      "name": "RegisteredTeamCount_417DE0",
+      "address": "0x00417DE0",
+      "size": 37,
+      "sha256": "b395b208f0189d4d30a43282632ccfd21cfc146d4e3aa58ec5b1ceaf60285e63",
+      "purpose": "Counts the teams with a nonzero private registration ID.",
+      "direct_call_site": "0x0042629F"
+    },
+    {
+      "name": "SetupCaptureTheFlagMap_417EA0",
+      "address": "0x00417EA0",
+      "size": 26,
+      "sha256": "b2bd2fe78fecd94695811cfc83b0667b23b36162fbe2c5eaca4dd93a62be7bfd",
+      "purpose": "Prepares the capture-the-flag objectives from the current map objects.",
+      "direct_call_site": "0x004CFB25"
+    },
+    {
+      "name": "SetMapFlagObjectCount_417EC0",
+      "address": "0x00417EC0",
+      "size": 101,
+      "sha256": "b49aab2dd4c4336777b0d2d23e5a13d0a14481628ac421051a90f9070cb391c3",
+      "purpose": "Updates the flag count by scanning the map for the selected objective object type.",
+      "direct_call_site": "0x00417EA1"
+    },
+    {
+      "name": "SetupFlagballMap_417F30",
+      "address": "0x00417F30",
+      "size": 26,
+      "sha256": "ca85d3d942b614c49c7f475db1c8f1ede8da2453648a3e8824398dc3b73c1120",
+      "purpose": "Prepares the Flagball objectives from the current map objects.",
+      "direct_call_site": "0x004CFB4C"
+    },
+    {
+      "name": "SetupKingOfTheRealmMap_4180D0",
+      "address": "0x004180D0",
+      "size": 273,
+      "sha256": "10b471dd568c8e6f1e5533136329b071ef9a20fa2c488c6fa4c597857148ae65",
+      "purpose": "Prepares the map objects used by the King of the Realm mode.",
+      "direct_call_site": "0x004CFB7D"
+    },
+    {
+      "name": "AutoAssignPlayersToTeams_4181F0",
+      "address": "0x004181F0",
+      "size": 415,
+      "sha256": "04361261982a1e6d245c8190033286618fdf46e4573a813d6114b4fed872ee91",
+      "purpose": "Balances the eligible players across the available teams.",
+      "direct_call_site": "0x00417F0F"
+    },
+    {
+      "name": "EnableTeamAutoAssign_418390",
+      "address": "0x00418390",
+      "size": 35,
+      "sha256": "c1d25908e1071eb90dc979150f5f52adb9721e064773a53ff5b4d6d1bfc69fb5",
+      "purpose": "Enables team auto-assignment and assigns players when the team list has entries.",
+      "direct_call_site": "0x00458D0E"
+    },
+    {
+      "name": "AssignPlayersToNearestChatTeam_4183C0",
+      "address": "0x004183C0",
+      "size": 270,
+      "sha256": "d6cdd616e05c9c338de15f14780ede16c232dba81d6f55d523bd3c725f592de4",
+      "purpose": "Assigns players according to the distance to eligible Chat team flags.",
+      "direct_call_site": "0x004D2FC0"
+    },
+    {
+      "name": "CreateChatTeams_4185B0",
+      "address": "0x004185B0",
+      "size": 134,
+      "sha256": "3b06f172a1d1e67aa6f6fdd1c30486f1d82f7a252c168f7e00cf9fcabf7d5172",
+      "purpose": "Enables team gameplay, creates the teams and derives their names and colors from map flags.",
+      "direct_call_site": "0x00458C85"
+    },
+    {
+      "name": "AssignChatTeamFlags_418640",
+      "address": "0x00418640",
+      "size": 72,
+      "sha256": "0c18fcdbff9797d803a9a9734c83b24c2b1eec99bf785ce9ad576952a25d6a1c",
+      "purpose": "Assigns each Chat team its map flag and color.",
+      "direct_call_site": "0x004CFAB3"
+    },
+    {
+      "name": "ToggleChatTeamFlags_418690",
+      "address": "0x00418690",
+      "size": 62,
+      "sha256": "19665868e123cd88240ea48f7ec14bba8167c29fdb388d39e5e048134ae77e63",
+      "purpose": "Changes the enabled state of the map flags assigned to teams.",
+      "direct_call_site": "0x00458C4E"
+    },
+    {
+      "name": "TeamWithFewestPlayers_4189D0",
+      "address": "0x004189D0",
+      "size": 56,
+      "sha256": "ba6c8ecb4a0adf617e5f3a94100fa4ab799a30a520704c49b458807e90c9f8ab",
+      "purpose": "Finds the first active team with the lowest player count below the slot limit.",
+      "direct_call_site": "0x00418361"
+    },
+    {
+      "name": "FindOrCreateUnregisteredTeam_418A10",
+      "address": "0x00418A10",
+      "size": 40,
+      "sha256": "5d0cc9099233eb6e2c60aa69e62846a7bb6378d6aa2b9ff6afa89baea676bb69",
+      "purpose": "Returns a team without a private ID or creates an unregistered team.",
+      "direct_call_site": "0x004DF4F4"
+    },
+    {
+      "name": "TeamByName_418A40",
+      "address": "0x00418A40",
+      "size": 56,
+      "sha256": "dc3c3796987c73a3e0528e27d49f6e50b47e995035e0452a0ff40982c4c0aa2c",
+      "purpose": "Looks up the team roster by its wide display name.",
+      "direct_call_site": "0x0045696B"
+    },
+    {
+      "name": "TeamByFlagColor_418A80",
+      "address": "0x00418A80",
+      "size": 40,
+      "sha256": "989f29e542f66c89f9e7a64c787772fe422fa5629f3ff6521c402c039d1254f3",
+      "purpose": "Finds the active team matching the supplied flag color.",
+      "direct_call_site": "0x004B955E"
+    },
+    {
+      "name": "TeamByPrivateID_418AE0",
+      "address": "0x00418AE0",
+      "size": 36,
+      "sha256": "ceeb612e890b6780f7c4a2d67481ee436166fe75a7e76bdd663584a7708c979c",
+      "purpose": "Finds the active team registered with the supplied private ID.",
+      "direct_call_site": "0x00418351"
+    },
+    {
+      "name": "CountTeamPlayers_418BC0",
+      "address": "0x00418BC0",
+      "size": 87,
+      "sha256": "35603a276c7ad21a8c5ed20e0c9830e36134b1cf31efe860434cccd86754f763",
+      "purpose": "Counts the player roster entries linked to the selected team.",
+      "direct_call_site": "0x004189E3"
+    },
+    {
+      "name": "FirstTeamMember_418C60",
+      "address": "0x00418C60",
+      "size": 13,
+      "sha256": "3dad79cd8e278a3939a62e0be39c3f09ebbc126c110abba6a04e8a3d2c78994d",
+      "purpose": "Returns the first membership record of the supplied team.",
+      "direct_call_site": "0x00418E67"
+    },
+    {
+      "name": "NextTeamMember_418C70",
+      "address": "0x00418C70",
+      "size": 12,
+      "sha256": "ab0c993a0449b7efc9e7b5ae1bb98a3e4febe6ba770385614484bef54e4bf52c",
+      "purpose": "Follows the next link of the object membership record.",
+      "direct_call_site": "0x00418E7C"
+    },
+    {
+      "name": "ClearTeamPlayerMemberships_418D80",
+      "address": "0x00418D80",
+      "size": 180,
+      "sha256": "ce2291abe902ac6a564c4692dc0f65dfd6d0db1c6f7c535a0adc7c6afa7b2a87",
+      "purpose": "Reports the team membership clear when hosting and detaches the affected players.",
+      "direct_call_site": "0x00418217"
+    },
+    {
+      "name": "DetachTeamMember_418E40",
+      "address": "0x00418E40",
+      "size": 218,
+      "sha256": "4baf931c6dbd71640123e02a2ed5108f7b1c380f787cd3e95d4e24aa87257302",
+      "purpose": "Unlinks the object team membership and refreshes affected state.",
+      "direct_call_site": "0x00418E16"
+    },
+    {
+      "name": "RemoveTeam_418F20",
+      "address": "0x00418F20",
+      "size": 260,
+      "sha256": "caedfb6e98b2c326dfb0a31ebb70a477c60a8eadcb950fd9e0bcf0c4b2b77834",
+      "purpose": "Removes the selected team and conditionally notifies clients.",
+      "direct_call_site": "0x0041904A"
+    },
+    {
+      "name": "HasTeamName_4190F0",
+      "address": "0x004190F0",
+      "size": 59,
+      "sha256": "3596b9ae615a694b4c060abb713ebe1f5178c592e67329f5b90cdd5320188150",
+      "purpose": "Reports whether the roster contains the requested team name.",
+      "direct_call_site": "0x00456ADC"
+    },
+    {
+      "name": "TeamContainsLinkedObject_419180",
+      "address": "0x00419180",
+      "size": 79,
+      "sha256": "28abe10f788384cd3043ce2d8b838e26ba0e50b47a4f824c894c3989935c08d7",
+      "purpose": "Tests whether the object has the given team ID and is linked into that team's actual membership list.",
+      "direct_call_site": "0x0040A84C"
+    },
+    {
+      "name": "ChangeTeamMembership_4196D0",
+      "address": "0x004196D0",
+      "size": 239,
+      "sha256": "c8cf22fa9f190f7f0597a354067e1187300f5e3d3890bd940c9829aff2ce770d",
+      "purpose": "Transfers an object from its current team to the requested team and updates the roster.",
+      "direct_call_site": "0x00456C20"
+    },
+    {
+      "name": "SendTeamMemberAnnouncement_4198A0",
+      "address": "0x004198A0",
+      "size": 93,
+      "sha256": "01dee8fe34450bff457f0244aab289a226f4398634cb5cc4ff0ea38df49d4ad9",
+      "purpose": "Encodes and sends a membership announcement for the supplied object network code.",
+      "direct_call_site": "0x004DF327"
+    },
+    {
+      "name": "RequestRosterTeamTransfer_419960",
+      "address": "0x00419960",
+      "size": 83,
+      "sha256": "465e286498edc0db9e46c1ae188e61dc3f615ad680862da6703bb3350bf1501b",
+      "purpose": "Requests a team transfer from the host with team operation 11 when the member's team differs.",
+      "direct_call_site": "0x00456C95"
+    },
+    {
+      "name": "Float32Magnitude_419A10",
+      "address": "0x00419A10",
+      "size": 27,
+      "sha256": "5806b2a1339d2ecd4985648cd8e4aac272de0f6fb97fa1438b41a68958efa02c",
+      "purpose": "Clears the sign bit of the original floating-point scratch value and returns its magnitude.",
+      "direct_call_site": "0x00427BAA"
+    },
+    {
+      "name": "QuantizeNonnegativeCoordinate_419A30",
+      "address": "0x00419A30",
+      "size": 62,
+      "sha256": "33c5ecbe068b9f66825690f937a06d1bfb063c6ef94bb4d40d331732c89aa721",
+      "purpose": "Converts the coordinate using the original x87 bias addition and mantissa extraction.",
+      "direct_call_site": "0x00511261"
+    },
+    {
+      "name": "AddMapPolygonVertexRemap_420C40",
+      "address": "0x00420C40",
+      "size": 42,
+      "sha256": "cba2bb345220153f5b592ec0a17aa524eef7976d692ea2beec1b134611902f16",
+      "purpose": "Records a serialized vertex index and its replacement for this map load.",
+      "direct_call_site": "0x00420D4F"
+    },
+    {
+      "name": "ClearMapPolygonVertexRemaps_420C70",
+      "address": "0x00420C70",
+      "size": 47,
+      "sha256": "a278b6131c6c4eb7f061b0f35c5b212acd9a7c54059bd7cb8be1268b4441c45e",
+      "purpose": "Clears the temporary polygon vertex remapping state.",
+      "direct_call_site": "0x00421B1A"
+    },
+    {
+      "name": "FirstMapPolygonVertex_420CA0",
+      "address": "0x00420CA0",
+      "size": 45,
+      "sha256": "3f90fd99091b677e9d49b5728e2c2a3d6171061a20dfb8c4689a835dcbe0e838",
+      "purpose": "Finds the first active vertex in the map polygon vertex table.",
+      "direct_call_site": "0x00428D22"
+    },
+    {
+      "name": "NextMapPolygonVertex_420CD0",
+      "address": "0x00420CD0",
+      "size": 53,
+      "sha256": "ccdd8ce411d5b748560bacf07151d4183304e05e3581b77929d55214301ad20a",
+      "purpose": "Finds the next active vertex after the supplied vertex index.",
+      "direct_call_site": "0x00428D2C"
+    },
+    {
+      "name": "FindUnusedMapPolygonVertexIndex_420D10",
+      "address": "0x00420D10",
+      "size": 43,
+      "sha256": "5d7a9d639716073a209cdb7aa69af727bfa34de7e28c643206443af992dc185d",
+      "purpose": "Reuses a vacant vertex slot or advances the map polygon vertex index.",
+      "direct_call_site": "0x00420E0E"
+    },
+    {
+      "name": "SetMapPolygonVertex_420D40",
+      "address": "0x00420D40",
+      "size": 85,
+      "sha256": "65d9ad24cfba56b180510f7d0bd82777fdf572514b7d1b04bceea734d7436158",
+      "purpose": "Stores the vertex coordinates and optional remap for the given vertex index.",
+      "direct_call_site": "0x00420E16"
+    },
+    {
+      "name": "AppendMapPolygonDraftVertex_420DA0",
+      "address": "0x00420DA0",
+      "size": 209,
+      "sha256": "2d028b7c2d33d9c822ba47d70038a76afa3acb061d0b747078de87c5119fe499",
+      "purpose": "Adds a new or reused vertex to the polygon draft according to the editor's placement checks.",
+      "direct_call_site": "0x0049FDF3"
+    },
+    {
+      "name": "NearestMapPolygonVertex_420E80",
+      "address": "0x00420E80",
+      "size": 87,
+      "sha256": "8da9feaac974dd5310230f65adc4dc2d170ff74ebcf1b3b9915456872c24745c",
+      "purpose": "Finds the nearest active polygon vertex within the supplied limit.",
+      "direct_call_site": "0x00420DDA"
+    },
+    {
+      "name": "ClearMapPolygonVertexTable_421010",
+      "address": "0x00421010",
+      "size": 32,
+      "sha256": "48fbe85a6202f43762a9e90ec649abac7de295c89e43b5e23d0ab554eed9a855",
+      "purpose": "Clears polygon vertices and resets their allocation index.",
+      "direct_call_site": "0x00421B15"
+    },
+    {
+      "name": "MapPolygonVertexByIndex_421030",
+      "address": "0x00421030",
+      "size": 13,
+      "sha256": "1106c6a775b15970525913c813798fea579e53018e4180707e18763934620edd",
+      "purpose": "Returns the polygon vertex record for the supplied index.",
+      "direct_call_site": "0x00429070"
+    },
+    {
+      "name": "RemapMapPolygonVertices_421040",
+      "address": "0x00421040",
+      "size": 81,
+      "sha256": "180e63c4868ac3ec2928e02ed0190ea20fe97c1c43e3bc221c4d20c813b7c695",
+      "purpose": "Replaces a polygon's original vertex indices with their remapped indices.",
+      "direct_call_site": "0x00429065"
+    },
+    {
+      "name": "FirstActiveMapPolygon_4210A0",
+      "address": "0x004210A0",
+      "size": 59,
+      "sha256": "e0b937058d217437fbff27bdcc8aecccd8d98566aca4246e66d726719291f933",
+      "purpose": "Returns the first active polygon record.",
+      "direct_call_site": "0x00428D8A"
+    },
+    {
+      "name": "FindUnusedMapPolygonIndex_421130",
+      "address": "0x00421130",
+      "size": 46,
+      "sha256": "57a8e5d7269fb05c180beb8213c64eed5855e18746ef040e994de8e5ce084952",
+      "purpose": "Finds a vacant polygon slot or extends the polygon table index.",
+      "direct_call_site": "0x00421232"
+    },
+    {
+      "name": "ResetMapPolygonFields_421160",
+      "address": "0x00421160",
+      "size": 99,
+      "sha256": "288af71043953f6236d630709e09f80817f4d6dc06b41a2cfde7e8b7ec5966ed",
+      "purpose": "Sets the default fields of the selected polygon record.",
+      "direct_call_site": "0x004212A2"
+    },
+    {
+      "name": "LoadMapPolygonEditorFields_4211D0",
+      "address": "0x004211D0",
+      "size": 95,
+      "sha256": "9e94bcfb39d05122fc6cc52853dab40b8c8a18b814e449edf45fbaf57d555203",
+      "purpose": "Copies the polygon's name, color and audio zone into editor fields and clears its runtime visit state.",
+      "direct_call_site": "0x0049FE2C"
+    },
+    {
+      "name": "CreateMapPolygonRecord_421230",
+      "address": "0x00421230",
+      "size": 134,
+      "sha256": "88048da640f7eb3e46690c5f8381e739a7a98cba96eb8c961a7e1188d06c7792",
+      "purpose": "Allocates and initializes a map polygon record.",
+      "direct_call_site": "0x004214E0"
+    },
+    {
+      "name": "ClearMapPolygonRecords_421430",
+      "address": "0x00421430",
+      "size": 109,
+      "sha256": "836c9dc3191971c66f765846f28e82e3dcd0aadca4d3378059c120f91bcb5423",
+      "purpose": "Releases the polygon vertex lists and resets the polygon record table.",
+      "direct_call_site": "0x00421B10"
+    },
+    {
+      "name": "MapPolygonByID_4214A0",
+      "address": "0x004214A0",
+      "size": 35,
+      "sha256": "d0b04b17f9cfc3bbbdac8146ef17ab1b0ee6d0eb73c3d06ffdd5d6ca6c8ea504",
+      "purpose": "Finds the map polygon by its index and observes the invalid polygon sentinel.",
+      "direct_call_site": "0x0047259F"
+    },
+    {
+      "name": "CommitMapPolygonDraft_4214D0",
+      "address": "0x004214D0",
+      "size": 394,
+      "sha256": "a3e16f274f0dcd20d2dcda212de74a8bf740cd2c2f44c4abe8e1d322e00992c0",
+      "purpose": "Builds the polygon and its bounds from the current draft vertices.",
+      "direct_call_site": "0x0049FE34"
+    },
+    {
+      "name": "MapPolygonContainsPoint_421660",
+      "address": "0x00421660",
+      "size": 300,
+      "sha256": "8d65f33170b7bd59527be03dbe89bb00d536d0b2967eda882f6496eafd10f25c",
+      "purpose": "Performs the point-in-polygon test on the supplied position and polygon.",
+      "direct_call_site": "0x004217F9"
+    },
+    {
+      "name": "FindMapPolygonAt_4217B0",
+      "address": "0x004217B0",
+      "size": 194,
+      "sha256": "ad84a4414ba85fc8630118e27281a3c225eaa4bdb35d52041c453751457608f9",
+      "purpose": "Finds the polygon containing the position while considering the previous polygon ID.",
+      "direct_call_site": "0x00420E00"
+    },
+    {
+      "name": "MapPolygonNearPoint_421880",
+      "address": "0x00421880",
+      "size": 221,
+      "sha256": "f99300859147b6bb7e6a14ff2b772411c638262bcf9e79af1b3b1d28771ac8e8",
+      "purpose": "Tests whether the polygon is near the position according to the supplied radius.",
+      "direct_call_site": "0x004219CD"
+    },
+    {
+      "name": "FindMapPolygonNearPoint_421990",
+      "address": "0x00421990",
+      "size": 153,
+      "sha256": "5ea06bb29817ba7f5ca076f20e35efe8be44c01c2f0cc0629bea677cd3af303f",
+      "purpose": "Finds a polygon near the position while considering the previous polygon ID.",
+      "direct_call_site": "0x0042A3A5"
+    },
+    {
+      "name": "ResetMapPolygons_421B10",
+      "address": "0x00421B10",
+      "size": 35,
+      "sha256": "f2eca82d04329605b9afefaaada16557a400b2a778ecb04ce8eedba340614c60",
+      "purpose": "Resets the map polygon storage and temporary vertex state.",
+      "direct_call_site": "0x0049FF29"
+    },
+    {
+      "name": "MapPolygonDraftContainsVertex_421B40",
+      "address": "0x00421B40",
+      "size": 51,
+      "sha256": "fbc62b9adce71ba8c01014a0edb40bc55ffa3876b81c4a3f93358b4417f88bbc",
+      "purpose": "Checks whether the selected vertex is already present in the draft.",
+      "direct_call_site": "0x00420E42"
+    },
+    {
+      "name": "UpdateCameraPolygonLightingAndAudio_421B80",
+      "address": "0x00421B80",
+      "size": 228,
+      "sha256": "17ed1105a45d953cfcfd61d798ad394aeb2ec6396b9817347dac83ac55712111",
+      "purpose": "Applies the lighting and audio zone of the polygon covering the current camera position.",
+      "direct_call_site": "0x00436087"
     },
     {
       "name": "GameDiscDriveLetter_423EC0",

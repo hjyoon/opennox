@@ -10,93 +10,10 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func TestQuestPlayerIdentityStore509C30PreservesOriginalPredicates(t *testing.T) {
-	var store questPlayerIdentityStore509C30
-	store.clear()
-	if store.initialized {
-		t.Fatal("cleanup initialized an untouched store")
-	}
-
-	if !store.allows("Alice", player.Wizard, 7) {
-		t.Fatal("empty store rejected an identity")
-	}
-	if store.contains("Alice") {
-		t.Fatal("empty store reported a name")
-	}
-
-	store.remember("Alice", player.Wizard, 7)
-	store.remember("Bob", player.Conjurer, math.MaxUint32)
-
-	for _, tc := range []struct {
-		name  string
-		class player.Class
-		id    uint32
-		want  bool
-	}{
-		{name: "Alice", class: player.Wizard, id: 7, want: true},
-		{name: "Alice", class: player.Conjurer, id: 7, want: false},
-		{name: "Alice", class: player.Wizard, id: 8, want: false},
-		{name: "Alice", class: player.Conjurer, id: 8, want: false},
-		{name: "Bob", class: player.Conjurer, id: math.MaxUint32, want: true},
-		{name: "Carol", class: player.Warrior, id: 0, want: true},
-	} {
-		if got := store.allows(tc.name, tc.class, tc.id); got != tc.want {
-			t.Fatalf("allows(%q, %v, %d) = %t, want %t", tc.name, tc.class, tc.id, got, tc.want)
-		}
-	}
-
-	if !store.contains("Alice") || !store.contains("Bob") || store.contains("Carol") {
-		t.Fatal("name membership does not match the remembered records")
-	}
-	store.clear()
-	if !store.initialized {
-		t.Fatal("cleanup reset the original one-time initialization state")
-	}
-	if len(store.entries) != 0 || store.contains("Alice") || !store.allows("Alice", player.Conjurer, 8) {
-		t.Fatal("cleanup did not leave an initialized empty store")
-	}
-}
-
-func TestQuestPlayerIdentityStore509C30PreservesPrependOrderAndDuplicates(t *testing.T) {
-	var store questPlayerIdentityStore509C30
-	store.remember("first", player.Warrior, 1)
-	store.remember("second", player.Wizard, 2)
-	store.remember("first", player.Conjurer, 3)
-
-	store.Lock()
-	got := append([]questPlayerIdentity509C30(nil), store.entries...)
-	store.Unlock()
-	want := []questPlayerIdentity509C30{
-		{name: "first", class: player.Conjurer, id: 3},
-		{name: "second", class: player.Wizard, id: 2},
-		{name: "first", class: player.Warrior, id: 1},
-	}
-	if len(got) != len(want) {
-		t.Fatalf("entry count = %d, want %d", len(got), len(want))
-	}
-	for i := range want {
-		if got[i] != want[i] {
-			t.Fatalf("entry %d = %+v, want %+v", i, got[i], want[i])
-		}
-	}
-	if store.allows("first", player.Warrior, 1) {
-		t.Fatal("a duplicate name with a different identity was not rejected")
-	}
-}
-
 func TestQuestPlayerIdentityWrappers509C30CopyNativePlayerFields(t *testing.T) {
-	questPlayerIdentities509C30.Lock()
-	oldInitialized := questPlayerIdentities509C30.initialized
-	oldEntries := append([]questPlayerIdentity509C30(nil), questPlayerIdentities509C30.entries...)
-	questPlayerIdentities509C30.initialized = false
-	questPlayerIdentities509C30.entries = nil
-	questPlayerIdentities509C30.Unlock()
-	t.Cleanup(func() {
-		questPlayerIdentities509C30.Lock()
-		questPlayerIdentities509C30.initialized = oldInitialized
-		questPlayerIdentities509C30.entries = oldEntries
-		questPlayerIdentities509C30.Unlock()
-	})
+	previous := questPlayerIdentities509C30
+	questPlayerIdentities509C30 = new(server.QuestPlayerIdentityStore)
+	t.Cleanup(func() { questPlayerIdentities509C30 = previous })
 
 	pl := new(server.Player)
 	pl.SetWOLLoginName("GuideOwner")
@@ -125,5 +42,38 @@ func TestQuestPlayerIdentityWrappers509C30CopyNativePlayerFields(t *testing.T) {
 	ClearQuestPlayerIdentities_509CB0()
 	if got := HasQuestPlayerLogin_509D80(probe); got != 0 {
 		t.Fatalf("cleared name result = %d, want 0", got)
+	}
+}
+
+func TestQuestPlayerIdentitiesStayInTheirMatch_509C30(t *testing.T) {
+	active, match := server.New(nil, nil, nil), server.New(nil, nil, nil)
+	t.Cleanup(active.Close)
+	t.Cleanup(match.Close)
+	previousStore, previousServer := questPlayerIdentities509C30, GetServer
+	questPlayerIdentities509C30 = new(server.QuestPlayerIdentityStore)
+	GetServer = func() Server { return disconnectMatchTestHost{world: active} }
+	t.Cleanup(func() { questPlayerIdentities509C30, GetServer = previousStore, previousServer })
+	outside := active.Players.ResetInd(3)
+	local := match.Players.ResetInd(3)
+	for _, p := range []*server.Player{outside, local} {
+		p.SetWOLLoginName("SharedName")
+	}
+	outside.Info().SetPlayerClass(player.Warrior)
+	outside.PrivateTeamID = 7
+	local.Info().SetPlayerClass(player.Conjurer)
+	local.PrivateTeamID = math.MaxUint32
+	RememberQuestPlayerIdentityInWorld_509C30(active, outside)
+	if HasQuestPlayerLogin_509D80(outside) != 1 || HasQuestPlayerLoginInWorld_509D80(match, local) != 0 {
+		t.Fatal("the active identity did not use its own roster")
+	}
+	RememberQuestPlayerIdentityInWorld_509C30(match, local)
+	if AllowsQuestPlayerIdentity_509CF0("SharedName", player.Warrior, 7) != 1 ||
+		AllowsQuestPlayerIdentityInWorld_509CF0(match, "SharedName", player.Conjurer, math.MaxUint32) != 1 ||
+		AllowsQuestPlayerIdentityInWorld_509CF0(match, "SharedName", player.Warrior, 7) != 0 {
+		t.Error("matching and conflicting identities did not use the selected match")
+	}
+	ClearQuestPlayerIdentities_509CB0()
+	if HasQuestPlayerLogin_509D80(outside) != 0 || HasQuestPlayerLoginInWorld_509D80(match, local) != 1 {
+		t.Error("clearing the active roster affected another match")
 	}
 }

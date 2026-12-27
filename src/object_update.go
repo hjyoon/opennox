@@ -513,7 +513,8 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 				continue
 			}
 		}
-		if legacy.InternetGameFlag_85B7B0() != 0 && noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) && legacy.AllowsQuestPlayerIdentity_509CF0(observer.WOLLoginName(), observer.PlayerClass(), observer.PrivateTeamID) == 0 {
+		if legacy.InternetGameFlag_85B7B0() != 0 && legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameIndividualLadder|noxflags.GameClanLadder) &&
+			legacy.AllowsQuestPlayerIdentityInWorld_509CF0(s.Server, observer.WOLLoginName(), observer.PlayerClass(), observer.PrivateTeamID) == 0 {
 			s.NetInformTextMsg(observer.PlayerIndex(), 17, 0)
 			control.Active = false
 			continue

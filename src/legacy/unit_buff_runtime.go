@@ -91,6 +91,11 @@ func Nox_xxx_spellBuffOff_4FF5B0(target *server.Object, enchant server.EnchantID
 	_ = spellBuffOffLegacy4FF5B0(target, int32(enchant))
 }
 
+// RemoveUnitBuffInWorld_4FF5B0 removes the effect using the world's spells and audio.
+func RemoveUnitBuffInWorld_4FF5B0(world *server.Server, target *server.Object, enchant server.EnchantID) {
+	world.SpellBuffOff4FF5B0(target, int32(enchant), spellBuffOffRuntime4FF5B0())
+}
+
 func Nox_xxx_unitRaise_4E46F0(unit *server.Object, height float32) {
 	unit.Raise(height)
 }

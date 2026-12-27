@@ -17,9 +17,11 @@ func (s *Server) playerLeaveObserver_4E6AA0(player *server.Player) {
 			return unit.Update == legacy.Get_nox_xxx_updatePlayerMonsterBot_4FAB20()
 		},
 		unsetStatus: func(player *server.Player, status uint32) {
-			legacy.Nox_xxx_playerUnsetStatus_417530(player, int(status))
+			legacy.UnsetPlayerStatusInWorld_417530(s.Server, player, int(status))
 		},
-		disableEnchant: legacy.Nox_xxx_spellBuffOff_4FF5B0,
+		disableEnchant: func(unit *server.Object, enchant server.EnchantID) {
+			legacy.RemoveUnitBuffInWorld_4FF5B0(s.Server, unit, enchant)
+		},
 		setPlayerUpdate: func(unit *server.Object) {
 			_ = updatePlayer_4F8100
 			unit.SetUpdate(legacy.Get_nox_xxx_updatePlayer_4F8100())
@@ -27,16 +29,24 @@ func (s *Server) playerLeaveObserver_4E6AA0(player *server.Player) {
 		markUpdate: func(unit *server.Object) {
 			unit.RefreshObjectFriendList_4E8020()
 		},
-		gameFlag:     noxflags.HasGame,
-		gameplayFlag: noxflags.HasGamePlay,
+		gameFlag: func(mask noxflags.GameFlag) bool {
+			return legacy.GameFlagsInWorld_40A5B0(s.Server).Has(mask)
+		},
+		gameplayFlag: func(mask noxflags.GameplayFlag) bool {
+			return legacy.GameplayFlagsInWorld_417D90(s.Server).Has(mask)
+		},
 		teamCrown: func(unit *server.Object) *server.Object {
 			return s.Teams.TeamFlag(s.Teams.ByID(unit.TeamVal.ID))
 		},
 		pickupTeamCrown: func(unit, crown *server.Object) {
 			legacy.PickupCrown_4F3400(s.S(), unit, crown, 1, 1)
 		},
-		questListed:     legacy.HasQuestPlayerLogin_509D80,
-		rememberQuest:   legacy.RememberQuestPlayerIdentity_509C30,
+		questListed: func(player *server.Player) int {
+			return legacy.HasQuestPlayerLoginInWorld_509D80(s.Server, player)
+		},
+		rememberQuest: func(player *server.Player) {
+			legacy.RememberQuestPlayerIdentityInWorld_509C30(s.Server, player)
+		},
 		firstPlayerUnit: s.Players.FirstUnit,
 		nextPlayerUnit:  s.Players.NextUnit,
 		reportEnchant:   s.netReportEnchant_4D8F90,

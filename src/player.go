@@ -32,17 +32,21 @@ func observedCreature_4DDF30(playerUnit *server.Object) *server.Object {
 	return observer.CameraFollowTarget
 }
 
-func enterPlayerObserverMode_4E6860(player *server.Player, showJumpPrompt, forceEntry int) int {
+func observerMatchServer(player *server.Player) *Server {
 	if player != nil {
 		if host := serverHostFromWorld(player.PlayerUnit.Server()); host != nil {
-			return host.enterObserverMode_4E6860(player, showJumpPrompt, forceEntry)
+			return host
 		}
 	}
-	return noxServer.enterObserverMode_4E6860(player, showJumpPrompt, forceEntry)
+	return noxServer
+}
+
+func enterPlayerObserverMode_4E6860(player *server.Player, showJumpPrompt, forceEntry int) int {
+	return observerMatchServer(player).enterObserverMode_4E6860(player, showJumpPrompt, forceEntry)
 }
 
 func leavePlayerObserverMode_4E6AA0(pl *server.Player) {
-	noxServer.playerLeaveObserver_4E6AA0(pl)
+	observerMatchServer(pl).playerLeaveObserver_4E6AA0(pl)
 }
 
 func clientPlayer() *server.Player {
@@ -406,10 +410,8 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	if playerIndex != server.HostPlayerIndex {
 		s.ImportantPackets().SendJoiningPlayerGUISettings_4DD8D2(s.Server, pl)
 	}
-	if noxflags.HasGame(noxflags.GameIndividualLadder | noxflags.GameClanLadder) {
-		if (pl.StatusFlags & 1) == 0 {
-			legacy.RememberQuestPlayerIdentity_509C30(pl)
-		}
+	if legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameIndividualLadder|noxflags.GameClanLadder) && pl.StatusFlags&server.PlayerStatusObserver == 0 {
+		legacy.RememberQuestPlayerIdentityInWorld_509C30(s.Server, pl)
 	}
 
 	if !s.CallOnPlayerJoin(pl) {

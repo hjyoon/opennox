@@ -184,6 +184,7 @@ type Server struct {
 	VMs                      ScriptVMs
 	ScriptEvents             scriptEvents
 	QuestJournal             QuestJournalState
+	QuestPlayerIdentities    QuestPlayerIdentityStore
 
 	rewardDefinitions           rewardDefinitionTables4F0640
 	questItemEligibility        questItemEligibilityCache4F2590[*ModifierEff]
@@ -243,6 +244,7 @@ func (s *Server) Close() {
 	s.Map.Polygons = MapPolygonState{}
 	s.Map.CompiledScript = nil
 	s.QuestJournal = QuestJournalState{}
+	s.QuestPlayerIdentities.Clear()
 	s.Floor.Free()
 	s.FloorTiles.FreeImages()
 	s.FloorEdges.FreeImages()

@@ -10,7 +10,8 @@ import "C"
 
 //export sub_4D71F0
 func sub_4D71F0() C.uint {
-	return C.uint(GetServer().S().QuestExitTimeout4D71F0(questWarpGateRuntime4D71F0()))
+	world := GetServer().S()
+	return C.uint(world.QuestExitTimeout4D71F0(questWarpGateRuntime4D71F0(world)))
 }
 
 //export sub_4D7480

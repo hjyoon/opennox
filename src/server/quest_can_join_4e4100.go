@@ -32,12 +32,15 @@ func questCanJoinNative4E4100(deps questCanJoinNativeDeps4E4100) uint32 {
 // QuestCanJoin4E4100 tests the Quest six-participant limit using native
 // Object, PlayerUpdateData and Player pointers instead of PE32 offsets.
 func (s *Server) QuestCanJoin4E4100() uint32 {
+	return s.QuestCanJoinWithGameHost4E4100(func() bool { return noxflags.HasGame(noxflags.GameHost) })
+}
+
+// QuestCanJoinWithGameHost4E4100 reads the host flag for the match being joined.
+func (s *Server) QuestCanJoinWithGameHost4E4100(gameHost func() bool) uint32 {
 	return questCanJoinNative4E4100(questCanJoinNativeDeps4E4100{
 		firstUnit: s.Players.FirstUnit,
 		nextUnit:  s.questNextPlayerUnit4DA7F0,
-		gameHost: func() bool {
-			return noxflags.HasGame(noxflags.GameHost)
-		},
+		gameHost:  gameHost,
 		noRendering: func() bool {
 			return noxflags.HasEngine(noxflags.EngineNoRendering)
 		},

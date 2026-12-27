@@ -5,6 +5,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -123,6 +124,13 @@ func SendQuestStartNotice_4D9CF0(recipient int) {
 
 func QuestCanJoin_4E4100() uint32 {
 	return uint32(GetServer().S().QuestCanJoin4E4100())
+}
+
+// QuestCanJoinInWorld_4E4100 checks the actual Quest participants in the match.
+func QuestCanJoinInWorld_4E4100(world *server.Server) uint32 {
+	return world.QuestCanJoinWithGameHost4E4100(func() bool {
+		return GameFlagsInWorld_40A5B0(world).Has(noxflags.GameHost)
+	})
 }
 
 func SendTeamDescriptor_4184D0(team unsafe.Pointer) {

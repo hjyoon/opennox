@@ -461,13 +461,16 @@ func (s *Server) teleportOwnedPixies_4FD090(owner *server.Object) {
 
 // updatePlayerObserver_4E62F0 processes spectator input at PE32 offset 0xE62F0.
 func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
-	s := noxServer
-	unit := asObjectS(playerUnit)
-	update := (*server.PlayerUpdateData)(unit.UpdateData)
+	s := serverHostFromWorld(playerUnit.Server())
+	if s == nil {
+		s = noxServer
+	}
+	world := s.Server
+	update := (*server.PlayerUpdateData)(playerUnit.UpdateData)
 	observer := update.Player
 	playerObserverPrepare_4E62F0(
 		&update.TeleportMarkers,
-		unit.NeedSync,
+		playerUnit.NeedSync,
 		noxflags.HasEngine(noxflags.EngineReplayRead),
 		func() *server.Object { return observer.CameraFollowTarget },
 		observer.SetViewCenter,
@@ -501,8 +504,8 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 			if control.Code != player.CCJump {
 				continue
 			}
-			if observedCreature_4DDF30(playerUnit) == nil && !noxflags.HasGame(noxflags.GameModeQuest) {
-				found := playerObserverClosestOwnedMonster_4E6800(unit.SObj(), &observer.ViewCenterPos, s.Map.EachObjInRect)
+			if observedCreature_4DDF30(playerUnit) == nil && !legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeQuest) {
+				found := playerObserverClosestOwnedMonster_4E6800(playerUnit, &observer.ViewCenterPos, s.Map.EachObjInRect)
 				if found != nil && found != observer.CameraFollowTarget {
 					togglePlayerCameraTarget_4E6060(observer.PlayerUnit, found)
 					observer.ObserverFreeCamera = 0
@@ -513,9 +516,9 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 				continue
 			}
 		}
-		if legacy.InternetGameFlag_85B7B0() != 0 && legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameIndividualLadder|noxflags.GameClanLadder) &&
-			legacy.AllowsQuestPlayerIdentityInWorld_509CF0(s.Server, observer.WOLLoginName(), observer.PlayerClass(), observer.PrivateTeamID) == 0 {
-			s.NetInformTextMsg(observer.PlayerIndex(), 17, 0)
+		if legacy.InternetGameFlag_85B7B0() != 0 && legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameIndividualLadder|noxflags.GameClanLadder) &&
+			legacy.AllowsQuestPlayerIdentityInWorld_509CF0(world, observer.WOLLoginName(), observer.PlayerClass(), observer.PrivateTeamID) == 0 {
+			s.NetInformTextMsg(observer.PlayerIndex(), server.InformClassChanged, 0)
 			control.Active = false
 			continue
 		}
@@ -524,9 +527,9 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 			control.Active = false
 			continue
 		}
-		if noxflags.HasGame(noxflags.GameModeQuest) {
+		if legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeQuest) {
 			if playerObserverHandleQuest_4E62F0(
-				unit.SObj(),
+				playerUnit,
 				update,
 				observer,
 				control,
@@ -534,15 +537,17 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 					loading: func(unit *server.Object) {
 						s.NetPriMsgToPlayer(unit, "MainBG.wnd:Loading", 0)
 					},
-					join: legacy.QuestCanJoin_4E4100,
+					join: func() uint32 {
+						return legacy.QuestCanJoinInWorld_4E4100(world)
+					},
 					joined: func(unit *server.Object) {
-						legacy.RemoveQuestPlayerState_4D79C0(unit)
+						legacy.RemoveQuestPlayerStateInWorld_4D79C0(world, unit)
 					},
 					full: func(unit *server.Object) {
 						s.NetPriMsgToPlayer(unit, "GeneralPrint:QuestGameFull", 0)
 					},
 					leaveWarpGate: func(unit *server.Object) {
-						legacy.LeaveQuestWarpGate_4D7480(unit)
+						legacy.LeaveQuestWarpGateInWorld_4D7480(world, unit)
 					},
 					leave: s.PlayerLeaveMonsterObserver,
 				},
@@ -551,24 +556,26 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 			}
 		} else if playerObserverMustLeaveForGameState_4E62F0(
 			observer,
-			func() bool { return legacy.PrivateChatTeamsEnabled_40A740() != 0 },
-			func() bool { return noxflags.HasGame(noxflags.GameClanLadder) },
-			func() bool { return legacy.HasMatchOpponents_40A8A0() != 0 },
-			func(observer *server.Player) bool { return legacy.CheckMatchEntryEligibility_40AA70(observer) != 0 },
+			func() bool { return legacy.PrivateChatTeamsEnabledInWorld_40A740(world) },
+			func() bool { return legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameClanLadder) },
+			func() bool { return legacy.HasMatchOpponentsInWorld_40A8A0(world) != 0 },
+			func(observer *server.Player) bool {
+				return legacy.CheckMatchEntryEligibilityInWorld_40AA70(world, observer) != 0
+			},
 		) {
 			s.PlayerLeaveMonsterObserver(observer)
 			control.Active = false
 			continue
 		}
-		if noxflags.HasEngine(noxflags.EngineNoRendering) && unit.SObj() == s.Players.HostUnit() {
+		if noxflags.HasEngine(noxflags.EngineNoRendering) && playerUnit == s.Players.HostUnit() {
 			control.Active = false
 			continue
 		}
 		if observedCreature_4DDF30(playerUnit) == nil {
-			legacy.AssignPlayerTeam_4DF3C0(observer)
+			legacy.AssignPlayerTeamInWorld_4DF3C0(world, observer)
 			legacy.LeaveObserverMode_4E6AA0(observer)
-			playerCameraUnlock_4E6040(unit.SObj())
-			if !noxflags.HasGame(noxflags.GameModeQuest) {
+			playerCameraUnlock_4E6040(playerUnit)
+			if !legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeQuest) {
 				spawnPos := s.findPlayerStartPosition_4F7AB0(observer.PlayerUnit)
 				asObjectS(observer.PlayerUnit).SetPos(spawnPos)
 			}

@@ -7,8 +7,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func questWarpGateRuntime4D71F0() server.QuestWarpGateRuntime4D71F0 {
-	s := GetServer().S()
+func questWarpGateRuntime4D71F0(s *server.Server) server.QuestWarpGateRuntime4D71F0 {
 	return server.QuestWarpGateRuntime4D71F0{
 		ExitCountdownStart: func() uint32 {
 			return uint32(legacyWords.questExitCountdownStart_75043C)
@@ -54,11 +53,18 @@ func questMaybeWarp4E8F60(world *server.Server) int32 {
 }
 
 func ProcessQuestExitTimeout_4D71F0() {
-	GetServer().S().QuestExitTimeout4D71F0(questWarpGateRuntime4D71F0())
+	world := GetServer().S()
+	world.QuestExitTimeout4D71F0(questWarpGateRuntime4D71F0(world))
 }
 
 func LeaveQuestWarpGate_4D7480(obj *server.Object) {
-	GetServer().S().QuestLeaveWarpGate4D7480(obj, questWarpGateRuntime4D71F0())
+	LeaveQuestWarpGateInWorld_4D7480(GetServer().S(), obj)
+}
+
+// LeaveQuestWarpGateInWorld_4D7480 moves the player and reports the effects
+// in the match that owns the gate.
+func LeaveQuestWarpGateInWorld_4D7480(world *server.Server, obj *server.Object) {
+	world.QuestLeaveWarpGate4D7480(obj, questWarpGateRuntime4D71F0(world))
 }
 
 func SetQuestWarpEnabled_4D7520(enabled int) {
@@ -66,11 +72,13 @@ func SetQuestWarpEnabled_4D7520(enabled int) {
 }
 
 func Nox_server_checkWarpGate_4D7600() {
-	GetServer().S().QuestCheckWarpGate4D7600(questWarpGateRuntime4D71F0())
+	world := GetServer().S()
+	world.QuestCheckWarpGate4D7600(questWarpGateRuntime4D71F0(world))
 }
 
 func setQuestWarpEnabled_4D7520(enabled int32) uint8 {
-	return GetServer().S().QuestSetWarpEnabled4D7520(enabled, questWarpGateRuntime4D71F0())
+	world := GetServer().S()
+	return world.QuestSetWarpEnabled4D7520(enabled, questWarpGateRuntime4D71F0(world))
 }
 
 func SetQuestExitCountdownStart_4D71E0(startFrame int) {
@@ -85,7 +93,11 @@ func storeQuestWarpEntryFrame_4D75F0(frame uint32) {
 	*legacyQuestStateWord(questWarpEntryFrameOffset_750420) = frame
 }
 func ResetQuestPlayerStats_4D6000(unit *server.Object) {
-	GetServer().S().ResetQuestPlayerStats4D6000(unit, func() uint32 {
+	resetQuestPlayerStatsInWorld_4D6000(GetServer().S(), unit)
+}
+
+func resetQuestPlayerStatsInWorld_4D6000(world *server.Server, unit *server.Object) {
+	world.ResetQuestPlayerStats4D6000(unit, func() uint32 {
 		return uint32(Nox_game_getQuestStage_4E3CC0())
 	})
 }

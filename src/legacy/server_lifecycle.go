@@ -263,8 +263,7 @@ const (
 	questPlayerStateTimestampOffset4D7A60 = uintptr(1556172)
 )
 
-func questPlayerStateRuntime4D79C0() server.QuestPlayerStateRuntime4D79C0 {
-	s := GetServer().S()
+func questPlayerStateRuntime4D79C0(world *server.Server) server.QuestPlayerStateRuntime4D79C0 {
 	return server.QuestPlayerStateRuntime4D79C0{
 		LoadTimestamp: func(index int) uint32 {
 			return memmap.Uint32(
@@ -278,27 +277,34 @@ func questPlayerStateRuntime4D79C0() server.QuestPlayerStateRuntime4D79C0 {
 				questPlayerStateTimestampOffset4D7A60+4*uintptr(index),
 			) = value
 		},
-		Notify: s.QuestNotifyPlayer4D9D20,
-		Reset:  ResetQuestPlayerStats_4D6000,
+		Notify: world.QuestNotifyPlayer4D9D20,
+		Reset: func(unit *server.Object) {
+			resetQuestPlayerStatsInWorld_4D6000(world, unit)
+		},
 	}
 }
 
 func questPlayerStateRemove4D79C0(unit *server.Object) int32 {
-	s := GetServer().S()
-	return s.QuestPlayerStateRemove4D79C0(unit, questPlayerStateRuntime4D79C0())
+	return RemoveQuestPlayerStateInWorld_4D79C0(GetServer().S(), unit)
+}
+
+// RemoveQuestPlayerStateInWorld_4D79C0 resets the player's Quest reports in
+// the match handling the transition.
+func RemoveQuestPlayerStateInWorld_4D79C0(world *server.Server, unit *server.Object) int32 {
+	return world.QuestPlayerStateRemove4D79C0(unit, questPlayerStateRuntime4D79C0(world))
 }
 
 func questPlayerStateMark4D7A60(index int) int32 {
 	s := GetServer().S()
-	return s.QuestPlayerStateMark4D7A60(index, questPlayerStateRuntime4D79C0())
+	return s.QuestPlayerStateMark4D7A60(index, questPlayerStateRuntime4D79C0(s))
 }
 
 func questPlayerStateExpire4D7A80() int32 {
 	s := GetServer().S()
-	return s.QuestPlayerStateExpire4D7A80(questPlayerStateRuntime4D79C0())
+	return s.QuestPlayerStateExpire4D7A80(questPlayerStateRuntime4D79C0(s))
 }
 
 func questPlayerStateClear4D7B40() int32 {
 	s := GetServer().S()
-	return s.QuestPlayerStateClear4D7B40(questPlayerStateRuntime4D79C0())
+	return s.QuestPlayerStateClear4D7B40(questPlayerStateRuntime4D79C0(s))
 }

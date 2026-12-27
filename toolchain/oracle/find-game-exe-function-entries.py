@@ -36,6 +36,16 @@ FUNCTION_POINTER_ARGUMENTS = {
 REGISTER_OPERATIONS = {"add", "and", "dec", "inc", "lea", "mov", "movsx", "movzx", "or", "sub", "xor"}
 NO_STACK_WRITES = {"fadd", "fdiv", "fild", "fld", "fmul", "fsub", "nop"}
 LOW_BYTE_REGISTERS = {"eax": "al", "ebx": "bl", "ecx": "cl", "edx": "dl"}
+REGISTER_PARTS = {
+    "eax": {"eax", "ax", "al", "ah"},
+    "ebx": {"ebx", "bx", "bl", "bh"},
+    "ecx": {"ecx", "cx", "cl", "ch"},
+    "edx": {"edx", "dx", "dl", "dh"},
+    "esi": {"esi", "si"},
+    "edi": {"edi", "di"},
+    "ebp": {"ebp", "bp"},
+    "esp": {"esp", "sp"},
+}
 # The verified byte-copy routine indexes some of its tables from a biased base.
 SEALED_TABLE_FIRST_INDEX = {
     0x40532D: 1,
@@ -134,6 +144,33 @@ def absolute_memory_address(operand):
     if memory.base or memory.index or memory.segment:
         return None
     return memory.disp & 0xFFFFFFFF
+
+
+def register_loaded_slot(branch, previous, branch_targets):
+    """Find the absolute slot loaded into a branch register on one path."""
+    operand = branch.operands[0]
+    if operand.type != X86_OP_REG or operand.size != 4:
+        return None
+    register, site = operand.reg, branch.address
+    for _ in range(16):
+        if site in branch_targets:
+            return None
+        prior = previous.get(site)
+        if (prior is None or prior.group(CS_GRP_CALL) or prior.group(CS_GRP_RET) or
+                prior.mnemonic in ("jmp", "int", "int3", "ud2")):
+            return None
+        site = prior.address
+        if prior.mnemonic == "mov":
+            dest, source = prior.operands
+            if dest.type == X86_OP_REG and dest.reg == register and source.size == 4:
+                if source.type == X86_OP_REG:
+                    register = source.reg
+                    continue
+                return absolute_memory_address(source)
+        parts = REGISTER_PARTS.get(branch.reg_name(register), ())
+        if any(prior.reg_name(written) in parts for written in prior.regs_access()[1]):
+            return None
+    return None
 
 
 def immediate_callback_push(argument, site, previous, branch_targets, mapped_data):
@@ -401,9 +438,11 @@ class EntrySearch:
             if push.bytes[0] == 0x68:
                 self.add_entry(immediate(push), "window_callbacks", push.address)
 
-    def indirect_site(self, insn):
+    def indirect_site(self, insn, previous, branch_targets):
         operand = insn.operands[0]
         slot = absolute_memory_address(operand)
+        if slot is None:
+            slot = register_loaded_slot(insn, previous, branch_targets)
         if slot is not None:
             if self.image.iat_start <= slot < self.image.iat_end:
                 return
@@ -456,8 +495,6 @@ class EntrySearch:
                         self.switches.add(va)
                         pending.extend(destinations)
                         branch_targets.update(destinations)
-                    else:
-                        self.indirect_site(insn)
                 if insn.mnemonic == "jmp":
                     continue
             pending.append(following)
@@ -465,11 +502,13 @@ class EntrySearch:
         for va, insn in reached.items():
             if insn.mnemonic == "mov":
                 self.record_callback_store(insn)
+            if insn.mnemonic == "jmp" and immediate(insn) is None and va not in self.switches:
+                self.indirect_site(insn, previous, branch_targets)
             if not insn.group(CS_GRP_CALL):
                 continue
             dest = immediate(insn)
             if dest is None:
-                self.indirect_site(insn)
+                self.indirect_site(insn, previous, branch_targets)
             elif insn.bytes[0] == 0xE8 and dest != va + insn.size:
                 self.add_entry(dest, "direct_calls", va)
                 if dest in WINDOW_CALLBACK_COUNTS:
@@ -483,6 +522,11 @@ class EntrySearch:
     def report(self):
         for start, end in self.code:
             self.walk(start, end)
+        for slot in self.indirect_slots:
+            section = self.image.section(slot, 4)
+            if section is not None and not section.executable:
+                destination, = struct.unpack("<I", self.image.read(slot, 4))
+                self.add_entry(destination, "initial_global_callbacks", slot)
         for site, (slot, target) in self.callback_stores.items():
             if slot in self.indirect_slots:
                 self.add_entry(target, "global_callbacks", site)
@@ -545,6 +589,7 @@ def main():
     print(f"Spatial callback addresses: {sum('spatial_callbacks' in row['references'] for row in entries)}")
     print(f"Comparator callback addresses: {sum('comparison_callbacks' in row['references'] for row in entries)}")
     print(f"Global callback addresses: {sum('global_callbacks' in row['references'] for row in entries)}")
+    print(f"Initialized global callback addresses: {sum('initial_global_callbacks' in row['references'] for row in entries)}")
     print(f"Unregistered addresses within other verified ranges: {sum(r['in_registered_range'] for r in unregistered)}")
     print(f"Other jump destinations requiring entry review: {len(report['possible_tail_entries'])}")
     print(f"Resolved switches: {len(report['resolved_switches'])}")

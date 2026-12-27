@@ -213,6 +213,13 @@
       "direct_call_site": "0x00402728"
     },
     {
+      "name": "ExitCRTWithoutNormalCleanup_403762",
+      "address": "0x00403762",
+      "size": 17,
+      "sha256": "31edc6767b84a1158fd0fefb34a560e6e471692367a9dccb231a54eb79bd2b49",
+      "purpose": "Passes the requested exit status to CRT teardown with the quick-cleanup and process-exit arguments."
+    },
+    {
       "name": "HandleWindowsCRTException_403844",
       "address": "0x00403844",
       "size": 318,
@@ -3005,6 +3012,13 @@
       "sha256": "a8eefb1e5b9266ebafc736fa79b5bf41709bd274232ff5e547f4a4a09b5cf7cb",
       "purpose": "Filters the items to save in Quest inventory by excluding Glyph and objects of class mask 0x40.",
       "direct_call_site": "0x0041AD8E"
+    },
+    {
+      "name": "TransferSaveFileInfo_41C3B0",
+      "address": "0x0041C3B0",
+      "size": 966,
+      "sha256": "3f43790fc360e86d04e02877485d7c5ab24e4c27daeb046430550fab9911456e",
+      "purpose": "Reads or writes the versioned player save metadata, including campaign and Quest information."
     },
     {
       "name": "SaveReceivedCharacter_41C8F0",
@@ -57332,6 +57346,13 @@
       "direct_call_site": "0x0040B062"
     },
     {
+      "name": "InitializeCRTFloatingPoint_565D05",
+      "address": "0x00565D05",
+      "size": 23,
+      "sha256": "1d2d5103dc998ae5d11c2465b10b69ed28271f1702b5c557bb84051cb171ad58",
+      "purpose": "Installs floating-point formatting functions, stores the result of hardware setup, and clears pending x87 exception flags."
+    },
+    {
       "name": "ReadCRTFileStatus_565E0D",
       "address": "0x00565E0D",
       "size": 699,
@@ -63730,6 +63751,13 @@
       "purpose": "IEEE binary32 factor used to convert the signed millisecond difference to seconds."
     },
     {
+      "name": "crtQuickExitCallback_587244",
+      "address": "0x00587244",
+      "size": 4,
+      "sha256": "6956ee3872a8027b10a1a48a5de5d3af795c21c5ca474385090926962e06e4fd",
+      "purpose": "The default CRT exit callback read by fatal runtime error reporting at 00402768."
+    },
+    {
       "name": "AttackModifierRegistrationTable_58D8A8",
       "address": "0x0058D8A8",
       "size": 216,
@@ -63806,6 +63834,13 @@
       "size": 4,
       "sha256": "1f613c5fb98ec8154a3ef40e4cd50bc046433d84b1b7308de0bbceee1047cb3b",
       "purpose": "IEEE binary32 frame duration for the legacy sleep deadline in milliseconds."
+    },
+    {
+      "name": "playerSaveMetadataCallback_594A94",
+      "address": "0x00594A94",
+      "size": 4,
+      "sha256": "15fbd82efe5793a12ee5920697b955eb7896f6be931471333788d5c1ecf308e8",
+      "purpose": "The initial player-file metadata callback used by the save preview reader at 0041A0AA."
     },
     {
       "name": "MapSectionTransferRegistrationTable_598218",
@@ -72288,6 +72323,13 @@
       "size": 28,
       "sha256": "d51a55560581c4262c3dfc2d3e69a5771362410ba7892e3cacbf136b0ba08686",
       "purpose": "the exact NUL-terminated QuestGameStartingExtraLives balance key read after zero-life statistics, player reset, and the Quest penalty dispatcher"
+    },
+    {
+      "name": "crtFloatingPointInitializer_5D2938",
+      "address": "0x005D2938",
+      "size": 4,
+      "sha256": "9aba16467b5ec3ad26be1954609f4979745d082104aeaba843f1517b8ace81fc",
+      "purpose": "The original CRT floating-point initialization callback."
     },
     {
       "name": "endingCampaignIndex_5D304C",

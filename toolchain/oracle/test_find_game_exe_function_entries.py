@@ -71,7 +71,10 @@ class CodeImage:
         return next((section for section in self.sections if section.contains(start, size)), None)
 
     def read(self, start, size):
-        offset = start - self.entry
+        section = self.section(start, size)
+        if section is None:
+            return None
+        offset = section.offset + start - section.start
         return self.data[offset:offset + size]
 
 
@@ -114,9 +117,11 @@ class GlobalCallbackTest(unittest.TestCase):
     def store(self, slot, target):
         return b"\xc7\x05" + struct.pack("<II", slot, target)
 
-    def scan(self, code, writable=True, imported=False):
+    def scan(self, code, writable=True, imported=False, initialized=None, reference="global_callbacks"):
         image = CodeImage(self.base, code)
-        image.sections.append(finder["Section"](".data", self.data, 0, 0, False, 0x100, writable))
+        raw = b"" if initialized is None else struct.pack("<I", initialized)
+        image.sections.append(finder["Section"](".data", self.data, len(raw), len(image.data), False, 0x100, writable))
+        image.data += raw
         if imported:
             image.iat_start, image.iat_end = self.data, self.data + 4
         manifest = {
@@ -130,8 +135,8 @@ class GlobalCallbackTest(unittest.TestCase):
         }
         report = finder["EntrySearch"](image, manifest).report()
         callbacks = {
-            row["address"]: row["references"]["global_callbacks"]
-            for row in report["entries"] if "global_callbacks" in row["references"]
+            row["address"]: row["references"][reference]
+            for row in report["entries"] if reference in row["references"]
         }
         return callbacks, report["unresolved_indirect_sites"]
 
@@ -149,6 +154,30 @@ class GlobalCallbackTest(unittest.TestCase):
         code += b"\xff\x25" + struct.pack("<I", self.data)
         self.assertEqual(self.scan(code, imported=True), ({}, {}))
         self.assertEqual(self.scan(code, writable=False), ({}, {"0x0040200A": "jmp"}))
+
+    def test_follows_a_slot_loaded_and_copied_between_registers(self):
+        code = self.store(self.data, self.base + 0x100)
+        code += b"\x8b\x0d" + struct.pack("<I", self.data)
+        code += b"\x89\xca\x6a\x01\xff\xd2\xc3"  # mov edx, ecx; push 1; call edx; ret
+        self.assertEqual(self.scan(code), ({"0x00402100": ["0x00402000"]}, {"0x00402014": "call"}))
+
+    def test_stops_when_a_partial_register_write_replaces_part_of_the_pointer(self):
+        code = self.store(self.data, self.base + 0x100)
+        code += b"\x8b\x0d" + struct.pack("<I", self.data)
+        code += b"\xb5\x01\xff\xd1\xc3"  # mov ch, 1; call ecx; ret
+        self.assertEqual(self.scan(code), ({}, {"0x00402012": "call"}))
+
+    def test_stops_when_a_branch_can_bypass_the_load(self):
+        code = self.store(self.data, self.base + 0x100)
+        code += b"\x75\x06\x8b\x0d" + struct.pack("<I", self.data)
+        code += b"\xff\xd1\xc3"  # call ecx; ret
+        self.assertEqual(self.scan(code), ({}, {"0x00402012": "call"}))
+
+    def test_collects_the_executable_pointer_initialized_in_the_file(self):
+        code = b"\xff\x15" + struct.pack("<I", self.data) + b"\xc3"
+        kwargs = {"initialized": self.base + 0x100, "reference": "initial_global_callbacks"}
+        self.assertEqual(self.scan(code, **kwargs), ({"0x00402100": ["0x00713000"]}, {"0x00402000": "call"}))
+        self.assertEqual(self.scan(code, imported=True, **kwargs), ({}, {}))
 
 
 class SealedSwitchTest(unittest.TestCase):

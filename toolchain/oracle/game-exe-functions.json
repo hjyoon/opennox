@@ -75604,6 +75604,21 @@
       "direct_call_site": "0x0046DB77"
     },
     {
+      "name": "WriteFramebufferScreenshotWithSequence_46D950",
+      "address": "0x0046D950",
+      "size": 126,
+      "sha256": "2288f4fe54f7428afb39c7a56ebdb1f92c4c6ae7bf1edcd5614bb8e619331d19",
+      "purpose": "Advance the capture sequence and, when enabled, format the numbered or plain BMP path and write the captured pixels."
+    },
+    {
+      "name": "WriteRGB555ScreenshotBMP_46D9D0",
+      "address": "0x0046D9D0",
+      "size": 298,
+      "sha256": "b4162f513640542f5b9c7c3d6f01c1508ffd4f041171f1a220a2ef1ab35632dc",
+      "purpose": "Convert the captured RGB555 pixels to BGR24 and write a BMP header and bottom-up image rows.",
+      "direct_call_site": "0x0046D9BF"
+    },
+    {
       "name": "BeginScreenshotCapture_46DB00",
       "address": "0x0046DB00",
       "size": 128,
@@ -94619,6 +94634,58 @@
       "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
       "purpose": "NOP alignment around the original byte I/O routines.",
       "executable_section": true
+    },
+    {
+      "name": "screenshotRoutineAlignment_46D945",
+      "address": "0x0046D945",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment between verified screenshot routines.",
+      "executable_section": true
+    },
+    {
+      "name": "screenshotRoutineAlignment_46D9CE",
+      "address": "0x0046D9CE",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "NOP alignment between verified screenshot routines.",
+      "executable_section": true
+    },
+    {
+      "name": "screenshotRoutineAlignment_46DAFA",
+      "address": "0x0046DAFA",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment between verified screenshot routines.",
+      "executable_section": true
+    },
+    {
+      "name": "numberedScreenshotBMPPathFormat_5AA894",
+      "address": "0x005AA894",
+      "size": 9,
+      "sha256": "a39046a27f004e54a45891a2993b90f6a8f13b80a652412ae078116c5fb48963",
+      "purpose": "Format the screenshot prefix and sequence into a BMP path."
+    },
+    {
+      "name": "plainScreenshotBMPPathFormat_5AA8A0",
+      "address": "0x005AA8A0",
+      "size": 7,
+      "sha256": "3f94ab727c6b739f4681b42068aa341ac68ff6a701c332d143ff70c779348dc2",
+      "purpose": "Format the screenshot prefix into a BMP path without a sequence."
+    },
+    {
+      "name": "screenshotBMPWriteMode_5AA8A8",
+      "address": "0x005AA8A8",
+      "size": 3,
+      "sha256": "229b7c9a4f22005ef2af2aa0e5b226b59c93e9fe97ffd2a05019cb831eaa6121",
+      "purpose": "Open the screenshot output stream in binary write mode."
+    },
+    {
+      "name": "defaultScreenshotFilenamePrefix_5AA8AC",
+      "address": "0x005AA8AC",
+      "size": 4,
+      "sha256": "623151e5f102bb8705465d884f3a23a4745c5439033acb4d8e7bc3bcd3af93bb",
+      "purpose": "Initialize the default screenshot path prefix."
     }
   ],
   "jump_continuations": [

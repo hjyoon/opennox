@@ -411,6 +411,11 @@ class FunctionPointerArgumentTest(unittest.TestCase):
         self.assertEqual(self.callbacks(0x47D5B0, (0x00566700,), "render_source_callbacks"),
                          {"0x00566700": ["0x00566000"]})
 
+    def test_uses_the_screenshot_callback_before_its_context(self):
+        args = (0x00566800, 0x00566700, 0, 0, 1, 480, 640, 0, 0, 0x00566900)
+        self.assertEqual(self.callbacks(0x46D750, args, "screenshot_capture_callbacks"),
+                         {"0x00566700": ["0x00566005"]})
+
 
 class CppExceptionCallbackTest(unittest.TestCase):
     base = 0x00566000

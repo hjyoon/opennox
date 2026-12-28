@@ -208,6 +208,7 @@ FUNCTION_POINTER_ARGUMENTS = {
     0x44DAB0: ("screen_fade_callbacks", 2),
     0x44DB30: ("screen_fade_callbacks", 2),
     0x46C3E0: ("window_constructor_callbacks", 6),
+    0x46D750: ("screenshot_capture_callbacks", 8),
     0x47D5B0: ("render_source_callbacks", 0),
     0x48A210: ("display_mode_callbacks", 0),
     0x49AB00: ("drawable_rectangle_callbacks", 1),

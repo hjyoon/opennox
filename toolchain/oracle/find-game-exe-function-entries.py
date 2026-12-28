@@ -29,11 +29,31 @@ CRT_THROW_DESCRIPTOR_PUSH = {0x57F374: 0x57F367, 0x57F5A0: 0x57F593}
 VQA_DECODER_OPEN = 0x55A7B0
 VQA_DECODER_SETUP = 0x55FC50
 SET_WINDOW_LONG_A_SLOT = 0x5812A4
+TIME_SET_EVENT_SLOT = 0x581314
 GWL_WNDPROC = 0xFFFFFFFC
 VQA_FRAME_CALLBACK_OFFSETS = {0x77C, 0x780, 0x784, 0x788}
-# The open path sets EBP to decoder+0x40 and copies the caller's settings there.
-# These stores supply defaults only for empty file-I/O and allocator slots.
-VQA_DEFAULT_CALLBACK_STORES = {0x55A875: (0x44, 0x562770), 0x55A882: (0x40, 0x562930)}
+# Source register, displacement, decoder offset, and installed target.
+# Open copies the settings to decoder+0x40 and fills empty slots. Movie
+# initialization uses EDI for settings and EBP for the enclosing movie state.
+VQA_CALLBACK_INSTALLATIONS = {
+    VQA_DECODER_OPEN: ("vqa_default_callbacks", {
+        0x55A875: ("ebp", 4, 0x44, 0x562770),
+        0x55A882: ("ebp", 0, 0x40, 0x562930),
+    }),
+    0x557C70: ("vqa_movie_callbacks", {
+        0x557E30: ("edi", 0, 0x40, 0x558990),
+        0x557E38: ("edi", 0, 0x40, 0x558970),
+        0x557E40: ("ebp", 0x240, 0x44, 0x5589B0),
+        0x557E4A: ("ebp", 0x244, 0x48, 0x558A20),
+        0x557E60: ("ebp", 0x24C, 0x50, 0x55A740),
+        0x557E6C: ("ebp", 0x24C, 0x50, 0x559C40),
+        0x557E88: ("ebp", 0x254, 0x58, 0x559DB0),
+    }),
+    # Audio operation 1 replaces the clock on the live decoder.
+    0x559DB0: ("vqa_movie_callbacks", {
+        0x559DCC: ("ecx", 0x50, 0x50, 0x55A740),
+    }),
+}
 # These two complete bodies load the decoder argument into callee-saved ESI.
 VQA_BUFFER_ALLOCATOR_ROUTINES = {
     0x561980: (0x56211F, "6789beb8f6770241852247cafe95b3bfd4ce77d891693d6f71efd41d02e5e9ef"),
@@ -229,8 +249,10 @@ def register_move_source(operand, insn, previous, branch_targets):
     return None
 
 
-def immediate_callback_push(argument, site, previous, branch_targets, mapped_data, frame_local_size=0):
-    """Find a callback argument pushed on one decoded path to a cdecl call."""
+def immediate_callback_push(argument, site, previous, branch_targets, mapped_data, frame_local_size=0,
+                            *, allow_imm8=False):
+    """Find an immediate argument on one decoded path to a call."""
+    immediate_opcodes = (0x68, 0x6A) if allow_imm8 else (0x68,)
     for _ in range(16):
         if site in branch_targets:
             return None
@@ -240,7 +262,7 @@ def immediate_callback_push(argument, site, previous, branch_targets, mapped_dat
         site = insn.address
         if insn.mnemonic == "push" and insn.operands[0].size == 4:
             if argument == 0:
-                return insn if insn.bytes[0] == 0x68 else None
+                return insn if insn.bytes[0] in immediate_opcodes else None
             argument -= 1
             continue
         if insn.mnemonic in NO_STACK_WRITES:
@@ -493,7 +515,7 @@ class EntrySearch:
         self.resolved_register_branches = set()
         self.raster_register_call_slots = {}
         self.drawable_update_installations = {}
-        self.vqa_default_callback_installations = {}
+        self.vqa_callback_installations = defaultdict(dict)
         self.vqa_buffer_allocator_calls = set()
         self.callback_stores = {}
         self.jumps = defaultdict(set)
@@ -651,6 +673,15 @@ class EntrySearch:
                         index = self.instruction(push.address + push.size)
                         if index is not None and index.mnemonic == "push" and immediate(index) == GWL_WNDPROC:
                             self.add_entry(immediate(push), "native_window_procedure_callbacks", push.address)
+                elif slot == TIME_SET_EVENT_SLOT and insn.mnemonic == "call":
+                    # In the original function callback modes the third argument
+                    # is a routine. Event notification modes pass a handle there.
+                    flags = immediate_callback_push(4, insn.address, previous, branch_targets, self.mapped_data,
+                                                    allow_imm8=True)
+                    if flags is not None and immediate(flags) in (0, 1):
+                        push = immediate_callback_push(2, insn.address, previous, branch_targets, self.mapped_data)
+                        if push is not None:
+                            self.add_entry(immediate(push), "winmm_timer_callbacks", push.address)
                 return
             if operand.size == 4:
                 self.indirect_slots.add(slot)
@@ -788,18 +819,24 @@ class EntrySearch:
                 slot.disp in VQA_FRAME_CALLBACK_OFFSETS):
             self.add_entry(value.imm & 0xFFFFFFFF, "vqa_frame_callbacks", insn.address)
 
-    def add_vqa_default_callback(self, insn):
-        proof = VQA_DEFAULT_CALLBACK_STORES.get(insn.address)
+    def record_vqa_callback_installation(self, insn, kind, stores):
+        proof = stores.get(insn.address)
         if proof is None:
             return
-        offset, target = proof
+        register, displacement, offset, target = proof
         dest, source = insn.operands
-        if (dest.type != X86_OP_MEM or dest.size != 4 or insn.reg_name(dest.mem.base) != "ebp" or
-                dest.mem.index or dest.mem.segment or dest.mem.disp != offset - 0x40 or
+        if (dest.type != X86_OP_MEM or dest.size != 4 or insn.reg_name(dest.mem.base) != register or
+                dest.mem.index or dest.mem.segment or dest.mem.disp != displacement or
                 source.type != X86_OP_IMM or source.imm != target):
             return
-        if self.add_entry(target, "vqa_default_callbacks", insn.address):
-            self.vqa_default_callback_installations[insn.address] = (offset, target)
+        if self.add_entry(target, kind, insn.address):
+            self.vqa_callback_installations[kind][insn.address] = (offset, target)
+
+    def vqa_installation_report(self, kind):
+        return {
+            address(site): {"offset": offset, "target": address(target)}
+            for site, (offset, target) in sorted(self.vqa_callback_installations[kind].items())
+        }
 
     def record_vqa_buffer_allocator_calls(self, start, end, reached):
         proof = VQA_BUFFER_ALLOCATOR_ROUTINES.get(start)
@@ -1006,6 +1043,7 @@ class EntrySearch:
                     self.indirect_slots.update(sources)
 
         self.record_vqa_buffer_allocator_calls(start, end, reached)
+        vqa_installation = VQA_CALLBACK_INSTALLATIONS.get(start)
         for va, insn in reached.items():
             if insn.mnemonic == "mov":
                 self.record_callback_store(insn, previous, branch_targets)
@@ -1014,8 +1052,8 @@ class EntrySearch:
                 self.add_manual_exception_frame_callback(insn, previous, branch_targets)
                 if start == VQA_DECODER_SETUP:
                     self.add_vqa_frame_callback(insn)
-                elif start == VQA_DECODER_OPEN:
-                    self.add_vqa_default_callback(insn)
+                elif vqa_installation is not None:
+                    self.record_vqa_callback_installation(insn, *vqa_installation)
             if insn.mnemonic == "jmp" and immediate(insn) is None and va not in self.switches:
                 self.indirect_site(insn, previous, branch_targets)
             if not insn.group(CS_GRP_CALL):
@@ -1088,10 +1126,8 @@ class EntrySearch:
                 address(site): [address(slot) for slot in sorted(slots)]
                 for site, slots in sorted(self.raster_register_call_slots.items())
             },
-            "vqa_default_callback_installations": {
-                address(site): {"offset": offset, "target": address(target)}
-                for site, (offset, target) in sorted(self.vqa_default_callback_installations.items())
-            },
+            "vqa_default_callback_installations": self.vqa_installation_report("vqa_default_callbacks"),
+            "vqa_movie_callback_installations": self.vqa_installation_report("vqa_movie_callbacks"),
             "vqa_buffer_allocator_calls": [address(site) for site in sorted(self.vqa_buffer_allocator_calls)],
         }
 
@@ -1132,6 +1168,7 @@ def main():
     print(f"Initialized global callback addresses: {sum('initial_global_callbacks' in row['references'] for row in entries)}")
     print(f"Register-loaded global callback addresses: {sum('register_global_callbacks' in row['references'] for row in entries)}")
     print(f"Native window procedure addresses: {sum('native_window_procedure_callbacks' in row['references'] for row in entries)}")
+    print(f"WinMM timer callback addresses: {sum('winmm_timer_callbacks' in row['references'] for row in entries)}")
     print(f"Resolved register branches: {len(report['resolved_register_branches'])}")
     print(f"CRT function range callbacks: {sum('crt_range_callbacks' in row['references'] for row in entries)}")
     print(f"CRT exit callback addresses: {sum('crt_atexit_callbacks' in row['references'] for row in entries)}")
@@ -1142,6 +1179,7 @@ def main():
     print(f"C++ exception destructor addresses: {sum('cpp_exception_destructors' in row['references'] for row in entries)}")
     print(f"VQA frame callback addresses: {sum('vqa_frame_callbacks' in row['references'] for row in entries)}")
     print(f"VQA default callback installations: {len(report['vqa_default_callback_installations'])}")
+    print(f"VQA movie callback installations: {len(report['vqa_movie_callback_installations'])}")
     print(f"VQA decoder buffer allocator calls: {len(report['vqa_buffer_allocator_calls'])}")
     print(f"Unregistered addresses within other verified ranges: {sum(r['in_registered_range'] for r in unregistered)}")
     print(f"Other jump destinations requiring entry review: {len(report['possible_tail_entries'])}")

@@ -73732,6 +73732,199 @@
       "sha256": "8278b9735ed89393bf9dcf065d6110e6de404ad4e31d8d73b60ecb235b41297f",
       "purpose": "Queries the end position of a locked CRT file descriptor and restores its previous position before releasing the lock.",
       "direct_call_site": "0x00562A41"
+    },
+    {
+      "name": "dispatchVQACachedInput_558090",
+      "address": "0x00558090",
+      "size": 203,
+      "sha256": "97141f94ec3f61927f96b5377fcd56a2ce4cea4befcc1a1c70af516dbc9a5f1c",
+      "purpose": "Dispatches cached movie reads and position changes in the owning movie state.",
+      "direct_call_site": "0x005589A9"
+    },
+    {
+      "name": "saveVQAMoviePalette_558180",
+      "address": "0x00558180",
+      "size": 33,
+      "sha256": "2bdc32464a2b702e226031d881e4cddbbb1ea1739e425bd83ca8990a4482bfbd",
+      "purpose": "Copies the converted palette to the movie state and marks the palette pending.",
+      "direct_call_site": "0x00558A4F"
+    },
+    {
+      "name": "remapVQAMoviePixelsAndRecordFrame_5587A0",
+      "address": "0x005587A0",
+      "size": 64,
+      "sha256": "6514ffe1be5d5aae99d88b00faf4997c74c96173dc3282a11651125736972fd4",
+      "purpose": "Applies the packed-color remap when enabled and updates the movie frame marker.",
+      "direct_call_site": "0x00558A65"
+    },
+    {
+      "name": "dispatchVQAStreamInput_558820",
+      "address": "0x00558820",
+      "size": 297,
+      "sha256": "daae814bf28fdec710b5a802026db2065c6cbeb4050d0baea058e63d9c518ffa",
+      "purpose": "Dispatches the movie's stream open, close, read, seek and file-size operations.",
+      "direct_call_site": "0x00558989"
+    },
+    {
+      "name": "VQAMovieStreamInputCallback_558970",
+      "address": "0x00558970",
+      "size": 31,
+      "sha256": "291cb4e6965187a39aa48826def45f331ec204da721f6f8d4643390edc02aaec",
+      "purpose": "Reads the owning movie state from decoder+0xAC and forwards the decoder operation to the stream handler."
+    },
+    {
+      "name": "VQAMovieCachedInputCallback_558990",
+      "address": "0x00558990",
+      "size": 31,
+      "sha256": "60bd4419692454e14117a8a911690170ba55af028bc26edcb547cbf11701bb88",
+      "purpose": "Reads the owning movie state from decoder+0xAC and forwards the decoder operation to the cached input handler."
+    },
+    {
+      "name": "VQAMovieBufferAllocator_5589B0",
+      "address": "0x005589B0",
+      "size": 78,
+      "sha256": "c43dec2db72941f180dbdb5a340390256927a79c15d17ff968e4cdb02636445a",
+      "purpose": "Handles allocation, release, buffer access and invalidation for the game's VQA movie settings."
+    },
+    {
+      "name": "dispatchVQAMovieDisplayOperation_558A20",
+      "address": "0x00558A20",
+      "size": 98,
+      "sha256": "c28285d52e88dba22c792b704e9f31485cc7721046343011b8a49f5ef46a3a05",
+      "purpose": "Routes original palette, output pixels and before/after-frame callbacks to the owning movie state."
+    },
+    {
+      "name": "seekVQAFileStream_559BE0",
+      "address": "0x00559BE0",
+      "size": 48,
+      "sha256": "033cfe3c905d1c012252ccaef4f759ffc7859a37d67b0db2adc0dd6902893212",
+      "purpose": "Updates the position of the movie stream after checking its handle and open flag.",
+      "direct_call_site": "0x00558893"
+    },
+    {
+      "name": "readVQAAudioClock_559C40",
+      "address": "0x00559C40",
+      "size": 186,
+      "sha256": "8785a4d6868f1816a1a6f0b1f93446f2cde6ece92cef81b1f888d93eacc4cb14",
+      "purpose": "Returns playback ticks from the audio buffer position and its sample format when the audio clock is active."
+    },
+    {
+      "name": "readVQAAudioBufferCursor_559D00",
+      "address": "0x00559D00",
+      "size": 172,
+      "sha256": "1909fb0868a3f836759f03bc27221ebf85a6db5b775aa65f9d76a349b0ffa5b0",
+      "purpose": "Reads the active audio buffer position under the original critical section.",
+      "direct_call_site": "0x00559C79"
+    },
+    {
+      "name": "dispatchVQAMovieAudioOperation_559DB0",
+      "address": "0x00559DB0",
+      "size": 161,
+      "sha256": "ac598aa970285f09d56bf544a78e1d3173908a4e520a530b248ec057eb75f0e7",
+      "purpose": "Selects the original clock setup, initialization, release, playback, submission, pause, stop or resume operation."
+    },
+    {
+      "name": "initializeVQAMovieAudioBuffer_559E80",
+      "address": "0x00559E80",
+      "size": 563,
+      "sha256": "971f177ecd6a56bba9a2d13077a2b9055abcf9bf354673b8b64385bcc1511d66",
+      "purpose": "Sets up the movie audio buffer, synchronization and playback timer using the current audio backend.",
+      "direct_call_site": "0x00559DEA"
+    },
+    {
+      "name": "releaseVQAMovieAudioBuffer_55A0C0",
+      "address": "0x0055A0C0",
+      "size": 101,
+      "sha256": "4c9aafd58f59f5032be4e438e67cc1b8bc3daa5e5619cc8d3e237c0884387126",
+      "purpose": "Releases the movie audio buffer, timer and critical section.",
+      "direct_call_site": "0x00559DF8"
+    },
+    {
+      "name": "startVQAMovieAudio_55A130",
+      "address": "0x0055A130",
+      "size": 428,
+      "sha256": "e5e9399f2742838739be8ef4a18d7433c80539f305e06bd58cbfbff95f2b2b4e",
+      "purpose": "Prepares and starts the current movie audio buffer through the selected playback backend.",
+      "direct_call_site": "0x00559E06"
+    },
+    {
+      "name": "submitVQAMovieAudioBuffer_55A2E0",
+      "address": "0x0055A2E0",
+      "size": 119,
+      "sha256": "b1e2f810bb78567412a0df279d02cbcf6d42c9eb283e6c63eae4be4a5e09a1e8",
+      "purpose": "Submits the supplied decoder audio buffer through the original audio callback.",
+      "direct_call_site": "0x00559E1E"
+    },
+    {
+      "name": "pauseVQAMovieAudio_55A360",
+      "address": "0x0055A360",
+      "size": 78,
+      "sha256": "737e6aa0846d55fcb7c110d0c4cd913782ba47e49272bfa0e5869316279cf2cc",
+      "purpose": "Pauses the active movie audio buffer while retaining its playback state.",
+      "direct_call_site": "0x00559E2C"
+    },
+    {
+      "name": "resumeVQAMovieAudio_55A3B0",
+      "address": "0x0055A3B0",
+      "size": 63,
+      "sha256": "594dca9bcab3ad4fe775657a8cf73c80b911e7f7b192be4248a27a6062378ef3",
+      "purpose": "Resumes playback of the active movie audio buffer.",
+      "direct_call_site": "0x00559E3A"
+    },
+    {
+      "name": "stopVQAMovieAudio_55A3F0",
+      "address": "0x0055A3F0",
+      "size": 126,
+      "sha256": "916b74bcd3f199c2520a94e180bef79c11c1d13048ca12d88412493dd98126aa",
+      "purpose": "Stops and releases the active movie audio buffer and updates its state.",
+      "direct_call_site": "0x00559E48"
+    },
+    {
+      "name": "updateVQAAudioFromTimer_55A470",
+      "address": "0x0055A470",
+      "size": 411,
+      "sha256": "046b9ca076f5c07d823f9c38d9f4242506f23374219fb0d17fafefaede9f1f92",
+      "purpose": "Services movie audio under the WinMM periodic timer and updates playback after bringing the output buffer forward."
+    },
+    {
+      "name": "fillVQAAudioOutputBuffer_55A610",
+      "address": "0x0055A610",
+      "size": 301,
+      "sha256": "1c460ebf69b201b29dc2b0248da69793bc66513eb03e68353724b217a3ea7480",
+      "purpose": "Fills the available portion of the locked movie audio ring buffer and unlocks it after the copy.",
+      "direct_call_site": "0x0055A32C"
+    },
+    {
+      "name": "VQAMovieWallClock_55A740",
+      "address": "0x0055A740",
+      "size": 5,
+      "sha256": "77b61b812d6213c9cec6f855171041dfc6f86c295ffd4d1e3561917e7f3b0350",
+      "purpose": "Forwards the movie clock request to the elapsed 60-tick clock.",
+      "direct_call_site": "0x00559C6F"
+    },
+    {
+      "name": "scaleVQAPaletteComponents_55A790",
+      "address": "0x0055A790",
+      "size": 24,
+      "sha256": "1222cec094216a3ab67488d28230691a675376f5c32046ee838cef5ee688feb6",
+      "purpose": "Expands each of the 768 original palette components for display.",
+      "direct_call_site": "0x00558A44"
+    },
+    {
+      "name": "remapVQAPackedPixels_55BC80",
+      "address": "0x0055BC80",
+      "size": 40,
+      "sha256": "aa25199f0209bb92ce6912ced0806b0970bbc2f93c3c70f4c37e9d82a1aea395",
+      "purpose": "Replaces each packed pixel with its entry from the original color conversion table.",
+      "direct_call_site": "0x005587B8"
+    },
+    {
+      "name": "readVQAElapsed60HzTicks_55C930",
+      "address": "0x0055C930",
+      "size": 26,
+      "sha256": "0d42903641a0b82351b620dadb502c32d856becc5df3de8f6f6d2e0069886baf",
+      "purpose": "Converts the elapsed movie timer milliseconds into 60 Hz playback ticks.",
+      "tail_jump_site": "0x0055A740"
     }
   ],
   "data": [
@@ -84921,6 +85114,53 @@
       "sha256": "006bc1da3c78c6fdda7b6ce510ed9522b5c77c5ce451ed8d5c1288fcc4637b1b",
       "purpose": "Nine destinations selected by the guarded default VQA file-operation switch at 0x0056294C.",
       "executable_section": true
+    },
+    {
+      "name": "VQACachedInputBranches_55815C",
+      "address": "0x0055815C",
+      "size": 28,
+      "sha256": "ae442b8cceaa4e8c49c754d5190be241544b1efb53d0ee817f9b33b588126363",
+      "purpose": "Original guarded operation dispatch destinations, in selector order.",
+      "executable_section": true
+    },
+    {
+      "name": "VQAStreamInputBranches_55894C",
+      "address": "0x0055894C",
+      "size": 36,
+      "sha256": "3694b29181b9ad4e2bb6d2b01fb2b3bc3e9915e0ae7c9b480df9bebe834b12d7",
+      "purpose": "Original guarded operation dispatch destinations, in selector order.",
+      "executable_section": true
+    },
+    {
+      "name": "VQAMovieBufferAllocatorBranches_558A00",
+      "address": "0x00558A00",
+      "size": 20,
+      "sha256": "0a6536d80cd14c322bb95d419662de78680341e3dff175d8fa4d3fd6f278fa37",
+      "purpose": "Original guarded operation dispatch destinations, in selector order.",
+      "executable_section": true
+    },
+    {
+      "name": "VQAMovieDisplayBranches_558A84",
+      "address": "0x00558A84",
+      "size": 24,
+      "sha256": "cfa596e9b366b67f832117e562e660cb9eb5d943282ffe584e5da77531b4e282",
+      "purpose": "Original guarded operation dispatch destinations, in selector order.",
+      "executable_section": true
+    },
+    {
+      "name": "VQAMovieAudioBranches_559E54",
+      "address": "0x00559E54",
+      "size": 32,
+      "sha256": "397c049e6a4eea2623e50f8d9b69c31171a50bb3ed8fc43e1a290aa8ca239a81",
+      "purpose": "Original guarded operation dispatch destinations, in selector order.",
+      "executable_section": true
+    },
+    {
+      "name": "defaultVQAMovieDecoderSettings_5D0548",
+      "address": "0x005D0548",
+      "size": 136,
+      "sha256": "a14c2ddcbcc981ccdf5a7c89ad7e2139afae2da0c4152571112aace9fe0d1417",
+      "purpose": "The 34 original settings words copied before the movie installs its input, buffer, display, clock, and audio callbacks."
     }
   ],
   "allow_overlapping_ranges": true

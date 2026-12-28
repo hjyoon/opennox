@@ -672,6 +672,19 @@ class GlobalCallbackTest(unittest.TestCase):
                          ({"0x00402100": ["0x00402000"]}, {}))
         self.assertEqual(self.scan(prefix + bytes.fromhex("6A EC") + call, **args), ({}, {}))
 
+    def test_collects_the_winmm_timer_routine_only_in_function_callback_mode(self):
+        self.data = finder["TIME_SET_EVENT_SLOT"]
+        callback = self.base + 0x100
+        arguments = bytes.fromhex("55 68") + struct.pack("<I", callback) + bytes.fromhex("6A 01 6A 10")
+        imported_call = bytes.fromhex("FF 15") + struct.pack("<I", self.data) + b"\xc3"
+        for flags, expected in ((0, {"0x00402100": ["0x00402003"]}),
+                                (1, {"0x00402100": ["0x00402003"]}), (0x10, {}), (0x20, {})):
+            with self.subTest(flags=flags):
+                code = bytes([0x6A, flags]) + arguments + imported_call
+                self.assertEqual(self.scan(code, imported=True, reference="winmm_timer_callbacks"), (expected, {}))
+        bypass_flags = bytes.fromhex("75 02 6A 01") + arguments + imported_call
+        self.assertEqual(self.scan(bypass_flags, imported=True, reference="winmm_timer_callbacks"), ({}, {}))
+
 
     def test_collects_the_executable_pointer_initialized_in_the_file(self):
         code = b"\xff\x15" + struct.pack("<I", self.data) + b"\xc3"
@@ -738,6 +751,39 @@ class VQACallbackTest(unittest.TestCase):
         wrong_report = self.report(start, wrong_target, wrong_target.ljust(len(image_code), b"\xcc"))
         self.assertEqual(wrong_report["vqa_default_callback_installations"], {})
         self.assertEqual(self.report(start + 1, code, image_code)["vqa_default_callback_installations"], {})
+
+    def test_records_only_reachable_movie_setting_stores_to_the_expected_receiver(self):
+        start = 0x557C70
+        cached_site, streamed_site, allocator_site = 0x557E30, 0x557E38, 0x557E40
+        streamed_target, allocator_target = 0x558970, 0x5589B0
+        code = bytearray(b"\x90" * (allocator_site - start + 11))
+        # Jump over the cached-file branch and reach the streamed store.
+        struct.pack_into("<Bi", code, 0, 0xE9, streamed_site - (start + 5))
+        struct.pack_into("<BBI", code, cached_site - start, 0xC7, 0x07, 0x558990)
+        struct.pack_into("<BBI", code, streamed_site - start, 0xC7, 0x07, streamed_target)
+        struct.pack_into("<BBII", code, allocator_site - start, 0xC7, 0x85, 0x240, allocator_target)
+        code[-1] = 0xC3
+        length = allocator_target - start + 1
+        report = self.report(start, bytes(code), bytes(code).ljust(length, b"\xcc"))
+        self.assertEqual(report["vqa_movie_callback_installations"], {
+            "0x00557E38": {"offset": 0x40, "target": "0x00558970"},
+            "0x00557E40": {"offset": 0x44, "target": "0x005589B0"},
+        })
+        self.assertEqual(report["vqa_default_callback_installations"], {})
+        code[streamed_site - start + 1] = 0x06  # [esi], with the same stored target
+        code[allocator_site - start + 2] = 0x44  # [ebp+0x244], the display setting
+        report = self.report(start, bytes(code), bytes(code).ljust(length, b"\xcc"))
+        self.assertEqual(report["vqa_movie_callback_installations"], {})
+
+    def test_collects_the_audio_command_write_to_the_live_decoder_clock_slot(self):
+        start, site, target = 0x559DB0, 0x559DCC, 0x55A740
+        code = b"\x90" * (site - start) + b"\xc7\x41\x50" + struct.pack("<I", target) + b"\xc3"
+        report = self.report(start, code, code.ljust(target - start + 1, b"\xcc"))
+        self.assertEqual(report["vqa_movie_callback_installations"], {
+            "0x00559DCC": {"offset": 0x50, "target": "0x0055A740"},
+        })
+        row = next(row for row in report["entries"] if row["address"] == "0x0055A740")
+        self.assertEqual(row["references"]["vqa_movie_callbacks"], ["0x00559DCC"])
 
     def test_records_only_verified_calls_through_the_decoder_allocator_slot(self):
         start = 0x00560000

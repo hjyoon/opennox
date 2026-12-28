@@ -25362,9 +25362,58 @@
     {
       "name": "handleWOLFilterEvent_489E70",
       "address": "0x00489E70",
-      "size": 310,
-      "sha256": "ed443dc5e429e3911cf46fc613dbcb5646ac1089e9760c345dfe25fbcbcefba2",
-      "purpose": "Switch the active connection filter mode. Includes the original event jump table."
+      "size": 270,
+      "sha256": "6f1b73d73733b46e0ea95390c6fcafee31919884eb5d62039c2841e323e80c25",
+      "purpose": "Dispatch the control activation using the connection's profile and update room filter options."
+    },
+    {
+      "name": "disableLobbyRoomFiltering_489ECC",
+      "address": "0x00489ECC",
+      "size": 33,
+      "sha256": "8d04931ebf630e60773df49c8ced948572f038baf796d5c835e92caf6da3f3c8",
+      "purpose": "Select No Filter in the active connection profile and hide the filter options."
+    },
+    {
+      "name": "selectDefaultLobbyRoomFilter_489EED",
+      "address": "0x00489EED",
+      "size": 32,
+      "sha256": "baa3a889f6bafb7efb22ce49bb472aa01d41d6a1d33703c4d787912c15f1cfdf",
+      "purpose": "Select Default Filter in the active connection profile and hide the filter options."
+    },
+    {
+      "name": "selectCustomLobbyRoomFilter_489F0D",
+      "address": "0x00489F0D",
+      "size": 21,
+      "sha256": "32ccdf20a76387c5593f8f1f125e2deb1c0cfc30eb9a191f2c904d32cb7f2d3a",
+      "purpose": "Select User Filter in the active connection profile and show its controls."
+    },
+    {
+      "name": "updateLobbyFilterPingInputEnabled_489F22",
+      "address": "0x00489F22",
+      "size": 43,
+      "sha256": "7301eebf09a6ec806ab9570e096d167f877445db971457b3b4431c33ac134ba1",
+      "purpose": "Enable or disable the ping limit control using the inverse checkbox state."
+    },
+    {
+      "name": "updateLobbyFilterResolutionChoicesEnabled_489F4D",
+      "address": "0x00489F4D",
+      "size": 37,
+      "sha256": "a70112e54748f9b12c0faa360fcbfbf8420ae9c51330c3a2a8150f1e1307ae57",
+      "purpose": "Set the two resolution choices from the inverse checkbox state."
+    },
+    {
+      "name": "ignoreLobbyFilterControl_489F72",
+      "address": "0x00489F72",
+      "size": 5,
+      "sha256": "94bf357e53d3c5973a319a24c0c243f459c5d513742f06f9600e47e3940136ec",
+      "purpose": "Return zero for an unhandled filter control or message."
+    },
+    {
+      "name": "acknowledgeLobbyFilterMessage_489F77",
+      "address": "0x00489F77",
+      "size": 7,
+      "sha256": "89a6e72183e926304bbe6ff8529a702982846a7e80087c7e8dfd37b3b0c94a55",
+      "purpose": "Return one for the recognized filter message before control activation."
     },
     {
       "name": "storeServerBrowserFilter_489FF0",
@@ -28380,11 +28429,11 @@
       "purpose": "Sets the maximum from signed content height minus signed viewport height plus three and clamps it at zero. Stores the signed track-minus-thumb travel divided by the maximum, including the masked x87 zero-divisor results. The optional thumb update uses the stored ratio. PE32 file offset 0x0A2D6E."
     },
     {
-      "name": "nox_xxx_wndListboxProcWithData10_4A2DE0",
+      "name": "handleMultipleListBoxInput_4A2DE0",
       "address": "0x004A2DE0",
-      "size": 688,
-      "sha256": "846a694e268770cc1e4408e5e7c9940df4f383b5eb94c2117b4126ff99f5a583",
-      "purpose": "Multiple-selection listbox callback with mouse and keyboard tables. The registered entry toggles selection in the index bank and scrolls on wheel input without switching to single-selection navigation."
+      "size": 636,
+      "sha256": "9b54f5d94fa0b6fcb0246b268f5fd11b4d337afd27a2273646613e07ebadf9bd",
+      "purpose": "Dispatch multiple-selection listbox input, toggle selection at the pointer and scroll by mouse wheel."
     },
     {
       "name": "dispatchMultipleListBoxKey_4A2E0A",
@@ -28408,11 +28457,18 @@
       "purpose": "Sends the hit row, or a negative one for a miss, to the draw owner using 0x4011. PE32 file offset 0x0A2F37."
     },
     {
-      "name": "scrollMultipleListBoxWithWheel_4A2FDB",
+      "name": "scrollMultipleListBoxWheelDown_4A2FDB",
       "address": "0x004A2FDB",
-      "size": 84,
-      "sha256": "3521169cad1d1c44fcc7e21a8232205b7a3d816186f131b05d6ffdab53d62781",
-      "purpose": "Scrolls a multiple-selection list while the directional button exists and the content permits that direction. PE32 file offset 0x0A2FDB."
+      "size": 47,
+      "sha256": "cc64b249dd4ea4d3e1762996da1beb13a0e69c12dd13fc71c971933000b6606f",
+      "purpose": "Request one step down when the down button exists and the viewport end is within the list content."
+    },
+    {
+      "name": "scrollMultipleListBoxWheelUp_4A300A",
+      "address": "0x004A300A",
+      "size": 37,
+      "sha256": "32cd00e77e49f2b08c17b90f23a379ae3896b18fde10676d2c93feb3e8d8270f",
+      "purpose": "Scroll up one step when an up button exists and the scroll offset is positive."
     },
     {
       "name": "sendMultipleListBoxHeld_4A302F",
@@ -28420,6 +28476,20 @@
       "size": 28,
       "sha256": "3892a7bfddbdf7b61c2887a8b589310a3527dd0ed9dc922cb39baffc637e19b2",
       "purpose": "Sends a held-button message for mouse tracking list windows through the shared draw owner dispatch. PE32 file offset 0x0A302F."
+    },
+    {
+      "name": "acknowledgeMultipleListBoxInput_4A304B",
+      "address": "0x004A304B",
+      "size": 10,
+      "sha256": "10293f4bcb643239178b423565356e5027317ad382f2b0953c7434e2933d40d4",
+      "purpose": "Restore the callback frame and consume the listbox input."
+    },
+    {
+      "name": "ignoreMultipleListBoxInput_4A3055",
+      "address": "0x004A3055",
+      "size": 7,
+      "sha256": "4bce5fc01947287315ad8fcd34361205bd77bc64b9331d215fdfa2ef5c8f2a4d",
+      "purpose": "Restore the callback frame and return zero for an unhandled input."
     },
     {
       "name": "removeListBoxSelectionEntry_4A3090",
@@ -32095,9 +32165,128 @@
     {
       "name": "dispatchAdvancedVideoOptions_4CB5D0",
       "address": "0x004CB5D0",
-      "size": 688,
-      "sha256": "bb89f0bda2930aba1a7e7e2eefed82c079a5df719c2870644a506b8001c2462f",
+      "size": 525,
+      "sha256": "b80410c312b0a4e79aa53e3e99dfd2aac5f1476c26714cf3017ab038b5a7765d",
       "purpose": "Captures the sender ID before the click cue, applies the original DWORD toggles, and refreshes the active Advanced Options before forwarding Auto Config."
+    },
+    {
+      "name": "applyAutomaticVideoConfig_4CB624",
+      "address": "0x004CB624",
+      "size": 49,
+      "sha256": "41955ed5f6530a03328f2222a90702fe9cdbc42562ab260284eb2aa46143be11",
+      "purpose": "Apply the automatic video profile, refresh the window and forward the activation to the parent."
+    },
+    {
+      "name": "toggleDirectDrawSurfaceUnlock_4CB655",
+      "address": "0x004CB655",
+      "size": 58,
+      "sha256": "9bd6e2750ccb2052258c135e8cb2961988defd15d93c6dd065c5b4462a3d2cf4",
+      "purpose": "Request the opposite DirectDraw back-buffer copy mode and update the control from the result."
+    },
+    {
+      "name": "toggleVideoSoftShadowEdge_4CB68F",
+      "address": "0x004CB68F",
+      "size": 19,
+      "sha256": "6ee1487f8e5e48537976aa4761a3dbe4890a53049060c433867d31a4cacf6ba1",
+      "purpose": "Flip the engine's soft shadow edge flag."
+    },
+    {
+      "name": "toggleVideoFrontWalls_4CB6A2",
+      "address": "0x004CB6A2",
+      "size": 27,
+      "sha256": "f3c3dd3ee4c0acd297fb6e32493a3b253062f1153fa160a81e9d755fd3c9513f",
+      "purpose": "Flip the front wall flag and reset scanline statistics."
+    },
+    {
+      "name": "toggleVideoTranslucentFrontWalls_4CB6BD",
+      "address": "0x004CB6BD",
+      "size": 22,
+      "sha256": "d4e9c1a986d376568903474bbc0eecf14ef99983f4d5835985132f3cefc73932",
+      "purpose": "Flip the front-wall translucency setting."
+    },
+    {
+      "name": "toggleVideoHighResolutionWalls_4CB6D3",
+      "address": "0x004CB6D3",
+      "size": 22,
+      "sha256": "8f221b32bf24e250d33e369067dddb37c1b97507d30fd89441d5094bc4f2e81a",
+      "purpose": "Flip the high-resolution front-wall setting."
+    },
+    {
+      "name": "toggleVideoHighResolutionFloors_4CB6E9",
+      "address": "0x004CB6E9",
+      "size": 22,
+      "sha256": "0751d346959960916c332c9a887e163bb17533575c58bdb351bd2989f198cf93",
+      "purpose": "Flip the high-resolution floor setting."
+    },
+    {
+      "name": "toggleVideoFloorResolutionLock_4CB6FF",
+      "address": "0x004CB6FF",
+      "size": 22,
+      "sha256": "40724fcbc30da3d2ba8420cad002085a4c0d1f3663fc4105d106bf6c8fe4bb7a",
+      "purpose": "Flip the lock for the high-resolution floor setting."
+    },
+    {
+      "name": "toggleVideoTexturedFloors_4CB715",
+      "address": "0x004CB715",
+      "size": 42,
+      "sha256": "48ff70f9d059f17a76884086346e0af612a8e83191717e1d20300643c785ec59",
+      "purpose": "Flip the requested and active floor setting, select the draw routines and reset the fallback flag."
+    },
+    {
+      "name": "toggleVideoTranslucentConsole_4CB73F",
+      "address": "0x004CB73F",
+      "size": 22,
+      "sha256": "6e67a07578f4c74052543457835425d4852a0e4bd724530e7035904078413bd3",
+      "purpose": "Flip the console translucency setting."
+    },
+    {
+      "name": "toggleVideoRenderGlow_4CB755",
+      "address": "0x004CB755",
+      "size": 22,
+      "sha256": "94b79d4a909e66660c0b97343b8857df995a83b7aeceae64a6359317826449bd",
+      "purpose": "Flip the glow renderer setting."
+    },
+    {
+      "name": "toggleVideoRenderGUI_4CB76B",
+      "address": "0x004CB76B",
+      "size": 27,
+      "sha256": "683769dd0b10ecb4240d8e1dbdd5bd93f8abc5d4e386f5a91bbbc0f566602ee0",
+      "purpose": "Flip the active and stored interface drawing setting."
+    },
+    {
+      "name": "toggleVideoFadeObjects_4CB786",
+      "address": "0x004CB786",
+      "size": 22,
+      "sha256": "04e457dc49c2a39902f55b2f177c2978491a57158278b6570a79977c2c0af243",
+      "purpose": "Flip the object fade setting."
+    },
+    {
+      "name": "toggleVideoTooltips_4CB79C",
+      "address": "0x004CB79C",
+      "size": 22,
+      "sha256": "2e7d0562c281ac7636b9ba63ca2c56bdab2c2fac1cfbd99ea187f559e719db13",
+      "purpose": "Flip the tooltip setting."
+    },
+    {
+      "name": "toggleVideoMeterBubbles_4CB7B2",
+      "address": "0x004CB7B2",
+      "size": 18,
+      "sha256": "70a54b2fb7b4c4e7e95dc3381104120b7e8e598b15702231fd02b459a6bddf8f",
+      "purpose": "Flip the meter bubble setting before the shared return."
+    },
+    {
+      "name": "returnUnhandledVideoOption_4CB7C4",
+      "address": "0x004CB7C4",
+      "size": 4,
+      "sha256": "74951bf6486f501aba508d4b6f541574a8c91203dee36f4e8ad22b488d80c5d5",
+      "purpose": "Restore the callback frame and return zero."
+    },
+    {
+      "name": "playVideoOptionFocusSound_4CB7C8",
+      "address": "0x004CB7C8",
+      "size": 21,
+      "sha256": "1a2c108095c10480b24fc573c097eafd32ec968aa3b3019b5de032dbb372d4ee",
+      "purpose": "Play the options focus sound and consume that event."
     },
     {
       "name": "input_shell_constructor_4CB880",
@@ -102953,6 +103142,86 @@
       "size": 16,
       "sha256": "3bbf0f1928b359b95d4e7ab23c84017d1ec845e0c8329741e021af7afc532e02",
       "purpose": "Sixteen byte selectors for the four projection comparison bits.",
+      "executable_section": true
+    },
+    {
+      "name": "lobbyFilterControlDispatchAlignment_489F7E",
+      "address": "0x00489F7E",
+      "size": 2,
+      "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "lobbyFilterControlDestinations_489F80",
+      "address": "0x00489F80",
+      "size": 24,
+      "sha256": "ddd47cfbf6985aba2052fadd223e91e701184d1bdc4482defebb4fb4d40700ab",
+      "purpose": "Verified case and default addresses for lobby filter control IDs.",
+      "executable_section": true
+    },
+    {
+      "name": "lobbyFilterControlSelectors_489F98",
+      "address": "0x00489F98",
+      "size": 14,
+      "sha256": "a40c9dd96a5afd6e9b8331bc555c0814adfc28018c6fe7db4c4f61b2ca09b2a5",
+      "purpose": "Byte indices mapping bounded lobby filter control IDs to jump destinations.",
+      "executable_section": true
+    },
+    {
+      "name": "multipleListBoxInputDestinations_4A305C",
+      "address": "0x004A305C",
+      "size": 32,
+      "sha256": "8cb980c77d5c5c12963f638f0cf126b7dda713190012198447162cce8e0003e1",
+      "purpose": "Verified case and default addresses for multiple-selection listbox events.",
+      "executable_section": true
+    },
+    {
+      "name": "multipleListBoxInputSelectors_4A307C",
+      "address": "0x004A307C",
+      "size": 17,
+      "sha256": "196135b95a58c8986daaca3be1ed962fb3c437eb68996ac8e8adaee2bfc41fef",
+      "purpose": "Byte indices mapping bounded multiple-selection listbox events to jump destinations.",
+      "executable_section": true
+    },
+    {
+      "name": "multipleListBoxInputSelectorAlignment_4A308D",
+      "address": "0x004A308D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment following the byte selector table.",
+      "executable_section": true
+    },
+    {
+      "name": "advancedVideoControlDispatchAlignment_4CB7DD",
+      "address": "0x004CB7DD",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "advancedVideoControlDestinations_4CB7E0",
+      "address": "0x004CB7E0",
+      "size": 64,
+      "sha256": "753533c48003151252bfd4cc5c3e3068e7cd36d39e4b58c88aa9a43aa2514f3b",
+      "purpose": "Verified case and default addresses for advanced video control IDs.",
+      "executable_section": true
+    },
+    {
+      "name": "advancedVideoControlSelectors_4CB820",
+      "address": "0x004CB820",
+      "size": 90,
+      "sha256": "7141c20c97a1da4b0fd2b90f3111d548f2fb976186b754e4a6ef9baec12f0e03",
+      "purpose": "Byte indices mapping bounded advanced video control IDs to jump destinations.",
+      "executable_section": true
+    },
+    {
+      "name": "advancedVideoControlSelectorAlignment_4CB87A",
+      "address": "0x004CB87A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment following the byte selector table.",
       "executable_section": true
     }
   ],

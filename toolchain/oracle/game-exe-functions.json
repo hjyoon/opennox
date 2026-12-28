@@ -4452,6 +4452,27 @@
       "direct_call_site": "0x0042399F"
     },
     {
+      "name": "openLegacyCDAudioDevice_423BB0",
+      "address": "0x00423BB0",
+      "size": 97,
+      "sha256": "17b48819dd4e99d23a0545c9fc40340fd7aa3e80c495b776a715efab39be9e93",
+      "purpose": "Open the original CD audio device using WinMM, retain the returned device ID and report the open state."
+    },
+    {
+      "name": "closeLegacyCDAudioDevice_423C20",
+      "address": "0x00423C20",
+      "size": 55,
+      "sha256": "d6c6c13d80a12b6e820a48c457a7f585748ee6e48cf61377581f12a4d1972274",
+      "purpose": "Close the original WinMM CD audio device when active and clear the open state."
+    },
+    {
+      "name": "requestLegacyCDAudioMode_423C60",
+      "address": "0x00423C60",
+      "size": 85,
+      "sha256": "cd685bdecf2d25ac40454494cf7faf5de427b95ed221fdcbb061fdb3c80afa6f",
+      "purpose": "Request MCI device mode status with notification to the original game window and report command acceptance."
+    },
+    {
       "name": "IsSuccessfulMCIPlayNotification_423CC0",
       "address": "0x00423CC0",
       "size": 37,
@@ -68116,8 +68137,8 @@
     {
       "name": "parseObjectShape_423AD0",
       "address": "0x00423AD0",
-      "size": 227,
-      "sha256": "ef18b210ad13d06d262793cfc36fec2dc540e0a7cd3b067f9a148c60891612b1",
+      "size": 222,
+      "sha256": "c3e3aa61f8f75517873106e2fef090d198cacb4785174fb999ae85bc64347216",
       "purpose": "Recognizes fixed-width NULL, CENTER, CIRCLE, and BOX prefixes and scans the required geometric dimensions as binary32. PE32 file offset 0x023AD0."
     },
     {
@@ -103649,6 +103670,14 @@
       "purpose": "Deleting destructor installed by the original Windows IME composition state constructor and destructor.",
       "callback_table_stride": 4,
       "callback_table_indexed": true
+    },
+    {
+      "name": "objectShapeParserAlignment_423BAE",
+      "address": "0x00423BAE",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Original instruction alignment after the shape parser and before the MCI device routines.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [

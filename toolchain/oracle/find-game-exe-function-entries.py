@@ -264,6 +264,11 @@ REVIEWED_CALLBACK_ARGUMENT_WINDOWS = {
     # The autosave confirmation prepares two localized strings after the callbacks.
     (0x445840, 0x445A5A, 4): (0x445A19, 0x445A1E, "4c1c78d2ac68d4ddf6a19a3f71519022220b7e7289406493f77d89af85b2ae01"),
     (0x445840, 0x445A5A, 5): (0x445A19, 0x445A19, "4c1c78d2ac68d4ddf6a19a3f71519022220b7e7289406493f77d89af85b2ae01"),
+    # The campaign save window sets its flags after pushing the input callback.
+    (0x46C730, 0x46C761, 1): (0x46C753, 0x46C753, "93ca67ea9a779d60009669ccda502233c312fd5a823db8ee299d54afa3635860"),
+    # The overwrite dialog resolves localized strings after both response callbacks.
+    (0x46C920, 0x46CB5E, 4): (0x46CB17, 0x46CB1C, "397e792f0dfca2a39fe062da679434500e3255e90e0169c4a58c0fd2dfc99d70"),
+    (0x46C920, 0x46CB5E, 5): (0x46CB17, 0x46CB17, "397e792f0dfca2a39fe062da679434500e3255e90e0169c4a58c0fd2dfc99d70"),
     # The caller pushes each wall callback before calculating its x87 bounds.
     (0x518EE0, 0x51918B, 1): (0x5190FF, 0x5190FF, "e9dd40dea2f92fb90146b7f2c1334fbeea00218f647f41483c595e97a3d66d7c"),
     (0x51B100, 0x51B7C7, 1): (0x51B758, 0x51B758, "36f1dd799df8cdd84c8a1e53b1ef838382b268545b93f772667db2d4aefc2597"),
@@ -1876,7 +1881,9 @@ class EntrySearch:
             elif insn.bytes[0] == 0xE8 and dest != va + insn.size:
                 self.add_entry(dest, "direct_calls", va)
                 if arguments := WINDOW_CALLBACK_ARGUMENTS.get(dest):
-                    self.add_callback_arguments("window_callbacks", arguments, va, previous, branch_targets)
+                    for index in arguments:
+                        self.add_function_pointer_argument(start, va, "window_callbacks", index,
+                                                           previous, branch_targets)
                 if dest == MENU_SLIDE_ANIMATION and (animation := MENU_ANIMATION_CALLBACK_WINDOWS.get(va)):
                     limit, digest, sites = animation
                     self.add_verified_callback_stores("menu_animation_callbacks", va, limit, digest,

@@ -11403,6 +11403,13 @@
       "direct_call_site": "0x0040A50D"
     },
     {
+      "name": "isChatStatusIconVisible_445750",
+      "address": "0x00445750",
+      "size": 31,
+      "sha256": "252ea8fe2428fce6f8ebdd51c2820be39706432989d1a3474c6206a3dc0fa740",
+      "purpose": "Return one when the existing chat status icon is visible, or zero for a missing or hidden icon."
+    },
+    {
       "name": "DestroyChatStatusIcon_445770",
       "address": "0x00445770",
       "size": 25,
@@ -11877,6 +11884,13 @@
       "direct_call_site": "0x00449DBA"
     },
     {
+      "name": "moveActiveModalDialog_44A340",
+      "address": "0x0044A340",
+      "size": 26,
+      "sha256": "68aa7a902d2d538fc25b0eab2af6d2d9c269abe90c5d27111a481452abaaa2e8",
+      "purpose": "Forward signed coordinates and the current dialog at 0069F0A4 to the window position setter."
+    },
+    {
       "name": "SetModalDialogFont_44A360",
       "address": "0x0044A360",
       "size": 153,
@@ -11907,6 +11921,13 @@
       "sha256": "d092af65df147544c3e10af98fb079549a53319af962cda520490e77cfd714bf",
       "purpose": "Show the stored dialog as modal when there is an active dialog window.",
       "direct_call_site": "0x0043812F"
+    },
+    {
+      "name": "setModalDialogDismissFocus_44A4D0",
+      "address": "0x0044A4D0",
+      "size": 10,
+      "sha256": "735455a4aa86e60ff59dbc09f5887b1cacd1d5424b75e77ada4fbefb5d39d8b7",
+      "purpose": "Record the window to refocus after closing the dialog at 0069F0AC."
     },
     {
       "name": "CancelActiveModalDialog_44A4E0",
@@ -16731,6 +16752,27 @@
       "direct_call_site": "0x00473705"
     },
     {
+      "name": "confirmCampaignSaveOverwrite_46CC70",
+      "address": "0x0046CC70",
+      "size": 29,
+      "sha256": "975d48366634cb5550ea81c7063d165e30110042f13140e3a89722b7bd931278",
+      "purpose": "Set the selected save slot, post a cooperative save request with zero delay, and tail-call the save-window hide routine. Pushed as the confirmation callback at 0046CB1C."
+    },
+    {
+      "name": "recaptureCampaignSaveWindow_46CC90",
+      "address": "0x0046CC90",
+      "size": 13,
+      "sha256": "761fa8f9149e653964f97280fe52f9dd46bfcd00b96366ef64de99ad27a16f23",
+      "purpose": "Reacquire mouse capture for the campaign save window on overwrite cancellation. Callback pushed at 0046CB17."
+    },
+    {
+      "name": "consumeCampaignSaveInput_46CCA0",
+      "address": "0x0046CCA0",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Return handled for input delivered to the save-window root. The window input setter at 0046C761 receives the callback."
+    },
+    {
       "name": "DestroyCampaignSaveWindow_46CCB0",
       "address": "0x0046CCB0",
       "size": 32,
@@ -16783,7 +16825,8 @@
       "size": 92,
       "sha256": "0ae88876f31851dbf6588170132f24ac00eee399fcd4632242a3b8caba4c5ce5",
       "purpose": "Hide the campaign save window and release its capture, modal state, and cooperative pause.",
-      "direct_call_site": "0x0046C9E0"
+      "direct_call_site": "0x0046C9E0",
+      "tail_jump_site": "0x0046CC88"
     },
     {
       "name": "AppendFormattedRankListRow_46DC30",
@@ -22271,6 +22314,13 @@
       "purpose": "Returns the current mouse capture pointer at 006D855C."
     },
     {
+      "name": "copyWindowDrawDataOut_46AFB0",
+      "address": "0x0046AFB0",
+      "size": 47,
+      "sha256": "cf7118cbe1b55954481282169ae4a58268b6f4aad60504ea66e1596433485c05",
+      "purpose": "Copy the 332-byte draw-data record out of a window. Return -2 for a null window, -3 for a null destination and zero on success."
+    },
+    {
       "name": "storeWindowBackgroundColor_46AFE0",
       "address": "0x0046AFE0",
       "size": 24,
@@ -22332,6 +22382,13 @@
       "size": 48,
       "sha256": "613b4382a8729fda3ebcb9e2928b72c77b4afcf519b5859ab6d8d14ea518736b",
       "purpose": "the exact PE32 field-93 dispatcher and alignment bytes that indirect-call the callback retained at window offset 0x174"
+    },
+    {
+      "name": "drawVisibleWindowDefault_46B580",
+      "address": "0x0046B580",
+      "size": 36,
+      "sha256": "74afd2b73cf23315e9f1a28f36c4f788c0e5febf68fd3650608b2e5bfea8f792",
+      "purpose": "Return -2 for a null window. For an existing window, call the default renderer with draw data at +0x24 when the window is visible, and return zero."
     },
     {
       "name": "findInputChildAt_46B5B0",
@@ -30057,11 +30114,25 @@
       "purpose": "Applies the window hide state with the current indicator root."
     },
     {
+      "name": "isVoteIndicatorVisible_4C3480",
+      "address": "0x004C3480",
+      "size": 31,
+      "sha256": "07c17451e3ff4db8b28dafa61f4f9886e3ff3730c39657eec8ef3246f418e898",
+      "purpose": "Return one when the existing vote indicator is visible, or zero for a missing or hidden icon."
+    },
+    {
       "name": "destroyVoteIndicator_4C34A0",
       "address": "0x004C34A0",
       "size": 25,
       "sha256": "a871f8c18b66e27754f4e047a40d05708821229ea61d8cd4ea63db5d7efd5d41",
       "purpose": "Destroys the indicator root then clears its reference."
+    },
+    {
+      "name": "setAuxiliaryYesNoDialogText_4C34C0",
+      "address": "0x004C34C0",
+      "size": 50,
+      "sha256": "7bf7f9c0f43f3e5bf8ed9793ee239737df811d7d823f88ff9558e277a4a81163",
+      "purpose": "Send the static-text set event to control 8901 of the auxiliary yes/no dialog if the window and text are present."
     },
     {
       "name": "CreateHiddenYesNoDialog_4C3500",
@@ -30070,6 +30141,27 @@
       "sha256": "85001ec467b4c58ec4c7da378a61a1d94b9997eba3402a268c0b9ebf89a8692e",
       "purpose": "Loads and positions the in-game confirmation dialog in the hidden state.",
       "direct_call_site": "0x00473778"
+    },
+    {
+      "name": "showAuxiliaryYesNoDialog_4C3560",
+      "address": "0x004C3560",
+      "size": 20,
+      "sha256": "c8e8b16c4bf99b936f0fec483211ccbc2319e1b750eeecb8fbfeabd2b63dbbae",
+      "purpose": "Show the shared yes/no window as a modal dialog and return the live window pointer."
+    },
+    {
+      "name": "hideAuxiliaryYesNoDialog_4C3580",
+      "address": "0x004C3580",
+      "size": 17,
+      "sha256": "06f2fe66b460596d8f1dc98016f4a9ad962204f1a05eb2cd8eb958be5ef6ce60",
+      "purpose": "Set the shared yes/no window's hidden bit."
+    },
+    {
+      "name": "auxiliaryDialogNoOp_4C35A0",
+      "address": "0x004C35A0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Aligned return-only entry between the yes/no dialog and binding-window functions."
     },
     {
       "name": "CloseGameInputBindings_4C35B0",
@@ -99264,6 +99356,174 @@
       "size": 11,
       "sha256": "4b7929b188d2561aaa7c6aba61e32646b1a9904761be4f6e799d43bf2e09058e",
       "purpose": "NUL-terminated object type name read by the original death handler."
+    },
+    {
+      "name": "dialogRoutineAlignment_445745",
+      "address": "0x00445745",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_44576F",
+      "address": "0x0044576F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_44A33A",
+      "address": "0x0044A33A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_44A35A",
+      "address": "0x0044A35A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_44A4C1",
+      "address": "0x0044A4C1",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_44A4DA",
+      "address": "0x0044A4DA",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_46CC8D",
+      "address": "0x0046CC8D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_46CC9D",
+      "address": "0x0046CC9D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_46CCA6",
+      "address": "0x0046CCA6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_46B57D",
+      "address": "0x0046B57D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_46B5A4",
+      "address": "0x0046B5A4",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_46AFAF",
+      "address": "0x0046AFAF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_46AFDF",
+      "address": "0x0046AFDF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_4C3475",
+      "address": "0x004C3475",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_4C349F",
+      "address": "0x004C349F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_4C34B9",
+      "address": "0x004C34B9",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_4C34F2",
+      "address": "0x004C34F2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_4C355D",
+      "address": "0x004C355D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_4C3574",
+      "address": "0x004C3574",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_4C3591",
+      "address": "0x004C3591",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogRoutineAlignment_4C35A1",
+      "address": "0x004C35A1",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [

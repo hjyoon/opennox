@@ -36,6 +36,9 @@ const maxSaveSlots = 14
 // GAME.EXE 004A5815 stores the slot selected for deletion.
 const characterDeleteSlotOffset_713A10 = 0x713A10 - 0x5D4594
 
+// GAME.EXE 0046CAFD selects this slot name for overwrite confirmation.
+const campaignOverwriteSlotNameOffset_6DCB6C = 0x6DCB6C - 0x5D4594
+
 var (
 	saveLog                                    = log.New("save")
 	characterSelectionSaves_713A18             []server.SaveGameInfo
@@ -785,9 +788,7 @@ func initCampaignSaveWindow_46C730() int {
 		return 0
 	}
 	win.Flags |= 32
-	campaignSaveWindow_6DCB7C.SetInputProc(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-		return gui.RawEventResp(1)
-	})
+	campaignSaveWindow_6DCB7C.SetInputProc(consumeCampaignSaveInput_46CCA0)
 	campaignSaveList_6DCB80 = campaignSaveWindow_6DCB7C.ChildByID(510)
 	campaignSaveDateColumn_6DCB84 = campaignSaveWindow_6DCB7C.ChildByID(511)
 	campaignSaveDescriptionColumn_6DCB88 = campaignSaveWindow_6DCB7C.ChildByID(512)
@@ -857,18 +858,13 @@ func handleCampaignSaveWindow_46C920(window *gui.Window, ev gui.WindowEvent) gui
 			}
 			if alloc.GoStringS(campaignSaveSlots_6D8588[saveNum].PathBuf[:]) != "" {
 				path := datapath.SaveNameFromPath(alloc.GoStringS(campaignSaveSlots_6D8588[saveNum].PathBuf[:]))
-				pathArr := memmap.PtrT[[16]byte](0x5D4594, 1082840)
+				pathArr := memmap.PtrT[[16]byte](0x5D4594, campaignOverwriteSlotNameOffset_6DCB6C)
 				alloc.StrCopy(pathArr[:], path)
 				campaignSaveWindow_6DCB7C.Capture(false)
 				msg := strMan.GetStringInFile("GUISave.c:OverwriteSaveMessage", "GUISave.c")
 				title := strMan.GetStringInFile("GUISave.c:OverwriteSaveTitle", "GUISave.c")
-				NewDialogWindow(campaignSaveWindow_6DCB7C, title, msg, gui.DialogYesButton|gui.DialogNoButton|gui.DialogCloseOnResponse, func() {
-					name := alloc.GoStringS(pathArr[:])
-					SaveCoop(name)
-					hideCampaignSaveWindow_46D6F0()
-				}, func() {
-					campaignSaveWindow_6DCB7C.Capture(true)
-				})
+				NewDialogWindow(campaignSaveWindow_6DCB7C, title, msg, gui.DialogYesButton|gui.DialogNoButton|gui.DialogCloseOnResponse,
+					confirmCampaignSaveOverwrite_46CC70, recaptureCampaignSaveWindow_46CC90)
 				return nil
 			}
 			name := common.SaveAuto
@@ -927,6 +923,20 @@ func loadSelectedCampaignSave_46CBD0() {
 	}
 	dismissActiveDialog_44A400()
 	hideCampaignSaveWindow_46D6F0()
+}
+
+func confirmCampaignSaveOverwrite_46CC70() {
+	slotName := memmap.PtrT[[16]byte](0x5D4594, campaignOverwriteSlotNameOffset_6DCB6C)
+	SaveCoop(alloc.GoStringS(slotName[:]))
+	hideCampaignSaveWindow_46D6F0()
+}
+
+func recaptureCampaignSaveWindow_46CC90() {
+	campaignSaveWindow_6DCB7C.Capture(true)
+}
+
+func consumeCampaignSaveInput_46CCA0(*gui.Window, gui.WindowEvent) gui.WindowEventResp {
+	return gui.RawEventResp(1)
 }
 
 func finishBriefingWithFade_4505B0() {

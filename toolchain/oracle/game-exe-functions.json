@@ -75717,6 +75717,175 @@
       "size": 5,
       "sha256": "5fed5afb29946811bf02359627a94bc01d08d31b779528feaadde3866af9c855",
       "purpose": "Acknowledges the no-argument transfer event without additional work."
+    },
+    {
+      "name": "applyWOLLadderRanks_40DD10",
+      "address": "0x0040DD10",
+      "size": 68,
+      "sha256": "6f3ef248ea103a29367fc640428f7ea9c6c87efd6e8e74941929ea3e8ce843a0",
+      "purpose": "In the active game state, applies successful named ladder results to matching active players, skipping empty names."
+    },
+    {
+      "name": "receiveWestwoodRegistrationReply_40DD70",
+      "address": "0x0040DD70",
+      "size": 148,
+      "sha256": "aa18caef03d16ee4917f28ab3915e13ea0f820d5a7d75f07ebd692ad62ff6945",
+      "purpose": "Queues the registration success or failure event for the current state and updates the registration notice."
+    },
+    {
+      "name": "receiveWestwoodRegistrationAgeReply_40DE10",
+      "address": "0x0040DE10",
+      "size": 128,
+      "sha256": "d31ddef2c0d75c1d54099e9ce5658627f6b598678ccfba6900bc1925794f9cd7",
+      "purpose": "Stores the age-check result and queues the registration outcome for the returned age and consent status."
+    },
+    {
+      "name": "storeWestwoodResultsServiceStatus_40DE90",
+      "address": "0x0040DE90",
+      "size": 14,
+      "sha256": "45953fd8a03c57e95a0927f979558c55ba5af0ac4da47e73276f009056fc4c29",
+      "purpose": "Stores the result service status in the shared Westwood status word and acknowledges the callback."
+    },
+    {
+      "name": "receiveWestwoodPatchDirectoryReply_40C140",
+      "address": "0x0040C140",
+      "size": 110,
+      "sha256": "4b0b9be5a99ecada9dc15c1099ebe533783c46a134eaf767d659740445564cf5",
+      "purpose": "Copies the returned patch descriptors and queues the next step, or enters the service error state and queues failure."
+    },
+    {
+      "name": "enqueueWestwoodChatServiceError_40C1B0",
+      "address": "0x0040C1B0",
+      "size": 61,
+      "sha256": "e0e7125c96b8b48ae185cf28507a0a926ddb1a52a1a575adad2c7fba9a7e5023",
+      "purpose": "In the chat sign-in and lobby states, publishes the recognized service error and queues the error event."
+    },
+    {
+      "name": "receiveWestwoodLobbyText_40C1F0",
+      "address": "0x0040C1F0",
+      "size": 65,
+      "sha256": "29edfb68c502a4ea8afcd1473e9fff34e9da8ac7cc55cb8e0e649e11af0ab2b5",
+      "purpose": "Passes a successful lobby text reply with its terminated byte length to the lobby text handler."
+    },
+    {
+      "name": "receiveWestwoodServerDirectoryReply_40C960",
+      "address": "0x0040C960",
+      "size": 108,
+      "sha256": "3b29a6c24a12681232c83cb43692eec1b88930bac283fca697808427f9ddd460",
+      "purpose": "Handles the enabled directory request, storing the returned server list or queuing the transition to the service error state."
+    },
+    {
+      "name": "receiveWestwoodChatConnectionReply_40CA60",
+      "address": "0x0040CA60",
+      "size": 290,
+      "sha256": "970f4fdc3c70becb930cd13478181ee5ed04712a67771ecc256d675bf84c84e8",
+      "purpose": "Routes the chat connection reply to lobby entry, server switching, reconnect scheduling or service error reporting."
+    },
+    {
+      "name": "appendWestwoodServiceNotice_40CBA0",
+      "address": "0x0040CBA0",
+      "size": 58,
+      "sha256": "381921f00d4f0d6115fc9cc89defa19589efebab59e75e6660a986d5a912be7c",
+      "purpose": "Formats a successful service notice and appends it in the chat lobby state."
+    },
+    {
+      "name": "setActivePlayerWestwoodLadderRank_417C00",
+      "address": "0x00417C00",
+      "size": 67,
+      "sha256": "441c23112da430743801d194a11392ddfaf9ed1022e317c3be66fb9c0ee47a5d",
+      "purpose": "Stores the rank for every active player whose online name matches the result name without ASCII case sensitivity.",
+      "direct_call_site": "0x0040DD3F"
+    },
+    {
+      "name": "ignoreWestwoodChatSinkSlot12_40C4E0",
+      "address": "0x0040C4E0",
+      "size": 5,
+      "sha256": "743e1bd88d09aaee11fa6bad94803b7e31241e4196b32ff1abc9aba5bdd924c5",
+      "purpose": "Acknowledges chat event sink slot 12 without changing application state; pops 16 argument bytes."
+    },
+    {
+      "name": "ignoreWestwoodChatSinkSlot21_40C650",
+      "address": "0x0040C650",
+      "size": 5,
+      "sha256": "743e1bd88d09aaee11fa6bad94803b7e31241e4196b32ff1abc9aba5bdd924c5",
+      "purpose": "Acknowledges chat event sink slot 21 without changing application state; pops 16 argument bytes."
+    },
+    {
+      "name": "ignoreWestwoodChatSinkSlot22_40C660",
+      "address": "0x0040C660",
+      "size": 5,
+      "sha256": "e123f60e9fc6e974d1381f2f15fb19e7960628cc8925d65e344c2f2bdc64f424",
+      "purpose": "Acknowledges chat event sink slot 22 without changing application state; pops 20 argument bytes."
+    },
+    {
+      "name": "ignoreWestwoodChatSinkSlot33_40C4F0",
+      "address": "0x0040C4F0",
+      "size": 5,
+      "sha256": "531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1",
+      "purpose": "Acknowledges chat event sink slot 33 without changing application state; pops 12 argument bytes."
+    },
+    {
+      "name": "ignoreWestwoodChatSinkSlot34_40C510",
+      "address": "0x0040C510",
+      "size": 5,
+      "sha256": "531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1",
+      "purpose": "Acknowledges chat event sink slot 34 without changing application state; pops 12 argument bytes."
+    },
+    {
+      "name": "ignoreWestwoodChatSinkSlot35_40C500",
+      "address": "0x0040C500",
+      "size": 5,
+      "sha256": "531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1",
+      "purpose": "Acknowledges chat event sink slot 35 without changing application state; pops 12 argument bytes."
+    },
+    {
+      "name": "ignoreWestwoodChatSinkSlot36_40C520",
+      "address": "0x0040C520",
+      "size": 5,
+      "sha256": "531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1",
+      "purpose": "Acknowledges chat event sink slot 36 without changing application state; pops 12 argument bytes."
+    },
+    {
+      "name": "ignoreWestwoodChatSinkSlot37_40CA40",
+      "address": "0x0040CA40",
+      "size": 5,
+      "sha256": "3df6af1ec778d46a61b8d7160523ba89fe1af814222acb1175be5a7b1748e06b",
+      "purpose": "Acknowledges chat event sink slot 37 without changing application state; pops 8 argument bytes."
+    },
+    {
+      "name": "ignoreWestwoodChatSinkSlot38_40CD50",
+      "address": "0x0040CD50",
+      "size": 5,
+      "sha256": "531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1",
+      "purpose": "Acknowledges chat event sink slot 38 without changing application state; pops 12 argument bytes."
+    },
+    {
+      "name": "ignoreWestwoodChatSinkSlot39_40CB90",
+      "address": "0x0040CB90",
+      "size": 5,
+      "sha256": "531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1",
+      "purpose": "Acknowledges chat event sink slot 39 without changing application state; pops 12 argument bytes."
+    },
+    {
+      "name": "ignoreWestwoodChatSinkSlot40_40CA50",
+      "address": "0x0040CA50",
+      "size": 5,
+      "sha256": "3df6af1ec778d46a61b8d7160523ba89fe1af814222acb1175be5a7b1748e06b",
+      "purpose": "Acknowledges chat event sink slot 40 without changing application state; pops 8 argument bytes."
+    },
+    {
+      "name": "ignoreWestwoodRegistrationSinkSlot3_40DD00",
+      "address": "0x0040DD00",
+      "size": 5,
+      "sha256": "e123f60e9fc6e974d1381f2f15fb19e7960628cc8925d65e344c2f2bdc64f424",
+      "purpose": "Acknowledges registration event sink slot 3 without changing application state; pops 20 argument bytes."
+    },
+    {
+      "name": "ignoreWestwoodRegistrationSinkSlot5_40DD60",
+      "address": "0x0040DD60",
+      "size": 5,
+      "sha256": "3df6af1ec778d46a61b8d7160523ba89fe1af814222acb1175be5a7b1748e06b",
+      "purpose": "Acknowledges registration event sink slot 5 without changing application state; pops 8 argument bytes."
     }
   ],
   "data": [
@@ -87351,7 +87520,9 @@
       "address": "0x00582C34",
       "size": 36,
       "sha256": "dee042570d11aa476a3ef57acd46fa2c83afd827599603d22fc0754e06a55a81",
-      "purpose": "The original nine-slot Westwood registration event sink vtable including the three IUnknown methods."
+      "purpose": "The original nine-slot Westwood registration event sink vtable including the three IUnknown methods.",
+      "callback_table_stride": 4,
+      "callback_table_indexed": true
     }
   ],
   "allow_overlapping_ranges": true

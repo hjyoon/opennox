@@ -17625,12 +17625,99 @@
       "direct_call_site": "0x00499D8E"
     },
     {
+      "name": "initializeClientScanlineSpanPool_49ADD0",
+      "address": "0x0049ADD0",
+      "size": 199,
+      "sha256": "6bc6f32ba32911d1d1a154f44dbd5192eb0fff4ec9490179d7ae837447b14a16",
+      "purpose": "Creates the requested pool of 12-byte PixelSpan records and clears one list head per backbuffer row."
+    },
+    {
       "name": "FreeClientPixelSpans_49AEA0",
       "address": "0x0049AEA0",
       "size": 62,
       "sha256": "2ee9b56bc7487774f4f1fd955b917a2f195c3afc75fcfe2b60276ade1641a0ee",
       "purpose": "Frees the allocation used for client raster spans.",
       "direct_call_site": "0x00435F12"
+    },
+    {
+      "name": "collectScanlineSpanStatsAndReset_49AEE0",
+      "address": "0x0049AEE0",
+      "size": 156,
+      "sha256": "02815d5879f2fa9effcc4ed189e0b38ec6066956da9e9540d5de5208ad0024b2",
+      "purpose": "Counts each row's covered spans, remembers the first row with the maximum, clears the row heads, and resets the record pool."
+    },
+    {
+      "name": "recordScanlineSpanCoverage_49AF80",
+      "address": "0x0049AF80",
+      "size": 279,
+      "sha256": "006dc905576b13bebbed6872b9ffc95aa59d0f6f42346241c28f616a83f1869f",
+      "purpose": "Merges the inclusive X interval into the selected row using the preceding query's overlap and neighbor positions."
+    },
+    {
+      "name": "findUncoveredScanlineSpans_49B0A0",
+      "address": "0x0049B0A0",
+      "size": 251,
+      "sha256": "9062ce68f2dc082406843d64ebb5253c7ee540481a49a0c363946a1835533acc",
+      "purpose": "Releases the prior temporary list, finds neighbors around the requested inclusive interval, and returns its uncovered portions."
+    },
+    {
+      "name": "releaseScanlineSpanList_49B1A0",
+      "address": "0x0049B1A0",
+      "size": 35,
+      "sha256": "f4944517552cd45085c46bdb60b1b1cf854626be0cc3ea0317b519577d66a203",
+      "purpose": "Returns every record in the given linked list to the scanline record pool.",
+      "direct_call_site": "0x0049B0AD"
+    },
+    {
+      "name": "removeScanlineSpansBefore_49B1D0",
+      "address": "0x0049B1D0",
+      "size": 130,
+      "sha256": "dd6a59c3cf0e51c7fe7c46b03ff42a4227103ab88b90cbbb589bcc616a820aa3",
+      "purpose": "Unlinks and releases records in the selected row after a predecessor or from its head, up to the exclusive stop record.",
+      "direct_call_site": "0x0049AFF8"
+    },
+    {
+      "name": "subtractCoveredScanlineSpans_49B260",
+      "address": "0x0049B260",
+      "size": 257,
+      "sha256": "5350687945bc9cf9dfd537ae4c8bf76f1ac9bd27eaf4958e54ae949e44178fd9",
+      "purpose": "Trims and splits the temporary interval around covered spans and releases the temporary list if a split cannot allocate a record.",
+      "direct_call_site": "0x0049B17C"
+    },
+    {
+      "name": "scanlineWithMostSpans_49B370",
+      "address": "0x0049B370",
+      "size": 6,
+      "sha256": "affb3b9a3d77a46d71c5b8a6307e67136a712c0a48827167f89ea4a40142899c",
+      "purpose": "Returns the row index saved by the most recent scanline span statistics collection."
+    },
+    {
+      "name": "maximumScanlineSpanCount_49B380",
+      "address": "0x0049B380",
+      "size": 6,
+      "sha256": "9b7e61acdffbab8a4a1279967b127b919bf6ece437a870855d183649b58773e3",
+      "purpose": "Returns the largest covered-span count across rows in the most recent collection."
+    },
+    {
+      "name": "scanlineSpanStatsNoOp_49B390",
+      "address": "0x0049B390",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Returns immediately without reading or writing the raster span state."
+    },
+    {
+      "name": "totalScanlineSpanCount_49B3A0",
+      "address": "0x0049B3A0",
+      "size": 6,
+      "sha256": "11ab32112ecd89945a3ce16f5ead000f63911474df3a6626dd19f80f55d078a9",
+      "purpose": "Returns the total number of covered spans recorded by the most recent collection."
+    },
+    {
+      "name": "scanlineSpanPoolCapacity_49B3B0",
+      "address": "0x0049B3B0",
+      "size": 6,
+      "sha256": "b451ae3303c1994deabf4e6dc4558a801e07aca0fb2f0f855401868733cb5994",
+      "purpose": "Returns the record count requested when the scanline span pool was initialized."
     },
     {
       "name": "ResetScanlineSpanStats_49B3C0",

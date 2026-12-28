@@ -376,10 +376,6 @@ func (l *MsgList) Reset() {
 	*l = MsgList{}
 }
 
-func (l *MsgList) freeItem(item *netListItem) {
-	*item = netListItem{}
-}
-
 func (l *MsgList) Count() int {
 	if l == nil {
 		return 0
@@ -399,7 +395,12 @@ func (l *MsgList) Get() []byte {
 		return nil
 	}
 	item := l.first
+	buf := item.buf
+	l.removeItem(item)
+	return buf
+}
 
+func (l *MsgList) removeItem(item *netListItem) {
 	l.count--
 	l.size -= len(item.buf)
 
@@ -414,12 +415,10 @@ func (l *MsgList) Get() []byte {
 		l.first = item.next
 	}
 
-	buf := item.buf
 	if l.inputMarks != nil {
 		delete(l.inputMarks, item)
 	}
-	l.freeItem(item)
-	return buf
+	*item = netListItem{}
 }
 
 func (l *MsgList) add(buf []byte, appnd bool) bool {
@@ -453,40 +452,25 @@ func (l *MsgList) FindAndFreeBuf(buf []byte) {
 		return
 	}
 	buf = buf[:1]
-	var item *netListItem
-	for p := l.first; p != nil; p = p.next {
-		if &p.buf[0] == &buf[0] {
-			item = p
-			break
+	for item := l.first; item != nil; item = item.next {
+		if &item.buf[0] == &buf[0] {
+			l.removeItem(item)
+			return
 		}
 	}
-	if item == nil {
-		return
-	}
-	l.count--
-	l.size -= len(item.buf)
-
-	if next := item.next; next != nil {
-		next.prev = item.prev
-	} else {
-		l.last = item.prev
-	}
-
-	if prev := item.prev; prev != nil {
-		prev.next = item.next
-	} else {
-		l.first = item.next
-	}
-	*item = netListItem{}
 }
 
+// Each follows the saved next link at GAME.EXE 00420A77, so the visitor can
+// remove the current packet and still reach its successor.
 func (l *MsgList) Each(fnc func(b []byte) bool) {
 	if fnc == nil {
 		return
 	}
-	for p := l.first; p != nil; p = p.next {
-		if fnc(p.buf) {
+	for item := l.first; item != nil; {
+		next := item.next
+		if fnc(item.buf) {
 			break
 		}
+		item = next
 	}
 }

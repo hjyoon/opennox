@@ -1583,6 +1583,13 @@
       "purpose": "Zeros the recipient storage cursor at offset 0x800 from the start of the backing store."
     },
     {
+      "name": "resetAllPeerWorldUpdateQueues_40F060",
+      "address": "0x0040F060",
+      "size": 20,
+      "sha256": "ef7e0a6b34b4459263f35d31d9f8e504ed767aff3b9c43c59aa023d2f5b984f2",
+      "purpose": "Reset the world-update queue for each of the thirty-two player slots."
+    },
+    {
       "name": "PopPeerWorldUpdatePacket_40F080",
       "address": "0x0040F080",
       "size": 43,
@@ -3924,12 +3931,26 @@
       "direct_call_site": "0x0040F10E"
     },
     {
-      "name": "RemovePendingPacket_420A90",
+      "name": "removeFirstPendingPacket_420A90",
       "address": "0x00420A90",
       "size": 110,
       "sha256": "18d6c13a2a64ad3c404f35de9321201c2b39253e29c76468c5cdb695cb8a8c62",
       "purpose": "Unlinks and returns the first queued payload and reports its size while updating the byte budget.",
       "direct_call_site": "0x0040ED8E"
+    },
+    {
+      "name": "removeLastPendingPacket_420B00",
+      "address": "0x00420B00",
+      "size": 111,
+      "sha256": "b066942511a3af4d3a4391b400a1313a6985e96e60ad2e69ca33e784e4f5e004",
+      "purpose": "Remove the final queued packet, update both links and counters, and return the packet and its length."
+    },
+    {
+      "name": "findPendingPacketByPredicate_420B70",
+      "address": "0x00420B70",
+      "size": 67,
+      "sha256": "ee8e5cf877c0d53fb849d084fb170cce14936cc4636654be901aae016ee8560b",
+      "purpose": "Return the first pending packet whose callback result equals one along with its length."
     },
     {
       "name": "PendingPacketCount_420BC0",
@@ -3946,6 +3967,20 @@
       "sha256": "6d06d2ba0b1848163f1f28febf20b4ad0c84fe182fb4d1d41d3e7d66b9037af4",
       "purpose": "Returns the total size of queued payloads.",
       "direct_call_site": "0x0040EAD8"
+    },
+    {
+      "name": "readFirstPendingPacket_420BE0",
+      "address": "0x00420BE0",
+      "size": 36,
+      "sha256": "3ed241dd5095c309c29ba88c1a3b3abaace8dc324a67cada8b22f2345cd8a5b5",
+      "purpose": "Return the initial packet and length and set the non-removing queue cursor to the successor."
+    },
+    {
+      "name": "readNextPendingPacket_420C10",
+      "address": "0x00420C10",
+      "size": 34,
+      "sha256": "bd0ef1ef41991e9ef8740ee13a56f449f933cf4d33f0883a5230e983904af423",
+      "purpose": "Read the packet and length at the queue cursor and advance to the successor."
     },
     {
       "name": "AddMapPolygonVertexRemap_420C40",
@@ -79633,6 +79668,13 @@
       "sha256": "28af669b49a2761c2c597ddc672ae40fa570fa317deaaca50eb58b84f79d96e7",
       "purpose": "Returns the current drawable count used by the client performance overlay.",
       "direct_call_site": "0x0043673A"
+    },
+    {
+      "name": "pendingPacketCountForPlayerKind_40E9D0",
+      "address": "0x0040E9D0",
+      "size": 30,
+      "sha256": "c654c9354f8e87af67f2ec46097929dad18f0a65873815473e9de4bdc1f65ea2",
+      "purpose": "Look up the packet queue for a player slot and queue kind and report the queue's packet count."
     },
     {
       "name": "GetPacketKindQueueBytesForPlayer_40E9F0",

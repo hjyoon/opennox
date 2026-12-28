@@ -172,3 +172,32 @@ func TestTracedPlayerInputMarksFollowBytesAndQueueLifetime(t *testing.T) {
 		t.Fatalf("reused queue retained trace state: bytes=%v trace=%v", data, got)
 	}
 }
+
+func TestVisitPendingPacketsCanRemoveCurrentPacket_420A60(t *testing.T) {
+	const ind = ntype.PlayerInd(hostIndex)
+	list := New()
+	list.Init()
+	t.Cleanup(list.Free)
+
+	for id := byte(1); id <= 3; id++ {
+		if !list.AddTracedPlayerInput(ind, []byte{id, 0}, []inputtrace.ControlMark{{ID: uint64(id)}}) {
+			t.Fatalf("could not queue packet %d", id)
+		}
+	}
+	packets := list.ByInd(ind, Kind0)
+	var visited []byte
+	packets.Each(func(packet []byte) bool {
+		visited = append(visited, packet[0])
+		packets.FindAndFreeBuf(packet)
+		return false
+	})
+	if want := []byte{1, 2, 3}; !bytes.Equal(visited, want) {
+		t.Errorf("visited packets = %v, want %v", visited, want)
+	}
+	if packets.Count() != 0 || packets.Size() != 0 || packets.first != nil || packets.last != nil {
+		t.Error("the queue retained packets after the visitor removed them")
+	}
+	if len(packets.inputMarks) != 0 {
+		t.Error("the queue retained trace marks for removed packets")
+	}
+}

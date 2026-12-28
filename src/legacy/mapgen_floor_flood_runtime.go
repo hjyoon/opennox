@@ -74,7 +74,7 @@ func floorFloodValidLayer(x, y, layer int32) bool {
 	return (layer&1 == 0 || y != 1) && (layer&2 == 0 || x != 1)
 }
 
-func queueMapgenFloodTile(x, y, layer, tile int32) {
+func queueMapgenFloodTile_51DD50(x, y, layer, tile int32) {
 	legacyFloorFloodWorklist().queue(x, y, layer, tile, mapgenFloorCellState)
 }
 
@@ -101,7 +101,7 @@ func (worklist mapgenFloorFloodWorklist) queue(x, y, layer, tile int32, cellAt f
 	worklist.entries[count] = entry
 }
 
-func popMapgenFloodTile(x, y, layer *uint32) int32 {
+func popMapgenFloodTile_51DE30(x, y, layer *uint32) int32 {
 	return legacyFloorFloodWorklist().pop(x, y, layer)
 }
 

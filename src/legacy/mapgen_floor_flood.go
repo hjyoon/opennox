@@ -10,12 +10,12 @@ import "unsafe"
 
 //export sub_51DD50
 func sub_51DD50(x, y, layer, tile C.int) {
-	queueMapgenFloodTile(int32(x), int32(y), int32(layer), int32(tile))
+	queueMapgenFloodTile_51DD50(int32(x), int32(y), int32(layer), int32(tile))
 }
 
 //export sub_51DE30
 func sub_51DE30(x, y, layer *C.uint32_t) C.int {
-	return C.int(popMapgenFloodTile((*uint32)(unsafe.Pointer(x)), (*uint32)(unsafe.Pointer(y)), (*uint32)(unsafe.Pointer(layer))))
+	return C.int(popMapgenFloodTile_51DE30((*uint32)(unsafe.Pointer(x)), (*uint32)(unsafe.Pointer(y)), (*uint32)(unsafe.Pointer(layer))))
 }
 
 //export sub_543680

@@ -518,6 +518,14 @@
       "direct_call_site": "0x00412971"
     },
     {
+      "name": "configureBinfileCipher_408D40",
+      "address": "0x00408D40",
+      "size": 72,
+      "sha256": "58d7dde6289c71bb95d32f6a3b26f2b56c9ab21872823e935cf77d0d972c695f",
+      "purpose": "Selects the requested binfile cipher configuration when the shared file transform is inactive.",
+      "direct_call_site": "0x0040AC1F"
+    },
+    {
       "name": "CloseBinfile_408D90",
       "address": "0x00408D90",
       "size": 167,
@@ -534,6 +542,14 @@
       "direct_call_site": "0x00409002"
     },
     {
+      "name": "writeBinfileRecords_409200",
+      "address": "0x00409200",
+      "size": 360,
+      "sha256": "e05117e701526bd4acf21cee89238414b6ca80d616a73930d1670afcb5331f29",
+      "purpose": "Writes complete buffered blocks, retains a partial block, and returns the block write result or a buffered success value.",
+      "direct_call_site": "0x0041CDDF"
+    },
+    {
       "name": "BinfileReadStatus_409370",
       "address": "0x00409370",
       "size": 20,
@@ -548,6 +564,30 @@
       "sha256": "90a4f582f33b1d74d32af67069e2388cbf9ac9cf69bb33854feda3eb5e314d0e",
       "purpose": "Reads bytes through the next line feed or the end of the current input file.",
       "direct_call_site": "0x004094EB"
+    },
+    {
+      "name": "initializeBinfileCipherState_409550",
+      "address": "0x00409550",
+      "size": 11,
+      "sha256": "709ae5b4ad9a321ef34a0294233a694f10e1eaea69ddf5c2e3e27e6d338bee6a",
+      "purpose": "Clears the shared word that tracks whether a file transform is active.",
+      "tail_jump_site": "0x004093C4"
+    },
+    {
+      "name": "closeActiveBinfileCipher_409560",
+      "address": "0x00409560",
+      "size": 22,
+      "sha256": "01d955ea17fb349c27d0fbc64dbe997001bc9b83b871a432a82dd5f00ba96080",
+      "purpose": "Calls the existing file transform cleanup when its shared active word is set.",
+      "tail_jump_site": "0x004093D0"
+    },
+    {
+      "name": "readBinfileCipherActiveWord_409A60",
+      "address": "0x00409A60",
+      "size": 6,
+      "sha256": "48d4d98b877fbaae5f4c23d997bf5079b2846ccb228ead71dc8a0669a64c370e",
+      "purpose": "Returns the shared active word used by binfile configuration and close.",
+      "direct_call_site": "0x00408D91"
     },
     {
       "name": "GameModeRuleIndex_409A70",
@@ -61066,6 +61106,22 @@
       "size": 50,
       "sha256": "c6d176697902aeab72feefdcc6ce998f2bdede457d819d15b8c35ddfabed6c92",
       "purpose": "Complete original gamedata mode loader/getters/text/flag-test region. Eight flag combinations execute complete original stock loader32times including four FPcontrols: flag22 with or without Coop/Online selects SOLO, online/quest-online/host-online controls ARENA. 2568actual native value contexts,10272original observations,1506executed entries and9observed external entries excluded. Startup0xe3f supplies expected values;244FPvariant contexts retained separately. External byteIO/allocation/hash/CRTthread-pointer bodies and invalid flag combinations/full preview UI/transitive gameplay are unclaimed. Existing envelopes retained."
+    },
+    {
+      "name": "initializeBinfileState_4093A0",
+      "address": "0x004093A0",
+      "size": 41,
+      "sha256": "79722285c03b845efa105e447423d324285f5824ddb783592427fcafe54f4362",
+      "purpose": "Clears the shared binfile counters and buffers, then resets the file transform's active word.",
+      "direct_call_site": "0x004014DF"
+    },
+    {
+      "name": "closeBinfileState_4093D0",
+      "address": "0x004093D0",
+      "size": 5,
+      "sha256": "7e1c2df98e3f2be5fa19b468c6137fb01d391728c063c66d3306274a063b4d19",
+      "purpose": "Delegates shutdown to the active file transform's cleanup routine.",
+      "direct_call_site": "0x00401ADF"
     },
     {
       "name": "original_complete_mode_selection_gamedata_value_text_complete_4093E0",

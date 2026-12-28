@@ -191,6 +191,8 @@ func (r *NoxRender) drawCinemaBars(barHeight int, barColor color.Color) {
 	r.DrawRectFilledOpaque(0, pix.Rect.Dy()-barHeight, pix.Rect.Dx(), barHeight, barColor)
 }
 
+// FadeClearScreen schedules the retained fill at GAME.EXE 0044DA60.
+// Its draw callback fills the current canvas, as at 0044DDC0.
 func (r *NoxRender) FadeClearScreen(menuLayer bool, fillColor color.Color) bool {
 	if r.CheckFade(FadeOutScreenKey) {
 		return true
@@ -210,6 +212,7 @@ func (r *NoxRender) FadeClearScreen(menuLayer bool, fillColor color.Color) bool 
 	return true
 }
 
+// FadeInScreen schedules the darkening fade at GAME.EXE 0044DAB0.
 func (r *NoxRender) FadeInScreen(durationFrames int, menuLayer bool, onComplete func()) bool {
 	r.StopFade(FadeInScreenKey)
 	flags := fadeFlags(0)
@@ -233,6 +236,7 @@ func (r *NoxRender) FadeInScreen(durationFrames int, menuLayer bool, onComplete 
 	return true
 }
 
+// FadeOutScreen schedules the fade from black at GAME.EXE 0044DB30.
 func (r *NoxRender) FadeOutScreen(durationFrames int, menuLayer bool, onComplete func()) int {
 	r.StopFade(FadeOutScreenKey)
 	flags := fadeFlags(0)

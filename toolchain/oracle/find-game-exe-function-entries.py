@@ -72,6 +72,24 @@ CLIENT_STREAM_CALLBACK_STORES = {
     0x43C7B0: (0x43C7F5, 0x43C807, "c63acb46b97dd93a18840f8950913f1fbbc363738f37100d617cc3bf6a5f87d2",
                ((0x43C7F9, 0x34),)),
 }
+# The seven initializers assign the draw callback at +0x18 in a fade slot.
+# The layer loop at 0044DA28 calls that field with the slot as its argument.
+SCREEN_FADE_DRAW_STORES = {
+    0x44DA60: (0x44DAAC, "d69c473f4320e033e30c27a2e1be7838802912ef97d78457052b1edfb94dcc94",
+               ((0x44DA9F, 0x18),)),
+    0x44DAB0: (0x44DB24, "a41181071df60ca9054a457060b80746c38d6ca3b50f3a798b4f5b92d3bd7a8a",
+               ((0x44DB0C, 0x18),)),
+    0x44DB30: (0x44DB9A, "fbae68fc0fcac9e4fc8290461f439fb8ffccf55ade348393aca0de0431a039ab",
+               ((0x44DB7A, 0x18),)),
+    0x44DBA0: (0x44DBF0, "0f5ffb98ca939d0573c3f3a99b1d45e8be9e0fe25b0fd6da971d832b39500328",
+               ((0x44DBD8, 0x18),)),
+    0x44DBF0: (0x44DC40, "15e25cfd887753fd37b28362feee4117e11a25afc97d9ff24ef3b410b99e4009",
+               ((0x44DC28, 0x18),)),
+    0x44DC40: (0x44DC9D, "2e469599ceb369bc6103d913592283a44c93f9fe62ac97fcd0b7af48f87d7fe2",
+               ((0x44DC8C, 0x18),)),
+    0x44DCA0: (0x44DD00, "5b15e9290d94a2382f0df9812a18292c9de9984cc0d2fd4a4c0a5e1b29bfee7c",
+               ((0x44DCEF, 0x18),)),
+}
 # The stock spell selector has one shared immediate-effect call and
 # duration branches that push three optional lifecycle callbacks.
 SPELL_ACCEPT_START = 0x4FD400
@@ -1822,6 +1840,8 @@ class EntrySearch:
             self.add_verified_callback_stores("client_stream_callbacks", *stream_installation, reached)
         if ui_installation := UI_ANIMATION_CALLBACK_STORES.get(start):
             self.add_verified_callback_stores("ui_animation_callbacks", *ui_installation, reached)
+        if fade_installation := SCREEN_FADE_DRAW_STORES.get(start):
+            self.add_verified_callback_stores("screen_fade_draw_callbacks", start, *fade_installation, reached)
         if wall_installation := SAVED_WALL_CALLBACK_STORES.get(start):
             self.add_verified_callback_stores("restored_wall_spell_callbacks", *wall_installation, reached)
         vqa_installation = VQA_CALLBACK_INSTALLATIONS.get(start)

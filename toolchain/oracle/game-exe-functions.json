@@ -12588,6 +12588,20 @@
       "purpose": "Replaces the outgoing screen fade, sets its signed 16.16 step, and releases the retained clear screen. PE32 file offset 0x04DB30."
     },
     {
+      "name": "scheduleIncreasingAdditiveScreenFade_44DBA0",
+      "address": "0x0044DBA0",
+      "size": 80,
+      "sha256": "0f5ffb98ca939d0573c3f3a99b1d45e8be9e0fe25b0fd6da971d832b39500328",
+      "purpose": "Allocate an active fade slot that adds increasing grayscale to the screen. Initialize its layer, duration and signed 16.16 step and store the completion and draw callbacks."
+    },
+    {
+      "name": "scheduleDecreasingAdditiveScreenFade_44DBF0",
+      "address": "0x0044DBF0",
+      "size": 80,
+      "sha256": "15e25cfd887753fd37b28362feee4117e11a25afc97d9ff24ef3b410b99e4009",
+      "purpose": "Allocate an active fade slot that adds decreasing grayscale to the screen. Initialize its layer, duration and signed 16.16 step and store the completion and draw callbacks."
+    },
+    {
       "name": "FadeInCinema_44DC40",
       "address": "0x0044DC40",
       "size": 93,
@@ -12621,6 +12635,27 @@
       "size": 70,
       "sha256": "9bff25d28750114e584d1de019db5bc77e23f0c77f043ce0961c1e972af817fe",
       "purpose": "Uses the low byte of 255 minus the current high word as the darkening intensity and advances the signed 16.16 progress. PE32 file offset 0x04DD70."
+    },
+    {
+      "name": "drawRetainedScreenFill_44DDC0",
+      "address": "0x0044DDC0",
+      "size": 38,
+      "sha256": "303a7e6d527445578fef08d1a86591db0455d62f1b1dabf1ad6ac2e68f1f05b4",
+      "purpose": "Set the retained packed color and fill the entire render target with a rectangle."
+    },
+    {
+      "name": "drawIncreasingAdditiveScreenFade_44DDF0",
+      "address": "0x0044DDF0",
+      "size": 60,
+      "sha256": "0f1f845f26c5da021709909af81c4e79635e9e0eaf8aea318c19b69f799cca6d",
+      "purpose": "Advance the signed 16.16 level before drawing and add its high byte equally to the three color channels across the screen."
+    },
+    {
+      "name": "drawDecreasingAdditiveScreenFade_44DE30",
+      "address": "0x0044DE30",
+      "size": 65,
+      "sha256": "105af92d1b0f3c8a0143c13c982650c20ad55d253e0e00766d8e2a00b58a44a6",
+      "purpose": "Advance the signed 16.16 level before drawing and add 255 minus its high byte equally to the three color channels across the screen."
     },
     {
       "name": "drawIncomingCinemaBars_44DE80",
@@ -98204,6 +98239,46 @@
       "size": 7,
       "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
       "purpose": "NOP alignment between the original trade window routines.",
+      "executable_section": true
+    },
+    {
+      "name": "screenFadeRoutineAlignment_44DB9A",
+      "address": "0x0044DB9A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment between the original screen fade routines.",
+      "executable_section": true
+    },
+    {
+      "name": "screenFadeRoutineAlignment_44DDB6",
+      "address": "0x0044DDB6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment between the original screen fade routines.",
+      "executable_section": true
+    },
+    {
+      "name": "screenFadeRoutineAlignment_44DDE6",
+      "address": "0x0044DDE6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment between the original screen fade routines.",
+      "executable_section": true
+    },
+    {
+      "name": "screenFadeRoutineAlignment_44DE2C",
+      "address": "0x0044DE2C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment between the original screen fade routines.",
+      "executable_section": true
+    },
+    {
+      "name": "screenFadeRoutineAlignment_44DE71",
+      "address": "0x0044DE71",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment between the original screen fade routines.",
       "executable_section": true
     }
   ],

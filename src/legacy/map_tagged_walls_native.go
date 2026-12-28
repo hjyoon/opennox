@@ -259,6 +259,8 @@ func readMapTaggedWalls(cf mapTaggedWallStream, region *ntype.MapRegionCorners, 
 	return nil
 }
 
+// GAME.EXE checks the optional region before the wall flag in the window
+// (00429450, 004294B0), breakable (004296E0, 00429740), and secret (00429A00, 00429A60) callbacks.
 func mapTaggedWallInSection(w *server.Wall, region *ntype.MapRegionCorners, section mapTaggedWallSection) bool {
 	if region != nil && !mapWallRegionContains_427F30(wall.GridStep*int32(w.GridX), wall.GridStep*int32(w.GridY), region) {
 		return false

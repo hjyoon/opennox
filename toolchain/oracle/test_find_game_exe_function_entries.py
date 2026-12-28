@@ -117,6 +117,24 @@ class CodeImage:
         return self.data[offset:offset + size]
 
 
+class MapWallCallbackTest(unittest.TestCase):
+    def test_uses_the_wall_iterator_callback_instead_of_its_context_argument(self):
+        start = 0x00410000
+        actual, context = start + 0x100, start + 0x200
+        code = b"\x68" + struct.pack("<I", context) + b"\x68" + struct.pack("<I", actual)
+        code += b"\xe8" + struct.pack("<i", 0x00410640 - (start + len(code) + 5)) + b"\xc3"
+        manifest = {"data": [], "functions": [{
+            "name": "serialize_map_walls", "address": "0x00410000",
+            "size": len(code), "sha256": hashlib.sha256(code).hexdigest(),
+        }]}
+        report = finder["EntrySearch"](CodeImage(start, code), manifest).report()
+        callbacks = {
+            row["address"]: row["references"]["map_wall_callbacks"]
+            for row in report["entries"] if "map_wall_callbacks" in row["references"]
+        }
+        self.assertEqual(callbacks, {"0x00410100": ["0x00410005"]})
+
+
 class DirectDrawSurfaceCallbackTest(unittest.TestCase):
     def test_requires_the_reviewed_vtable_slot_and_live_callback_argument(self):
         start, site = 0x48AE80, 0x48AEBA

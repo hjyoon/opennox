@@ -5065,6 +5065,20 @@
       "purpose": "Original map section transfer callback registered as WindowWalls in the row at 00598250."
     },
     {
+      "name": "countWindowWallsInMapRegion_429450",
+      "address": "0x00429450",
+      "size": 86,
+      "sha256": "55e03e4510526d158310e0fb58f572e6a3b91a08b813f1a0f990f16b69f33c91",
+      "purpose": "Check the optional map region at the wall's world position, then increment the window wall count for a matching tag."
+    },
+    {
+      "name": "writeWindowWallsInMapRegion_4294B0",
+      "address": "0x004294B0",
+      "size": 112,
+      "sha256": "2da06760d8bf426af46506611f3ae79b2ccef476dff756fa5d1838602bd852fc",
+      "purpose": "Check the optional map region and window tag, then send the current column and row as two DWORDs."
+    },
+    {
       "name": "ClearBreakableWallCount_429520",
       "address": "0x00429520",
       "size": 11,
@@ -5078,6 +5092,20 @@
       "size": 427,
       "sha256": "4965401f5305df582577d81797318b1fa0bc520752fbe29fdca2dca86b221d26",
       "purpose": "Original map section transfer callback registered as DestructableWalls in the row at 00598238."
+    },
+    {
+      "name": "countBreakableWallsInMapRegion_4296E0",
+      "address": "0x004296E0",
+      "size": 86,
+      "sha256": "105bcaf804ee2040b525e5531632389233f378c43ece88d067349b119387f861",
+      "purpose": "Check the optional map region at the wall's world position, then increment the breakable wall count for a matching tag."
+    },
+    {
+      "name": "writeBreakableWallsInMapRegion_429740",
+      "address": "0x00429740",
+      "size": 112,
+      "sha256": "edbd703c233cf5d9825cf7d85f7a162dadb8700d2bf850252f06f6557b6a9490",
+      "purpose": "Check the optional map region and breakable tag, then send the current column and row as two DWORDs."
     },
     {
       "name": "ClearSecretWallCount_4297B0",
@@ -53051,14 +53079,14 @@
       "direct_call_site": "0x005439F2"
     },
     {
-      "name": "nox_xxx_mapCountWallsMB_51DEA0",
+      "name": "includeWallInSavedMapOrigin_51DEA0",
       "address": "0x0051DEA0",
       "size": 45,
       "sha256": "d396ab8fabcce26c7912f8edc442af42fe45128c33acdc97a779b0df49708d17",
       "purpose": "read the wall X/Y bytes at offsets 5 and 6 and independently lower the two uint32 map-save minima, returning the Y byte that the foreach dispatcher ignores"
     },
     {
-      "name": "nox_xxx_mapCountWallsMB_51DEA0_padding",
+      "name": "includeWallInSavedMapOrigin_51DEA0_padding",
       "address": "0x0051DECD",
       "size": 3,
       "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
@@ -53102,14 +53130,14 @@
       "purpose": "Passes the closed map path and the alternate NXZ path to the archive compressor. PE32 file offset 0x11D108."
     },
     {
-      "name": "nox_xxx_map_51E140",
+      "name": "writeSavedMapPayload_51E140",
       "address": "0x0051E140",
       "size": 122,
       "sha256": "023c97f21928cc459304406d33920d4beb065ee428c60eb7113d31ff36fb1dae",
       "purpose": "initialize both wall minima to 256, pass 0051DEA0 to the wall foreach dispatcher, serialize the minima and map sections, and write the terminal zero byte on success"
     },
     {
-      "name": "nox_xxx_map_51E140_padding",
+      "name": "writeSavedMapPayload_51E140_padding",
       "address": "0x0051E1BA",
       "size": 6,
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",

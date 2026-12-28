@@ -76106,6 +76106,110 @@
       "sha256": "d2a48f21c53fb728c3f6391c4e5997f2752d50d9bd4e8c5d96fd82f5720b74c6",
       "purpose": "Appends the localized leave notice when the active channel name is available.",
       "direct_call_site": "0x0040CA05"
+    },
+    {
+      "name": "requestWestwoodPrivateTeamDetails_40DB20",
+      "address": "0x0040DB20",
+      "size": 41,
+      "sha256": "210f982afe752602b7854a04b8964f14654e33f7f3e54cb2ca28ccca150cc244",
+      "purpose": "Forwards the private team identifier to the enabled chat service and reports whether the request was accepted.",
+      "direct_call_site": "0x0040C3E8"
+    },
+    {
+      "name": "applyWestwoodPrivateTeamToHostPlayer_41D5E0",
+      "address": "0x0041D5E0",
+      "size": 111,
+      "sha256": "fa89f3f13d6c90198cc52c1cf4a9f5959a742890e10ca147beac2a539e2861fa",
+      "purpose": "Stores the resolved private team ID and name for the local host player, creating the team record if necessary.",
+      "direct_call_site": "0x0040C93D"
+    },
+    {
+      "name": "removeWestwoodChannelDirectoryEntry_41EEA0",
+      "address": "0x0041EEA0",
+      "size": 262,
+      "sha256": "ec60626a645b7aae8f8ad7ac4199b2bc42609cac5aa14381b1311efacb7e85f9",
+      "purpose": "Unlinks the named channel from its group, updates counts and the lobby row, and releases the owned records.",
+      "direct_call_site": "0x0041F275"
+    },
+    {
+      "name": "adjustWestwoodChannelPopulation_41F230",
+      "address": "0x0041F230",
+      "size": 251,
+      "sha256": "e9af81bde789a4f5449e9b73b5028b12d5edab71374e48766784adc993df6843",
+      "purpose": "Updates a named or active channel and the total population, removes emptied entries and refreshes the lobby list.",
+      "direct_call_site": "0x0040C2A6"
+    },
+    {
+      "name": "insertWestwoodRosterMemberRow_41F440",
+      "address": "0x0041F440",
+      "size": 29,
+      "sha256": "7b4ff63c21e8752f75e9251562f1c3623ec759ad8444967baf93cd0bc291c260",
+      "purpose": "Forwards a roster member's name, flags and sorted position to the lobby row insertion routine.",
+      "direct_call_site": "0x0041F5D8"
+    },
+    {
+      "name": "removeWestwoodRosterMember_41F620",
+      "address": "0x0041F620",
+      "size": 208,
+      "sha256": "011032f5a8c9fc3819603e0b338a553f21fba8d17ecba450370fb45aefc12a89",
+      "purpose": "Unlinks the first case-insensitive match and updates the lobby row and selected-user notification.",
+      "direct_call_site": "0x0040C451"
+    },
+    {
+      "name": "stripNonASCIIFromWestwoodPage_447410",
+      "address": "0x00447410",
+      "size": 83,
+      "sha256": "d8277e10e94de01073ca65166c2dd3023349947ed2fc375433bb09724c46eac7",
+      "purpose": "Compacts bytes below 0x80 from a terminated Page string and copies the resulting string back into its buffer.",
+      "direct_call_site": "0x004473B5"
+    },
+    {
+      "name": "removeWestwoodChannelRow_448550",
+      "address": "0x00448550",
+      "size": 28,
+      "sha256": "8385f7edb8f3de994a8df521536bab162324f5334e03bf782fbfa643eb22ffc3",
+      "purpose": "Sends the row deletion event to the Westwood channel list window.",
+      "direct_call_site": "0x0041F2A8"
+    },
+    {
+      "name": "insertWestwoodRosterRow_448570",
+      "address": "0x00448570",
+      "size": 162,
+      "sha256": "4f72f18cf4020caf3bc3603b73260933d5675e7ce61ca0dae887c42498016402",
+      "purpose": "Sets the insertion position and adds the formatted roster row using the normal or ignored-user color.",
+      "direct_call_site": "0x0041F454"
+    },
+    {
+      "name": "removeWestwoodRosterRow_448620",
+      "address": "0x00448620",
+      "size": 31,
+      "sha256": "f981d4b3fbfff36d3670bcdcbf31a790d89176dcaa0b884e1696c09582176910",
+      "purpose": "For a nonnegative row index, sends the row deletion event to the Westwood user list window.",
+      "direct_call_site": "0x0041F69E"
+    },
+    {
+      "name": "convertWestwoodChatTextForDisplay_448650",
+      "address": "0x00448650",
+      "size": 45,
+      "sha256": "7d8fb66151dc5ec727e9501efe7d7253e47d0c4255d46f590929528132781391",
+      "purpose": "Converts marked chat text through the alternate text reader and formats ordinary text into the wide display buffer.",
+      "direct_call_site": "0x0040C55E"
+    },
+    {
+      "name": "insertWestwoodRosterMember_41F520",
+      "address": "0x0041F520",
+      "size": 245,
+      "sha256": "5cb14bfb9d8df7eaf227cec2fa337d36d4b3cad40d10412ffeba43f833f5b33f",
+      "purpose": "Copies a user record, records ignore status, and inserts the member in the sorted lobby roster.",
+      "direct_call_site": "0x0040C3B6"
+    },
+    {
+      "name": "dismissWestwoodLobbyWaitDialog_448640",
+      "address": "0x00448640",
+      "size": 5,
+      "sha256": "64e846ed7572f0714beac5f8932568dea1033b264f70e7db7240dfa45244d8b6",
+      "purpose": "Delegates lobby wait dialog dismissal to the common active modal handler.",
+      "direct_call_site": "0x0040C28B"
     }
   ],
   "data": [

@@ -2558,11 +2558,11 @@
       "purpose": "Restores the same four-byte logic RNG table index from the prelude. PE32 file offset 0x15F50."
     },
     {
-      "name": "original_native_melee_532130_complete_415FA0",
+      "name": "RandomLogicIntInclusive_415FA0",
       "address": "0x00415FA0",
       "size": 67,
       "sha256": "980160ad95ee2695d9a2b0840c318f0ee870d028506a639f92b18799bb275fa7",
-      "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 67 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+      "purpose": "Samples an inclusive signed integer range from the gameplay logic stream, preserving the maximum and stream cursor when the span wraps to zero."
     },
     {
       "name": "sampleSignedLogicInteger_415FB2",
@@ -76445,6 +76445,69 @@
       "sha256": "ff969ad574eeb8a1c454c5064bba6a14c677846ca0d4d5b4aa3e8da57fa93207",
       "purpose": "Stores non-null connection reply text, including its terminator, in incoming buffer slot zero.",
       "direct_call_site": "0x0040CADF"
+    },
+    {
+      "name": "chooseInitialWestwoodChatChannel_41E810",
+      "address": "0x0041E810",
+      "size": 92,
+      "sha256": "6671e752697371f73b21dd39f082fa998f07cbf414a76d7954a6dce7778a2f2f",
+      "purpose": "Returns the first Chat Channels entry with fewer than 25 users, or samples the entire group's linked list when every channel is full.",
+      "direct_call_site": "0x0041F046"
+    },
+    {
+      "name": "getSelectedWestwoodChannelGroupID_41F360",
+      "address": "0x0041F360",
+      "size": 9,
+      "sha256": "68121a038afb4293e0e5f42723087410dea2ce316117e24cb33413b292397799",
+      "purpose": "Returns the identifier in the currently selected channel group for group-specific row refresh.",
+      "direct_call_site": "0x0041E726"
+    },
+    {
+      "name": "readWestwoodProductSKUAndLobbyPrefix_420030",
+      "address": "0x00420030",
+      "size": 176,
+      "sha256": "6b9cfa32ffc002c86fd619e028b92f54e1e045944cb105abbd7681a028dbeb2c",
+      "purpose": "Reads the original Windows installation's DWORD SKU and derives the channel prefix from its signed upper bits.",
+      "direct_call_site": "0x0040D0B5"
+    },
+    {
+      "name": "parseNoxWorldLobbyQuadrant_4A7D50",
+      "address": "0x004A7D50",
+      "size": 29,
+      "sha256": "48231a56725773896906bac1a438e8e51e9b2faca2fdd283cd1a6ad8c4fd7f87",
+      "purpose": "Parses the numeric value of the original QUADRANT setting when its argument is present."
+    },
+    {
+      "name": "getNoxWorldLobbyQuadrant_4A7F20",
+      "address": "0x004A7F20",
+      "size": 6,
+      "sha256": "bd91ca5e56df892abdec269641e59da54894c94ba1c075e4adbf6baa6d982658",
+      "purpose": "Returns the QUADRANT setting used to select the region control after discovery results are published.",
+      "direct_call_site": "0x0043AEB8"
+    },
+    {
+      "name": "hasQuestExpansionMapDirectory_4D7790",
+      "address": "0x004D7790",
+      "size": 51,
+      "sha256": "b7541535a8d63126b7b5aa2bd5bc4089f0bf5e4a072f2dfbdece85c6ef39b081",
+      "purpose": "Checks for the original Quest expansion's G_Lava directory below the configured data root.",
+      "direct_call_site": "0x004D7942"
+    },
+    {
+      "name": "updateLegacyQuestProductSKU_4D77D0",
+      "address": "0x004D77D0",
+      "size": 188,
+      "sha256": "74455d7141649ed42de59a88a4cb662a260fe63554a8a9be9dcf0938476a5305",
+      "purpose": "Updates a recognized pre-Quest product code in the Windows installation's product metadata.",
+      "direct_call_site": "0x004D7951"
+    },
+    {
+      "name": "migrateQuestProductSKUIfInstalled_4D78C0",
+      "address": "0x004D78C0",
+      "size": 160,
+      "sha256": "1924df1f438990e14dffcb3cd50723404527294f17619852aaeed9fc7fd01e11",
+      "purpose": "Checks the installed SKU and Quest map directory and dispatches migration for an older product code.",
+      "direct_call_site": "0x004014B0"
     }
   ],
   "data": [
@@ -88107,6 +88170,26 @@
       "size": 36,
       "sha256": "18bc906ef03f8f6a1fa1e9fd4ee412db3c62f0cde42b4abcad892ed3e12ed6e5",
       "purpose": "Original lobby datagram dispatch targets indexed by the message kind relative to 0x0d.",
+      "executable_section": true
+    },
+    {
+      "name": "noxWorldLobbyQuadrantConfigEntry_5B1064",
+      "address": "0x005B1064",
+      "size": 20,
+      "sha256": "74155246bb32d5f2d63b79c13b64878b6e26e7845eed297173c020ca4092ea63",
+      "purpose": "QUADRANT keyword and numeric value reader in the original option table.",
+      "callback_table_stride": 20,
+      "callback_table_offsets": [
+        16
+      ],
+      "callback_table_indexed": true
+    },
+    {
+      "name": "questProductSKUMigrationBranches_4D788C",
+      "address": "0x004D788C",
+      "size": 40,
+      "sha256": "256488b24092aaa93800bb30f4c977ebcf77c5ef5fdfb08ad2e650fbf137ca53",
+      "purpose": "Ten branches indexed by the legacy product revision in the original Quest metadata migration.",
       "executable_section": true
     }
   ],

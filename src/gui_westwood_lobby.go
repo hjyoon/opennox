@@ -463,7 +463,9 @@ func (st *westwoodLobbyScreen) joinDefaultRoom() {
 	if st.chat == nil || len(st.rooms) == 0 {
 		return
 	}
-	// GAME.EXE 41F370 picks the previous channel, falling back to the first.
+	// GAME.EXE 0041E810 selects the first channel with fewer than 25 users
+	// and samples the group when all channels are full. 0041E870 looks up a
+	// previously saved channel. The relay supplies the fallback order here.
 	id := st.rooms[0].ID
 	for _, room := range st.rooms {
 		if strings.EqualFold(room.ID, st.lastChannel) {

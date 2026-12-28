@@ -75264,7 +75264,7 @@
       "address": "0x0041E170",
       "size": 51,
       "sha256": "ad65e22bb682ea5ea6ebeabcef21305d9c2bc4773e9134b13b988323307111ac",
-      "purpose": "Dispatches the disconnect-complete notice and continues pumping the chat service."
+      "purpose": "Handles a disconnect request event by issuing the service request and clearing the lobby lists, then pumps the chat service."
     },
     {
       "name": "processWestwoodServiceErrorEvents_41E1B0",
@@ -75363,6 +75363,121 @@
       "sha256": "15001dcd8da4a6d0e90334f980fb28d2d0204fcaf7e0f3f5030d99bd6fa1471c",
       "purpose": "Returns the launcher-supplied server name buffer used to match a row in the Westwood server picker.",
       "direct_call_site": "0x004495B7"
+    },
+    {
+      "name": "requestWestwoodChatDisconnect_40D440",
+      "address": "0x0040D440",
+      "size": 38,
+      "sha256": "fbe074b14bb3d3cdc6cac7ebc659f7b70392394e97fd226301027ad66d08512c",
+      "purpose": "Invokes the chat service's disconnect method while the service is ready. Sets the pending word at 005D7080 after a nonnegative result.",
+      "direct_call_site": "0x0041FF10"
+    },
+    {
+      "name": "nextWestwoodChannelDirectoryRow_41F070",
+      "address": "0x0041F070",
+      "size": 46,
+      "sha256": "ead6e4a34d4a0fd67cefad5eeac877e6db153ba1edf084936cf97d5aa7602782",
+      "purpose": "Formats the next channel's name and count and advances the shared directory cursor.",
+      "direct_call_site": "0x00446E97",
+      "tail_jump_site": "0x0041F0AE"
+    },
+    {
+      "name": "firstWestwoodChannelDirectoryRow_41F0A0",
+      "address": "0x0041F0A0",
+      "size": 19,
+      "sha256": "2c2e6f52bcedee2e6060e8fcf0b0d18571dbc73476a4b423c730ee845fbe54fd",
+      "purpose": "Starts the directory cursor at the selected group and tail-calls the channel row formatter.",
+      "direct_call_site": "0x00446E77"
+    },
+    {
+      "name": "nextWestwoodGameDirectoryRecord_41F0C0",
+      "address": "0x0041F0C0",
+      "size": 24,
+      "sha256": "431fcd33ff278260355af6bf4aa85224b302b184197b5b1b29b93d0154a84f60",
+      "purpose": "Returns the next raw record from the directory cursor and advances it to the following entry.",
+      "direct_call_site": "0x0043AE7C",
+      "tail_jump_site": "0x0041F0F1"
+    },
+    {
+      "name": "firstWestwoodGameDirectoryRecord_41F0E0",
+      "address": "0x0041F0E0",
+      "size": 25,
+      "sha256": "a0f1d05364db55701b137b8241b1147a45b16ed2aaec88ba817a0b4afc244ac4",
+      "purpose": "Starts iterating raw records from the selected group, returning null when there is no active group.",
+      "direct_call_site": "0x0043AD03"
+    },
+    {
+      "name": "formatWestwoodChannelDirectoryRow_41F330",
+      "address": "0x0041F330",
+      "size": 41,
+      "sha256": "7c3ed8f1217a704a82bd94b3731549d2897132b44493a9c3fdd681dae14b1816",
+      "purpose": "Formats the wide channel label and signed occupant count separated by a tab.",
+      "direct_call_site": "0x0041F083"
+    },
+    {
+      "name": "nextWestwoodRosterLabel_41F710",
+      "address": "0x0041F710",
+      "size": 45,
+      "sha256": "b438a21729724a2338c95289afa5e9c1ddeadaf6ef8cdd8da8c763552cea0169",
+      "purpose": "Formats the next roster label from the current user and advances the roster cursor.",
+      "direct_call_site": "0x00446F25",
+      "tail_jump_site": "0x0041F78A"
+    },
+    {
+      "name": "formatWestwoodRosterLabel_41F740",
+      "address": "0x0041F740",
+      "size": 53,
+      "sha256": "3af4e3f0bc0f9a1fa93ebdd3638b26383bc7577048288af28376d65bea25c22f",
+      "purpose": "Prefixes a username with an at sign for operators or a space for other users.",
+      "direct_call_site": "0x0041F722"
+    },
+    {
+      "name": "firstWestwoodRosterLabel_41F780",
+      "address": "0x0041F780",
+      "size": 15,
+      "sha256": "0fbcd38fabe4ee7b1bac5acc37b01017e87fd8ec8710ba27bc5fec89d2a7ad1b",
+      "purpose": "Sets the roster cursor to the first user and tail-calls the next-label routine.",
+      "direct_call_site": "0x00446ECE"
+    },
+    {
+      "name": "disconnectWestwoodChatAndClearLists_41FF10",
+      "address": "0x0041FF10",
+      "size": 31,
+      "sha256": "4c006b406aaf0670931c3763442197e738087ca2e807d9a3f4f49eec911ce105",
+      "purpose": "Requests the service disconnect, clears the game and channel lists and releases the prior server message.",
+      "direct_call_site": "0x0041E18F"
+    },
+    {
+      "name": "publishWestwoodGameDirectoryResults_43ACC0",
+      "address": "0x0043ACC0",
+      "size": 617,
+      "sha256": "edfa5b83a4a45a057826c58afc4a118003fa078bab15370493e64857b757ede7",
+      "purpose": "Skips the own lobby key and filtered results, publishes accepted games to the browser, and closes the search dialog afterward.",
+      "direct_call_site": "0x0041E113"
+    },
+    {
+      "name": "rebuildWestwoodChannelDirectory_446E60",
+      "address": "0x00446E60",
+      "size": 65,
+      "sha256": "71c9bb6c3719285fb99b26c87801d4764f68ba8c13b50a35a590cc176ab28625",
+      "purpose": "Clears the channel directory widget and appends each channel label with palette entry 14.",
+      "direct_call_site": "0x0041E008"
+    },
+    {
+      "name": "rebuildWestwoodLobbyRoster_446EB0",
+      "address": "0x00446EB0",
+      "size": 136,
+      "sha256": "ca6b325822886792510d557f47f0b645fa411ecc1cffe3dee7b80f79060b2cd6",
+      "purpose": "Clears the roster widget and appends each user label with the appropriate ignored or ordinary palette entry.",
+      "direct_call_site": "0x0041E00F"
+    },
+    {
+      "name": "clearWestwoodLobbyRoster_4475E0",
+      "address": "0x004475E0",
+      "size": 24,
+      "sha256": "397e41c1b23433563a24a65f182a29680dd536e499e52c5a715d9405619cc8b8",
+      "purpose": "Sends the list-clear message to the lobby user list.",
+      "direct_call_site": "0x0041E01B"
     }
   ],
   "data": [
@@ -86946,6 +87061,20 @@
       "size": 40,
       "sha256": "fcb621df1cd909988a050d9b685f6c390864a1b18e5751a4497201708208c024",
       "purpose": "Four service error and help URL pairs followed by a zero-code terminator."
+    },
+    {
+      "name": "westwoodChannelDirectoryRowFormat_59593C",
+      "address": "0x0059593C",
+      "size": 12,
+      "sha256": "55d05d998afbda627e4b1cb30d57aa3d2dc2cba7f4081cf73abfab67c6a888f7",
+      "purpose": "Wide string format for a channel label, tab and signed occupant count."
+    },
+    {
+      "name": "westwoodRosterLabelFormat_595A84",
+      "address": "0x00595A84",
+      "size": 5,
+      "sha256": "3d079191692e489e21eb5c4846d4ec6c4dc02cb934b532783c84f41dfd6d4fc0",
+      "purpose": "Narrow string format for the operator prefix and username."
     }
   ],
   "allow_overlapping_ranges": true

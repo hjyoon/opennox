@@ -63,7 +63,7 @@ func TestWestwoodLobbyChannelClicksMatchOriginal447CC0(t *testing.T) {
 			for i := range 8 {
 				st.rooms = append(st.rooms, xwis.Room{ID: fmt.Sprintf("#lobby_%d", i), Name: fmt.Sprintf("Room %d", i)})
 			}
-			st.showRooms()
+			st.rebuildWestwoodChannelDirectory_446E60()
 			if tc.Blank {
 				list.DispatchWindowMessage(&WindowListSetItemText{RowIndex: tc.Row})
 			}

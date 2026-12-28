@@ -15,8 +15,7 @@ type westwoodRosterMember struct {
 	ignored  bool
 }
 
-func (m westwoodRosterMember) label() string {
-	// GAME.EXE 41F740 prefixes operators with @ and other users with a space.
+func (m westwoodRosterMember) displayLabel_41F740() string {
 	if m.operator {
 		return "@" + m.name
 	}
@@ -90,7 +89,7 @@ func (st *westwoodLobbyScreen) updateRoster(snap xwis.ChatSnapshot, channelChang
 		// GAME.EXE 446EB0 clears the roster and its selection before appending.
 		list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
 		for _, user := range users {
-			gui.AddScrollListBoxLineColor(list, user.label(), user.color())
+			gui.AddScrollListBoxLineColor(list, user.displayLabel_41F740(), user.color())
 		}
 		st.users = users
 		return
@@ -109,10 +108,10 @@ func (st *westwoodLobbyScreen) updateRoster(snap xwis.ChatSnapshot, channelChang
 	for i, user := range users {
 		if old, ok := slices.BinarySearchFunc(st.users, user, compareWestwoodRosterMembers_41F460); !ok {
 			list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListSetInsertIndex, uintptr(i), 0))
-			gui.AddScrollListBoxLineColor(list, user.label(), user.color())
+			gui.AddScrollListBoxLineColor(list, user.displayLabel_41F740(), user.color())
 		} else {
 			if st.users[old].name != user.name {
-				list.DispatchWindowMessage(&WindowListSetItemText{RowIndex: i, Text: user.label()})
+				list.DispatchWindowMessage(&WindowListSetItemText{RowIndex: i, Text: user.displayLabel_41F740()})
 			}
 			if st.users[old].ignored != user.ignored {
 				gui.SetScrollListBoxLineColor(list, i, user.color())

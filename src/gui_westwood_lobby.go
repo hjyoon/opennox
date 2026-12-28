@@ -180,7 +180,7 @@ func (st *westwoodLobbyScreen) show() bool {
 	root.ChildByID(westwoodLobbyOpts).SetEnabled(st.chat != nil)
 	root.ChildByID(westwoodLobbyServer).SetEnabled(st.client != nil)
 	st.channel, st.users, st.rosterResetRevision = "", nil, 0
-	st.showRooms()
+	st.rebuildWestwoodChannelDirectory_446E60()
 	st.revision = ^uint64(0)
 	st.lastLine = 0
 	st.setChannelTitle()
@@ -218,12 +218,11 @@ func handleWestwoodLobbyListInput_447BF0(win *gui.Window, ev gui.WindowEvent) gu
 	return nil
 }
 
-func (st *westwoodLobbyScreen) showRooms() {
+func (st *westwoodLobbyScreen) rebuildWestwoodChannelDirectory_446E60() {
 	list := st.root.ChildByID(1908)
-	// GAME.EXE 446E60 clears the directory and appends without selecting a row.
 	list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
 	for _, room := range st.rooms {
-		gui.AddScrollListBoxLineColor(list, westwoodRoomRow(room, westwoodRoomCount(room, st.roomUsers)), westwoodNameColor)
+		gui.AddScrollListBoxLineColor(list, formatWestwoodChannelDirectoryRow_41F330(room, westwoodRoomCount(room, st.roomUsers)), westwoodNameColor)
 	}
 }
 
@@ -234,8 +233,7 @@ func westwoodRoomCount(room xwis.Room, counts map[string]int) int {
 	return room.Users
 }
 
-func westwoodRoomRow(room xwis.Room, count int) string {
-	// GAME.EXE 41F330 formats the label with a tab before the count.
+func formatWestwoodChannelDirectoryRow_41F330(room xwis.Room, count int) string {
 	return fmt.Sprintf("%s\t%d", westwoodRoomName(room), count)
 }
 
@@ -253,7 +251,7 @@ func (st *westwoodLobbyScreen) updateRoomRows(counts map[string]int, channelChan
 		changed := count != westwoodRoomCount(room, st.roomUsers)
 		joined := strings.EqualFold(st.channel, room.ID)
 		if changed {
-			label := westwoodRoomRow(room, count)
+			label := formatWestwoodChannelDirectoryRow_41F330(room, count)
 			if joined {
 				// GAME.EXE 41F230 replaces the joined row before selecting it again.
 				list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListDeleteItem, uintptr(i), 0))
@@ -581,7 +579,7 @@ func (st *westwoodLobbyScreen) reportRequestError(err error) {
 		text = "WolChat.c:NotJoined"
 	case errors.Is(err, xwis.ErrChatJoinDenied):
 		text = "wolstate.c:channeldoesnotexist"
-		st.showRooms()
+		st.rebuildWestwoodChannelDirectory_446E60()
 	}
 	st.addChatLine(westwoodChatText(text), westwoodNoticeColor)
 }
@@ -632,7 +630,7 @@ func (st *westwoodLobbyScreen) poll() {
 					}
 				}
 				if st.root != nil {
-					st.showRooms()
+					st.rebuildWestwoodChannelDirectory_446E60()
 					st.setChannelTitle()
 				}
 			}

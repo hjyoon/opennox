@@ -35,7 +35,7 @@ func TestWestwoodLobbyChannelCountRows(t *testing.T) {
 		{xwis.Room{ID: "#dun_mir", Name: "Dun Mir", Users: 1}, map[string]int{"#dun_mir": 2}, "Dun Mir\t2"},
 	} {
 		st.rooms, st.roomUsers, st.channel = []xwis.Room{tc.room}, tc.live, tc.room.ID
-		st.showRooms()
+		st.rebuildWestwoodChannelDirectory_446E60()
 		data := (*gui.ScrollListBoxData)(list.WidgetData)
 		if got := alloc.GoString16S(data.Items.Text[:]); got != tc.want {
 			t.Errorf("channel row = %q, want %q", got, tc.want)
@@ -87,7 +87,7 @@ func TestWestwoodLobbyChannelRowsMatchOriginal41F230(t *testing.T) {
 				rooms[i] = xwis.Room{ID: fmt.Sprintf("#lobby_%d", i), Name: label, Users: i + 1}
 			}
 			st := westwoodLobbyScreen{root: root, rooms: rooms, channel: rooms[tc.Joined].ID}
-			st.showRooms()
+			st.rebuildWestwoodChannelDirectory_446E60()
 			list := root.ChildByID(1908)
 			list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListSetSelection, uintptr(tc.InitialSelection), 0))
 			listData := (*gui.ScrollListBoxData)(list.WidgetData)
@@ -95,7 +95,7 @@ func TestWestwoodLobbyChannelRowsMatchOriginal41F230(t *testing.T) {
 
 			wantRows, wantSelection, wantOffset := tc.Rows, tc.Selection, tc.Offset
 			if tc.Kind == "directory" {
-				st.showRooms()
+				st.rebuildWestwoodChannelDirectory_446E60()
 			} else {
 				snapshot := xwis.ChatSnapshot{Channel: st.channel, RoomUsers: make(map[string]int)}
 				changed := tc.Joined

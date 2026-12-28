@@ -1768,6 +1768,13 @@
       "purpose": "Traverses the wall list at 00611C34 via node offset 0x14 and omits wall flags 0x30. PE32 file offset 0x10640."
     },
     {
+      "name": "visitBrokenMapWalls_410670",
+      "address": "0x00410670",
+      "size": 48,
+      "sha256": "d8d447ecdc2a3a0126b5fea9b7604a212494f872c859453289df6d4f486224cb",
+      "purpose": "Visit the map wall list, invoking the callback on broken walls with each next link captured before the callback."
+    },
+    {
       "name": "FirstWallInRow_4106A0",
       "address": "0x004106A0",
       "size": 28,
@@ -9671,6 +9678,13 @@
       "size": 12,
       "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
       "purpose": "the exact twelve NOP alignment bytes after the PE32 localized game-mode mapper"
+    },
+    {
+      "name": "addLobbyLaunchFlags_43BD90",
+      "address": "0x0043BD90",
+      "size": 19,
+      "sha256": "14f15924d9d43bf967c1563b00faaba585661e4edc8c7278c27b197fc562807f",
+      "purpose": "Set the supplied bits in the lobby launch flags word without clearing existing bits."
     },
     {
       "name": "LobbyLaunchFlags_43BDB0",
@@ -20606,6 +20620,62 @@
       "sha256": "f8a4e743edf9410060425e5b4825a2cd42d1f325b2f7fdf79ae8d9c9c40d1a8a",
       "purpose": "Stores the character chooser flag for popping an additional menu state.",
       "direct_call_site": "0x0043C119"
+    },
+    {
+      "name": "westwoodLaunchMapNameAddress_4A7E70",
+      "address": "0x004A7E70",
+      "size": 6,
+      "sha256": "5012953495dbd1ac892fb503ad89edf5d6d1f50bd589e1f7601221b2839988c9",
+      "purpose": "Return the map-name buffer written by the Westwood launch configuration reader."
+    },
+    {
+      "name": "westwoodLaunchLoginNameAddress_4A7E80",
+      "address": "0x004A7E80",
+      "size": 6,
+      "sha256": "8a51a6f262a2da120cf225d8aea3043412173b2dc48cb8e8cab21cb16db52190",
+      "purpose": "Return the launch configuration's Westwood login-name buffer address."
+    },
+    {
+      "name": "westwoodLaunchPasswordAddress_4A7E90",
+      "address": "0x004A7E90",
+      "size": 6,
+      "sha256": "b5c3cc0eeed25d5d7c4d1a1345fec33ebfbb4b5874a315c4d578044cf78904a9",
+      "purpose": "Return the launch configuration's Westwood password buffer address."
+    },
+    {
+      "name": "westwoodLaunchGameMode_4A7EA0",
+      "address": "0x004A7EA0",
+      "size": 6,
+      "sha256": "6cc52c98b798c094e6957e9db903cceabe593971f87b900e63b24371a1cee9ef",
+      "purpose": "Read the configured Westwood launch game mode DWORD."
+    },
+    {
+      "name": "westwoodLaunchTeamCount_4A7EB0",
+      "address": "0x004A7EB0",
+      "size": 6,
+      "sha256": "3f66488acf00e5b0156eb26577cc0f32493f3cf1ebc099e712376b0be9a3625b",
+      "purpose": "Read the configured team count from the Westwood launch parameters."
+    },
+    {
+      "name": "westwoodLaunchFirstTeamNameAddress_4A7EC0",
+      "address": "0x004A7EC0",
+      "size": 6,
+      "sha256": "c0ecc5bc3499db860a90bbafe8ff142dd87be4b64cc23c3bf35a75fe4b58529c",
+      "purpose": "Return the first configured team's name buffer address."
+    },
+    {
+      "name": "westwoodLaunchSecondTeamNameAddress_4A7ED0",
+      "address": "0x004A7ED0",
+      "size": 6,
+      "sha256": "2681d7cd5ea6709b8436b7a8f5b1606e6ccb5d0b1cd68431bbf0a96d7d26836d",
+      "purpose": "Return the second configured team's name buffer address."
+    },
+    {
+      "name": "westwoodLaunchLadderSetting_4A7EE0",
+      "address": "0x004A7EE0",
+      "size": 6,
+      "sha256": "c279489d18f850c12396b6c47cfe2e72334cdf7ac0157f65fabcd11233b7a215",
+      "purpose": "Read the configured Westwood ladder value."
     },
     {
       "name": "WOLDirectLaunchMapPointAddress_4A7EF0",
@@ -32673,6 +32743,13 @@
       "purpose": "the sole decoded direct rel32 call from map-switch cleanup to the trade-session reset at 0050E360"
     },
     {
+      "name": "setServerSessionLatch_4D15B0",
+      "address": "0x004D15B0",
+      "size": 11,
+      "sha256": "7a387e38c8a37ea6f201364425543812a3ca893bcacdef102e888ce734829f11",
+      "purpose": "Set the server session latch to one for the paired reset and query routines."
+    },
+    {
       "name": "ResetServerSessionLatch_4D15C0",
       "address": "0x004D15C0",
       "size": 11,
@@ -33216,6 +33293,13 @@
       "purpose": "the sole decoded direct rel32 call from the unpaused server game-tick sequence to queued cooperative-ability consumption"
     },
     {
+      "name": "finishServerTickPauseAndQuest_4D2D61",
+      "address": "0x004D2D61",
+      "size": 55,
+      "sha256": "c0a372241443d2d962e26f1e092f1f4cd7fe066c4b69e82aceb2a63b524ca9a9",
+      "purpose": "Complete an expired pause effect, process a requested Quest transition and pending host save in Quest, then return success."
+    },
+    {
       "name": "UpdateServerMatch_4D2DA0",
       "address": "0x004D2DA0",
       "size": 592,
@@ -33281,6 +33365,13 @@
       "size": 48,
       "sha256": "5cd95c4cc9c43c18608691f5275da7162cc943597a14b905cc5e78fa69ffc246",
       "purpose": "Format and delete the session temporary player save after the last network queue reset."
+    },
+    {
+      "name": "exitAfterWestwoodChannelFailure_4D3330",
+      "address": "0x004D3330",
+      "size": 43,
+      "sha256": "5709c4cf08a5a08259caee9413bea0d4751b0c6829700510e8231327ec7a0f5b",
+      "purpose": "On an official Westwood session, log channel creation failure, disable the menu or host loop and request game exit."
     },
     {
       "name": "seedCRTRandom_4D3360",
@@ -66289,6 +66380,13 @@
       "purpose": "Finite source=weapon=nil physical types0/2/3/7/8/10/11, startup inherited53-bit chop, directedbinary32store/carry/lateQuest. Complete originalroot/carry/converter/Quest/possession/parentchain bodies; integrated35alsooriginalDefaultDamageprefix/HPreturntail/FireProtection. Explicit buff/mode/armor/default/observerclear/late-defense/sound/HP servicesexcludedperreport. NohostFPstatewrites. Nativeprimarytests assert fulltarget/update nonoutputframes and typedHPfieldpreservation; PlayerInfo/rawHPpadding/highInfoHPpointers notindividuallyasserted. Existinginputloops/actions/assertions retained; old78fixturerows correctedindependently. Allnonnilsource/electric/remainingpaths outofthisport; allcampaigncells/features/UI/audio/peer/stability/overall100 remainopen. Primary6622/historical2163/repeated6/integrated35 inputs under4FPcontrols;172080completefunctioncalls plus140separateHPtailentries. OriginalInstructionUnion=528."
     },
     {
+      "name": "unlinkBreakableWallEntry_410890",
+      "address": "0x00410890",
+      "size": 97,
+      "sha256": "ad580c901dde88631306915440b4569eaed534ff0948fc59cbb1c114cef354c5",
+      "purpose": "Unlink and release the specified entry from the breakable-wall list when present."
+    },
+    {
       "name": "readWallDefinition_410900",
       "address": "0x00410900",
       "size": 1088,
@@ -76486,6 +76584,13 @@
       "size": 396,
       "sha256": "2390589ff5ee5c00db6474d8e64d7eeff96b6b59fd0f275fa19903cbe842807f",
       "purpose": "Remaps the source palette and blends the run using the original indexed color tables."
+    },
+    {
+      "name": "setWestwoodLauncherExitFlag_4D3310",
+      "address": "0x004D3310",
+      "size": 10,
+      "sha256": "daecfe17e5cd6f9bb9c314c97229574e5bdffd2ba1aff5312b81c9f57328846c",
+      "purpose": "Record the external Westwood launcher exit word consumed by the menu."
     },
     {
       "name": "GetWestwoodLauncherExitFlag_4D3320",

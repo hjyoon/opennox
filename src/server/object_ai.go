@@ -217,7 +217,8 @@ func (s *Server) findVisibleEnemyInCircle_533460(searcher *Object, searchRadius,
 	add, mul, spill := pointOnLineAddChop53_57C8A0, pointOnLineMulChop53_57C8A0, pointOnLineSpill57C8A0
 	var bestTarget *Object                    // PE32 00833C44, saved at 00533556.
 	bestDistanceScore := initialDistanceScore // PE32 00833C40, saved at 00533550.
-	// Both original search entries clear the facing requirement at 00833C4C.
+	// The original Pixie and monster queries clear the facing requirement at
+	// 00833C4C. The separate query at 005333F0 enables it.
 	s.Map.EachObjInCircle(searcher.Pos(), searchRadius, func(candidate *Object) bool {
 		if candidate == searcher {
 			return true

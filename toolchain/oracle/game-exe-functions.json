@@ -56258,11 +56258,25 @@
       "direct_call_site": "0x00546C3A"
     },
     {
+      "name": "findVisibleEnemyInForwardCone_5333F0",
+      "address": "0x005333F0",
+      "size": 97,
+      "sha256": "303c9b35401daec9fb1dedd4e04dca850e6c942f6fe84da433a7b341a41dbd87",
+      "purpose": "Search a radius of 640 in Quest or 250 otherwise. Set the initial distance score to 10,000,000 and enable the facing filter in the callback passed at 0053341B."
+    },
+    {
       "name": "ConsiderVisibleEnemyCandidate_533460",
       "address": "0x00533460",
       "size": 266,
       "sha256": "01d507b0afda8d4f4f1d8818e86aba7545f3fea3dd2dcf9b1890cf1c524dbc63",
-      "purpose": "Checks hostility, visibility, and range and records the eligible enemy for nearby target selection. Original spatial callback argument at 005335B1, 005335E7."
+      "purpose": "Rejects self, unsupported classes, non-hostile or dead candidates and failed interaction checks. Optionally applies the forward cone, then ranks enemies by distance with a Villain buff bias. Spatial callback loaded at 0053341B, 005335B1 and 005335E7."
+    },
+    {
+      "name": "checkEnemySearchForwardCone_5334F9",
+      "address": "0x005334F9",
+      "size": 49,
+      "sha256": "c81a67c5f65b1aa9ea3847d54fd01575ab5cebed50ae7f7888c308c5dcb99253",
+      "purpose": "When the facing filter is enabled, divide the two stored deltas by the biased distance and reject a facing dot product of 0.5 or lower, including unordered comparisons."
     },
     {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_53352D",
@@ -56286,6 +56300,21 @@
       "sha256": "dc223f29b75e1dcb1bbc755d18d9fe1cf9c1fc6ab97be642e59ee5033e9cf80a",
       "purpose": "Searches nearby units with the monster aggression callback and returns the selected visible enemy.",
       "direct_call_site": "0x00547528"
+    },
+    {
+      "name": "unitsShareAudioZone_533610",
+      "address": "0x00533610",
+      "size": 66,
+      "sha256": "f45ae804e314560daf44e21e2878716ae62b21f7f7d7fa79978342261e08d370",
+      "purpose": "Resolve the polygon for each unit. Return true when either polygon is absent or the audio-zone bytes at offset 0x82 match."
+    },
+    {
+      "name": "unitAudioZonePolygon_533660",
+      "address": "0x00533660",
+      "size": 104,
+      "sha256": "9d42a34371c3a3508fc0ff5823edf749cc0c800423db7a9b64ccaab74b179093",
+      "purpose": "Return the polygon from the player's saved polygon ID, or locate the monster's polygon from its current position converted to two signed integers. Other classes have no polygon here.",
+      "direct_call_site": "0x00533616"
     },
     {
       "name": "NearestEnemyDistance_5336D0",
@@ -56439,6 +56468,34 @@
       "size": 10,
       "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
       "purpose": "the exact ten NOP alignment bytes after the passive-aggression predicate before the next routine at 00534470"
+    },
+    {
+      "name": "monsterAggressionLabel_534490",
+      "address": "0x00534490",
+      "size": 46,
+      "sha256": "d2f1cc42bec80a42a88fa2c9267d94de23bb972f5b7d0d652dca48bfef91f84c",
+      "purpose": "Map one of four exact aggression values to its table label. A missing or unordered comparison produces the first label, HOSTILE."
+    },
+    {
+      "name": "parseMonsterAggressionLabel_5344C0",
+      "address": "0x005344C0",
+      "size": 99,
+      "sha256": "5c908ae09b112d83d9a1909b2cedeb523d04c3c27dafc9e0ecd2e983633e8aa7",
+      "purpose": "Resolve an exact, case-sensitive aggression label to its binary32 value. An unknown label returns 0.5."
+    },
+    {
+      "name": "monsterTacticLabel_534530",
+      "address": "0x00534530",
+      "size": 27,
+      "sha256": "bff083a7245c53910f03586b4ae93f5fca2c6ea82e361299011bcdaba51cc6b6",
+      "purpose": "Return the name for one of five monster tactic indices. Return the first label, INTERRUPT, for a negative or out-of-range index."
+    },
+    {
+      "name": "parseMonsterTacticLabel_534550",
+      "address": "0x00534550",
+      "size": 93,
+      "sha256": "e68677359fa239ce8a8fb1bb718d5d8f87c7935ed9f846e5e1a8734b5dc97c6e",
+      "purpose": "Resolve an exact, case-sensitive monster tactic label to its index. An unknown label returns 3, corresponding to OFFENSE."
     },
     {
       "name": "GetSerializableMonsterActionName_5345B0",
@@ -98725,6 +98782,107 @@
       "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
       "purpose": "NOP alignment within the original client window helpers.",
       "executable_section": true
+    },
+    {
+      "name": "monsterTargetRoutineAlignment_5333E3",
+      "address": "0x005333E3",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment between original monster target or label lookup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterTargetRoutineAlignment_533451",
+      "address": "0x00533451",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment between original monster target or label lookup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterTargetRoutineAlignment_533605",
+      "address": "0x00533605",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment between original monster target or label lookup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterTargetRoutineAlignment_533652",
+      "address": "0x00533652",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment between original monster target or label lookup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterTargetRoutineAlignment_5336C8",
+      "address": "0x005336C8",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment between original monster target or label lookup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterTargetRoutineAlignment_53448A",
+      "address": "0x0053448A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment between original monster target or label lookup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterTargetRoutineAlignment_5344BE",
+      "address": "0x005344BE",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "NOP alignment between original monster target or label lookup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterTargetRoutineAlignment_534523",
+      "address": "0x00534523",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment between original monster target or label lookup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterTargetRoutineAlignment_53454B",
+      "address": "0x0053454B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment between original monster target or label lookup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterTargetRoutineAlignment_5345AD",
+      "address": "0x005345AD",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between original monster target or label lookup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterAggressionLabelTable_5C6E50",
+      "address": "0x005C6E50",
+      "size": 32,
+      "sha256": "b90c7c4057bf7e204f7b5eda3879b348dc1d574e8ccfdb01a8fa6292781b0f0f",
+      "purpose": "Four binary32 aggression values paired with pointers to HOSTILE, NORMAL, PASSIVE and LOBOTOMIZED."
+    },
+    {
+      "name": "monsterTacticLabelTable_5C6E70",
+      "address": "0x005C6E70",
+      "size": 20,
+      "sha256": "74f30abac5fe9f2c4d774769230fda50e142dcc34ec7a2511f552f11770e0f13",
+      "purpose": "Five label pointers in INTERRUPT, DEFENSE, HARASSMENT, OFFENSE and RETREAT index order."
+    },
+    {
+      "name": "monsterAggressionAndTacticLabels_5C6FB8",
+      "address": "0x005C6FB8",
+      "size": 84,
+      "sha256": "21bc379b56a73cdb8a0130adc4a2f45dfa0accdb22b97b40077510a1e1affc78",
+      "purpose": "The nine NUL-terminated labels addressed by the aggression and tactic tables."
     }
   ],
   "jump_continuations": [

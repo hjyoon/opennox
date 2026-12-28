@@ -291,6 +291,8 @@ REVIEWED_UPDATE_CALLBACK_STORES = {
     0x4995E4: (0x1D0, "esi", "primary_drawable_update_callbacks"),
     0x49991C: (0x1CC, "esi", "secondary_drawable_update_callbacks"),
     0x4CE300: (0x1CC, "esi", "secondary_drawable_update_callbacks"),
+    0x4FAB49: (0x2E8, "esi", "server_object_update_callbacks"),
+    0x52D839: (0x2E8, "esi", "server_object_update_callbacks"),
     0x537E41: (0x2E8, "esi", "server_object_update_callbacks"),
 }
 # The two modes select separate pack, unpack, and span copy handlers.

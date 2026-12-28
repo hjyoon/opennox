@@ -30361,11 +30361,25 @@
       "purpose": "the exact decoded direct rel32 call from the non-cooperative map-switch branch to spell-cancellation traversal at 004FCEB0"
     },
     {
+      "name": "loadPlayerBotUpdateIdentity_4D1375",
+      "address": "0x004D1375",
+      "size": 5,
+      "sha256": "6941ea72f75a4af74446e1a2ec698aed78f4b01b10981947df06fea203084f90",
+      "purpose": "Loads the original bot update procedure for the map reset to compare to every player's update field."
+    },
+    {
       "name": "clearPlayerWaypoints_4F7950_call_4D1381",
       "address": "0x004D1381",
       "size": 5,
       "sha256": "a5034c04c49347e1e7ce305d59d86274a7ecfd9cb7c179753407ff1f9a65da3a",
       "purpose": "the exact decoded direct rel32 call from post-map-load player initialization to custom-waypoint cleanup"
+    },
+    {
+      "name": "rebuildPlayerBotDuringMapReset_4D13B7",
+      "address": "0x004D13B7",
+      "size": 19,
+      "sha256": "02b1bdf585e7974ee5ecf790f1dec8ea5e39d7f97cbd9fc5a12f728a0126cfc6",
+      "purpose": "Recreates the monster record only when the player's installed update procedure matches the bot update."
     },
     {
       "name": "nox_xxx_spellCastByPlayer_4FEEF0_call_4D13EB",
@@ -40529,18 +40543,25 @@
       "direct_call_site": "0x004D13C2"
     },
     {
-      "name": "original_native_melee_532130_complete_4FAAC0",
+      "name": "morphPlayerBotFromPlayer_4FAAC0",
       "address": "0x004FAAC0",
       "size": 44,
       "sha256": "d71c55169ec179c2a5ef83de7238e918bb01e67e65224552a57eaa7a10c370e3",
-      "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 44 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+      "purpose": "Changes the object to the bot's monster class and update record before the monster AI pass."
     },
     {
-      "name": "original_native_melee_532130_complete_4FAAF0",
+      "name": "morphPlayerBotToPlayer_4FAAF0",
       "address": "0x004FAAF0",
       "size": 44,
       "sha256": "f465287d8887915211ee7696c0f58c8042d119c3e1d66930b895e4774903f76a",
-      "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 44 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+      "purpose": "Restores the player class and player record through the live monster record after the AI pass."
+    },
+    {
+      "name": "updatePlayerBot_4FAB20",
+      "address": "0x004FAB20",
+      "size": 159,
+      "sha256": "3b40293a08b428f8175cf577b34163ccd075e8c5960864610524e7c4b7bd7b45",
+      "purpose": "Creates or respawns the bot when needed, runs monster AI with the temporary monster record, then projects animation and view state back to the player."
     },
     {
       "name": "nox_xxx_updatePlayer_4F8100_store_4FAB49",
@@ -40548,6 +40569,22 @@
       "size": 10,
       "sha256": "ed31b6ec5229b9e64b63c55ee5124f50ac715463c8b42742f1886438bd2b35ef",
       "purpose": "the exact immediate PlayerUpdate function-pointer store used when MonsterBot update cannot acquire a controlled monster"
+    },
+    {
+      "name": "playerBotActionToState_4FABC0",
+      "address": "0x004FABC0",
+      "size": 107,
+      "sha256": "383aaa9af3df3db43368ed6f000681e3df4db2e1c23cef305cac4fdc0ac13c69",
+      "purpose": "Maps the current monster action to a player animation state, including the running flag and empty-stack default.",
+      "direct_call_site": "0x004FAB8C"
+    },
+    {
+      "name": "respawnPlayerBot_4FAC70",
+      "address": "0x004FAC70",
+      "size": 220,
+      "sha256": "18df33682d4918353571da51659b76ef5327fca66fe195fe65e8873ae81018de",
+      "purpose": "For a dead bot past the respawn delay, recreates its state, assigns default items, chooses a start and applies the original respawn effects.",
+      "direct_call_site": "0x004FAB57"
     },
     {
       "name": "nox_xxx_playerMakeDefItems_4EF7D0_call_4FACCE",
@@ -56027,6 +56064,13 @@
       "size": 264,
       "sha256": "d2248b66579027a737aff8e547257abb8fc3c0d8099135100647b235fabfb345",
       "purpose": "Original server object update callback registered as FistUpdate in the row at 005C9268."
+    },
+    {
+      "name": "updateFlameCleanse_53D510",
+      "address": "0x0053D510",
+      "size": 136,
+      "sha256": "c56ed5f5fc89d962184ca35d2134e21316d7c7f7bc028d130aec9d12267c174b",
+      "purpose": "Updates the cleansing flame lifetime and schedules deletion at expiry, when obstructed, or when its aged position remains unchanged."
     },
     {
       "name": "MeteorShowerUpdate_53D5A0",
@@ -91330,6 +91374,62 @@
       "size": 12,
       "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
       "purpose": "Separates adjacent player update or input routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4FABBF",
+      "address": "0x004FABBF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Separates verified bot or effect code from its adjacent ranges.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4FAC2B",
+      "address": "0x004FAC2B",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Separates verified bot or effect code from its adjacent ranges.",
+      "executable_section": true
+    },
+    {
+      "name": "playerBotActionStateDispatch_4FAC2C",
+      "address": "0x004FAC2C",
+      "size": 40,
+      "sha256": "d8146c4522dcd0782804cd20b46ab58a1c266cd88801082f5fc942af7fa13541",
+      "purpose": "Ten return destinations for the bot action to player state switch.",
+      "executable_section": true
+    },
+    {
+      "name": "playerBotActionStateIndex_4FAC54",
+      "address": "0x004FAC54",
+      "size": 25,
+      "sha256": "6ed264ce9503dede93ade82357d28fa4429402e3f6fcbc5949d91550597750b1",
+      "purpose": "Maps the 25 normalized monster actions to the player state switch destinations.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4FAC6D",
+      "address": "0x004FAC6D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "Separates verified bot or effect code from its adjacent ranges.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4FAD4C",
+      "address": "0x004FAD4C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "Separates verified bot or effect code from its adjacent ranges.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_53D598",
+      "address": "0x0053D598",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Separates verified bot or effect code from its adjacent ranges.",
       "executable_section": true
     }
   ],

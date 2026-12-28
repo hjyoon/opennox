@@ -177,7 +177,7 @@ func consoleSetSpell_442B00(ctx context.Context, c *console.Console, args []stri
 	return true
 }
 
-func consoleSetMode(ctx context.Context, _ *console.Console, args []string) bool {
+func consoleSetMode_440CE0(ctx context.Context, _ *console.Console, args []string) bool {
 	world := legacy.MapRuleSettingsWorld(ctx)
 	if len(args) != 1 || !legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeChat) {
 		return false

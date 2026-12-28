@@ -10202,6 +10202,41 @@
       "direct_call_site": "0x0040A014"
     },
     {
+      "name": "consoleSetSysopPassword_440E10",
+      "address": "0x00440E10",
+      "size": 66,
+      "sha256": "9db714efb045b299a16d2c75d502f8a63f6ae555b9411fb27ddbe5bac55fb4ba",
+      "purpose": "Passes the supplied administrator password to the existing settings function and prints the confirmation."
+    },
+    {
+      "name": "consoleSetTeam_440CC0",
+      "address": "0x00440CC0",
+      "size": 10,
+      "sha256": "c11f7948ae4cfae456630e72e87685adff025b1a3f694d83bc1bfcafc4394564",
+      "purpose": "Passes the Chat mode selector to the team command's guard in the reference executable's optimus section."
+    },
+    {
+      "name": "forwardConsoleTeamArgument_440CCA",
+      "address": "0x00440CCA",
+      "size": 9,
+      "sha256": "844bd26ab0fc20001c6e6619c43460dbb76d28400a149bb7bb54c6e608a3e587",
+      "purpose": "Loads the original token array before transferring to the team action."
+    },
+    {
+      "name": "consoleSetMode_440CE0",
+      "address": "0x00440CE0",
+      "size": 18,
+      "sha256": "643fb3f83ece59996839b05b2b91bed7ed9082e0a6bbcfcedb87159aa6358a17",
+      "purpose": "Tests Chat mode and transfers to the console mode command's argument guard."
+    },
+    {
+      "name": "applyConsoleGameModeSelection_440CF3",
+      "address": "0x00440CF3",
+      "size": 124,
+      "sha256": "9c24f10092d95a9831465def6acab87fd632853472306b09344429aa0dc0d487",
+      "purpose": "Searches the seven mode names and writes the selected flags to the options record."
+    },
+    {
       "name": "ConsoleEnableMacros_440F50",
       "address": "0x00440F50",
       "size": 59,
@@ -10216,11 +10251,25 @@
       "purpose": "Disable the built-in game macros and report the new state. The original macros off registration points here at 0059EBF4."
     },
     {
+      "name": "consoleEnableFrameLimiter_440FD0",
+      "address": "0x00440FD0",
+      "size": 26,
+      "sha256": "9330b09019181235bde2f5eb13963f1f5e947c03e162542fcfb2ae517e5e7a95",
+      "purpose": "Enables the frame-rate limiter when the set command has its expected argument count."
+    },
+    {
       "name": "ConsoleDisableFrameRateLimiter_440FF0",
       "address": "0x00440FF0",
       "size": 26,
       "sha256": "1505286832ac103fe2e4ef7b3849d810ee34397b8a048c28404c75cb94539ea5",
       "purpose": "Disable the console-controlled frame rate limiter. The original unset frameratelimiter registration points here at 0059E57C."
+    },
+    {
+      "name": "consoleEnableNetworkDebug_441010",
+      "address": "0x00441010",
+      "size": 29,
+      "sha256": "7cc2883e5003b5de8230c21d640c3e19e2df036b41b24bb5095816ca4dedf5d9",
+      "purpose": "Sets the network debug engine flag for the parameterless set netdebug command."
     },
     {
       "name": "ConsoleDisableNetworkDebug_441030",
@@ -10420,6 +10469,27 @@
       "purpose": "Handle cheat re-enter, enabling the match re-entry word only when the online game flag is clear."
     },
     {
+      "name": "consoleSetObserver_4421A0",
+      "address": "0x004421A0",
+      "size": 102,
+      "sha256": "cd9bad749f082fc177d2bb6150e43168c30f01cc8f2e378375cb34e7449bb99a",
+      "purpose": "Reports the observer request and dispatches it on the local host or forwards it to the game host."
+    },
+    {
+      "name": "consoleEnableSaveDebug_4423D0",
+      "address": "0x004423D0",
+      "size": 54,
+      "sha256": "e80757ecbe9e9f5d5ccd3884ce0eee2552799d7567376264cd07da33f69c042b",
+      "purpose": "Enables the existing save diagnostic flag and prints its confirmation."
+    },
+    {
+      "name": "consoleSetGodMode_442410",
+      "address": "0x00442410",
+      "size": 63,
+      "sha256": "b9cb2d3fe8131a309bcf5077191778bb73052221ace4c2bc9b9df607a92023bc",
+      "purpose": "Enables the God Mode option outside Quest and prints the game console message."
+    },
+    {
       "name": "nox_xxx_setGod_4EF500_call_442423",
       "address": "0x00442423",
       "size": 5,
@@ -10439,6 +10509,13 @@
       "size": 5,
       "sha256": "0503712f9847a7fb30635fe32a8c6740b010c6f57efba0a5fe51be07c2fc27a4",
       "purpose": "the exact decoded direct rel32 call from the original unset-god command that passes zero to god-mode control without a Quest check"
+    },
+    {
+      "name": "consoleSetSageMode_442480",
+      "address": "0x00442480",
+      "size": 63,
+      "sha256": "aa7ba9cd44ffc5d31c50f9c41d69386a64570cd10066a08ec7ee06c761c2ef8b",
+      "purpose": "Calls the Sage Mode setter outside Quest and prints the game console message."
     },
     {
       "name": "nox_xxx_setSage_4EF4F0_call_442493",
@@ -65518,11 +65595,25 @@
       "direct_call_site": "0x0057AC1C"
     },
     {
+      "name": "applyConsoleTeamSelection_980DCC",
+      "address": "0x00980DCC",
+      "size": 50,
+      "sha256": "58c4faaa774e4b3776f1b83a9af269f5b532d2c382f982a433ee14cbae0a6303",
+      "purpose": "Creates and assigns Chat teams when enabled, or removes the active teams."
+    },
+    {
       "name": "optimusLookupClientNPC_980E03",
       "address": "0x00980E03",
       "size": 40,
       "sha256": "fb87a83d0b66908c6b51a69f18820c50f3d45581437a6bf3fa8d348a23310857",
       "purpose": "Search all 1024 records in stride order and accept only a matching 32-bit netcode with active marker exactly one. PE32 file offset 0x1D6E03."
+    },
+    {
+      "name": "checkConsoleTeamCommand_980E30",
+      "address": "0x00980E30",
+      "size": 29,
+      "sha256": "c09338b2e55de9f90eb1018ccb828af3f5909adfbe9890d2f4b0f9acbe795677",
+      "purpose": "Checks Chat mode and the three-token form before reaching the team action."
     },
     {
       "name": "game_exe_optimus_world_update_queue_flush_980E52",
@@ -65544,6 +65635,13 @@
       "size": 52,
       "sha256": "69db5e30237baeacf3b34c9fcac57b55ffac3123e491d9208c22df4f8c2e553b",
       "purpose": "The retained equipment block's jump at 004B8653 reaches this section. Calls the armor and weapon draw functions before returning to 004B8658."
+    },
+    {
+      "name": "checkConsoleGameModeCommand_980F47",
+      "address": "0x00980F47",
+      "size": 30,
+      "sha256": "8e1ccfabad6b9f2a461363dff95bf8085fff3ecf2f3f3b1adf1167503f77ce74",
+      "purpose": "Checks the game-mode result and argument count and prepares the original console mode stack frame."
     },
     {
       "name": "convertMissingScriptStringToWide_980F6A",
@@ -93337,7 +93435,12 @@
       "address": "0x0059E5C8",
       "size": 576,
       "sha256": "89b7ff90167c6876426b86b7730316208e21b23adcfc312cd0a5f8d1d8c15da6",
-      "purpose": "Original set subcommand table read by 00443A20, including the null-name terminator."
+      "purpose": "Original set subcommand table read by 00443A20, including the null-name terminator.",
+      "callback_table_stride": 24,
+      "callback_table_offsets": [
+        20
+      ],
+      "callback_table_name_terminated": true
     },
     {
       "name": "cheatConsoleCommands_59EAF0",
@@ -93359,9 +93462,40 @@
       "size": 888,
       "sha256": "fa125a692dd912e5609e6e52fd34b38fc3ccf55645f4266de1aaa74424577b4d",
       "purpose": "Original root command table passed at 00443DE6, including the null-name terminator."
+    },
+    {
+      "name": "consoleGameModeNames_59E0C0",
+      "address": "0x0059E0C0",
+      "size": 64,
+      "sha256": "e92a44144bccaca1a1850d50469688f3d9ec936061c74efc21991bc419953e4c",
+      "purpose": "Seven original mode-name pointers and flag values used by set mode, followed by the terminating row."
     }
   ],
   "jump_continuations": [
+    {
+      "name": "enterConsoleTeamGuardWithModeSelector_980E30",
+      "address": "0x00980E30",
+      "sites": [
+        "0x00440CC5"
+      ],
+      "purpose": "Continues the team command with its Chat mode selector on the stack."
+    },
+    {
+      "name": "enterConsoleTeamActionWithTokenArray_980DCC",
+      "address": "0x00980DCC",
+      "sites": [
+        "0x00440CCE"
+      ],
+      "purpose": "Continues the team command with its token array in EAX."
+    },
+    {
+      "name": "enterConsoleGameModeGuardWithChatState_980F47",
+      "address": "0x00980F47",
+      "sites": [
+        "0x00440CED"
+      ],
+      "purpose": "Continues the mode command with the Chat mode test result in EAX."
+    },
     {
       "name": "checkInventoryTailVersionInExistingFrame_41B305",
       "address": "0x0041B305",

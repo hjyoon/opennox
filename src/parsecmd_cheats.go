@@ -220,7 +220,7 @@ func init() {
 		Token:  "god",
 		HelpID: "setgodhelp",
 		Flags:  console.Server | console.Cheat,
-		Func:   noxCheatSetGod,
+		Func:   consoleSetGodMode_442410,
 	})
 	noxCmdUnSet.Register(&console.Command{
 		Token:  "god",
@@ -232,7 +232,7 @@ func init() {
 		Token:  "sage",
 		HelpID: "setsagehelp",
 		Flags:  console.Server | console.Cheat,
-		Func:   noxCheatSetSage4EF4F0,
+		Func:   consoleSetSageMode_442480,
 	})
 	noxCmdUnSet.Register(&console.Command{
 		Token:  "sage",
@@ -364,7 +364,7 @@ func serverSetGod4EF500(value uint32) {
 	})
 }
 
-func noxCheatSetGod(_ context.Context, c *console.Console, _ []string) bool {
+func consoleSetGodMode_442410(_ context.Context, c *console.Console, _ []string) bool {
 	server.GodModeCommand4EF500(true, godModeCommandRuntime4EF500(c))
 	return true
 }
@@ -389,7 +389,7 @@ func sageCommandRuntime4EF4F0(c *console.Console) server.SageCommandRuntime4EF4F
 	}
 }
 
-func noxCheatSetSage4EF4F0(_ context.Context, c *console.Console, _ []string) bool {
+func consoleSetSageMode_442480(_ context.Context, c *console.Console, _ []string) bool {
 	server.SageCommand4EF4F0(true, sageCommandRuntime4EF4F0(c))
 	return true
 }

@@ -81,11 +81,11 @@ var (
 		{Token: "spell", HelpID: "setspellhelp", Flags: console.Server, Func: consoleSetSpell_442B00},
 		{Token: "spellpoints", HelpID: "setspellptshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleUnavailable)},
 		{Token: "staffs", HelpID: "setstaffshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.BindMapRuleConsoleCommand(legacy.ConsoleSetStaffsInServer)},
-		{Token: "sysop", HelpID: "setsysophelp", Flags: console.Server, Func: consoleSetSysop},
+		{Token: "sysop", HelpID: "setsysophelp", Flags: console.Server, Func: consoleSetSysopPassword_440E10},
 		{Token: "time", HelpID: "settimehelp", Flags: console.Server, LegacyFunc: legacy.BindMapRuleConsoleCommand(legacy.ConsoleSetTimeInServer)},
 		{Token: "weapons", HelpID: "setweaponshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.BindMapRuleConsoleCommand(legacy.ConsoleSetWeaponsInServer)},
 		{Token: "team", HelpID: "officialonly", Flags: console.Server | console.Cheat | console.FlagDedicated, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleTeam)},
-		{Token: "mode", HelpID: "officialonly", Flags: console.Server | console.Cheat | console.FlagDedicated, Func: consoleDedicatedOnly(consoleSetMode)},
+		{Token: "mode", HelpID: "officialonly", Flags: console.Server | console.Cheat | console.FlagDedicated, Func: consoleDedicatedOnly(consoleSetMode_440CE0)},
 	}}
 	noxCmdUnSet = &console.Command{Token: "unset", HelpID: "unsethelp", Flags: console.ClientServer, Sub: []*console.Command{
 		{Token: "frameratelimiter", HelpID: "unsetfrhelp", Flags: console.Server, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {

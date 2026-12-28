@@ -217,19 +217,19 @@ func TestConsoleSetMonstersAndOriginalModeFlags(t *testing.T) {
 	t.Cleanup(func() { settings.GameFlags = oldMode })
 	const initialMode = 0x37F7
 	settings.GameFlags = initialMode
-	if consoleSetMode(context.Background(), c, []string{"Arena"}) || settings.GameFlags != initialMode {
+	if consoleSetMode_440CE0(context.Background(), c, []string{"Arena"}) || settings.GameFlags != initialMode {
 		t.Fatal("set mode changed the selection outside Chat")
 	}
 	noxflags.SetGame(noxflags.GameModeChat)
 	for name, mode := range map[string]uint16{"Arena": 0x100, "Elimination": 0x400, "CTF": 0x20, "KOTR": 0x10, "Flagball": 0x40, "Individual": 0x4000, "Clan": 0x8000} {
 		settings.GameFlags = initialMode
-		if !consoleSetMode(context.Background(), c, []string{strings.ToUpper(name)}) || settings.GameFlags != initialMode&0xE80F|mode {
+		if !consoleSetMode_440CE0(context.Background(), c, []string{strings.ToUpper(name)}) || settings.GameFlags != initialMode&0xE80F|mode {
 			t.Fatalf("mode %s: %#x", name, settings.GameFlags)
 		}
 	}
 	settings.GameFlags = initialMode
 	for _, unknown := range []string{"Chat", "Coop"} {
-		if !consoleSetMode(context.Background(), c, []string{unknown}) || settings.GameFlags != initialMode {
+		if !consoleSetMode_440CE0(context.Background(), c, []string{unknown}) || settings.GameFlags != initialMode {
 			t.Errorf("unexpected mode change for %q: %#x", unknown, settings.GameFlags)
 		}
 	}

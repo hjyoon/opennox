@@ -29,7 +29,7 @@ func TestConsoleSysopPasswordBounds(t *testing.T) {
 	}
 	legacy.SetSysopPassword_40A610("fixture")
 	for _, password := range []string{strings.Repeat("x", 10), strings.Repeat("🐺", 5), "x\x00y", "bad\xc0"} {
-		consoleSetSysop(nil, c, []string{password})
+		consoleSetSysopPassword_440E10(nil, c, []string{password})
 		if legacy.SysopPassword_40A630() != "fixture" {
 			t.Fatal("invalid/oversized input changed native password")
 		}

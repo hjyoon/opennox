@@ -7,7 +7,7 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 )
 
-func consoleSetSysop(_ context.Context, c *console.Console, args []string) bool {
+func consoleSetSysopPassword_440E10(_ context.Context, c *console.Console, args []string) bool {
 	if len(args) != 1 {
 		return false
 	}

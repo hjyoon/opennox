@@ -45950,12 +45950,44 @@
       "purpose": "the exact eight NOP bytes after trade-close acknowledgement before the next routine at 0050F5A0"
     },
     {
+      "name": "acceptTradeOffer_50F5A0",
+      "address": "0x0050F5A0",
+      "size": 257,
+      "sha256": "2770c080498212c62248cd21946faf7074bb1d5f39f1ea43f4ae3db0babb1ecb",
+      "purpose": "Records the participant's approval, settles the items and gold when both parties accept, then continues shopping or closes the exchange.",
+      "direct_call_site": "0x0051CC18"
+    },
+    {
       "name": "ReleaseTradeOfferNodes_50F6B0",
       "address": "0x0050F6B0",
       "size": 35,
       "sha256": "3ed7466bc0365fc2762647ba8e6e142d042a5d55449312d87a362bcc3c504067",
       "purpose": "Returns the linked offer records to their pool, advancing through the saved successor.",
       "direct_call_site": "0x00510046"
+    },
+    {
+      "name": "sendTradeContinuation_50F6E0",
+      "address": "0x0050F6E0",
+      "size": 56,
+      "sha256": "e2a65701bbf6805831552cbbd11696fdcd3571e3e73f8e5af2fa49b7543d6351",
+      "purpose": "Sends a trade continuation notification to a player after a merchant transaction settles.",
+      "direct_call_site": "0x0050F67B"
+    },
+    {
+      "name": "sendTradeApprovalStatus_50F720",
+      "address": "0x0050F720",
+      "size": 109,
+      "sha256": "3c49ce6923f09db55592754684388a36239c5f74cde5b7baa639f689e9a0ef2c",
+      "purpose": "Encodes both approval flags relative to the recipient and queues the three-byte trade status.",
+      "direct_call_site": "0x0050F5CB"
+    },
+    {
+      "name": "transferTradeOfferItems_50F790",
+      "address": "0x0050F790",
+      "size": 95,
+      "sha256": "45dfa9792eec9f7615e5aa06a1990138a3d943a676a4009652d84d3794f19dfd",
+      "purpose": "Walks the accepted offer list, handing items to the receiving inventory or adding them to merchant stock.",
+      "direct_call_site": "0x0050F602"
     },
     {
       "name": "nox_xxx_inventoryPutImpl_4F3070_call_50F7B1",
@@ -45965,11 +45997,91 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting inventory insertion at 004F3070"
     },
     {
+      "name": "creditTradeGoldToPlayer_50F7F0",
+      "address": "0x0050F7F0",
+      "size": 33,
+      "sha256": "76e916f9f5759a8a16c55870a1a220505a5cae5a29955f757897b51dc0815d86",
+      "purpose": "Credits the transferred gold item's amount to the recipient if the recipient is a player.",
+      "direct_call_site": "0x0050F61D"
+    },
+    {
+      "name": "addTradeOfferItem_50F820",
+      "address": "0x0050F820",
+      "size": 466,
+      "sha256": "3b61f247c65c5132f148ac8063b0628a08bae314f6370bb03e50b2bad1488edc",
+      "purpose": "Checks offer eligibility, inserts the priced item into the participant's list, reprices the offers, and notifies both sides.",
+      "direct_call_site": "0x0051CC70"
+    },
+    {
+      "name": "sendTradeBalances_50FA00",
+      "address": "0x0050FA00",
+      "size": 221,
+      "sha256": "e2718299fdb9dfbc3d74eb052aa3cf804b146ce74aa258f1c3a71081e913f56e",
+      "purpose": "Queues the recipient's offered gold, the merchant adjustment, and the opposing party's offered gold.",
+      "direct_call_site": "0x0050F98E"
+    },
+    {
+      "name": "sendTradeOfferedItem_50FAE0",
+      "address": "0x0050FAE0",
+      "size": 164,
+      "sha256": "ac33bfb2fba65545665fe5ba395a9f7060d65312e9662fa74f3413e9279ac432",
+      "purpose": "Sends the item type, network code, price, modifier identifiers and offering side relative to the recipient.",
+      "direct_call_site": "0x0050F9A4"
+    },
+    {
+      "name": "repriceShopTradeOffers_50FB90",
+      "address": "0x0050FB90",
+      "size": 391,
+      "sha256": "034e60e99bc2d95f00f7a66e7b0e1907c845facc4a6759c1c1e02bfc810b73f6",
+      "purpose": "Returns the prior gold offers, totals both item lists, and balances a merchant exchange using the player's available gold.",
+      "direct_call_site": "0x0050F941"
+    },
+    {
+      "name": "sumTradeOfferValue_50FD20",
+      "address": "0x0050FD20",
+      "size": 62,
+      "sha256": "0eb6abd5f38afcf08ad4094755d499b2353e5fb79f22fa555c0c4b5ffd77024f",
+      "purpose": "Sums the selected participant's offered gold and the prices in that participant's offer list.",
+      "direct_call_site": "0x0050FBFC"
+    },
+    {
+      "name": "isTradeOfferItemAllowed_50FD60",
+      "address": "0x0050FD60",
+      "size": 190,
+      "sha256": "2ca2ea0c459e58a654e28cd7038310adb0584a8592b05f8a14ea3167a6d061e9",
+      "purpose": "Checks the four-type limit and uses the item's modifier-class mask to decide whether an offered type can be repeated.",
+      "direct_call_site": "0x0050F857"
+    },
+    {
+      "name": "removeTradeOfferItem_50FE20",
+      "address": "0x0050FE20",
+      "size": 354,
+      "sha256": "d728c080c33a0edfaca6e6f9ec364bf89e1e33af3ab712d702309aa36ea89fbf",
+      "purpose": "Finds an offered item, returns it to its former owner or merchant stock, unlinks it and sends the changed trade state.",
+      "direct_call_site": "0x0051CCCD"
+    },
+    {
       "name": "nox_xxx_inventoryPutImpl_4F3070_call_50FE6E",
       "address": "0x0050FE6E",
       "size": 5,
       "sha256": "cf819f6ca625769ac7520f972e2cd53ac50d269994d26bd73701bea1ba8f9170",
       "purpose": "the exact decoded direct rel32 call instruction targeting inventory insertion at 004F3070"
+    },
+    {
+      "name": "sendTradeOfferRemoval_50FF90",
+      "address": "0x0050FF90",
+      "size": 69,
+      "sha256": "e7fe0096c22f4cc49eb6bc79c8187b2e82a4a034c24a3e5bc8bcb67057cface6",
+      "purpose": "Sends the removed item's network code in a reliable four-byte trade update.",
+      "direct_call_site": "0x0050FF2D"
+    },
+    {
+      "name": "findTradeOfferByNetCode_50FFE0",
+      "address": "0x0050FFE0",
+      "size": 29,
+      "sha256": "47c4ac473234257891d8f45d8263f0c279b7a8880156c4468fc4efaf55366a8a",
+      "purpose": "Returns the first offer node whose item's full network code matches the request.",
+      "direct_call_site": "0x0050FE31"
     },
     {
       "name": "ReleaseTradeSession_510000",
@@ -46086,11 +46198,26 @@
       "direct_call_site": "0x00510265"
     },
     {
+      "name": "buyShopItemsByType_510640",
+      "address": "0x00510640",
+      "size": 651,
+      "sha256": "e7eee2d204eb1e23e5ae632bd36a2335daab4c095d25f069a4e8c179926b68f5",
+      "purpose": "Uses the initial gold balance and the live merchant stock to process a requested quantity, updating gold and stock for each purchase.",
+      "direct_call_site": "0x0051CD36"
+    },
+    {
       "name": "nox_xxx_inventoryPutImpl_4F3070_call_510800",
       "address": "0x00510800",
       "size": 5,
       "sha256": "bd7988e68dba0e91d9429b99ea15294727953aaea1469380049cddd5210bfca4",
       "purpose": "the exact decoded direct rel32 call instruction targeting inventory insertion at 004F3070"
+    },
+    {
+      "name": "deliverBulkShopPurchase_5107E7",
+      "address": "0x005107E7",
+      "size": 33,
+      "sha256": "c7524da800d4e77e43642167fc195982dc9da754545f141b1e93730890aa871a",
+      "purpose": "Calls the purchased object's installed pickup handler when present, or inserts the object into the player's inventory."
     },
     {
       "name": "quoteShopRepair_5108D0",
@@ -46149,11 +46276,27 @@
       "purpose": "the exact fifteen NOP bytes after the server sell-completion transaction"
     },
     {
+      "name": "sellShopItemsByType_510D10",
+      "address": "0x00510D10",
+      "size": 164,
+      "sha256": "65527f67a9b319cc83719574ac27cc272833cf4b1c7b72b956b5a43633049533",
+      "purpose": "Finds matching inventory items one at a time, removes each before pricing it, credits the sale, and plays a sound after completing the requested quantity.",
+      "direct_call_site": "0x0051CDA5"
+    },
+    {
       "name": "original_cancel_trade_session_510DC0",
       "address": "0x00510DC0",
       "size": 28,
       "sha256": "9f6a88b7950f1ebb3a2d06fcdf89b7e0ad8a593e504cd1551864849cb3be9ff6",
       "purpose": "Dispatches shop and player trade cancellation according to the DWORD at TradeSession +0x10."
+    },
+    {
+      "name": "findShopStockItemByNetCode_510DE0",
+      "address": "0x00510DE0",
+      "size": 51,
+      "sha256": "fceb3468dc1469d5ef1ce5fa86e25e4ff1f1c04a37ad6acd25263546de7ca2bf",
+      "purpose": "Finds an item by its full network code in the current trade session's merchant stock.",
+      "direct_call_site": "0x0051C9E9"
     },
     {
       "name": "releaseCachedQuestShopSession_510E20",
@@ -49974,11 +50117,46 @@
       "purpose": "the exact MSG_TRADE/0x15 branch preserving game and player-state gates, dynamic wire-code conversion, object lookup, shopkeeper subclass test, shop start call, and four-byte packet advance"
     },
     {
+      "name": "cancelPlayerTradeRequest_51CBEF",
+      "address": "0x0051CBEF",
+      "size": 25,
+      "sha256": "5a383dd4c6836ff781ba19dafa3cce2a5ba29243d87b10238fad9b6ccc62cf71",
+      "purpose": "Loads the live trade session, cancels it when present, and advances the packet cursor."
+    },
+    {
+      "name": "acceptTradeRequest_51CC08",
+      "address": "0x0051CC08",
+      "size": 29,
+      "sha256": "db42484d7985733daf1af9a4ee68358d9df014eb6fc088626bf9ae3f62c6b470",
+      "purpose": "Passes the player and active trade session to the offer acceptance routine, then advances the packet cursor."
+    },
+    {
+      "name": "addTradeOfferRequest_51CC25",
+      "address": "0x0051CC25",
+      "size": 110,
+      "sha256": "0efb4b581d7d2a2973f0964d0bd06547838a1205ea982782eb8c541e57c6cc1b",
+      "purpose": "Finds the offered inventory item, adds it to the active trade, and detaches it from inventory only after a successful add."
+    },
+    {
       "name": "nox_xxx_equipedItemByCode_4F7920_call_51CC51",
       "address": "0x0051CC51",
       "size": 5,
       "sha256": "f24ac9240630673ab9201b0e6e3a66a7c4c9980c75f730c5222c778f346fac25",
       "purpose": "the exact decoded direct rel32 call from MSG_TRADE subtype 0x0F that resolves the offered item in the player's inventory"
+    },
+    {
+      "name": "finishTradeOfferRequest_51CC87",
+      "address": "0x0051CC87",
+      "size": 12,
+      "sha256": "0555795647cbadaf971bc705b475ca1d0a9a2e2356deab96810dc97c9814e47d",
+      "purpose": "Restores the player update pointer, consumes the four-byte offer request and rejoins server packet processing."
+    },
+    {
+      "name": "removeTradeOfferRequest_51CC93",
+      "address": "0x0051CC93",
+      "size": 78,
+      "sha256": "e40ffdfd4fad90c4650cd135292479d7b2c6396ebd513e24212afe3161390819",
+      "purpose": "Resolves the item code, removes the offer from the active trade, and advances past the request."
     },
     {
       "name": "nox_xxx_netTradeExit_51CCE1",
@@ -49995,6 +50173,20 @@
       "purpose": "the exact MSG_TRADE/0x16 branch that skips net-code decoding for a missing session, otherwise zero-extends the item code, dispatches one purchase, and consumes exactly four bytes"
     },
     {
+      "name": "buyShopItemsByTypeRequest_51CD1D",
+      "address": "0x0051CD1D",
+      "size": 41,
+      "sha256": "1989092214c3943ecb9065d9ab3124bd8218a463cdd173c62351021a8e8dec7f",
+      "purpose": "Passes the item type and unsigned requested quantity to the bulk purchase routine when a session exists."
+    },
+    {
+      "name": "finishBulkShopRequest_51CD3E",
+      "address": "0x0051CD3E",
+      "size": 8,
+      "sha256": "d459f772f6b7b7fd54f2614e2b5aba66f6e52c328d3f6cc7c91d64c59b22a086",
+      "purpose": "Consumes a five-byte shop quantity request and rejoins server packet processing."
+    },
+    {
       "name": "nox_xxx_netTradeSellComplete_51CD46",
       "address": "0x0051CD46",
       "size": 35,
@@ -50007,6 +50199,13 @@
       "size": 35,
       "sha256": "f26f18936f7627fd148a15973444e7878071bc4038350d2223d0518c9214d155",
       "purpose": "the exact MSG_TRADE/0x1A branch that skips dispatch for a missing session, otherwise zero-extends the item code, completes one repair, and consumes exactly four bytes"
+    },
+    {
+      "name": "sellShopItemsByTypeRequest_51CD8C",
+      "address": "0x0051CD8C",
+      "size": 41,
+      "sha256": "71395db8d2f43e671886e8207d869e30a663cdf36965b2dde343151dd6455c31",
+      "purpose": "Passes the item type and unsigned requested quantity to the bulk sale routine when a session exists."
     },
     {
       "name": "nox_xxx_netTradeSellQuote_51CDB5",
@@ -50042,6 +50241,13 @@
       "size": 6,
       "sha256": "8d2d14ccc0235cf76878eba996c899bb213331f05766164092b198fe0a1da929",
       "purpose": "the exact shared stack cleanup and two-byte packet advance reached by MSG_TRADE/0x12 and the MSG_GAUNTLET exit/respawn paths"
+    },
+    {
+      "name": "advanceTradeControlRequest_51CE41",
+      "address": "0x0051CE41",
+      "size": 3,
+      "sha256": "c224cbd0964a909a3ac02e3a7fda337d56860ae9f6655b8911dc3fff945507e0",
+      "purpose": "In the shared server packet frame, consumes the trade control request's two bytes before checking the next packet."
     },
     {
       "name": "refresh_last_packet_frame_for_keepalive_51CE77",
@@ -90699,6 +90905,150 @@
       "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
       "purpose": "Separates the melee-target visitor from the Scorpion strike routine.",
       "executable_section": true
+    },
+    {
+      "name": "nopAlignment_50F6A1",
+      "address": "0x0050F6A1",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_50F6D3",
+      "address": "0x0050F6D3",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "Separates the trade continuation sender from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_50F718",
+      "address": "0x0050F718",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_50F78D",
+      "address": "0x0050F78D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_50F7EF",
+      "address": "0x0050F7EF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_50F811",
+      "address": "0x0050F811",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_50F9F2",
+      "address": "0x0050F9F2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_50FADD",
+      "address": "0x0050FADD",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_50FB84",
+      "address": "0x0050FB84",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_50FD17",
+      "address": "0x0050FD17",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_50FD5E",
+      "address": "0x0050FD5E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_50FE1E",
+      "address": "0x0050FE1E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_50FF82",
+      "address": "0x0050FF82",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_50FFD5",
+      "address": "0x0050FFD5",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_50FFFD",
+      "address": "0x0050FFFD",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_5108CB",
+      "address": "0x005108CB",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_510DB4",
+      "address": "0x00510DB4",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_510E13",
+      "address": "0x00510E13",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [
@@ -90796,6 +91146,14 @@
         "0x005532F1"
       ],
       "purpose": "After recording a refusal response, resumes the existing packet receive frame at the cursor boundary check."
+    },
+    {
+      "name": "resumeAfterTradeAcceptance_51CE41",
+      "address": "0x0051CE41",
+      "sites": [
+        "0x0051CC20"
+      ],
+      "purpose": "Resumes the shared packet receive frame at the two-byte cursor advance after a trade acceptance request."
     }
   ],
   "allow_overlapping_ranges": true

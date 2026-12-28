@@ -83,7 +83,7 @@ func consoleMessage(c *console.Console, id strman.ID, args ...interface{}) {
 	c.Printf(console.ColorRed, format, args...)
 }
 
-func consoleSetName(ctx context.Context, c *console.Console, args []string) bool {
+func consoleSetName_442840(ctx context.Context, c *console.Console, args []string) bool {
 	if len(args) == 0 {
 		return false
 	}
@@ -102,7 +102,7 @@ func consoleSetName(ctx context.Context, c *console.Console, args []string) bool
 	return true
 }
 
-func consoleSetMonsters(ctx context.Context, c *console.Console, args []string) bool {
+func consoleSetMonsters_442950(ctx context.Context, c *console.Console, args []string) bool {
 	if len(args) < 1 || len(args) > 2 {
 		return false
 	}
@@ -133,7 +133,7 @@ func consoleSetMonsters(ctx context.Context, c *console.Console, args []string) 
 	return true
 }
 
-func consoleSetSpell(ctx context.Context, c *console.Console, args []string) bool {
+func consoleSetSpell_442B00(ctx context.Context, c *console.Console, args []string) bool {
 	if len(args) != 2 {
 		return false
 	}

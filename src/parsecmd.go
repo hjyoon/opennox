@@ -50,8 +50,8 @@ var (
 			return true
 		}},
 		{Token: "lessons", HelpID: "setlessonshelp", Flags: console.Server, LegacyFunc: legacy.BindMapRuleConsoleCommand(legacy.ConsoleSetLessonsInServer)},
-		{Token: "monsters", HelpID: "setmnstrshelp", Flags: console.Server | console.Cheat, Func: consoleSetMonsters},
-		{Token: "name", HelpID: "setnamehelp", Flags: console.Server, Func: consoleSetName},
+		{Token: "monsters", HelpID: "setmnstrshelp", Flags: console.Server | console.Cheat, Func: consoleSetMonsters_442950},
+		{Token: "name", HelpID: "setnamehelp", Flags: console.Server, Func: consoleSetName_442840},
 		{Token: "netdebug", HelpID: "setnetdebughelp", Flags: console.ClientServer | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetNetDebug)},
 		{Token: "ob", HelpID: "setobshelp", Flags: console.ClientServer | console.Cheat, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 			cur := console.CurCommand(ctx)
@@ -78,7 +78,7 @@ var (
 			c.Print(console.ColorRed, s)
 			return true
 		}},
-		{Token: "spell", HelpID: "setspellhelp", Flags: console.Server, Func: consoleSetSpell},
+		{Token: "spell", HelpID: "setspellhelp", Flags: console.Server, Func: consoleSetSpell_442B00},
 		{Token: "spellpoints", HelpID: "setspellptshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleUnavailable)},
 		{Token: "staffs", HelpID: "setstaffshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.BindMapRuleConsoleCommand(legacy.ConsoleSetStaffsInServer)},
 		{Token: "sysop", HelpID: "setsysophelp", Flags: console.Server, Func: consoleSetSysop},

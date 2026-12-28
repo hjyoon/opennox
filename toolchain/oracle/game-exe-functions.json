@@ -10462,6 +10462,27 @@
       "purpose": "the exact decoded direct rel32 call from the original unset-sage command that passes zero to the one-byte sage no-op"
     },
     {
+      "name": "consoleSetCycle_4424F0",
+      "address": "0x004424F0",
+      "size": 150,
+      "sha256": "a51044781502c12e0f9de6eda62960f43fcace0ce4c88eefbd19a24217f637d9",
+      "purpose": "Sets map cycling from the on or off token and refreshes the general server options."
+    },
+    {
+      "name": "consoleSetWeapons_442590",
+      "address": "0x00442590",
+      "size": 211,
+      "sha256": "d91ef3ccda7027d683594c222e21f3af2a6a4d9edee54c6620bb09d244c3be79",
+      "purpose": "Enables or disables the server-wide weapons rule and marks the settings dirty."
+    },
+    {
+      "name": "consoleSetStaffs_442670",
+      "address": "0x00442670",
+      "size": 211,
+      "sha256": "0a39eef7c2c9de48689cac6c5545b72ee223b17be6cef1a561bbc8ca25c4ba09",
+      "purpose": "Sets the server rules bit for staffs and marks the server settings dirty."
+    },
+    {
       "name": "ConsoleSetModemQuality_442750",
       "address": "0x00442750",
       "size": 47,
@@ -10497,6 +10518,27 @@
       "purpose": "Apply the LAN connection preset and refresh the server options. The original set quality LAN registration points here at 0059E534."
     },
     {
+      "name": "consoleSetName_442840",
+      "address": "0x00442840",
+      "size": 267,
+      "sha256": "f32d65dcc7619bae3e956fe2a02e71349b210e9c29e01e160f0a874d0bb7ff5a",
+      "purpose": "Joins the tokens into a narrow server name and reports the resulting command argument."
+    },
+    {
+      "name": "consoleSetMonsters_442950",
+      "address": "0x00442950",
+      "size": 425,
+      "sha256": "af1b01f509d722000bd1161ba2c77224f10cb025cd9d40079b2c00416869dffc",
+      "purpose": "Sets the monsters and monster-respawn rules and prints the selected option."
+    },
+    {
+      "name": "consoleSetSpell_442B00",
+      "address": "0x00442B00",
+      "size": 398,
+      "sha256": "4cda2a4091f921867b53fde9e38c69357b9c8fc329b9a8c78704cfbff21611af",
+      "purpose": "Resolves a spell, applies the allowed state for the current mode, and announces an actual state change."
+    },
+    {
       "name": "noxCmdSetWeapon_442C90",
       "address": "0x00442C90",
       "size": 573,
@@ -10509,6 +10551,13 @@
       "size": 376,
       "sha256": "d1f05eae5ad9d53cc8d2eb2412be52ac96b2e042efd5c8d85b86cdd52e6c93ca",
       "purpose": "Applies an armor rule only when the named type changes. Disabling queues removal of matching instances before marking the server settings dirty. PE32 file offset 0x042ED0."
+    },
+    {
+      "name": "consoleSetStaff_443050",
+      "address": "0x00443050",
+      "size": 259,
+      "sha256": "26a9ad585e7f97be98a8425cabc75ce6ac5ac9182ea959653c2548e5e6439cb7",
+      "purpose": "Allows or disallows the staff object type named in the command."
     },
     {
       "name": "BanPlayerFromConsole_443160",
@@ -10530,6 +10579,34 @@
       "size": 39,
       "sha256": "bf5e4318f6ace5e732638e254eddaf20ae3d5de2da380fbe275c11f1b64ae1d5",
       "purpose": "Prints the unavailable command notice for allow IP."
+    },
+    {
+      "name": "consoleSetPlayers_443380",
+      "address": "0x00443380",
+      "size": 127,
+      "sha256": "3dc5cf1f7f19c509bdf36f166c442aec73942a0aee0734498dc8c3a0f39d70bc",
+      "purpose": "Clamps the supplied player limit and refreshes the server access window on change."
+    },
+    {
+      "name": "consoleSetTimeLimit_443400",
+      "address": "0x00443400",
+      "size": 62,
+      "sha256": "644d0faea09fd22e7bfe3e586b0a03900969b97c4837b61458a499468a5896a7",
+      "purpose": "Sets the minute limit for the mode in the active game settings record."
+    },
+    {
+      "name": "consoleSetScoreLimit_443440",
+      "address": "0x00443440",
+      "size": 64,
+      "sha256": "633bbb0b14672e1c4cd7f774d41c5011f0bfbd74c81080a21fe83b72e9f6a7a3",
+      "purpose": "Sets the lesson or score limit for the active game mode."
+    },
+    {
+      "name": "consoleSetSpellPointsUnavailable_443480",
+      "address": "0x00443480",
+      "size": 39,
+      "sha256": "35ca3ce5e026f13b058abfec57bfc2b2b21da51c92e120e5a8a11d26d299e3ed",
+      "purpose": "Prints the unavailable notice for the set spellpoints command."
     },
     {
       "name": "ConsoleListPlayers_4434B0",

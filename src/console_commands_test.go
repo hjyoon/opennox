@@ -209,7 +209,7 @@ func TestConsoleSetMonstersAndOriginalModeFlags(t *testing.T) {
 			t.Fatalf("%s: flags %#x", tt.input, legacy.ServerRuleFlags_409E60())
 		}
 	}
-	if consoleSetMonsters(context.Background(), c, []string{"respawn"}) || consoleSetMonsters(context.Background(), c, []string{"invalid"}) {
+	if consoleSetMonsters_442950(context.Background(), c, []string{"respawn"}) || consoleSetMonsters_442950(context.Background(), c, []string{"invalid"}) {
 		t.Fatal("invalid monsters arguments accepted")
 	}
 	settings := gameSettingsRecord_416590(1)

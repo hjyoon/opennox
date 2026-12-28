@@ -22,7 +22,7 @@ func init() {
 		Token:  "staff",
 		HelpID: "setstaffhelp",
 		Flags:  console.Server | console.Cheat,
-		Func:   noxCmdSetStaff,
+		Func:   consoleSetStaff_443050,
 	})
 	noxCmdSet.Register(&console.Command{
 		Token:  "weapon",
@@ -69,7 +69,7 @@ func noxCmdSetArmor(ctx context.Context, c *console.Console, tokens []string) bo
 	return true
 }
 
-func noxCmdSetStaff(ctx context.Context, c *console.Console, tokens []string) bool {
+func consoleSetStaff_443050(ctx context.Context, c *console.Console, tokens []string) bool {
 	if len(tokens) != 2 {
 		return false
 	}

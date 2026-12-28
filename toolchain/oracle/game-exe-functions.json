@@ -90229,6 +90229,14 @@
   ],
   "jump_continuations": [
     {
+      "name": "checkInventoryTailVersionInExistingFrame_41B305",
+      "address": "0x0041B305",
+      "sites": [
+        "0x0041B048"
+      ],
+      "purpose": "Joins the inventory transfer's trailing version check with its existing stack frame. The preceding loop also falls through to this instruction."
+    },
+    {
       "name": "CopyNarrowStringTail_4034E1",
       "address": "0x004034E1",
       "sites": [

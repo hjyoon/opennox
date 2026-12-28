@@ -29897,6 +29897,20 @@
       "purpose": "Checks whether an ordered screen range intersects any inclusive visible span on the requested sight row. PE32 file offset 0x0C5630."
     },
     {
+      "name": "SightScanlineContainsInterval_4C5680",
+      "address": "0x004C5680",
+      "size": 67,
+      "sha256": "cfe8e8a8dcbf92c5be7d8ce1be5be62a3aab790a8207c957d218241a03fbfe4a",
+      "purpose": "Check whether one sight interval contains the whole query, with an exclusive right endpoint."
+    },
+    {
+      "name": "SeedSightScanlinesWithinWorldBounds_4C56D0",
+      "address": "0x004C56D0",
+      "size": 232,
+      "sha256": "7cda8d9494dd5f07fbb3ef170dfd8536518ae5b0c5e487a15cbac3e9d1f085fd",
+      "purpose": "Clip the viewport to the playable world and seed the visible scanlines with one interval."
+    },
+    {
       "name": "decodeAuxPCX_4C57C0",
       "address": "0x004C57C0",
       "size": 131,
@@ -96915,6 +96929,30 @@
       "size": 25,
       "sha256": "55012c655205abd410da2a60a431503e4c3c61c400fee16b4642ad0d6deec1ff",
       "purpose": "Look up the title of the original cooperative save failure dialog."
+    },
+    {
+      "name": "sightScanlineRoutineAlignment_4C5673",
+      "address": "0x004C5673",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment around the original sight scanline helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "sightScanlineRoutineAlignment_4C56C3",
+      "address": "0x004C56C3",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment around the original sight scanline helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "sightScanlineRoutineAlignment_4C57B8",
+      "address": "0x004C57B8",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment around the original sight scanline helpers.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [

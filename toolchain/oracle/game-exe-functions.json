@@ -1913,6 +1913,90 @@
       "purpose": "Tests a point against the diagonal regions for the selected floor edge shape."
     },
     {
+      "name": "testFloorEdgeAtMostYAndAtLeastOpposite_411403",
+      "address": "0x00411403",
+      "size": 6,
+      "sha256": "eed17a957cbb3b25ccb1d93719a85435ad2364f267f832e07a94c5370003d814",
+      "purpose": "Require both diagonal comparisons before accepting the floor point."
+    },
+    {
+      "name": "testFloorEdgeAtMostY_411409",
+      "address": "0x00411409",
+      "size": 4,
+      "sha256": "5c206815d37528fdf24f1f9bc4a514aa7e57537e0f63c44565923327cce033ee",
+      "purpose": "Accept a floor point with X at most Y."
+    },
+    {
+      "name": "testFloorEdgeAtMostBothDiagonals_41140D",
+      "address": "0x0041140D",
+      "size": 4,
+      "sha256": "ce4dcb4cd12fa3f0d2526c5b4da7e34ed6bffc54fcf79ecadfa209b9bbecbe10",
+      "purpose": "Require X at most Y, then continue to the opposite diagonal test."
+    },
+    {
+      "name": "testFloorEdgeAtMostOpposite_411411",
+      "address": "0x00411411",
+      "size": 4,
+      "sha256": "1d7d15fa3ac7bc54ca36953f75a1ca46fed15604c890df45943dc47ebc968a79",
+      "purpose": "Use the at-most comparison with the opposite diagonal."
+    },
+    {
+      "name": "testFloorEdgeAtLeastBothDiagonals_411415",
+      "address": "0x00411415",
+      "size": 4,
+      "sha256": "3fa1c7b8c73cb1a2414ce46165529690887facd0519faa57de71c5d357ff3641",
+      "purpose": "Require the lower bound of the opposite diagonal, then test X against Y."
+    },
+    {
+      "name": "testFloorEdgeAtLeastY_411419",
+      "address": "0x00411419",
+      "size": 4,
+      "sha256": "0454190966ebba3179df59bbf03eaf107315f9c95c620ba0b440d4fe5a761e43",
+      "purpose": "Accept a floor point with X at least Y."
+    },
+    {
+      "name": "testFloorEdgeAtLeastYAndAtMostOpposite_41141D",
+      "address": "0x0041141D",
+      "size": 8,
+      "sha256": "14f8a205996800c2762f304d14899df1121ea7cb15fb5c1a2267e72c4bbf87db",
+      "purpose": "Require X at least Y and at most the opposite diagonal."
+    },
+    {
+      "name": "testFloorEdgeAtMostYOrAtLeastOpposite_411425",
+      "address": "0x00411425",
+      "size": 4,
+      "sha256": "bda08126e778119cca9a0bad8c34472b151be35a8bc164776d8ee926902c1f12",
+      "purpose": "Select the union of the at-most-Y and at-least-opposite regions."
+    },
+    {
+      "name": "testFloorEdgeAtMostYOrAtMostOpposite_411429",
+      "address": "0x00411429",
+      "size": 4,
+      "sha256": "179766b3d257a3965fc1283dc85114cfe09ba1ca8a011e3c8088e0d1352274f8",
+      "purpose": "Use the shared upper region exit after checking X against Y."
+    },
+    {
+      "name": "testFloorEdgeAtLeastYOrAtMostOpposite_41142D",
+      "address": "0x0041142D",
+      "size": 8,
+      "sha256": "12862692dd260bae8d9f9646a93bc141345c1486efc3e4324793842fb6ddc12b",
+      "purpose": "Use the shared upper region exit after checking whether X is at least Y."
+    },
+    {
+      "name": "testFloorEdgeAtLeastEitherDiagonal_41143E",
+      "address": "0x0041143E",
+      "size": 4,
+      "sha256": "cdfeac5456c0b13948f5e4a342032bdf67bccd54507f02340e12c63c5f00cc00",
+      "purpose": "Select the two at-least regions."
+    },
+    {
+      "name": "testFloorEdgeAtLeastOpposite_411442",
+      "address": "0x00411442",
+      "size": 4,
+      "sha256": "242930a8823b07982d47f1ee839657500f563d57923921d0fadf0769e06614f2",
+      "purpose": "Accept a floor point with X at least the opposite diagonal."
+    },
+    {
       "name": "seedCRTRandom_411B80",
       "address": "0x00411B80",
       "size": 12,
@@ -26776,11 +26860,53 @@
       "purpose": "Places a wall span from the signed grid coordinates and segment mask, orders it by its sampled depth, and queues the sorted endpoint angles. PE32 file offset 0x97C40."
     },
     {
-      "name": "sightWallSegmentJumpTable_497F30",
-      "address": "0x00497F30",
-      "size": 36,
-      "sha256": "6fc5d944d1f1e59dec1e35ac49b81c49b50396eabe6954a2ec94aa2ebdc59d01",
-      "purpose": "Nine PE32 destinations for wall segment masks 1 through 9, including their fallback. PE32 file offset 0x97F30."
+      "name": "sampleWallOccluderUpperLeft_497CC0",
+      "address": "0x00497CC0",
+      "size": 66,
+      "sha256": "3e5f06321a967f82be706e0153210dd2ff091dfea9133cb1fd0f7592b224405b",
+      "purpose": "Project the upper-left wall segment from the cell center to its outer endpoint."
+    },
+    {
+      "name": "sampleWallOccluderUpperRight_497D02",
+      "address": "0x00497D02",
+      "size": 71,
+      "sha256": "d58b4c221c4a13a79859ee81014316537352dacc4138517fc92c4eed2f9b01ed",
+      "purpose": "Project the upper-right wall segment from the cell center to its outer endpoint."
+    },
+    {
+      "name": "sampleWallOccluderLowerLeft_497D49",
+      "address": "0x00497D49",
+      "size": 71,
+      "sha256": "1ac01a5dc9a1a983ad2719d17dbd226e8ab1a3e761e3ad9bb2a158d212ebd12b",
+      "purpose": "Project the lower-left wall segment from the cell center to its outer endpoint."
+    },
+    {
+      "name": "sampleWallOccluderLowerRight_497D90",
+      "address": "0x00497D90",
+      "size": 72,
+      "sha256": "f5f990da2ec78f7f9d4a8f30fc5ce801e94749680380dc7190af69ac7c2a5845",
+      "purpose": "Project the lower-right wall segment from the cell center to its outer endpoint."
+    },
+    {
+      "name": "sampleWallOccluderRisingDiagonal_497DD8",
+      "address": "0x00497DD8",
+      "size": 39,
+      "sha256": "c2a5e0fca6a3240e1730810174f204feeb9978eff2223655710f543b37e81565",
+      "purpose": "Project the diagonal joining the upper-right and lower-left corners."
+    },
+    {
+      "name": "sampleWallOccluderFallingDiagonal_497DFF",
+      "address": "0x00497DFF",
+      "size": 39,
+      "sha256": "6b79964a88531719a83e50f00cc9e76e1d37362ba32173d3b25fa7d5091d46cd",
+      "purpose": "Project the diagonal joining the upper-left and lower-right corners."
+    },
+    {
+      "name": "loadFallbackWallOccluderGeometry_497E26",
+      "address": "0x00497E26",
+      "size": 20,
+      "sha256": "be448c6256d02e4f8f14ad5aa633b6d5e6e4f99d55ec8c01ee808b87c0cc376f",
+      "purpose": "Route an unassigned segment mask to the common projection code."
     },
     {
       "name": "addSightSpan_497F60",
@@ -31672,9 +31798,30 @@
     {
       "name": "skipImageRows_4C8040",
       "address": "0x004C8040",
-      "size": 148,
-      "sha256": "8d68839def717816684bf1f8508edefef03c95c773a28ee5b4963d5725dfa763",
-      "purpose": "Advances the encoded stream by complete rows using each run's count and payload width. Includes the inline run-command jump table. PE32 file offset 0x0C8040."
+      "size": 121,
+      "sha256": "0d67c83ec375240694c15de4637e40dd98b43689f0b4c6b2e286b926a3e0896d",
+      "purpose": "Advances the encoded stream by complete rows using each run's count and payload width. PE32 file offset 0x0C8040."
+    },
+    {
+      "name": "skipEncodedSpriteWordPayload_4C808A",
+      "address": "0x004C808A",
+      "size": 13,
+      "sha256": "1ff09295066068b27c521307055120b9dbf309dc0bc2543ffe34a1d543eb18cc",
+      "purpose": "Advance the sprite data cursor by two bytes for each encoded pixel."
+    },
+    {
+      "name": "skipEncodedSpriteBytePayload_4C8097",
+      "address": "0x004C8097",
+      "size": 10,
+      "sha256": "6ba4579e436ab3372cdddef21d7cedad746c58f8ce653253f75362587170b847",
+      "purpose": "Advance the sprite data cursor by one byte for each material intensity."
+    },
+    {
+      "name": "advanceSkippedSpriteRowCoverage_4C80A6",
+      "address": "0x004C80A6",
+      "size": 12,
+      "sha256": "2116f41a89b13959f71f936848012dc2546519140afd1aeec52a44342c426a48",
+      "purpose": "Subtract the run count from the remaining row width and advance to the next run if needed."
     },
     {
       "name": "setAuxiliarySpriteDrawParameter_47D3F0",
@@ -38290,11 +38437,67 @@
       "purpose": "classify the vector between two float32 points into the original eight direction sectors, preserving three float32 spills, one x87-register comparison, and unordered bit clearing"
     },
     {
-      "name": "classifyPointDirection_4E6CE0_dispatch_tables_4E6E1C",
-      "address": "0x004E6E1C",
-      "size": 52,
-      "sha256": "fa4e037927bfaaec5002e912bca51272a103e8d37ff20e4b21ab31ca16bbc73a",
-      "purpose": "nine absolute jump targets and sixteen selector bytes mapping the four projection bits to direction results"
+      "name": "returnPointDirectionNegativeY_4E6DE8",
+      "address": "0x004E6DE8",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Return the original direction for a negative Y vector."
+    },
+    {
+      "name": "returnPointDirectionPositiveXNegativeY_4E6DEE",
+      "address": "0x004E6DEE",
+      "size": 6,
+      "sha256": "491fd347216c9bbae36837ea422dc8d4d5bd6a8c889ee1b18a90650dd7dbb1b6",
+      "purpose": "Return the original direction for a positive X and negative Y vector."
+    },
+    {
+      "name": "returnPointDirectionNegativeXNegativeY_4E6DF4",
+      "address": "0x004E6DF4",
+      "size": 6,
+      "sha256": "21faa16607cb70438711aab3fa582829af50aa15d5946524996fc7aa8a8e4e6d",
+      "purpose": "Return the original direction for a negative X and negative Y vector."
+    },
+    {
+      "name": "returnPointDirectionNegativeX_4E6DFA",
+      "address": "0x004E6DFA",
+      "size": 6,
+      "sha256": "e36623525b7c35b277173e56616b2d865cf6515aa2be1d12d6814ef725cecffb",
+      "purpose": "Return the original direction for a negative X vector."
+    },
+    {
+      "name": "returnPointDirectionPositiveX_4E6E00",
+      "address": "0x004E6E00",
+      "size": 6,
+      "sha256": "accecba762116532de10ac30681ff4b25ad91fe217568ec41c8ffd67b9ef2bcf",
+      "purpose": "Return the original direction for a positive X vector."
+    },
+    {
+      "name": "returnPointDirectionPositiveXPositiveY_4E6E06",
+      "address": "0x004E6E06",
+      "size": 6,
+      "sha256": "07297dca94be1b975a5dc696b5976f205b84057995fa3d3fbb157101b1ae8098",
+      "purpose": "Return the original direction for a positive X and positive Y vector."
+    },
+    {
+      "name": "returnPointDirectionPositiveY_4E6E0C",
+      "address": "0x004E6E0C",
+      "size": 6,
+      "sha256": "7140f35dee6220b79b12aecc27acf5105bf3b77d1588e89fce345de7c16c72b7",
+      "purpose": "Return the original direction for a positive Y vector."
+    },
+    {
+      "name": "returnPointDirectionNegativeXPositiveY_4E6E12",
+      "address": "0x004E6E12",
+      "size": 6,
+      "sha256": "23334c82ef0133c65cc0394d318a2637276496cb9b99f6dd580d0ee4f6c9e7b5",
+      "purpose": "Return the original direction for a negative X and positive Y vector."
+    },
+    {
+      "name": "returnNoPointDirectionForMask_4E6E18",
+      "address": "0x004E6E18",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Return zero for a direction mask without an assigned sector."
     },
     {
       "name": "nox_server_testTwoPointsAndDirection_4E6E50",
@@ -67064,9 +67267,16 @@
     {
       "name": "floorNeedsTexture_4117E0",
       "address": "0x004117E0",
-      "size": 90,
-      "sha256": "b1df07b00dec9bfbe157da04af21eb3ff1d01e915dc1cc867004e241dc151f90",
+      "size": 100,
+      "sha256": "84abd2d08996284f414cd49ffea7f8fc8d9f7dd79cd184c66ee966c521fff7ef",
       "purpose": "Matches the floor name against the null-terminated pointer table at 0058D778 to select textured fills. PE32 file offset 0x0117E0."
+    },
+    {
+      "name": "returnTexturedFloorMatch_41183A",
+      "address": "0x0041183A",
+      "size": 10,
+      "sha256": "10293f4bcb643239178b423565356e5027317ad382f2b0953c7434e2933d40d4",
+      "purpose": "Restore the calling frame and report a match in the textured-floor list."
     },
     {
       "name": "readFloorEdgeDefinition_411850",
@@ -102679,6 +102889,70 @@
       "size": 68,
       "sha256": "ec860dacb97346d6de3258c986bc3d4537fb4f21d4d4d46320e049fff255c738",
       "purpose": "Original server trade and shop branch addresses for subcommands 14 through 30.",
+      "executable_section": true
+    },
+    {
+      "name": "floorEdgeDispatchAlignment_411455",
+      "address": "0x00411455",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "floorEdgeShapeDestinations_411458",
+      "address": "0x00411458",
+      "size": 48,
+      "sha256": "f709f68715085d620f4ab108aa03d876d15fd2350408f8fa4fe03671fe606dfc",
+      "purpose": "Twelve bounded jump destinations for the original floor-edge point predicate.",
+      "executable_section": true
+    },
+    {
+      "name": "spriteRowSkipDispatchAlignment_4C80B9",
+      "address": "0x004C80B9",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "spriteRowSkipCommandDestinations_4C80BC",
+      "address": "0x004C80BC",
+      "size": 24,
+      "sha256": "bdce1e398b282d714680efac6745a53b1a087af68a64c6fc0f89b5ce526366dd",
+      "purpose": "Six jump destinations selected by sprite run commands 2 through 7.",
+      "executable_section": true
+    },
+    {
+      "name": "wallOccluderDispatchAlignment_497F2E",
+      "address": "0x00497F2E",
+      "size": 2,
+      "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "sightWallSegmentJumpTable_497F30",
+      "address": "0x00497F30",
+      "size": 36,
+      "sha256": "6fc5d944d1f1e59dec1e35ac49b81c49b50396eabe6954a2ec94aa2ebdc59d01",
+      "purpose": "Nine bounded destinations for wall occluder segment masks 1 through 9.",
+      "executable_section": true
+    },
+    {
+      "name": "pointDirectionSectorDestinations_4E6E1C",
+      "address": "0x004E6E1C",
+      "size": 36,
+      "sha256": "54992408e8f7c39d52a205f5a37c42bbc5c6592f1b511cda1c685b4bcba590cf",
+      "purpose": "Nine jump destinations for the original eight sectors and the unmatched mask.",
+      "executable_section": true
+    },
+    {
+      "name": "pointDirectionProjectionSelectors_4E6E40",
+      "address": "0x004E6E40",
+      "size": 16,
+      "sha256": "3bbf0f1928b359b95d4e7ab23c84017d1ec845e0c8329741e021af7afc532e02",
+      "purpose": "Sixteen byte selectors for the four projection comparison bits.",
       "executable_section": true
     }
   ],

@@ -10,7 +10,7 @@ import (
 )
 
 func updateSprings_5113A0() {
-	noxServer.springs.Update()
+	noxServer.springs.updateMapSprings_5113A0()
 }
 
 // GAME.EXE 0051141E checks this bit before applying compression.
@@ -37,8 +37,8 @@ func (s *serverSprings) Reset() {
 	s.head = nil
 }
 
-// listRemove unlinks the record at GAME.EXE 00511360.
-func (s *serverSprings) listRemove(spring *Spring) {
+// unlinkMapSpring_511360 detaches the spring from the map's list.
+func (s *serverSprings) unlinkMapSpring_511360(spring *Spring) {
 	if prev := spring.prev; prev != nil {
 		prev.next = spring.next
 	} else {
@@ -50,8 +50,8 @@ func (s *serverSprings) listRemove(spring *Spring) {
 	*spring = Spring{}
 }
 
-// listAdd inserts the record at the head as in GAME.EXE 00511560.
-func (s *serverSprings) listAdd(spring *Spring) {
+// linkMapSpring_511560 inserts the record at the head of the map's list.
+func (s *serverSprings) linkMapSpring_511560(spring *Spring) {
 	spring.next = s.head
 	spring.prev = nil
 	if s.head != nil {
@@ -60,8 +60,8 @@ func (s *serverSprings) listAdd(spring *Spring) {
 	s.head = spring
 }
 
-// Add initializes a spring between two map objects at GAME.EXE 00511590.
-func (s *serverSprings) Add(firstEndpoint, secondEndpoint *server.Object) {
+// createMapSpring_511590 joins two map objects with the stock spring settings.
+func (s *serverSprings) createMapSpring_511590(firstEndpoint, secondEndpoint *server.Object) {
 	if firstEndpoint == nil || secondEndpoint == nil {
 		return
 	}
@@ -72,7 +72,7 @@ func (s *serverSprings) Add(firstEndpoint, secondEndpoint *server.Object) {
 	dx := legacycrt.Add53TowardZero(float64(secondPosition.X), -float64(firstPosition.X))
 	dy := legacycrt.Add53TowardZero(float64(secondPosition.Y), -float64(firstPosition.Y))
 	initialLength := legacycrt.Float32TowardZero(springLength_5113F6(dx, dy, dy))
-	s.listAdd(&Spring{
+	s.linkMapSpring_511560(&Spring{
 		firstEndpoint:     firstEndpoint,
 		secondEndpoint:    secondEndpoint,
 		stiffness:         60,
@@ -90,18 +90,18 @@ func springLength_5113F6(dx, dy, storedY float64) float64 {
 	return legacycrt.Sqrt53TowardZero(legacycrt.Add53TowardZero(yProduct, xSquare))
 }
 
-func (s *serverSprings) Update() {
+func (s *serverSprings) updateMapSprings_5113A0() {
 	var next *Spring
 	for spring := s.head; spring != nil; spring = next {
 		next = spring.next
 
 		firstEndpoint, secondEndpoint := spring.firstEndpoint, spring.secondEndpoint
 		if firstEndpoint == nil || secondEndpoint == nil {
-			s.listRemove(spring)
+			s.unlinkMapSpring_511360(spring)
 			continue
 		}
 		if firstEndpoint.Flags().Has(object.FlagDestroyed) || secondEndpoint.Flags().Has(object.FlagDestroyed) {
-			s.listRemove(spring)
+			s.unlinkMapSpring_511360(spring)
 			continue
 		}
 		firstPosition, secondPosition := firstEndpoint.NextPosition, secondEndpoint.NextPosition
@@ -113,7 +113,7 @@ func (s *serverSprings) Update() {
 		length := springLength_5113F6(storedX, dy, storedY)
 		spring.currentLength = legacycrt.Float32TowardZero(length)
 		if length > float64(spring.breakDistance) {
-			s.listRemove(spring)
+			s.unlinkMapSpring_511360(spring)
 			continue
 		}
 		storedLength, rest := float64(spring.currentLength), float64(spring.restLength)

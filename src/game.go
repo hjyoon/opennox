@@ -1304,7 +1304,7 @@ func (s *Server) applyMapDebugObjects_4D1CBF() {
 		case "spring":
 			otherExtent, _ := server.ParseCRTDecimal32(fields[1])
 			if otherEndpoint := s.Objs.GetObjectByInd(int(otherExtent)); otherEndpoint != nil {
-				s.springs.Add(mapObject, otherEndpoint)
+				s.springs.createMapSpring_511590(mapObject, otherEndpoint)
 			}
 		case "SentryGlobe":
 			if len(fields) >= 3 {

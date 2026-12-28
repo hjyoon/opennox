@@ -242,7 +242,7 @@ func (s *Server) updateWorldObjects_51B100() {
 func (s *Server) resolveQueuedObjectCollisions_511850() {
 	s.CollisionHits.Reset_5486D0()
 	for range 5 {
-		legacy.UpdateWorldObjectsVelocity_5118A0(s.Server, 0.2, s.springs.Update, s.reindexObjectAfterMovement_517970)
+		legacy.UpdateWorldObjectsVelocity_5118A0(s.Server, 0.2, s.springs.updateMapSprings_5113A0, s.reindexObjectAfterMovement_517970)
 		s.DoorSwings.Apply_548B60()
 	}
 	for !s.PendingCollisions.Empty() {

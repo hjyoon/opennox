@@ -248,7 +248,7 @@ func (w *Waypoint) EqualID(query string) bool {
 	return w != nil && sameScriptName_4DA3F0(w.Name(), query)
 }
 
-// Next reads the waypoint list successor at GAME.EXE 00579870 and 005798A0.
+// Next reads the waypoint list successor at GAME.EXE 005045F0, 00579870 and 005798A0.
 func (w *Waypoint) Next() *Waypoint {
 	if w == nil {
 		return nil

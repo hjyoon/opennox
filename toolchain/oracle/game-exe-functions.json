@@ -45248,6 +45248,20 @@
       "purpose": "the exact four NOP bytes after temporary waypoint placement"
     },
     {
+      "name": "firstStagedPrefabWaypoint_5045B0",
+      "address": "0x005045B0",
+      "size": 51,
+      "sha256": "5692b2770c0b04f866a7ee83ab1e1844146f8187ad541ba8d4a57c7300286497",
+      "purpose": "Use the selected archive's staged waypoints, loading the prefab when the index changes, is unset, or the placement flag is 1. Return null on a failed load."
+    },
+    {
+      "name": "nextWaypoint_5045F0",
+      "address": "0x005045F0",
+      "size": 16,
+      "sha256": "1b8b01d734877b160b1c76fc8eefcfd4908335c1d373c805669167af4beaecd8",
+      "purpose": "Read the waypoint list successor at +0x1E4. Return null for a null input."
+    },
+    {
       "name": "StageMapGroup_504600",
       "address": "0x00504600",
       "size": 147,
@@ -45360,6 +45374,13 @@
       "purpose": "the exact three NOP bytes separating node-next traversal from the intervening allocator helper"
     },
     {
+      "name": "seekMapStreamRelative_5049F0",
+      "address": "0x005049F0",
+      "size": 21,
+      "sha256": "59acd514ce8655b0a9e2e99d95804dc4e4a525336f79b2b2f145f5c287c013d6",
+      "purpose": "Forward the supplied stream and signed offset to the CRT seek function, using SEEK_CUR, and return the seek status."
+    },
+    {
       "name": "removeMapgenStagedObject_504A10",
       "address": "0x00504A10",
       "size": 148,
@@ -45400,6 +45421,13 @@
       "size": 181,
       "sha256": "df5ac65a4399e2862e59ef9985220655f1ffbcc63b1b554bc12e99a67a0b0035",
       "purpose": "Transfers the signed version, presence byte, global-variable array as one crypt item, and classic timer state. PE32 file offset 0x104F90."
+    },
+    {
+      "name": "mapIntroPayload_505050",
+      "address": "0x00505050",
+      "size": 6,
+      "sha256": "dcbf14aae3b946ac78a900d40410ad835e2f89b6b3dec5fdb82680f58ffd3161",
+      "purpose": "Return the current map intro text allocation from 0075AE14."
     },
     {
       "name": "freeMapIntroPayload_505060",
@@ -45467,11 +45495,19 @@
       "direct_call_site": "0x0050539B"
     },
     {
-      "name": "resetCompiledScriptStrings_5058F0",
+      "name": "resetCompiledScript_5058F0",
       "address": "0x005058F0",
-      "size": 126,
-      "sha256": "5cd2bfc92791bec31b063a8bfb1626c8e62b7b4ab22a5d8380b12920a8e38791",
-      "purpose": "Frees temporary string slots before loaded slots, clears their pointers, and zeros the loaded, wide and active string counts. PE32 file offset 0x1058F0."
+      "size": 325,
+      "sha256": "81678e9cc06376611b9d468d736465ae84079a7fe2011904a065af6faae1652c",
+      "purpose": "Free temporary then loaded script strings and clear all three string counters. Walk the compiled function descriptors, free their live member allocations and table, and reset the descriptor count.",
+      "direct_call_site": "0x00511E7B"
+    },
+    {
+      "name": "freeCompiledScriptFunctionTable_505975",
+      "address": "0x00505975",
+      "size": 182,
+      "sha256": "e0380071cd5e67cff00d9ccff6cc170a0535d0e87f290a2410bd3f0c51562eb9",
+      "purpose": "Free the six owned allocations present in each compiled function descriptor, then free and clear the descriptor table."
     },
     {
       "name": "nox_server_mapRWScriptObject_path_init_prefix_505A40",
@@ -48170,6 +48206,13 @@
       "direct_call_site": "0x004D324F"
     },
     {
+      "name": "unlinkFirstSpringBySource_511330",
+      "address": "0x00511330",
+      "size": 38,
+      "sha256": "6f93666256528b7529d9222cc901c80441c56e8ae0599e120c4a8c1cd4be42dc",
+      "purpose": "Walk the live spring list and unlink the first record whose first endpoint equals the supplied object."
+    },
+    {
       "name": "unlinkMapSpring_511360",
       "address": "0x00511360",
       "size": 57,
@@ -48182,6 +48225,13 @@
       "size": 297,
       "sha256": "111606369370da11219e0687a9bd86d94281c084fd70fe58a8e805d98d5b3f10",
       "purpose": "Read proposed endpoint positions, compare the unrounded length to the break distance, and apply queued forces subject to the tension-only bit."
+    },
+    {
+      "name": "createConfiguredMapSpring_5114D0",
+      "address": "0x005114D0",
+      "size": 130,
+      "sha256": "7670fffb0a6491ea0f41a45dd64be0737545985875a12bbcf16f35d460737871",
+      "purpose": "Validate both endpoints, allocate a spring, store the four caller-supplied configuration words, measure current separation for both length fields, and insert the record at the list head."
     },
     {
       "name": "linkMapSpring_511560",
@@ -50812,6 +50862,13 @@
       "size": 7,
       "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
       "purpose": "the exact seven NOP alignment bytes after pending-ownership clear"
+    },
+    {
+      "name": "setPendingObjectOwnerByScriptID_516F50",
+      "address": "0x00516F50",
+      "size": 58,
+      "sha256": "4cb59dc054b4c2cf76868466b848d92823bbf33af4497bb0ef694c2ac4db4897",
+      "purpose": "Walk the pending-object list in order, assign the requested owner to the first matching ScriptID, and return one on a match or zero when absent."
     },
     {
       "name": "enqueuePendingOwnership_516F90",
@@ -99005,6 +99062,86 @@
       "size": 14,
       "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
       "purpose": "NOP alignment between original object, spell or effect helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "mapStateRoutineAlignment_5045E3",
+      "address": "0x005045E3",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment between original map state helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "mapStateRoutineAlignment_504A05",
+      "address": "0x00504A05",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment between original map state helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "mapStateRoutineAlignment_505045",
+      "address": "0x00505045",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment between original map state helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "mapStateRoutineAlignment_505056",
+      "address": "0x00505056",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment between original map state helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "mapStateRoutineAlignment_505A35",
+      "address": "0x00505A35",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment between original map state helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "mapStateRoutineAlignment_51132E",
+      "address": "0x0051132E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "NOP alignment between original map state helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "mapStateRoutineAlignment_511356",
+      "address": "0x00511356",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment between original map state helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "mapStateRoutineAlignment_5114C9",
+      "address": "0x005114C9",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment between original map state helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "mapStateRoutineAlignment_511552",
+      "address": "0x00511552",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment between original map state helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "mapStateRoutineAlignment_516F8A",
+      "address": "0x00516F8A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment between original map state helpers.",
       "executable_section": true
     }
   ],

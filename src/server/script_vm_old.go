@@ -91,13 +91,18 @@ func (s *NoxScriptVM) Init(srv *Server) {
 	s.resetVirtualFuncs()
 }
 
-// Reset releases compiled functions and strings. GAME.EXE 005058F0, PE32 file
-// offset 0x1058F0.
-func (s *NoxScriptVM) Reset() {
+// ResetCompiledScript_5058F0 releases the map script's strings and compiled
+// functions. GAME.EXE PE32 file offset 0x1058F0.
+func (s *NoxScriptVM) ResetCompiledScript_5058F0() {
 	clear(s.vm.scriptStringTable_97BB40)
 	s.vm.scriptStringTable_97BB40 = s.vm.scriptStringTable_97BB40[:0]
 	s.vm.loadedStringCount_75AE1C = 0
 	s.vm.funcs = nil
+}
+
+// Deprecated: Use ResetCompiledScript_5058F0.
+func (s *NoxScriptVM) Reset() {
+	s.ResetCompiledScript_5058F0()
 }
 
 func (s *NoxScriptVM) resetVirtualFuncs() {

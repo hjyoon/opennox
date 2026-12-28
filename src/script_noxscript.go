@@ -29,7 +29,7 @@ func (s *Server) resetMapScriptState_511E60() {
 }
 
 func (s *noxScript) Reset() {
-	s.NoxScriptVM.Reset()
+	s.NoxScriptVM.ResetCompiledScript_5058F0()
 	legacy.SetScriptWideStringCount_75AE20(0)
 }
 

@@ -84,7 +84,7 @@ func TestMapSpringMotionOriginal_5113A0(t *testing.T) {
 			if row.Destroyed {
 				units[1].ObjFlags |= object.FlagDestroyed
 			}
-			springs.Update()
+			springs.updateMapSprings_5113A0()
 			if (springs.head == nil) != row.Removed {
 				t.Errorf("spring removed = %v, want %v", springs.head == nil, row.Removed)
 			}

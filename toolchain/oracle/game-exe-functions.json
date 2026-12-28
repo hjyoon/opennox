@@ -61042,6 +61042,22 @@
       "purpose": "Delegates a present byte range to the complete-word checksum. PE32 file offset 0x16FAE0."
     },
     {
+      "name": "checkPlayerValuesRecord_56FB00",
+      "address": "0x0056FB00",
+      "size": 81,
+      "sha256": "c435cf25ce5699199f95e5aa1d6ca7ffa7659ddf6866dad2122bbf7810318c6a",
+      "purpose": "Checks the player values supplied by the player state loader against the selected stat record.",
+      "direct_call_site": "0x004EF126"
+    },
+    {
+      "name": "inventoryItemStateChecksum_56FB60",
+      "address": "0x0056FB60",
+      "size": 136,
+      "sha256": "812ce015db984a1fa23d7c4b8b7ca3a4d6954345bb24464191bb44d40f862811",
+      "purpose": "Returns the item state checksum used by the inventory bookkeeping routines.",
+      "direct_call_site": "0x0056FC21"
+    },
+    {
       "name": "nox_xxx_unitGetHP_4EE780_call_56FB76",
       "address": "0x0056FB76",
       "size": 5,
@@ -69650,6 +69666,46 @@
       "sha256": "64c4226b1c83988c3b356d9913d628f1c6124b87149603d05b23a544cabe3015",
       "purpose": "Uppercases the supplied CRT wide character, with the original character-type and ASCII paths.",
       "direct_call_site": "0x0056B0F1"
+    },
+    {
+      "name": "recordInventoryItemAddition_56FBF0",
+      "address": "0x0056FBF0",
+      "size": 93,
+      "sha256": "f24abb1eba4c950a7b3039a989a74c2186fd08ea10e2c905fa0353376df5b63c",
+      "purpose": "Updates the inventory record for a newly inserted item or after an existing item is updated.",
+      "direct_call_site": "0x004F3111"
+    },
+    {
+      "name": "recordInventoryItemRemoval_56FC50",
+      "address": "0x0056FC50",
+      "size": 93,
+      "sha256": "e288e1d33677486a033006a9f9bdf82ea174defaeea4e9ac91cf9e797f289272",
+      "purpose": "Updates the inventory record for a removed item or before an existing item is updated.",
+      "direct_call_site": "0x004ED18D"
+    },
+    {
+      "name": "learnedLevelRecordContribution_56FCB0",
+      "address": "0x0056FCB0",
+      "size": 35,
+      "sha256": "a2f3353c4409eef45423e739be1c4c075b3aa6873b9b0957e58193069642f615",
+      "purpose": "Returns the contribution of one learned ability, spell or guide level to the player stat record.",
+      "direct_call_site": "0x0056FD16"
+    },
+    {
+      "name": "recordAwardedPlayerLevel_56FCE0",
+      "address": "0x0056FCE0",
+      "size": 108,
+      "sha256": "ed00383a48e0efe42a2e398e870a70c37f7453c46f8ed1b1eebbce16116ae31d",
+      "purpose": "Updates the player stat record when an ability, spell or guide level is awarded.",
+      "direct_call_site": "0x004EFCBC"
+    },
+    {
+      "name": "checkPlayerLearnedLevelRecord_56FD50",
+      "address": "0x0056FD50",
+      "size": 119,
+      "sha256": "f118a42991c6fefefa5fe18c2d6999671a8613ecc6d2ac2b26d587e3e2903bd9",
+      "purpose": "Checks the array of learned levels associated with the selected player stat record.",
+      "direct_call_site": "0x004EFD6F"
     },
     {
       "name": "InitializeWindowsTextInputHelper_56FFE0",

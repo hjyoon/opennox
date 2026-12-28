@@ -15,6 +15,8 @@ func suppressWorldDrawAfterFade_44E000() {
 	}
 }
 
+// resumeCoopAfterFade_44E020 is the MSG_FADE_BEGIN completion callback
+// installed at GAME.EXE 0048F9C2 for the fade-out branch.
 func resumeCoopAfterFade_44E020() {
 	if !noxClient.r.CheckFade(noxrender.FadeInScreenKey) {
 		setCoopPaused_413A00(0)

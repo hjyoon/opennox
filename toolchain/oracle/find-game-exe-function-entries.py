@@ -220,6 +220,7 @@ REVIEWED_CALLBACK_ARGUMENT_WINDOWS = {
     (0x4505B0, 0x4505CC, 2): (0x4505B5, 0x4505B5, "0910415cd22f366b90c6c18507dd52f3043de01e03e17dd0ab19a64e74aa860b"),
     (0x44E560, 0x44E59C, 6): (0x44E56D, 0x44E56D, "10d00daf745de635a7842740a262b5afa7eacd518a54da12a9d3c3dc20f6a22f"),
     (0x45ADF0, 0x45AFF6, 3): (0x45AFDC, 0x45AFDC, "ef3df65b63f37960f5ed345133a46d88f43e1dc98b90534435cad6b9612fa860"),
+    (0x45D570, 0x45D6D5, 6): (0x45D67B, 0x45D67B, "68eb5bd9d918b35f6fb8e0f3ad5b25f1c419d05eb3045e676b1f47868f8e4dbe"),
     (0x445840, 0x4459DE, 4): (0x445997, 0x44599C, "811d36d1f14d0a335064ea90e973f879218e16235d6109b09685bdfc3a6ea864"),
     (0x445840, 0x4459DE, 5): (0x445997, 0x445997, "811d36d1f14d0a335064ea90e973f879218e16235d6109b09685bdfc3a6ea864"),
     (0x4A18E0, 0x4A1984, 4): (0x4A1947, 0x4A1949, "c27ec35e76b6885a0a6888cf1ffd3b08df3891fa3bb783b0566a5da087739496"),
@@ -233,13 +234,23 @@ RASTER_CALLBACK_ROUTINES = {
     0x4B0BC0: (0x4B0D29, "esi", "ed99acec3fd2dd2c1d3b880bbe9a061ec6fdd24f5ff7ff7d7df23a3ddf0eddc4"),
 }
 RASTER_SPAN_SLOTS = {0x973C48, 0x973C54}
-# These original sprite and effect routines install drawable update handlers.
+# These original sprite and Glyph routines install object update handlers.
 # Do not treat arbitrary stores to the same offset in another object as callbacks.
-REVIEWED_DRAWABLE_UPDATE_STORES = {
+REVIEWED_UPDATE_CALLBACK_STORES = {
     0x48F1E2: (0x1CC, "eax", "secondary_drawable_update_callbacks"),
     0x4995E4: (0x1D0, "esi", "primary_drawable_update_callbacks"),
     0x49991C: (0x1CC, "esi", "secondary_drawable_update_callbacks"),
     0x4CE300: (0x1CC, "esi", "secondary_drawable_update_callbacks"),
+    0x537E41: (0x2E8, "esi", "server_object_update_callbacks"),
+}
+# The two modes select separate pack, unpack, and span copy handlers.
+PIXEL_CONVERSION_CALLBACK_STORES = {
+    0x47FF05: 0x975D3C,
+    0x47FF0F: 0x975398,
+    0x47FFE7: 0x975D4C,
+    0x480001: 0x975D3C,
+    0x48000B: 0x975398,
+    0x4800D3: 0x975D4C,
 }
 REGISTER_OPERATIONS = {"add", "and", "dec", "inc", "lea", "mov", "movsx", "movzx", "or", "sub", "xor"}
 NO_STACK_WRITES = {"fadd", "fdiv", "fild", "fld", "fmul", "fsub", "nop"}
@@ -474,6 +485,9 @@ def immediate_callback_push(argument, site, previous, branch_targets, mapped_dat
             continue
 
         dest = insn.operands[0] if insn.operands else None
+        # In PE32, SETcc to a byte register cannot modify ESP or EBP.
+        if insn.mnemonic.startswith("set") and dest is not None and dest.type == X86_OP_REG and dest.size == 1:
+            continue
         if insn.mnemonic in ("mov", "fst", "fstp") and dest.type == X86_OP_MEM:
             memory = dest.mem
             if memory.index or memory.segment:
@@ -1097,8 +1111,8 @@ class EntrySearch:
         for index, target in enumerate(slots):
             self.add_entry(target, "msvc_vtable_callbacks", table + 4 * index)
 
-    def record_drawable_update_store(self, insn):
-        proof = REVIEWED_DRAWABLE_UPDATE_STORES.get(insn.address)
+    def record_update_callback_store(self, insn):
+        proof = REVIEWED_UPDATE_CALLBACK_STORES.get(insn.address)
         if proof is None:
             return
         offset, base, kind = proof
@@ -1107,8 +1121,9 @@ class EntrySearch:
                 not dest.mem.base or insn.reg_name(dest.mem.base) != base or
                 dest.mem.index or dest.mem.segment or source.type != X86_OP_IMM):
             return
-        if self.add_entry(source.imm & 0xFFFFFFFF, kind, insn.address):
-            self.drawable_update_installations[insn.address] = (offset, source.imm & 0xFFFFFFFF)
+        target = source.imm & 0xFFFFFFFF
+        if self.add_entry(target, kind, insn.address) and kind != "server_object_update_callbacks":
+            self.drawable_update_installations[insn.address] = (offset, target)
 
     def record_callback_store(self, insn, previous, branch_targets):
         destination, value = insn.operands
@@ -1122,7 +1137,10 @@ class EntrySearch:
             value = register_move_source(value, insn, previous, branch_targets)
             kind = "register_global_callbacks"
         if value is not None and value.type == X86_OP_IMM:
-            self.callback_stores[insn.address] = (slot, value.imm & 0xFFFFFFFF, kind)
+            target = value.imm & 0xFFFFFFFF
+            self.callback_stores[insn.address] = (slot, target, kind)
+            if PIXEL_CONVERSION_CALLBACK_STORES.get(insn.address) == slot:
+                self.add_entry(target, "pixel_conversion_callbacks", insn.address)
 
     def add_vqa_frame_callback(self, insn):
         destination, value = insn.operands
@@ -1470,7 +1488,7 @@ class EntrySearch:
         for va, insn in reached.items():
             if insn.mnemonic == "mov":
                 self.record_callback_store(insn, previous, branch_targets)
-                self.record_drawable_update_store(insn)
+                self.record_update_callback_store(insn)
                 self.add_msvc_vtable_callbacks(insn)
                 self.add_manual_exception_frame_callback(insn, previous, branch_targets)
                 if westwood_event_table is not None:

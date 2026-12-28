@@ -55,6 +55,14 @@ class SpatialCallbackArgumentTest(unittest.TestCase):
         # push callback; push eax; mov byte ptr [esp+5], 0
         self.assertIsNone(self.callback_site("68 60 B3 53 00 50 C6 44 24 05 00", 1))
 
+    def test_follows_a_conditional_register_set_between_pushes(self):
+        # push callback; sete dl; push edx; push 25
+        self.assertEqual(self.callback_site("68 20 E0 44 00 0F 94 C2 52 6A 19", 2), 0)
+
+    def test_does_not_follow_a_conditional_write_into_the_callback_slot(self):
+        # push callback; sete [esp]; push edx; push 25
+        self.assertIsNone(self.callback_site("68 20 E0 44 00 0F 94 04 24 52 6A 19", 2))
+
     def test_reads_past_a_store_to_a_verified_frame_local(self):
         # push callback; push eax; mov [ebp-36], edx
         code = "68 60 B3 53 00 50 89 55 DC"
@@ -792,16 +800,17 @@ class SEH3ScopeTest(unittest.TestCase):
 
 
 class DrawableUpdateInstallationTest(unittest.TestCase):
-    def collect(self, register_encoding, review=True):
+    def collect(self, register_encoding, review=True, *, offset=0x1CC, base_register="eax",
+                kind="secondary_drawable_update_callbacks"):
         base = 0x00470000
         callback = 0x00470400
-        code = bytes([0xC7, register_encoding]) + struct.pack("<II", 0x1CC, callback) + b"\xc3"
+        code = bytes([0xC7, register_encoding]) + struct.pack("<II", offset, callback) + b"\xc3"
         manifest = {"data": [], "functions": [{
             "name": "drawable_update_installer", "address": f"0x{base:08X}", "size": len(code),
             "sha256": hashlib.sha256(code).hexdigest(),
         }]}
-        spec = {base: (0x1CC, "eax", "secondary_drawable_update_callbacks")} if review else {}
-        with patch.dict(finder["REVIEWED_DRAWABLE_UPDATE_STORES"], spec, clear=True):
+        spec = {base: (offset, base_register, kind)} if review else {}
+        with patch.dict(finder["REVIEWED_UPDATE_CALLBACK_STORES"], spec, clear=True):
             return finder["EntrySearch"](CodeImage(base, code), manifest).report()
 
     def test_reports_only_the_reviewed_drawable_field_assignment(self):
@@ -814,6 +823,13 @@ class DrawableUpdateInstallationTest(unittest.TestCase):
 
     def test_rejects_the_same_offset_on_another_base_register(self):
         self.assertEqual(self.collect(0x86)["drawable_update_installations"], {})
+
+    def test_keeps_the_glyph_update_separate_from_drawable_updates(self):
+        kind = "server_object_update_callbacks"
+        report = self.collect(0x86, offset=0x2E8, base_register="esi", kind=kind)
+        self.assertEqual(report["drawable_update_installations"], {})
+        known = next(r for r in report["entries"] if r["address"] == "0x00470400")
+        self.assertEqual(known["references"], {kind: ["0x00470000"]})
 
 
 class RasterRegisterCallsTest(unittest.TestCase):
@@ -972,6 +988,16 @@ class GlobalCallbackTest(unittest.TestCase):
         callbacks, unresolved = self.scan(code)
         self.assertEqual(callbacks, {"0x00402100": ["0x00402000"], "0x00402200": ["0x0040200A"]})
         self.assertEqual(unresolved, {"0x0040201E": "call"})
+
+    def test_collects_reviewed_pixel_conversion_stores_without_a_decoded_call_site(self):
+        code = self.store(self.data, self.base + 0x100)
+        code += self.store(self.data + 4, self.base + 0x200) + b"\xc3"
+        with patch.dict(finder["PIXEL_CONVERSION_CALLBACK_STORES"], {
+            self.base: self.data,
+            self.base + 10: self.data,
+        }):
+            self.assertEqual(self.scan(code, reference="pixel_conversion_callbacks"),
+                             ({"0x00402100": ["0x00402000"]}, {}))
 
     def test_omits_imports_and_read_only_data(self):
         code = self.store(self.data, self.base + 0x100)

@@ -155,6 +155,8 @@ func countOwnedBombers_538250(owner *server.Object) int {
 	return cnt
 }
 
+// detonateGlyphOnUpdate_538280 triggers a nearby glyph on its next update.
+// GAME.EXE 00537E41 stores this callback in the object's update field.
 func detonateGlyphOnUpdate_538280(glyph *server.Object) {
 	triggerGlyph_537C10(glyph, nil)
 }

@@ -16512,11 +16512,11 @@
       "direct_call_site": "0x00430C70"
     },
     {
-      "name": "InitializeRGB565PixelConversion_47FEF0",
+      "name": "initializePackedPixelConversion_47FEF0",
       "address": "0x0047FEF0",
       "size": 506,
       "sha256": "634916b857202973e348a63f795cb72ad1af2bd10ca48b361a65758be0c2a587",
-      "purpose": "Initialize the RGB565 component tables and install the conversion and raster callbacks for this pixel format.",
+      "purpose": "Install the packed-color converters, span copy, masks, and lighting shifts for RGB555 or RGB565. Other modes preserve these slots.",
       "direct_call_site": "0x0047FE82"
     },
     {
@@ -78005,6 +78005,41 @@
       "size": 44,
       "sha256": "66d4a7e78f4831bdbb6c92ee9f16b30bd0d61851ce2484823eab847a9f4906a2",
       "purpose": "Record a threat when the scanned magic missile targets the monster considering Inversion."
+    },
+    {
+      "name": "resumeCoopAfterFade_44E020",
+      "address": "0x0044E020",
+      "size": 25,
+      "sha256": "5a97d1ac53d679de600ae57b15bd52626c0e79f48f1ecab868587d0c602b2e7d",
+      "purpose": "Resume cooperative gameplay when there is no active fade with draw callback 0044DD20. MSG_FADE_BEGIN passes this completion callback at 0048F9C2."
+    },
+    {
+      "name": "storeBookRewardPathSegment_45D7D0",
+      "address": "0x0045D7D0",
+      "size": 63,
+      "sha256": "c45a125e384b0bcaa1cd846a71ab3fe1855d5b555c59fac0609e61ec16262f00",
+      "purpose": "Append overlapping endpoints to the book reward path while the signed segment count is below 20. Passed to the spline sampler at 0045D67B."
+    },
+    {
+      "name": "unpackRGB555ToBGR_4801B0",
+      "address": "0x004801B0",
+      "size": 39,
+      "sha256": "c4bae2f0a48d5db635ac0371ce9988b943e98eb1d5022195ecf2c5ae92c1b0e9",
+      "purpose": "Unpack the five-bit blue, green, and red components into three bytes. Display mode 1 installs this callback at 0048000B."
+    },
+    {
+      "name": "unpackRGB565ToBGR_480220",
+      "address": "0x00480220",
+      "size": 39,
+      "sha256": "3b562c475f57dd7f5e5dd0db918bb24001fac2317b60cf8ba212abaa839ef846",
+      "purpose": "Unpack a little-endian RGB565 pixel into three BGR bytes and return the packed input address. Display mode 2 installs this callback at 0047FF0F."
+    },
+    {
+      "name": "detonateGlyphOnUpdate_538280",
+      "address": "0x00538280",
+      "size": 16,
+      "sha256": "5d9c1d3fdb33839bc428e3dd222d66598f6c699b6a55046fe7f9dd8eb44dd8ee",
+      "purpose": "Trigger the updated glyph with a null explicit target. The glyph chain assigns this handler to object offset 0x2E8 at 00537E41."
     }
   ],
   "data": [
@@ -90024,6 +90059,70 @@
       "size": 10,
       "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
       "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
+    },
+    {
+      "name": "callbackAlignment_44E01C",
+      "address": "0x0044E01C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "Original NOP alignment adjoining a verified callback body.",
+      "executable_section": true
+    },
+    {
+      "name": "callbackAlignment_44E039",
+      "address": "0x0044E039",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "Original NOP alignment adjoining a verified callback body.",
+      "executable_section": true
+    },
+    {
+      "name": "callbackAlignment_45D7C6",
+      "address": "0x0045D7C6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Original NOP alignment adjoining a verified callback body.",
+      "executable_section": true
+    },
+    {
+      "name": "callbackAlignment_45D80F",
+      "address": "0x0045D80F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Original NOP alignment adjoining a verified callback body.",
+      "executable_section": true
+    },
+    {
+      "name": "callbackAlignment_4801D7",
+      "address": "0x004801D7",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "Original NOP alignment adjoining a verified callback body.",
+      "executable_section": true
+    },
+    {
+      "name": "callbackAlignment_480215",
+      "address": "0x00480215",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "Original NOP alignment adjoining a verified callback body.",
+      "executable_section": true
+    },
+    {
+      "name": "callbackAlignment_480247",
+      "address": "0x00480247",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "Original NOP alignment adjoining a verified callback body.",
+      "executable_section": true
+    },
+    {
+      "name": "callbackAlignment_53827C",
+      "address": "0x0053827C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "Original NOP alignment adjoining a verified callback body.",
       "executable_section": true
     }
   ],

@@ -53,6 +53,8 @@ func InitRGB565PixelConversion_47FEF0() {
 	*memmap.PtrUint32(0x5D4594, mmxGreenByteShiftOffsets_84EAB0+mmxShiftOperandBytes) = 3
 }
 
+// unpackRGB565ToBGR_480220 stores blue, green, and red bytes without replicating
+// the low bits. GAME.EXE mode 2 installs it at 0047FF0F.
 func unpackRGB565ToBGR_480220(bgr *[3]byte, packedPixel *[2]byte) {
 	bgr[0] = packedPixel[0] << 3
 	bgr[1] = byte(binary.LittleEndian.Uint16(packedPixel[:])>>3) & 0xfc

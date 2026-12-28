@@ -29,6 +29,14 @@ CRT_CPP_FRAME_HANDLER = 0x56653A
 CRT_REGISTER_EXCEPTION_FRAME = 0x57F9B8
 CRT_THROW_CPP_EXCEPTION = 0x57F9D7
 CRT_THROW_DESCRIPTOR_PUSH = {0x57F374: 0x57F367, 0x57F5A0: 0x57F593}
+CONSOLE_COMMAND_ROOT = 0x59EC58
+# The tokenizer passes the root table to the dispatcher. The dispatcher
+# advances by 24 bytes and uses +0x10 for submenus and +0x14 for callbacks.
+CONSOLE_COMMAND_PROOF_WINDOWS = {
+    0x443DE6: (13, "90ca95915397bed089d180add9b033ddf4ee218045a6d197f21d35b39b7cbd09"),
+    0x443A9E: (9, "3f7262428257d55b15b34983c6ce3e206f0be19e059415b7bea11e19032989fd"),
+    0x443B5D: (70, "18dea724ee2c42f0d6fb97076384408a4772d81d3d624adfb9b9bb67c85a1663"),
+}
 MENU_SLIDE_ANIMATION = 0x43C5B0
 # Constructor call through callback assignment, with the two reviewed stores
 # to the animation's start-out and done-out fields.
@@ -651,6 +659,41 @@ def callback_sites(image, start, data, record):
                 yield callback, start + row + offset
 
 
+def console_command_callback_sites(image, data_records):
+    tables = {int(record["address"], 16): record for record in data_records
+              if not record.get("executable_section")}
+    if CONSOLE_COMMAND_ROOT not in tables:
+        return
+    for start, (size, digest) in CONSOLE_COMMAND_PROOF_WINDOWS.items():
+        code = image.read(start, size)
+        if code is None or hashlib.sha256(code).hexdigest() != digest:
+            raise ValueError(f"original console dispatcher mismatch at {address(start)}")
+
+    pending = [CONSOLE_COMMAND_ROOT]
+    visited = set()
+    while pending:
+        start = pending.pop()
+        if start in visited:
+            continue
+        visited.add(start)
+        record = tables.get(start)
+        if record is None:
+            raise ValueError(f"unverified console command table at {address(start)}")
+        _, data = range_bytes(image, record, False)
+        stride = 24
+        yield from callback_sites(image, start, data, {
+            "name": record["name"],
+            "callback_table_stride": stride,
+            "callback_table_offsets": [20],
+            "callback_table_name_terminated": True,
+        })
+        for _, _, _, _, submenu, callback in struct.iter_unpack("<6I", data[:-stride]):
+            if submenu:
+                if callback:
+                    raise ValueError(f"{record['name']} has a callback in a submenu row")
+                pending.append(submenu)
+
+
 def switch_destinations(image, jump, previous, sealed_tables, inside_code):
     operand = jump.operands[0]
     if operand.type != X86_OP_MEM:
@@ -898,6 +941,9 @@ class EntrySearch:
                 stride = record["callback_table_stride"]
                 for offset in record.get("callback_table_offsets") or (0,):
                     self.indexed_callback_fields[start + offset] = (start, stride, len(data) // stride)
+        for destination, site in console_command_callback_sites(image, manifest["data"]):
+            if not self.add_entry(destination, "table_callbacks", site):
+                raise ValueError(f"console command callback outside original code at {address(site)}")
         if not self.add_entry(image.entry, "pe_entry", image.entry):
             raise ValueError("PE entry point is outside original code")
 

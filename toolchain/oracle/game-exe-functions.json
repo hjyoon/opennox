@@ -93254,6 +93254,34 @@
       "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
       "purpose": "NOP alignment after a verified console command routine.",
       "executable_section": true
+    },
+    {
+      "name": "setConsoleCommands_59E5C8",
+      "address": "0x0059E5C8",
+      "size": 576,
+      "sha256": "89b7ff90167c6876426b86b7730316208e21b23adcfc312cd0a5f8d1d8c15da6",
+      "purpose": "Original set subcommand table read by 00443A20, including the null-name terminator."
+    },
+    {
+      "name": "cheatConsoleCommands_59EAF0",
+      "address": "0x0059EAF0",
+      "size": 216,
+      "sha256": "79ede0117ab731911c823090ee3983ed2e859d6dd40177f6e18df07243a11e59",
+      "purpose": "Original local game debug subcommand table read by 00443A20, including the null-name terminator."
+    },
+    {
+      "name": "telnetConsoleCommands_59EC10",
+      "address": "0x0059EC10",
+      "size": 72,
+      "sha256": "b8e45902d864a5e9449de80f5d5deac532267fd2795c3c7f741f5835bcdb748e",
+      "purpose": "Original telnet subcommand table read by 00443A20, including the null-name terminator."
+    },
+    {
+      "name": "rootConsoleCommands_59EC58",
+      "address": "0x0059EC58",
+      "size": 888,
+      "sha256": "fa125a692dd912e5609e6e52fd34b38fc3ccf55645f4266de1aaa74424577b4d",
+      "purpose": "Original root command table passed at 00443DE6, including the null-name terminator."
     }
   ],
   "jump_continuations": [

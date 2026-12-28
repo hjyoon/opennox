@@ -204,6 +204,48 @@ class IndexedCallbackTableTest(unittest.TestCase):
                 self.assertEqual(report["unresolved_indirect_sites"], {site: "call"})
 
 
+class ConsoleCommandTableTest(unittest.TestCase):
+    def setUp(self):
+        self.base = 0x402000
+        self.root = finder["CONSOLE_COMMAND_ROOT"]
+        self.submenu = self.root + 0x60
+        code = b"\xc3" * 0x40
+        self.image = CodeImage(self.base, code)
+        data = bytearray(0x100)
+        root_rows = struct.pack("<18I", self.root + 0xB0, 0, 0, 0, self.submenu, 0,
+                                self.root + 0xB4, 0, 0, 0, 0, self.base + 0x10, *([0] * 6))
+        submenu_rows = struct.pack("<12I", self.root + 0xB8, 0, 0, 0, 0, self.base + 0x20, *([0] * 6))
+        data[:len(root_rows)] = root_rows
+        data[0x60:0x60 + len(submenu_rows)] = submenu_rows
+        data[0xB0:0xBC] = "a\0b\0c\0".encode("utf-16-le")
+        self.image.sections.append(finder["Section"](".data", self.root, len(data), len(self.image.data),
+                                                     False, len(data), True))
+        self.image.data += data
+        self.records = [self.record("root", self.root, root_rows), self.record("submenu", self.submenu, submenu_rows)]
+        self.proof = {self.base: (len(code), hashlib.sha256(code).hexdigest())}
+
+    def record(self, name, start, data):
+        return {"name": name, "address": f"0x{start:08X}", "size": len(data),
+                "sha256": hashlib.sha256(data).hexdigest()}
+
+    def test_collects_callbacks_without_registered_function_bodies(self):
+        with patch.dict(finder["CONSOLE_COMMAND_PROOF_WINDOWS"], self.proof, clear=True):
+            search = finder["EntrySearch"](self.image, {"data": self.records, "functions": []})
+        self.assertEqual(search.entries[self.base + 0x10]["table_callbacks"], {self.root + 24 + 20})
+        self.assertEqual(search.entries[self.base + 0x20]["table_callbacks"], {self.submenu + 20})
+        self.assertNotIn(self.submenu, search.entries)
+        self.assertEqual(dict(search.names), {})
+
+    def test_requires_the_original_dispatcher(self):
+        with self.assertRaisesRegex(ValueError, "original console dispatcher mismatch"):
+            list(finder["console_command_callback_sites"](self.image, self.records))
+
+    def test_requires_the_submenu_data_range(self):
+        with patch.dict(finder["CONSOLE_COMMAND_PROOF_WINDOWS"], self.proof, clear=True):
+            with self.assertRaisesRegex(ValueError, "unverified console command table"):
+                list(finder["console_command_callback_sites"](self.image, self.records[:1]))
+
+
 class SpellAcceptCallbackTest(unittest.TestCase):
     def test_requires_verified_switch_and_code_for_both_callback_routes(self):
         base = 0x402000

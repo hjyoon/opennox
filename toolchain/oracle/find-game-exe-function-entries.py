@@ -748,12 +748,32 @@ class EntrySearch:
                 if not self.verify_window_callback(start, registration):
                     raise ValueError(f"{record['name']} has an invalid declared window callback")
                 self.add_entry(start, "window_callbacks", int(registration["push_site"], 16))
+        self.add_jump_continuations(manifest.get("jump_continuations", ()))
         for start, data, record in callback_tables:
             for destination, site in callback_sites(image, start, data, record):
                 if not self.add_entry(destination, "table_callbacks", site):
                     raise ValueError(f"{record['name']} has a callback outside original code")
         if not self.add_entry(image.entry, "pe_entry", image.entry):
             raise ValueError("PE entry point is outside original code")
+
+    def add_jump_continuations(self, continuations):
+        def covered(start, end):
+            return not self.touches_data(start, end) and any(lo <= start and end <= hi for lo, hi in self.code)
+
+        branch_sites = set()
+        for record in continuations:
+            target = int(record["address"], 16)
+            name = record["name"]
+            if target in self.internal_jump_joins or not record["sites"] or not covered(target, target + 1):
+                raise ValueError(f"{name} has an invalid or duplicate jump continuation target")
+            for original in record["sites"]:
+                site = int(original, 16)
+                jump = self.instruction(site)
+                if (site in branch_sites or site == target or jump is None or jump.bytes[0] not in (0xEB, 0xE9)
+                        or immediate(jump) != target or site + jump.size == target or not covered(site, site + jump.size)):
+                    raise ValueError(f"{name} has an invalid or duplicate jump continuation site {original}")
+                branch_sites.add(site)
+                self.internal_jump_joins[target].add(site)
 
     def reviewed_callback_window_push(self, start, call, branch_targets):
         proof = REVIEWED_CALLBACK_ARGUMENT_WINDOWS.get((start, call))

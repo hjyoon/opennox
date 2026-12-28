@@ -88960,5 +88960,84 @@
       "executable_section": true
     }
   ],
+  "jump_continuations": [
+    {
+      "name": "CopyNarrowStringTail_4034E1",
+      "address": "0x004034E1",
+      "sites": [
+        "0x00403475"
+      ],
+      "purpose": "The copy entry saves EDI and loads the destination before joining the copy loop shared with append."
+    },
+    {
+      "name": "AppendSerializedWorldUpdate_40EF80",
+      "address": "0x0040EF80",
+      "sites": [
+        "0x00980ED0"
+      ],
+      "purpose": "The patched world update returns to the existing packet append path with the serialized update and the caller frame."
+    },
+    {
+      "name": "NotifyMultipleListBoxParent_4A303F",
+      "address": "0x004A303F",
+      "sites": [
+        "0x004A2FCD",
+        "0x004A2FD9"
+      ],
+      "purpose": "Both secondary-click paths prepare the event arguments and share notification and return with the held event."
+    },
+    {
+      "name": "ResumeDrawingAfterAlternateEquipment_4B8658",
+      "address": "0x004B8658",
+      "sites": [
+        "0x00980F42"
+      ],
+      "purpose": "Returns from the alternate equipment drawing path to the alignment instruction and shared argument cleanup."
+    },
+    {
+      "name": "ReleaseEquipmentDrawingArguments_4B865D",
+      "address": "0x004B865D",
+      "sites": [
+        "0x00980FBD"
+      ],
+      "purpose": "Returns from the equipment drawing path to the original draw function and releases the common argument frame."
+    },
+    {
+      "name": "ResumeClassicScriptAfterStringStore_50738B",
+      "address": "0x0050738B",
+      "sites": [
+        "0x00507A93",
+        "0x00507ABA",
+        "0x00507ADD"
+      ],
+      "purpose": "Restores the trigger register and fetches the next opcode in the existing interpreter frame after a global, local or object string update."
+    },
+    {
+      "name": "ReportCRTX87ExceptionInExistingFrame_56A040",
+      "address": "0x0056A040",
+      "sites": [
+        "0x0056A035"
+      ],
+      "purpose": "Reports the math exception in the CRT frame already set up by the power routine, then restores the floating result and returns."
+    },
+    {
+      "name": "RestoreCRTX87ControlWord_56A11E",
+      "address": "0x0056A11E",
+      "sites": [
+        "0x005674F0",
+        "0x00567504",
+        "0x0056750B"
+      ],
+      "purpose": "Uses the saved control word on the power caller's stack and returns after removing that saved value."
+    },
+    {
+      "name": "FinishCRTAcosWithPrecisionCheck_56A12B",
+      "address": "0x0056A12B",
+      "sites": [
+        "0x00566D60"
+      ],
+      "purpose": "Checks the saved control word and pending x87 precision flag, then cleans up the existing arccosine frame."
+    }
+  ],
   "allow_overlapping_ranges": true
 }

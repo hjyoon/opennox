@@ -206,6 +206,62 @@ func TestReadCodeRange(t *testing.T) {
 	}
 }
 
+func TestVerifyContinuationJump(t *testing.T) {
+	code := []byte{
+		0xeb, 4, 0xeb, 0, 0x90, 0x90, 0xc3, 0x90,
+		0xe9, 0xf9, 0xff, 0xff, 0xff,
+		0xe8, 0xf4, 0xff, 0xff, 0xff,
+	}
+	f := &pe.File{
+		OptionalHeader: &pe.OptionalHeader32{Magic: 0x10b, ImageBase: 0x00400000},
+		Sections: []*pe.Section{{
+			SectionHeader: pe.SectionHeader{
+				Name:            ".text",
+				VirtualAddress:  0x1000,
+				VirtualSize:     uint32(len(code)),
+				Size:            uint32(len(code)),
+				Characteristics: pe.IMAGE_SCN_MEM_EXECUTE,
+			},
+			ReaderAt: bytes.NewReader(code),
+		}},
+	}
+	for _, site := range []uint64{0x00401000, 0x00401008} {
+		if err := verifyContinuationJump(f, site, 0x00401006); err != nil {
+			t.Fatalf("continuation at 0x%08X: %v", site, err)
+		}
+	}
+	if err := verifyContinuationJump(f, 0x00401000, 0x00401007); err == nil {
+		t.Fatal("accepted a short jump to the wrong target")
+	}
+	if err := verifyContinuationJump(f, 0x00401002, 0x00401004); err == nil {
+		t.Fatal("accepted a jump to its following instruction")
+	}
+	if err := verifyContinuationJump(f, 0x0040100D, 0x00401006); err == nil {
+		t.Fatal("accepted a call as a jump continuation")
+	}
+}
+
+func TestValidateJumpContinuationAddresses(t *testing.T) {
+	m := validCodeManifest()
+	m.JumpContinuations = []jumpContinuation{{
+		Name:    "shared_return_4E44F4",
+		Address: "0x004E44F4",
+		Sites:   []string{"0x004E44F0"},
+		Purpose: "Shares the original return path.",
+	}}
+	if err := validateCodeManifest(&m); err != nil {
+		t.Fatal(err)
+	}
+	m.JumpContinuations[0].Sites = append(m.JumpContinuations[0].Sites, "0x004E44F0")
+	if err := validateCodeManifest(&m); err == nil {
+		t.Fatal("accepted a duplicate jump site")
+	}
+	m.JumpContinuations[0].Sites = []string{m.Data[0].Address}
+	if err := validateCodeManifest(&m); err == nil {
+		t.Fatal("accepted a jump site outside original code")
+	}
+}
+
 func TestVerifyCallbackTableRequiresExactFunctionStarts(t *testing.T) {
 	const (
 		label = 0x00402000

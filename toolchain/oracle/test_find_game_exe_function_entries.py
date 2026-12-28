@@ -377,7 +377,7 @@ class ExecutableReadViewTest(unittest.TestCase):
 class OverlappingJumpRangesTest(unittest.TestCase):
     base = 0x00404000
 
-    def scan(self, prefix):
+    def scan(self, prefix, continuations=()):
         code = bytes.fromhex(prefix + " EB 04 CC CC 40 90 48 C3 EB FC")
         functions = []
         for name, offset, size in (("whole", 0, 10), ("prefix", 0, 4), ("other", 10, 2)):
@@ -389,7 +389,7 @@ class OverlappingJumpRangesTest(unittest.TestCase):
                 "sha256": hashlib.sha256(raw).hexdigest(),
             })
         return finder["EntrySearch"](CodeImage(self.base, code), {
-            "data": [], "functions": functions,
+            "data": [], "functions": functions, "jump_continuations": continuations,
         }).report()
 
     def test_decoded_fallthrough_confirms_only_the_jump_in_the_same_range(self):
@@ -401,6 +401,18 @@ class OverlappingJumpRangesTest(unittest.TestCase):
         report = self.scan("90 90")
         self.assertEqual(report["internal_jump_joins"], {})
         self.assertEqual(report["possible_tail_entries"], {"0x00404008": ["0x00404002", "0x0040400A"]})
+
+    def test_reviewed_continuation_is_bound_to_one_source_without_creating_an_entry(self):
+        review = {"name": "shared_return", "address": "0x00404008", "sites": ["0x0040400A"]}
+        report = self.scan("90 90", (review,))
+        self.assertEqual(report["internal_jump_joins"], {"0x00404008": ["0x0040400A"]})
+        self.assertEqual(report["possible_tail_entries"], {"0x00404008": ["0x00404002"]})
+        self.assertNotIn("0x00404008", [row["address"] for row in report["entries"]])
+
+    def test_reviewed_continuation_requires_the_actual_branch(self):
+        review = {"name": "shared_return", "address": "0x00404006", "sites": ["0x0040400A"]}
+        with self.assertRaisesRegex(ValueError, "invalid or duplicate jump continuation site"):
+            self.scan("90 90", (review,))
 
 
 class MenuAnimationCallbackTest(unittest.TestCase):

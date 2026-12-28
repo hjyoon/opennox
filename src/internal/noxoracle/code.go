@@ -38,16 +38,24 @@ type windowCallbackRegistration struct {
 	CallSite string `json:"call_site"`
 }
 
+type jumpContinuation struct {
+	Name    string   `json:"name"`
+	Address string   `json:"address"`
+	Sites   []string `json:"sites"`
+	Purpose string   `json:"purpose"`
+}
+
 type codeManifest struct {
-	Schema                 string       `json:"schema"`
-	OracleID               string       `json:"oracle_id"`
-	Path                   string       `json:"path"`
-	FileSHA256             string       `json:"file_sha256"`
-	Format                 string       `json:"format"`
-	ImageBase              string       `json:"image_base"`
-	AllowOverlappingRanges bool         `json:"allow_overlapping_ranges,omitempty"`
-	Functions              []codeRecord `json:"functions"`
-	Data                   []codeRecord `json:"data,omitempty"`
+	Schema                 string             `json:"schema"`
+	OracleID               string             `json:"oracle_id"`
+	Path                   string             `json:"path"`
+	FileSHA256             string             `json:"file_sha256"`
+	Format                 string             `json:"format"`
+	ImageBase              string             `json:"image_base"`
+	AllowOverlappingRanges bool               `json:"allow_overlapping_ranges,omitempty"`
+	Functions              []codeRecord       `json:"functions"`
+	Data                   []codeRecord       `json:"data,omitempty"`
+	JumpContinuations      []jumpContinuation `json:"jump_continuations,omitempty"`
 }
 
 type codeVerification struct {
@@ -56,6 +64,7 @@ type codeVerification struct {
 	DataRanges            int
 	DirectCallEntries     int
 	TailJumpEntries       int
+	JumpContinuations     int
 	CallbackTables        int
 	CallbackEntries       int
 	WindowCallbackEntries int
@@ -176,12 +185,22 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerif
 			callbackTables++
 		}
 	}
+	for _, continuation := range m.JumpContinuations {
+		target, _ := parseCodeAddress(continuation.Address)
+		for _, value := range continuation.Sites {
+			site, _ := parseCodeAddress(value)
+			if err := verifyContinuationJump(f, site, target); err != nil {
+				return nil, fmt.Errorf("%s at %s, jump site %s: %w", continuation.Name, continuation.Address, value, err)
+			}
+		}
+	}
 	return &codeVerification{
 		OracleID:              m.OracleID,
 		CodeRanges:            len(m.Functions),
 		DataRanges:            len(m.Data),
 		DirectCallEntries:     len(directCallStarts),
 		TailJumpEntries:       len(tailJumpStarts),
+		JumpContinuations:     len(m.JumpContinuations),
 		CallbackTables:        callbackTables,
 		CallbackEntries:       len(callbackStarts),
 		WindowCallbackEntries: len(windowCallbackStarts),
@@ -215,6 +234,24 @@ func readDirectBranchTarget(f *pe.File, site uint64, opcode byte, mnemonic strin
 		return 0, fmt.Errorf("direct %s targets its following instruction", mnemonic)
 	}
 	return uint64(target), nil
+}
+
+func verifyContinuationJump(f *pe.File, site, target uint64) error {
+	code, _, err := readCodeRange(f, site, 2)
+	if err != nil {
+		return err
+	}
+	if code[0] != 0xeb {
+		return verifyDirectBranch(f, site, target, 0xe9, "JMP")
+	}
+	next := uint32(site) + 2
+	if code[1] == 0 {
+		return errors.New("direct JMP targets its following instruction")
+	}
+	if destination := uint64(next + uint32(int32(int8(code[1])))); destination != target {
+		return fmt.Errorf("short JMP targets 0x%08X, want 0x%08X", destination, target)
+	}
+	return nil
 }
 
 func verifyWindowCallbackRegistration(f *pe.File, push, call, entry uint64) error {
@@ -393,6 +430,50 @@ func validateCodeManifest(m *codeManifest) error {
 	}
 	if err := validateCodeRecords("data", m.Data, base, names, m.AllowOverlappingRanges); err != nil {
 		return err
+	}
+	return validateJumpContinuations(m, names)
+}
+
+func validateJumpContinuations(m *codeManifest, names map[string]bool) error {
+	containsCode := func(address uint64) bool {
+		for _, record := range m.Data {
+			if record.ExecutableSection {
+				start, _ := parseCodeAddress(record.Address)
+				if start <= address && address < start+uint64(record.Size) {
+					return false
+				}
+			}
+		}
+		for _, record := range m.Functions {
+			start, _ := parseCodeAddress(record.Address)
+			if start <= address && address < start+uint64(record.Size) {
+				return true
+			}
+		}
+		return false
+	}
+	targets := make(map[uint64]bool)
+	branches := make(map[uint64]bool)
+	for _, continuation := range m.JumpContinuations {
+		if strings.TrimSpace(continuation.Name) == "" || strings.TrimSpace(continuation.Purpose) == "" || len(continuation.Sites) == 0 {
+			return errors.New("jump continuation requires a name, purpose and at least one site")
+		}
+		if names[continuation.Name] {
+			return fmt.Errorf("duplicate jump continuation name %q", continuation.Name)
+		}
+		names[continuation.Name] = true
+		target, err := parseCodeAddress(continuation.Address)
+		if err != nil || !containsCode(target) || targets[target] {
+			return fmt.Errorf("invalid or duplicate jump continuation address %q", continuation.Address)
+		}
+		targets[target] = true
+		for _, value := range continuation.Sites {
+			site, err := parseCodeAddress(value)
+			if err != nil || !containsCode(site) || branches[site] || site == target {
+				return fmt.Errorf("invalid or duplicate jump continuation site %q", value)
+			}
+			branches[site] = true
+		}
 	}
 	return nil
 }

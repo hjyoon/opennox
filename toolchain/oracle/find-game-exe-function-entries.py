@@ -70,10 +70,17 @@ SPELL_DURATION_CALLBACK_PUSHES = (
     0x4FD91F, 0x4FD924, 0x4FD929, 0x4FD949, 0x4FD950, 0x4FD974, 0x4FD9BB,
     0x4FD9C0, 0x4FD9C5, 0x4FD9E1, 0x4FD9E6,
 )
-# The voice reset installs refill, restart and completion procedures.
+# Stock audio setup installs the voice refill and completion procedures.
 AUDIO_VOICE_CALLBACK_WINDOWS = {
+    0x452580: (0x45263A,
+               "dca7465782577559404a95373fa378784fabd42a4653d4f21bc51de638e50d7f",
+               ((0x452610, 0x8C), (0x452620, 0x90), (0x452630, 0x94))),
     0x4BD7C0: (0x4BD7EB, "190c4453acb66acf323d26e4108af5a37d079be26a832d602f2035cba874ef55",
                ((0x4BD7CC, 0x114), (0x4BD7D7, 0x118), (0x4BD7E1, 0x11C))),
+}
+AUDIO_CONTEXT_CALLBACK_WINDOWS = {
+    0x4871C0: (0x487250, "43ae520c55c13ae8afac718d2222e52c97e89e779e6c47282f200a0f1efa1b17",
+               ((0x487246, 0xD8),)),
 }
 VQA_DECODER_OPEN = 0x55A7B0
 VQA_DECODER_SETUP = 0x55FC50
@@ -1555,6 +1562,8 @@ class EntrySearch:
         self.record_spell_accept_callbacks(start, end, reached)
         if audio_installation := AUDIO_VOICE_CALLBACK_WINDOWS.get(start):
             self.add_verified_callback_stores("audio_voice_callbacks", start, *audio_installation, reached)
+        if context_installation := AUDIO_CONTEXT_CALLBACK_WINDOWS.get(start):
+            self.add_verified_callback_stores("audio_context_callbacks", start, *context_installation, reached)
         if ui_installation := UI_ANIMATION_CALLBACK_STORES.get(start):
             self.add_verified_callback_stores("ui_animation_callbacks", *ui_installation, reached)
         if wall_installation := SAVED_WALL_CALLBACK_STORES.get(start):
@@ -1722,6 +1731,7 @@ def main():
     print(f"Plasma segment callback addresses: {sum('plasma_segment_callbacks' in row['references'] for row in entries)}")
     print(f"Menu animation callback addresses: {sum('menu_animation_callbacks' in row['references'] for row in entries)}")
     print(f"Audio voice callback addresses: {sum('audio_voice_callbacks' in row['references'] for row in entries)}")
+    print(f"Audio context callback addresses: {sum('audio_context_callbacks' in row['references'] for row in entries)}")
     print(f"Miles audio callback addresses: {sum('miles_audio_callbacks' in row['references'] for row in entries)}")
     print(f"Focus callback addresses: {sum('focus_callbacks' in row['references'] for row in entries)}")
     print(f"Global callback addresses: {sum('global_callbacks' in row['references'] for row in entries)}")

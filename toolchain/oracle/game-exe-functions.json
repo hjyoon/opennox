@@ -17002,6 +17002,13 @@
       "direct_call_site": "0x00487169"
     },
     {
+      "name": "refreshAudioContext_4873C0",
+      "address": "0x004873C0",
+      "size": 456,
+      "sha256": "bcdd46221ba56474fc421ac05e292a57ba309e980879fd3f0c94cd007df21bce",
+      "purpose": "Applies the refresh interval, updates mix timers and playing voices, and clears the timer update flags."
+    },
+    {
       "name": "SetAudioContextPlaybackFormat_487590",
       "address": "0x00487590",
       "size": 23,
@@ -63308,6 +63315,20 @@
       "purpose": "Assigns one voice and its refill callback and applies an initial delay above 33 ms when enabled. PE32 file offset 0x052580."
     },
     {
+      "name": "markAudioEventFinished_4526D0",
+      "address": "0x004526D0",
+      "size": 20,
+      "sha256": "c81001c4b7ba114be3d43206647ea5e8797c5bd0f71610559f77a57d998fd729",
+      "purpose": "Marks the voice's owning audio event finished and returns zero."
+    },
+    {
+      "name": "completeAudioEventBuffer_4526F0",
+      "address": "0x004526F0",
+      "size": 119,
+      "sha256": "0ce5937f53aa65e9b80a3a1e16acb96dad802abadf5ac0c87e20db04d83965ee",
+      "purpose": "Clears the started flag and advances to refill, a scheduled refill delay, or completion."
+    },
+    {
       "name": "refillAudioEventVoice_452770",
       "address": "0x00452770",
       "size": 148,
@@ -91104,6 +91125,30 @@
       "size": 13,
       "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
       "purpose": "Separates the next trade or shop routine from the preceding routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4526E4",
+      "address": "0x004526E4",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "Separates the audio callback from its adjacent routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_452767",
+      "address": "0x00452767",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "Separates the audio callback from its adjacent routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_487588",
+      "address": "0x00487588",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Separates the audio callback from its adjacent routine.",
       "executable_section": true
     }
   ],

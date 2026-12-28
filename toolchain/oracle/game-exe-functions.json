@@ -76210,6 +76210,145 @@
       "sha256": "64e846ed7572f0714beac5f8932568dea1033b264f70e7db7240dfa45244d8b6",
       "purpose": "Delegates lobby wait dialog dismissal to the common active modal handler.",
       "direct_call_site": "0x0040C28B"
+    },
+    {
+      "name": "findWestwoodGroupContainingChannel_41E6C0",
+      "address": "0x0041E6C0",
+      "size": 69,
+      "sha256": "5510ad6357361429ef9ff2ccd69f5b93eb06768cf9e1168157b531a0fc04e273",
+      "purpose": "Returns the channel group containing the case-insensitive channel name.",
+      "direct_call_site": "0x0041E71C"
+    },
+    {
+      "name": "refreshWestwoodChannelDirectoryRow_41E710",
+      "address": "0x0041E710",
+      "size": 58,
+      "sha256": "792e53deb6a05d8d3a15b0b9b5fa38fb781f166b22cab1121e732dfc54c08178",
+      "purpose": "Updates the channel row when its owning group matches the current directory group.",
+      "direct_call_site": "0x0041F2BA"
+    },
+    {
+      "name": "compareWestwoodChannelDirectoryRecords_41E8D0",
+      "address": "0x0041E8D0",
+      "size": 63,
+      "sha256": "618b0c5b38690c5c95bb26a2b82ae973e1d36256caa245763b5fd3c7676cd882",
+      "purpose": "Sorts channel records by their unsigned group value descending, then by their case-insensitive names.",
+      "direct_call_site": "0x0041EDF9"
+    },
+    {
+      "name": "copyASCIIWestwoodChannelName_41E910",
+      "address": "0x0041E910",
+      "size": 45,
+      "sha256": "c3a3d90b0d90b6c2e8406e6ff4ae48b753264b19ab8c268f502ffb63a03cbde9",
+      "purpose": "Copies ASCII bytes of a terminated channel name into the shared narrow buffer.",
+      "direct_call_site": "0x0041EDA1"
+    },
+    {
+      "name": "findWestwoodLobbyGroupByID_41E940",
+      "address": "0x0041E940",
+      "size": 35,
+      "sha256": "f4f3997f6164f7ee7b95e6be0bc0c9c9049d1a4dbe824dadbbfd6997bcb96849",
+      "purpose": "Finds the channel group with the requested ID whose product code is zero.",
+      "direct_call_site": "0x0041EEBD"
+    },
+    {
+      "name": "findWestwoodGroupByProduct_41E970",
+      "address": "0x0041E970",
+      "size": 28,
+      "sha256": "9dd5ad69db5af18da3f5ac19a875d126835538137fbfcdb5c3d5e5f59797965e",
+      "purpose": "Finds the first channel group with the requested product code.",
+      "direct_call_site": "0x0041ED09"
+    },
+    {
+      "name": "replaceWestwoodChannelDirectory_41EFB0",
+      "address": "0x0041EFB0",
+      "size": 180,
+      "sha256": "ecb4d03fa6eaffc4ccc8312ddf34b09f617a05f05fcb722beca743a61544cb08",
+      "purpose": "Rebuilds the channel directory from the linked response, restoring the prior selection by name or requesting the default lobby channel.",
+      "direct_call_site": "0x0040CD9F"
+    },
+    {
+      "name": "formatWestwoodLobbyRealmName_4469D0",
+      "address": "0x004469D0",
+      "size": 70,
+      "sha256": "c6e95b58a17d94e9510cfa960d08054b8838c4992b950f26130e306e039addca",
+      "purpose": "Returns the built-in realm label and appends its one-based instance number for additional realms.",
+      "direct_call_site": "0x0041EDBE"
+    },
+    {
+      "name": "setWestwoodLobbySlideCompletion_446AD0",
+      "address": "0x00446AD0",
+      "size": 14,
+      "sha256": "9afbec1d5ec7f726f65275b2c1a4aef56655b4c7b6e94678a7c661f5cf173cce",
+      "purpose": "Sets the lobby animation's outgoing completion callback after the correct slide has been selected.",
+      "direct_call_site": "0x0040CB3D"
+    },
+    {
+      "name": "insertWestwoodChannelDirectoryRow_4484D0",
+      "address": "0x004484D0",
+      "size": 114,
+      "sha256": "b72da0b6746a5825956b9b207f96083fc1416cd9dc6763d64b00498f969cf97d",
+      "purpose": "Inserts a formatted channel row at its existing index and selects it if it is the active channel.",
+      "direct_call_site": "0x0041E73F"
+    },
+    {
+      "name": "applyWestwoodGameListingLatency_43B0E0",
+      "address": "0x0043B0E0",
+      "size": 444,
+      "sha256": "254431539a73122d5cd718b992cb07c0763dc435e822947075ec42f7940b5768",
+      "purpose": "Applies the first reported latency to each pending game listing and updates its row, map icon or filtering state.",
+      "direct_call_site": "0x0040CD88"
+    },
+    {
+      "name": "setWestwoodGameListInsertionRow_43B2A0",
+      "address": "0x0043B2A0",
+      "size": 82,
+      "sha256": "98dfda52c40d7be4f0988857c0f3c9dba9550df9e574e3e773d04cbcead5071e",
+      "purpose": "Sets the pending insertion index for all six game list columns.",
+      "direct_call_site": "0x0043B1AE"
+    },
+    {
+      "name": "removeWestwoodGameListing_4A0540",
+      "address": "0x004A0540",
+      "size": 31,
+      "sha256": "fe911917353f56e5f87e031d7f7bc1d2f3d241d05ca78f7009497663178dc715",
+      "purpose": "Unlinks an owned game listing, destroys its associated map window and releases the listing.",
+      "direct_call_site": "0x0043B1D6"
+    },
+    {
+      "name": "westwoodGameListSortColumn_4A0560",
+      "address": "0x004A0560",
+      "size": 6,
+      "sha256": "306f6d771cf582b7fdbd4208fd745517a7a50291479972f18d6e414bab329f47",
+      "purpose": "Returns the currently selected game list sort column.",
+      "direct_call_site": "0x0043B174"
+    },
+    {
+      "name": "handleWestwoodInGameConnectionLoss_44B010",
+      "address": "0x0044B010",
+      "size": 210,
+      "sha256": "e3f2f6b9646861c8c8ae82b1803c98013c7596a89271c1d64c9d508cde50701b",
+      "purpose": "Routes a lost game connection to reconnect, quit, a centered dialog or a center message according to the game state.",
+      "direct_call_site": "0x0040CC61"
+    },
+    {
+      "name": "handleWestwoodConnectionLossDialog_44B0F0",
+      "address": "0x0044B0F0",
+      "size": 97,
+      "sha256": "3d60d3ac03f7db4adfbc6fd40cd1036d29d7a09fcf8839e2a7798f257454c189",
+      "purpose": "Handles disconnect dialog activation, confirmation and escape, updating or clearing the tracked window.",
+      "window_callback_registration": {
+        "push_site": "0x0044B075",
+        "call_site": "0x0044B07F"
+      }
+    },
+    {
+      "name": "insertWestwoodChannelDirectoryRecord_41ECB0",
+      "address": "0x0041ECB0",
+      "size": 495,
+      "sha256": "36669be9035783704b4bd7a684a7b2ce0a56cbff0fea727f80628d7681998674",
+      "direct_call_site": "0x0040C278",
+      "purpose": "Accepts the current product or lobby channel, copies and sorts the record, and updates counts and the visible directory row."
     }
   ],
   "data": [

@@ -75506,6 +75506,34 @@
       "size": 203,
       "sha256": "0438e659a4997b9f212f6d3441ddf68462b0dc347fb5a8f2fc0452632e808f8d",
       "purpose": "Expands classic Format80 commands with absolute long-copy offsets and stops at the output size or the end marker. Independent routine adjacent to the active variant dispatcher."
+    },
+    {
+      "name": "DrawVQAPalette2x2DecimatedIndexBlocks_56469E",
+      "address": "0x0056469E",
+      "size": 154,
+      "sha256": "c948d42637fca0768f74ab2897f1fd7a739e101718cd1b9f70174052d575787b",
+      "purpose": "Draws a 2-by-2 palette block from every other codebook row and column. A high index byte of 0xFF selects a solid palette index."
+    },
+    {
+      "name": "DrawVQAPacked4x2IndexBlocks_564834",
+      "address": "0x00564834",
+      "size": 176,
+      "sha256": "c4d9a4e3684f7b14a0dc14441d26c7c9f495b1622745c1f5afeb73780897313a",
+      "purpose": "Draws two four-pixel rows of packed WORD pixels. The high index bit selects a solid 15-bit value instead of a codebook entry."
+    },
+    {
+      "name": "DrawVQA2x8WordIndexBlocks_5648E4",
+      "address": "0x005648E4",
+      "size": 246,
+      "sha256": "7bdeb8cae82268042c5a33c1ef0729aa6b40d77bb8280377ec78cb33593dc2b7",
+      "purpose": "Draws eight two-pixel rows of WORD pixels from a 32-byte codebook entry. A high index byte of 0xFF duplicates the low byte into each pixel."
+    },
+    {
+      "name": "DrawVQA4x4WordIndexBlocks_5649DA",
+      "address": "0x005649DA",
+      "size": 228,
+      "sha256": "c594d8eab08eabde3b9dca84df21b219fd688c40d801ea32f1562643e58964f5",
+      "purpose": "Draws four four-pixel rows of WORD pixels from a 32-byte codebook entry, with the high-byte 0xFF solid variant."
     }
   ],
   "data": [

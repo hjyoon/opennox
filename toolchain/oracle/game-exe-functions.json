@@ -31674,6 +31674,83 @@
       "purpose": "the sole decoded direct rel32 call from the unpaused server game-tick sequence"
     },
     {
+      "name": "CheckPendingCoopSaveOnServerTick_4D2B5E",
+      "address": "0x004D2B5E",
+      "size": 13,
+      "sha256": "fcc41c447470ced27ff76a18280779fad73fbc68073fe6e02096b5221e5687a2",
+      "purpose": "Enter cooperative save processing only when a request is pending."
+    },
+    {
+      "name": "CheckHostEligibilityForCoopSave_4D2B6B",
+      "address": "0x004D2B6B",
+      "size": 74,
+      "sha256": "2f7b88e8e3ac258bedd30b842df3aa635a2d8e0cd523ec47f4df0b11dbcd5524",
+      "purpose": "Find the host's current unit and check its save eligibility and death state."
+    },
+    {
+      "name": "RunMapShutdownScriptsBeforeCoopSave_4D2BB5",
+      "address": "0x004D2BB5",
+      "size": 64,
+      "sha256": "d3d344a8aca5922399c3c52068a0f6284178847aa075d391db1225ee7e22c470",
+      "purpose": "Walk the live script list and run matching MapShutdown callbacks before saving."
+    },
+    {
+      "name": "WritePendingCoopSaveToLiveSlot_4D2BF5",
+      "address": "0x004D2BF5",
+      "size": 40,
+      "sha256": "fa75ee7574e9b2ad546bceb5939ca5ed5c4e536998cce8090edddf2a34150f49",
+      "purpose": "Get the selected save slot after script callbacks and write it within the map I/O phase."
+    },
+    {
+      "name": "ShowClientCoopSaveFailureDialog_4D2C1D",
+      "address": "0x004D2C1D",
+      "size": 77,
+      "sha256": "c532720c365b939fa102f0a21a2c7082d07fc7cd5be2f4cb51caf75f0f8d272f",
+      "purpose": "Show the localized cooperative save failure dialog for a game instance with a client."
+    },
+    {
+      "name": "ScheduleExitAfterSuccessfulCoopSave_4D2C6A",
+      "address": "0x004D2C6A",
+      "size": 75,
+      "sha256": "c7fa1a0635aef4029b17deacd136cb7e4194ef93ad15a00b7adbd10cd61981e3",
+      "purpose": "Find any previously saved exit map, set its restore state and schedule the exit map."
+    },
+    {
+      "name": "MoveHostToExitDestinationAfterFailedCoopSave_4D2CB5",
+      "address": "0x004D2CB5",
+      "size": 27,
+      "sha256": "04e0b90bf75e7a53df880d31dee5a06c79596f4959f129383a7d8916db662973",
+      "purpose": "Move the host to the exit coordinates when the save did not complete."
+    },
+    {
+      "name": "RetireCoopSaveRequestKeepingExit_4D2CD0",
+      "address": "0x004D2CD0",
+      "size": 13,
+      "sha256": "c42ca8511793e4665d84e0626512abd5aeb424d5b83af14d8cf6397e0f19d229",
+      "purpose": "Clear the request and retain the exit pointer for later cleanup."
+    },
+    {
+      "name": "TickCoopPauseAndStartRequestedShutdown_4D2CDD",
+      "address": "0x004D2CDD",
+      "size": 19,
+      "sha256": "935c9adeb9e8c0e258cd8230945aa4e47ca31c3c4eaeaaccadf6a0247239cf3d",
+      "purpose": "Run the timed pause update and initiate a requested shutdown."
+    },
+    {
+      "name": "FinishShutdownAfterQuitWait_4D2CF0",
+      "address": "0x004D2CF0",
+      "size": 40,
+      "sha256": "c5c4bae127481c4774b68dd09fc9a1c51029399be95e8a70010fca652ab20dee",
+      "purpose": "Finish a pending quit once more than five seconds of frames have elapsed."
+    },
+    {
+      "name": "AdvanceUnpausedServerFrameAndRunFrameChecks_4D2D18",
+      "address": "0x004D2D18",
+      "size": 20,
+      "sha256": "e12506b7c75268ff966501ec5faf9f3d29ccff8ce345706b187f73f7996ebb30",
+      "purpose": "Increment the server frame only while unpaused, then run the existing per-frame record check."
+    },
+    {
       "name": "initPlayersAfterMapTransition_4FC6D0_call_4D2D2C",
       "address": "0x004D2D2C",
       "size": 5,
@@ -33740,6 +33817,14 @@
       "size": 41,
       "sha256": "78b38588d54ef7ba717b10115039458df67f570a26f65d55fe9bf959d076b122",
       "purpose": "Copies the zero-terminated save slot name to 00750B20. PE32 file offset 0x0DB130."
+    },
+    {
+      "name": "GetSelectedCoopSaveSlotName_4DB160",
+      "address": "0x004DB160",
+      "size": 6,
+      "sha256": "a571231db17c2d6bf876de2f46db446fbc87ef0e508c29cfbe7515fbceedd5af",
+      "purpose": "Return the address of the current cooperative save slot name buffer.",
+      "direct_call_site": "0x004D2BFF"
     },
     {
       "name": "setCoopSaveRequest_4DB170",
@@ -96793,6 +96878,43 @@
       "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
       "purpose": "NOP alignment after the original loop state query.",
       "executable_section": true
+    },
+    {
+      "name": "coopSaveSlotRoutineAlignment_4DB159",
+      "address": "0x004DB159",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment following an original cooperative save slot helper.",
+      "executable_section": true
+    },
+    {
+      "name": "coopSaveSlotRoutineAlignment_4DB166",
+      "address": "0x004DB166",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment following an original cooperative save slot helper.",
+      "executable_section": true
+    },
+    {
+      "name": "coopSaveMapShutdownScriptName_5B71BC",
+      "address": "0x005B71BC",
+      "size": 12,
+      "sha256": "0d7e934665b12314ba8ef41b1be3cf1600f046323a28b866bfb2323fc11fa37e",
+      "purpose": "Match the map shutdown script names before the save."
+    },
+    {
+      "name": "coopSaveErrorDialogBodyKey_5B71F0",
+      "address": "0x005B71F0",
+      "size": 25,
+      "sha256": "55012c655205abd410da2a60a431503e4c3c61c400fee16b4642ad0d6deec1ff",
+      "purpose": "Look up the body of the original cooperative save failure dialog."
+    },
+    {
+      "name": "coopSaveErrorDialogTitleKey_5B7234",
+      "address": "0x005B7234",
+      "size": 25,
+      "sha256": "55012c655205abd410da2a60a431503e4c3c61c400fee16b4642ad0d6deec1ff",
+      "purpose": "Look up the title of the original cooperative save failure dialog."
     }
   ],
   "jump_continuations": [
@@ -97069,6 +97191,14 @@
         "0x004D2A3E"
       ],
       "purpose": "Discard the server options argument and continue shared server tick completion."
+    },
+    {
+      "name": "ResumeCoopSaveRequestCleanup_4D2CD0",
+      "address": "0x004D2CD0",
+      "sites": [
+        "0x004D2CB3"
+      ],
+      "purpose": "Continue the server tick by clearing the request after scheduling its exit map."
     }
   ],
   "allow_overlapping_ranges": true

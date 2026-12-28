@@ -19,7 +19,7 @@ func playerProtectionRandomConstants() *[5]float64 {
 	return memmap.PtrT[[5]float64](0x581450, 11344)
 }
 
-func nextPlayerProtectionRandom(state, constants *[5]float64) float64 {
+func nextPlayerProtectionRandom_56FE30(state, constants *[5]float64) float64 {
 	state[3], state[2], state[1] = state[2], state[1], state[0]
 	value := mulFloat64TowardZero(state[0], constants[4])
 	value = addFloat64TowardZero(value, mulFloat64TowardZero(state[2], constants[3]))
@@ -44,23 +44,23 @@ func seedPlayerProtectionRandom(state, constants *[5]float64, seed uint32) {
 		state[i] = float64(seed) * constants[0]
 	}
 	for range 19 {
-		nextPlayerProtectionRandom(state, constants)
+		nextPlayerProtectionRandom_56FE30(state, constants)
 	}
 }
 
-func seedPlayerProtectionRandomState(seed int32) {
+func seedPlayerProtectionRandomState_56FF00(seed int32) {
 	seedPlayerProtectionRandom(playerProtectionRandomState(), playerProtectionRandomConstants(), uint32(seed))
 	*playerProtectionRandomMinimum = 0
 	*memmap.PtrUint32(0x5D4594, 2516376) = 99
 	*playerProtectionRandomWidth = 100
 }
 
-func playerProtectionRandomRange(low, high int32) int32 {
+func playerProtectionRandomRange_56FF80(low, high int32) int32 {
 	*memmap.PtrUint32(0x5D4594, 2516376) = uint32(high)
 	*playerProtectionRandomMinimum = uint32(low)
 	width := uint32(high) - uint32(low) + 1
 	*playerProtectionRandomWidth = width
-	fraction := nextPlayerProtectionRandom(playerProtectionRandomState(), playerProtectionRandomConstants())
+	fraction := nextPlayerProtectionRandom_56FE30(playerProtectionRandomState(), playerProtectionRandomConstants())
 	value := uint32(x87TruncQwordLow(mulFloat64TowardZero(fraction, float64(width))))
 	return int32(uint32(low) + min(value, width))
 }

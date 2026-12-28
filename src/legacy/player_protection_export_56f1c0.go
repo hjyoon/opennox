@@ -84,11 +84,11 @@ func sub_56F720(first, second *C.int) {
 
 //export nox_xxx_unkDoubleSmth_56FE30
 func nox_xxx_unkDoubleSmth_56FE30() float64 {
-	return nextPlayerProtectionRandom(playerProtectionRandomState(), playerProtectionRandomConstants())
+	return nextPlayerProtectionRandom_56FE30(playerProtectionRandomState(), playerProtectionRandomConstants())
 }
 
 //export sub_56FF00
-func sub_56FF00(seed int32) { seedPlayerProtectionRandomState(seed) }
+func sub_56FF00(seed int32) { seedPlayerProtectionRandomState_56FF00(seed) }
 
 //export sub_56FF80
-func sub_56FF80(low, high int32) int32 { return playerProtectionRandomRange(low, high) }
+func sub_56FF80(low, high int32) int32 { return playerProtectionRandomRange_56FF80(low, high) }

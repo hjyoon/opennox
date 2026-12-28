@@ -69769,6 +69769,30 @@
       "direct_call_site": "0x004EFD6F"
     },
     {
+      "name": "nextPlayerProtectionRandom_56FE30",
+      "address": "0x0056FE30",
+      "size": 193,
+      "sha256": "8f7987dcf666644d311107793e321b85880e8bbcd0708511c95b6ecf1dd4dea3",
+      "purpose": "Returns the next value used by the original player stat record initializer.",
+      "direct_call_site": "0x0056FF52"
+    },
+    {
+      "name": "seedPlayerProtectionRandomState_56FF00",
+      "address": "0x0056FF00",
+      "size": 127,
+      "sha256": "bc48be03fa09435b8a4be55aac30668cf5a9c8725d0b36de7dd3b7f87e509243",
+      "purpose": "Initializes the state sampled by the player stat record bookkeeping.",
+      "direct_call_site": "0x0056F1C8"
+    },
+    {
+      "name": "playerProtectionRandomRange_56FF80",
+      "address": "0x0056FF80",
+      "size": 94,
+      "sha256": "f1e1bbc83cae88efba3a20a26dfba043a3c4bcf95cbb10b4c9575aebe9705431",
+      "purpose": "Returns a bounded value for the original player stat record bookkeeping.",
+      "direct_call_site": "0x0056F244"
+    },
+    {
       "name": "InitializeWindowsTextInputHelper_56FFE0",
       "address": "0x0056FFE0",
       "size": 144,
@@ -69839,6 +69863,14 @@
       "sha256": "4e6bcdce00f901057c5ef12a7b7478cb24ed934c45fa9255b2949af6fa0ac50f",
       "purpose": "Appends the supplied bits to the NXZ bit accumulator and flushes complete output words.",
       "direct_call_site": "0x0057E646"
+    },
+    {
+      "name": "floorCRTDouble_57F776",
+      "address": "0x0057F776",
+      "size": 207,
+      "sha256": "808c03ca9b46fe1a25031ecc9df80f7e2f7aa5ec7a80793a9865e2cc0f7fe47b",
+      "purpose": "Returns the input rounded down to an integer-valued double and handles CRT math exceptions.",
+      "direct_call_site": "0x0056FEC7"
     },
     {
       "name": "CheckCRTDebugStackPointer_57F845",

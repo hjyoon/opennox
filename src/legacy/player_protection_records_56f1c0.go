@@ -31,7 +31,7 @@ func playerProtectionCount() *uint16 {
 }
 
 func initializePlayerProtectionRecords_56F1C0() int32 {
-	seedPlayerProtectionRandomState(int32(time.Now().Unix()))
+	seedPlayerProtectionRandomState_56FF00(int32(time.Now().Unix()))
 	playerProtectionState.tail = nil
 	playerProtectionState.key = gameFrame()
 	playerProtectionState.head = nil
@@ -47,7 +47,7 @@ func initializePlayerProtectionRecords_56F1C0() int32 {
 }
 
 func nextPlayerProtectionMask_56F240() uint32 {
-	return uint32(playerProtectionRandomRange(1, -1))
+	return uint32(playerProtectionRandomRange_56FF80(1, -1))
 }
 
 func insertReservedPlayerProtectionRecords_56F250() int32 {

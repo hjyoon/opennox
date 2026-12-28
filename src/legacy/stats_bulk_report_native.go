@@ -11,6 +11,7 @@ typedef const void* nox_stats_const_data_t;
 import "C"
 
 import (
+	"slices"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -64,7 +65,7 @@ func nox_stats_packet_native_finish(head unsafe.Pointer, length, sequence *C.uin
 		payload := unsafe.Slice((*byte)(field.data), int(field.length))
 		ordered = append(ordered, statsField{name: field.name, kind: field.kind, data: payload})
 	}
-	packet := statsSerializeFields(ordered, (*uint32)(unsafe.Pointer(length)))
+	packet := statsSerializeFields(slices.All(ordered), (*uint32)(unsafe.Pointer(length)))
 	out := C.calloc(1, C.size_t(len(packet)))
 	copy(unsafe.Slice((*byte)(out), len(packet)), packet)
 	*sequence++

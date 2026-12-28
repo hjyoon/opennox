@@ -3,6 +3,7 @@ package legacy
 import (
 	"bytes"
 	"encoding/binary"
+	"iter"
 	"net"
 	"slices"
 	"strconv"
@@ -109,11 +110,12 @@ func (fields *statsFields) addHeader(name string, kind uint16, data []byte) {
 
 func (fields statsFields) packet(length *uint32) []byte {
 	// GAME.EXE prepends each field, so the newest field appears first.
-	slices.Reverse(fields)
-	return statsSerializeFields(fields, length)
+	return statsSerializeFields(slices.Backward(fields), length)
 }
 
-func statsSerializeFields(fields []statsField, length *uint32) []byte {
+// statsSerializeFields measures and writes fields in the order of the supplied
+// slice traversal, as GAME.EXE 0042C480 does with its linked list.
+func statsSerializeFields(fields iter.Seq2[int, statsField], length *uint32) []byte {
 	*length = 4
 	for _, field := range fields {
 		*length += uint32(8 + ((len(field.data) + 3) &^ 3))

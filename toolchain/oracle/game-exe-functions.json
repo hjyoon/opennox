@@ -68636,12 +68636,26 @@
       "direct_call_site": "0x0042ADE1"
     },
     {
+      "name": "decodeWestwoodStatsFields_42C370",
+      "address": "0x0042C370",
+      "size": 271,
+      "sha256": "965b0b390d7c0dcb0973d6359cd09a4dfccb8fb6fec63cfd450c5dcad88978db",
+      "purpose": "Read the two big-endian header words, copy each aligned field and convert numeric data to host order before prepending it."
+    },
+    {
       "name": "SerializeWestwoodStatsFields_42C480",
       "address": "0x0042C480",
       "size": 245,
       "sha256": "51c28fcdc2842e04a3571e56566e4d9751bccde3e54470d8d502703c5a23a4e7",
       "purpose": "Allocates the aligned packet, writes the header and fields in network byte order, and restores each field's host representation.",
       "direct_call_site": "0x0042B7F4"
+    },
+    {
+      "name": "constructWestwoodStatsByteField_42C7C0",
+      "address": "0x0042C7C0",
+      "size": 33,
+      "sha256": "09ed18cf7a696e97e90da08af5b9e1d5d3b8bc8a9ec6939ab6e6fe7201e941ac",
+      "purpose": "Initialize an empty payload pointer, assign a kind-one byte field and return its record."
     },
     {
       "name": "ConstructWestwoodStatsByte_42C7F0",
@@ -68658,6 +68672,20 @@
       "sha256": "4a4f65bd3ac84fe154586e33601f904351b021972d8ba5d3a23399904df90815",
       "purpose": "Initializes the record as a typed two-byte result field.",
       "direct_call_site": "0x0042B34E"
+    },
+    {
+      "name": "constructWestwoodStatsWordField_42C850",
+      "address": "0x0042C850",
+      "size": 33,
+      "sha256": "81a8f9b11540ec03662442a9186d27a4b1c8fed2e09b4b5bf8926744a14e3d55",
+      "purpose": "Initialize an empty payload pointer, assign a kind-four WORD field and return its record."
+    },
+    {
+      "name": "constructWestwoodStatsDwordField_42C880",
+      "address": "0x0042C880",
+      "size": 33,
+      "sha256": "37eb94320b792da714ba84850930067b21468c9d0b7e651df0240bfd4427eda1",
+      "purpose": "Initialize an empty payload pointer, assign a kind-five DWORD field and return its record."
     },
     {
       "name": "ConstructWestwoodStatsDword_42C8B0",
@@ -68884,6 +68912,14 @@
       "direct_call_site": "0x0057A49C"
     },
     {
+      "name": "assignWestwoodStatsByteField_42C940",
+      "address": "0x0042C940",
+      "size": 87,
+      "sha256": "d7e2603bde616d508bde2a2ae8d5a5e9c2d2e28b5a52a55684c0b05fb6de29f6",
+      "purpose": "Clear the old field and copy the tag and one data byte into a kind-one record.",
+      "direct_call_site": "0x0042C7D6"
+    },
+    {
       "name": "AssignWestwoodStatsByte_42C9A0",
       "address": "0x0042C9A0",
       "size": 87,
@@ -68898,6 +68934,22 @@
       "sha256": "47c5859101541fa62547cad666f7e5de850e18c4805a355d05bf7fd1599e59f3",
       "purpose": "Clears any prior payload and stores a tag and 16-bit value as field type 3.",
       "direct_call_site": "0x0042C836"
+    },
+    {
+      "name": "assignWestwoodStatsWordField_42CA60",
+      "address": "0x0042CA60",
+      "size": 87,
+      "sha256": "e1869dd5003584c468bc38a3855e6ebb49b641f510b253f8dcc5eaa9c4e56223",
+      "purpose": "Clear the old field and copy the tag and host-order WORD into a kind-four record.",
+      "direct_call_site": "0x0042C866"
+    },
+    {
+      "name": "assignWestwoodStatsDwordField_42CAC0",
+      "address": "0x0042CAC0",
+      "size": 87,
+      "sha256": "785f203db7691aa0ff5cf798ee8f629f6bf7b54c5ed655f92718ff7727d859ae",
+      "purpose": "Clear the old field and copy the tag and host-order DWORD into a kind-five record.",
+      "direct_call_site": "0x0042C896"
     },
     {
       "name": "AssignWestwoodStatsDword_42CB20",
@@ -68924,6 +68976,84 @@
       "direct_call_site": "0x0042C92B"
     },
     {
+      "name": "findWestwoodStatsField_42C580",
+      "address": "0x0042C580",
+      "size": 50,
+      "sha256": "44b313f3f898b928ff839ae029dec56f41453f64d79355b3a5d156382c275cfd",
+      "purpose": "Return the first field whose four-byte tag compares equal or return null.",
+      "direct_call_site": "0x0042C5C5"
+    },
+    {
+      "name": "readWestwoodStatsByte_42C5C0",
+      "address": "0x0042C5C0",
+      "size": 31,
+      "sha256": "421c5a2189dba76c316f9761c44c16570fb5a17cbe9030cd8cf9909fd019b353",
+      "purpose": "Copy one data byte from the matching tag and report whether it exists."
+    },
+    {
+      "name": "readWestwoodStatsByte_42C5E0",
+      "address": "0x0042C5E0",
+      "size": 31,
+      "sha256": "54006078c66049e3e020e043d42b19e6d7feb136e59c8c37ecedc628e43e1ebd",
+      "purpose": "Copy one data byte from the matching tag and report whether it exists."
+    },
+    {
+      "name": "readWestwoodStatsWord_42C600",
+      "address": "0x0042C600",
+      "size": 33,
+      "sha256": "ef0b4400a3acf83afbcc48856525e67c1956edb326e41cd9c34671b68c684bdd",
+      "purpose": "Copy a host-order WORD from the matching tag and report whether it exists."
+    },
+    {
+      "name": "readWestwoodStatsWord_42C630",
+      "address": "0x0042C630",
+      "size": 33,
+      "sha256": "df2ee8f4b3ea81de75aedfd6c2fb039a126fd68ff2e14da8895bb14c0ddeccd6",
+      "purpose": "Copy a host-order WORD from the matching tag and report whether it exists."
+    },
+    {
+      "name": "readWestwoodStatsDword_42C660",
+      "address": "0x0042C660",
+      "size": 31,
+      "sha256": "a381e384b0ec8628023b5deb7018411d7b240ecd8b914e3b9aeab9ec6e26a161",
+      "purpose": "Copy a host-order DWORD from the matching tag and report whether it exists."
+    },
+    {
+      "name": "readWestwoodStatsDword_42C680",
+      "address": "0x0042C680",
+      "size": 31,
+      "sha256": "e5778ea29350830c8f47f50b25b6f2e21247019ec553bd711ff2fe83ac51c1dd",
+      "purpose": "Copy a host-order DWORD from the matching tag and report whether it exists."
+    },
+    {
+      "name": "readWestwoodStatsString_42C6A0",
+      "address": "0x0042C6A0",
+      "size": 62,
+      "sha256": "d9401b758ae2bdcbca8870c30f0ec9c8a4ba53c1fd0643322e755236312e7478",
+      "purpose": "Copy the matching field's terminated string and report whether its tag exists."
+    },
+    {
+      "name": "readWestwoodStatsDword_42C6E0",
+      "address": "0x0042C6E0",
+      "size": 31,
+      "sha256": "fca9edde3fa4bc67ac88273408e1e10903485d94f5cb785a2916335ef7a4ed37",
+      "purpose": "Copy a host-order DWORD from the matching tag and report whether it exists."
+    },
+    {
+      "name": "readWestwoodStatsDword_42C700",
+      "address": "0x0042C700",
+      "size": 31,
+      "sha256": "26a02649cc2012dd2a358eebe8bead1c76ea3316e31e44661ce9ea32006daaa0",
+      "purpose": "Copy a host-order DWORD from the matching tag and report whether it exists."
+    },
+    {
+      "name": "readWestwoodStatsBlob_42C720",
+      "address": "0x0042C720",
+      "size": 75,
+      "sha256": "a5dfa0062f6b0a2951261fa52b2ec3d8482dd21f1e8d97a081b9e80e52c8b2d7",
+      "purpose": "Copy up to the supplied capacity from the matching field and publish its full length."
+    },
+    {
       "name": "ClearWestwoodStatsField_42C770",
       "address": "0x0042C770",
       "size": 69,
@@ -68938,6 +69068,13 @@
       "sha256": "7b58fd031198ae1848386614cd09046ecddce3dbe9095903a55b1658deb9de64",
       "purpose": "Uses the field-clearing routine to release the payload during list teardown.",
       "direct_call_site": "0x0042C342"
+    },
+    {
+      "name": "westwoodStatsFieldKind_42CC60",
+      "address": "0x0042CC60",
+      "size": 7,
+      "sha256": "2a41ade9182c58b03ef7191548d1becfd8daa74f9815b5b35b7b8262f6e214e3",
+      "purpose": "Return the field's unsigned 16-bit kind stored at offset four."
     },
     {
       "name": "ConvertWestwoodStatsFieldToNetworkOrder_42CC70",

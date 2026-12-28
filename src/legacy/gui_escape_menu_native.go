@@ -19,7 +19,7 @@ func nox_xxx_quitMenuCanAutoSave_445830() C.int {
 
 //export nox_xxx_menuGameOnButton_445840
 func nox_xxx_menuGameOnButton_445840(root *C.nox_window, event C.int, control *C.nox_window, unusedArg C.uintptr_t) C.int {
-	return C.int(handleEscapeMenuButton(asWindow(root), int(event), asWindow(control)))
+	return C.int(handleEscapeMenuButton_445840(asWindow(root), int(event), asWindow(control)))
 }
 
 //export sub_445C40

@@ -122,7 +122,7 @@ func InitializeTradeWindow_4C09D0() int {
 
 func clientTradeWindowEvent(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	sender, _ := ev.EventArgsC()
-	return gui.RawEventResp(handleTradeButton(ev.EventCode(), AsWindowP(alloc.PointerFromNativeWord(sender))))
+	return gui.RawEventResp(handleTradeButton_4C0C90(ev.EventCode(), AsWindowP(alloc.PointerFromNativeWord(sender))))
 }
 
 func clientTradeWindowInput(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {

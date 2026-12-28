@@ -60,7 +60,7 @@ func TestServerAccessPasswordEditUsesPublishedField4555E9(t *testing.T) {
 			}
 			binary.LittleEndian.PutUint16(want[field+2*len(units):], 0)
 			gui.SetEntryFieldValue(entry, tc.input)
-			handleServerAccessEvent(gui.EventEntryCommit, uintptr(unsafe.Pointer(entry)), 0)
+			handleServerAccessEvent_454BA0(gui.EventEntryCommit, uintptr(unsafe.Pointer(entry)), 0)
 			if !bytes.Equal(region, want) {
 				t.Fatal("server access edit wrote outside the expected password prefix or missed its terminator")
 			}

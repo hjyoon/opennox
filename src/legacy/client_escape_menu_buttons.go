@@ -9,14 +9,14 @@ import (
 
 func EscapeMenuButton(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	sender, _ := event.EventArgsC()
-	return gui.RawEventResp(handleEscapeMenuButton(win, event.EventCode(), AsWindowP(alloc.PointerFromNativeWord(sender))))
+	return gui.RawEventResp(handleEscapeMenuButton_445840(win, event.EventCode(), AsWindowP(alloc.PointerFromNativeWord(sender))))
 }
 
 func escapeMenuDescription(key string) string {
 	return alloc.GoString16(loadLocalizedString(key, escapeMenuStringsFile))
 }
 
-func handleEscapeMenuButton(root *gui.Window, event int, control *gui.Window) int {
+func handleEscapeMenuButton_445840(root *gui.Window, event int, control *gui.Window) int {
 	if event != 16391 {
 		return 0
 	}

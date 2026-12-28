@@ -202,7 +202,7 @@ func TestWestwoodLobbyPublicEntryMatchesOriginal446F80(t *testing.T) {
 			defer st.anim.Free()
 			defer st.cancelRequest()
 			st.anim.SetState(gui.AnimInDone)
-			root.SetMessageProc(st.proc)
+			root.SetMessageProc(st.handleWestwoodLobbyEvent_447CC0)
 			gui.SetEntryFieldValue(entry, tc.Text)
 			root.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntryCommit, 0, 0))
 			if got := gui.EntryFieldValue(entry); got != "" {

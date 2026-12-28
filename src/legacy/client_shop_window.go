@@ -108,7 +108,7 @@ func InitializeShopWindow_478110() int {
 
 func clientShopWindowEvent(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	sender, value := ev.EventArgsC()
-	return gui.RawEventResp(handleShopEvent(ev.EventCode(), sender, value))
+	return gui.RawEventResp(handleShopEvent_478480(ev.EventCode(), sender, value))
 }
 
 func clientShopWindowInput(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
@@ -126,7 +126,7 @@ func showInventoryRepair() int32 {
 	return openInventoryTray_467BB0()
 }
 
-func handleShopEvent(event int, sender, value uintptr) int {
+func handleShopEvent_478480(event int, sender, value uintptr) int {
 	storage := clientItemStorageNative
 	if event == 16393 {
 		storage.shopScroll = shopScrollLimit - uint32(value)

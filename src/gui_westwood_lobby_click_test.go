@@ -59,7 +59,7 @@ func TestWestwoodLobbyChannelClicksMatchOriginal447CC0(t *testing.T) {
 			defer st.anim.Free()
 			defer st.cancelRequest()
 			st.anim.SetState(gui.AnimInDone)
-			root.SetMessageProc(st.proc)
+			root.SetMessageProc(st.handleWestwoodLobbyEvent_447CC0)
 			for i := range 8 {
 				st.rooms = append(st.rooms, xwis.Room{ID: fmt.Sprintf("#lobby_%d", i), Name: fmt.Sprintf("Room %d", i)})
 			}

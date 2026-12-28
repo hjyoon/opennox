@@ -33,7 +33,7 @@ func sub_4C0630(win *nox_window, event C.int, packed, unused C.uintptr_t) C.int 
 
 //export sub_4C0C90
 func sub_4C0C90(win *nox_window, event C.int, arg, unused C.uintptr_t) C.int {
-	return C.int(handleTradeButton(int(event), AsWindowP(alloc.PointerFromNativeWord(uintptr(arg)))))
+	return C.int(handleTradeButton_4C0C90(int(event), AsWindowP(alloc.PointerFromNativeWord(uintptr(arg)))))
 }
 
 //export nox_xxx_closeP2PTradeWnd_4C12A0

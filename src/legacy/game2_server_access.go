@@ -35,7 +35,7 @@ func sub_454A90(w *C.nox_window, d *C.nox_window_data) C.int {
 
 //export nox_xxx_windowAccessProc_454BA0
 func nox_xxx_windowAccessProc_454BA0(unused1 *C.nox_window, event C.int, a, b C.uintptr_t) C.int {
-	handleServerAccessEvent(int(event), uintptr(a), uintptr(b))
+	handleServerAccessEvent_454BA0(int(event), uintptr(a), uintptr(b))
 	return 0
 }
 

@@ -147,7 +147,7 @@ func showWestwoodOnline() bool {
 	st.profiles, _ = loadWestwoodProfiles(st.profilePath)
 	westwoodScrollbar(root, st.list, 1710, 1711, 1709)
 	st.refreshLogins()
-	root.SetMessageProc(st.proc)
+	root.SetMessageProc(st.handleWestwoodLoginWindowEvent_44AB30)
 	root.SetInputProc(st.key)
 	st.name.SetInputProc(westwoodEntryKeys(st.password))
 	st.password.SetInputProc(westwoodEntryKeys(st.name))
@@ -251,7 +251,7 @@ func startWestwoodLoginReturn_43C2A7(current gui.StateID, animation *gui.Anim) {
 	}
 }
 
-func (st *westwoodOnlineScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+func (st *westwoodOnlineScreen) handleWestwoodLoginWindowEvent_44AB30(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	if st.anim.State() != gui.AnimInDone || st.dialog != nil || st.attempt != nil || hasModalDialog_44A4A0() {
 		return nil
 	}

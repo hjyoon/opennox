@@ -179,10 +179,10 @@ func encodeRuleListFilename(title *uint16, suffixOffset uintptr) string {
 
 func serverRuleListEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	first, second := event.EventArgsC()
-	return gui.RawEventResp(handleRuleListEvent(event.EventCode(), first, second))
+	return gui.RawEventResp(handleRuleListEvent_4CF060(event.EventCode(), first, second))
 }
 
-func handleRuleListEvent(event int, control, arg uintptr) int {
+func handleRuleListEvent_4CF060(event int, control, arg uintptr) int {
 	if event > gui.EventControlActivated {
 		if event == gui.EventListSelection && control > 1 {
 			AsWindowP(alloc.PointerFromNativeWord(control)).ID()

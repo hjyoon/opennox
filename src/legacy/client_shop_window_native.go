@@ -38,7 +38,7 @@ func sub_478110() C.int { return C.int(InitializeShopWindow_478110()) }
 
 //export sub_478480
 func sub_478480(win *nox_window, event C.int, arg, value C.uintptr_t) C.int {
-	return C.int(handleShopEvent(int(event), uintptr(arg), uintptr(value)))
+	return C.int(handleShopEvent_478480(int(event), uintptr(arg), uintptr(value)))
 }
 
 //export sub_478650

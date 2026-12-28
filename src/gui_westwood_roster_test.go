@@ -363,6 +363,6 @@ func newWestwoodRosterTestScreen(t *testing.T) (*westwoodLobbyScreen, *gui.Windo
 	t.Cleanup(st.anim.Free)
 	t.Cleanup(st.cancelRequest)
 	st.anim.SetState(gui.AnimInDone)
-	root.SetMessageProc(st.proc)
+	root.SetMessageProc(st.handleWestwoodLobbyEvent_447CC0)
 	return st, list, entry
 }

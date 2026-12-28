@@ -14,7 +14,7 @@ import (
 
 func serverAccessEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	first, second := event.EventArgsC()
-	handleServerAccessEvent(event.EventCode(), first, second)
+	handleServerAccessEvent_454BA0(event.EventCode(), first, second)
 	return gui.RawEventResp(0)
 }
 
@@ -39,7 +39,7 @@ func drawServerAccessTab(win *gui.Window, draw *gui.WindowData) int {
 	return 1
 }
 
-func handleServerAccessEvent(event int, a, b uintptr) {
+func handleServerAccessEvent_454BA0(event int, a, b uintptr) {
 	s := serverAccessWindows
 	switch event {
 	case 16387:

@@ -162,7 +162,7 @@ func (st *westwoodLobbyScreen) show() bool {
 		st.previousTabWidth = render.TabWidth()
 		render.SetTabWidth(westwoodLobbyTabWidth)
 	}
-	root.SetMessageProc(st.proc)
+	root.SetMessageProc(st.handleWestwoodLobbyEvent_447CC0)
 	root.SetInputProc(handleMenuEscape_4A18E0)
 	root.AddCleanup(func() {
 		if st.root == root {
@@ -665,7 +665,7 @@ func (st *westwoodLobbyScreen) poll() {
 	}
 }
 
-func (st *westwoodLobbyScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+func (st *westwoodLobbyScreen) handleWestwoodLobbyEvent_447CC0(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	if st.anim.State() != gui.AnimInDone || st.dialog != nil || hasModalDialog_44A4A0() {
 		return nil
 	}

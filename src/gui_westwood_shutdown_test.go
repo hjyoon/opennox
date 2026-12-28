@@ -136,7 +136,7 @@ func TestWestwoodBrowserPhasesMatchOriginal(t *testing.T) {
 				screen := &westwoodLobbyScreen{root: root, anim: anim}
 				games := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 40, 20, nil)
 				games.SetID(westwoodLobbyGames)
-				screen.proc(root, &WindowControlActivated{Control: games})
+				screen.handleWestwoodLobbyEvent_447CC0(root, &WindowControlActivated{Control: games})
 				if anim.State() != gui.AnimOut {
 					t.Error("Games did not start the lobby slide out")
 				}

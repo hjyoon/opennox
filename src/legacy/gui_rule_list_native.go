@@ -41,5 +41,5 @@ func ruleListFilename(title *wchar2_t, suffixOffset uintptr) (*C.nox_cgo_const_c
 
 //export sub_4CF060
 func sub_4CF060(win *nox_window, event C.uint, control *nox_window, eventArg C.uintptr_t) C.int {
-	return C.int(handleRuleListEvent(int(event), uintptr(unsafe.Pointer(control)), uintptr(eventArg)))
+	return C.int(handleRuleListEvent_4CF060(int(event), uintptr(unsafe.Pointer(control)), uintptr(eventArg)))
 }

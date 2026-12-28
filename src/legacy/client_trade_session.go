@@ -150,7 +150,7 @@ func finishTradeDrag(point ntype.Point32) {
 	storage.tradeDragged, storage.tradeSource = nil, nil
 }
 
-func handleTradeButton(event int, control *gui.Window) int {
+func handleTradeButton_4C0C90(event int, control *gui.Window) int {
 	if event == gui.EventControlActivated {
 		id := control.ID()
 		Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)

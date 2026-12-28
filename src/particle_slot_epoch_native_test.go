@@ -52,7 +52,7 @@ func TestParticleSlotEpochNativeInitClearsRawRecord(t *testing.T) {
 	defer owner.Free()
 	p := owner.newParticleEffect_4AF990(image.Pt(3, 5), 1, 4, color.White)
 	p.horizontalOffset, p.horizontalVelocity, p.horizontalScale = 17, 19, 23
-	p.free()
+	p.freeParticleEffectSlot_4AFA40()
 	owner.Init(nil)
 	raw := owner.allocateParticleSlot_4B01B0()
 	assertParticleRegistration4B01B0(t, &owner, raw)

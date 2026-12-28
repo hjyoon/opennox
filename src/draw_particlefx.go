@@ -45,7 +45,7 @@ func (pfx *partFXes) particleForHandle(handle unsafe.Pointer) *particleFx {
 type particleFx struct {
 	pfx            *partFXes
 	handle         unsafe.Pointer
-	image          *noxrender.Image    // 0, 0
+	image          *noxrender.Image    // PE32 +0x00. Sprite image set by 004AFAF0.
 	rendPart       *noxrender.Particle // 1, 4
 	followDrawable *client.Drawable    // PE32 +0x08. Set by 004AFB10. Follow the drawable's position deltas.
 	spriteDrawable *client.Drawable    // PE32 +0x0C. Sprite created for the particle by 004AFE20.
@@ -57,17 +57,17 @@ type particleFx struct {
 	z              int                 // 9, 36
 	ageTicks       int                 // PE32 +0x28. Incremented by the update callbacks.
 	delayTicks     int                 // PE32 +0x2C. Movement delay set by 004AFB90.
-	ticksLeft      int                 // 12, 48
-	ticksTotal     int                 // 13, 52
+	ticksLeft      int                 // PE32 +0x30. Remaining lifetime set by 004AFBA0.
+	ticksTotal     int                 // PE32 +0x34. Initial lifetime set by 004AFBA0.
 	flags          uint32              // 14, 56
 	//bufferInd  int                     // 15, 60
 	pointSize              int                    // 16, 64
 	horizontalOffset       int                    // PE32 +0x44. Horizontal oscillation offset initialized by 004AEFEA.
 	horizontalVelocity     int                    // PE32 +0x48. Velocity of the horizontal oscillation.
 	horizontalScale        int                    // PE32 +0x4C. Type 1 horizontal spread increases by 256 per update.
-	x16                    int                    // 20, 80
-	y16                    int                    // 21, 84
-	z16                    int                    // 22, 88
+	x16                    int                    // PE32 +0x50. Signed 16.16 world X read by 004AFCD0.
+	y16                    int                    // PE32 +0x54. Signed 16.16 world Y read by 004AFCD0.
+	z16                    int                    // PE32 +0x58. Signed 16.16 elevation read by 004AFCD0.
 	velocityX16            int                    // PE32 +0x5C. 16.16 velocity components set by 004AFBB0.
 	velocityY16            int                    // PE32 +0x60.
 	velocityZ16            int                    // PE32 +0x64.
@@ -92,9 +92,9 @@ func (p *particleFx) C() unsafe.Pointer {
 	return p.handle
 }
 
-// free clears an active slot and its emitter as in GAME.EXE 004AFA40
-// (PE32 0x0AFA40). Go releases the drawable link only if it still owns it.
-func (p *particleFx) free() {
+// freeParticleEffectSlot_4AFA40 clears an active slot and its emitter.
+// GAME.EXE PE32 file offset 0x0AFA40. Go also clears the drawable link if this slot owns it.
+func (p *particleFx) freeParticleEffectSlot_4AFA40() {
 	if p == nil {
 		return
 	}
@@ -199,7 +199,7 @@ func (p *particleFx) drawAndUpdate_4AFD66() {
 		p.drawFunc(p)
 	}
 	if p.updateFunc != nil && !p.updateFunc(p) {
-		p.free()
+		p.freeParticleEffectSlot_4AFA40()
 	}
 }
 
@@ -219,7 +219,7 @@ func (pfx *partFXes) advanceParticleEmitters_4AFDC3() {
 		}
 		controller := it.controller
 		it.emit = nil
-		controller.free()
+		controller.freeParticleEffectSlot_4AFA40()
 		it.controller = nil
 	}
 }

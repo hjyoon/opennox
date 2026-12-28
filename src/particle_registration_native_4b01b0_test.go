@@ -38,7 +38,7 @@ func TestParticleRegistrationOriginal4B01B0FreshAllocators(t *testing.T) {
 		if len(owner.byHandle) != 1 {
 			t.Fatal("fresh raw allocator registered more than one slot")
 		}
-		p.free()
+		p.freeParticleEffectSlot_4AFA40()
 		if len(owner.byHandle) != 0 {
 			t.Fatal("raw particle free did not unregister the slot")
 		}
@@ -57,7 +57,7 @@ func TestParticleRegistrationOriginal4B01B0FreshAllocators(t *testing.T) {
 				t.Fatal("registration consumed either original RNG stream")
 			}
 			handle := p.handle
-			p.free()
+			p.freeParticleEffectSlot_4AFA40()
 			if owner.particleForHandle(handle) != nil || len(owner.byHandle) != 0 {
 				t.Fatal("real factory particle free retained an active handle")
 			}
@@ -89,7 +89,7 @@ func TestParticleRegistrationOriginal4B01B0SimultaneousOwners(t *testing.T) {
 				t.Fatal("native handle was incorrectly registered to a different owner")
 			}
 			handle := p.handle
-			p.free()
+			p.freeParticleEffectSlot_4AFA40()
 			if owners[i].particleForHandle(handle) != nil || len(owners[i].byHandle) != 31-j {
 				t.Fatal("one particle free damaged neighboring active slots")
 			}
@@ -120,7 +120,7 @@ func TestParticleRegistrationOriginal4B01B0RealPoolReuse(t *testing.T) {
 			t.Fatal("reused factory did not reset original fields or register exactly one slot")
 		}
 		handle := p.handle
-		p.free()
+		p.freeParticleEffectSlot_4AFA40()
 		if owner.particleForHandle(handle) != nil || len(owner.byHandle) != 0 {
 			t.Fatal("pool return retained an active slot")
 		}

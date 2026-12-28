@@ -112,11 +112,11 @@ func TestParticleSweepOriginal4AFD40Dynamic(t *testing.T) {
 				mutated = true
 				switch tc.name {
 				case "reuse-before-current":
-					slots[0].free()
+					slots[0].freeParticleEffectSlot_4AFA40()
 				case "replace-future", "remove-future":
-					slots[3].free()
+					slots[3].freeParticleEffectSlot_4AFA40()
 				case "replace-current":
-					slots[1].free()
+					slots[1].freeParticleEffectSlot_4AFA40()
 				case "activate-future-hole-gc":
 					runtime.GC()
 				}
@@ -128,7 +128,7 @@ func TestParticleSweepOriginal4AFD40Dynamic(t *testing.T) {
 				slots[i] = particleSweepTrace4AFD40(pfx, i, &trace, change)
 			}
 			if tc.name == "activate-future-hole" || tc.name == "activate-future-hole-gc" {
-				slots[2].free()
+				slots[2].freeParticleEffectSlot_4AFA40()
 			}
 			pfx.Draw()
 			if !mutated || !slices.Equal(trace, tc.first) {

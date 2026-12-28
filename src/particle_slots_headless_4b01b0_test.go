@@ -35,7 +35,7 @@ func TestParticleSlotsOriginal4B01B0HeadlessReuse(t *testing.T) {
 			owner.Draw()
 			presentParticleRegistration4B01B0(t, pix, win, sc, want, 0)
 			for _, index := range tc.free {
-				slots[index].free()
+				slots[index].freeParticleEffectSlot_4AFA40()
 			}
 			for i, index := range tc.want {
 				p := owner.newParticleEffect_4AF990(image.Pt(71+index*20, 101), 1, 3, color.White)

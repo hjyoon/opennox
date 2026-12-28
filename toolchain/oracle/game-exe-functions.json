@@ -14492,6 +14492,13 @@
       "direct_call_site": "0x0048E98D"
     },
     {
+      "name": "ExtrapolateSimpleAndComplexDrawables_45A750",
+      "address": "0x0045A750",
+      "size": 233,
+      "sha256": "7ec19db136ed8af2c6f84805e69defda5e32dd8c295accb1b3f6bc34a27d2eee",
+      "purpose": "Walk the drawable list and extrapolate recent Simple and Complex positions with per-axis displacement thresholds."
+    },
+    {
       "name": "ApplyDrawableLightOverrides_45A840",
       "address": "0x0045A840",
       "size": 330,
@@ -20006,6 +20013,20 @@
       "direct_call_site": "0x00444CA3"
     },
     {
+      "name": "FreeParticleEffectsFollowingDrawable_4AFA70",
+      "address": "0x004AFA70",
+      "size": 117,
+      "sha256": "84d94cf06c2bfbeb34050f16ffcd5ad14459aacbdd7777aa27ef28e204fe37fa",
+      "purpose": "Visit active particle slots and free those whose followed drawable matches the argument."
+    },
+    {
+      "name": "SetParticleSpriteImage_4AFAF0",
+      "address": "0x004AFAF0",
+      "size": 11,
+      "sha256": "8acd8633d95f58b17018643131f04ef6529073d0a4d575648eed94bcf198e93a",
+      "purpose": "Set the sprite image drawn by the particle."
+    },
+    {
       "name": "SetParticleRenderState_4AFB00",
       "address": "0x004AFB00",
       "size": 12,
@@ -20054,12 +20075,33 @@
       "direct_call_site": "0x004AF5DD"
     },
     {
+      "name": "SetParticleExpireCallback_4AFB80",
+      "address": "0x004AFB80",
+      "size": 15,
+      "sha256": "6de7ef4ee4fb9b80b5b89127777ce3686cd176a44f6b3dbf87eaffa6ba43add4",
+      "purpose": "Store the callback invoked when the particle lifetime ends."
+    },
+    {
       "name": "SetParticleMovementDelay_4AFB90",
       "address": "0x004AFB90",
       "size": 12,
       "sha256": "9b45eeaaf3bbf9206edee85cd76c87f8a2b6223a8ec2ce25cc2e2390ce229384",
       "purpose": "Sets the number of ticks before particle movement starts.",
       "direct_call_site": "0x004AF009"
+    },
+    {
+      "name": "SetParticleLifetime_4AFBA0",
+      "address": "0x004AFBA0",
+      "size": 15,
+      "sha256": "2db09cd22c1833d3e1edd7fa242230ac75d1ef35935a0e614f1fe9409d2bd4b7",
+      "purpose": "Set both remaining ticks and original lifetime."
+    },
+    {
+      "name": "SetParticleVelocity_4AFBB0",
+      "address": "0x004AFBB0",
+      "size": 26,
+      "sha256": "1a7711b00815a977f4752febbfb026defce40730d2fe4409c053fbafec64e97f",
+      "purpose": "Store all three fixed-point velocity components."
     },
     {
       "name": "SetParticleVelocityX_4AFBD0",
@@ -20086,6 +20128,34 @@
       "direct_call_site": "0x004AF57E"
     },
     {
+      "name": "SetParticleVelocityScales_4AFC00",
+      "address": "0x004AFC00",
+      "size": 26,
+      "sha256": "8e2c352d3d9fc1ce865f52b70599957f559a155e838b276f5849c6e53b4110d2",
+      "purpose": "Store all three fixed-point velocity multipliers."
+    },
+    {
+      "name": "SetParticleVelocityScaleX_4AFC20",
+      "address": "0x004AFC20",
+      "size": 12,
+      "sha256": "5b576dfefe35f285ebcff08b137264d9b73b7ab0e53020f1707e36737fe0dbc3",
+      "purpose": "Store the horizontal X velocity multiplier."
+    },
+    {
+      "name": "SetParticleVelocityScaleY_4AFC30",
+      "address": "0x004AFC30",
+      "size": 12,
+      "sha256": "f12c56899331a3234afd755a0b9431e64b4cd2013ec330fc82ad826022ca7aa2",
+      "purpose": "Store the horizontal Y velocity multiplier."
+    },
+    {
+      "name": "SetParticleVelocityScaleZ_4AFC40",
+      "address": "0x004AFC40",
+      "size": 12,
+      "sha256": "057c4298db92e41f65f2079fb936036cf7ec0dbfd8366e18e556e86994f7638e",
+      "purpose": "Store the vertical velocity multiplier."
+    },
+    {
       "name": "SetParticleVerticalAcceleration_4AFC50",
       "address": "0x004AFC50",
       "size": 12,
@@ -20100,6 +20170,13 @@
       "sha256": "5f7e4fd3b9cf6e140e82aa2cbf4e3ca87f236b0bdf0a8d02f7fb47635749f8ba",
       "purpose": "Toggles the bounce flag and stores the velocity damping factor.",
       "direct_call_site": "0x004AF54B"
+    },
+    {
+      "name": "SyncParticleIntegralPosition_4AFCD0",
+      "address": "0x004AFCD0",
+      "size": 32,
+      "sha256": "118eaf57ab3392562e54192ac438c3942b320d6ad3050eb630c3f25321bb7d6a",
+      "purpose": "Copy the integer parts of the three signed fixed-point coordinates."
     },
     {
       "name": "RegisterParticleEmitter_4AFCF0",
@@ -97755,6 +97832,134 @@
       "size": 10,
       "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
       "purpose": "NOP alignment after the original AUD definition parser.",
+      "executable_section": true
+    },
+    {
+      "name": "particleAndDrawableAlignment_4AFA6F",
+      "address": "0x004AFA6F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between the original effect and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "particleAndDrawableAlignment_4AFAE5",
+      "address": "0x004AFAE5",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment between the original effect and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "particleAndDrawableAlignment_4AFAFB",
+      "address": "0x004AFAFB",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment between the original effect and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "particleAndDrawableAlignment_4AFB7C",
+      "address": "0x004AFB7C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment between the original effect and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "particleAndDrawableAlignment_4AFB8F",
+      "address": "0x004AFB8F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between the original effect and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "particleAndDrawableAlignment_4AFB9C",
+      "address": "0x004AFB9C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment between the original effect and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "particleAndDrawableAlignment_4AFBAF",
+      "address": "0x004AFBAF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between the original effect and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "particleAndDrawableAlignment_4AFBCA",
+      "address": "0x004AFBCA",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment between the original effect and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "particleAndDrawableAlignment_4AFBFC",
+      "address": "0x004AFBFC",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment between the original effect and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "particleAndDrawableAlignment_4AFC1A",
+      "address": "0x004AFC1A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment between the original effect and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "particleAndDrawableAlignment_4AFC2C",
+      "address": "0x004AFC2C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment between the original effect and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "particleAndDrawableAlignment_4AFC3C",
+      "address": "0x004AFC3C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment between the original effect and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "particleAndDrawableAlignment_4AFC4C",
+      "address": "0x004AFC4C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment between the original effect and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "particleAndDrawableAlignment_4AFCCA",
+      "address": "0x004AFCCA",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment between the original effect and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "particleAndDrawableAlignment_45A74C",
+      "address": "0x0045A74C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment between the original effect and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "particleAndDrawableAlignment_45A839",
+      "address": "0x0045A839",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment between the original effect and drawable routines.",
       "executable_section": true
     }
   ],

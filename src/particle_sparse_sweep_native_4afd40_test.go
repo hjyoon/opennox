@@ -68,11 +68,11 @@ func TestParticleSparseSweepOriginal4AFD40Dynamic(t *testing.T) {
 				mutated = true
 				switch tc.name {
 				case "reuse-before-current":
-					slots[0].free()
+					slots[0].freeParticleEffectSlot_4AFA40()
 				case "replace-future", "remove-future":
-					slots[3].free()
+					slots[3].freeParticleEffectSlot_4AFA40()
 				case "replace-current":
-					slots[1].free()
+					slots[1].freeParticleEffectSlot_4AFA40()
 				}
 				if tc.name != "remove-future" {
 					particleSparseGap4AFD40(4096)
@@ -84,7 +84,7 @@ func TestParticleSparseSweepOriginal4AFD40Dynamic(t *testing.T) {
 				particleSparseGap4AFD40(4096)
 			}
 			if tc.name == "activate-future-hole" {
-				slots[2].free()
+				slots[2].freeParticleEffectSlot_4AFA40()
 			}
 			owner.Draw()
 			if !mutated || !slices.Equal(trace, tc.first) {

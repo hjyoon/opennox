@@ -43,7 +43,7 @@ func TestParticleSlotsOriginal4B01B0LowestInactive(t *testing.T) {
 				ids[i] = slots[i].handle
 			}
 			for _, index := range tc.freed {
-				slots[index].free()
+				slots[index].freeParticleEffectSlot_4AFA40()
 			}
 			if len(owner.byHandle) != 6-len(tc.freed) {
 				t.Fatal("real free retained an active slot")
@@ -97,7 +97,7 @@ func TestParticleSlotsOriginal4B01B0GrowthAndLowHoleReuse(t *testing.T) {
 			}
 			middle := count / 2
 			for _, index := range []int{count - 1, 0, middle} {
-				slots[index].free()
+				slots[index].freeParticleEffectSlot_4AFA40()
 			}
 			for _, index := range []int{0, middle, count - 1} {
 				p := owner.newParticleEffect_4AF990(image.Pt(index, 99), 0, 13, color.White)
@@ -127,7 +127,7 @@ func TestParticleSlotsOriginal4B01B0SurviveNativeGC(t *testing.T) {
 		ids[i] = slots[i].handle
 	}
 	for _, index := range []int{31, 17, 3, 0} {
-		slots[index].free()
+		slots[index].freeParticleEffectSlot_4AFA40()
 	}
 	// Real garbage collection is an explicit native-runtime stimulus, not a
 	// replacement allocator, a GC policy override, or a substituted result.
@@ -158,7 +158,7 @@ func TestParticleSlotsOriginal4B01B0IsolatedOwnersAndReset(t *testing.T) {
 		}
 	}
 	for i := range owners {
-		slots[i][0].free()
+		slots[i][0].freeParticleEffectSlot_4AFA40()
 		p := owners[i].newParticleEffect_4AF990(image.Pt(9, i), 0, 2, color.White)
 		if p != slots[i][0] || p.pfx != &owners[i] || owners[1-i].particleForHandle(p.handle) != nil {
 			t.Fatal("allocator crossed owner boundaries or ignored its lowest inactive slot")

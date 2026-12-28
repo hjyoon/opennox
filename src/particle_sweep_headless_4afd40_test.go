@@ -39,7 +39,7 @@ func TestParticleSweepOriginal4AFD40HeadlessOverlap(t *testing.T) {
 								indices = []int{6, 5, 4, 3, 2, 1, 0}
 							}
 							for _, i := range indices {
-								slots[i].free()
+								slots[i].freeParticleEffectSlot_4AFA40()
 							}
 							lowSlots := []int{0, 5}
 							if mode == "all-reuse" {

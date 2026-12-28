@@ -623,6 +623,7 @@ class EntrySearch:
         self.vqa_buffer_allocator_calls = set()
         self.callback_stores = {}
         self.jumps = defaultdict(set)
+        self.internal_jump_joins = defaultdict(set)
         self.mapped_data = [
             (section.start, section.start + section.mapped_size)
             for section in image.sections if not section.executable
@@ -1158,6 +1159,8 @@ class EntrySearch:
 
         pending, reached, previous = [start, *catch_entries], {}, {}
         branch_targets = set(catch_entries)
+        local_jumps = {}
+        fallthroughs = set()
         while pending:
             va = pending.pop()
             if va in reached or not inside_code(va):
@@ -1180,6 +1183,8 @@ class EntrySearch:
                     if inside_code(dest):
                         pending.append(dest)
                         branch_targets.add(dest)
+                        if insn.mnemonic == "jmp":
+                            local_jumps[va] = dest
                     elif insn.mnemonic == "jmp":
                         section = self.image.section(dest)
                         if section is not None and section.executable and not self.touches_data(dest, dest + 1):
@@ -1198,6 +1203,13 @@ class EntrySearch:
                 if insn.mnemonic == "jmp":
                     continue
             pending.append(following)
+            fallthroughs.add(following)
+
+        for site, dest in local_jumps.items():
+            # A shorter overlapping range can make an internal join look
+            # external. Require a decoded fallthrough from the longer range.
+            if dest in fallthroughs and dest in reached:
+                self.internal_jump_joins[dest].add(site)
 
         raster_proof = RASTER_CALLBACK_ROUTINES.get(start)
         if raster_proof is not None and end == raster_proof[0]:
@@ -1285,14 +1297,21 @@ class EntrySearch:
                 "in_registered_range": covered,
                 "references": {kind: [address(site) for site in sorted(sites)] for kind, sites in sorted(proofs.items())},
             })
+        internal_jump_joins, possible_tail_entries = {}, {}
+        for dest, sites in sorted(self.jumps.items()):
+            if dest in self.entries or dest in self.names:
+                continue
+            internal = sites & self.internal_jump_joins.get(dest, set())
+            remaining = sites - internal
+            if internal:
+                internal_jump_joins[address(dest)] = [address(site) for site in sorted(internal)]
+            if remaining:
+                possible_tail_entries[address(dest)] = [address(site) for site in sorted(remaining)]
         return {
             "entries": entries,
             "executable_section_coverage": executable_section_coverage(self.image, self.code + self.executable_data),
-            "possible_tail_entries": {
-                address(dest): [address(site) for site in sorted(sites)]
-                for dest, sites in sorted(self.jumps.items())
-                if dest not in self.entries and dest not in self.names
-            },
+            "possible_tail_entries": possible_tail_entries,
+            "internal_jump_joins": internal_jump_joins,
             "unresolved_indirect_sites": {
                 address(site): kind for site, kind in sorted(self.indirect.items())
                 if site not in self.switches and site not in self.resolved_register_branches
@@ -1373,6 +1392,7 @@ def main():
     print(f"VQA decoder buffer allocator calls: {len(report['vqa_buffer_allocator_calls'])}")
     print(f"Westwood event sink methods: {sum('westwood_event_sink_methods' in row['references'] for row in entries)}")
     print(f"Unregistered addresses within other verified ranges: {sum(r['in_registered_range'] for r in unregistered)}")
+    print(f"Verified internal jump destinations in overlapping ranges: {len(report['internal_jump_joins'])}")
     print(f"Other jump destinations requiring entry review: {len(report['possible_tail_entries'])}")
     print(f"Resolved switches: {len(report['resolved_switches'])}")
     print(f"Indirect sites without a resolved target: {len(report['unresolved_indirect_sites'])}")

@@ -369,6 +369,35 @@ class ExecutableReadViewTest(unittest.TestCase):
             self.assertNotIn("0x00402100", self.scan(read_view=view))
 
 
+class OverlappingJumpRangesTest(unittest.TestCase):
+    base = 0x00404000
+
+    def scan(self, prefix):
+        code = bytes.fromhex(prefix + " EB 04 CC CC 40 90 48 C3 EB FC")
+        functions = []
+        for name, offset, size in (("whole", 0, 10), ("prefix", 0, 4), ("other", 10, 2)):
+            raw = code[offset:offset + size]
+            functions.append({
+                "name": name,
+                "address": f"0x{self.base + offset:08X}",
+                "size": size,
+                "sha256": hashlib.sha256(raw).hexdigest(),
+            })
+        return finder["EntrySearch"](CodeImage(self.base, code), {
+            "data": [], "functions": functions,
+        }).report()
+
+    def test_decoded_fallthrough_confirms_only_the_jump_in_the_same_range(self):
+        report = self.scan("74 04")  # The conditional path falls through from 0x00404007.
+        self.assertEqual(report["internal_jump_joins"], {"0x00404008": ["0x00404002"]})
+        self.assertEqual(report["possible_tail_entries"], {"0x00404008": ["0x0040400A"]})
+
+    def test_range_coverage_without_fallthrough_does_not_resolve_a_tail_candidate(self):
+        report = self.scan("90 90")
+        self.assertEqual(report["internal_jump_joins"], {})
+        self.assertEqual(report["possible_tail_entries"], {"0x00404008": ["0x00404002", "0x0040400A"]})
+
+
 class StackExceptionFrameTest(unittest.TestCase):
     base = 0x00402000
 

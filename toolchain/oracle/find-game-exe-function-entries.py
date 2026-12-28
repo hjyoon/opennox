@@ -213,6 +213,9 @@ FUNCTION_POINTER_ARGUMENTS = {
 # Each key identifies the routine, call site and zero-based argument. After
 # the digest, a window can list its reviewed internal (source, target) edges.
 REVIEWED_CALLBACK_ARGUMENT_WINDOWS = {
+    # The caller pushes each wall callback before calculating its x87 bounds.
+    (0x518EE0, 0x51918B, 1): (0x5190FF, 0x5190FF, "e9dd40dea2f92fb90146b7f2c1334fbeea00218f647f41483c595e97a3d66d7c"),
+    (0x51B100, 0x51B7C7, 1): (0x51B758, 0x51B758, "36f1dd799df8cdd84c8a1e53b1ef838382b268545b93f772667db2d4aefc2597"),
     (0x484E60, 0x484F80, 1): (0x484F2F, 0x484F43, "eb45d2ed7dffdef3ab2b56b662cf8b3e60a29dbb6bd244fd86015003b516b348"),
     (0x44E320, 0x44E388, 2): (0x44E37B, 0x44E37B, "63aaa05d485e41dbc9276bc535b381053767a1e288cf996307424740abe1c513"),
     (0x44E630, 0x44E6AB, 2): (0x44E694, 0x44E694, "c2c3de364969418e057d34b83dac941010345a514b6c7bbd171d9f00406fc6d6"),

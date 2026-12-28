@@ -33083,18 +33083,18 @@
       "purpose": "Complete original wall-destroyed packet body, independently executed1974contexts perPC53ToZero/nearest profile including43faultprefixes; bothcompleteoutputs byte-identical. Signed32directrecipient/Sendreturn and recipient32livebroadcast retain cachedwallWORD, opcode58, allroutingarguments, alias/repeatedrecords, live/packetmutations, fullheap/caller/valid-nonvolatile/FPU guards. First4DA7C0/Next4DA7F0/Send4E5420 are declaredworldservices;no instruction/result substitution. Tenalignmentbytes excluded."
     },
     {
-      "name": "original_secret_wall_packet_4DF120",
+      "name": "broadcastSecretWallOpen_4DF120",
       "address": "0x004DF120",
       "size": 86,
       "sha256": "10abefc92d94c977026e82b8469c3e4c92faadcdce64882c9764017f92d8a5ec",
-      "purpose": "Complete original secret-wall state broadcast body, independently executed in1188contexts perPC53ToZero/nearest profile including26faultprefixes; both complete outputs byte-identical. Raw native C/Go comparisons retain cached wallWORD, unsigned recipient, live/repeated/aliased unit-update-player traversal, packet mutation, all routing arguments, ignoredSend result, ordered faultprefixes, finalzero and fullheap/caller/nonvolatile/FPU guards. First4DA7C0/Next4DA7F0/Send4E5420 are declared worldservices; no instruction/result substitution. Ten alignment bytes after eachbody excluded."
+      "purpose": "Queues the secret wall open opcode and its 16-bit replication ID for each live player."
     },
     {
-      "name": "original_secret_wall_packet_4DF180",
+      "name": "broadcastSecretWallClosed_4DF180",
       "address": "0x004DF180",
       "size": 86,
       "sha256": "59e3fbe6037b0732fd8860dd6d3e497be7cbf9842dd8db478dc761b1303f9e83",
-      "purpose": "Complete original secret-wall state broadcast body, independently executed in1188contexts perPC53ToZero/nearest profile including26faultprefixes; both complete outputs byte-identical. Raw native C/Go comparisons retain cached wallWORD, unsigned recipient, live/repeated/aliased unit-update-player traversal, packet mutation, all routing arguments, ignoredSend result, ordered faultprefixes, finalzero and fullheap/caller/nonvolatile/FPU guards. First4DA7C0/Next4DA7F0/Send4E5420 are declared worldservices; no instruction/result substitution. Ten alignment bytes after eachbody excluded."
+      "purpose": "Queues the secret wall closed opcode and its 16-bit replication ID for each live player."
     },
     {
       "name": "original_send_wall_and_door_state_4DF1E0",
@@ -48956,6 +48956,13 @@
       "purpose": "Complete590-byte object visibility/update dispatcher; unchanged-original5918contexts/5930calls perFPU and4separatefaults. NativecachedUpdate/reloadedPlayer, byte/publication separation, callbackmutations, senderprecedence and livepostcallmasks. All13child bodies remain declared service boundaries."
     },
     {
+      "name": "syncSecretWallOpenState_519660",
+      "address": "0x00519660",
+      "size": 147,
+      "sha256": "ffb3f4719c60158418bc243d057b63a70f2cb14613c86fd3560e809507030e91",
+      "purpose": "Compares a viewed secret wall with the recipient's recorded state, broadcasts a transition, and updates that recipient's bit using the live mask."
+    },
+    {
       "name": "tracked_object_refresh_due_519710",
       "address": "0x00519710",
       "size": 80,
@@ -49445,6 +49452,14 @@
       "purpose": "Resolves nonzero trigger then caller script handles through 00511B60 and replaces each handle with the resulting object pointer. PE32 file offset 0x11B0C0."
     },
     {
+      "name": "updateWorldObjects_51B100",
+      "address": "0x0051B100",
+      "size": 1780,
+      "sha256": "a9f00cc185e175ccddfdf1b0860bfbb96298cf1f9ec24e1c8af3890fcc184ab2",
+      "purpose": "Runs the world tick's equipment, cursor, object, missile and collision passes, then advances secret walls, decay, and victory checks.",
+      "direct_call_site": "0x004D2A85"
+    },
+    {
       "name": "collisionMotionChecks_51B1FD",
       "address": "0x0051B1FD",
       "size": 449,
@@ -49480,11 +49495,25 @@
       "purpose": "the sole decoded direct rel32 call from periodic unit processing to unit-buff updates at 004FF620"
     },
     {
+      "name": "advanceSecretWallsAndFinishWorldUpdate_51B5D8",
+      "address": "0x0051B5D8",
+      "size": 540,
+      "sha256": "319ec947838a90606320214dd2b0b6aea57b2690e75233008f033c0ef94b6934",
+      "purpose": "In the existing world-update frame, advances wall motion, queues nearby collisions, runs decay and victory, and returns from the world tick."
+    },
+    {
       "name": "integrateMissileMotion_51B810",
       "address": "0x0051B810",
       "size": 68,
       "sha256": "c380c57728775d20ff639b92d1e829166afc7f8826bff9f7144f1341e94999db",
       "purpose": "Integrates horizontal force and drag, advances X with the unspilled velocity and Y with the stored velocity, and refreshes collision bounds. PE32 file offset 0x11B810."
+    },
+    {
+      "name": "queueSecretWallOverlapCollision_51B860",
+      "address": "0x0051B860",
+      "size": 12,
+      "sha256": "0796518ea23def51397a4c0132da6951dcd4ee83d5a5dabeee0df592d761317b",
+      "purpose": "Forwards the object visited in a moving secret wall's collision rectangle to the collision queue."
     },
     {
       "name": "updateObjectFall_51B870",
@@ -90245,6 +90274,54 @@
       "size": 9,
       "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
       "purpose": "Original NOP alignment adjoining a raster routine.",
+      "executable_section": true
+    },
+    {
+      "name": "secretWallReplicationStateDispatch_5196F4",
+      "address": "0x005196F4",
+      "size": 16,
+      "sha256": "6e752f388d979b6fc396f58a7d0a84af1928e5c5bf4ee25c73d7c2b33bdaa30f",
+      "purpose": "Four branch destinations for the closed, closing, open, and opening states.",
+      "executable_section": true
+    },
+    {
+      "name": "secretWallMotionStateDispatch_51B7F4",
+      "address": "0x0051B7F4",
+      "size": 16,
+      "sha256": "3af572047c5996861efe8f22a3126a70cd884ad798ded1b90ea503755acf0238",
+      "purpose": "Four branch destinations in the world tick for the closed, closing, open, and opening states.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_5196F3",
+      "address": "0x005196F3",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between verified original wall code and its adjacent entries.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_519704",
+      "address": "0x00519704",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment between verified original wall code and its adjacent entries.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_51B804",
+      "address": "0x0051B804",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment between verified original wall code and its adjacent entries.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_51B86C",
+      "address": "0x0051B86C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment between verified original wall code and its adjacent entries.",
       "executable_section": true
     }
   ],

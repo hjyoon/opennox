@@ -61,6 +61,13 @@ VQA_FRAME_CALLBACK_OFFSETS = {0x77C, 0x780, 0x784, 0x788}
 # The movie initializer saves four stack arguments as source lock, unlock,
 # frame presentation, and source row-padding callbacks.
 VQA_SURFACE_CALLBACK_ARGUMENTS = (2, 3, 4, 5)
+# CoCreateInstance fills these slots during Westwood service initialization.
+# The last vtable slot for each interface comes from the stock WOLAPI type library.
+WESTWOOD_COM_OBJECTS = {
+    0x5D57D0: ("IChat", 0x108),
+    0x5D585C: ("IDownload", 0x14),
+    0x5D7060: ("INetUtil", 0x34),
+}
 # Source register, displacement, decoder offset, and installed target.
 # Open copies the settings to decoder+0x40 and fills empty slots. Movie
 # initialization uses EDI for settings and EBP for the enclosing movie state.
@@ -337,11 +344,9 @@ def absolute_memory_address(operand):
     return memory.disp & 0xFFFFFFFF
 
 
-def register_move_source(operand, insn, previous, branch_targets):
-    """Find the input operand of a register load on one decoded path."""
-    if operand.type != X86_OP_REG or operand.size != 4:
-        return None
-    register, site = operand.reg, insn.address
+def register_move_origin(register, insn, previous, branch_targets):
+    """Find a register's defining load and input operand on one decoded path."""
+    site = insn.address
     for _ in range(16):
         if site in branch_targets:
             return None
@@ -356,11 +361,49 @@ def register_move_source(operand, insn, previous, branch_targets):
                 if source.type == X86_OP_REG:
                     register = source.reg
                     continue
-                return source
+                return prior, source
         parts = REGISTER_PARTS.get(insn.reg_name(register), ())
         if any(prior.reg_name(written) in parts for written in prior.regs_access()[1]):
             return None
     return None
+
+
+def register_move_source(operand, insn, previous, branch_targets):
+    if operand.type != X86_OP_REG or operand.size != 4:
+        return None
+    origin = register_move_origin(operand.reg, insn, previous, branch_targets)
+    return origin[1] if origin else None
+
+
+def westwood_com_interface_call(insn, previous, branch_targets):
+    """Identify a stock service and vtable slot while the target is still dynamic."""
+    operand = insn.operands[0]
+    if insn.mnemonic != "call" or operand.type != X86_OP_MEM or operand.size != 4:
+        return None
+    method = operand.mem
+    if not method.base or method.index or method.segment or method.disp < 0 or method.disp % 4:
+        return None
+    load = register_move_origin(method.base, insn, previous, branch_targets)
+    if load is None:
+        return None
+    load_insn, vtable = load
+    if (vtable.type != X86_OP_MEM or not vtable.mem.base or vtable.mem.index or
+            vtable.mem.segment or vtable.mem.disp):
+        return None
+    obj = register_move_origin(vtable.mem.base, load_insn, previous, branch_targets)
+    if obj is None:
+        return None
+    slot = absolute_memory_address(obj[1])
+    interface = WESTWOOD_COM_OBJECTS.get(slot)
+    if interface is None or method.disp > interface[1]:
+        return None
+    push = previous.get(insn.address)
+    if push is None or push.mnemonic != "push" or push.operands[0].type != X86_OP_REG or push.operands[0].size != 4:
+        return None
+    receiver = register_move_origin(push.operands[0].reg, push, previous, branch_targets)
+    if receiver is None or receiver[0].address != obj[0].address:
+        return None
+    return interface[0], slot, method.disp
 
 
 def immediate_callback_push(argument, site, previous, branch_targets, mapped_data, frame_local_size=0,
@@ -636,6 +679,7 @@ class EntrySearch:
         self.sealed_msvc_vtables = {}
         self.switches = set()
         self.indirect = {}
+        self.westwood_com_interface_calls = {}
         self.indirect_slots = set()
         self.resolved_register_branches = set()
         self.raster_register_call_slots = {}
@@ -791,6 +835,8 @@ class EntrySearch:
                 self.add_entry(destination, "crt_range_callbacks", start + index * 4)
 
     def indirect_site(self, insn, previous, branch_targets):
+        if external := westwood_com_interface_call(insn, previous, branch_targets):
+            self.westwood_com_interface_calls[insn.address] = external
         operand = insn.operands[0]
         slot = absolute_memory_address(operand)
         if slot is None:
@@ -1356,6 +1402,10 @@ class EntrySearch:
                 address(site): kind for site, kind in sorted(self.indirect.items())
                 if site not in self.switches and site not in self.resolved_register_branches
             },
+            "westwood_com_interface_calls": {
+                address(site): {"interface": interface, "object_slot": address(slot), "vtable_offset": offset}
+                for site, (interface, slot, offset) in sorted(self.westwood_com_interface_calls.items())
+            },
             "resolved_switches": [address(site) for site in sorted(self.switches)],
             "resolved_register_branches": [address(site) for site in sorted(self.resolved_register_branches)],
             "drawable_update_installations": {
@@ -1434,6 +1484,7 @@ def main():
     print(f"VQA audio buffer callback installations: {len(report['vqa_audio_buffer_callback_installations'])}")
     print(f"VQA decoder buffer allocator calls: {len(report['vqa_buffer_allocator_calls'])}")
     print(f"Westwood event sink methods: {sum('westwood_event_sink_methods' in row['references'] for row in entries)}")
+    print(f"Indirect Westwood COM calls with a known interface: {len(report['westwood_com_interface_calls'])}")
     print(f"Unregistered addresses within other verified ranges: {sum(r['in_registered_range'] for r in unregistered)}")
     print(f"Verified internal jump destinations in overlapping ranges: {len(report['internal_jump_joins'])}")
     print(f"Other jump destinations requiring entry review: {len(report['possible_tail_entries'])}")

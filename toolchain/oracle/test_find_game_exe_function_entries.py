@@ -470,6 +470,47 @@ class AudioVoiceCallbackTest(unittest.TestCase):
         })
 
 
+class WestwoodCOMInterfaceCallTest(unittest.TestCase):
+    base = 0x00405000
+    load_chat = bytes.fromhex("A1 D0 57 5D 00")
+
+    def scan(self, code):
+        manifest = {"data": [], "functions": [{
+            "name": "request",
+            "address": f"0x{self.base:08X}",
+            "size": len(code),
+            "sha256": hashlib.sha256(code).hexdigest(),
+        }]}
+        return finder["EntrySearch"](CodeImage(self.base, code), manifest).report()
+
+    def test_the_vtable_and_receiver_have_the_same_service_origin(self):
+        code = self.load_chat + bytes.fromhex("8B 08 50 FF 51 10 C3")
+        report = self.scan(code)
+        self.assertEqual(report["westwood_com_interface_calls"], {
+            "0x00405008": {"interface": "IChat", "object_slot": "0x005D57D0", "vtable_offset": 0x10},
+        })
+        self.assertEqual(report["unresolved_indirect_sites"], {"0x00405008": "call"})
+
+    def test_register_copies_preserve_the_original_receiver(self):
+        code = self.load_chat + bytes.fromhex("8B 08 8B D9 89 C2 52 FF 53 14 C3")
+        report = self.scan(code)
+        self.assertEqual(report["westwood_com_interface_calls"], {
+            "0x0040500C": {"interface": "IChat", "object_slot": "0x005D57D0", "vtable_offset": 0x14},
+        })
+
+    def test_ambiguous_or_untyped_dispatch_remains_unclassified(self):
+        tails = (
+            "8B 08 52 FF 51 10 C3",  # A different receiver.
+            "8B 48 04 50 FF 51 10 C3",  # A member other than the vtable.
+            "8B 08 50 FF 91 0C 01 00 00 C3",  # A slot past the known interface.
+        )
+        for tail in tails:
+            with self.subTest(tail=tail):
+                self.assertEqual(self.scan(self.load_chat + bytes.fromhex(tail))["westwood_com_interface_calls"], {})
+        bypass = bytes.fromhex("74 07") + self.load_chat + bytes.fromhex("8B 08 50 FF 51 10 C3")
+        self.assertEqual(self.scan(bypass)["westwood_com_interface_calls"], {})
+
+
 class StackExceptionFrameTest(unittest.TestCase):
     base = 0x00402000
 

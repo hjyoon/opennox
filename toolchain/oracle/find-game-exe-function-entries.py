@@ -32,6 +32,7 @@ CRT_THROW_DESCRIPTOR_PUSH = {0x57F374: 0x57F367, 0x57F5A0: 0x57F593}
 VQA_DECODER_OPEN = 0x55A7B0
 VQA_DECODER_SETUP = 0x55FC50
 VQA_MOVIE_INITIALIZE = 0x557C70
+VQA_SET_FRAME_CALLBACKS = 0x55B430
 SET_WINDOW_LONG_A_SLOT = 0x5812A4
 TIME_SET_EVENT_SLOT = 0x581314
 GWL_WNDPROC = 0xFFFFFFFC
@@ -59,6 +60,18 @@ VQA_CALLBACK_INSTALLATIONS = {
     # Audio operation 1 replaces the clock on the live decoder.
     0x559DB0: ("vqa_movie_callbacks", {
         0x559DCC: ("ecx", 0x50, 0x50, 0x55A740),
+    }),
+}
+# The three movie output paths converge at one call. The reviewed instruction
+# window covers both arguments on every path that reaches the setter.
+VQA_PLAYBACK_CALLBACK_WINDOWS = {
+    (0x558370, 0x558450): (0x5583A4, 0x558458, "2eb1713f87f999b8cd6d63ba2aba30421be07d154ac3df66a805b14551ff2578", {
+        0x5583FC: 0x788,
+        0x558401: 0x784,
+        0x55840E: 0x788,
+        0x558413: 0x784,
+        0x55843F: 0x788,
+        0x558444: 0x784,
     }),
 }
 # These two complete bodies load the decoder argument into callee-saved ESI.
@@ -910,6 +923,22 @@ class EntrySearch:
         if self.add_entry(target, kind, insn.address):
             self.vqa_callback_installations[kind][insn.address] = (offset, target)
 
+    def record_vqa_playback_callbacks(self, start, call, reached):
+        proof = VQA_PLAYBACK_CALLBACK_WINDOWS.get((start, call))
+        if proof is None:
+            return
+        begin, end, digest, arguments = proof
+        code = self.image.read(begin, end - begin)
+        if code is None or hashlib.sha256(code).hexdigest() != digest:
+            return
+        kind = "vqa_playback_callbacks"
+        for site, offset in arguments.items():
+            push = reached.get(site)
+            if push is not None and push.bytes[0] == 0x68:
+                target = immediate(push)
+                if self.add_entry(target, kind, site):
+                    self.vqa_callback_installations[kind][site] = (offset, target)
+
     def vqa_installation_report(self, kind):
         return {
             address(site): {"offset": offset, "target": address(target)}
@@ -1157,6 +1186,8 @@ class EntrySearch:
                 if dest == VQA_MOVIE_INITIALIZE:
                     self.add_callback_arguments("vqa_surface_callbacks", VQA_SURFACE_CALLBACK_ARGUMENTS,
                                                 va, previous, branch_targets)
+                if dest == VQA_SET_FRAME_CALLBACKS:
+                    self.record_vqa_playback_callbacks(start, va, reached)
                 if dest == CRT_THROW_CPP_EXCEPTION:
                     self.add_cpp_throw_destructor(va, previous, branch_targets)
                 if dest == CRT_FUNCTION_RANGE:
@@ -1221,6 +1252,7 @@ class EntrySearch:
             },
             "vqa_default_callback_installations": self.vqa_installation_report("vqa_default_callbacks"),
             "vqa_movie_callback_installations": self.vqa_installation_report("vqa_movie_callbacks"),
+            "vqa_playback_callback_installations": self.vqa_installation_report("vqa_playback_callbacks"),
             "vqa_buffer_allocator_calls": [address(site) for site in sorted(self.vqa_buffer_allocator_calls)],
         }
 
@@ -1276,6 +1308,7 @@ def main():
     print(f"VQA surface callback addresses: {sum('vqa_surface_callbacks' in row['references'] for row in entries)}")
     print(f"VQA default callback installations: {len(report['vqa_default_callback_installations'])}")
     print(f"VQA movie callback installations: {len(report['vqa_movie_callback_installations'])}")
+    print(f"VQA playback callback installations: {len(report['vqa_playback_callback_installations'])}")
     print(f"VQA decoder buffer allocator calls: {len(report['vqa_buffer_allocator_calls'])}")
     print(f"Unregistered addresses within other verified ranges: {sum(r['in_registered_range'] for r in unregistered)}")
     print(f"Other jump destinations requiring entry review: {len(report['possible_tail_entries'])}")

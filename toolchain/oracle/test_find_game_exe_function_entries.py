@@ -835,6 +835,25 @@ class VQACallbackTest(unittest.TestCase):
         # mov dword ptr [esp+0xc], 0
         self.assertEqual(scan(bytes.fromhex("C7 44 24 0C 00 00 00 00")), expected)
 
+    def test_collects_frame_callback_pairs_at_a_reviewed_branch_merge(self):
+        start = 0x558370
+        targets = tuple(start + 0x100 + offset * 16 for offset in range(4))
+        pushes = tuple(struct.pack("<BI", 0x68, target) for target in targets)
+        # jnz second pair; push first pair; jmp receiver; push second pair; push receiver; call setter
+        setup = b"\x75\x0c" + pushes[0] + pushes[1] + b"\xeb\x0a" + pushes[2] + pushes[3] + b"\x50"
+        call = start + len(setup)
+        setter = finder["VQA_SET_FRAME_CALLBACKS"]
+        code = setup + struct.pack("<Bi", 0xE8, setter - (call + 5)) + b"\xc3"
+        offsets = {start + 2: 0x788, start + 7: 0x784, start + 14: 0x788, start + 19: 0x784}
+        proof = {(start, call): (start, start + len(code), hashlib.sha256(code).hexdigest(), offsets)}
+        expected = {f"0x{site:08X}": {"offset": offset, "target": f"0x{target:08X}"}
+                    for (site, offset), target in zip(offsets.items(), targets)}
+        with patch.dict(finder["VQA_PLAYBACK_CALLBACK_WINDOWS"], proof):
+            report = self.report(start, code)
+            self.assertEqual(report["vqa_playback_callback_installations"], expected)
+            mutated = self.report(start, b"\x74" + code[1:])
+            self.assertEqual(mutated["vqa_playback_callback_installations"], {})
+
     def test_resolves_row_dispatch_only_in_the_verified_function_body(self):
         start = 0x558AA0
         code = bytes.fromhex("FF 65 F8") + b"\xc3" * 32

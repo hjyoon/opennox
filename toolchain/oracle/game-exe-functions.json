@@ -75082,6 +75082,48 @@
       "sha256": "bdf132fabe7b82711063ab962e83757e541ccbd299e6c0464973e9af026de434",
       "purpose": "Shows the consent error, hides the age form and re-enables the registration window.",
       "direct_call_site": "0x0041DECC"
+    },
+    {
+      "name": "DrawVQAMode1CommandBlocks_55BCB0",
+      "address": "0x0055BCB0",
+      "size": 916,
+      "sha256": "394f68cf8e1306e299cf1452b84b65271d0d85c9a5db6e99e0072492caf8f1af",
+      "purpose": "Draws complete 4 by 4 blocks from the mode 1 command stream, including solid colors, skipped blocks and codebook copies with optional transparency."
+    },
+    {
+      "name": "DrawVQAMode1AlternatingRowCommandBlocks_55C050",
+      "address": "0x0055C050",
+      "size": 922,
+      "sha256": "142abe961d7474afde7f9745cfd1bf57dc2116cb8d194c0eae625857efdde02a",
+      "purpose": "Draws the mode 1 command stream into alternating destination rows. Codebook source row selection depends on the command."
+    },
+    {
+      "name": "DrawVQAMode4AlternatingRowIndexBlocks_55C3F0",
+      "address": "0x0055C3F0",
+      "size": 312,
+      "sha256": "f898c064c7a48182e865fc2ff354bca5a83e5455728d6a0c499a4ba276d37223",
+      "purpose": "Applies mode 4 block indices to alternating output rows. Index flags select an opaque block, a transparent block or a skipped destination."
+    },
+    {
+      "name": "DrawVQAMode4LineSkippedCommandBlocks_55C530",
+      "address": "0x0055C530",
+      "size": 915,
+      "sha256": "4016e330a2eaa1c26690e7de131ca81d6c950b05c99cf2acff47c545509bd331",
+      "purpose": "Applies mode 4 command and codebook runs with the line-skipped output layout. The first block of a packed-index run uses consecutive destination rows."
+    },
+    {
+      "name": "DrawVQAMode1SplitIndexBlocks_55C950",
+      "address": "0x0055C950",
+      "size": 265,
+      "sha256": "e9a176d014b477bb7b9342c2a27f48cedb7c70fedd1088cc3610a351a0e93be1",
+      "purpose": "Joins separate low and high index bytes to draw full 4 by 4 codebook blocks or solid colors for mode 1."
+    },
+    {
+      "name": "DrawVQAMode1AlternatingRowSplitIndexBlocks_55CA59",
+      "address": "0x0055CA59",
+      "size": 198,
+      "sha256": "717f81b80df555a6da9ce7417f17dae15f0a136da4f4bf8e86bed3099ab93b25",
+      "purpose": "Joins separate low and high index bytes and draws codebook blocks or solid colors into alternating rows for mode 1."
     }
   ],
   "data": [

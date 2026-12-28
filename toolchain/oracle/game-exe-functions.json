@@ -74640,6 +74640,66 @@
       "size": 573,
       "sha256": "d5842f4f58741cf1e276864d0a6b44315c1cdd60b38c3813d8acc5b6647e8101",
       "purpose": "Updates the confirmation state from the list selection and handles picking or canceling a server."
+    },
+    {
+      "name": "LockVQAMovieSourcePixels_556010",
+      "address": "0x00556010",
+      "size": 19,
+      "sha256": "b7392c5e08b7f016a2eca3619b796f7d999d76a2c17214398c96cea89b456962",
+      "purpose": "Locks the movie source surface and returns the current pixel pointer. It is passed as argument 2 to the movie initializer at 00555CEB."
+    },
+    {
+      "name": "VQAMovieSourceRowPadding_556030",
+      "address": "0x00556030",
+      "size": 9,
+      "sha256": "e2a6417ad1ddf4ea409ccf4a1f2ad1b2f143907a4637146874a6bbac4d86f45c",
+      "purpose": "Returns the extra bytes per row of the movie source surface. It is passed as argument 5 to the movie initializer at 00555CEB."
+    },
+    {
+      "name": "UnlockVQAMovieSourceSurface_556040",
+      "address": "0x00556040",
+      "size": 11,
+      "sha256": "03182284e67c0acf0b8ee0cd28c7be279ba62f2b3a3faac8c575419fe10584a6",
+      "purpose": "Unlocks the movie source surface by tail-jumping to the surface unlock routine. It is passed as argument 3 to the movie initializer at 00555CEB."
+    },
+    {
+      "name": "PresentVQAMovieFrame_556050",
+      "address": "0x00556050",
+      "size": 493,
+      "sha256": "ed5b6cfe3c665012078a4168ea17adba6bbe6d67d6de03b6f80a79af6ec6076f",
+      "purpose": "Selects a twofold indexed stretch, a normal indexed copy, a DirectDraw blit, or a skipped presentation according to the playback options and surface modes."
+    },
+    {
+      "name": "UnlockVQASurfaceView_556240",
+      "address": "0x00556240",
+      "size": 51,
+      "sha256": "703beca9cea61d8699ec70d9e0a910d753ce01c36234d67cea9a9545d792cce0",
+      "purpose": "Unlocks a view’s parent surface and clears the borrowed pixel pointer when the parent is no longer locked.",
+      "direct_call_site": "0x0055622E"
+    },
+    {
+      "name": "BlitVQASurfaceThroughDirectDraw_556890",
+      "address": "0x00556890",
+      "size": 135,
+      "sha256": "acf72a1579b44d14b0c0febbc252dc7d200ce0d2628bfab405cfb54ace400e14",
+      "purpose": "Builds source and destination rectangles and invokes the destination surface blit with optional source color-key flags.",
+      "direct_call_site": "0x005561B2"
+    },
+    {
+      "name": "CopyClippedVQAIndexedRectangle_558AA0",
+      "address": "0x00558AA0",
+      "size": 1411,
+      "sha256": "2b2a05c3c89d1b890657a0b0abc18cf4f05e72e5eafcc203eded388c6d104aa0",
+      "purpose": "Clips an indexed rectangle against both surfaces, copies in address order to support overlap, and optionally skips source palette index zero.",
+      "direct_call_site": "0x00556224"
+    },
+    {
+      "name": "StretchClippedVQAIndexedRectangle_559030",
+      "address": "0x00559030",
+      "size": 2665,
+      "sha256": "5dc730644f184f21485ca37cac301b506d1ee42a3c5133206c6f3df61e8ff3b9",
+      "purpose": "Clips and scales an indexed rectangle with a fixed-point column step and an integer row accumulator. Handles optional palette translation and index-zero transparency.",
+      "direct_call_site": "0x005560EC"
     }
   ],
   "data": [

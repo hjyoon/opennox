@@ -789,6 +789,42 @@ class VQACallbackTest(unittest.TestCase):
         self.assertEqual(self.callbacks(setup, code), expected)
         self.assertEqual(self.callbacks(setup + 0x10, code), {})
 
+    def test_collects_only_the_intact_movie_surface_callback_arguments(self):
+        start = 0x555C40
+        arguments = tuple(start + 0x100 + offset * 16 for offset in range(8))
+        setup = b"".join(struct.pack("<BI", 0x68, value) for value in reversed(arguments))
+        initializer = finder["VQA_MOVIE_INITIALIZE"]
+
+        def scan(overwrite=b""):
+            displacement = initializer - (start + len(setup) + len(overwrite) + 5)
+            code = setup + overwrite + struct.pack("<Bi", 0xE8, displacement) + b"\xc3"
+            report = self.report(start, code)
+            return {row["address"]: row["references"]["vqa_surface_callbacks"]
+                    for row in report["entries"] if "vqa_surface_callbacks" in row["references"]}
+
+        expected = {f"0x{arguments[i]:08X}": [f"0x{start + (7 - i) * 5:08X}"] for i in (2, 3, 4, 5)}
+        self.assertEqual(scan(), expected)
+        del expected[f"0x{arguments[3]:08X}"]
+        # mov dword ptr [esp+0xc], 0
+        self.assertEqual(scan(bytes.fromhex("C7 44 24 0C 00 00 00 00")), expected)
+
+    def test_resolves_row_dispatch_only_in_the_verified_function_body(self):
+        start = 0x558AA0
+        code = bytes.fromhex("FF 65 F8") + b"\xc3" * 32
+        end = start + len(code)
+        digest = hashlib.sha256(code).hexdigest()
+        for base, valid in ((end - 1, True), (end, False)):
+            with self.subTest(base=f"{base:08X}"):
+                proof = {start: (end, digest, {start: (base, 1)})}
+                with patch.dict(finder["VQA_INDEXED_ROW_DISPATCHES"], proof):
+                    report = self.report(start, code)
+                    self.assertEqual(report["resolved_switches"], ["0x00558AA0"] if valid else [])
+                    self.assertEqual(report["unresolved_indirect_sites"], {} if valid else {"0x00558AA0": "jmp"})
+                    self.assertEqual([row["address"] for row in report["entries"]], ["0x00558AA0"])
+                    changed = self.report(start, code[:-1] + b"\xcc")
+                    self.assertEqual(changed["resolved_switches"], [])
+                    self.assertEqual(changed["unresolved_indirect_sites"], {"0x00558AA0": "jmp"})
+
     def test_collects_the_verified_decoder_defaults(self):
         start = finder["VQA_DECODER_OPEN"]
         allocator_site, io_site = 0x55A875, 0x55A882

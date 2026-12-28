@@ -31,10 +31,14 @@ CRT_THROW_CPP_EXCEPTION = 0x57F9D7
 CRT_THROW_DESCRIPTOR_PUSH = {0x57F374: 0x57F367, 0x57F5A0: 0x57F593}
 VQA_DECODER_OPEN = 0x55A7B0
 VQA_DECODER_SETUP = 0x55FC50
+VQA_MOVIE_INITIALIZE = 0x557C70
 SET_WINDOW_LONG_A_SLOT = 0x5812A4
 TIME_SET_EVENT_SLOT = 0x581314
 GWL_WNDPROC = 0xFFFFFFFC
 VQA_FRAME_CALLBACK_OFFSETS = {0x77C, 0x780, 0x784, 0x788}
+# The movie initializer saves four stack arguments as source lock, unlock,
+# frame presentation, and source row-padding callbacks.
+VQA_SURFACE_CALLBACK_ARGUMENTS = (2, 3, 4, 5)
 # Source register, displacement, decoder offset, and installed target.
 # Open copies the settings to decoder+0x40 and fills empty slots. Movie
 # initialization uses EDI for settings and EBP for the enclosing movie state.
@@ -43,7 +47,7 @@ VQA_CALLBACK_INSTALLATIONS = {
         0x55A875: ("ebp", 4, 0x44, 0x562770),
         0x55A882: ("ebp", 0, 0x40, 0x562930),
     }),
-    0x557C70: ("vqa_movie_callbacks", {
+    VQA_MOVIE_INITIALIZE: ("vqa_movie_callbacks", {
         0x557E30: ("edi", 0, 0x40, 0x558990),
         0x557E38: ("edi", 0, 0x40, 0x558970),
         0x557E40: ("ebp", 0x240, 0x44, 0x5589B0),
@@ -61,6 +65,21 @@ VQA_CALLBACK_INSTALLATIONS = {
 VQA_BUFFER_ALLOCATOR_ROUTINES = {
     0x561980: (0x56211F, "6789beb8f6770241852247cafe95b3bfd4ce77d891693d6f71efd41d02e5e9ef"),
     0x562120: (0x56263F, "6228b16dfb7a4ca7cab6198172b4115a81f50cd990bec822902b80f30fcce3da"),
+}
+# Each verified routine branches to the end of an unrolled pixel loop minus
+# the byte length of the operations for (clipped row width & 31) pixels.
+# Jump address: (zero-remainder address, bytes per pixel operation).
+VQA_INDEXED_ROW_DISPATCHES = {
+    0x558AA0: (0x559023, "2b2a05c3c89d1b890657a0b0abc18cf4f05e72e5eafcc203eded388c6d104aa0", {
+        0x558CC6: (0x558E09, 10),
+        0x558EBB: (0x558FFE, 10),
+    }),
+    0x559030: (0x559A99, "5dc730644f184f21485ca37cac301b506d1ee42a3c5133206c6f3df61e8ff3b9", {
+        0x5592C3: (0x5593E6, 9),
+        0x559440: (0x5595E3, 13),
+        0x55963E: (0x5597E1, 13),
+        0x55983B: (0x559A5E, 17),
+    }),
 }
 # Each index is zero-based in the original cdecl argument list.
 FUNCTION_POINTER_ARGUMENTS = {
@@ -670,13 +689,11 @@ class EntrySearch:
             count += 1
         return count in slots and cursor == call_site
 
-    def add_window_callbacks(self, destination, site, previous, branch_targets):
-        # A setter can store the window in a global after pushing it.
-        # Recover each callback only if its argument slot stays intact.
-        for index in WINDOW_CALLBACK_ARGUMENTS[destination]:
+    def add_callback_arguments(self, source, arguments, site, previous, branch_targets):
+        for index in arguments:
             push = immediate_callback_push(index, site, previous, branch_targets, self.mapped_data)
             if push is not None:
-                self.add_entry(immediate(push), "window_callbacks", push.address)
+                self.add_entry(immediate(push), source, push.address)
 
     def add_crt_range_callbacks(self, site, previous, branch_targets):
         begin = immediate_callback_push(0, site, previous, branch_targets, self.mapped_data)
@@ -1035,6 +1052,12 @@ class EntrySearch:
 
     def walk(self, start, end):
         catch_entries = (*self.add_seh3_scope_callbacks(start, end), *(self.add_cpp_exception_callbacks(start, end) or ()))
+        row_dispatches = {}
+        if proof := VQA_INDEXED_ROW_DISPATCHES.get(start):
+            verified_end, digest, dispatches = proof
+            if end == verified_end and hashlib.sha256(self.image.read(start, end - start)).hexdigest() == digest:
+                row_dispatches = dispatches
+
         def inside_code(va):
             return start <= va < end and not self.touches_data(va, va + 1)
 
@@ -1068,6 +1091,11 @@ class EntrySearch:
                             self.jumps[dest].add(va)
                 elif insn.mnemonic == "jmp":
                     destinations = switch_destinations(self.image, insn, previous, self.sealed_tables, inside_code)
+                    if dispatch := row_dispatches.get(va):
+                        base, stride = dispatch
+                        rows = tuple(base - remainder * stride for remainder in range(32))
+                        if all(inside_code(target) for target in rows):
+                            destinations = rows
                     if destinations:
                         self.switches.add(va)
                         pending.extend(destinations)
@@ -1106,8 +1134,11 @@ class EntrySearch:
                 self.indirect_site(insn, previous, branch_targets)
             elif insn.bytes[0] == 0xE8 and dest != va + insn.size:
                 self.add_entry(dest, "direct_calls", va)
-                if dest in WINDOW_CALLBACK_ARGUMENTS:
-                    self.add_window_callbacks(dest, va, previous, branch_targets)
+                if arguments := WINDOW_CALLBACK_ARGUMENTS.get(dest):
+                    self.add_callback_arguments("window_callbacks", arguments, va, previous, branch_targets)
+                if dest == VQA_MOVIE_INITIALIZE:
+                    self.add_callback_arguments("vqa_surface_callbacks", VQA_SURFACE_CALLBACK_ARGUMENTS,
+                                                va, previous, branch_targets)
                 if dest == CRT_THROW_CPP_EXCEPTION:
                     self.add_cpp_throw_destructor(va, previous, branch_targets)
                 if dest == CRT_FUNCTION_RANGE:
@@ -1224,6 +1255,7 @@ def main():
     print(f"C++ catch callback addresses: {sum('cpp_catch_callbacks' in row['references'] for row in entries)}")
     print(f"C++ exception destructor addresses: {sum('cpp_exception_destructors' in row['references'] for row in entries)}")
     print(f"VQA frame callback addresses: {sum('vqa_frame_callbacks' in row['references'] for row in entries)}")
+    print(f"VQA surface callback addresses: {sum('vqa_surface_callbacks' in row['references'] for row in entries)}")
     print(f"VQA default callback installations: {len(report['vqa_default_callback_installations'])}")
     print(f"VQA movie callback installations: {len(report['vqa_movie_callback_installations'])}")
     print(f"VQA decoder buffer allocator calls: {len(report['vqa_buffer_allocator_calls'])}")

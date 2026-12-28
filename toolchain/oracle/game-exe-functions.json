@@ -77683,6 +77683,122 @@
       "size": 459,
       "sha256": "1a4a92dbf24535b0d47fbe052b2407004dc6bff6a435e202b2c8648db26179ba",
       "purpose": "Immediate effect selected by original spell acceptance for SPELL_PIXIE_SWARM."
+    },
+    {
+      "name": "magicWallDirectionAt_4FF9B0",
+      "address": "0x004FF9B0",
+      "size": 130,
+      "sha256": "8bf47b77cb1c7473a185c7abf05f6bca0aa3237bc44ce3e9ed977158d697d07f",
+      "purpose": "Adjust the wall direction for the grid cell relative to the cast center.",
+      "direct_call_site": "0x004FFC20"
+    },
+    {
+      "name": "wallDirectionFromAim_4FFA40",
+      "address": "0x004FFA40",
+      "size": 34,
+      "sha256": "bda56497ebf1f705ba1eaa4b482e862320e8549c57a5643f3cb0d1fc16ba37d9",
+      "purpose": "Map the aim octant to the initial direction byte for a magic wall segment.",
+      "direct_call_site": "0x004FFBB2"
+    },
+    {
+      "name": "placeMagicWallSegment_4FFD00",
+      "address": "0x004FFD00",
+      "size": 378,
+      "sha256": "8bb0d3bfb3f2154dab6494163d4ab85b6fd419f3f181bb8587b84c25975ce357",
+      "purpose": "Place a magic wall segment or overlay a compatible existing wall and record it for restoration.",
+      "direct_call_site": "0x004FFBC3"
+    },
+    {
+      "name": "allocateMagicWall_4FFE80",
+      "address": "0x004FFE80",
+      "size": 102,
+      "sha256": "adeb36713742ede6570dc656ec75aa7ce42691e9d98d9eae7479b946695003ee",
+      "purpose": "Allocate a magic wall record, initialize its restoration fields and prepend it to the active wall list.",
+      "direct_call_site": "0x004FFE06"
+    },
+    {
+      "name": "stepMagicWallX_4FFEF0",
+      "address": "0x004FFEF0",
+      "size": 113,
+      "sha256": "c31a16dcf68a8f72bcae013af86ef0d4776e5221b6f4d90a29676c23e4b405cb",
+      "purpose": "Select the next magic wall grid column from the aim octant, current column, cast center and extension side.",
+      "direct_call_site": "0x004FFBF2"
+    },
+    {
+      "name": "stepMagicWallY_4FFFB0",
+      "address": "0x004FFFB0",
+      "size": 113,
+      "sha256": "00f9abc26a27a96307b8f54660b6c5fa604c1293d7131c740874f19e881f762f",
+      "purpose": "Select the next magic wall grid row from the aim octant, current row, cast center and extension side.",
+      "direct_call_site": "0x004FFC07"
+    },
+    {
+      "name": "sendDeathRayEffect_523250",
+      "address": "0x00523250",
+      "size": 19,
+      "sha256": "657960038344460ff09b8748ea0c48417089080a4628d7fb0d250b4b7eb0c554",
+      "purpose": "Pass effect opcode 148 and the position pair to the general ray effect sender.",
+      "direct_call_site": "0x0052D2F1"
+    },
+    {
+      "name": "considerDoorForLockSpell_52CF90",
+      "address": "0x0052CF90",
+      "size": 196,
+      "sha256": "3031db554c9d3115d31a0c6e562de90fb6d01af9cd8013b203290f29902318a7",
+      "purpose": "Check a door and update the closest eligible target for the lock spell."
+    },
+    {
+      "name": "lockRelatedDoors_52D060",
+      "address": "0x0052D060",
+      "size": 170,
+      "sha256": "ba53de5add92efea9e02f4079b4ee3caa90bf36dcd1f05490a34a3315af38775",
+      "purpose": "Use the selected door's group and facing to find and lock its companion doors.",
+      "direct_call_site": "0x0052CF51"
+    },
+    {
+      "name": "considerChainLightningTarget_52FF10",
+      "address": "0x0052FF10",
+      "size": 190,
+      "sha256": "6840e6044d44238cd78608db4f2b43601e12edffc81717be9d7ba1d5d519b6f1",
+      "purpose": "Filter candidate units and update the closest target that chain lightning can reach."
+    },
+    {
+      "name": "applyGlyphChainLightning_530020",
+      "address": "0x00530020",
+      "size": 223,
+      "sha256": "9733d39f89972dd525c733550ee36ff28d99829b8fab343b2a17536b70c5af30",
+      "purpose": "Execute the glyph's chain lightning search and damage along the saved ray."
+    },
+    {
+      "name": "createTeleportWake_530560",
+      "address": "0x00530560",
+      "size": 111,
+      "sha256": "9bc88a28070e93cd819503a72d932ab90f478c2b6fd3e9e8b51982d3c65f6e49",
+      "purpose": "Create teleport wake effects at the origin and the destination of the unit.",
+      "direct_call_site": "0x00530469"
+    },
+    {
+      "name": "detonateOwnedGlyphInRange_537F00",
+      "address": "0x00537F00",
+      "size": 160,
+      "sha256": "3f33373aaf7c6a300845fe41c7dbfa0145aa8fc1513d449da260d1a21dd06482",
+      "purpose": "Filter a spatial-search candidate by glyph type and owner and trigger an eligible glyph."
+    },
+    {
+      "name": "countOwnedBombers_538250",
+      "address": "0x00538250",
+      "size": 44,
+      "sha256": "b907026191ecd5d3ba80c690f2692e30d9b2870d169f2f0a8caa122970b7e910",
+      "purpose": "Count owned objects with both the monster class and bomber subclass bits.",
+      "direct_call_site": "0x00538055"
+    },
+    {
+      "name": "selectTeleportWaypoint_579F00",
+      "address": "0x00579F00",
+      "size": 383,
+      "sha256": "403e7e3051033cc653a9c960becffe42fffc7bc95262f4f5ced00ad1a087624e",
+      "purpose": "Select a stock waypoint destination using the current match, unit and RNG.",
+      "direct_call_site": "0x0053043F"
     }
   ],
   "data": [
@@ -89511,6 +89627,46 @@
       "size": 20,
       "sha256": "a9f70e23d2857b5003183b00de9dead3437c4e0701cb0d1db430809fbb7efea6",
       "purpose": "Five cases for launch angles at offsets 0, -16, +16, -32 and +32.",
+      "executable_section": true
+    },
+    {
+      "name": "magicWallAimDirectionJumpTable_4FFA64",
+      "address": "0x004FFA64",
+      "size": 36,
+      "sha256": "5c34400a8cc913d6332412620589f4c5ab426755232b19e9da0355eeb2aab2c0",
+      "purpose": "The nine original aim-octant branch destinations.",
+      "executable_section": true
+    },
+    {
+      "name": "magicWallFirstSideXJumpTable_4FFF64",
+      "address": "0x004FFF64",
+      "size": 36,
+      "sha256": "3a36756281966b25329d5748d6862da1d893d4379e0855774a6f161d5c8aa5c7",
+      "purpose": "The nine original aim-octant branch destinations.",
+      "executable_section": true
+    },
+    {
+      "name": "magicWallOppositeSideXJumpTable_4FFF88",
+      "address": "0x004FFF88",
+      "size": 36,
+      "sha256": "25fcfb891ec34c28d38d78b4e69567a81f7c0aef3dcda56ea6f20d10751c83da",
+      "purpose": "The nine original aim-octant branch destinations.",
+      "executable_section": true
+    },
+    {
+      "name": "magicWallFirstSideYJumpTable_500024",
+      "address": "0x00500024",
+      "size": 36,
+      "sha256": "ab24d122f23fab66417c2f2527c605b01754a2a8a04e63b45da0fc5d371436fa",
+      "purpose": "The nine original aim-octant branch destinations.",
+      "executable_section": true
+    },
+    {
+      "name": "magicWallOppositeSideYJumpTable_500048",
+      "address": "0x00500048",
+      "size": 36,
+      "sha256": "42a28cad68b4d63fca7bb2602abb665da6820a9aa46d0e5eb931ff61e7fa6287",
+      "purpose": "The nine original aim-octant branch destinations.",
       "executable_section": true
     }
   ],

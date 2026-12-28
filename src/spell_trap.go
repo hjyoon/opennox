@@ -42,7 +42,7 @@ func castGlyph_537FA0(spellID spell.ID, _, owner, castingObject *server.Object, 
 		snd := s.Spells.DefByInd(spellID).GetCastSound()
 		s.Audio.EventObj(snd, castingObject, 0, 0)
 	} else {
-		if !bomberCountBelowLimit_538070(int32(countBombers(owner)), s.Balance.Float32("MaxBomberCount")) {
+		if !bomberCountBelowLimit_538070(int32(countOwnedBombers_538250(owner)), s.Balance.Float32("MaxBomberCount")) {
 			s.NetInformTextMsg(playerInfo.PlayerIndex(), 0, 5)
 			s.DelayedDelete(glyph)
 			return 0
@@ -145,9 +145,9 @@ func bomberCountBelowLimit_538070(count int32, limit float32) bool {
 	return legacycrt.Float32TowardZero(float64(count)) < limit
 }
 
-func countBombers(u *server.Object) int {
+func countOwnedBombers_538250(owner *server.Object) int {
 	cnt := 0
-	for it := u.FirstOwned(); it != nil; it = it.NextOwned() {
+	for it := owner.FirstOwned(); it != nil; it = it.NextOwned() {
 		if it.Class().Has(object.ClassMonster) && it.SubClass().AsMonster().Has(object.MonsterBomber) {
 			cnt++
 		}

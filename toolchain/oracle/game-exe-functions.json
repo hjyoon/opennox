@@ -4338,6 +4338,13 @@
       "direct_call_site": "0x0045AFBC"
     },
     {
+      "name": "previousValidSpell_424B20",
+      "address": "0x00424B20",
+      "size": 41,
+      "sha256": "26db3ad2900ca81bf132fb98998f8d85561503b014fa41505627762a4b5c8d57",
+      "purpose": "Walk spell definitions towards lower IDs and return the first loaded spell, or zero at the lower end."
+    },
+    {
       "name": "SpellIsValid_424B50",
       "address": "0x00424B50",
       "size": 17,
@@ -4770,6 +4777,13 @@
       "direct_call_site": "0x00419B39"
     },
     {
+      "name": "storeGameDataValueBits_426650",
+      "address": "0x00426650",
+      "size": 38,
+      "sha256": "f329a58d86e60da988b3d335ae2d84ceffa029774358ba18e07a8c4443344ba1",
+      "purpose": "Insert or find the named balance entry, write the caller's DWORD into its value word and report whether the entry exists."
+    },
+    {
       "name": "InsertSortedGameDataValue_426680",
       "address": "0x00426680",
       "size": 179,
@@ -4786,12 +4800,26 @@
       "direct_call_site": "0x0042668C"
     },
     {
+      "name": "storeGameDataValueBits_426780",
+      "address": "0x00426780",
+      "size": 38,
+      "sha256": "96aa89f41b7412571937a3fd2da54d6641d1f51aacb848771f4a8432e8965df8",
+      "purpose": "Insert or find the named balance entry, write the caller's DWORD into its value word and report whether the entry exists."
+    },
+    {
       "name": "InsertGameDataValue_4267B0",
       "address": "0x004267B0",
       "size": 38,
       "sha256": "113b28608d52d2f55054af06d53ce513a29f3cd75a94cded13a205a6b3c0f2f3",
       "purpose": "Creates the requested game balance entry and attaches the supplied value to it.",
       "direct_call_site": "0x00419D01"
+    },
+    {
+      "name": "readGameDataValueBits_4267E0",
+      "address": "0x004267E0",
+      "size": 29,
+      "sha256": "eb99b0f6a12d51628b24ac90c9158b4a8ca79174141da4d52f65daeba60619e0",
+      "purpose": "Return the named balance entry's DWORD without conversion, or zero when absent."
     },
     {
       "name": "FindGameDataValueInBucket_426800",
@@ -4807,6 +4835,13 @@
       "size": 21,
       "sha256": "e3d6e3647b30f3c047af43ee633837c95bdc4cb4d0814e2fdaf0fa8495f09013",
       "purpose": "Compares the search key with the first field of a game data value record without regard to case. Original comparator argument at 00426822."
+    },
+    {
+      "name": "readGameDataFloat_426860",
+      "address": "0x00426860",
+      "size": 33,
+      "sha256": "98f67bccb964972b68fbca72ea0f33cc055a4ef3badd98cd72ecce431494db6e",
+      "purpose": "Load the balance entry's single-precision float into the x87 result register, using positive zero when the entry is absent."
     },
     {
       "name": "FindGameDataValue_426890",
@@ -8014,7 +8049,14 @@
       "purpose": "Compares NUL-terminated names case-sensitively in the 00596F24 table and returns minus one for an unknown name. PE32 file offset 0x024880."
     },
     {
-      "name": "original_native_melee_532130_complete_424920",
+      "name": "findEnchantmentForSpell_424900",
+      "address": "0x00424900",
+      "size": 22,
+      "sha256": "df2beb91e97f935bf1a3154e378bd5e6fac0fc812ff84f07e3cc8d741ded85cd",
+      "purpose": "Scan the original enchantment spell table from index zero and return the first match for a spell ID present in the table."
+    },
+    {
+      "name": "spellForEnchantment_424920",
       "address": "0x00424920",
       "size": 12,
       "sha256": "6037d5036213385cefd723f54df6960ce8dc232b9a7c2cc6ec557cba34d3685c",
@@ -8117,6 +8159,13 @@
       "size": 18,
       "sha256": "0b2545a8c8a673541625d24aa4a3f173a4da13bf30e1cb45868ea6c5ad9d8c8a",
       "purpose": "recognizes the list sentinel by its self marker"
+    },
+    {
+      "name": "endGameDataBucketCounts_4268B0",
+      "address": "0x004268B0",
+      "size": 19,
+      "sha256": "a1529e47ad181f79032b41717cd8dd039804380374d38e22eb1b3b9266775e4b",
+      "purpose": "Return the address after the count words of the 27 twelve-byte game data buckets."
     },
     {
       "name": "ReserveChecksumBlock_4268E0",
@@ -35820,6 +35869,13 @@
       "sha256": "d328e48ab3c88f81a46aa5c7b9859d10b6e98d828264bf9806af4bcc836f132a",
       "purpose": "Read the host's transport slot used by the timed join probe.",
       "direct_call_site": "0x005522E5"
+    },
+    {
+      "name": "selectNearbyQueuedObjectPosition_4DF580",
+      "address": "0x004DF580",
+      "size": 84,
+      "sha256": "863a797d1ec40001585bbfcde67627025324ec631a06f3c1d6fb068ffe4586eb",
+      "purpose": "Select the queued update when both unsigned coordinate words are strictly within the distance limit from the previous position."
     },
     {
       "name": "FindQueuedObjectPosition_4DF5E0",
@@ -101197,6 +101253,13 @@
       "size": 8,
       "sha256": "eacde04cb07ff71899e6b6f96b73dd569e5cb83b09bb415db1fb9f189a818002",
       "purpose": "One unwind step releases the window input context."
+    },
+    {
+      "name": "enchantSpellIDs_596EA4",
+      "address": "0x00596EA4",
+      "size": 128,
+      "sha256": "88192543585cd1144f50c23945ad785b72396c13ab71fd79b1796d0549850026",
+      "purpose": "Thirty-two original DWORD spell IDs read by the forward and reverse enchantment lookups."
     }
   ],
   "jump_continuations": [

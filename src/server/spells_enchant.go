@@ -23,8 +23,9 @@ func (id EnchantID) String() string {
 	return fmt.Sprintf("EnchantID(%d)", int(id))
 }
 
+// Spell looks up the spell associated with the enchantment at GAME.EXE 00424920.
 func (id EnchantID) Spell() spell.ID {
-	return enchantSpells[id]
+	return enchantSpellIDs_596EA4[id]
 }
 
 var enchantByName = make(map[string]EnchantID)
@@ -70,7 +71,8 @@ const (
 	ENCHANT_SNEAK                    = EnchantID(31)
 )
 
-var enchantSpells = map[EnchantID]spell.ID{
+// GAME.EXE reads 32 entries at 00596EA4. The remaining Go entries keep the lookup's zero default.
+var enchantSpellIDs_596EA4 = [256]spell.ID{
 	ENCHANT_INVISIBLE:                spell.SPELL_INVISIBILITY,
 	ENCHANT_MOONGLOW:                 spell.SPELL_MOONGLOW,
 	ENCHANT_BLINDED:                  spell.SPELL_BLIND,

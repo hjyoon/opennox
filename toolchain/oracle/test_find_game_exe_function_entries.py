@@ -117,22 +117,28 @@ class CodeImage:
         return self.data[offset:offset + size]
 
 
-class MapWallCallbackTest(unittest.TestCase):
-    def test_uses_the_wall_iterator_callback_instead_of_its_context_argument(self):
+class IteratorCallbackArgumentTest(unittest.TestCase):
+    def test_uses_the_callback_argument_instead_of_the_context(self):
         start = 0x00410000
         actual, context = start + 0x100, start + 0x200
-        code = b"\x68" + struct.pack("<I", context) + b"\x68" + struct.pack("<I", actual)
-        code += b"\xe8" + struct.pack("<i", 0x00410640 - (start + len(code) + 5)) + b"\xc3"
-        manifest = {"data": [], "functions": [{
-            "name": "serialize_map_walls", "address": "0x00410000",
-            "size": len(code), "sha256": hashlib.sha256(code).hexdigest(),
-        }]}
-        report = finder["EntrySearch"](CodeImage(start, code), manifest).report()
-        callbacks = {
-            row["address"]: row["references"]["map_wall_callbacks"]
-            for row in report["entries"] if "map_wall_callbacks" in row["references"]
-        }
-        self.assertEqual(callbacks, {"0x00410100": ["0x00410005"]})
+        pushes = b"\x68" + struct.pack("<I", context) + b"\x68" + struct.pack("<I", actual)
+        for iterator, source, extra in (
+            (0x00410640, "map_wall_callbacks", b""),
+            (0x0040F0F0, "world_update_packet_callbacks", b"\x6a\x03"),
+        ):
+            with self.subTest(source=source):
+                code = pushes + extra
+                code += b"\xe8" + struct.pack("<i", iterator - (start + len(code) + 5)) + b"\xc3"
+                manifest = {"data": [], "functions": [{
+                    "name": "call_iterator", "address": "0x00410000",
+                    "size": len(code), "sha256": hashlib.sha256(code).hexdigest(),
+                }]}
+                report = finder["EntrySearch"](CodeImage(start, code), manifest).report()
+                callbacks = {
+                    row["address"]: row["references"][source]
+                    for row in report["entries"] if source in row["references"]
+                }
+                self.assertEqual(callbacks, {"0x00410100": ["0x00410005"]})
 
 
 class DirectDrawSurfaceCallbackTest(unittest.TestCase):

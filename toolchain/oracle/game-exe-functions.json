@@ -76349,6 +76349,70 @@
       "sha256": "36669be9035783704b4bd7a684a7b2ce0a56cbff0fea727f80628d7681998674",
       "direct_call_site": "0x0040C278",
       "purpose": "Accepts the current product or lobby channel, copies and sorts the record, and updates counts and the visible directory row."
+    },
+    {
+      "name": "matchesLegacyPeerSlotAndEndpoint_551E00",
+      "address": "0x00551E00",
+      "size": 85,
+      "sha256": "7e822588c10ccdd35e2be75d6aeaf3489f1b679825a7bc7d5236e22dd08ff489",
+      "purpose": "Checks that the source address and port belong to the specified stream peer slot.",
+      "direct_call_site": "0x00552C14"
+    },
+    {
+      "name": "findLegacyPeerByEndpoint_551E60",
+      "address": "0x00551E60",
+      "size": 69,
+      "sha256": "3d3df830d02c3518790b839e0c06e2407e0c5406a1c34c32087ea25903f6f88a",
+      "purpose": "Returns the first allocated legacy stream peer with the supplied IPv4 address and port.",
+      "direct_call_site": "0x0055204F"
+    },
+    {
+      "name": "handlePendingClientAccept_551EB0",
+      "address": "0x00551EB0",
+      "size": 209,
+      "sha256": "edd9d205b3f2781b4ab959201a75ebdd3742519798f1769ce37c1e49e8736baa",
+      "purpose": "Handles the pending client acceptance, checks sequence and player capacity, and delivers an accepted player payload to the stream owner.",
+      "direct_call_site": "0x00552D25"
+    },
+    {
+      "name": "setGameStreamPacketDropThreshold_552010",
+      "address": "0x00552010",
+      "size": 10,
+      "sha256": "d6f458c06a453b8fc1a03db8bb9b61e259c0e286a8cffca357d9fbd7297a836d",
+      "purpose": "Sets the threshold passed by the original packet loss simulation command-line option.",
+      "direct_call_site": "0x00401215"
+    },
+    {
+      "name": "receiveGameStreamSocketDatagram_552020",
+      "address": "0x00552020",
+      "size": 144,
+      "sha256": "deaace41700e5082586d9d63593d0ef785f94254b5aac34d073358e82fd4b518",
+      "purpose": "Receives a game datagram, identifies the stream peer, and applies the configured diagnostic loss threshold for non-host clients.",
+      "direct_call_site": "0x00552B4A"
+    },
+    {
+      "name": "connectLegacyGameClientStream_554760",
+      "address": "0x00554760",
+      "size": 644,
+      "sha256": "5a257b0c62f1946805dd1de3fbee5b233fe7cded111ad134e3cf73b7c7d36b4d",
+      "purpose": "Resolves the server, binds the client UDP socket and performs the stream connection and player-options handoff.",
+      "direct_call_site": "0x0043C81D"
+    },
+    {
+      "name": "receiveLobbyDiscoveryDatagrams_554D70",
+      "address": "0x00554D70",
+      "size": 589,
+      "sha256": "0f3bff4be3186af06cad0bd937e0ce0573ca6e6e8b59d0a6945aef72d1772142",
+      "purpose": "Reads the lobby UDP socket and dispatches discovery results or join-status updates.",
+      "direct_call_site": "0x00554FF2"
+    },
+    {
+      "name": "sendLobbySocketDatagram_555010",
+      "address": "0x00555010",
+      "size": 141,
+      "sha256": "65d1ca201ba970ed0a5f7f9e946c2d66290be9ed35e5d396b7c79e7078571f3c",
+      "purpose": "Sends the supplied lobby datagram to the provided IPv4 address and port when the lobby socket is active.",
+      "direct_call_site": "0x005550BC"
     }
   ],
   "data": [
@@ -88003,6 +88067,14 @@
       "size": 16,
       "sha256": "d652fbb5c769bf197b008fba8089b88886c5bf6f3362c7e386d7bb6e43007c5f",
       "purpose": "Sixteen selectors for service status values 0x80040067 through 0x80040076.",
+      "executable_section": true
+    },
+    {
+      "name": "lobbyDiscoveryDatagramBranches_554FC0",
+      "address": "0x00554FC0",
+      "size": 36,
+      "sha256": "18bc906ef03f8f6a1fa1e9fd4ee412db3c62f0cde42b4abcad892ed3e12ed6e5",
+      "purpose": "Original lobby datagram dispatch targets indexed by the message kind relative to 0x0d.",
       "executable_section": true
     }
   ],

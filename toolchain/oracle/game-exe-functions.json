@@ -100949,6 +100949,78 @@
       "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
       "purpose": "Alignment at the end of the function before its dispatch table.",
       "executable_section": true
+    },
+    {
+      "name": "serverAccessActivationTargets_455638",
+      "address": "0x00455638",
+      "size": 56,
+      "sha256": "988332a02e5ee2f595e5f56cbf5b7d24854cb5fd6c2d575be9329c58a4faaf70",
+      "purpose": "Original Server Access event branches selected by the control ID.",
+      "executable_section": true
+    },
+    {
+      "name": "serverAccessActivationSelectors_455670",
+      "address": "0x00455670",
+      "size": 106,
+      "sha256": "1bbd52b00fa19ee82a9a8a00c0746f36354ae515f28d4438fcb3d7c6fc85dcbc",
+      "purpose": "Convert the guarded control ID offset to the original branch index.",
+      "executable_section": true
+    },
+    {
+      "name": "serverAccessEntryCommitTargets_4556DC",
+      "address": "0x004556DC",
+      "size": 32,
+      "sha256": "4efeb3faa34ceddbc48c0919f94b685d1e4a0bafe581e3d8b763baee784dc933",
+      "purpose": "Original Server Access event branches selected by the control ID.",
+      "executable_section": true
+    },
+    {
+      "name": "serverAccessEntryCommitSelectors_4556FC",
+      "address": "0x004556FC",
+      "size": 33,
+      "sha256": "89e6faf6e0f0de10517e809142f12ad86d820a3c0e2cccb77d959a8e7cb834ea",
+      "purpose": "Convert the guarded control ID offset to the original branch index.",
+      "executable_section": true
+    },
+    {
+      "name": "serverAccessEntryNotificationTargets_455720",
+      "address": "0x00455720",
+      "size": 32,
+      "sha256": "00e537b297b7ace0ff28c4e09fdbadfa4ed6d1ad5c2a514808486216848ab71b",
+      "purpose": "Original Server Access event branches selected by the control ID.",
+      "executable_section": true
+    },
+    {
+      "name": "serverAccessEntryNotificationSelectors_455740",
+      "address": "0x00455740",
+      "size": 33,
+      "sha256": "89e6faf6e0f0de10517e809142f12ad86d820a3c0e2cccb77d959a8e7cb834ea",
+      "purpose": "Convert the guarded control ID offset to the original branch index.",
+      "executable_section": true
+    },
+    {
+      "name": "serverAccessActivationAlignment_455635",
+      "address": "0x00455635",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original alignment between Server Access dispatch tables.",
+      "executable_section": true
+    },
+    {
+      "name": "serverAccessEntryCommitAlignment_4556DA",
+      "address": "0x004556DA",
+      "size": 2,
+      "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
+      "purpose": "Original alignment between Server Access dispatch tables.",
+      "executable_section": true
+    },
+    {
+      "name": "serverAccessEntryNotificationAlignment_45571D",
+      "address": "0x0045571D",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original alignment between Server Access dispatch tables.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [

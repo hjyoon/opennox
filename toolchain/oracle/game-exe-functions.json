@@ -4077,12 +4077,26 @@
       "direct_call_site": "0x004219CD"
     },
     {
+      "name": "readNearbyMapPolygonIndex_421960",
+      "address": "0x00421960",
+      "size": 34,
+      "sha256": "47fc7b77cecc3a9f18c5a2ff950bda21a53cc0670585d39ecefed19d4f46aec0",
+      "purpose": "Pass the point, distance and excluded index to the nearest polygon query. Return its index at offset 0x50, or zero when the query fails."
+    },
+    {
       "name": "FindMapPolygonNearPoint_421990",
       "address": "0x00421990",
       "size": 153,
       "sha256": "5ea06bb29817ba7f5ca076f20e35efe8be44c01c2f0cc0629bea677cd3af303f",
       "purpose": "Finds a polygon near the position while considering the previous polygon ID.",
       "direct_call_site": "0x0042A3A5"
+    },
+    {
+      "name": "releaseUnusedPolygonVertexCandidates_421A30",
+      "address": "0x00421A30",
+      "size": 216,
+      "sha256": "a75f7f0a45cfcf0f7ca56b81ad35af3e955e57cd58f3a2801ed2a23f8a2d87ca",
+      "purpose": "Scan active polygon vertex lists for each staged vertex index, mark unreferenced vertices inactive, then reset the candidate count."
     },
     {
       "name": "ResetMapPolygons_421B10",
@@ -4859,6 +4873,13 @@
       "direct_call_site": "0x0045BEF8"
     },
     {
+      "name": "fieldGuideIDByDisplayName_427270",
+      "address": "0x00427270",
+      "size": 64,
+      "sha256": "183a2ff715b0f60a558dac7d00d960956640c07919edcc1ba351b4bb95da2e84",
+      "purpose": "Find the first loaded guide whose localized UTF-16 name exactly matches the supplied string."
+    },
+    {
       "name": "FieldGuideIDByCreatureType_4272B0",
       "address": "0x004272B0",
       "size": 41,
@@ -4889,6 +4910,41 @@
       "sha256": "488e39a4fe17286b6a0de134c7e52fc2524df5a546feb8fad70badd877f18dd4",
       "purpose": "Finds the next populated field guide entry after the supplied index.",
       "direct_call_site": "0x0045AE98"
+    },
+    {
+      "name": "previousLoadedFieldGuide_427350",
+      "address": "0x00427350",
+      "size": 45,
+      "sha256": "a9f9513eb4c4d5a48eb6309977021ff1dc0f736ff52e70ec3050eff90dd4efb8",
+      "purpose": "Return the nearest lower guide ID with a nonzero object type, or zero before the first loaded guide."
+    },
+    {
+      "name": "fieldGuideIsLoaded_427380",
+      "address": "0x00427380",
+      "size": 28,
+      "sha256": "703e0036bc970b0f144baaf104a9f7ea438b33b3ce416959c7f5196d25a44437",
+      "purpose": "Return one if the selected guide's object type is nonzero and zero otherwise."
+    },
+    {
+      "name": "readFieldGuideEntryMarker_4273A0",
+      "address": "0x004273A0",
+      "size": 21,
+      "sha256": "d8353d5c54e27e239a542e91cc84e47e8a6d0ce6f5a8b311591ad5db9f798536",
+      "purpose": "Read the selected guide's separate marker DWORD from offset 0x18 of its 28-byte record."
+    },
+    {
+      "name": "setFieldGuideEntryMarker_4273C0",
+      "address": "0x004273C0",
+      "size": 25,
+      "sha256": "83794f2d363af5eef1458e705bf91d7efbcb0e67e8fa6bfeadb7c266df4ba5b6",
+      "purpose": "Set the selected guide's marker DWORD to one."
+    },
+    {
+      "name": "clearFieldGuideEntryMarker_4273E0",
+      "address": "0x004273E0",
+      "size": 25,
+      "sha256": "3cac257bd5aec570814aa784ad38fabfb206dd100ba899f7022f85b3dc344bf2",
+      "purpose": "Clear the selected guide's marker DWORD."
     },
     {
       "name": "FieldGuideBookImage_427400",
@@ -13386,12 +13442,33 @@
       "direct_call_site": "0x00436586"
     },
     {
+      "name": "cycleDiagnosticOverlayPosition_451430",
+      "address": "0x00451430",
+      "size": 166,
+      "sha256": "90252bcd587c67ec6571e93581e595cacb9fd9de14d2f74da9ae499f7bccd067",
+      "purpose": "Cycle the diagnostic overlay through four positions when either canvas dimension matches 640 by 480; use the font height to position the bottom row."
+    },
+    {
       "name": "PlatformDiagnosticCallbackStub_4514E0",
       "address": "0x004514E0",
       "size": 1,
       "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
       "purpose": "Original immediate-return hook used by diagnostic dialog and replay handling.",
       "direct_call_site": "0x00451753"
+    },
+    {
+      "name": "drawPlatformDiagnosticMessages_4514F0",
+      "address": "0x004514F0",
+      "size": 189,
+      "sha256": "6938bcfa5e8e7a9d15fc6288edaf0df4fd74db0becefe53065ac2785a868e55e",
+      "purpose": "Draw a filled and bordered diagnostic panel and up to twenty messages while the client renderer is ready."
+    },
+    {
+      "name": "logPlatformDiagnosticMessage_4515B0",
+      "address": "0x004515B0",
+      "size": 93,
+      "sha256": "06bbffb389845d1782605626c5498df46d205fb11ed2b180fd160d72fc40bdea",
+      "purpose": "Open the diagnostic stream on demand, rotate the message history, format and flush the message, then copy up to 99 wide characters into the history slot."
     },
     {
       "name": "RotateDiagnosticMessageBuffer_451610",
@@ -63710,6 +63787,13 @@
       "purpose": "Locates a registered group by index and prepends a member with the payload selected by the stored kind. PE32 file offset 0x17C130."
     },
     {
+      "name": "removeRegisteredMapGroupMember_57C1E0",
+      "address": "0x0057C1E0",
+      "size": 157,
+      "sha256": "69c9bc89e9dbcde4bfe2bac5687a6c760f27974e7047cb087c08a731304d4f07",
+      "purpose": "Compare a wall member by both grid coordinates and other members by index; update neighboring links and return matched records to the pool."
+    },
+    {
       "name": "groupByScriptName_57C280",
       "address": "0x0057C280",
       "size": 73,
@@ -76488,6 +76572,13 @@
       "direct_call_site": "0x00572F9E"
     },
     {
+      "name": "readWindowsIMECompositionText_572203",
+      "address": "0x00572203",
+      "size": 39,
+      "sha256": "1d7b35b3a6349c0d232380e2e03f7c07be8435f93586346d70b860724352dedf",
+      "purpose": "Return the backing text of the Windows IME composition string stored at object offset eight."
+    },
+    {
       "name": "ReadWindowsIMECompositionString_57222A",
       "address": "0x0057222A",
       "size": 265,
@@ -76510,6 +76601,13 @@
       "sha256": "d65464b314aa6e020f711b58c404245b67346b2c6a1b15f879c26b16ab3838e5",
       "purpose": "Processes result and live composition flags, clears empty text and updates overlong composition through the original input context.",
       "direct_call_site": "0x00572EC2"
+    },
+    {
+      "name": "restartOpenWindowsIMEComposition_5726E0",
+      "address": "0x005726E0",
+      "size": 182,
+      "sha256": "586b1f8b25cb25f1c7b72c5ffd5b847cf8c4e8e1b5bee61226fe9bdbaa6dd1ee",
+      "purpose": "Clear composition and candidates, acquire the window input context, close and immediately reopen it if already open, then release the context."
     },
     {
       "name": "ForwardWindowsIMECharacterAsWideText_5727AC",
@@ -77722,6 +77820,20 @@
       "size": 10,
       "sha256": "14818286019123915a3781be001a3b95fae317d590fbf2a20874816d7f23bf48",
       "purpose": "Dispatches C++ exception handling for the UTF-16 composition conversion and IMM update."
+    },
+    {
+      "name": "unwindWindowsIMERestartContext_57FDF4",
+      "address": "0x0057FDF4",
+      "size": 9,
+      "sha256": "68c9e24626a511e1db2e9d6affec2d222c8c50d1c9d76b90290c6241a8deaa5d",
+      "purpose": "Release the saved window input context at frame offset minus 0x14 if restarting composition unwinds."
+    },
+    {
+      "name": "handleWindowsIMERestartException_57FDFD",
+      "address": "0x0057FDFD",
+      "size": 10,
+      "sha256": "6f2af80356d215ba7e6a9d7559c3795552ff86a8996486ae1c6ea52a719a5f26",
+      "purpose": "Pass the composition restart exception descriptor at 00584840 to the CRT C++ frame dispatcher."
     },
     {
       "name": "UnwindWindowsIMEOpenStatusContext_57FE07",
@@ -101021,6 +101133,20 @@
       "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
       "purpose": "Original alignment between Server Access dispatch tables.",
       "executable_section": true
+    },
+    {
+      "name": "windowsIMERestartExceptionFrame_584840",
+      "address": "0x00584840",
+      "size": 32,
+      "sha256": "4e54208ffd3eee7137494724234405144e656d1b31fb4235c9bd2670d004e865",
+      "purpose": "Original C++ exception frame for restarting Windows IME composition."
+    },
+    {
+      "name": "windowsIMERestartUnwindTable_584860",
+      "address": "0x00584860",
+      "size": 8,
+      "sha256": "eacde04cb07ff71899e6b6f96b73dd569e5cb83b09bb415db1fb9f189a818002",
+      "purpose": "One unwind step releases the window input context."
     }
   ],
   "jump_continuations": [

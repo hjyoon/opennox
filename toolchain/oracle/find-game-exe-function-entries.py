@@ -585,10 +585,10 @@ def absolute_memory_address(operand):
     return memory.disp & 0xFFFFFFFF
 
 
-def register_move_origin(register, insn, previous, branch_targets):
+def register_move_origin(register, insn, previous, branch_targets, *, max_instructions=16):
     """Find a register's defining load and input operand on one decoded path."""
     site = insn.address
-    for _ in range(16):
+    for _ in range(max_instructions):
         if site in branch_targets:
             return None
         prior = previous.get(site)
@@ -643,7 +643,8 @@ def westwood_com_interface_call(insn, previous, branch_targets):
         push = previous.get(load_insn.address)
     if push is None or push.mnemonic != "push" or push.operands[0].type != X86_OP_REG or push.operands[0].size != 4:
         return None
-    receiver = register_move_origin(push.operands[0].reg, push, previous, branch_targets)
+    # The original ladder search loads the receiver before preparing its nine arguments.
+    receiver = register_move_origin(push.operands[0].reg, push, previous, branch_targets, max_instructions=24)
     if receiver is None or receiver[0].address != obj[0].address:
         return None
     return interface[0], slot, method.disp

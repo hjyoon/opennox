@@ -1424,12 +1424,26 @@
       "direct_call_site": "0x00428872"
     },
     {
+      "name": "requestWestwoodLadderSearch_40DED0",
+      "address": "0x0040DED0",
+      "size": 66,
+      "sha256": "684d317ddb4eaee4f13c2b3236c3735288620cce6f41d2441cd0d6de798fa364",
+      "purpose": "Forwards INetUtil::RequestLadderSearch and reports whether the HRESULT is successful."
+    },
+    {
       "name": "RequestWestwoodLadderEntries_40DF20",
       "address": "0x0040DF20",
       "size": 56,
       "sha256": "5a5a7c947a9a818daa06454068f2821b7ee1f0d41d106e703b74d6e5790ecc6c",
       "purpose": "Passes the address and request arguments to NetUtil for a Westwood ladder lookup.",
       "direct_call_site": "0x0041D6A5"
+    },
+    {
+      "name": "requestWestwoodNetUtilPing_40DF60",
+      "address": "0x0040DF60",
+      "size": 36,
+      "sha256": "ea965034c9e3d0fddcacc8e223c7febef14cd0fe7a04ccb3a33025d3581f5db6",
+      "purpose": "Forwards INetUtil::RequestPing and reports whether the HRESULT is successful."
     },
     {
       "name": "PumpWestwoodNetUtil_40DF90",
@@ -4033,6 +4047,13 @@
       "sha256": "ec1c896a95fd18813ece39a3c17c43c791e7fee8c8c1b9ce31b6f6a41154e906",
       "purpose": "Opens the machine-wide Nox registry entry, queries the installation value and closes the key.",
       "direct_call_site": "0x00435B0B"
+    },
+    {
+      "name": "findWestwoodChatServerDirectoryEntry_420200",
+      "address": "0x00420200",
+      "size": 47,
+      "sha256": "4b6070dffdb903876c8d4a539b808f0368a4aedcc713387933164d4c2162a971",
+      "purpose": "Return the first directory node whose type compares equal to chat server, or null."
     },
     {
       "name": "WOLLadderServiceEndpoint_420230",
@@ -82284,6 +82305,13 @@
       "purpose": "Returns the stored active channel row, or minus one when the channel is absent."
     },
     {
+      "name": "createNamedWestwoodChannel_41F160",
+      "address": "0x0041F160",
+      "size": 93,
+      "sha256": "054126200f025a8645d98b302dd897c342b1ca4759c568487083249272798963",
+      "purpose": "Zero a local channel descriptor and submit it with the supplied name when present."
+    },
+    {
       "name": "westwoodChannelNameAtRow_41F1E0",
       "address": "0x0041F1E0",
       "size": 37,
@@ -83125,6 +83153,13 @@
       "direct_call_site": "0x0041DDA0"
     },
     {
+      "name": "getWestwoodNetUtilAveragePing_40DFC0",
+      "address": "0x0040DFC0",
+      "size": 31,
+      "sha256": "c2217bb098658851f8789fc0542f8d12e016873b8910cd4d5c5984caf6346321",
+      "purpose": "Forwards INetUtil::GetAvgPing and reports whether the HRESULT is successful."
+    },
+    {
       "name": "requestWestwoodAccountRegistration_40DFE0",
       "address": "0x0040DFE0",
       "size": 51,
@@ -83233,6 +83268,13 @@
       "size": 86,
       "sha256": "cd03465201c45c35661adaa0b7060953ef2c0862ef9083ff5ef591117e079a1b",
       "purpose": "Routes queued service failures to standalone or login error display and handles the return to the login screen."
+    },
+    {
+      "name": "getWestwoodReconnectExpired_41E4C0",
+      "address": "0x0041E4C0",
+      "size": 6,
+      "sha256": "385ab4e784c43063b97ca175113c48bc261063f816da65e65b5bad18e925af83",
+      "purpose": "Return the reconnect expiration status written by 0041E4B0."
     },
     {
       "name": "copyWestwoodPendingPatchRecords_41E4D0",
@@ -83569,6 +83611,13 @@
       "sha256": "c575fca6ce5924b8fcdf9cd207513aac5c13ee27522205b341ae8d04885a6322",
       "purpose": "Forwards a property name and value to the chat service when it is ready.",
       "direct_call_site": "0x0041D490"
+    },
+    {
+      "name": "forwardLegacyWestwoodWDTStateRequest_40E050",
+      "address": "0x0040E050",
+      "size": 31,
+      "sha256": "d7e13a788c590e9ce31330c7445176f608ecc4e95cb7fa13a2b39f486e3c5375",
+      "purpose": "Forwards two game arguments to the original INetUtil RequestWDTState slot and tests the HRESULT."
     },
     {
       "name": "uninitializeWestwoodCOM_40E070",
@@ -84045,6 +84094,13 @@
       "sha256": "d81e5a8e8e77f61d1ba1c4873ebba5709f7d0693548b7a61d1ee87d33d3ae413",
       "purpose": "Clears existing Westwood records and adds each record from the returned user list.",
       "direct_call_site": "0x0040CDD2"
+    },
+    {
+      "name": "reinsertWestwoodRosterMember_41F820",
+      "address": "0x0041F820",
+      "size": 22,
+      "sha256": "1d393f7a7e20ba14ad0a0bbb5575becadb27a5f52de01ca927a934fe56a0bcd9",
+      "purpose": "Update the roster ordering by removing and reinserting the supplied member name."
     },
     {
       "name": "updateWestwoodListingFlags_41F840",
@@ -84881,6 +84937,13 @@
       "sha256": "0e2823b5a84a98413dc9585290d8537e35ea1525a3753491366ef8e7b2871faf",
       "purpose": "Forwards the directory request and timeout to IChat::RequestServerList when the service is enabled.",
       "direct_call_site": "0x0041D56F"
+    },
+    {
+      "name": "requestWestwoodDirectoryWithCurrentLoginRecord_41D4E0",
+      "address": "0x0041D4E0",
+      "size": 78,
+      "sha256": "4092e85c94284467a564cff184c3f81c2895504b6bae3625cf34ec3679ad0d52",
+      "purpose": "Read the current record and build, then issue a directory request with the original 30-second timeout."
     },
     {
       "name": "startWestwoodDirectoryRequestForSelectedLogin_41D530",

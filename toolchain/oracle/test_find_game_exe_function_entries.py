@@ -835,6 +835,20 @@ class WestwoodCOMInterfaceCallTest(unittest.TestCase):
         bypass_push = self.load_chat + bytes.fromhex("74 01 50 8B 08 FF 51 10 C3")
         self.assertEqual(self.scan(bypass_push)["westwood_com_interface_calls"], {})
 
+    def test_receiver_loaded_before_nine_ladder_arguments(self):
+        load_netutil = bytes.fromhex("A1 60 70 5D 00")
+        push_argument = bytes.fromhex("8B 54 24 24 52")
+        setup_vtable = bytes.fromhex("8B 08")
+        arguments = push_argument * 6 + setup_vtable + push_argument * 3
+        call = bytes.fromhex("50 FF 51 10 C3")
+        code = load_netutil + arguments + call
+        site = f"0x{self.base + len(code) - 4:08X}"
+        self.assertEqual(self.scan(code)["westwood_com_interface_calls"], {
+            site: {"interface": "INetUtil", "object_slot": "0x005D7060", "vtable_offset": 0x10},
+        })
+        changed_receiver = load_netutil + arguments + bytes.fromhex("B0 00") + call
+        self.assertEqual(self.scan(changed_receiver)["westwood_com_interface_calls"], {})
+
     def test_ambiguous_or_untyped_dispatch_remains_unclassified(self):
         tails = (
             "8B 08 52 FF 51 10 C3",  # A different receiver.

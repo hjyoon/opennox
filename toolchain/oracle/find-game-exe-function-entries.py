@@ -26,10 +26,19 @@ CRT_CPP_FRAME_HANDLER = 0x56653A
 CRT_REGISTER_EXCEPTION_FRAME = 0x57F9B8
 CRT_THROW_CPP_EXCEPTION = 0x57F9D7
 CRT_THROW_DESCRIPTOR_PUSH = {0x57F374: 0x57F367, 0x57F5A0: 0x57F593}
+VQA_DECODER_OPEN = 0x55A7B0
 VQA_DECODER_SETUP = 0x55FC50
 SET_WINDOW_LONG_A_SLOT = 0x5812A4
 GWL_WNDPROC = 0xFFFFFFFC
 VQA_FRAME_CALLBACK_OFFSETS = {0x77C, 0x780, 0x784, 0x788}
+# The open path sets EBP to decoder+0x40 and copies the caller's settings there.
+# These stores supply defaults only for empty file-I/O and allocator slots.
+VQA_DEFAULT_CALLBACK_STORES = {0x55A875: (0x44, 0x562770), 0x55A882: (0x40, 0x562930)}
+# These two complete bodies load the decoder argument into callee-saved ESI.
+VQA_BUFFER_ALLOCATOR_ROUTINES = {
+    0x561980: (0x56211F, "6789beb8f6770241852247cafe95b3bfd4ce77d891693d6f71efd41d02e5e9ef"),
+    0x562120: (0x56263F, "6228b16dfb7a4ca7cab6198172b4115a81f50cd990bec822902b80f30fcce3da"),
+}
 # Each index is zero-based in the original cdecl argument list.
 FUNCTION_POINTER_ARGUMENTS = {
     0x43DE20: ("client_idle_draw_callbacks", 0),
@@ -484,6 +493,8 @@ class EntrySearch:
         self.resolved_register_branches = set()
         self.raster_register_call_slots = {}
         self.drawable_update_installations = {}
+        self.vqa_default_callback_installations = {}
+        self.vqa_buffer_allocator_calls = set()
         self.callback_stores = {}
         self.jumps = defaultdict(set)
         self.mapped_data = [
@@ -777,6 +788,34 @@ class EntrySearch:
                 slot.disp in VQA_FRAME_CALLBACK_OFFSETS):
             self.add_entry(value.imm & 0xFFFFFFFF, "vqa_frame_callbacks", insn.address)
 
+    def add_vqa_default_callback(self, insn):
+        proof = VQA_DEFAULT_CALLBACK_STORES.get(insn.address)
+        if proof is None:
+            return
+        offset, target = proof
+        dest, source = insn.operands
+        if (dest.type != X86_OP_MEM or dest.size != 4 or insn.reg_name(dest.mem.base) != "ebp" or
+                dest.mem.index or dest.mem.segment or dest.mem.disp != offset - 0x40 or
+                source.type != X86_OP_IMM or source.imm != target):
+            return
+        if self.add_entry(target, "vqa_default_callbacks", insn.address):
+            self.vqa_default_callback_installations[insn.address] = (offset, target)
+
+    def record_vqa_buffer_allocator_calls(self, start, end, reached):
+        proof = VQA_BUFFER_ALLOCATOR_ROUTINES.get(start)
+        if proof is None or end != proof[0]:
+            return
+        if hashlib.sha256(self.image.read(start, end - start)).hexdigest() != proof[1]:
+            return
+        for insn in reached.values():
+            if insn.mnemonic != "call" or insn.operands[0].type != X86_OP_MEM:
+                continue
+            operand = insn.operands[0]
+            memory = operand.mem
+            if (operand.size == 4 and insn.reg_name(memory.base) == "esi" and
+                    not memory.index and not memory.segment and memory.disp == 0x44):
+                self.vqa_buffer_allocator_calls.add(insn.address)
+
     def add_cpp_throw_destructor(self, site, previous, branch_targets):
         push = immediate_callback_push(1, site, previous, branch_targets, self.mapped_data)
         if push is None and (start := CRT_THROW_DESCRIPTOR_PUSH.get(site)) is not None:
@@ -966,6 +1005,7 @@ class EntrySearch:
                 for sources in slots.values():
                     self.indirect_slots.update(sources)
 
+        self.record_vqa_buffer_allocator_calls(start, end, reached)
         for va, insn in reached.items():
             if insn.mnemonic == "mov":
                 self.record_callback_store(insn, previous, branch_targets)
@@ -974,6 +1014,8 @@ class EntrySearch:
                 self.add_manual_exception_frame_callback(insn, previous, branch_targets)
                 if start == VQA_DECODER_SETUP:
                     self.add_vqa_frame_callback(insn)
+                elif start == VQA_DECODER_OPEN:
+                    self.add_vqa_default_callback(insn)
             if insn.mnemonic == "jmp" and immediate(insn) is None and va not in self.switches:
                 self.indirect_site(insn, previous, branch_targets)
             if not insn.group(CS_GRP_CALL):
@@ -1046,6 +1088,11 @@ class EntrySearch:
                 address(site): [address(slot) for slot in sorted(slots)]
                 for site, slots in sorted(self.raster_register_call_slots.items())
             },
+            "vqa_default_callback_installations": {
+                address(site): {"offset": offset, "target": address(target)}
+                for site, (offset, target) in sorted(self.vqa_default_callback_installations.items())
+            },
+            "vqa_buffer_allocator_calls": [address(site) for site in sorted(self.vqa_buffer_allocator_calls)],
         }
 
 
@@ -1094,6 +1141,8 @@ def main():
     print(f"C++ catch callback addresses: {sum('cpp_catch_callbacks' in row['references'] for row in entries)}")
     print(f"C++ exception destructor addresses: {sum('cpp_exception_destructors' in row['references'] for row in entries)}")
     print(f"VQA frame callback addresses: {sum('vqa_frame_callbacks' in row['references'] for row in entries)}")
+    print(f"VQA default callback installations: {len(report['vqa_default_callback_installations'])}")
+    print(f"VQA decoder buffer allocator calls: {len(report['vqa_buffer_allocator_calls'])}")
     print(f"Unregistered addresses within other verified ranges: {sum(r['in_registered_range'] for r in unregistered)}")
     print(f"Other jump destinations requiring entry review: {len(report['possible_tail_entries'])}")
     print(f"Resolved switches: {len(report['resolved_switches'])}")

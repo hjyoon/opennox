@@ -680,8 +680,8 @@ class GlobalCallbackTest(unittest.TestCase):
         self.assertEqual(self.scan(code, imported=True, **kwargs), ({}, {}))
 
 
-class VQAFrameCallbackTest(unittest.TestCase):
-    def callbacks(self, start, code):
+class VQACallbackTest(unittest.TestCase):
+    def report(self, start, code, image_code=None):
         manifest = {
             "data": [],
             "functions": [{
@@ -691,7 +691,10 @@ class VQAFrameCallbackTest(unittest.TestCase):
                 "sha256": hashlib.sha256(code).hexdigest(),
             }],
         }
-        entries = finder["EntrySearch"](CodeImage(start, code), manifest).report()["entries"]
+        return finder["EntrySearch"](CodeImage(start, code if image_code is None else image_code), manifest).report()
+
+    def callbacks(self, start, code):
+        entries = self.report(start, code)["entries"]
         return {
             row["address"]: row["references"]["vqa_frame_callbacks"]
             for row in entries if "vqa_frame_callbacks" in row["references"]
@@ -711,6 +714,42 @@ class VQAFrameCallbackTest(unittest.TestCase):
         code += b"\xc3"
         self.assertEqual(self.callbacks(setup, code), expected)
         self.assertEqual(self.callbacks(setup + 0x10, code), {})
+
+    def test_collects_the_verified_decoder_defaults(self):
+        start = finder["VQA_DECODER_OPEN"]
+        allocator_site, io_site = 0x55A875, 0x55A882
+        allocator, io = 0x562770, 0x562930
+        alloc_store = b"\xc7\x45\x04" + struct.pack("<I", allocator)
+        io_store = b"\xc7\x45\x00" + struct.pack("<I", io)
+        code = b"\x90" * (allocator_site - start) + alloc_store
+        code += b"\x90" * (io_site - start - len(code)) + io_store + b"\xc3"
+        image_code = code.ljust(io - start + 1, b"\xcc")
+        report = self.report(start, code, image_code)
+        self.assertEqual(report["vqa_default_callback_installations"], {
+            "0x0055A875": {"offset": 0x44, "target": "0x00562770"},
+            "0x0055A882": {"offset": 0x40, "target": "0x00562930"},
+        })
+        defaults = {row["address"]: row["references"]["vqa_default_callbacks"]
+                    for row in report["entries"] if "vqa_default_callbacks" in row["references"]}
+        self.assertEqual(defaults, {"0x00562770": ["0x0055A875"], "0x00562930": ["0x0055A882"]})
+
+        wrong_register = code.replace(alloc_store, b"\xc7\x46\x04" + struct.pack("<I", allocator))
+        wrong_target = wrong_register.replace(io_store, b"\xc7\x45\x00" + struct.pack("<I", io - 1))
+        wrong_report = self.report(start, wrong_target, wrong_target.ljust(len(image_code), b"\xcc"))
+        self.assertEqual(wrong_report["vqa_default_callback_installations"], {})
+        self.assertEqual(self.report(start + 1, code, image_code)["vqa_default_callback_installations"], {})
+
+    def test_records_only_verified_calls_through_the_decoder_allocator_slot(self):
+        start = 0x00560000
+        # call [esi+0x44]; call [edi+0x44]; call [esi+0x40]; ret
+        code = bytes.fromhex("FF 56 44 FF 57 44 FF 56 40 C3")
+        proof = {start: (start + len(code), hashlib.sha256(code).hexdigest())}
+        with patch.dict(finder["VQA_BUFFER_ALLOCATOR_ROUTINES"], proof):
+            report = self.report(start, code)
+            self.assertEqual(report["vqa_buffer_allocator_calls"], ["0x00560000"])
+            self.assertIn("0x00560000", report["unresolved_indirect_sites"])
+            self.assertEqual(self.report(start, code[:-1] + b"\xcc")["vqa_buffer_allocator_calls"], [])
+            self.assertEqual(self.report(start + 0x10, code)["vqa_buffer_allocator_calls"], [])
 
 
 class SealedSwitchTest(unittest.TestCase):

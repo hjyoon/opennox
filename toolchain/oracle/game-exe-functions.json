@@ -73717,6 +73717,21 @@
       "size": 16,
       "sha256": "057fde3ebf271376e301a9fe3b61e7e5098195862eea0402ab8a55aae67e1e7d",
       "purpose": "The LAN lobby idle handler requests a discovery poll and returns one to keep the draw loop active."
+    },
+    {
+      "name": "defaultVQAFileIO_562930",
+      "address": "0x00562930",
+      "size": 306,
+      "sha256": "99dd3008207e4d2b22d03d13c9206d56c3f820afa49808c27f09bb3e1f9cfcce",
+      "purpose": "Services the default VQA file requests by opening, reading, seeking, querying, and closing the decoder's CRT file descriptor."
+    },
+    {
+      "name": "readCRTDescriptorLength_5685FB",
+      "address": "0x005685FB",
+      "size": 138,
+      "sha256": "8278b9735ed89393bf9dcf065d6110e6de404ad4e31d8d73b60ecb235b41297f",
+      "purpose": "Queries the end position of a locked CRT file descriptor and restores its previous position before releasing the lock.",
+      "direct_call_site": "0x00562A41"
     }
   ],
   "data": [
@@ -84898,6 +84913,14 @@
       "size": 36,
       "sha256": "9e0822a764ae528cdc374a518f3d21b05e031e92c951c564f86692808c9e58d9",
       "purpose": "Three original records containing the width, height, and advertised mode ID."
+    },
+    {
+      "name": "defaultVQAFileIOBranches_562A64",
+      "address": "0x00562A64",
+      "size": 36,
+      "sha256": "006bc1da3c78c6fdda7b6ce510ed9522b5c77c5ce451ed8d5c1288fcc4637b1b",
+      "purpose": "Nine destinations selected by the guarded default VQA file-operation switch at 0x0056294C.",
+      "executable_section": true
     }
   ],
   "allow_overlapping_ranges": true

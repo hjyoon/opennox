@@ -915,6 +915,38 @@ class GlobalCallbackTest(unittest.TestCase):
         bypass_flags = bytes.fromhex("75 02 6A 01") + arguments + imported_call
         self.assertEqual(self.scan(bypass_flags, imported=True, reference="winmm_timer_callbacks"), ({}, {}))
 
+    def test_collects_miles_timer_and_sample_callbacks_from_their_own_arguments(self):
+        target = b"\x68" + struct.pack("<I", self.base + 0x100)
+        sample = b"\x68" + struct.pack("<I", self.base + 0x200)
+        expected = {"0x00402100": ["0x00402000"]}
+        for slot, arguments in ((0x581424, target), (0x5813AC, target + sample), (0x5813B0, target + sample)):
+            with self.subTest(slot=slot):
+                self.data = slot
+                code = arguments + b"\xff\x15" + struct.pack("<I", slot) + b"\xc3"
+                self.assertEqual(self.scan(code, imported=True, reference="miles_audio_callbacks"), (expected, {}))
+
+    def test_does_not_treat_an_ordinary_slot_or_overwritten_argument_as_a_miles_callback(self):
+        self.data = 0x581424
+        target = b"\x68" + struct.pack("<I", self.base + 0x100)
+        tail = b"\xff\x15" + struct.pack("<I", self.data) + b"\xc3"
+        ref = "miles_audio_callbacks"
+        callbacks, _ = self.scan(target + tail, reference=ref)
+        self.assertEqual(callbacks, {})
+        overwritten = target + b"\xc6\x44\x24\x01\x00" + tail
+        self.assertEqual(self.scan(overwritten, imported=True, reference=ref), ({}, {}))
+
+    def test_collects_focus_and_crt_exit_callbacks_from_direct_calls(self):
+        target = b"\x68" + struct.pack("<I", self.base + 0x100)
+        for routine, prefix, suffix, source in (
+            (0x42EBB0, b"\x50\x50", b"\x6a\x01", "focus_callbacks"),
+            (0x567701, b"", b"", "crt_atexit_callbacks"),
+        ):
+            with self.subTest(routine=routine):
+                args = prefix + target + suffix
+                code = args + b"\xe8" + struct.pack("<i", routine - self.base - len(args) - 5) + b"\xc3"
+                expected = {"0x00402100": [f"0x{self.base + len(prefix):08X}"]}
+                self.assertEqual(self.scan(code, reference=source), (expected, {}))
+
 
     def test_collects_the_executable_pointer_initialized_in_the_file(self):
         code = b"\xff\x15" + struct.pack("<I", self.data) + b"\xc3"

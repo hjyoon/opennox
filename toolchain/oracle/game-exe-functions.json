@@ -76889,6 +76889,133 @@
       "sha256": "8fdbb2af0050c2a568c1366113ea26419f74a737d4be56529c18caf5480bff6d",
       "purpose": "Selects the next profile slot after registration, stages the supplied fields and dispatches the local profile save.",
       "direct_call_site": "0x0040DDD1"
+    },
+    {
+      "name": "InitializeAudioDevice_43E940",
+      "address": "0x0043E940",
+      "size": 122,
+      "sha256": "d55a84e7437d2897ac498f1880053b2751c9d6d71cdde9c9fd5e673202d3fbbd",
+      "purpose": "Registers CRT exit, starts the Miles service and a 30 Hz timer, registers focus handlers and sets the context limit to one."
+    },
+    {
+      "name": "ShutdownAudioServicesAtExit_43E9C0",
+      "address": "0x0043E9C0",
+      "size": 13,
+      "sha256": "c06fa26eb29f9cf22cbeaef90ed68a8309349fd7b32d2a003aaf03c6ab453b61",
+      "purpose": "Calls the device shutdown path from the CRT exit list and returns zero."
+    },
+    {
+      "name": "ServiceAudioTimerTick_43E9D0",
+      "address": "0x0043E9D0",
+      "size": 25,
+      "sha256": "82387dfc577b9190f4554a8d4853e17d2c7aa3f3711f395f703dab572d436005",
+      "purpose": "Services the audio contexts, updates music volume and clears the current effects timer update flags."
+    },
+    {
+      "name": "ShutdownAILServices_43E9F0",
+      "address": "0x0043E9F0",
+      "size": 45,
+      "sha256": "513acf6dd2026336c362dc06b1fa0f30e3ffc115256e1a7a84c1dd98532e12af",
+      "purpose": "Stops and releases an active service timer, clears its handle and tail-enters the imported Miles shutdown.",
+      "direct_call_site": "0x0043E9C2"
+    },
+    {
+      "name": "OpenAudioContextDriver_43EA20",
+      "address": "0x0043EA20",
+      "size": 97,
+      "sha256": "91db30184661261e2998b761015a9f495630c244d34844eebf6abb7ed6e20197",
+      "purpose": "Builds the PCM WaveOut format, sets preference 35, opens the driver and caches preference 42 and a 24-voice limit."
+    },
+    {
+      "name": "CloseDigitalAudioDriver_43EC10",
+      "address": "0x0043EC10",
+      "size": 27,
+      "sha256": "bd184ca77b083561969c869394576f32c3cfcd41a5bbb9f2b7aaa3678fc7b0f1",
+      "purpose": "Closes the current WaveOut driver if present and clears its shared handle."
+    },
+    {
+      "name": "AllocateAudioVoiceSample_43EC30",
+      "address": "0x0043EC30",
+      "size": 128,
+      "sha256": "03d6075d39e815de018b94938f18e99256eb04a8ba83128e8e96756cb600f3e2",
+      "purpose": "Attaches a zeroed sample record, allocates two transfer buffers and the Miles sample, and sets its owner data on success."
+    },
+    {
+      "name": "FreeAudioVoiceSample_43ECB0",
+      "address": "0x0043ECB0",
+      "size": 70,
+      "sha256": "1031b3c7ebe32a5d1218f5e9240bdae24b9e6a8d176d5c25a0a4c012a897e407",
+      "purpose": "Releases the Miles sample, each nonnull transfer buffer and the sample record in order."
+    },
+    {
+      "name": "StartAudioVoiceSample_43ED00",
+      "address": "0x0043ED00",
+      "size": 165,
+      "sha256": "dcb9bdc336ef534cf93348c4af3da9e3ce2fa873aef44dfd59b07fb4fdd5513d",
+      "purpose": "Initializes the sample, selects its format, applies its mix, clears completion flags, registers refill and completion handlers and fills the buffers."
+    },
+    {
+      "name": "NotifyAudioSampleEnd_43EDB0",
+      "address": "0x0043EDB0",
+      "size": 47,
+      "sha256": "a66a305e890a9f715f4793f91bf47dee4ee9273edebfa21b9745b773922237ad",
+      "purpose": "Reads the sample record from Miles user data, dispatches the finish callback once and sets the completion flag after the callback."
+    },
+    {
+      "name": "RefillAudioSampleAtBufferEnd_43EDE0",
+      "address": "0x0043EDE0",
+      "size": 23,
+      "sha256": "519de23bb29b5a714313bd29955327ebd71cd83a9b0077a015ec567adb55efe5",
+      "purpose": "Reads the sample record from Miles user data and passes it to the transfer-buffer fill routine."
+    },
+    {
+      "name": "EndAudioVoiceSample_43EFD0",
+      "address": "0x0043EFD0",
+      "size": 52,
+      "sha256": "fdfc5886c7166b6d88f5a7c8548b5f03c543ff283d39120d0c570c338dcc2d19",
+      "purpose": "Ends the Miles sample and sends the finish notification if the sample callback has not already sent it."
+    },
+    {
+      "name": "PauseAudioVoice_43F010",
+      "address": "0x0043F010",
+      "size": 23,
+      "sha256": "e6bff9d45c1ae043489f3b48184c75845ea1ec846949074aafad28681fa709f7",
+      "purpose": "Stops the Miles sample associated with the voice so it can subsequently resume."
+    },
+    {
+      "name": "ResumeAudioVoice_43F030",
+      "address": "0x0043F030",
+      "size": 23,
+      "sha256": "85a1a43a96bfd194e4a24ad8978274805e5e63bc231f05637b2382e33bd4029e",
+      "purpose": "Resumes the Miles sample associated with the voice."
+    },
+    {
+      "name": "AudioVoiceStatusReturnsZero_43F050",
+      "address": "0x0043F050",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Returns zero from the registered voice status slot without querying the sample."
+    },
+    {
+      "name": "RestartAudioVoiceReturnsZero_43F0D0",
+      "address": "0x0043F0D0",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Returns zero from the registered restart slot without changing the sample."
+    },
+    {
+      "name": "UnacquireDirectInputMouseOnFocusLoss_47D890",
+      "address": "0x0047D890",
+      "size": 5,
+      "sha256": "a65105ea97b56a3c23d27b6a7267f9f772929f9edb6e867978655c78d57563c7",
+      "purpose": "Tail-dispatches mouse focus loss to the DirectInput Unacquire wrapper."
+    },
+    {
+      "name": "MaximizeMainWindowOnMouseFocusGain_47D8A0",
+      "address": "0x0047D8A0",
+      "size": 15,
+      "sha256": "bb00ca63c3d96c967fdaf09afa709c94ecd8f5194deafbcd0d114f5dab5f97f7",
+      "purpose": "Obtains the main window handle and calls USER32 ShowWindow with SW_SHOWMAXIMIZED when focus returns."
     }
   ],
   "data": [
@@ -88572,6 +88699,24 @@
       "sha256": "256488b24092aaa93800bb30f4c977ebcf77c5ef5fdfb08ad2e650fbf137ca53",
       "purpose": "Ten branches indexed by the legacy product revision in the original Quest metadata migration.",
       "executable_section": true
+    },
+    {
+      "name": "MilesVoiceDriverMethods_59DF04",
+      "address": "0x0059DF04",
+      "size": 36,
+      "sha256": "152922091db4804561936938bc015a4a27dc58cf789c4ecbdedb2f07cfbbcf68",
+      "purpose": "Nine initialized sample methods in the Miles voice driver descriptor.",
+      "callback_table_stride": 4,
+      "callback_table_indexed": true
+    },
+    {
+      "name": "MilesDeviceDriverMethods_59DF3C",
+      "address": "0x0059DF3C",
+      "size": 16,
+      "sha256": "f1d7c3a8dad314a86cfdb18c6415a08634ab98d2b8ee5b90cf2ec2004482996e",
+      "purpose": "Four initialized device and context methods in the Miles WaveOut device descriptor.",
+      "callback_table_stride": 4,
+      "callback_table_indexed": true
     }
   ],
   "allow_overlapping_ranges": true

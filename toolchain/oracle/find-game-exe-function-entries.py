@@ -56,6 +56,12 @@ VQA_SET_FRAME_CALLBACKS = 0x55B430
 VQA_OPEN_AUDIO_OUTPUT = 0x561430
 SET_WINDOW_LONG_A_SLOT = 0x5812A4
 TIME_SET_EVENT_SLOT = 0x581314
+# Zero-based callback arguments in the verified GAME.EXE Miles import slots.
+MILES_CALLBACK_ARGUMENTS = {
+    0x5813AC: (1,),  # AIL_register_EOS_callback
+    0x5813B0: (1,),  # AIL_register_EOB_callback
+    0x581424: (0,),  # AIL_register_timer
+}
 GWL_WNDPROC = 0xFFFFFFFC
 VQA_FRAME_CALLBACK_OFFSETS = {0x77C, 0x780, 0x784, 0x788}
 # The movie initializer saves four stack arguments as source lock, unlock,
@@ -147,6 +153,7 @@ VQA_INDEXED_ROW_DISPATCHES = {
 }
 # Each index is zero-based in the original cdecl argument list.
 FUNCTION_POINTER_ARGUMENTS = {
+    0x42EBB0: ("focus_callbacks", 1),
     0x43DE20: ("client_idle_draw_callbacks", 0),
     0x43DE40: ("main_loop_callbacks", 0),
     0x46C3E0: ("window_constructor_callbacks", 6),
@@ -169,6 +176,7 @@ FUNCTION_POINTER_ARGUMENTS = {
     0x518170: ("spatial_callbacks", 2),  # Missiles in a circle
     0x56624F: ("comparison_callbacks", 3),  # Sort fixed-width records
     0x56641D: ("comparison_callbacks", 4),  # Binary search of fixed-width records
+    0x567701: ("crt_atexit_callbacks", 0),
     0x56777F: ("crt_atexit_callbacks", 0),
     0x567C56: ("crt_thread_callbacks", 0),
 }
@@ -865,6 +873,9 @@ class EntrySearch:
                         push = immediate_callback_push(2, insn.address, previous, branch_targets, self.mapped_data)
                         if push is not None:
                             self.add_entry(immediate(push), "winmm_timer_callbacks", push.address)
+                elif insn.mnemonic == "call" and (arguments := MILES_CALLBACK_ARGUMENTS.get(slot)):
+                    self.add_callback_arguments("miles_audio_callbacks", arguments, insn.address,
+                                                previous, branch_targets)
                 return
             if operand.size == 4:
                 self.indirect_slots.add(slot)
@@ -1462,6 +1473,8 @@ def main():
     print(f"Plasma segment callback addresses: {sum('plasma_segment_callbacks' in row['references'] for row in entries)}")
     print(f"Menu animation callback addresses: {sum('menu_animation_callbacks' in row['references'] for row in entries)}")
     print(f"Audio voice callback addresses: {sum('audio_voice_callbacks' in row['references'] for row in entries)}")
+    print(f"Miles audio callback addresses: {sum('miles_audio_callbacks' in row['references'] for row in entries)}")
+    print(f"Focus callback addresses: {sum('focus_callbacks' in row['references'] for row in entries)}")
     print(f"Global callback addresses: {sum('global_callbacks' in row['references'] for row in entries)}")
     print(f"Initialized global callback addresses: {sum('initial_global_callbacks' in row['references'] for row in entries)}")
     print(f"Register-loaded global callback addresses: {sum('register_global_callbacks' in row['references'] for row in entries)}")

@@ -26,6 +26,7 @@ const (
 	informDeathSourceOffset     = 0x08 // GAME.EXE 00495247 remaps projectile types in this word.
 	informDeathSourceKindOffset = 0x0A // GAME.EXE 00495239 reads the source category.
 	deathFeedWeaponSourceKind   = 1
+	deathFeedDamageSourceKind   = 2 // GAME.EXE 004955EE dispatches by damage type for this category.
 )
 
 const (
@@ -39,7 +40,9 @@ const (
 
 type deathFeedEntry struct {
 	attacker, assistant, victim uint32 // PE32 offsets 0x00, 0x04 and 0x08. Player IDs stored at 00495281 through 00495299.
-	weapon, kind, frame         uint32 // PE32 offsets 0x0C, 0x10 and 0x14. Damage source, source kind and frame.
+	sourceCode                  uint32 // PE32 +0x0C. Weapon type or damage type, selected by the source kind.
+	sourceKind                  uint32 // PE32 +0x10. GAME.EXE 004955E4 reads this before choosing the icon.
+	frame                       uint32 // PE32 +0x14.
 }
 
 var (
@@ -69,12 +72,12 @@ func addDeathFeedMessage_495210(packet []byte) int32 {
 	ring := memmap.PtrT[[deathFeedCapacity]deathFeedEntry](0x5D4594, deathFeedRingOffset_6F9AA8)
 	entry := &ring[writeIndex]
 	*entry = deathFeedEntry{
-		attacker:  uint32(readNetCode(packet[informDeathAttackerOffset:])),
-		assistant: uint32(readNetCode(packet[informDeathAssistantOffset:])),
-		victim:    uint32(readNetCode(packet[informDeathVictimOffset:])),
-		weapon:    uint32(binary.LittleEndian.Uint16(sourceField)),
-		kind:      uint32(sourceKind),
-		frame:     gameFrame(),
+		attacker:   uint32(readNetCode(packet[informDeathAttackerOffset:])),
+		assistant:  uint32(readNetCode(packet[informDeathAssistantOffset:])),
+		victim:     uint32(readNetCode(packet[informDeathVictimOffset:])),
+		sourceCode: uint32(binary.LittleEndian.Uint16(sourceField)),
+		sourceKind: uint32(sourceKind),
+		frame:      gameFrame(),
 	}
 	worldWordStorage.deathFeedWriteIndex_6FA410 = nextIndex
 	consolePacketPrefix := [4]uint16{0, uint16(entry.attacker), uint16(entry.assistant), uint16(entry.victim)}
@@ -131,7 +134,7 @@ func drawDeathFeedEntry(entry *deathFeedEntry) uintptr {
 	victim, _ := name(entry.victim)
 	victim = deathFeedNameEscapes.Replace(victim)
 
-	icon := deathFeedIcon(entry)
+	icon := deathFeedSourceIcon_4955E4(entry)
 	var iconOffset, iconSize image.Point
 	if icon != nil {
 		if offset, size, ok := icon.Meta(); ok {
@@ -169,20 +172,20 @@ func drawDeathFeedEntry(entry *deathFeedEntry) uintptr {
 	return uintptr(int32(drawName(&entry.victim, victim, left+iconSize.X+5)))
 }
 
-func deathFeedIcon(entry *deathFeedEntry) *noxrender.Image {
+func deathFeedSourceIcon_4955E4(entry *deathFeedEntry) *noxrender.Image {
 	var icon noxrender.ImageHandle
-	switch entry.kind {
+	switch entry.sourceKind {
 	case deathFeedWeaponSourceKind:
-		thing := GetClient().Cli().Things.TypeByInd(int(entry.weapon))
+		thing := GetClient().Cli().Things.TypeByInd(int(entry.sourceCode))
 		if thing != nil {
 			if thing.ObjClass.HasAny(object.ClassWeapon | object.ClassWand) {
-				def := GetServer().S().Modif.WeaponDefinitionByType_413250(int(int32(entry.weapon)))
+				def := GetServer().S().Modif.WeaponDefinitionByType_413250(int(int32(entry.sourceCode)))
 				applyDrawableEquipmentMaterials(def, nil)
 			}
 			icon = noxrender.ImageHandle(alloc.PointerFromNativeWord(uintptr(thing.PrettyImage)))
 		}
-	case 2:
-		switch entry.weapon {
+	case deathFeedDamageSourceKind:
+		switch entry.sourceCode {
 		case 1, 12:
 			icon = noxrender.ImageHandle(Nox_xxx_spellIcon_424A90(5))
 		case 2:

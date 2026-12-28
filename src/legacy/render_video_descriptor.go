@@ -20,7 +20,7 @@ func registerDisplayMode_47FCE0(descriptor *uint32) int32 {
 	surfaceCaps := words[0x68/4]
 	mode := [4]uint32{width, height, rgbBitCount, surfaceCaps}
 
-	const displayModeTableOffset_9756E0 = 6088
+	const displayModeTableOffset_9756E0 = 0x9756E0 - 0x973F18 // GAME.EXE 00430B80 returns the table address.
 	const displayModeRecordSize = 16
 	count := int32(legacyAddressableWords.displayModeCount_9753A0)
 	for i := range count {

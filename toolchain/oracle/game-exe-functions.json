@@ -5447,6 +5447,13 @@
       "direct_call_site": "0x0047F98C"
     },
     {
+      "name": "setScanCodeKeyState_4309D0",
+      "address": "0x004309D0",
+      "size": 21,
+      "sha256": "63e1b7c7fd3aef3aaf535482c1d6aa38cb75b7431fb175227273e17caf4243e6",
+      "purpose": "Mask the scan code to a byte and write the low byte of the state to the key record's state field."
+    },
+    {
       "name": "MousePositionPointer_4309F0",
       "address": "0x004309F0",
       "size": 6,
@@ -5517,6 +5524,13 @@
       "sha256": "d427a082f2a96969cad76faf40a52ae5017f5cfcace9269745ad38c7f2a1e5c1",
       "purpose": "Updates the client viewport clipping rectangle.",
       "direct_call_site": "0x00431738"
+    },
+    {
+      "name": "readDisplayModeTable_430B80",
+      "address": "0x00430B80",
+      "size": 18,
+      "sha256": "de028d456f017fdd92b9e7643892da7a7dd6074ecba9172a74546d2e0502f412",
+      "purpose": "Write the registered mode count and return the table of DirectDraw display mode descriptors."
     },
     {
       "name": "RecreateClientVideoAndFloorBuffers_430BA0",
@@ -6220,6 +6234,13 @@
       "purpose": "Compares the full packed material word and writes scalar RGB and optional channel lanes to a 48-byte material slot."
     },
     {
+      "name": "setSelectionColorFromRGB_434320",
+      "address": "0x00434320",
+      "size": 43,
+      "sha256": "0079193d315149597a4270d096072467811830c29d135332ba899e1ebba8e365",
+      "purpose": "Use the current RGB packer at 0069A014 to store the renderer's selection color at offset 0xE8 if a packer is installed."
+    },
+    {
       "name": "SetWorldBackgroundRenderFlag_434350",
       "address": "0x00434350",
       "size": 17,
@@ -6234,6 +6255,13 @@
       "sha256": "5f939f80ce87e791a8848bb042b8d41a9da9790d9a979c5173c89c339a3f5af9",
       "purpose": "Uses the active color packer to write the supplied RGB channels to the text color slot when the packer is installed.",
       "direct_call_site": "0x004CC742"
+    },
+    {
+      "name": "setPrimitiveColorFromRGB_434400",
+      "address": "0x00434400",
+      "size": 43,
+      "sha256": "618d686f5a7abbdcd1ccb94c24d585a1d9f17f9c9f58e1c5fef483af4a757b4f",
+      "purpose": "Use the current RGB packer at 0069A014 to store the primary primitive color at offset 0xF0 if a packer is installed."
     },
     {
       "name": "setSecondaryColorRGB_434430",
@@ -6329,6 +6357,13 @@
       "direct_call_site": "0x00434F86"
     },
     {
+      "name": "writeFirstRenderPaletteEntryGrayscale_4347C0",
+      "address": "0x004347C0",
+      "size": 36,
+      "sha256": "fd8365c06da857dc43f3969558a06884da0a67bd71a9df5ce5e4d9c336c6ada2",
+      "purpose": "Write the supplied gray byte to the first palette entry's RGB channels and clear its flags. The original 256-iteration loop repeats the same writes at index zero."
+    },
+    {
       "name": "LoadRenderPalette_4347F0",
       "address": "0x004347F0",
       "size": 48,
@@ -6357,6 +6392,13 @@
       "sha256": "096081a610e07d067ab834077a965c85b77dde92df9c2c4c2a96acf1e6fa9b97",
       "purpose": "Converts the current render colors and uploads them to the active DirectDraw palette when one is present.",
       "direct_call_site": "0x00433BF5"
+    },
+    {
+      "name": "restoreSavedRenderPalette_434950",
+      "address": "0x00434950",
+      "size": 59,
+      "sha256": "ff67a93bc39c9b62693937caf433d8de77000d431e321441b6af07bc71f9faff",
+      "purpose": "If a palette backup is present, clear the saved flag, restore all 256 entries and rebuild the sorted palette and RGB lookup."
     },
     {
       "name": "SetRenderLightColor_434990",
@@ -6549,6 +6591,13 @@
       "sha256": "965303f6f1fade2659cc00edb130716e7efaeaa286f1f50a2089377ea4925c1a",
       "purpose": "Store the vertical camera shake value calculated by the client effect handler.",
       "direct_call_site": "0x00491FFC"
+    },
+    {
+      "name": "cameraCenterHasNoFloorTile_4355C0",
+      "address": "0x004355C0",
+      "size": 63,
+      "sha256": "9ead0270a76f639ca5181d35b36347348309300fc38494506bfd40663b8e4036",
+      "purpose": "Convert the current camera center to a floating point pair and report whether the tile lookup returns either no-floor sentinel, 255 or minus one."
     },
     {
       "name": "UpdateCameraCenter_435600",
@@ -8545,6 +8594,13 @@
       "purpose": "Appends one held-key repeat in ascending scan order using unsigned 32-bit ticks, refreshes the scan table and backdates the selected key."
     },
     {
+      "name": "readScanCodeRepeatTick_430990",
+      "address": "0x00430990",
+      "size": 17,
+      "sha256": "3d54e9f0157b5efd59880ea0e4d119060f345e63d0749a6cb836da57c538cb76",
+      "purpose": "Mask the scan code to a byte and return the key record's repeat timestamp from offset four."
+    },
+    {
       "name": "setScanCodeSuppression_4309B0",
       "address": "0x004309B0",
       "size": 21,
@@ -8643,6 +8699,13 @@
       "purpose": "Returns the original address 00699698 of the packed client host profile. PE32 file offset 0x031770."
     },
     {
+      "name": "copySelectionColorToSecondaryPrimitive_434370",
+      "address": "0x00434370",
+      "size": 18,
+      "sha256": "1c4f68f0f320ec5b93805824bef079e681dba5914dcafd57d33637f96a3289bc",
+      "purpose": "Copy the packed selection color at offset 0xE8 into the secondary primitive color at offset 0xF4."
+    },
+    {
       "name": "setPackedTextColor_434390",
       "address": "0x00434390",
       "size": 17,
@@ -8690,6 +8753,13 @@
       "size": 32,
       "sha256": "d8515a3695dfc963218bd0e2866318fc9e49021a065464a125579b75696c827c",
       "purpose": "Tests the requested enchantment bit at drawable +0x7C and returns zero for a null drawable. PE32 file offset 0x0356C0."
+    },
+    {
+      "name": "clientDefaultNameBuffer_4356F0",
+      "address": "0x004356F0",
+      "size": 6,
+      "sha256": "c6198e74cc96d1769cccd9749e4a1c64fe027cfd188a5d12f37bf30f9ba5a3d2",
+      "purpose": "Return the address of the original client default-name buffer at 0069A6A4."
     },
     {
       "name": "setRoundEndOverlayText_435700",
@@ -16564,6 +16634,13 @@
       "direct_call_site": "0x0043A845"
     },
     {
+      "name": "setWindowDisabledImage_46AE80",
+      "address": "0x0046AE80",
+      "size": 24,
+      "sha256": "904dca6b1a3f5c256fb3d87b3695452af1f7a9cec31387a01f408c7ae0307c6b",
+      "purpose": "Set the disabled image reference at window offset 0x54. Return minus two for a null window and zero on success."
+    },
+    {
       "name": "SetWindowHighlightedImage_46AEA0",
       "address": "0x0046AEA0",
       "size": 24,
@@ -16604,6 +16681,13 @@
       "direct_call_site": "0x004CC53C"
     },
     {
+      "name": "readListBoxItemText_46AF50",
+      "address": "0x0046AF50",
+      "size": 39,
+      "sha256": "82eb7febba2cd972b1cfe1224d1e17656a3ad0eed5b2c0651c0362bef61847ae",
+      "purpose": "Query a scroll list box's item text with window event 0x4016 and the item index. Return zero for a null window or a different widget style."
+    },
+    {
       "name": "CopyWindowDrawData_46AF80",
       "address": "0x0046AF80",
       "size": 47,
@@ -16642,6 +16726,13 @@
       "sha256": "fa4f2629d432514feea9ff0fc75d7fe4af1313c3e59520df7c9da1e47aa481cb",
       "purpose": "Search the supplied window and its descendants and siblings for the ID, or start with the top-level window list when no start window is supplied.",
       "direct_call_site": "0x00446010"
+    },
+    {
+      "name": "guiRootWindowHead_46B110",
+      "address": "0x0046B110",
+      "size": 6,
+      "sha256": "42da9222ad684daf6d7d3f2a9d30adbd3ddecae46058fd59d23f50903028dc3b",
+      "purpose": "Return the root-list starting window used by a GUI lookup without a supplied parent."
     },
     {
       "name": "ReparentGUIWindow_46B120",
@@ -16945,6 +17036,13 @@
         "push_site": "0x00470729",
         "call_site": "0x0047072F"
       }
+    },
+    {
+      "name": "setFPSCounterEnabled_470A50",
+      "address": "0x00470A50",
+      "size": 10,
+      "sha256": "d0b5a045d4c016e8dfe56791b702ee87b3f1b00f9a18242652140cfad4cd7f24",
+      "purpose": "Write the caller's full enable word to the original frame-rate and network overlay state at 006DE818."
     },
     {
       "name": "ToggleFPSCounter_470A60",
@@ -17392,6 +17490,13 @@
       "sha256": "e9c4ea62424540b31a1b80985b999d2840b9df3d85c7d733c26d6f1b949529fe",
       "purpose": "Return the highlighted drawable's network code or zero when nothing is highlighted.",
       "direct_call_site": "0x0042D855"
+    },
+    {
+      "name": "highlightedDrawableRawNetworkCode_476F60",
+      "address": "0x00476F60",
+      "size": 19,
+      "sha256": "e91009374b556a0d21bdb3acbdd8e67da8bd1510faccd06cff01a2bdf74efc76",
+      "purpose": "Return the highlighted drawable's stored DWORD netcode from offset 0x80, or zero when no drawable is highlighted."
     },
     {
       "name": "HighlightedDrawablePointer_476F80",
@@ -22470,11 +22575,25 @@
       "purpose": "Clears or copies the inline WCHAR tooltip at draw data +0xCC (Window +0xF0). Loads TooltipTooLong when the input reaches 64 code units. PE32 file offset 0x06B000."
     },
     {
+      "name": "readWindowParent_46B240",
+      "address": "0x0046B240",
+      "size": 16,
+      "sha256": "8e907e3ee3f26af3581594af96dae076b308a42805aee257e8c0be407a3d7dff",
+      "purpose": "Return the parent window at offset 0x18C, or null for a null input window."
+    },
+    {
       "name": "windowIsDescendant_46B250",
       "address": "0x0046B250",
       "size": 39,
       "sha256": "be6e4fd09a4379df0434649fe5f9223803e242888d2a8e3362d67b3c4b597a53",
       "purpose": "Checks the captured window parent chain starting from its first parent."
+    },
+    {
+      "name": "readWindowDrawDataOwner_46B2B0",
+      "address": "0x0046B2B0",
+      "size": 13,
+      "sha256": "1ab572d58a245004125d5214f5a4afcf6a489c64f2effc69e746ba3df8bc10d7",
+      "purpose": "Return the window reference associated with the drawing data at window offset 0x34, or null for a null input window."
     },
     {
       "name": "nox_xxx_wndSetProc_46B2C0_callback_block",
@@ -27188,6 +27307,13 @@
       "purpose": "Dispatches the selected line raster with a zero extra argument and uses the current secondary color. PE32 file offset 0x09E4B0."
     },
     {
+      "name": "drawLineFromEndpoints_49E4C0",
+      "address": "0x0049E4C0",
+      "size": 42,
+      "sha256": "577268d44fc6e6b7d5138c211f50d8e2e5b9a7155e540086330f52a9ed7e6cff",
+      "purpose": "Append the two supplied X/Y endpoints to the raster point list and call the selected line drawer with a zero mode argument."
+    },
+    {
       "name": "drawRayHalo_49E4F0",
       "address": "0x0049E4F0",
       "size": 17,
@@ -27242,6 +27368,13 @@
       "size": 119,
       "sha256": "0297a3b294660ed14e4ab1278393dff16504de29d03299ce205531470dc71adb",
       "purpose": "Writes the low word of the primitive color down the clipped RGB555 column. PE32 file offset 0x09F420."
+    },
+    {
+      "name": "readRenderClipFlag_49F6E0",
+      "address": "0x0049F6E0",
+      "size": 8,
+      "sha256": "0f1a18c52166c35993ca272023f9c821569182771d0278d45d52edece0c8c694",
+      "purpose": "Return the current render state's full clipping flag from its first DWORD."
     },
     {
       "name": "nox_client_copyRect_49F6F0",
@@ -69049,6 +69182,13 @@
       "direct_call_site": "0x00419DBF"
     },
     {
+      "name": "readBackBufferDimensionsAndDepth_430BB0",
+      "address": "0x00430BB0",
+      "size": 46,
+      "sha256": "4b62f3f446156b1b30d5c04c4549c78bf99e0ce98d14d19b61aa42161c0571a2",
+      "purpose": "Write the width and height of the display back buffer and report 16 bits for a nonzero packed-pixel mode or eight otherwise."
+    },
+    {
       "name": "StoreClampedVideoMode_430BE0",
       "address": "0x00430BE0",
       "size": 68,
@@ -78134,12 +78274,26 @@
       "direct_call_site": "0x00434C15"
     },
     {
+      "name": "renderLightColorPointer_434A00",
+      "address": "0x00434A00",
+      "size": 11,
+      "sha256": "b6b9cd2611b7615915f10a59d32b43c6af92a006c18b7d4466980d931a5f33d5",
+      "purpose": "Return the address of the current render state's RGB light fields, starting at offset 0xF8."
+    },
+    {
       "name": "GetRenderAmbientLight_434A10",
       "address": "0x00434A10",
       "size": 67,
       "sha256": "55ee4a9ff2f5bfd6bd3dd61a1f76408791b2ab2a2db7f87ea2145988d55d96c8",
       "purpose": "Copy the ambient red, green and blue channels to each non-null output pointer.",
       "direct_call_site": "0x00469061"
+    },
+    {
+      "name": "remapRenderPixelThroughRGB_434AC0",
+      "address": "0x00434AC0",
+      "size": 54,
+      "sha256": "a9cb531ea51c6a027e751bde0c7308fa6afba3bc4fd0e0963b1da534f9bac561",
+      "purpose": "Unpack the input pixel using the current color converter and pass the resulting RGB channels to the current palette or packed-color lookup."
     },
     {
       "name": "ClampStoredVideoGamma_434B00",
@@ -100442,6 +100596,198 @@
       "size": 15,
       "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
       "purpose": "NOP alignment around the in-game options code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_4309A1",
+      "address": "0x004309A1",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_4309E5",
+      "address": "0x004309E5",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_430B92",
+      "address": "0x00430B92",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_430BDE",
+      "address": "0x00430BDE",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_43434B",
+      "address": "0x0043434B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_434382",
+      "address": "0x00434382",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_43442B",
+      "address": "0x0043442B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_4347E4",
+      "address": "0x004347E4",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_43498B",
+      "address": "0x0043498B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_434A0B",
+      "address": "0x00434A0B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_434AF6",
+      "address": "0x00434AF6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_4355FF",
+      "address": "0x004355FF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_4356F6",
+      "address": "0x004356F6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_46AE98",
+      "address": "0x0046AE98",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_46AF77",
+      "address": "0x0046AF77",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_46B116",
+      "address": "0x0046B116",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_46B2BD",
+      "address": "0x0046B2BD",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_470A5A",
+      "address": "0x00470A5A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_476F73",
+      "address": "0x00476F73",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_49E4EA",
+      "address": "0x0049E4EA",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDisplayHelperAlignment_49F6E8",
+      "address": "0x0049F6E8",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Original NOP alignment after the client display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "deathFeedDamageIconDispatch_4958B0",
+      "address": "0x004958B0",
+      "size": 32,
+      "sha256": "6b576ba54197f5cfd098cd9d9796d9315052b639f60184fdfa010509396e8d36",
+      "purpose": "Eight source-icon branch addresses used when a death-feed entry contains a damage source.",
+      "executable_section": true
+    },
+    {
+      "name": "deathFeedDamageIconIndex_4958D0",
+      "address": "0x004958D0",
+      "size": 17,
+      "sha256": "41ca936356863aa3926d68d1d9c92864d29237c16879ec05096a18c1103879af",
+      "purpose": "Map damage types one through seventeen to the death-feed icon branches.",
+      "executable_section": true
+    },
+    {
+      "name": "deathFeedIconDispatchAlignment_4958E1",
+      "address": "0x004958E1",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment after the damage icon index.",
       "executable_section": true
     }
   ],

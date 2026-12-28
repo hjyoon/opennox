@@ -150,7 +150,7 @@ func TestDeathFeedDrawAgainstGAMEEXE(t *testing.T) {
 		if tc.Fallback {
 			deathFeedFallbackIcon = fallback
 		}
-		entry := deathFeedEntry{attacker: tc.Players[0], assistant: tc.Players[1], victim: tc.Players[2], kind: tc.Source[0], weapon: tc.Source[1]}
+		entry := deathFeedEntry{attacker: tc.Players[0], assistant: tc.Players[1], victim: tc.Players[2], sourceKind: tc.Source[0], sourceCode: tc.Source[1]}
 		render.clearVictim, render.events = nil, render.events[:0]
 		if tc.Mutate {
 			render.clearVictim = &entry
@@ -182,7 +182,7 @@ func TestDeathFeedDrawAgainstGAMEEXE(t *testing.T) {
 		data.SetAlphaEnabled(true)
 		clear(ring[:])
 		for i, age := range tc.Ages {
-			ring[(tc.Start+uint32(i))%deathFeedCapacity] = deathFeedEntry{attacker: 7, assistant: 8, victim: 9, weapon: uint32(i%2 + 1), frame: current - age}
+			ring[(tc.Start+uint32(i))%deathFeedCapacity] = deathFeedEntry{attacker: 7, assistant: 8, victim: 9, sourceCode: uint32(i%2 + 1), frame: current - age}
 		}
 		worldWordStorage.deathFeedOldestIndex_6FA414 = tc.Start
 		worldWordStorage.deathFeedWriteIndex_6FA410 = (tc.Start + uint32(len(tc.Ages))) % deathFeedCapacity
@@ -204,4 +204,43 @@ func TestDeathFeedDrawAgainstGAMEEXE(t *testing.T) {
 		t.Fatalf("death feed differed in %d of %d entry draws and %d of %d ring draws", entryDifferences, len(oracle.Entry), ringDifferences, len(oracle.Ring))
 	}
 	t.Logf("matched %d death feed entries, %d queue draws and %d events", len(oracle.Entry), len(oracle.Ring), events)
+
+	t.Run("original damage icon branches", func(t *testing.T) {
+		oldAbility := AbilityIcon_425310
+		t.Cleanup(func() { AbilityIcon_425310 = oldAbility })
+		deathFeedFallbackIcon = fallback
+		var spellID, abilityID, spellCalls, abilityCalls int
+		Nox_xxx_spellIcon_424A90 = func(id int) unsafe.Pointer {
+			spellCalls++
+			spellID = id
+			return unsafe.Pointer(spell)
+		}
+		AbilityIcon_425310 = func(id, variant int) noxrender.ImageHandle {
+			if variant != 0 {
+				t.Errorf("ability icon variant = %d, want zero", variant)
+			}
+			abilityCalls++
+			abilityID = id
+			return spell
+		}
+
+		// GAME.EXE 004955F5 through 00495675 map damage types 1 through 17.
+		spells := [19]int{1: 5, 4: 130, 5: 60, 9: 43, 12: 5, 15: 56, 16: 16, 17: 43}
+		for code, wantSpell := range spells {
+			spellID, abilityID, spellCalls, abilityCalls = 0, 0, 0, 0
+			wantImage, wantSpellCalls, wantAbility := images[0], 0, 0
+			if wantSpell != 0 {
+				wantImage, wantSpellCalls = images[1], 1
+			}
+			if code == 2 {
+				wantImage, wantAbility = images[1], 1
+			}
+			entry := deathFeedEntry{sourceKind: deathFeedDamageSourceKind, sourceCode: uint32(code)}
+			if got := deathFeedSourceIcon_4955E4(&entry); got != wantImage ||
+				spellID != wantSpell || spellCalls != wantSpellCalls || abilityID != wantAbility || abilityCalls != wantAbility {
+				t.Errorf("damage type %d used image %p, spell %d (%d calls) and ability %d (%d calls)",
+					code, got, spellID, spellCalls, abilityID, abilityCalls)
+			}
+		}
+	})
 }

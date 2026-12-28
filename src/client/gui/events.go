@@ -41,7 +41,7 @@ const (
 	EventListSetSelection        = 0x4013 // 004A37E3 sets the selection.
 	EventListGetSelection        = 0x4014 // 004A3990 returns selection state.
 	EventListToggleSelection     = 0x4015 // 004A3768 toggles a row.
-	EventListGetItemText         = 0x4016 // 004A3702 reads a row's text address.
+	EventListGetItemText         = 0x4016 // 0046AF50 queries a row. 004A3702 returns its text address.
 	EventListSetItemText         = 0x4017 // 004A371C replaces a row's text.
 	EventListSetScrollUpButton   = 0x4018 // 004A399D assigns the upper scroll button.
 	EventListSetScrollDownButton = 0x4019 // 004A39AB assigns the lower scroll button.

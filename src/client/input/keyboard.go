@@ -45,9 +45,9 @@ func (ev KeyboardEvent) SetHandled(handled bool) {
 
 // The PE32 key table at 006950B0 stores the scan code at +0x00. Go uses it as the slot index.
 type noxKeyState struct {
-	state      byte   // PE32 +0x01, copied from the event at 00430792.
+	state      byte   // PE32 +0x01, copied from the event at 00430792 and set by 004309D0.
 	suppressed bool   // PE32 +0x02, copied at 0043079E.
-	repeatTick uint32 // PE32 +0x04, set at 004307A4 and backdated at 00430866.
+	repeatTick uint32 // PE32 +0x04. GAME.EXE 00430990 reads this repeat timestamp.
 }
 
 type noxKeyEvent struct {

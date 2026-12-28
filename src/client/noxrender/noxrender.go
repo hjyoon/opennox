@@ -151,6 +151,7 @@ func (m *RenderMat) expandChannels() {
 	m.blueLanesLow, m.blueLanesHigh = blue, blue
 }
 
+// ClipFlag reads the original clipping word at GAME.EXE 0049F6E0.
 func (p *RenderData) ClipFlag() int32 {
 	return p.useClip
 }

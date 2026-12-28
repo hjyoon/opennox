@@ -195,6 +195,7 @@ func (d *WindowData) DisabledImage() *noxrender.Image {
 	return d.gui().r.Bag.AsImage(d.DisImageHnd)
 }
 
+// SetDisabledImage writes the image reference stored by GAME.EXE 0046AE80.
 func (d *WindowData) SetDisabledImage(p *noxrender.Image) {
 	d.DisImageHnd = p.C()
 }

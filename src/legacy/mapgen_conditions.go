@@ -29,13 +29,13 @@ func sub_51E670(file *C.FILE) C.int {
 
 //export nox_mapgenReadConditionNative_51E800
 func nox_mapgenReadConditionNative_51E800(file *C.FILE, output *C.uint32_t) C.int {
-	return C.int(legacyMapgenThemeReader(unsafe.Pointer(file)).readCondition((*uint32)(unsafe.Pointer(output))))
+	return C.int(legacyMapgenThemeReader(unsafe.Pointer(file)).readCondition_51E800((*uint32)(unsafe.Pointer(output))))
 }
 
 //export sub_51E800
 func sub_51E800(fileToken C.int, output *C.uint32_t) C.int {
 	file := resolveMapgenPointer(uintptr(uint32(fileToken)))
-	return C.int(legacyMapgenThemeReader(file).readCondition((*uint32)(unsafe.Pointer(output))))
+	return C.int(legacyMapgenThemeReader(file).readCondition_51E800((*uint32)(unsafe.Pointer(output))))
 }
 
 //export nox_mapgenReadComparisonNative_51EAF0

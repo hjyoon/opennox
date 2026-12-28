@@ -44,7 +44,7 @@ func makeMapgenHall(theme *mapgenThemeAlgorithm, kind, size legacyInt32) *mapgen
 	if theme == nil {
 		return nil
 	}
-	depth := legacyInt32(mapgenRandomCentered(theme.midHallLength, theme.hallLengthVariance))
+	depth := legacyInt32(mapgenRandomCentered_526B00(theme.midHallLength, theme.hallLengthVariance))
 	return allocateMapgenHall(kind, size, depth)
 }
 

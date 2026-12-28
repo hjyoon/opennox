@@ -59,7 +59,7 @@ func mapgenRandomRange(low, high int32) int32 {
 	return min(int32(uint32(low)+offset), high)
 }
 
-func mapgenRandomCentered(center, spread int32) int32 {
+func mapgenRandomCentered_526B00(center, spread int32) int32 {
 	if spread == 0 {
 		return center
 	}

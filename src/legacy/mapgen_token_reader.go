@@ -213,7 +213,7 @@ func (r *mapgenThemeReader) readDirective() int32 {
 	switch mapgenUppercaseToken(r.text()) {
 	case "IF":
 		var passed uint32
-		if r.readCondition(&passed) == 0 {
+		if r.readCondition_51E800(&passed) == 0 {
 			return 0
 		}
 		if passed == 0 && r.skipConditional(true) == 0 {
@@ -261,7 +261,7 @@ func (r *mapgenThemeReader) readThreshold(left int32, output *uint32) int32 {
 	return 1
 }
 
-func (r *mapgenThemeReader) readCondition(output *uint32) int32 {
+func (r *mapgenThemeReader) readCondition_51E800(output *uint32) int32 {
 	if r.readToken() == 0 {
 		return 0
 	}

@@ -52,7 +52,7 @@ func prepareMapgenRoom(theme *mapgenThemeAlgorithm) *mapgenRoomRecord {
 	if theme == nil {
 		return nil
 	}
-	width, height := mapgenPrepareRoomDimensions(theme, mapgenRandomCentered, func(low, high int32) {
+	width, height := mapgenPrepareRoomDimensions(theme, mapgenRandomCentered_526B00, func(low, high int32) {
 		mapgenRandomRange(low, high)
 	})
 	return allocateMapgenRoom(width, height)

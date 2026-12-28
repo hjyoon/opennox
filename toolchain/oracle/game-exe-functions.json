@@ -32792,11 +32792,25 @@
       "direct_call_site": "0x00503EFE"
     },
     {
+      "name": "isMapgenPointInsideWorldBounds_4D3ED0",
+      "address": "0x004D3ED0",
+      "size": 136,
+      "sha256": "872872422da3b7f26f9d527b78fe72be2ba88f9247f8922e94f3fa515cc80536",
+      "purpose": "Rotate a non-null generation-space position into world axes, store both coordinates as floats and require both to lie strictly inside the original world limits."
+    },
+    {
       "name": "setMapgenScratchFlag_4D3F60",
       "address": "0x004D3F60",
       "size": 32,
       "sha256": "6091f397761e794bbc3ed042660ff2ff7b0749a04d9bcafa89f8e99cad232d46",
       "purpose": "Accepts only arguments zero and one, sets the DWORD at 0097CBA4 to one, and otherwise returns zero without a write."
+    },
+    {
+      "name": "rotateMapgenDirectionClockwise_4D3F80",
+      "address": "0x004D3F80",
+      "size": 65,
+      "sha256": "1827d61c3b92efdc6d754db5604f23899d8d908b03578378e01b3198805b3066",
+      "purpose": "Rotate a direction in the three-by-three map generation direction grid clockwise by one octant. Return minus one for the center or an invalid direction."
     },
     {
       "name": "MapgenOrientationDirection_4D3FF0",
@@ -32827,6 +32841,13 @@
       "sha256": "877a3a44dd46e9d5e5176dca33819c873cef770d13d35bb3ae07c0b10ed55415",
       "purpose": "Returns the generated room list head used by room placement and population.",
       "direct_call_site": "0x00522936"
+    },
+    {
+      "name": "setMapgenStartingRoom_4D42D0",
+      "address": "0x004D42D0",
+      "size": 10,
+      "sha256": "ecd36f6fa1d487ad39a93b2b1f75b857bd246e0898c1ddc20da4acec5559d15b",
+      "purpose": "Store the starting-room pointer at 0074EFD8 for the generated room distance traversal."
     },
     {
       "name": "SetMapgenAreaName_4D42E0",
@@ -52502,6 +52523,13 @@
       "direct_call_site": "0x004D4AB9"
     },
     {
+      "name": "unlinkMapgenWaypointPositions_51D440",
+      "address": "0x0051D440",
+      "size": 73,
+      "sha256": "d89b17194720409f03bac2b6e2fc61989c8eb5b3c8ecdbca76a9afca35147feb",
+      "purpose": "Find the two generated waypoints in order and unlink their connections matching the current waypoint kind when both exist."
+    },
+    {
       "name": "FindMapgenTileDefinitionIndex_51D490",
       "address": "0x0051D490",
       "size": 57,
@@ -53653,6 +53681,13 @@
       "direct_call_site": "0x004D57F9"
     },
     {
+      "name": "oppositeMapgenHallKind_5239D0",
+      "address": "0x005239D0",
+      "size": 46,
+      "sha256": "fcbc574129512227506dc18397ea07782af13d8067358eb434de7633803bcdd4",
+      "purpose": "Swap hall kinds two and three and kinds four and five. Return zero for other kinds."
+    },
+    {
       "name": "AdjustMapgenHallPosition_523A10",
       "address": "0x00523A10",
       "size": 527,
@@ -54101,11 +54136,18 @@
       "purpose": "consume original 15-bit CRT output in the unsigned scaled integer helper with upper clamp"
     },
     {
-      "name": "nox_xxx_mapGenRandFunc2_526B00",
+      "name": "mapgenRandomCentered_526B00",
       "address": "0x00526B00",
       "size": 92,
       "sha256": "0af5e71feb47d7230688b81865a15f4742b248d5727cc55d29c21a37d729d3fd",
-      "purpose": "consume the original scaled integer draws with the two triangular rejection comparisons"
+      "purpose": "Choose a signed random offset using the original two rejection thresholds. Accept a weight only when it is below both thresholds, then add the offset to the center."
+    },
+    {
+      "name": "mapgenRandomOutward_526B60",
+      "address": "0x00526B60",
+      "size": 92,
+      "sha256": "415eb9196b8baca444728c4f3c32b12f9f07709c751fbf7747be8aa528088d54",
+      "purpose": "Return the center when spread is zero. Otherwise draw an offset and weight repeatedly and accept the offset when the weight exceeds either of the original two signed triangular thresholds."
     },
     {
       "name": "randomFloat32InRange_526BC0",
@@ -54115,12 +54157,26 @@
       "purpose": "consume original 15-bit CRT output in the single-precision-bound floating range helper"
     },
     {
+      "name": "findFirstMapgenWallDefinitionByName_526BF0",
+      "address": "0x00526BF0",
+      "size": 65,
+      "sha256": "649357cfeb2c34974d14ea205eb80a3b26617677379ca16afe85303fd5f36196",
+      "purpose": "Return the first case-insensitive match in the wall definitions, or minus one for a null name or no match."
+    },
+    {
       "name": "SetMapgenWallPlacementMode_526C40",
       "address": "0x00526C40",
       "size": 27,
       "sha256": "27177c2b3fa2bec951c3aa23201a8de1bbd546b731df1d71c476f0270aff8aef",
       "purpose": "Store a supported mode for generated wall placement.",
       "direct_call_site": "0x004D4509"
+    },
+    {
+      "name": "setMapgenWallRepeatMode_526C60",
+      "address": "0x00526C60",
+      "size": 27,
+      "sha256": "6601b383702de4b8e23425f395801bb4bf4c1c6ef77a79cc224400cc87f7e79e",
+      "purpose": "Accept zero or one and store the repeat-variation flag at 0097CB80. Return zero for other inputs without writing."
     },
     {
       "name": "SetMapgenWallMergeMode_526C80",
@@ -54139,12 +54195,26 @@
       "direct_call_site": "0x00524E30"
     },
     {
+      "name": "selectMapgenWallDefinitionIndex_526D20",
+      "address": "0x00526D20",
+      "size": 40,
+      "sha256": "f485c447351a815a53b4c1710e07ffd65a51e62c64257abd24679aaf806fa583",
+      "purpose": "Set the brush tile index from a valid signed wall definition index. Clear it and return zero when the index is outside the current definitions."
+    },
+    {
       "name": "SelectMapgenWallDirection_526D50",
       "address": "0x00526D50",
       "size": 37,
       "sha256": "5831c3f694fc18253ebc767629a41a295e423bdc6b7e687cb2700e58a0f54eca",
       "purpose": "Store the supported direction for subsequent wall placement.",
       "direct_call_site": "0x00524516"
+    },
+    {
+      "name": "selectMapgenWallVariation_526D80",
+      "address": "0x00526D80",
+      "size": 66,
+      "sha256": "df2534a9496c00501285f1c56750fa738fc56d498cbcbabba4f323e30285dd83",
+      "purpose": "Read the low byte of the variation count for the current tile and direction. Store the supplied in-range variation column, or clear it and return zero."
     },
     {
       "name": "LookupMapgenWall_526DD0",
@@ -99915,6 +99985,182 @@
       "size": 13,
       "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
       "purpose": "NOP alignment after the original display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenClockwiseDirectionDispatch_4D3FC4",
+      "address": "0x004D3FC4",
+      "size": 36,
+      "sha256": "99d66640f6ef469836137f2d92e4733cf254f285b939eee9b4f0310b482ae7e6",
+      "purpose": "Branch destinations for clockwise octant rotation.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenOppositeHallKindDispatch_523A00",
+      "address": "0x00523A00",
+      "size": 16,
+      "sha256": "4299ac296b945ecc702cd621dca5975e776468c8c3ca6467665bfb63ff1e4f0f",
+      "purpose": "Branch destinations for opposing corridor kinds.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenExperienceComparisonDispatch_51EACC",
+      "address": "0x0051EACC",
+      "size": 16,
+      "sha256": "754d59c205b848dcd186ac875b0909c967d001d7997e884a35b7dce5fb99cc4f",
+      "purpose": "Branch destinations for the experience threshold comparisons.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenPlayerCountComparisonDispatch_51EADC",
+      "address": "0x0051EADC",
+      "size": 16,
+      "sha256": "a05b61dd199b429b6805db0c484b73e7f4a8f2dd56a313ff50e44901b379a735",
+      "purpose": "Branch destinations for the player-count threshold comparisons.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_4D3F58",
+      "address": "0x004D3F58",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_4D3FC1",
+      "address": "0x004D3FC1",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_4D42C6",
+      "address": "0x004D42C6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_4D42DA",
+      "address": "0x004D42DA",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_51D439",
+      "address": "0x0051D439",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_51D489",
+      "address": "0x0051D489",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_51EACA",
+      "address": "0x0051EACA",
+      "size": 2,
+      "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_51EAEC",
+      "address": "0x0051EAEC",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_5239C4",
+      "address": "0x005239C4",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_5239FE",
+      "address": "0x005239FE",
+      "size": 2,
+      "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_526B5C",
+      "address": "0x00526B5C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_526BBC",
+      "address": "0x00526BBC",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_526C5B",
+      "address": "0x00526C5B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_526C7B",
+      "address": "0x00526C7B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_526D15",
+      "address": "0x00526D15",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_526D48",
+      "address": "0x00526D48",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_526D75",
+      "address": "0x00526D75",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenHelperAlignment_526DC2",
+      "address": "0x00526DC2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "Original no-operation alignment between map generation code and tables.",
       "executable_section": true
     }
   ],

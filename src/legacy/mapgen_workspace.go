@@ -44,6 +44,7 @@ func (layout *mapgenLayout) algorithm() *mapgenThemeAlgorithm {
 	return layout.theme
 }
 
+// GAME.EXE 004D42D0 stores the starting room at 0074EFD8.
 func (layout *mapgenLayout) startingRoomWord() *uint32 {
 	if layout == &legacyMapgenLayout {
 		return &mapArchive.startingRoomToken_74EFD8

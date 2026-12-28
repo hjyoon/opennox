@@ -15,5 +15,5 @@ func nox_xxx_mapGenRandFunc_526AC0(low, high C.int) C.int {
 
 //export nox_xxx_mapGenRandFunc2_526B00
 func nox_xxx_mapGenRandFunc2_526B00(center, spread C.int) C.int {
-	return C.int(mapgenRandomCentered(int32(center), int32(spread)))
+	return C.int(mapgenRandomCentered_526B00(int32(center), int32(spread)))
 }

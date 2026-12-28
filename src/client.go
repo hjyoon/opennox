@@ -79,7 +79,7 @@ type Client struct {
 	drawableDepths                []worldDrawDepth[*client.Drawable]
 	wallDepths                    []worldDrawDepth[*server.Wall]
 	info                          clientDrawInfo
-	netPrevMouse                  image.Point
+	mouseReportPosition_69B82C    image.Point
 	localHostPacketBuffer         netlist.PacketBuffer
 	receivedSequences             legacy.ClientSequenceQueue
 	lastMapChangeFrame_6F9838     uint32

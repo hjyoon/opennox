@@ -250,7 +250,7 @@ func (f *e2eTelekinesisFixture) queueCursor(index int) {
 		e2eError(fmt.Errorf("Telekinesis cursor aim is outside the viewport"))
 		return
 	}
-	f.cursorInputs[index] = e2eTelekinesisCursorInput{canvas: mouse, previousWorld: noxClient.netPrevMouse}
+	f.cursorInputs[index] = e2eTelekinesisCursorInput{canvas: mouse, previousWorld: noxClient.mouseReportPosition_69B82C}
 	e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse})
 }
 
@@ -275,7 +275,7 @@ func (f *e2eTelekinesisFixture) cursorMoved(index int) bool {
 	// Stock TelekinesisHand has CLASS NULL and no draw record. Its position
 	// follows the actual client MSG_MOUSE world point, which can differ from
 	// the queued aim when the normal camera scrolls before consuming input.
-	return e2eTelekinesisCursorMatches(f.cursorInputs[index], noxClient.Inp.GetMousePos(), noxClient.netPrevMouse, f.host.ControllingPlayer().CursorVec, f.hand.WorldPosition) &&
+	return e2eTelekinesisCursorMatches(f.cursorInputs[index], noxClient.Inp.GetMousePos(), noxClient.mouseReportPosition_69B82C, f.host.ControllingPlayer().CursorVec, f.hand.WorldPosition) &&
 		f.hand.ObjClass == 0 && handDrawable == nil && hostDrawable != nil && hostDrawable.HasEnchant(server.ENCHANT_TELEKINESIS) &&
 		f.host.HasEnchant(server.ENCHANT_TELEKINESIS) && f.host.EnchantPower(server.ENCHANT_TELEKINESIS) == f.power &&
 		f.host.HealthData.Cur == f.health && f.host.UpdateDataPlayer().ManaCur == f.mana

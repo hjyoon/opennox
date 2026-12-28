@@ -1340,7 +1340,7 @@ func finishLobbyGameJoin_43B360() int {
 func lobbyJoinVideoMaxSize_43B3E1(resolution server.ServerFlags2) image.Point {
 	maxSize := defaultVideoMaxSize()
 	if resolution.Has(server.ServerLimitMaxRes) {
-		if size, ok := videoModeByID(resolution.DisplayMode()); ok && size.X <= maxSize.X && size.Y <= maxSize.Y {
+		if size, ok := findDisplayModeByID_43BE80(resolution.DisplayMode()); ok && size.X <= maxSize.X && size.Y <= maxSize.Y {
 			return size
 		}
 	}

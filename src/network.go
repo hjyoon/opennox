@@ -187,13 +187,14 @@ func queueImportantGamePacket_4E53C0(
 	return noxServer.ImportantPackets().QueueClientPacket_4E53C0(recipient, packet, relatedObject, removeIfDisconnected)
 }
 
-func (c *Client) clientSendInput(pli ntype.PlayerInd) bool {
+// queuePreparedPlayerControls_43C918 queues the input prepared for this tick.
+func (c *Client) queuePreparedPlayerControls_43C918(playerIndex ntype.PlayerInd) bool {
 	packets := c.ctrl.preparedInputPackets
 	if len(packets) == 0 {
 		return true
 	}
 	if trace := c.mouseInputTrace; trace != nil && len(trace.prepared) != 0 {
-		ok := c.srv.NetList.AddTracedPlayerInput(pli, packets, trace.prepared)
+		ok := c.srv.NetList.AddTracedPlayerInput(playerIndex, packets, trace.prepared)
 		stage := "control_send_queue_rejected"
 		if ok {
 			stage = "control_send_queued"
@@ -203,27 +204,28 @@ func (c *Client) clientSendInput(pli ntype.PlayerInd) bool {
 		}
 		return ok
 	}
-	return c.srv.NetList.AddToMsgListCli(pli, netlist.Kind0, packets)
+	return c.srv.NetList.AddToMsgListCli(playerIndex, netlist.Kind0, packets)
 }
 
-func (c *Client) clientSendInputMouse(pli ntype.PlayerInd, mp image.Point) bool {
-	sp := legacy.HighlightedDrawable_476F80()
-	if sp != nil {
-		mp.Y = sp.Pos().Y
+// queueChangedWorldMousePosition_43C97C reports changes in the world cursor and
+// uses the highlighted drawable's Y coordinate when one is present.
+func (c *Client) queueChangedWorldMousePosition_43C97C(playerIndex ntype.PlayerInd, position image.Point) bool {
+	if highlighted := legacy.HighlightedDrawable_476F80(); highlighted != nil {
+		position.Y = highlighted.Pos().Y
 	}
-	if mp == c.netPrevMouse {
+	if position == c.mouseReportPosition_69B82C {
 		return true
 	}
-	c.netPrevMouse = mp
+	c.mouseReportPosition_69B82C = position
 
 	buf, err := netmsg.Append(nil, &noxnet.MsgMouse{
-		X: uint16(mp.X),
-		Y: uint16(mp.Y),
+		X: uint16(position.X),
+		Y: uint16(position.Y),
 	})
 	if err != nil {
 		panic(err)
 	}
-	return c.srv.NetList.AddToMsgListCli(pli, netlist.Kind0, buf)
+	return c.srv.NetList.AddToMsgListCli(playerIndex, netlist.Kind0, buf)
 }
 
 // openGameListener_4DEBC0 attaches the host's game stream callbacks and binds

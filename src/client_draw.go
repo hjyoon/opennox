@@ -106,12 +106,12 @@ func (c *Client) runClientFrame_435F80() bool {
 		c.frameCallbackActive_699144 = false
 	}
 	legacy.UpdateCursorTargets_476FA0()
-	if !c.clientSendInput(server.HostPlayerIndex) {
+	if !c.queuePreparedPlayerControls_43C918(server.HostPlayerIndex) {
 		return true
 	}
 	viewport := c.Viewport()
 	mouseWorldPos := viewport.ToWorldPos(mouseScreenPos)
-	if !c.clientSendInputMouse(server.HostPlayerIndex, mouseWorldPos) {
+	if !c.queueChangedWorldMousePosition_43C97C(server.HostPlayerIndex, mouseWorldPos) {
 		return true
 	}
 	if !noxflags.HasGame(noxflags.GameHost) {

@@ -116,7 +116,7 @@ func videoModeID() int {
 	return ind
 }
 
-func videoModeByID(code byte) (image.Point, bool) {
+func findDisplayModeByID_43BE80(code byte) (image.Point, bool) {
 	if int(code) >= len(noxVideoModes) {
 		return image.Point{}, false
 	}

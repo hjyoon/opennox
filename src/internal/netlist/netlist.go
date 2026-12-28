@@ -58,10 +58,10 @@ type buffer struct {
 func (s *List) Init() {
 	for i := 0; i < common.MaxPlayers; i++ {
 		s.messageList[0][i] = nil
-		s.messageList[1][i] = newMsgList()
-		s.messageList[2][i] = newMsgList()
+		s.messageList[1][i] = allocatePendingPacketQueue_420890()
+		s.messageList[2][i] = allocatePendingPacketQueue_420890()
 	}
-	s.messageList[0][hostIndex] = newMsgList()
+	s.messageList[0][hostIndex] = allocatePendingPacketQueue_420890()
 }
 
 func (s *List) Free() {
@@ -350,7 +350,7 @@ func (s *List) ByInd(ind ntype.PlayerInd, kind Kind) *MsgList {
 	return s.messageList[kind][ind]
 }
 
-func newMsgList() *MsgList {
+func allocatePendingPacketQueue_420890() *MsgList {
 	return &MsgList{}
 }
 

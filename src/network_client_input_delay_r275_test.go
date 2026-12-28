@@ -181,24 +181,24 @@ func TestClientInputHostLongPrefixTailAndBackpressureR275(t *testing.T) {
 	}
 	before := *c.ctrl
 	list := c.srv.NetList.ByInd(server.HostPlayerIndex, netlist.Kind0)
-	if c.clientSendInput(server.HostPlayerIndex) || list.Count() != 1 || list.Size() != len(filler) ||
+	if c.queuePreparedPlayerControls_43C918(server.HostPlayerIndex) || list.Count() != 1 || list.Size() != len(filler) ||
 		!reflect.DeepEqual(*c.ctrl, before) || !bytes.Equal(c.ctrl.preparedInputPackets, prepared) {
 		t.Fatal("sender backpressure changed retained cursor/prepared prefix or queued a partial message")
 	}
 	if got := c.srv.NetList.CopyPacketsA(server.HostPlayerIndex, netlist.Kind0); !bytes.Equal(got, filler) {
 		t.Fatal("failed send altered existing queue bytes")
 	}
-	if !c.clientSendInput(server.HostPlayerIndex) || !reflect.DeepEqual(*c.ctrl, before) ||
+	if !c.queuePreparedPlayerControls_43C918(server.HostPlayerIndex) || !reflect.DeepEqual(*c.ctrl, before) ||
 		!bytes.Equal(c.srv.NetList.CopyPacketsA(server.HostPlayerIndex, netlist.Kind0), prepared) {
 		t.Fatal("explicit retry of unchanged prepared prefix failed after queue recovery")
 	}
 	inputDelayPrepareR275(t, c, clock, cursor, nil)
-	if !c.clientSendInput(server.HostPlayerIndex) || list.Count() != 0 {
+	if !c.queuePreparedPlayerControls_43C918(server.HostPlayerIndex) || list.Count() != 0 {
 		t.Fatal("repeated blocked prepare queued an empty header or replayed consumed prefix")
 	}
 	clock.now = 1001
 	tail := inputDelayPrepareR275(t, c, clock, c.ctrl.pendingWriteIndex, events[64:])
-	if len(inputFrameEventsR273(t, tail)) != 3 || !c.clientSendInput(server.HostPlayerIndex) ||
+	if len(inputFrameEventsR273(t, tail)) != 3 || !c.queuePreparedPlayerControls_43C918(server.HostPlayerIndex) ||
 		!bytes.Equal(c.srv.NetList.CopyPacketsA(server.HostPlayerIndex, netlist.Kind0), tail) {
 		t.Fatal("delayed tail did not retain complete framing/order through actual sender")
 	}
@@ -264,7 +264,7 @@ func TestClientInputNonHostIgnoresTickGateR275(t *testing.T) {
 		c.ctrl.pendingControls[i] = events[i]
 	}
 	wire := inputDelayPrepareR275(t, c, clock, 117, events)
-	if !c.clientSendInput(server.HostPlayerIndex) || !bytes.Equal(c.srv.NetList.CopyPacketsA(server.HostPlayerIndex, netlist.Kind0), wire) {
+	if !c.queuePreparedPlayerControls_43C918(server.HostPlayerIndex) || !bytes.Equal(c.srv.NetList.CopyPacketsA(server.HostPlayerIndex, netlist.Kind0), wire) {
 		t.Fatal("non-host active-event serialization or actual sender changed")
 	}
 	if again := inputDelayPrepareR275(t, c, clock, 117, events); !bytes.Equal(again, wire) {

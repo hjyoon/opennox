@@ -143,7 +143,7 @@ func inputProduceAndQueueR273(t *testing.T, c *Client, events []queuedControlEve
 		t.Fatalf("producer framing = %x, want %x", c.ctrl.preparedInputPackets, want)
 	}
 	prepared := bytes.Clone(c.ctrl.preparedInputPackets)
-	if !c.clientSendInput(server.HostPlayerIndex) {
+	if !c.queuePreparedPlayerControls_43C918(server.HostPlayerIndex) {
 		t.Fatal("complete prepared input did not fit an empty message list")
 	}
 	list := c.srv.NetList.ByInd(server.HostPlayerIndex, netlist.Kind0)
@@ -228,7 +228,7 @@ func TestClientInputFramingHostRingAndTickCutoffR273(t *testing.T) {
 	ctrl.preparePlayerInputPackets_42D510(player.InputWireOpenNox)
 	after := *ctrl
 	after.preparedInputPackets = nil
-	if !reflect.DeepEqual(before, after) || !bytes.Equal(ctrl.preparedInputPackets, inputReferenceFramesR273(selected)) || !c.clientSendInput(server.HostPlayerIndex) {
+	if !reflect.DeepEqual(before, after) || !bytes.Equal(ctrl.preparedInputPackets, inputReferenceFramesR273(selected)) || !c.queuePreparedPlayerControls_43C918(server.HostPlayerIndex) {
 		t.Fatal("host ring traversal, inactive filtering, or pendingReadIndex=pendingWriteIndex changed")
 	}
 	if got := c.srv.NetList.CopyPacketsA(server.HostPlayerIndex, netlist.Kind0); !bytes.Equal(got, inputReferenceFramesR273(selected)) {
@@ -257,7 +257,7 @@ func TestClientInputFramingHostRingAndTickCutoffR273(t *testing.T) {
 		t.Fatal("host future-event cutoff must retain the first unconsumed ring position")
 	}
 	ctrl.preparePlayerInputPackets_42D510(player.InputWireOpenNox)
-	if len(ctrl.preparedInputPackets) != 0 || !c.clientSendInput(server.HostPlayerIndex) || c.srv.NetList.ByInd(server.HostPlayerIndex, netlist.Kind0).Count() != 0 {
+	if len(ctrl.preparedInputPackets) != 0 || !c.queuePreparedPlayerControls_43C918(server.HostPlayerIndex) || c.srv.NetList.ByInd(server.HostPlayerIndex, netlist.Kind0).Count() != 0 {
 		t.Fatal("a retained future event must not emit a header or replay consumed events")
 	}
 
@@ -274,7 +274,7 @@ func TestClientInputFramingHostRingAndTickCutoffR273(t *testing.T) {
 	after = *ctrl
 	after.preparedInputPackets = nil
 	if !reflect.DeepEqual(before, after) || len(ctrl.preparedInputPackets) != 0 ||
-		!c.clientSendInput(server.HostPlayerIndex) || c.srv.NetList.ByInd(server.HostPlayerIndex, netlist.Kind0).Count() != 0 {
+		!c.queuePreparedPlayerControls_43C918(server.HostPlayerIndex) || c.srv.NetList.ByInd(server.HostPlayerIndex, netlist.Kind0).Count() != 0 {
 		t.Fatal("future FIRST host event must leave no header and keep its read cursor")
 	}
 }
@@ -382,9 +382,9 @@ func TestClientInputFramingActualServerFIFOAndAdmissionR273(t *testing.T) {
 		wire := inputProduceAndQueueR273(t, c, events)
 		frames := inputFrameEventsR273(t, wire)
 		want := inputAdmissionReferenceR273(seed, frames, spec.ready)
-		c.netPrevMouse = image.Point{}
+		c.mouseReportPosition_69B82C = image.Point{}
 		destination := image.Pt(0x1234, 0xabcd)
-		if !c.clientSendInputMouse(server.HostPlayerIndex, destination) || !s.NetList.AddToMsgListCli(server.HostPlayerIndex, netlist.Kind0, keepalive) {
+		if !c.queueChangedWorldMousePosition_43C97C(server.HostPlayerIndex, destination) || !s.NetList.AddToMsgListCli(server.HostPlayerIndex, netlist.Kind0, keepalive) {
 			t.Fatal("ordinary following Mouse/KeepAlive could not be queued")
 		}
 		suffix := []byte{byte(netmsg.MSG_MOUSE), 0x34, 0x12, 0xcd, 0xab, byte(netmsg.MSG_KEEP_ALIVE)}
@@ -439,7 +439,7 @@ func TestClientInputFramingQueueCapacityAtomicR273(t *testing.T) {
 			existing = append(existing, message...)
 		}
 		before := *c.ctrl
-		if got := c.clientSendInput(server.HostPlayerIndex); got != spec.accept {
+		if got := c.queuePreparedPlayerControls_43C918(server.HostPlayerIndex); got != spec.accept {
 			t.Fatalf("nodes=%d bytes=%d accepted=%t, want %t", spec.nodes, spec.bytes, got, spec.accept)
 		}
 		if !reflect.DeepEqual(before, *c.ctrl) || !bytes.Equal(c.ctrl.preparedInputPackets, prepared) ||
@@ -475,13 +475,13 @@ func TestClientInputFramingQueueCapacityAtomicR273(t *testing.T) {
 		}
 	}
 	before := *c.ctrl
-	if c.clientSendInput(server.HostPlayerIndex) || list.Count() != 0 || list.Size() != 0 || len(list.Get()) != 0 ||
+	if c.queuePreparedPlayerControls_43C918(server.HostPlayerIndex) || list.Count() != 0 || list.Size() != 0 || len(list.Get()) != 0 ||
 		!reflect.DeepEqual(before, *c.ctrl) || !bytes.Equal(c.ctrl.preparedInputPackets, prepared) ||
 		cap(before.preparedInputPackets) != cap(c.ctrl.preparedInputPackets) || unsafe.SliceData(before.preparedInputPackets) != unsafe.SliceData(c.ctrl.preparedInputPackets) {
 		t.Fatal("exhausted byte arena queued an orphan header or modified producer state")
 	}
 	c.srv.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
-	if !c.clientSendInput(server.HostPlayerIndex) || list.Count() != 1 || list.Size() != len(prepared) ||
+	if !c.queuePreparedPlayerControls_43C918(server.HostPlayerIndex) || list.Count() != 1 || list.Size() != len(prepared) ||
 		!reflect.DeepEqual(before, *c.ctrl) || !bytes.Equal(c.ctrl.preparedInputPackets, prepared) {
 		t.Fatal("ResetByInd did not recover the arena for one complete input message")
 	}
@@ -540,7 +540,7 @@ func TestClientInputFramingQueueFailureAtomicR273(t *testing.T) {
 			existing = append(existing, message...)
 		}
 		before := *c.ctrl
-		accepted := c.clientSendInput(server.HostPlayerIndex)
+		accepted := c.queuePreparedPlayerControls_43C918(server.HostPlayerIndex)
 		list := c.srv.NetList.ByInd(server.HostPlayerIndex, netlist.Kind0)
 		gotCount, gotSize := list.Count(), list.Size()
 		got := c.srv.NetList.CopyPacketsA(server.HostPlayerIndex, netlist.Kind0)

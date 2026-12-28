@@ -73453,6 +73453,270 @@
       "sha256": "fe53eb4656bc3a48e3e5d7af1336c8ef2220cf81c61babf650506f3f2fc909de",
       "purpose": "Destroy the original audio contexts and devices before resetting the audio runtime ready flag.",
       "tail_jump_site": "0x004311EA"
+    },
+    {
+      "name": "setMainWindowTitle_401FE0",
+      "address": "0x00401FE0",
+      "size": 22,
+      "sha256": "e79e2b38473e62c757c1808a4fd2f0f53fb8276f7d8c4439cedad8a4d6f5d5f8",
+      "purpose": "Passes a non-null caption and the main window handle to the original Win32 title setter.",
+      "direct_call_site": "0x0040A401"
+    },
+    {
+      "name": "setStartupDataRoot_409E20",
+      "address": "0x00409E20",
+      "size": 31,
+      "sha256": "4bcf73ae88ac4dabfd50995a5c41e13e8b92e5b9e8a26b43752090bd402a7042",
+      "purpose": "Copies the startup working directory into the original data-root buffer and clears its following byte.",
+      "direct_call_site": "0x004014AB"
+    },
+    {
+      "name": "compareSoundNameSortRecords_40AE90",
+      "address": "0x0040AE90",
+      "size": 25,
+      "sha256": "cb26ae0969731652d430773463c85987a862c39b9e43159bb89ac099639d2418",
+      "purpose": "Compares the name pointers of two original sound sort records using the CRT case-insensitive string comparator."
+    },
+    {
+      "name": "initializeSoundNameLookup_40AED0",
+      "address": "0x0040AED0",
+      "size": 85,
+      "sha256": "54481938b7554323fb34926ca2ede94cf0cd65038ebdcb083864c9b0a19abdec",
+      "purpose": "Builds 1,023 ID/name pairs from the original sound-name vector, then sorts the pairs by name for soundIDByName_40AF50.",
+      "direct_call_site": "0x0040150F"
+    },
+    {
+      "name": "releaseSoundNameLookup_40AF30",
+      "address": "0x0040AF30",
+      "size": 29,
+      "sha256": "4769ce1051ad31f403808fba438128252125bd2b3e0dfe6b44570740249d6acc",
+      "purpose": "Releases the sorted sound-name lookup array when it exists and clears its stored pointer.",
+      "direct_call_site": "0x00401AE4"
+    },
+    {
+      "name": "allocateTransferReceiveSlots_40B170",
+      "address": "0x0040B170",
+      "size": 123,
+      "sha256": "279b8e54c6719afddb942c4e71767d6dde6f2af2bcecc5eea9acc77e7bc3196c",
+      "purpose": "Allocates 168-byte incoming transfer records and initializes each slot; the game startup passes 32.",
+      "direct_call_site": "0x00401626"
+    },
+    {
+      "name": "releaseTransferReceiveSlots_40B740",
+      "address": "0x0040B740",
+      "size": 76,
+      "sha256": "ee66580b4d9271ea1632e37af603a6b959a350dcea895f0d244317fa8c006ac1",
+      "purpose": "Releases pending blocks from each incoming transfer slot before freeing the receiver array.",
+      "direct_call_site": "0x00401AD5"
+    },
+    {
+      "name": "allocateTransferSendSlots_40B890",
+      "address": "0x0040B890",
+      "size": 148,
+      "sha256": "2e2a60fa09e7bbf17e07af0c0c6f86adde7f218c6ed054611b9c69322032327b",
+      "purpose": "Allocates and resets 160-byte outgoing transfer records and clears the active-send count; the game startup passes 32.",
+      "direct_call_site": "0x0040161F"
+    },
+    {
+      "name": "releaseTransferSendSlots_40C0D0",
+      "address": "0x0040C0D0",
+      "size": 13,
+      "sha256": "a0979edf89b6587cd5569be568519e9b840e90fc08f6c139e5af13eab27dcbe0",
+      "purpose": "Releases the outgoing transfer slot array during game shutdown.",
+      "direct_call_site": "0x00401AD0"
+    },
+    {
+      "name": "finishDiagnosticLogStream_413AD0",
+      "address": "0x00413AD0",
+      "size": 43,
+      "sha256": "cdab2b9a8fbf76101637bb2716a7cb7415e90040320a419a501a0e19543e05f2",
+      "purpose": "For an existing log stream, writes the closing timestamp, flushes, and closes it.",
+      "direct_call_site": "0x00413C1C"
+    },
+    {
+      "name": "formatDiagnosticLogTimestamp_413B00",
+      "address": "0x00413B00",
+      "size": 31,
+      "sha256": "90f7bbc4bdaa39c676729f4b8ac69e72289fa29e5df304e83fb528d7ef3a999a",
+      "purpose": "Reads the current epoch time and formats the corresponding local time for the log stream.",
+      "direct_call_site": "0x00413AD9"
+    },
+    {
+      "name": "openDatedDiagnosticLog_413B20",
+      "address": "0x00413B20",
+      "size": 79,
+      "sha256": "e6d5b98ef32c2703c4fdd4bb3a134f25cfa66a50f6ddbd901d13c92a34fce474",
+      "purpose": "Opens the supplied diagnostic file in the requested mode and adds its opening timestamp.",
+      "direct_call_site": "0x00413C3F"
+    },
+    {
+      "name": "disableEngineDebugLogging_413C00",
+      "address": "0x00413C00",
+      "size": 47,
+      "sha256": "195f9d71ced189863d4cf12b895f379b2ebd9b3cc4e6bd8bf9c3c8d2d5a959af",
+      "purpose": "Clears the engine debug output flags and closes and clears the current debug log stream.",
+      "direct_call_site": "0x00401259"
+    },
+    {
+      "name": "openBandwidthLog_413C30",
+      "address": "0x00413C30",
+      "size": 40,
+      "sha256": "56c600266c882844fc0f702cde9ca29850b20eb20c16985ef8e7b0b2aa7942bd",
+      "purpose": "Opens the original bandwidth log and writes its heading to the dedicated log stream."
+    },
+    {
+      "name": "closeBandwidthLog_413C60",
+      "address": "0x00413C60",
+      "size": 25,
+      "sha256": "f67f9f3e8f91bf08a73cdd807723624d3b899838880c674f31371bac44bc21d7",
+      "purpose": "Finishes the bandwidth log and clears the pointer stored for the closed stream."
+    },
+    {
+      "name": "returnFromMemoryDiagnosticsCleanup_413F80",
+      "address": "0x00413F80",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "The shutdown routine calls this retail memory diagnostics hook, whose complete body returns immediately.",
+      "direct_call_site": "0x00401A30"
+    },
+    {
+      "name": "allocateWOLStateEventBuffers_41D9F0",
+      "address": "0x0041D9F0",
+      "size": 31,
+      "sha256": "75c115defad0e62344762271a56f6f8496b5af136953bf8c48986e68b153c2a9",
+      "purpose": "Allocates a 46-byte event buffer for each of the thirteen original Westwood state descriptors.",
+      "direct_call_site": "0x0041E27E"
+    },
+    {
+      "name": "releaseWOLStateEventBuffers_41DA40",
+      "address": "0x0041DA40",
+      "size": 40,
+      "sha256": "73927ba6900b2fd239ef1fefe205a1f201357e6c8239fd3fb42cbf2a670c30d3",
+      "purpose": "Frees the state event buffers and clears their pointer slots.",
+      "direct_call_site": "0x0041E2AC"
+    },
+    {
+      "name": "dispatchWOLLobbyIdleState_41E210",
+      "address": "0x0041E210",
+      "size": 183,
+      "sha256": "4e59a84820360b80e70359a087e3f746503f8abc5bc6410093a1e33007a49ae0",
+      "purpose": "The lobby idle draw callback selects a state action through the four-way state table and dispatches queued lobby events."
+    },
+    {
+      "name": "allocateWOLChannelGroup_41E9D0",
+      "address": "0x0041E9D0",
+      "size": 229,
+      "sha256": "4108efba6b92c89dfc68622d1f63be445463b1a71953aba3d61fad6436d62896",
+      "purpose": "Allocates a channel group and its optional owned strings, then initializes its empty channel list.",
+      "direct_call_site": "0x0041EADD"
+    },
+    {
+      "name": "initializeWOLChannelGroups_41EAC0",
+      "address": "0x0041EAC0",
+      "size": 121,
+      "sha256": "e55e0bda6efc2bf7b764019b57a58e3e3f35a3390098e6d77837bdcf90ad8aa5",
+      "purpose": "Creates the original chat channel group and the game product group and resets the selection.",
+      "direct_call_site": "0x0041D46F"
+    },
+    {
+      "name": "releaseWOLChannelGroups_41EB40",
+      "address": "0x0041EB40",
+      "size": 101,
+      "sha256": "186272cdb02260b7b12bc4f363e19a55ec7fa98ebeade510b7c42dddb847501d",
+      "purpose": "Clears channel entries, releases the group's owned strings and nodes, and resets the list and selection.",
+      "direct_call_site": "0x0041D4C0"
+    },
+    {
+      "name": "allocatePendingPacketQueue_420890",
+      "address": "0x00420890",
+      "size": 86,
+      "sha256": "1df04b09c729760d7b5d08151a0e867eba16c7175e82a200c0a51246b5299104",
+      "purpose": "Allocates a 24-byte queue and its pool of 16-byte link records, then clears the initial queue state.",
+      "direct_call_site": "0x0040EA1A"
+    },
+    {
+      "name": "releasePendingPacketQueue_4208F0",
+      "address": "0x004208F0",
+      "size": 65,
+      "sha256": "0e75dd7d3634beb339fa191b41815d3f97a008ef0299ad15771242673d5eade7",
+      "purpose": "Releases queued payloads through the configured callback when present, then frees the record pool and queue.",
+      "direct_call_site": "0x0040EA7E"
+    },
+    {
+      "name": "getPreparedPlayerControls_42CD50",
+      "address": "0x0042CD50",
+      "size": 18,
+      "sha256": "5654cb5a929aabf798f26cffd2ecbbeabad5f31517fd8ce0ec603f31bbe74d8d",
+      "purpose": "Returns the prepared control bytes and writes their byte count through the output argument.",
+      "direct_call_site": "0x0043C902"
+    },
+    {
+      "name": "prepareWOLServerPosting_43AA70",
+      "address": "0x0043AA70",
+      "size": 585,
+      "sha256": "7ef3e08174150a88a71e5ba6cb1e968d46d5c8c0b41dfad492c1475ba14a9fd7",
+      "purpose": "Snapshots the hosted room's rules, counts, display settings and endpoint for the original public lobby posting path.",
+      "direct_call_site": "0x00401944"
+    },
+    {
+      "name": "finishLobbyGameJoin_43B360",
+      "address": "0x0043B360",
+      "size": 210,
+      "sha256": "e329eed4b8c454275a0556e3ad4b51ba828bed93eebdc4cfc2ea5cff9f96e89a",
+      "purpose": "The successful lobby join callback stores the endpoint and display limit and closes the browser and menu shell."
+    },
+    {
+      "name": "findDisplayModeByID_43BE80",
+      "address": "0x0043BE80",
+      "size": 40,
+      "sha256": "35e6cc169c1b11a2ffbd2168d892a4e6ce86f40023dcbbc9598f027593674d76",
+      "purpose": "Searches the three original display records by ID and returns the width/height pair or null.",
+      "direct_call_site": "0x0043B3F3"
+    },
+    {
+      "name": "queuePlayerControlsAndMouse_43C8F0",
+      "address": "0x0043C8F0",
+      "size": 255,
+      "sha256": "0bf8dd9b99862dce643490203f251cd1ba428a035fe497a3edb61fa8b079006e",
+      "purpose": "Queues the prepared player's controls, then publishes a changed world mouse position while respecting the highlighted target.",
+      "direct_call_site": "0x0043601D"
+    },
+    {
+      "name": "queuePreparedPlayerControls_43C918",
+      "address": "0x0043C918",
+      "size": 100,
+      "sha256": "6c18f550fe8dec48c6992374a13ba31b62057675337841ed51828960e432b313",
+      "purpose": "The control portion of 0043C8F0 queues opcode, length and prepared bytes in that order."
+    },
+    {
+      "name": "queueChangedWorldMousePosition_43C97C",
+      "address": "0x0043C97C",
+      "size": 115,
+      "sha256": "122e1ffca3a7e0613090183f36451069845cb850c0490cd04ad27e071d8bebf6",
+      "purpose": "The mouse portion of 0043C8F0 selects the world position, compares the stored coordinates and encodes the changed pair."
+    },
+    {
+      "name": "showConnectionError_43D0A0",
+      "address": "0x0043D0A0",
+      "size": 357,
+      "sha256": "afa8bd0541a92198c15a77656500fe3bdb7fb930feb87d9da347777fa34b85a1",
+      "purpose": "Selects a localized title and connection error message using the guarded selector table, then opens the OK dialog and sets its font.",
+      "direct_call_site": "0x00401873"
+    },
+    {
+      "name": "registerLocalizedCommandTokens_444440",
+      "address": "0x00444440",
+      "size": 120,
+      "sha256": "2f5540202ef7809ec4a1adfcf269b55ae2b69f3e23e07e9284b22de3e4ae35a3",
+      "purpose": "Looks up each script string by the command token name, registers the resulting label and visits eligible child command descriptors.",
+      "direct_call_site": "0x0044454C"
+    },
+    {
+      "name": "pollLocalLobbyDiscovery_554FF0",
+      "address": "0x00554FF0",
+      "size": 16,
+      "sha256": "057fde3ebf271376e301a9fe3b61e7e5098195862eea0402ab8a55aae67e1e7d",
+      "purpose": "The LAN lobby idle handler requests a discovery poll and returns one to keep the draw loop active."
     }
   ],
   "data": [
@@ -84588,6 +84852,52 @@
       "sha256": "5f5905f054692b0d3ae6d6eea680c63073d36627815ad657fc06a2b9123195a5",
       "purpose": "Fourteen original window-event indices mapped to the summon order button branches.",
       "executable_section": true
+    },
+    {
+      "name": "wolLobbyIdleStateTargets_41E2C8",
+      "address": "0x0041E2C8",
+      "size": 16,
+      "sha256": "36bd313e37e8c0a0c0b3b66daca8be4372a796cd71d4356e3a18aa70f55614da",
+      "purpose": "The four action targets selected by the original Westwood lobby idle state dispatch.",
+      "executable_section": true
+    },
+    {
+      "name": "wolLobbyIdleStateSelectors_41E2D8",
+      "address": "0x0041E2D8",
+      "size": 13,
+      "sha256": "f52f7366956ce2d8b541744e1f6be1b28c6082c06629a9dfdbee92a1625198d0",
+      "purpose": "Thirteen byte selectors map the lobby states to the original idle actions.",
+      "executable_section": true
+    },
+    {
+      "name": "connectionErrorDialogTargets_43D208",
+      "address": "0x0043D208",
+      "size": 52,
+      "sha256": "716441e6a36cac23376c2dd4d5cc0bfed099dde8bacae048bd6d65202f39ebba",
+      "purpose": "The thirteen original connection error dialog branch destinations.",
+      "executable_section": true
+    },
+    {
+      "name": "connectionErrorDialogSelectors_43D23C",
+      "address": "0x0043D23C",
+      "size": 21,
+      "sha256": "2dd6b1e36f70a1cd3a085044eb26425c5ab3854c9f6ecc9587333cfacd042ede",
+      "purpose": "The original 21 byte selectors map normalized error codes to dialog branches.",
+      "executable_section": true
+    },
+    {
+      "name": "soundLookupNamePointers_588440",
+      "address": "0x00588440",
+      "size": 4092,
+      "sha256": "883cb4a7420b165d23c1bc2320d14321cedf3aaf017645053166b9921b0f5d8b",
+      "purpose": "The ordered sound-name pointers copied by the original sound lookup initialization."
+    },
+    {
+      "name": "originalLobbyDisplayModes_59D69C",
+      "address": "0x0059D69C",
+      "size": 36,
+      "sha256": "9e0822a764ae528cdc374a518f3d21b05e031e92c951c564f86692808c9e58d9",
+      "purpose": "Three original records containing the width, height, and advertised mode ID."
     }
   ],
   "allow_overlapping_ranges": true

@@ -114,7 +114,7 @@ func statsPacketSeed(unix int64) int32 {
 	return seed
 }
 
-func statsPacketScramble(input []byte, currentTime func() int64) []byte {
+func encodeWestwoodStatsBlock_42AC50(input []byte, currentTime func() int64) []byte {
 	if len(input) < 15 {
 		return nil
 	}
@@ -157,7 +157,7 @@ func statsPacketScramble(input []byte, currentTime func() int64) []byte {
 func statsPacketUnixTime() int64 { return time.Now().Unix() }
 
 func statsPacketEnvelope(data []byte) []byte {
-	encoded := statsPacketScramble(statsCompressRLE(data), statsPacketUnixTime)
+	encoded := encodeWestwoodStatsBlock_42AC50(statsCompressRLE(data), statsPacketUnixTime)
 	if encoded == nil {
 		return nil
 	}

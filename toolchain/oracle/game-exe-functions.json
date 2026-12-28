@@ -5531,6 +5531,30 @@
       "direct_call_site": "0x0042A8E3"
     },
     {
+      "name": "statsNextRandom_42AAA0",
+      "address": "0x0042AAA0",
+      "size": 324,
+      "sha256": "def19f5b21274278de5d267dcfc8d5d3af3c3056b922ec6f276f8d178a184781",
+      "purpose": "Advance the original Westwood result generator and return one double-precision value.",
+      "direct_call_site": "0x0042AC05"
+    },
+    {
+      "name": "prepareWestwoodStatsBlockMask_42ABF0",
+      "address": "0x0042ABF0",
+      "size": 88,
+      "sha256": "edd2c3e0845f09ce101729f9f1ef14325be06ee7af8f98452d56cf2da2ca3a6b",
+      "purpose": "Prepare the original byte mask for one Westwood result block.",
+      "direct_call_site": "0x0042ACC8"
+    },
+    {
+      "name": "encodeWestwoodStatsBlock_42AC50",
+      "address": "0x0042AC50",
+      "size": 328,
+      "sha256": "106cce44de7cf1009a4bc4a96ed1be3f26474248d5d0b6769272b2832ed709c4",
+      "purpose": "Encode the result block in its original Westwood transport representation and report its resulting length.",
+      "direct_call_site": "0x0042A8EA"
+    },
+    {
       "name": "BuildWestwoodMatchStatsPacket_42ADA0",
       "address": "0x0042ADA0",
       "size": 2669,

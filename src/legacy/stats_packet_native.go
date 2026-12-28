@@ -32,7 +32,7 @@ func sub_42AC50(input *C.uint8_t, length *C.size_t) *C.uint8_t {
 		return nil
 	}
 	data := unsafe.Slice((*byte)(unsafe.Pointer(input)), int(*word))
-	encoded := statsPacketScramble(data, statsPacketUnixTime)
+	encoded := encodeWestwoodStatsBlock_42AC50(data, statsPacketUnixTime)
 	out := C.calloc(1, C.size_t(len(encoded)))
 	if out == nil {
 		return nil

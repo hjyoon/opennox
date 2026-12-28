@@ -111,6 +111,11 @@ func testStatsRandomOnLinkedGo(t *testing.T, original statsRNGOriginal262) {
 }
 
 func TestStatsPacketScrambleLinkedGoMatchesTwoClockDraws(t *testing.T) {
+	for _, length := range []int{0, 14} {
+		if got := encodeWestwoodStatsBlock_42AC50(make([]byte, length), nil); got != nil {
+			t.Fatalf("encoded a statistics block with %d bytes", length)
+		}
+	}
 	table, ready, first, second := preserveStatsRandomState(t)
 	// Digests come from the preserved C scrambler and RNG with two consecutive
 	// timestamps and the same byte pattern.
@@ -132,7 +137,7 @@ func TestStatsPacketScrambleLinkedGoMatchesTwoClockDraws(t *testing.T) {
 			data[i] = byte(i*73 + 11)
 		}
 		clock := int64(1700000000)
-		packet := statsPacketScramble(data, func() int64 {
+		packet := encodeWestwoodStatsBlock_42AC50(data, func() int64 {
 			value := clock
 			clock++
 			return value

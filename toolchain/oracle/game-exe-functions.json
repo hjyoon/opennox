@@ -71864,6 +71864,97 @@
       "purpose": "Converts a parsed floating input and stores the requested single or double precision result."
     },
     {
+      "name": "DispatchCRTX87UnaryOperand_569E50",
+      "address": "0x00569E50",
+      "size": 103,
+      "sha256": "276d1c1d40316db9d2da2a631c6cd746b35fe67ef4e509eaf958a16aff4719aa",
+      "purpose": "Classify one x87 operand and dispatch using the selected CRT math descriptor."
+    },
+    {
+      "name": "DispatchCRTX87BinaryOperands_569EB7",
+      "address": "0x00569EB7",
+      "size": 140,
+      "sha256": "e60e3d1a5308dbad9f5bc3e55f76b45b732735f966e7ba20bd77d0fc7a4d078d",
+      "purpose": "Combine two x87 operand classifications and select one of the descriptor's sixteen branches."
+    },
+    {
+      "name": "FinishCRTX87ResultAndMarkOperandError_569F43",
+      "address": "0x00569F43",
+      "size": 10,
+      "sha256": "cc2d8f274cc3c1fb7e3989d9139da8a3d095efb586b7d89d23468eefa2f6b13e",
+      "purpose": "Mark the operand error and discard the extra value beneath the x87 result."
+    },
+    {
+      "name": "DropCRTX87OperandAndMarkError_569F4D",
+      "address": "0x00569F4D",
+      "size": 7,
+      "sha256": "c4a9e6065264eeb23acf409855fd591aa061920a1ba71326dbf62f0d8914ca25",
+      "purpose": "Mark the CRT operand error and discard the current x87 value."
+    },
+    {
+      "name": "ReturnCRTZeroDiscardingTwoOperands_569F54",
+      "address": "0x00569F54",
+      "size": 7,
+      "sha256": "ded8c9e4660670bcd7499da0525dfaa6827ce60e227ab2b4096857f1dc9ddaca",
+      "purpose": "Replace the top two x87 stack values with zero."
+    },
+    {
+      "name": "DiscardExtraCRTOperandBeforeReturningOne_569F5B",
+      "address": "0x00569F5B",
+      "size": 2,
+      "sha256": "1ef19409dab7c1173f8b89ea21923e57ed2e36092251e5c1366444920de1a843",
+      "purpose": "Discard one x87 operand before entering the common result of one."
+    },
+    {
+      "name": "ReturnCRTOneDiscardingOperand_569F5D",
+      "address": "0x00569F5D",
+      "size": 5,
+      "sha256": "6a1742d76ba3c943a35d37d4c18677adb431a1809475f8ec6db929cff30d8052",
+      "purpose": "Replace the current x87 operand with one."
+    },
+    {
+      "name": "ReportCRTUnaryNaNOperand_569F62",
+      "address": "0x00569F62",
+      "size": 43,
+      "sha256": "b3e348030607f5ee602d427dbf5325d1f204c61916a8524c369050eec03db751",
+      "purpose": "Inspect the extended-precision NaN operand and record its original CRT frame status."
+    },
+    {
+      "name": "ReportCRTBinaryNaNFromSecondStackOperand_569F8D",
+      "address": "0x00569F8D",
+      "size": 42,
+      "sha256": "6eb1de965f6ca85e70bda9407d84e76141979deddea5899c3fcc83ae79ee151a",
+      "purpose": "Inspect the second x87 stack operand, record its NaN status and combine the operands."
+    },
+    {
+      "name": "ReportCRTBinaryNaNOperands_569FB7",
+      "address": "0x00569FB7",
+      "size": 63,
+      "sha256": "4bb2a6e8f917353df919b2a51118ec3bb396418a7017ee4d72c9b6ef86528dae",
+      "purpose": "Inspect both x87 operands for NaN classification and combine their result."
+    },
+    {
+      "name": "ReplaceInvalidCRTX87OperandsWithNaN_569FF6",
+      "address": "0x00569FF6",
+      "size": 19,
+      "sha256": "1408babd393c8ee551260d06871c469ad26793ddbad83243916ff2040a55a17d",
+      "purpose": "Discard invalid x87 operands, load the CRT indefinite value and preserve a recorded error."
+    },
+    {
+      "name": "MarkCRTX87OperandError_56A009",
+      "address": "0x0056A009",
+      "size": 10,
+      "sha256": "5e6c0bbee374e84591c7ac00124634bce7d4a1b49c97186ac0bb8b4bdbfeba15",
+      "purpose": "Mark an operand error in the existing CRT frame before returning."
+    },
+    {
+      "name": "ApplyCRTX87ResultSign_56A013",
+      "address": "0x0056A013",
+      "size": 7,
+      "sha256": "9d5578b8255c35f3abcd0fa7bf4d707d46d7189bace85da145d1d183bd8e7707",
+      "purpose": "Negate the x87 result if the caller's sign flag is set."
+    },
+    {
       "name": "PrepareCRTPowerExceptionFrame_56A020",
       "address": "0x0056A020",
       "size": 23,
@@ -71886,6 +71977,162 @@
       "sha256": "49756c88592603c59a91d5ecf8589dab665fc8a2ad0f138e5d6e3c3b05c21169",
       "purpose": "Loads an ordinary double or uses the extended format to load the original sign and non-finite payload.",
       "direct_call_site": "0x0056738C"
+    },
+    {
+      "name": "StartCRTPowerLogarithm_56ACC0",
+      "address": "0x0056ACC0",
+      "size": 17,
+      "sha256": "159cd8ef0ef606cac29d67e52eb0dd876eb43f682fde9f07802c55f132e5ed31",
+      "purpose": "Form the base-two logarithm product for a positive power base or enter negative-base classification."
+    },
+    {
+      "name": "ScaleCRTExpArgumentToBaseTwo_56ACD1",
+      "address": "0x0056ACD1",
+      "size": 13,
+      "sha256": "e6edf7bf64db7215321c16557d7e68f7e47330a264f15e9ac81a0c415e2776f7",
+      "purpose": "Scale the exponential argument by log2(e) and continue in the common base-two path."
+    },
+    {
+      "name": "EvaluateCRTExp2AndScale_56ACDE",
+      "address": "0x0056ACDE",
+      "size": 56,
+      "sha256": "c3fb3a02d14d834c21d57ecaf39d8c43d04f1f0cd70cd5149071226e95a4e054",
+      "purpose": "Combine the fractional base-two exponential with the integer scale and requested sign."
+    },
+    {
+      "name": "EvaluateNegativeCRTPowerBase_56AD16",
+      "address": "0x0056AD16",
+      "size": 24,
+      "sha256": "a50181261ed80b0343abc2a8349f2d919ad4d29af034d03c16301e2f572c6c2f",
+      "purpose": "Accept integer exponents for negative bases and select the result sign from the exponent parity."
+    },
+    {
+      "name": "ReturnCRTOneFromPowerSpecialCase_56AD2E",
+      "address": "0x0056AD2E",
+      "size": 5,
+      "sha256": "086e25843fc8770dc8ade7256dad4eb387d8c6f63ad6da020aa0d576bca303d4",
+      "purpose": "Enter the shared result of one after discarding both power operands."
+    },
+    {
+      "name": "RejectCRTLogarithmOrPowerOperands_56AD33",
+      "address": "0x0056AD33",
+      "size": 5,
+      "sha256": "b2d411af602966b154ab9385880249dce7cd2202f5b8367cd0722dacee9f7c30",
+      "purpose": "Enter the common invalid-operand path with the existing x87 stack."
+    },
+    {
+      "name": "ReturnCRTPowerPoleInfinity_56AD38",
+      "address": "0x0056AD38",
+      "size": 18,
+      "sha256": "d4588c753e9831d18cbb911e3ea0b989e03a97c327dc5a16d92e2aec3ce0cf0c",
+      "purpose": "Discard both operands, return positive infinity and mark the special pole result."
+    },
+    {
+      "name": "EvaluateCRTNaturalLogarithmWithOperandTest_56AD4A",
+      "address": "0x0056AD4A",
+      "size": 26,
+      "sha256": "bd5e9695c0d033cbcd28ff8de569bb7a8638ae0c273786a0599607d137699718",
+      "purpose": "Test the x87 operand and evaluate its natural logarithm using the logarithm of two."
+    },
+    {
+      "name": "ReturnCRTLogarithmPole_56AD64",
+      "address": "0x0056AD64",
+      "size": 16,
+      "sha256": "a0db1a2e05d32296d93cc3639ff142ac8498912b1e51bfcd64af020d6f6ec99d",
+      "purpose": "Return negative infinity and mark the special pole result in the CRT frame."
+    },
+    {
+      "name": "ReturnCRTUnaryOperandOrReportInvalidSign_56AD74",
+      "address": "0x0056AD74",
+      "size": 5,
+      "sha256": "49910bfc1a8fdd5eb83330c89b3ecac0f48fb40ef010baa83846f3886b1ae74f",
+      "purpose": "Preserve the existing x87 result when the sign check succeeds."
+    },
+    {
+      "name": "StartCRTBaseTenLogarithm_56AD79",
+      "address": "0x0056AD79",
+      "size": 4,
+      "sha256": "39f2bec6a749e5ac7610fa1da02843185e2a8918e756c1e02daa83e266c6d97a",
+      "purpose": "Load log10(2) and enter the shared logarithm calculation."
+    },
+    {
+      "name": "EvaluateCRTLogarithmViaBaseTwo_56AD7D",
+      "address": "0x0056AD7D",
+      "size": 11,
+      "sha256": "4511f2a916d5851f42ca23b42f4583776ed2f74de925a61678558aa968ca978f",
+      "purpose": "Load ln(2) at the entry and use the current logarithm multiplier in the shared path."
+    },
+    {
+      "name": "ReturnCRTOneFromBinarySpecialCase_56AD88",
+      "address": "0x0056AD88",
+      "size": 5,
+      "sha256": "68a2b9c21c1c84541e0ac30a22c1af4cd0e974f75f88f40323b6cb5556514ca8",
+      "purpose": "Forward the binary operands to the common CRT result of one."
+    },
+    {
+      "name": "SelectCRTSignedPowerZeroOrInfinity_56AD8D",
+      "address": "0x0056AD8D",
+      "size": 53,
+      "sha256": "d37a2e5030afbc18db6af1f2a665e73918d0709db376d9b86fa1619fbf1d4fbc",
+      "purpose": "Select zero or infinity for special power operands and retain the sign for an odd integer exponent."
+    },
+    {
+      "name": "ReturnCRTZeroForSpecialOperand_56ADC2",
+      "address": "0x0056ADC2",
+      "size": 7,
+      "sha256": "ba53cbeb7b6a32031fcb8a9beddac5aafc9065baeae6869e91267445e0f48544",
+      "purpose": "Discard the first operand and enter the common zero result."
+    },
+    {
+      "name": "ReportCRTInvalidOperandAfterDiscard_56ADC9",
+      "address": "0x0056ADC9",
+      "size": 7,
+      "sha256": "442b771cdc738d1a5e1e20055471ad6112407722a3734417955fa947a04127e5",
+      "purpose": "Drop an x87 operand and enter the common indefinite result."
+    },
+    {
+      "name": "FinishCRTExponentialOutsideScaleRange_56ADD0",
+      "address": "0x0056ADD0",
+      "size": 47,
+      "sha256": "d1100d832ae60bcae04a59f64327ac143b4c2fe68334b24145c5bd63e5cdb3d5",
+      "purpose": "Leave the fractional exponent helper and return signed infinity or a marked zero based on the exponent sign."
+    },
+    {
+      "name": "ReturnCRTOverflowInfinity_56ADFF",
+      "address": "0x0056ADFF",
+      "size": 18,
+      "sha256": "0c51dfbdeb80f22640446c178cfed431108f3e3a55d7376c2c047eea6b59e6bf",
+      "purpose": "Discard the two operands and return positive infinity with the overflow flag."
+    },
+    {
+      "name": "ReturnCRTExpAtInfinity_56AE11",
+      "address": "0x0056AE11",
+      "size": 13,
+      "sha256": "c90f81ecda0dc2ba39a60532423c036d1e949c43622487ff8e858ccc1ed5c257",
+      "purpose": "Return zero or positive infinity from the exponential infinity branch."
+    },
+    {
+      "name": "SplitCRTBaseTwoExponent_56AE1E",
+      "address": "0x0056AE1E",
+      "size": 67,
+      "sha256": "20a26fa00ca234014a67b18c02bc24bd6301bfc45894c49ace9221d6df862a46",
+      "purpose": "Split an in-range exponent into integer and fractional parts and compute the fractional base-two exponential minus one.",
+      "direct_call_site": "0x0056ACDE"
+    },
+    {
+      "name": "ClassifyCRTExponentParity_56AE61",
+      "address": "0x0056AE61",
+      "size": 52,
+      "sha256": "ed0e8f8123f8ba9327e919e320dfbbaedf37935448bb2848729883d5711da02e",
+      "purpose": "Return zero for fractional exponents, one for odd integers and two for even integers.",
+      "direct_call_site": "0x0056AD16"
+    },
+    {
+      "name": "ResolveCRTSpecialPowerOperandsThroughSavedX87State_56AE95",
+      "address": "0x0056AE95",
+      "size": 50,
+      "sha256": "f9b247bad774ca48548a9de8f4e5348353c6169dda24233c03b04f7626817bda",
+      "purpose": "Save and restore the x87 state around special power operand handling and propagate the error result."
     },
     {
       "name": "ResolveCRTPowerSpecialOperands_56AEC7",
@@ -96055,6 +96302,95 @@
       "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
       "purpose": "NOP alignment between floor or polygon routines.",
       "executable_section": true
+    },
+    {
+      "name": "crtX87ExponentialRoutineAlignment_569E4C",
+      "address": "0x00569E4C",
+      "size": 4,
+      "sha256": "8843b54d2df63ca265cf4a05d27dd2b29a74fb476d296dd44a0e171d74b441ca",
+      "purpose": "INT3 alignment following a verified CRT routine.",
+      "executable_section": true
+    },
+    {
+      "name": "crtX87ExponentialRoutineAlignment_56A01A",
+      "address": "0x0056A01A",
+      "size": 6,
+      "sha256": "33cc4a00a0f04735602819132da3e3fac4cdeb8ec7aee92551dc79ba8488e722",
+      "purpose": "INT3 alignment following a verified CRT routine.",
+      "executable_section": true
+    },
+    {
+      "name": "crtX87ExponentialRoutineAlignment_56ACBD",
+      "address": "0x0056ACBD",
+      "size": 3,
+      "sha256": "e668f0a1b72560ced14c54488a25335d11336448950bb6485267ebc5eb3fecee",
+      "purpose": "INT3 alignment following a verified CRT routine.",
+      "executable_section": true
+    },
+    {
+      "name": "crtX87IndefiniteOperand_5D2990",
+      "address": "0x005D2990",
+      "size": 10,
+      "sha256": "0fcc362376c4ddd013c8ccedf9bea0af6d50faf7ea7df49e0ec0b37cab6a9c30",
+      "purpose": "Extended-precision indefinite value for invalid CRT math inputs."
+    },
+    {
+      "name": "crtX87NaNPropagationAddend_5D29A4",
+      "address": "0x005D29A4",
+      "size": 8,
+      "sha256": "6c3c396ed6b5c36dcae172271f462051b1266b851e92df3deea8ac65478fd712",
+      "purpose": "Binary64 one added on the unary NaN propagation path."
+    },
+    {
+      "name": "crtX87OperandClassOffsets_5D29AC",
+      "address": "0x005D29AC",
+      "size": 16,
+      "sha256": "be182b0759d4e7f66ccabd1450f68a62ee6a1497eac526f9c0186d7044ee94b5",
+      "purpose": "Map normalized FXAM status bits to CRT descriptor class offsets."
+    },
+    {
+      "name": "crtX87PositiveInfinity_5D29D0",
+      "address": "0x005D29D0",
+      "size": 10,
+      "sha256": "f6114c7deeaa5c86e80b9e90dec3848f245b02f9a1030de801abe67377428fec",
+      "purpose": "Extended-precision positive infinity for special math results."
+    },
+    {
+      "name": "crtX87NegativeInfinity_5D29DA",
+      "address": "0x005D29DA",
+      "size": 10,
+      "sha256": "7ff03766bc492ec4d5c78bb124b6799966c9f0e3a7dcabc6b939b4bd7bc81489",
+      "purpose": "Extended-precision negative infinity for special math results."
+    },
+    {
+      "name": "crtX87ExponentialMagnitudeLimit_5D29EE",
+      "address": "0x005D29EE",
+      "size": 10,
+      "sha256": "efba90d23f7ae1fffe06e8d79fd959f0e741d8b6d000ba839a240163ea9c1c4d",
+      "purpose": "Extended-precision limit on the absolute base-two exponent."
+    },
+    {
+      "name": "crtX87ExponentParityFactor_5D2A02",
+      "address": "0x005D2A02",
+      "size": 8,
+      "sha256": "4cfa5b42ca669328764e67cd9a34bb8f90b16ed7ca8d85e8443783d7ccce15ed",
+      "purpose": "Binary64 one-half for testing integer parity."
+    },
+    {
+      "name": "crtX87ExpDescriptorHeader_5D2A0A",
+      "address": "0x005D2A0A",
+      "size": 16,
+      "sha256": "638c59244441c3543d2f0231c58aa3a3dfa1cbf8c995259748ef368e90311f00",
+      "purpose": "Name and flags of the original CRT exponential operation."
+    },
+    {
+      "name": "crtX87ExpOperandDispatchTable_5D2A1A",
+      "address": "0x005D2A1A",
+      "size": 16,
+      "sha256": "c5a675456d0fb7fc9c90c04301a1e22c90790d38e03f3ffdc7dfcebfbc8e7d32",
+      "purpose": "Exponentiation dispatch for normal, zero, NaN and infinite x87 operands.",
+      "callback_table_stride": 4,
+      "callback_table_indexed": true
     }
   ],
   "jump_continuations": [
@@ -96232,6 +96568,88 @@
         "0x0051CC20"
       ],
       "purpose": "Resumes the shared packet receive frame at the two-byte cursor advance after a trade acceptance request."
+    },
+    {
+      "name": "FinishCRTX87ResultRemovingExtraOperand_569F48",
+      "address": "0x00569F48",
+      "sites": [
+        "0x0056AD11"
+      ],
+      "purpose": "Keep the computed result and discard the other x87 operand."
+    },
+    {
+      "name": "DropCurrentCRTX87OperandAndReturn_569F4A",
+      "address": "0x00569F4A",
+      "sites": [
+        "0x00569F52"
+      ],
+      "purpose": "Discard the current x87 value in the existing CRT math frame."
+    },
+    {
+      "name": "ReturnCRTZeroDiscardingOneOperand_569F56",
+      "address": "0x00569F56",
+      "sites": [
+        "0x0056ADC4",
+        "0x0056ADFA"
+      ],
+      "purpose": "Discard the remaining x87 operand and return zero."
+    },
+    {
+      "name": "DiscardExtraCRTOperandBeforeReturningOneInExistingFrame_569F5B",
+      "address": "0x00569F5B",
+      "sites": [
+        "0x0056AD2E",
+        "0x0056AD88"
+      ],
+      "purpose": "Discard one x87 operand before entering the common result of one."
+    },
+    {
+      "name": "ReplaceInvalidCRTX87OperandsWithNaNInExistingFrame_569FF6",
+      "address": "0x00569FF6",
+      "sites": [
+        "0x0056AD33"
+      ],
+      "purpose": "Discard invalid x87 operands, load the CRT indefinite value and preserve a recorded error."
+    },
+    {
+      "name": "EnterCRTX87IndefiniteResultWithOneOperand_569FF8",
+      "address": "0x00569FF8",
+      "sites": [
+        "0x0056ADCB"
+      ],
+      "purpose": "Continue invalid-operand handling with one x87 operand remaining."
+    },
+    {
+      "name": "MarkCRTX87OperandErrorInExistingFrame_56A009",
+      "address": "0x0056A009",
+      "sites": [
+        "0x0056AEC1"
+      ],
+      "purpose": "Mark an operand error in the existing CRT frame before returning."
+    },
+    {
+      "name": "FormCRTPowerBaseTwoLogarithmProduct_56ACCD",
+      "address": "0x0056ACCD",
+      "sites": [
+        "0x0056AD2C"
+      ],
+      "purpose": "Continue into the shared multiplication by the base-two logarithm."
+    },
+    {
+      "name": "EvaluateCRTExp2AndScaleInExistingFrame_56ACDE",
+      "address": "0x0056ACDE",
+      "sites": [
+        "0x0056ACCF"
+      ],
+      "purpose": "Combine the fractional base-two exponential with the integer scale and requested sign."
+    },
+    {
+      "name": "FinishCRTLogarithmWithSelectedMultiplier_56AD7F",
+      "address": "0x0056AD7F",
+      "sites": [
+        "0x0056AD7B"
+      ],
+      "purpose": "Use the logarithm multiplier already on the x87 stack."
     }
   ],
   "allow_overlapping_ranges": true

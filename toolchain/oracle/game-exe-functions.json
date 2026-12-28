@@ -5619,6 +5619,13 @@
       "direct_call_site": "0x00426577"
     },
     {
+      "name": "releaseLegacyGameStatsReportColumns_428910",
+      "address": "0x00428910",
+      "size": 190,
+      "sha256": "fc97848d8c9a5009f684d60de3cbaa1a8ecff949f7df7a3e2bc49e621fb206cb",
+      "purpose": "Free the report's individual names and name column, then free and clear four other owned column pointers."
+    },
+    {
       "name": "FreeQuestStatsPlayerColumns_4289D0",
       "address": "0x004289D0",
       "size": 340,
@@ -8626,6 +8633,20 @@
       "size": 2471,
       "sha256": "db77e62bd2500ea0d16a69c3ef3ab1db7993996022c6bf1c3a1a4f097e30b2b5",
       "purpose": "version-3 floor codec: fixed128 tile scans, row-major four-DWORD header, flag/count bytes, 16-byte scalar nodes, selected-region parity and original row coordinates"
+    },
+    {
+      "name": "firstSoundSetDefinition_4243C0",
+      "address": "0x004243C0",
+      "size": 6,
+      "sha256": "6ae926637cd6317eaf4b95e3b36c9b4ec771da36a5f4983a7535dc7ae4b263f7",
+      "purpose": "Return the head of the original sound-set definitions."
+    },
+    {
+      "name": "nextSoundSetDefinition_4243D0",
+      "address": "0x004243D0",
+      "size": 15,
+      "sha256": "ac494fd515901781dbbc1594e5f1c43f7716d85b20fef19e822127b6dfe42a7c",
+      "purpose": "Return the following original sound-set definition, or null for a null input."
     },
     {
       "name": "seedCRTRandom_4243E0",
@@ -29687,11 +29708,25 @@
       "purpose": "Load the unsigned written byte count and signed expected byte count, then divide and multiply by 100 in the startup x87 context. PE32 file offset 0x0AB92F."
     },
     {
+      "name": "completeUDPMapDownload_4AB969",
+      "address": "0x004AB969",
+      "size": 40,
+      "sha256": "9a6ed53481fcbb68298c07ad571700a7c3a3581de2b12c91004d22a71b056ca1",
+      "purpose": "Close the downloaded archive, update the download flags and progress widget, and acknowledge receipt."
+    },
+    {
+      "name": "discardCompletedMapDownloadProgress_4AB967",
+      "address": "0x004AB967",
+      "size": 2,
+      "sha256": "1ef19409dab7c1173f8b89ea21923e57ed2e36092251e5c1366444920de1a843",
+      "purpose": "Discard the x87 progress result before the successful download completion branch."
+    },
+    {
       "name": "showIncompleteMapDownloadProgress_4AB991",
       "address": "0x004AB991",
-      "size": 14,
-      "sha256": "2da00fe32037916f5fbb3e0cf09ec35abd106c014a880930820e05069b24672c",
-      "purpose": "Convert the x87 progress value through the signed QWORD truncation helper and pass its low DWORD to the progress control. PE32 file offset 0x0AB991."
+      "size": 21,
+      "sha256": "8322086b6a83b3bc620c9dd440e7468bc3a2e05a5809680a499456fae59375b7",
+      "purpose": "Convert the x87 progress value through the signed QWORD truncation helper, update the progress control and restore the download frame."
     },
     {
       "name": "cancelUDPMapDownload_4ABA90",
@@ -34045,6 +34080,13 @@
       "size": 206,
       "sha256": "daa85f7f3dcf39708eca97bbd0a72c3e9c4e9d970231942e658bdacc05ef4de6",
       "purpose": "Original map selection prefers the pending New Game request, then the enabled map rotation, skipping one case-insensitive match with the current map. PE32 offset 0xD278B."
+    },
+    {
+      "name": "checkRoundTransitionBeforeFlagDrop_4D2859",
+      "address": "0x004D2859",
+      "size": 30,
+      "sha256": "698bc38ab833f4cfe800b5fd7ba4c6428cb209d20995d3032ef2619f0f2489c8",
+      "purpose": "Check pending map transition state and connection mode before the carried-flag drop branch."
     },
     {
       "name": "dropCarriedFlags_4EDD70_call_4D2877",
@@ -68645,6 +68687,13 @@
       "purpose": "Recognizes fixed-width NULL, CENTER, CIRCLE, and BOX prefixes and scans the required geometric dimensions as binary32. PE32 file offset 0x023AD0."
     },
     {
+      "name": "releaseSoundSetDefinitions_4242C0",
+      "address": "0x004242C0",
+      "size": 59,
+      "sha256": "eeb012ade75b5fe5a7b443fe7053b7bc8c600b40088b38f286cf4c6f1c3f01e3",
+      "purpose": "Release each original sound-set name and record, then clear the head of the linked list."
+    },
+    {
       "name": "original_NPC_weaponless_explosion_precision_424300",
       "address": "0x00424300",
       "size": 31,
@@ -70232,6 +70281,13 @@
       "size": 177,
       "sha256": "e01717395ccbfffb9184c472d535c494fad4eb624821f189ec69e305ecd5f363",
       "purpose": "Complete177-byte simple sender excluding15NOP alignment bytes. Generator class gate caches health link before Frame, then reads damage timestamp and cached generator update; unsigned age>2, actual whole4D8760 signed-short child and post-callback live health reload into cached32WORD sample array; type-before-code and separate actual419A70 conversions; full transport return. Two-profile combined3443contexts/3455calls plus4separatefaults each execute438bodybytes;2744simple contexts/2750calls each. Health upper argument words and original unused health-network return are retained diagnostics/declarations. NativeC/Go compare full guarded records, ordered service inputs and packets; no native write-count/stack equivalence or alternate-native-converter claim."
+    },
+    {
+      "name": "hasObjectRecipientSyncFlags_527E20",
+      "address": "0x00527E20",
+      "size": 40,
+      "sha256": "36097d939d8affc01ab354aba01061190151054fca3fe9f8526ee82fdeb64b6b",
+      "purpose": "Return whether the selected recipient word matches the mask, rejecting a null object or unknown slot."
     },
     {
       "name": "nox_xxx_netUpdateObjectSpecial_527E50",

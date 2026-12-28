@@ -52,7 +52,7 @@ func sub_4A18E0(win unsafe.Pointer, event int32, first, second uintptr) uintptr 
 }
 
 //export nox_client_drawGeneralCallback_4A2200
-func nox_client_drawGeneralCallback_4A2200() int32 { return drawGeneralAnimation_4A2200() }
+func nox_client_drawGeneralCallback_4A2200() int32 { return playQueuedMoviesAfterMenuSlide_4A2200() }
 
 func DrawGeneralCallback_4A2200() unsafe.Pointer {
 	return unsafe.Pointer(C.nox_client_drawGeneralCallback_4A2200)

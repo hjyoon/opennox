@@ -44,6 +44,14 @@ MENU_ANIMATION_CALLBACK_WINDOWS = {
     0x4AA715: (0x4AA74C, "781a29e6a76c6f702fa451b8a9f8106c29a9ed89279ea7832090deaf91c04fed", (0x4AA739, 0x4AA745)),
     0x4CB8CA: (0x4CB901, "5c0021fed8b8217a51e5e00427d544faf64dae7d1ef6fb625231ce6343c62874", (0x4CB8ED, 0x4CB8FA)),
 }
+# The main menu installs its movie callback in the animation completion
+# field. The spellbook installs its page callbacks through its image data.
+UI_ANIMATION_CALLBACK_STORES = {
+    0x4A1DC0: (0x4A2163, 0x4A2174, "2610dbccae1168373ea986e2cd0ba5d8792d9e42d98f08a7f98bf09ad3aa6888",
+               ((0x4A216D, 0x34),)),
+    0x45B930: (0x45B943, 0x45B975, "417623415fab206837f006c35236e98bf0325debd89f65bd30065181d667e8a4",
+               ((0x45B95F, 0), (0x45B96F, 0))),
+}
 # The voice reset installs refill, restart and completion procedures.
 AUDIO_VOICE_CALLBACK_WINDOWS = {
     0x4BD7C0: (0x4BD7EB, "190c4453acb66acf323d26e4108af5a37d079be26a832d602f2035cba874ef55",
@@ -156,6 +164,8 @@ FUNCTION_POINTER_ARGUMENTS = {
     0x42EBB0: ("focus_callbacks", 1),
     0x43DE20: ("client_idle_draw_callbacks", 0),
     0x43DE40: ("main_loop_callbacks", 0),
+    0x44DAB0: ("screen_fade_callbacks", 2),
+    0x44DB30: ("screen_fade_callbacks", 2),
     0x46C3E0: ("window_constructor_callbacks", 6),
     0x47D5B0: ("render_source_callbacks", 0),
     0x48A210: ("display_mode_callbacks", 0),
@@ -180,11 +190,22 @@ FUNCTION_POINTER_ARGUMENTS = {
     0x56777F: ("crt_atexit_callbacks", 0),
     0x567C56: ("crt_thread_callbacks", 0),
 }
-# The original indexed light grid writes its known 2,565-byte buffer
-# between the callback push and the rectangle call. The verified bytes
-# include the buffer address, write count, and outgoing argument setup.
+# Original call setups where the callback argument survives calls, string
+# stores or other operations the general argument walk cannot follow.
+# Each key identifies the routine, call site and zero-based argument.
 REVIEWED_CALLBACK_ARGUMENT_WINDOWS = {
-    (0x484E60, 0x484F80): (0x484F2F, 0x484F43, "eb45d2ed7dffdef3ab2b56b662cf8b3e60a29dbb6bd244fd86015003b516b348"),
+    (0x484E60, 0x484F80, 1): (0x484F2F, 0x484F43, "eb45d2ed7dffdef3ab2b56b662cf8b3e60a29dbb6bd244fd86015003b516b348"),
+    (0x44E320, 0x44E388, 2): (0x44E37B, 0x44E37B, "63aaa05d485e41dbc9276bc535b381053767a1e288cf996307424740abe1c513"),
+    (0x44E630, 0x44E6AB, 2): (0x44E694, 0x44E694, "c2c3de364969418e057d34b83dac941010345a514b6c7bbd171d9f00406fc6d6"),
+    (0x44E6F0, 0x44E84F, 2): (0x44E839, 0x44E839, "8e8fe0ff510b39206611d0eed3a81679bc158b2db5c7cf5be6b0b59fd085e279"),
+    (0x450160, 0x45053C, 2): (0x45051E, 0x45051E, "9fc121a5d3f918754b4886fa669479c41d837fbd60503dd76d57de01962f84e2"),
+    (0x4505B0, 0x4505CC, 2): (0x4505B5, 0x4505B5, "0910415cd22f366b90c6c18507dd52f3043de01e03e17dd0ab19a64e74aa860b"),
+    (0x44E560, 0x44E59C, 6): (0x44E56D, 0x44E56D, "10d00daf745de635a7842740a262b5afa7eacd518a54da12a9d3c3dc20f6a22f"),
+    (0x45ADF0, 0x45AFF6, 3): (0x45AFDC, 0x45AFDC, "ef3df65b63f37960f5ed345133a46d88f43e1dc98b90534435cad6b9612fa860"),
+    (0x445840, 0x4459DE, 4): (0x445997, 0x44599C, "811d36d1f14d0a335064ea90e973f879218e16235d6109b09685bdfc3a6ea864"),
+    (0x445840, 0x4459DE, 5): (0x445997, 0x445997, "811d36d1f14d0a335064ea90e973f879218e16235d6109b09685bdfc3a6ea864"),
+    (0x4A18E0, 0x4A1984, 4): (0x4A1947, 0x4A1949, "c27ec35e76b6885a0a6888cf1ffd3b08df3891fa3bb783b0566a5da087739496"),
+    (0x4A1AA0, 0x4A1B76, 4): (0x4A1B32, 0x4A1B34, "dc22df7ea14c4bc955c69a01ac6c8abefa32378f6f155d82b6f64a0260b7053c"),
 }
 # The exact original sector and disc bodies keep their selected raster
 # callback in a callee-saved register across calls to the span routines.
@@ -779,8 +800,8 @@ class EntrySearch:
                 branch_sites.add(site)
                 self.internal_jump_joins[target].add(site)
 
-    def reviewed_callback_window_push(self, start, call, branch_targets):
-        proof = REVIEWED_CALLBACK_ARGUMENT_WINDOWS.get((start, call))
+    def reviewed_callback_window_push(self, start, call, argument, branch_targets):
+        proof = REVIEWED_CALLBACK_ARGUMENT_WINDOWS.get((start, call, argument))
         if proof is None:
             return None
         begin, push, digest = proof
@@ -847,6 +868,18 @@ class EntrySearch:
             push = immediate_callback_push(index, site, previous, branch_targets, self.mapped_data)
             if push is not None:
                 self.add_entry(immediate(push), source, push.address)
+
+    def add_function_pointer_argument(self, start, site, source, argument, previous, branch_targets):
+        # The light-grid caller keeps its rectangle above the saved
+        # registers and outgoing arguments in a 0x24-byte frame.
+        frame_local_size = 0
+        if (start, site) == (0x468F80, 0x46912B) and self.image.read(start, 6) == bytes.fromhex("55 8B EC 83 EC 24"):
+            frame_local_size = 0x24
+        push = immediate_callback_push(argument, site, previous, branch_targets, self.mapped_data, frame_local_size)
+        if push is None:
+            push = self.reviewed_callback_window_push(start, site, argument, branch_targets)
+        if push is not None:
+            self.add_entry(immediate(push), source, push.address)
 
     def add_crt_range_callbacks(self, site, previous, branch_targets):
         begin = immediate_callback_push(0, site, previous, branch_targets, self.mapped_data)
@@ -1344,6 +1377,8 @@ class EntrySearch:
         self.record_vqa_buffer_allocator_calls(start, end, reached)
         if audio_installation := AUDIO_VOICE_CALLBACK_WINDOWS.get(start):
             self.add_verified_callback_stores("audio_voice_callbacks", start, *audio_installation, reached)
+        if ui_installation := UI_ANIMATION_CALLBACK_STORES.get(start):
+            self.add_verified_callback_stores("ui_animation_callbacks", *ui_installation, reached)
         vqa_installation = VQA_CALLBACK_INSTALLATIONS.get(start)
         westwood_event_table = WESTWOOD_EVENT_SINK_TABLES.get(start)
         if proof := VQA_CALLBACK_INSTALLATION_WINDOWS.get(start):
@@ -1388,18 +1423,13 @@ class EntrySearch:
                     self.add_cpp_throw_destructor(va, previous, branch_targets)
                 if dest == CRT_FUNCTION_RANGE:
                     self.add_crt_range_callbacks(va, previous, branch_targets)
+                if dest == 0x449A10:
+                    for index in (4, 5):
+                        self.add_function_pointer_argument(start, va, "modal_dialog_callbacks", index,
+                                                           previous, branch_targets)
                 if pointer := FUNCTION_POINTER_ARGUMENTS.get(dest):
                     source, argument = pointer
-                    # The light-grid caller keeps its rectangle above the saved
-                    # registers and outgoing arguments in a 0x24-byte frame.
-                    frame_local_size = 0
-                    if (start, va) == (0x468F80, 0x46912B) and self.image.read(start, 6) == bytes.fromhex("55 8B EC 83 EC 24"):
-                        frame_local_size = 0x24
-                    push = immediate_callback_push(argument, va, previous, branch_targets, self.mapped_data, frame_local_size)
-                    if push is None:
-                        push = self.reviewed_callback_window_push(start, va, branch_targets)
-                    if push is not None:
-                        self.add_entry(immediate(push), source, push.address)
+                    self.add_function_pointer_argument(start, va, source, argument, previous, branch_targets)
 
     def report(self):
         for start, end in self.code:

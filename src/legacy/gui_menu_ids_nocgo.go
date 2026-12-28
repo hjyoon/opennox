@@ -20,7 +20,7 @@ func init() {
 	gui.RegisterAnimationProcC(GetCharacterSelectionSlideOutDoneCallback_4A50D0(), func() int32 { return int32(FinishCharacterSelectionSlideOut_4A50D0()) })
 	gui.RegisterAnimationProcC(MainMenuSlideOutStartCallback_4A1D40(), func() int32 { return int32(StartMainMenuSlideOut_4A1D40()) })
 	gui.RegisterAnimationProcC(MainMenuSlideOutDoneCallback_4A1D80(), func() int32 { return int32(FinishMainMenuSlideOut_4A1D80()) })
-	gui.RegisterAnimationProcC(DrawGeneralCallback_4A2200(), drawGeneralAnimation_4A2200)
+	gui.RegisterAnimationProcC(DrawGeneralCallback_4A2200(), playQueuedMoviesAfterMenuSlide_4A2200)
 	gui.RegisterWindowProcC(MenuEscapeCallback_4A18E0(), dispatchMenuEscape_4A18E0)
 }
 

@@ -24,7 +24,7 @@ func currentBookPlayer() *server.Player {
 	return (*server.Player)(alloc.PointerFromNativeWord(clientBookStateStorage.playerWord))
 }
 
-func compareBookEntries(left, right uint32) int {
+func compareBookEntriesByName_45ABC0(left, right uint32) int {
 	id1, id2 := int(int32(left)), int(int32(right))
 	var first, second *uint16
 	if clientBookStateStorage.pageMode == 1 {
@@ -146,7 +146,7 @@ func sortBookEntries(class int32) int32 {
 	n := *count - min(*count, state.hiddenEntryCount)
 	*game2BookU(1046940) = n/perPage + 1
 	legacycrt.Sort_56624F(unsafe.Slice(game2BookU(1046960), int(n)), func(left, right *uint32) int {
-		return compareBookEntries(*left, *right)
+		return compareBookEntriesByName_45ABC0(*left, *right)
 	})
 	return found
 }

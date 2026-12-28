@@ -126,7 +126,7 @@ func sub_44E110() *C.uint32_t { return nox_client_questPreview_native_44E110() }
 
 //export nox_xxx_playGMCAPsmth_44E3E0
 func nox_xxx_playGMCAPsmth_44E3E0() C.int {
-	return C.int(startBriefingDialog())
+	return C.int(startBriefingDialog_44E3E0())
 }
 
 //export sub_44E560
@@ -141,10 +141,7 @@ func nox_client_wndQuestBriefProc_44E630(unused1 *C.nox_window, event C.int, unu
 
 //export nox_xxx_wndProc_44E6E0
 func nox_xxx_wndProc_44E6E0(unused1 *C.nox_window, event C.int, unused2 C.uintptr_t, unused3 C.uintptr_t) C.uintptr_t {
-	if event == 23 {
-		return 1
-	}
-	return 0
+	return C.uintptr_t(acceptBriefingWindowFocus_44E6E0(int(event)))
 }
 
 //export sub_44E6F0

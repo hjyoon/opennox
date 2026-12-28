@@ -164,7 +164,7 @@ func createClientBriefing() *gui.Window {
 		outer.SetInitializerC(fn)
 	} else {
 		outer.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-			return gui.RawEventResp(bool2int(ev.EventCode() == 23))
+			return gui.RawEventResp(acceptBriefingWindowFocus_44E6E0(ev.EventCode()))
 		})
 	}
 	outer.DispatchWindowMessage(gui.WindowInit{})
@@ -219,7 +219,12 @@ func setBriefingFinishedDraw(win *gui.Window) {
 	win.SetDraw(func(*gui.Window, *gui.WindowData) int { return 1 })
 }
 
-func startBriefingDialog() int32 {
+// acceptBriefingWindowFocus_44E6E0 answers the original window focus event.
+func acceptBriefingWindowFocus_44E6E0(event int) int {
+	return bool2int(event == 23)
+}
+
+func startBriefingDialog_44E3E0() int32 {
 	result := int32(legacyWords.briefingNarrationEnabled_69F48C)
 	*memmap.PtrUint32(0x5D4594, briefingInputEnabledOffset_69F4A4) = 1
 	if result != 0 {
@@ -445,7 +450,7 @@ func lockClientBriefing_450160(screen, mode int32, flags byte) int32 {
 	startBriefingPlaybackTimer_450519()
 	*memmap.PtrUint32(0x5D4594, briefingInputEnabledOffset_69F4A4) = 0
 	duration := int(int32(Nox_client_getIntroScreenDuration_44E3B0()))
-	GetClient().R2().FadeOutScreen(duration, true, func() { startBriefingDialog() })
+	GetClient().R2().FadeOutScreen(duration, true, func() { startBriefingDialog_44E3E0() })
 	if legacyWords.briefingNarrationEnabled_69F48C != 0 {
 		state.readyForDialogEnd = 0
 	}

@@ -46,7 +46,7 @@ func showServerBrowserAnimation_4379F0() int32 {
 	return int32(ShowServerBrowser_4379F0())
 }
 
-func drawGeneralAnimation_4A2200() int32 {
+func playQueuedMoviesAfterMenuSlide_4A2200() int32 {
 	if err := GetClient().DrawGeneral(false); err != nil {
 		guiLog.Println(err)
 		return 0

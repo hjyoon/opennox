@@ -214,11 +214,14 @@ func finishBriefingFadeIn_44E320() {
 		return
 	}
 	fadeDuration := int(nox_client_getIntroScreenDuration_44E3B0())
-	c.r.FadeOutScreen(fadeDuration, true, func() {
-		finishBriefingPlayback_450580()
-		legacy.SetBriefingActive_69F4B0(0)
-		setCoopPaused_413A00(0)
-	})
+	c.r.FadeOutScreen(fadeDuration, true, finishBriefingFadeOut_44E3C0)
+}
+
+// finishBriefingFadeOut_44E3C0 completes the fade and resumes the paused game.
+func finishBriefingFadeOut_44E3C0() {
+	finishBriefingPlayback_450580()
+	legacy.SetBriefingActive_69F4B0(0)
+	setCoopPaused_413A00(0)
 }
 
 func showMainMenuWindows_4A2500() {

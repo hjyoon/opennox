@@ -809,7 +809,7 @@ class ReviewedCallbackArgumentWindowTest(unittest.TestCase):
     base = 0x00566000
     target = 0x00566040
 
-    def window_push(self, mutate=False, branch_targets=()):
+    def window_push(self, mutate=False, branch_targets=(), argument=1):
         prefix = b"\x56\x68" + struct.pack("<I", self.target) + b"\xf3\xab\xaa\x50"
         call = self.base + len(prefix)
         code = prefix + b"\xe8" + struct.pack("<i", 0x49AB00 - (call + 5))
@@ -817,12 +817,13 @@ class ReviewedCallbackArgumentWindowTest(unittest.TestCase):
         if mutate:
             code = code[:8] + b"\xab" + code[9:]
         search = finder["EntrySearch"](CodeImage(self.base, code), {"functions": [], "data": []})
-        with patch.dict(finder["REVIEWED_CALLBACK_ARGUMENT_WINDOWS"], {(self.base, call): proof}):
-            return search.reviewed_callback_window_push(self.base, call, branch_targets)
+        with patch.dict(finder["REVIEWED_CALLBACK_ARGUMENT_WINDOWS"], {(self.base, call, 1): proof}):
+            return search.reviewed_callback_window_push(self.base, call, argument, branch_targets)
 
     def test_uses_only_a_push_in_the_reviewed_window(self):
         self.assertEqual(self.window_push().address, self.base + 1)
         self.assertIsNone(self.window_push(mutate=True))
+        self.assertIsNone(self.window_push(argument=2))
 
     def test_does_not_use_a_window_that_can_be_entered_mid_setup(self):
         self.assertIsNone(self.window_push(branch_targets=(self.base + 6,)))

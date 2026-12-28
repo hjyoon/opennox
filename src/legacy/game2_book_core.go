@@ -85,7 +85,7 @@ func nox_client_localPlayerHasFlags30(flags C.uint32_t) C.int {
 func nox_xxx_guiSpellSortFn_45ABC0(a, b *C.nox_cgo_const_void) C.int {
 	id2 := *(*uint32)(unsafe.Pointer(b)) // The original reads argument 2 before argument 1.
 	id1 := *(*uint32)(unsafe.Pointer(a))
-	return C.int(compareBookEntries(id1, id2))
+	return C.int(compareBookEntriesByName_45ABC0(id1, id2))
 }
 
 //export nox_xxx_bookSetColor_45AC40

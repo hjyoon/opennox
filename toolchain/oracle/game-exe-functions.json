@@ -77178,6 +77178,91 @@
       "sha256": "8d9f4eaa486c9830f9d36d8bdde251c7d110303ac085796f058dea1a43e8b897",
       "purpose": "Alternate character-search entry with the search byte zero-extended in EAX, used for a one-byte substring.",
       "tail_jump_site": "0x0056767E"
+    },
+    {
+      "name": "confirmEscapeMenuQuit_445B20",
+      "address": "0x00445B20",
+      "size": 10,
+      "sha256": "1a55e70dddc9ef716fefbf41c803a8aca065e0c8bac96c6784f68301eb744da1",
+      "purpose": "Request game exit and close the Escape menu through the shared toggle. The in-game quit dialog receives it as the affirmative callback. PE32 file offset 0x045B20."
+    },
+    {
+      "name": "cancelEscapeMenuQuit_445B30",
+      "address": "0x00445B30",
+      "size": 13,
+      "sha256": "2318c0147b797fbd32d07e56b0f5bad91bb8521836304216f50e98d0f46b775c",
+      "purpose": "Restore input capture to the Escape menu when the quit confirmation is cancelled. PE32 file offset 0x045B30."
+    },
+    {
+      "name": "finishBriefingFadeIn_44E320",
+      "address": "0x0044E320",
+      "size": 140,
+      "sha256": "e7a404f2fb661ecb77561b4ccf328126afa977fd5ddf09903b42b4a8a8df68a0",
+      "purpose": "Release capture and focus, finish the previous briefing, and restore the menu after credits or reopen the pending Quest briefing. Registers the outgoing fade completion. PE32 file offset 0x04E320."
+    },
+    {
+      "name": "finishBriefingFadeOut_44E3C0",
+      "address": "0x0044E3C0",
+      "size": 24,
+      "sha256": "e23a2131c91d6fc75b358d629aa54df7fb6aae9ca30e064f90c1a9dd3674fa86",
+      "purpose": "Finish briefing playback, clear the active flag, and resume the paused cooperative game. The outgoing fade receives this callback at 0044E37B. PE32 file offset 0x04E3C0."
+    },
+    {
+      "name": "startBriefingDialog_44E3E0",
+      "address": "0x0044E3E0",
+      "size": 46,
+      "sha256": "4a5e19147424d574499afeb8532947cc4c59bee159cbde52642843bf16db0d06",
+      "purpose": "Enable briefing input and queue the selected narration only when enabled. The outgoing fade receives this callback at 0045051E. PE32 file offset 0x04E3E0."
+    },
+    {
+      "name": "acceptBriefingWindowFocus_44E6E0",
+      "address": "0x0044E6E0",
+      "size": 13,
+      "sha256": "0eec0cb25ada485ad32264ea4b1a0e73d62bfeec32cb0149c260dbd406e396b6",
+      "purpose": "Return one for window focus event 23 and zero for other events. The briefing window constructor receives it at 0044E56D. PE32 file offset 0x04E6E0."
+    },
+    {
+      "name": "compareBookEntriesByName_45ABC0",
+      "address": "0x0045ABC0",
+      "size": 115,
+      "sha256": "a69bd70053fd1d88fdfda01d9a383c6cf0c30f1e1eefb6932a8a8760e2643a96",
+      "purpose": "Compare two IDs by the localized guide, ability, or spell name, ignoring case. Return equality if either title is missing. PE32 file offset 0x05ABC0."
+    },
+    {
+      "name": "selectSpellbookSpellPage_45B1F0",
+      "address": "0x0045B1F0",
+      "size": 13,
+      "sha256": "5963a57861a6379ab40490024df21d254194814607cd9a81fcc3f18078102e13",
+      "purpose": "Set both book page mode words to zero when the animated page reaches the spell view. PE32 file offset 0x05B1F0."
+    },
+    {
+      "name": "selectSpellbookGuidePage_45B200",
+      "address": "0x0045B200",
+      "size": 16,
+      "sha256": "938fdb5fcf40987bdf45985e4e852c4aaef24fd7dae50f96d9487e1483bcb739",
+      "purpose": "Set both book page mode words to one when the animated page reaches the field guide. PE32 file offset 0x05B200."
+    },
+    {
+      "name": "confirmMainMenuQuit_4A19D0",
+      "address": "0x004A19D0",
+      "size": 21,
+      "sha256": "b41f1b4856657166c56f4731a21f2abb917151719e3225cc8ee415223da024dd",
+      "purpose": "Stop the menu or host loop and clear the menu shell active flag on confirmation. PE32 file offset 0x0A19D0."
+    },
+    {
+      "name": "playQueuedMoviesAfterMenuSlide_4A2200",
+      "address": "0x004A2200",
+      "size": 11,
+      "sha256": "193669c2dd84b2120a2d8ebdc28a820594ed27f7cfae51a4d74fdbd907d111c7",
+      "purpose": "Play queued movies without the Escape-only input setting once the menu has slid out. PE32 file offset 0x0A2200."
+    },
+    {
+      "name": "showMainMenuWindows_4A2500",
+      "address": "0x004A2500",
+      "size": 42,
+      "sha256": "1ea52b3b0f2fbf8a9c4d69d6ded55c22c410a0e9eb722a25cdca3d752bdff08f",
+      "purpose": "Enable the frame limiter, show the main-menu background and choices, and tail-call the background focus routine. PE32 file offset 0x0A2500.",
+      "direct_call_site": "0x0044E371"
     }
   ],
   "data": [

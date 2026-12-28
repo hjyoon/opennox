@@ -75886,6 +75886,226 @@
       "size": 5,
       "sha256": "3df6af1ec778d46a61b8d7160523ba89fe1af814222acb1175be5a7b1748e06b",
       "purpose": "Acknowledges registration event sink slot 5 without changing application state; pops 8 argument bytes."
+    },
+    {
+      "name": "receiveWestwoodChannelCreationReply_40C240",
+      "address": "0x0040C240",
+      "size": 158,
+      "sha256": "1239b25f7c91af609533d10f63ca88427f4d62eb06919fe00ad9d0736f706e9b",
+      "purpose": "Registers and selects a created lobby channel or publishes the game rules, updates the channel count, and clears or retries a pending reconnect."
+    },
+    {
+      "name": "receiveWestwoodChannelJoinReply_40C2E0",
+      "address": "0x0040C2E0",
+      "size": 311,
+      "sha256": "c5e6a2f21f495baf3c35d38c56b49ed7815152dcb048d0bdab4023a80532a143",
+      "purpose": "Applies a successful user or local game-channel join to the channel, user list or game record; recognized errors enqueue the corresponding notice."
+    },
+    {
+      "name": "receiveWestwoodChannelLeaveReply_40C420",
+      "address": "0x0040C420",
+      "size": 184,
+      "sha256": "ce2dd604eef67624a15e864cd1b60afe02514ddcd703314b3cfd976127425909",
+      "purpose": "Removes the departing user, refreshes the count and clears the local channel when appropriate; reports the recognized leave failure."
+    },
+    {
+      "name": "receiveWestwoodPrivateChatAction_40C530",
+      "address": "0x0040C530",
+      "size": 78,
+      "sha256": "8581dd328a90bfd760b1c1def585edaf9a42a0922149cb28ce9a2ad6a1d3c3cf",
+      "purpose": "Converts and displays a successful private action from another user in the lobby."
+    },
+    {
+      "name": "receiveWestwoodChannelChatAction_40C580",
+      "address": "0x0040C580",
+      "size": 63,
+      "sha256": "adf68a480c228403842f458bbf7d9aae031840f6b41a24d433f62169432398ee",
+      "purpose": "Converts and displays the sender's successful public action in the lobby."
+    },
+    {
+      "name": "receiveWestwoodChannelChatMessage_40C5C0",
+      "address": "0x0040C5C0",
+      "size": 63,
+      "sha256": "1a568e43c1e178b83ccb30f4a7d19226a1a4e233d00db46fa587226df2034724",
+      "purpose": "Converts and displays the sender's successful public chat message in the lobby."
+    },
+    {
+      "name": "receiveWestwoodPrivateChatMessage_40C600",
+      "address": "0x0040C600",
+      "size": 78,
+      "sha256": "d75ac01e9ee3acdcea31057599532334b3b50f617c6d44f546391b906155f64d",
+      "purpose": "Converts and displays a successful private chat message from another user in the lobby."
+    },
+    {
+      "name": "receiveWestwoodChannelKickNotice_40C690",
+      "address": "0x0040C690",
+      "size": 122,
+      "sha256": "585619e06e6356139ba1d63c2ce4a4a6df67441a1d225f3abeadde8a4799cf23",
+      "purpose": "Removes the kicked user, updates the channel count, and shows the local or remote kick notice."
+    },
+    {
+      "name": "ignoreWestwoodChatSinkSlot25_40C710",
+      "address": "0x0040C710",
+      "size": 5,
+      "sha256": "531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1",
+      "purpose": "Acknowledges chat sink slot 25 without changing application state; pops 12 argument bytes."
+    },
+    {
+      "name": "receiveWestwoodFindUserReply_40C720",
+      "address": "0x0040C720",
+      "size": 127,
+      "sha256": "4aecfa80df090ed2089005c5cd91739b46935f19edd2d0bbf4442493bb326c96",
+      "purpose": "Reports a Find result, an offline user or a query failure using the current lobby or game product."
+    },
+    {
+      "name": "receiveWestwoodPageDeliveryReply_40C7A0",
+      "address": "0x0040C7A0",
+      "size": 38,
+      "sha256": "af1cfa53bdea11ac71e58acc2e2bd2634de158448f518cb36215997bb1d073ff",
+      "purpose": "Shows the Page delivery success or failure in the lobby."
+    },
+    {
+      "name": "receiveWestwoodPageMessage_40C7D0",
+      "address": "0x0040C7D0",
+      "size": 94,
+      "sha256": "1f9601d30ea266a9bc55c777335fe94bee8359b06d95fef0fc521d801f44b9f6",
+      "purpose": "Routes an incoming Page to the chat lobby or the in-game center message."
+    },
+    {
+      "name": "enqueueWestwoodLobbyFailure_40C830",
+      "address": "0x0040C830",
+      "size": 79,
+      "sha256": "09afce500c06838984f78fefb893f2cf659501e741cba6e560b11f49a89d6e04",
+      "purpose": "For a successful notification in the lobby, enters the service error state and enqueues failure and exit events."
+    },
+    {
+      "name": "receiveWestwoodListingFlagsReply_40C880",
+      "address": "0x0040C880",
+      "size": 62,
+      "sha256": "0f9758237142d0b0a6fd1f77359199e49db3564525e4d3aa39cd658c62c8636e",
+      "purpose": "Applies a successful listing flags update in the lobby and queues a roster refresh."
+    },
+    {
+      "name": "receiveWestwoodChannelBanNotice_40C8C0",
+      "address": "0x0040C8C0",
+      "size": 44,
+      "sha256": "1f2ba5fe4fb21b00d69202629d4a3f238edf29cb4b2070a6b93fadb27cbba50b",
+      "purpose": "Displays the successful flagged channel-ban notification in the lobby."
+    },
+    {
+      "name": "receiveWestwoodPrivateTeamReply_40C8F0",
+      "address": "0x0040C8F0",
+      "size": 108,
+      "sha256": "ffeb90a1c72f6898c4756f6351defc6aa5208616370367b2b24eee32d3bc1178",
+      "purpose": "Caches the private team identifier and abbreviation in a game, then assigns the team or queues a continuation."
+    },
+    {
+      "name": "receiveWestwoodUserDepartureNotice_40C9D0",
+      "address": "0x0040C9D0",
+      "size": 100,
+      "sha256": "a7a1c92ac0bc3ece0cd98c695f74a85f82623c8cf4be7a64fe0e1ffd3d76a4e9",
+      "purpose": "Updates the lobby roster and channel selection for a departure; in a game, leaves when the remote departure flags require it."
+    },
+    {
+      "name": "receiveWestwoodNetworkStatus_40CBE0",
+      "address": "0x0040CBE0",
+      "size": 260,
+      "sha256": "30bd9c14a95b80ad17270935f30811ea337e45880568423c03ddb59dfd8c6486",
+      "purpose": "Dispatches recognized service failures and distinguishes unsolicited disconnects from expected connection or session transitions."
+    },
+    {
+      "name": "receiveWestwoodChannelDirectoryUpdate_40CD60",
+      "address": "0x0040CD60",
+      "size": 92,
+      "sha256": "0fb1494ed1fc2626b831e025fdf05476eba0426c2b6b4ced06dec10f9fc6500f",
+      "purpose": "Replaces the channel directory on success, or applies the special single-game listing update."
+    },
+    {
+      "name": "receiveWestwoodChannelRoster_40CDC0",
+      "address": "0x0040CDC0",
+      "size": 147,
+      "sha256": "f6731b17e52dd7ed9280c7977078df6aec5e56c8f78a7ec8cd48476165df9909",
+      "purpose": "Replaces the returned user roster and queues the lobby refresh or the local game listing and private team queries."
+    },
+    {
+      "name": "shouldHandleUnsolicitedWestwoodDisconnect_40CD00",
+      "address": "0x0040CD00",
+      "size": 68,
+      "sha256": "e9dcf37c1db23f316057459c3bd6c9727ec10150683cb340db743f7cbbcd9611",
+      "purpose": "Accepts connection loss outside the connection transition states when a deliberate disconnect is not pending.",
+      "direct_call_site": "0x0040CC4F"
+    },
+    {
+      "name": "replaceWestwoodRosterRecords_41F6F0",
+      "address": "0x0041F6F0",
+      "size": 32,
+      "sha256": "d81e5a8e8e77f61d1ba1c4873ebba5709f7d0693548b7a61d1ee87d33d3ae413",
+      "purpose": "Clears existing Westwood records and adds each record from the returned user list.",
+      "direct_call_site": "0x0040CDD2"
+    },
+    {
+      "name": "updateWestwoodListingFlags_41F840",
+      "address": "0x0041F840",
+      "size": 30,
+      "sha256": "73ad488936b3d8b83973c9280f1608f7627c84f3e55d5b4f7d0abc0c250b581a",
+      "purpose": "Finds the named Westwood listing and replaces its leading flags word.",
+      "direct_call_site": "0x0040C8A1"
+    },
+    {
+      "name": "copyWestwoodServerDirectoryRecords_4201B0",
+      "address": "0x004201B0",
+      "size": 75,
+      "sha256": "79b81790600e97cbbbe14b825a1f1fa6c0ba2bae14802d22281aed2d908dcd7b",
+      "purpose": "Copies directory descriptors into owned records and prepends each successfully allocated copy.",
+      "direct_call_site": "0x0040C9A9"
+    },
+    {
+      "name": "showWestwoodPageCenterMessage_43D260",
+      "address": "0x0043D260",
+      "size": 87,
+      "sha256": "c69388e1d66588778b8316fd9b89096b14190130db4483ab9b55cf669b4dccd9",
+      "purpose": "Formats and publishes an in-game Page when both sender and text are present.",
+      "direct_call_site": "0x0040C821"
+    },
+    {
+      "name": "appendWestwoodLobbyPage_447380",
+      "address": "0x00447380",
+      "size": 143,
+      "sha256": "3dff83ac8bf78287b192c587c1fe7cfa6db35b22732777628b452c61617d9a14",
+      "purpose": "Formats a Page for the lobby chat history, filtering ignored users and playing the page notification when displayed.",
+      "direct_call_site": "0x0040C7FE"
+    },
+    {
+      "name": "appendWestwoodChannelJoinNotice_447470",
+      "address": "0x00447470",
+      "size": 77,
+      "sha256": "6dc69206269364e73867e4bf4cfa6c9741bdf2a5448338ae2bfe4791557a282c",
+      "purpose": "Appends the localized channel-join notice when the active channel name is available.",
+      "direct_call_site": "0x0040C286"
+    },
+    {
+      "name": "appendWestwoodChannelKickNotice_4474C0",
+      "address": "0x004474C0",
+      "size": 122,
+      "sha256": "a24e35f6920f1b43bdb7ab198aec91247a2202df823f7f352df4ca36334d603c",
+      "purpose": "Appends the localized local or remote kick notice, selected by the supplied user name.",
+      "direct_call_site": "0x0040C6D9"
+    },
+    {
+      "name": "appendWestwoodChannelBanNotice_447540",
+      "address": "0x00447540",
+      "size": 66,
+      "sha256": "5347462e2688bc71828701bca1278092e20bbea128b7c31885ae9233f4ca0345",
+      "purpose": "Appends the localized channel-ban notice to the lobby chat history.",
+      "direct_call_site": "0x0040C8DF"
+    },
+    {
+      "name": "appendWestwoodChannelLeaveNotice_447590",
+      "address": "0x00447590",
+      "size": 77,
+      "sha256": "d2a48f21c53fb728c3f6391c4e5997f2752d50d9bd4e8c5d96fd82f5720b74c6",
+      "purpose": "Appends the localized leave notice when the active channel name is available.",
+      "direct_call_site": "0x0040CA05"
     }
   ],
   "data": [
@@ -87504,7 +87724,9 @@
       "address": "0x00582B70",
       "size": 164,
       "sha256": "d0abb8eadc46718b799adf2ce84fcb728a30f2e9905a236bb32f0f888296a34b",
-      "purpose": "The original 41-slot Westwood chat event sink vtable including the three IUnknown methods."
+      "purpose": "The original 41-slot Westwood chat event sink vtable including the three IUnknown methods.",
+      "callback_table_stride": 4,
+      "callback_table_indexed": true
     },
     {
       "name": "westwoodTransferEventSinkMethods_582C14",
@@ -87523,6 +87745,22 @@
       "purpose": "The original nine-slot Westwood registration event sink vtable including the three IUnknown methods.",
       "callback_table_stride": 4,
       "callback_table_indexed": true
+    },
+    {
+      "name": "westwoodNetworkStatusBranches_40CCE4",
+      "address": "0x0040CCE4",
+      "size": 8,
+      "sha256": "9a16ebec7e60ad711af5f34ad7edaa9f01f3fa31c8939d8f9dda27e3ce60c755",
+      "purpose": "Two branch targets for acknowledged or ignored Westwood network status values.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodNetworkStatusSelectors_40CCEC",
+      "address": "0x0040CCEC",
+      "size": 16,
+      "sha256": "d652fbb5c769bf197b008fba8089b88886c5bf6f3362c7e386d7bb6e43007c5f",
+      "purpose": "Sixteen selectors for service status values 0x80040067 through 0x80040076.",
+      "executable_section": true
     }
   ],
   "allow_overlapping_ranges": true

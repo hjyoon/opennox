@@ -3541,6 +3541,13 @@
       "direct_call_site": "0x004DCE09"
     },
     {
+      "name": "prepareClientSaveFileInfo_419F10",
+      "address": "0x00419F10",
+      "size": 237,
+      "sha256": "c8f2e2f0616708623d30de24b2a3b02304d79d2867d3dac2690535872c6c02ae",
+      "purpose": "Prepare the save path and supplied file label, take a local timestamp and select the local or online save bit while preserving other flags."
+    },
+    {
       "name": "ReadPlayerSavePreview_41A000",
       "address": "0x0041A000",
       "size": 313,

@@ -11948,6 +11948,14 @@
       "direct_call_site": "0x00443DEE"
     },
     {
+      "name": "encodeSecretConsoleToken_443BF0",
+      "address": "0x00443BF0",
+      "size": 135,
+      "sha256": "8bcc5ce171b4c500ecf916db8c4299ab6adef98d3e02bc4e0c70099399b78648",
+      "purpose": "Encode a flagged console token before comparing it with its registered command name.",
+      "direct_call_site": "0x00443A71"
+    },
+    {
       "name": "DispatchConsoleCommandText_443C80",
       "address": "0x00443C80",
       "size": 439,

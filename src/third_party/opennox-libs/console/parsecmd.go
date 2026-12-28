@@ -9,7 +9,8 @@ import (
 
 var secretChars = `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz`
 
-// EncodeSecret encodes a command token so it's kept secret. See Secret.
+// EncodeSecret encodes a flagged command token before lookup.
+// The original GAME.EXE entry point is 00443BF0.
 func EncodeSecret(s string) string {
 	if s == "" {
 		return ""

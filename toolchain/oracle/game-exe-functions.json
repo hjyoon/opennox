@@ -6586,6 +6586,13 @@
       "direct_call_site": "0x00437439"
     },
     {
+      "name": "handleLobbyDiscoveryResult_4375F0",
+      "address": "0x004375F0",
+      "size": 614,
+      "sha256": "edd553db7f9018fe8c9262fd04fc2d555bd76c546acd6f62ba09d3ffc62f19fe",
+      "purpose": "Checks browser state, deduplicates the endpoint, applies region and list filters and adds the LAN result row. Registered at 00437914."
+    },
+    {
       "name": "LobbyMapRegionAt_437860",
       "address": "0x00437860",
       "size": 65,

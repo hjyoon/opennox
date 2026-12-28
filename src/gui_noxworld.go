@@ -1508,7 +1508,7 @@ func collectLobbyDiscoveryResults_438770() {
 	case results = <-discoverDone:
 	}
 	for _, result := range results {
-		clientOnLobbyServer(log, result)
+		handleLobbyDiscoveryResult_4375F0(log, result)
 	}
 	dismissActiveDialog_44A400()
 	legacy.ClearLobbyServerListRows_4379C0()
@@ -1539,9 +1539,9 @@ func stopLobbyDiscovery_554D10() int {
 	return 0
 }
 
-func clientOnLobbyServer(log *slog.Logger, result discover.Server) {
+func handleLobbyDiscoveryResult_4375F0(log *slog.Logger, result discover.Server) {
 	log.Info("server response", "addr", result.Address, "port", result.Port, "name", result.Name)
-	if legacy.LobbyServerResultCount_69B584() >= 2500 || legacy.LobbyJoinPending_69B558() != 0 || lobbyDiscoveryComplete_69B568 != 0 {
+	if legacy.LobbyServerResultCount_69B584() >= noxWorldMaxServers || legacy.LobbyJoinPending_69B558() != 0 || lobbyDiscoveryComplete_69B568 != 0 {
 		log.Warn("ignoring server: don't need more results", "addr", result.Address)
 		return
 	}

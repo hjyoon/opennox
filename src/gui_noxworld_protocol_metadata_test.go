@@ -158,13 +158,13 @@ func TestNoxWorldLegacyRegionUsesAdvertisedCoordinates(t *testing.T) {
 		Game:       lobby.Game{Address: "127.0.0.1", Port: 18590, Name: "Region check"},
 		FilterInfo: &discover.ServerFilterInfo{MapX: 500, MapY: 100},
 	}
-	clientOnLobbyServer(log, room)
+	handleLobbyDiscoveryResult_4375F0(log, room)
 	mapped := room
 	mapped.Address, mapped.Port = "[::ffff:127.0.0.1]:18590", 0
-	clientOnLobbyServer(log, mapped)
+	handleLobbyDiscoveryResult_4375F0(log, mapped)
 	room.Port++
 	room.FilterInfo.MapX = 100
-	clientOnLobbyServer(log, room)
+	handleLobbyDiscoveryResult_4375F0(log, room)
 	first := !legacy.IsNewLobbyServerEndpoint_4A0410(room.Address, 18590)
 	second := !legacy.IsNewLobbyServerEndpoint_4A0410(room.Address, 18591)
 	if count := legacy.LobbyServerResultCount_69B584(); !first || second || count != 1 {

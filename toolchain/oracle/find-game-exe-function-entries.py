@@ -225,6 +225,7 @@ FUNCTION_POINTER_ARGUMENTS = {
     0x517F90: ("spatial_callbacks", 2),  # Objects in a circle
     0x518040: ("spatial_callbacks", 2),  # Objects intersecting a circle
     0x518170: ("spatial_callbacks", 2),  # Missiles in a circle
+    0x555000: ("lobby_discovery_callbacks", 0),
     0x56624F: ("comparison_callbacks", 3),  # Sort fixed-width records
     0x56641D: ("comparison_callbacks", 4),  # Binary search of fixed-width records
     0x567701: ("crt_atexit_callbacks", 0),

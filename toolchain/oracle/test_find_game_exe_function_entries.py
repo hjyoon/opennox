@@ -1245,10 +1245,11 @@ class GlobalCallbackTest(unittest.TestCase):
         overwritten = target + b"\xc6\x44\x24\x01\x00" + tail
         self.assertEqual(self.scan(overwritten, imported=True, reference=ref), ({}, {}))
 
-    def test_collects_focus_and_crt_exit_callbacks_from_direct_calls(self):
+    def test_collects_registered_callbacks_from_direct_calls(self):
         target = b"\x68" + struct.pack("<I", self.base + 0x100)
         for routine, prefix, suffix, source in (
             (0x42EBB0, b"\x50\x50", b"\x6a\x01", "focus_callbacks"),
+            (0x555000, b"", b"", "lobby_discovery_callbacks"),
             (0x567701, b"", b"", "crt_atexit_callbacks"),
         ):
             with self.subTest(routine=routine):

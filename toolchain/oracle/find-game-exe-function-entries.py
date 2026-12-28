@@ -303,7 +303,7 @@ PIXEL_CONVERSION_CALLBACK_STORES = {
     0x4800D3: 0x975D4C,
 }
 REGISTER_OPERATIONS = {"add", "and", "dec", "inc", "lea", "mov", "movsx", "movzx", "or", "sub", "xor"}
-NO_STACK_WRITES = {"fadd", "fdiv", "fild", "fld", "fmul", "fsub", "nop"}
+NO_STACK_WRITES = {"fadd", "fdiv", "fild", "fld", "fmul", "fsub", "fsubr", "nop"}
 LOW_BYTE_REGISTERS = {"eax": "al", "ebx": "bl", "ecx": "cl", "edx": "dl"}
 REGISTER_PARTS = {
     "eax": {"eax", "ax", "al", "ah"},
@@ -539,6 +539,9 @@ def immediate_callback_push(argument, site, previous, branch_targets, mapped_dat
         dest = insn.operands[0] if insn.operands else None
         # In PE32, SETcc to a byte register cannot modify ESP or EBP.
         if insn.mnemonic.startswith("set") and dest is not None and dest.type == X86_OP_REG and dest.size == 1:
+            continue
+        if (insn.mnemonic == "mov" and dest.type == X86_OP_REG and dest.size == 2 and
+                insn.reg_name(dest.reg) in ("ax", "bx", "cx", "dx", "si", "di")):
             continue
         if insn.mnemonic in ("mov", "fst", "fstp") and dest.type == X86_OP_MEM:
             memory = dest.mem

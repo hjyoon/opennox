@@ -43,13 +43,13 @@ type playerControlQueue struct {
 // Append implements the queue insertion in GAME.EXE 0051A9B4–0051A9F7.
 func (queue *playerControlQueue) Append(controls []PlayerCtrl) {
 	startIndex := queue.queuedCount
-	if startIndex+len(controls) >= len(queue.events) {
-		return
+	if startIndex+len(controls) < len(queue.events) {
+		queue.queuedCount += copy(queue.events[startIndex:], controls)
+		if queue.traceIDs != nil {
+			clear(queue.traceIDs[startIndex:queue.queuedCount])
+		}
 	}
-	queue.queuedCount += copy(queue.events[startIndex:], controls)
-	if queue.traceIDs != nil {
-		clear(queue.traceIDs[startIndex:queue.queuedCount])
-	}
+	// GAME.EXE 0051A9FD filters the queued directions even when the new packet does not fit.
 	queue.retainNewestDirectionalControls_51AA20()
 }
 

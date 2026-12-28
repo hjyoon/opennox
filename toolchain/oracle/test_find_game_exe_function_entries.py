@@ -43,6 +43,12 @@ class SpatialCallbackArgumentTest(unittest.TestCase):
         # push callback; fld [ebp+8]; sub esp, 4; fstp [esp]; push eax
         self.assertEqual(self.callback_site("68 60 B3 53 00 D9 45 08 83 EC 04 D9 1C 24 50", 2), 0)
 
+    def test_reads_past_reverse_subtraction_in_viewport_setup(self):
+        # The viewport width is loaded into CX before building the x87 bounds.
+        setup = "DB 45 F8 D8 28 D9 5C 24 08 50"
+        self.assertEqual(self.callback_site("68 60 B3 53 00 66 8B 48 0A " + setup, 1), 0)
+        self.assertIsNone(self.callback_site("68 60 B3 53 00 66 89 C4 " + setup, 1))
+
     def test_does_not_use_an_overwritten_callback_slot(self):
         # push callback; fstp [esp]; push eax
         self.assertIsNone(self.callback_site("68 60 B3 53 00 D9 1C 24 50", 1))

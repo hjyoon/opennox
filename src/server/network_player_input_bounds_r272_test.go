@@ -231,3 +231,24 @@ func TestNetworkPlayerInputDispatchBoundsR272(t *testing.T) {
 		}
 	}
 }
+
+func TestNetworkPlayerInputFiltersQueuedDirectionsWhenAtCapacity51AA20(t *testing.T) {
+	s := new(Server)
+	pl := &Player{PlayerInd: 3, StatusFlags: PlayerStatusMapReady}
+	queue := s.Players.Control.Player(pl.Index())
+	queue.queuedCount = playerControlQueueCapacity - 1
+	queue.events[0] = PlayerCtrl{Code: player.CCMoveForward, Active: true}
+	queue.events[1] = PlayerCtrl{Code: player.CCMoveLeft, Active: true}
+	queue.events[2] = PlayerCtrl{Code: player.CCMoveForward, Active: true}
+	queue.events[3] = PlayerCtrl{Code: player.CCMoveLeft}
+	before := queue.events
+	record, _ := playerInputRecordR272(byte(player.CCJump), [3]byte{}, 0)
+	packet := append([]byte{byte(len(record))}, record...)
+
+	n, err := s.receivePlayerInput_51A960(pl, packet)
+	before[0].Active = false
+	if n != len(packet) || err != nil || queue.queuedCount != playerControlQueueCapacity-1 || queue.events != before {
+		t.Fatalf("receive n=%d err=%v queued=%d controls=%v, want %v",
+			n, err, queue.queuedCount, queue.events[:4], before[:4])
+	}
+}

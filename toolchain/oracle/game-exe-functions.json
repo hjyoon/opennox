@@ -3155,6 +3155,13 @@
       "direct_call_site": "0x00458C4E"
     },
     {
+      "name": "rebuildPrivateTeamsFromRoster_418840",
+      "address": "0x00418840",
+      "size": 395,
+      "sha256": "200c3fd0e852dcaa17b074ca0ac2fa3c0b3af5efe602f892dd0455deb2126488",
+      "purpose": "Removes active teams, rebuilds the permitted private teams in roster order, restores eligible members, and moves unassigned active players to observer mode before enabling teams."
+    },
+    {
       "name": "TeamWithFewestPlayers_4189D0",
       "address": "0x004189D0",
       "size": 56,
@@ -90417,6 +90424,14 @@
       "size": 11,
       "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
       "purpose": "NOP alignment before and after original spell callbacks.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4189CB",
+      "address": "0x004189CB",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment between the private team rebuild and least-populated-team routines.",
       "executable_section": true
     }
   ],

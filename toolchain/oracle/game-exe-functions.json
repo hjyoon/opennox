@@ -23633,21 +23633,196 @@
       "purpose": "Send selectors 8 through 14 directly to 0049C450 when connected. PE32 file offset 0x093A5B."
     },
     {
-      "name": "client_quest_reward_spell_48EA70_arm",
+      "name": "dispatchQuestClientSubtype_493B1A",
+      "address": "0x00493B1A",
+      "size": 21,
+      "sha256": "b1d1bef2f2df38ba471bd5fa6e41386e3f4a16e05160ee74f4aebdc9c7812a6b",
+      "purpose": "Reads the Quest subtype byte, bounds it at thirty-three, and jumps through the shared receive-frame table."
+    },
+    {
+      "name": "initializeQuestClient_493B2F",
+      "address": "0x00493B2F",
+      "size": 89,
+      "sha256": "027f77aba572a8f0f1a1ccb15fbfc9f22ee34d338c7e6ac751d6082e2390482b",
+      "purpose": "For connection word one, resets the host quickbar and restores its character, then rebuilds the local meters and resets the rank view."
+    },
+    {
+      "name": "restoreQuestHostCharacter_493B50",
+      "address": "0x00493B50",
+      "size": 23,
+      "sha256": "ec9ebf3255ec78090024c5b878bc942ab334840d217f05551848eb23dc1de4af",
+      "purpose": "Sends the current host character path and rereads the same path storage for the local restore within the Quest startup arm."
+    },
+    {
+      "name": "receiveQuestParticipation_493B88",
+      "address": "0x00493B88",
+      "size": 75,
+      "sha256": "073f38b4e5fa95f20a2ae3625a5e42812afdd53e997813b9bb809cde2179509a",
+      "purpose": "For connection word one, plays the participation effect and marks the matching player on a non-host client."
+    },
+    {
+      "name": "receiveQuestGameOver_493BD3",
+      "address": "0x00493BD3",
+      "size": 27,
+      "sha256": "6f8bf31c75214d33b9f142f0b32bbda9b975cb90bec1386c231cf5d4694c17c9",
+      "purpose": "Shows the Quest results only for connection word one and consumes fourteen bytes."
+    },
+    {
+      "name": "receiveQuestExtraLives_493BEE",
+      "address": "0x00493BEE",
+      "size": 76,
+      "sha256": "3e39b4f5d9765aa4c0c6a1cd1139f1c1d7aaa07ddfeb9c849aeccd8454226c02",
+      "purpose": "Updates the low extra-lives byte on the matching player and the inventory display for the local player."
+    },
+    {
+      "name": "receiveQuestPlayerDetails_493C3A",
+      "address": "0x00493C3A",
+      "size": 45,
+      "sha256": "cd44e627b30a2ea281f04b71373a4e89bc8423281277d49a0bd8bc7c2fe13998",
+      "purpose": "Stores the Quest details DWORD on the player identified by the packet."
+    },
+    {
+      "name": "receiveFirstQuestKeyCount_493C67",
+      "address": "0x00493C67",
+      "size": 45,
+      "sha256": "2e3455bb009ef4ff2372e13fd4359aaad9e001eee43dfd7a1fa8390780d3fc07",
+      "purpose": "Stores the packet byte in the first Quest key count on the matching player."
+    },
+    {
+      "name": "receiveSecondQuestKeyCount_493C94",
+      "address": "0x00493C94",
+      "size": 45,
+      "sha256": "c87d842e79efd903d27736525041b695b3445bed15827bcb134222316c992603",
+      "purpose": "Stores the packet byte in the second Quest key count on the matching player."
+    },
+    {
+      "name": "consumeQuestFourByteReport_493CC1",
+      "address": "0x00493CC1",
+      "size": 13,
+      "sha256": "1fc1ce72b5c1e5c2a4e1122a50a15dfdaa841018e8aee2622cd9ab7180809084",
+      "purpose": "Queries the connection and consumes four bytes for Quest subtypes five through ten."
+    },
+    {
+      "name": "consumeQuestSixteenByteReport_493CCE",
+      "address": "0x00493CCE",
+      "size": 13,
+      "sha256": "41cb7e820242da9d330b53fc8906abf5bb25fcd4e5c91fce3191d32d8cd2c12d",
+      "purpose": "Queries the connection and consumes sixteen bytes for subtype eleven."
+    },
+    {
+      "name": "receiveQuestScoreboard_493CDB",
+      "address": "0x00493CDB",
+      "size": 36,
+      "sha256": "da8e525032a184c0c081ecf0ac35624c78c816df9cd6c8c12b4a0be09e678570",
+      "purpose": "Shows the scoreboard when connected, clears the startup overlay latch, and consumes ninety bytes."
+    },
+    {
+      "name": "receiveQuestStageBriefing_493CFF",
+      "address": "0x00493CFF",
+      "size": 43,
+      "sha256": "50eecac91bcd220c7b2abbbd3e5e9d3de259356390927adb2d044dce421ac476",
+      "purpose": "Passes the packet and low option bit to the stage briefing when connected, then clears the overlay latch."
+    },
+    {
+      "name": "receiveQuestStartBriefing_493D2A",
+      "address": "0x00493D2A",
+      "size": 19,
+      "sha256": "630ee7ce9e1f1d952c4f44f08e56b4a08d13d4a56c6a237cc8625d2d23581c0d",
+      "purpose": "Opens the initial Quest briefing when connected and shares the stage briefing's overlay cleanup."
+    },
+    {
+      "name": "clearQuestDoorLockOverlay_493D3D",
+      "address": "0x00493D3D",
+      "size": 43,
+      "sha256": "bd43ffbb02823ef09bdca2f03c1d2bb85e6048ad941a54851f4c879b9f008fad",
+      "purpose": "Clears the lock overlay byte on the local static drawable identified by the packet."
+    },
+    {
+      "name": "receiveQuestGreenZap_493D68",
+      "address": "0x00493D68",
+      "size": 124,
+      "sha256": "9e863a9b227b3677a0ddd1ccd3179f70853960909dec91982aab2c94ad6083f3",
+      "purpose": "Resolves and rereads the GreenZap type, writes its endpoints and lifetime, and schedules its expiry."
+    },
+    {
+      "name": "receiveQuestSpellRemoval_493DE4",
+      "address": "0x00493DE4",
+      "size": 32,
+      "sha256": "c01144ad9758b1dada282853da7627f8aa952bbe9dd6ed27dbe0bc6b6d971ca1",
+      "purpose": "Removes the specified spell from the client's book."
+    },
+    {
+      "name": "receiveQuestGuideRemoval_493E04",
+      "address": "0x00493E04",
+      "size": 32,
+      "sha256": "a03fe231cecd63f71a156167116f9d16aaa6b225599f2e98a4ce5f6a7802e0fc",
+      "purpose": "Removes the specified creature from the client's guide."
+    },
+    {
+      "name": "receiveQuestAbilityDisable_493E24",
+      "address": "0x00493E24",
+      "size": 32,
+      "sha256": "aba7923629c876164351f5a191ab4a664cbba58cba043176f54ea2999158a812",
+      "purpose": "Disables the specified ability in the client's book."
+    },
+    {
+      "name": "reopenHiddenQuestRankView_493E44",
+      "address": "0x00493E44",
+      "size": 40,
+      "sha256": "6641ee2d446eba068fa571ca1e6f963e7ae4bb9c76473af3558d8722459b4619",
+      "purpose": "For connection word one, opens the rank view from its first page if hidden."
+    },
+    {
+      "name": "receiveQuestKeyWindowRequest_493E6C",
+      "address": "0x00493E6C",
+      "size": 30,
+      "sha256": "b9248c75c7834f6d253b2dfe577d0a1689a303c0396cc19b4c1084fb23a7bb98",
+      "purpose": "For connection word one, applies the visibility byte for the Quest key sharing window."
+    },
+    {
+      "name": "receiveQuestFireBurst_493E8A",
+      "address": "0x00493E8A",
+      "size": 142,
+      "sha256": "bbcc3e43d3316a3360d41ffbc68f495ced21aed3796a2549521588a4dc5b2136",
+      "purpose": "Spawns the FireBoom at signed packet coordinates, links it when allocated, and rereads the coordinates for the connected-client sparks."
+    },
+    {
+      "name": "receiveQuestPointSparks_493F18",
+      "address": "0x00493F18",
+      "size": 51,
+      "sha256": "f9b4643e65922f6618e5567a5e7883d44bc85fcce4ce39db9a53924ddad6db91",
+      "purpose": "Emits sparks of the cached point type at the signed coordinates if connected."
+    },
+    {
+      "name": "receiveQuestSaveTransferStatus_493F4B",
+      "address": "0x00493F4B",
+      "size": 29,
+      "sha256": "cd45ffa13cdc913deb2ae09db274696ebf3ad65dcf748e51c3484ce9d4e191ba",
+      "purpose": "Passes the received character-save status to the Quest UI and consumes three bytes."
+    },
+    {
+      "name": "receiveQuestInventoryLevel_493F68",
+      "address": "0x00493F68",
+      "size": 36,
+      "sha256": "5ec6828e590a697104b5726b8f3d94b9005d40c0f650c58e37a91844fcdc4b6b",
+      "purpose": "Passes the received level WORD to the inventory display and consumes four bytes."
+    },
+    {
+      "name": "receiveQuestSpellAward_493F8C",
       "address": "0x00493F8C",
       "size": 193,
       "sha256": "6929eb1c25c302b15c1e478c88949942740af44dadc14d57c792af56445c2ced",
       "purpose": "Derived spell reward-arm subinterval of the formal 0048EA70 dispatcher, not a whole function: retain full string pointers for self/other varargs, live player-name lookup and original announcement order"
     },
     {
-      "name": "client_quest_reward_guide_48EA70_arm",
+      "name": "receiveQuestGuideAward_49404D",
       "address": "0x0049404D",
       "size": 185,
       "sha256": "82836090e20f82549ae605d72a97b8e96e41e0240f22f560fe99b6e1f149f491",
       "purpose": "Derived guide reward-arm subinterval of the formal 0048EA70 dispatcher, not a whole function: retain full string pointers for self/other varargs, live player-name lookup and original announcement order"
     },
     {
-      "name": "client_quest_reward_ability_48EA70_arm",
+      "name": "receiveQuestAbilityAward_494106",
       "address": "0x00494106",
       "size": 193,
       "sha256": "dbddecece0f310e5377461d98f6c1f15f76633195bba7929ce9e7dfb297e1580",
@@ -23666,6 +23841,20 @@
       "size": 40,
       "sha256": "cd22d58a974f98510b8bb7363344ba965263c098232a5683f5267af8c3cc163b",
       "purpose": "Consumes three bytes for the indicator or two bytes for clearing both reset-vote selections."
+    },
+    {
+      "name": "finishThreeByteClientMessage_49428A",
+      "address": "0x0049428A",
+      "size": 6,
+      "sha256": "8338e741d37c0fdb922d54939bfb75e0f802e93424eefe4bd53cf76a5c552e99",
+      "purpose": "Releases the pending argument and advances the packet cursor by three bytes in the receive frame."
+    },
+    {
+      "name": "advanceOrFinishClientPacketStream_494290",
+      "address": "0x00494290",
+      "size": 13,
+      "sha256": "fa7d60b6159e7553f2fc933dcbc7f51a706067fe68fb80037fc5b9459cb94e0b",
+      "purpose": "Compares the advanced cursor with the receive buffer end and resumes the opcode dispatcher when more data remains."
     },
     {
       "name": "adjustPlayerStandingsForWinner_4947E0",
@@ -90432,6 +90621,14 @@
       "size": 5,
       "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
       "purpose": "NOP alignment between the private team rebuild and least-populated-team routines.",
+      "executable_section": true
+    },
+    {
+      "name": "questClientSubtypeDispatch_494758",
+      "address": "0x00494758",
+      "size": 136,
+      "sha256": "de6587ebee9ebef0f138ce446bdba5033c305eab548e5e2c9de57731a59f38ac",
+      "purpose": "Thirty-four original jump labels in the shared client receive frame, indexed by the Quest subtype.",
       "executable_section": true
     }
   ],

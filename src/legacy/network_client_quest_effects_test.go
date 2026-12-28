@@ -8,6 +8,7 @@ import (
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -40,6 +41,60 @@ func TestQuestGameOver493BD3RequiresConnectionWordOne(t *testing.T) {
 		SwapClientConnectionWord_69B828(word)
 		if used := clientQuestPacket(packet[:]); used != 14 {
 			t.Fatalf("connection word %#x consumed %d bytes, want 14", word, used)
+		}
+	}
+}
+
+func TestQuestParticipationAndKeyWindowRequireConnectionWordOne(t *testing.T) {
+	world := server.New(nil, nil, strman.New())
+	t.Cleanup(world.Close)
+	oldServer, oldConnected, oldSound := GetServer, Nox_client_isConnected, ClientPlaySoundSpecial
+	oldWord, oldPlayer := ClientConnectionWord_43C700(), ClientPlayerNetCode()
+	oldMode, oldWindow := serverKeySharingMode_716624, serverKeySharingWindow_716628
+	extraLives := memmap.PtrUint32(0x5D4594, inventoryExtraLivesCountOffset_6D4B30)
+	oldLives := *extraLives
+	t.Cleanup(func() {
+		GetServer, Nox_client_isConnected, ClientPlaySoundSpecial = oldServer, oldConnected, oldSound
+		SwapClientConnectionWord_69B828(oldWord)
+		ClientSetPlayerNetCode(oldPlayer)
+		serverKeySharingMode_716624, serverKeySharingWindow_716628 = oldMode, oldWindow
+		*extraLives = oldLives
+	})
+	GetServer = func() Server { return clientInformTestServer{core: world} }
+	Nox_client_isConnected = func() bool { return ClientConnectionWord_43C700() != 0 }
+	ClientSetPlayerNetCode(0x042a)
+	serverKeySharingWindow_716628 = nil
+
+	var sounds int
+	ClientPlaySoundSpecial = func(id sound.ID, volume int) {
+		sounds++
+		if id != 1008 || volume != 100 {
+			t.Errorf("participation announcement sound = %d at %d, want 1008 at 100", id, volume)
+		}
+	}
+	participation := []byte{0xf0, 1, 0x2a, 0x04}
+	closeKeySharing := []byte{0xf0, 24, 0}
+	reportLives := []byte{0xf0, 4, 7, 0x2a, 0x04}
+	for _, word := range [...]uint32{0, 1, 2, 0x80000001} {
+		SwapClientConnectionWord_69B828(word)
+		sounds, serverKeySharingMode_716624, *extraLives = 0, 1, 11
+		for _, packet := range [][]byte{participation, closeKeySharing, reportLives} {
+			if used := clientQuestPacket(packet); used != len(packet) {
+				t.Errorf("connection word %#x, subtype %d consumed %d bytes, want %d", word, packet[1], used, len(packet))
+			}
+		}
+
+		wantSounds, wantMode := 0, uint32(1)
+		if word == 1 {
+			wantSounds, wantMode = 1, 0
+		}
+		wantLives := uint32(11)
+		if word != 0 {
+			wantLives = 7
+		}
+		if sounds != wantSounds || serverKeySharingMode_716624 != wantMode || *extraLives != wantLives {
+			t.Errorf("connection word %#x: sounds %d, key mode %d, lives %d, want %d, %d, %d",
+				word, sounds, serverKeySharingMode_716624, *extraLives, wantSounds, wantMode, wantLives)
 		}
 	}
 }

@@ -45,7 +45,15 @@ func clientQuestPacket(data []byte) int {
 		clientQuestFireBurst_493E8A(data)
 		return size
 	}
-	connected := Nox_client_isConnected()
+	var connected bool
+	switch subtype {
+	case 0, 1, gauntletResetHiddenRankMode, 24:
+		// The original Quest startup, participation, rank and key window
+		// branches compare the connection word with one.
+		connected = ClientConnectionWord_43C700() == 1
+	default:
+		connected = Nox_client_isConnected()
+	}
 	if subtype >= questwire.Scoreboard && subtype <= 14 {
 		if connected {
 			packet := &data[0]

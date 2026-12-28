@@ -21425,11 +21425,15 @@
       "purpose": "Returns zero without reading the window or event payload. PE32 file offset 0x06F070."
     },
     {
-      "name": "restorePreviousRankView_46F080",
+      "name": "DrawClientRankWindow_46F080",
       "address": "0x0046F080",
-      "size": 88,
-      "sha256": "9e7d6097b716978eaded02996a37674320be67612a693f84a05b510632fc7fdd",
-      "purpose": "Restores the saved page via the rank cycle after the round-end flag clears. Saved value six indicates no pending page. PE32 file offset 0x06F080."
+      "size": 2131,
+      "sha256": "2c766520a4eb8df01d02c99e138b01ca2b734aadd73d0ff4d8c7416da5c9e796",
+      "purpose": "Restores the previous rank view, draws its background, refreshes its rows and labels on schedule, and draws the highlighted player marker.",
+      "window_callback_registration": {
+        "push_site": "0x0046EBA6",
+        "call_site": "0x0046EBB6"
+      }
     },
     {
       "name": "refreshRankViewForFrame_46F173",
@@ -21451,6 +21455,69 @@
       "size": 583,
       "sha256": "cbf94a4739034a8cda940236609db8987a3850c5682b9a320554dc44d43e1512",
       "purpose": "Inlined rank title and position updates. The Quest stage and rank counts are sampled before localization and formatting."
+    },
+    {
+      "name": "drawRankWindowBackground_46F0D8",
+      "address": "0x0046F0D8",
+      "size": 155,
+      "sha256": "a616efd6264703f716dd1d62631949f0cdfd49708dc725f19b3f71ca1faee168",
+      "purpose": "In the rank draw frame, samples the window origin and score limit, then draws its background image or dims its rectangle."
+    },
+    {
+      "name": "resolveLocalRankPlayerAndTeam_46F1BC",
+      "address": "0x0046F1BC",
+      "size": 72,
+      "sha256": "ec58e91a51fb33b65b518bb91409a46bb89e3f7d788cab740a03c0414353523e",
+      "purpose": "Clears the refresh request and resolves the local team and player status for the rank label."
+    },
+    {
+      "name": "selectTeamRowsInRankWindow_46F204",
+      "address": "0x0046F204",
+      "size": 32,
+      "sha256": "8058df0485d917a60e1d47732461536ab48e89d4088b7ace19deb166cb2843be",
+      "purpose": "Checks whether there are teams and the current rank view shows their rows."
+    },
+    {
+      "name": "prepareRankPlayerColumns_46F3CB",
+      "address": "0x0046F3CB",
+      "size": 123,
+      "sha256": "e47ed9094ec49453beb6f88202e48095c157b33136f74247a83e412f089f02c4",
+      "purpose": "Reads the signed first-page insertion row, adds headings, and samples the updated view and roster count for the player row limit."
+    },
+    {
+      "name": "selectRankPlayerPage_46F446",
+      "address": "0x0046F446",
+      "size": 40,
+      "sha256": "3d065d5d3ec16a877d9011b20f8bf48107b91a79908bd99ac8acdda501ee8cb2",
+      "purpose": "Selects the column page for the current player and inserts the second page headings for the seventeenth player."
+    },
+    {
+      "name": "appendClientRankPlayerRows_46F46E",
+      "address": "0x0046F46E",
+      "size": 494,
+      "sha256": "20257d65c3789729b50cf79dc22c72df43ce934bee46fd96ee71421d4174716e",
+      "purpose": "Chooses rank row colors and fills the player columns, setting the local player highlight and selecting a ladder or objective marker."
+    },
+    {
+      "name": "dispatchQuestRankRows_46F65C",
+      "address": "0x0046F65C",
+      "size": 14,
+      "sha256": "a5c3e324e10960030889600ecc05aa128987b226cf267ead9f9180b0dec3ecc8",
+      "purpose": "Delegates the row layout to the Quest handler when the rank window is displaying the Quest view."
+    },
+    {
+      "name": "updateRankTimeAndScoreLimitLabels_46F8B1",
+      "address": "0x0046F8B1",
+      "size": 10,
+      "sha256": "f25d0826fd8a727fbf504048f64b7f21bcbd471bb04c5f2132270a766828bdc7",
+      "purpose": "After rebuilding the list, updates the remaining time and score limit labels."
+    },
+    {
+      "name": "finishClientRankWindowDraw_46F8BB",
+      "address": "0x0046F8BB",
+      "size": 24,
+      "sha256": "e2e2a467ba53d402feed78d13b619586c6b96094e90274fac53d2c4073b7fa33",
+      "purpose": "Draws the local player marker for a nonnegative row and returns from the rank window callback."
     },
     {
       "name": "addRankColumnHeadings_46F8F0",
@@ -92550,6 +92617,30 @@
       "size": 2,
       "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
       "purpose": "Alignment between original floor edge procedures and their tables.",
+      "executable_section": true
+    },
+    {
+      "name": "clientRankTitleDispatch_46F8D4",
+      "address": "0x0046F8D4",
+      "size": 20,
+      "sha256": "e515da1b93764c527f2ee640a371345c6fece5c4714bc3f26086b6bce4cc6995",
+      "purpose": "Five rank views dispatch to the ordinary title path or the team title path.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_46F8D3",
+      "address": "0x0046F8D3",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Alignment between the rank window draw callback, its switch table and the next function.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_46F8E8",
+      "address": "0x0046F8E8",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Alignment between the rank window draw callback, its switch table and the next function.",
       "executable_section": true
     }
   ],

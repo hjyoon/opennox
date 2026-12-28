@@ -496,10 +496,13 @@ class ExecutableReadViewTest(unittest.TestCase):
 class OverlappingJumpRangesTest(unittest.TestCase):
     base = 0x00404000
 
-    def scan(self, prefix, continuations=()):
+    def scan(self, prefix, continuations=(), *, named_join=False):
         code = bytes.fromhex(prefix + " EB 04 CC CC 40 90 48 C3 EB FC")
         functions = []
-        for name, offset, size in (("whole", 0, 10), ("prefix", 0, 4), ("other", 10, 2)):
+        ranges = [("whole", 0, 10), ("prefix", 0, 4), ("other", 10, 2)]
+        if named_join:
+            ranges.append(("shared_return", 8, 2))
+        for name, offset, size in ranges:
             raw = code[offset:offset + size]
             functions.append({
                 "name": name,
@@ -526,6 +529,13 @@ class OverlappingJumpRangesTest(unittest.TestCase):
         report = self.scan("90 90", (review,))
         self.assertEqual(report["internal_jump_joins"], {"0x00404008": ["0x0040400A"]})
         self.assertEqual(report["possible_tail_entries"], {"0x00404008": ["0x00404002"]})
+        self.assertNotIn("0x00404008", [row["address"] for row in report["entries"]])
+
+    def test_named_range_still_reports_its_reviewed_continuation(self):
+        review = {"name": "shared_return", "address": "0x00404008", "sites": ["0x0040400A"]}
+        report = self.scan("90 90", (review,), named_join=True)
+        self.assertEqual(report["internal_jump_joins"], {"0x00404008": ["0x0040400A"]})
+        self.assertEqual(report["possible_tail_entries"], {})
         self.assertNotIn("0x00404008", [row["address"] for row in report["entries"]])
 
     def test_reviewed_continuation_requires_the_actual_branch(self):

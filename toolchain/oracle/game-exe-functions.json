@@ -60728,11 +60728,32 @@
       "purpose": "The game listener's final close closes the underlying UDP socket, frees the listener stream, unregisters its slot, and releases Winsock."
     },
     {
-      "name": "setConnectionRefusalStatus_5532BA",
+      "name": "setServerFullStatus_5532BA",
       "address": "0x005532BA",
-      "size": 56,
-      "sha256": "f9d2a1b89776a290483ede8af24dcd1e659edd37aa0951796e21953f6591acee",
-      "purpose": "The three transport refusal branches store the signed connection status and mark the initial response as received."
+      "size": 19,
+      "sha256": "69a0bb6f721ad8a4b419d03e68384b6389ae37567fc701100ff77c4729d1aae1",
+      "purpose": "Stores the signed refusal result -18, marks the first response received, and joins the packet receive loop."
+    },
+    {
+      "name": "setBannedConnectionStatus_5532CD",
+      "address": "0x005532CD",
+      "size": 19,
+      "sha256": "cd0aa0a5fb3cc966be2345f9e1251aff9dec92566b2ed1c2b15b74af80038351",
+      "purpose": "Stores the signed refusal result -12, marks the first response received, and joins the packet receive loop."
+    },
+    {
+      "name": "setJoinRefusalStatus_5532E0",
+      "address": "0x005532E0",
+      "size": 19,
+      "sha256": "320493d0212fef9bca67020c6b1eabee0805dde45851998d03d448d1d49f46ca",
+      "purpose": "Stores the signed refusal result -13, marks the first response received, and joins the packet receive loop."
+    },
+    {
+      "name": "advanceStreamReceiveBatch_553345",
+      "address": "0x00553345",
+      "size": 20,
+      "sha256": "4baa82ae68d79681fb852bc4493a1494e2f5022f2074fb892851a7112e50cd8b",
+      "purpose": "Uses the existing receive frame to compare the packet cursor against its end, then reads the next response or returns zero and tears down the receive frame."
     },
     {
       "name": "returnStreamConnectionStatus_554953",
@@ -90312,6 +90333,16 @@
         "0x00566D60"
       ],
       "purpose": "Checks the saved control word and pending x87 precision flag, then cleans up the existing arccosine frame."
+    },
+    {
+      "name": "resumeStreamReceiveBatch_553345",
+      "address": "0x00553345",
+      "sites": [
+        "0x005532CB",
+        "0x005532DE",
+        "0x005532F1"
+      ],
+      "purpose": "After recording a refusal response, resumes the existing packet receive frame at the cursor boundary check."
     }
   ],
   "allow_overlapping_ranges": true

@@ -1629,12 +1629,12 @@ class EntrySearch:
             })
         internal_jump_joins, possible_tail_entries = {}, {}
         for dest, sites in sorted(self.jumps.items()):
-            if dest in self.entries or dest in self.names:
-                continue
             internal = sites & self.internal_jump_joins.get(dest, set())
-            remaining = sites - internal
             if internal:
                 internal_jump_joins[address(dest)] = [address(site) for site in sorted(internal)]
+            if dest in self.entries or dest in self.names:
+                continue
+            remaining = sites - internal
             if remaining:
                 possible_tail_entries[address(dest)] = [address(site) for site in sorted(remaining)]
         return {

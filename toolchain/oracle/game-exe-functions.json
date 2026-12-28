@@ -82199,6 +82199,83 @@
       }
     },
     {
+      "name": "dispatchWestwoodLobbyControlActivation_447F5D",
+      "address": "0x00447F5D",
+      "size": 45,
+      "sha256": "02a2b8bb0d1312b21384b6e14adc1a7fbebef703876e6c6a67d0c188fccfc85f",
+      "purpose": "Read the activated window ID and use the control selector table."
+    },
+    {
+      "name": "returnToWestwoodLoginFromLobby_447F8A",
+      "address": "0x00447F8A",
+      "size": 36,
+      "sha256": "17ee665c8c32aa8d8c82432d2fb979b94f47cc0a4a4ce8dc907cb36b21103057",
+      "purpose": "Change the online state, enqueue disconnect handling and return to the login menu."
+    },
+    {
+      "name": "openWestwoodFindPageFromLobby_447FAE",
+      "address": "0x00447FAE",
+      "size": 10,
+      "sha256": "316c63b533cddd0d6016f6d8e7d29ef41fc8c9e4b18c00c21d8533a65eb0f7f1",
+      "purpose": "Open the Find page from the lobby control."
+    },
+    {
+      "name": "requestWestwoodLobbyListRefresh_447FB8",
+      "address": "0x00447FB8",
+      "size": 37,
+      "sha256": "d83b035f446f2974ba348489603e5ee6cf92198b1c4226d39dafc2501b3a40d5",
+      "purpose": "Enqueue the two original lobby list refresh events."
+    },
+    {
+      "name": "openWestwoodChatOptionsFromLobby_447FDD",
+      "address": "0x00447FDD",
+      "size": 10,
+      "sha256": "0f136b80082ea72a4bcada3abdab8969017811de62d1952b967c1bf68fdca44c",
+      "purpose": "Open the lobby chat options."
+    },
+    {
+      "name": "openWestwoodClanPageFromLobby_447FE7",
+      "address": "0x00447FE7",
+      "size": 53,
+      "sha256": "aab4cee40f4cb0e73a33d2c9b585333a15e52d3191601f08762578f3dae9bf33",
+      "purpose": "Format the product family's clan page address and open it through the Windows shell."
+    },
+    {
+      "name": "openWestwoodLadderPageFromLobby_44801C",
+      "address": "0x0044801C",
+      "size": 50,
+      "sha256": "7d0e5701be6a89f24cb330c5df400ba532993a61145082b7d433047cc6b2d42e",
+      "purpose": "Format the product family's ladder page address and open it through the Windows shell."
+    },
+    {
+      "name": "openWestwoodGamesFromLobby_44804E",
+      "address": "0x0044804E",
+      "size": 24,
+      "sha256": "2e00c089070470a6879534e8e8258c8696d4bf02651b347d1ea93392cf7eee71",
+      "purpose": "Leave the current chat channel and switch the client to the games list."
+    },
+    {
+      "name": "sendWestwoodLobbyEntryFromButton_448066",
+      "address": "0x00448066",
+      "size": 55,
+      "sha256": "0421350b3f77cab31b46f929fe9715d89b43fe2e7737d078ab47cf762ba1ef2e",
+      "purpose": "Read and send the current text field, then clear the field."
+    },
+    {
+      "name": "openWestwoodServerListFromLobby_44809D",
+      "address": "0x0044809D",
+      "size": 5,
+      "sha256": "c28d23f5b41f3c479fd7656eea3eee9fd5fc2d3fc895b0210df74ceef326c809",
+      "purpose": "Open the Westwood server selector."
+    },
+    {
+      "name": "finishWestwoodLobbyControlActivation_4480A2",
+      "address": "0x004480A2",
+      "size": 29,
+      "sha256": "a2950268647e9c5445890af3d70f113dd4bd94724e5d54ec1840fe20b0595b0d",
+      "purpose": "Play the shared shell click at volume 100 and report the activation as handled."
+    },
+    {
       "name": "handleWestwoodLobbyEvent_447CC0",
       "address": "0x00447CC0",
       "size": 1023,
@@ -82471,6 +82548,13 @@
       "size": 93,
       "sha256": "054126200f025a8645d98b302dd897c342b1ca4759c568487083249272798963",
       "purpose": "Zero a local channel descriptor and submit it with the supplied name when present."
+    },
+    {
+      "name": "findWestwoodChannelGroupNameByID_41F1C0",
+      "address": "0x0041F1C0",
+      "size": 32,
+      "sha256": "3af86b148483f79134434081033fa09ca631f6b45ee15b13fb1cf14057e9016d",
+      "purpose": "Walk the original channel group list by group ID and return the stored group name, or null."
     },
     {
       "name": "westwoodChannelNameAtRow_41F1E0",
@@ -84364,6 +84448,20 @@
       "sha256": "ec60626a645b7aae8f8ad7ac4199b2bc42609cac5aa14381b1311efacb7e85f9",
       "purpose": "Unlinks the named channel from its group, updates counts and the lobby row, and releases the owned records.",
       "direct_call_site": "0x0041F275"
+    },
+    {
+      "name": "readWestwoodListedChannelPopulation_41F210",
+      "address": "0x0041F210",
+      "size": 6,
+      "sha256": "9f23fd53add5ac6a9ccf8d45c84ffbb2802bd770d332ac701fcc2322d96761c0",
+      "purpose": "Return the total population across the listed Westwood channels."
+    },
+    {
+      "name": "readWestwoodListedChannelCount_41F220",
+      "address": "0x0041F220",
+      "size": 6,
+      "sha256": "cafcbfb4c53e9360d1f273d6047bf93ba533dc5e967f8f2e64c5b723088ef909",
+      "purpose": "Return the current number of listed Westwood channels."
     },
     {
       "name": "adjustWestwoodChannelPopulation_41F230",
@@ -86551,6 +86649,30 @@
       "size": 20,
       "sha256": "d8da4cae7e037f1d69ff0bc191f0fd126ca32df9656fb992882901db88bcc2b5",
       "purpose": "Contains the case destinations for the original window event dispatch.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodLobbyControlTableAlignment_4480ED",
+      "address": "0x004480ED",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original alignment between the event selector table and the control dispatch table.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodLobbyControlDestinations_4480F0",
+      "address": "0x004480F0",
+      "size": 40,
+      "sha256": "7e4f561009f6293a2e2f2244c820bcbb71940d6cff7bdb3fa0df1e59b76bed50",
+      "purpose": "Nine named lobby control actions and the shared click completion branch.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodLobbyControlSelectors_448118",
+      "address": "0x00448118",
+      "size": 26,
+      "sha256": "47265d8e9f0957ee4569a38c5c534e3a1492adfeaa4aafe927c34fe7c39b8f14",
+      "purpose": "Control IDs 1902 through 1927 select indices in the original lobby activation table.",
       "executable_section": true
     },
     {

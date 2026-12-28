@@ -109,6 +109,24 @@ func TestWestwoodLobbyChannelClicksMatchOriginal447CC0(t *testing.T) {
 	}
 }
 
+func TestWestwoodLobbyDefaultActivationMatchesOriginal4480A2(t *testing.T) {
+	g := gui.New(nil)
+	defer g.DestroyAll()
+	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+	control := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 20, 20, nil)
+	st := westwoodLobbyScreen{root: root}
+	st.anim = gui.NewAnim(root, image.Point{}, image.Point{}, image.Point{}, image.Point{})
+	defer st.anim.Free()
+	st.anim.SetState(gui.AnimInDone)
+	root.SetMessageProc(st.handleWestwoodLobbyEvent_447CC0)
+	for _, id := range []uint{1911, 1930} {
+		control.SetID(id)
+		if got := gui.EventRespInt(root.DispatchWindowMessage(&WindowControlActivated{Control: control})); got != 1 {
+			t.Errorf("control %d activation response = %d, want 1", id, got)
+		}
+	}
+}
+
 func startWestwoodLobbyTestRelay(t *testing.T, ctx context.Context, users ...string) (*xwis.Client, func(string)) {
 	t.Helper()
 	listener, err := net.Listen("tcp4", "127.0.0.1:0")

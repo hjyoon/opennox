@@ -692,8 +692,6 @@ func (st *westwoodLobbyScreen) handleWestwoodLobbyEvent_447CC0(_ *gui.Window, ev
 			st.openWebPage(westwoodClansURL)
 		case westwoodLobbyLadder:
 			st.openWebPage(westwoodLadderURL)
-		default:
-			return nil
 		}
 		clientPlaySoundSpecial(sound.SoundShellClick, 100)
 	case *WindowListSelection:

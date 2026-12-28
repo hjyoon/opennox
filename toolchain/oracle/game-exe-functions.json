@@ -1870,6 +1870,13 @@
       "direct_call_site": "0x00401A99"
     },
     {
+      "name": "RevalidateFloorTileAndEdgeDefinitions_410FF0",
+      "address": "0x00410FF0",
+      "size": 354,
+      "sha256": "b7dfee58a6ee5a3ffdedd5b91e993958ac7b01678ae427e62d4b62f92cc2a02e",
+      "purpose": "Visit both active layers of every floor cell, reset unavailable tile and variant indices, and unlink unavailable edges."
+    },
+    {
       "name": "FloorTileIndexAtPoint_411160",
       "address": "0x00411160",
       "size": 481,
@@ -3935,6 +3942,21 @@
       "direct_call_site": "0x00420DDA"
     },
     {
+      "name": "MarkMapPolygonVertexUnused_420EE0",
+      "address": "0x00420EE0",
+      "size": 12,
+      "sha256": "61604808df9c98eb31adeb41ead5db0656dff988c15bd2b06a6516cafc7208e2",
+      "purpose": "Clear the active flag on the specified map polygon vertex.",
+      "direct_call_site": "0x004213C2"
+    },
+    {
+      "name": "RemoveMapPolygonVertex_420EF0",
+      "address": "0x00420EF0",
+      "size": 286,
+      "sha256": "4622da1a3fd517fcc184b4524a0b6a8673475d0042a82a03bfc64f1bf72c708b",
+      "purpose": "Remove this vertex from active polygon index lists and release polygon records with fewer than three vertices."
+    },
+    {
       "name": "ClearMapPolygonVertexTable_421010",
       "address": "0x00421010",
       "size": 32,
@@ -3997,6 +4019,14 @@
       "sha256": "88048da640f7eb3e46690c5f8381e739a7a98cba96eb8c961a7e1188d06c7792",
       "purpose": "Allocates and initializes a map polygon record.",
       "direct_call_site": "0x004214E0"
+    },
+    {
+      "name": "ReleaseMapPolygonAndUnsharedVertices_4212C0",
+      "address": "0x004212C0",
+      "size": 354,
+      "sha256": "c654a98c89c0fc5ee075d737ba7e4af1b1b3a401bc9d2e55e500bd7a011028bf",
+      "purpose": "Release a polygon and its vertex index storage, marking only vertices unreferenced by other active polygons unused.",
+      "direct_call_site": "0x00420F4E"
     },
     {
       "name": "ClearMapPolygonRecords_421430",
@@ -95969,6 +95999,62 @@
       "size": 40,
       "sha256": "5f6e9cf529eeb59088e1e4693e286bc35453adf0a158f73ba2f51c3cdd5afd93",
       "purpose": "Closing divider for audio context diagnostics."
+    },
+    {
+      "name": "floorAndPolygonRoutineAlignment_410FE5",
+      "address": "0x00410FE5",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment between floor or polygon routines.",
+      "executable_section": true
+    },
+    {
+      "name": "floorAndPolygonRoutineAlignment_411152",
+      "address": "0x00411152",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment between floor or polygon routines.",
+      "executable_section": true
+    },
+    {
+      "name": "floorAndPolygonRoutineAlignment_420ED7",
+      "address": "0x00420ED7",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment between floor or polygon routines.",
+      "executable_section": true
+    },
+    {
+      "name": "floorAndPolygonRoutineAlignment_420EEC",
+      "address": "0x00420EEC",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment between floor or polygon routines.",
+      "executable_section": true
+    },
+    {
+      "name": "floorAndPolygonRoutineAlignment_42100E",
+      "address": "0x0042100E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "NOP alignment between floor or polygon routines.",
+      "executable_section": true
+    },
+    {
+      "name": "floorAndPolygonRoutineAlignment_4212B6",
+      "address": "0x004212B6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment between floor or polygon routines.",
+      "executable_section": true
+    },
+    {
+      "name": "floorAndPolygonRoutineAlignment_421422",
+      "address": "0x00421422",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment between floor or polygon routines.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [

@@ -5,7 +5,7 @@ import "github.com/opennox/opennox/v1/server"
 func directExperienceGrantRuntime4EF3A0() server.DirectExperienceGrantRuntime4EF3A0 {
 	return server.DirectExperienceGrantRuntime4EF3A0{
 		ProtectExperience: func(token uint32, award float32) {
-			addPlayerProtectedExperience(token, award)
+			addPlayerProtectedExperience_56FA40(token, award)
 		},
 		SendLineMessage: sendNumberedLineMessageNative,
 		SyncLevel:       experienceLevelUpdateCall4EF2E0,

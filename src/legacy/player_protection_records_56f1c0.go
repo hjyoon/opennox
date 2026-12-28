@@ -162,7 +162,7 @@ func findPlayerProtectionRecord_56F590(token uint32) *playerProtectionRecord {
 	return nil
 }
 
-func remaskPlayerProtectionRecords() int32 {
+func refreshPlayerProtectionRecords_56F5C0() int32 {
 	frame := gameFrame()
 	oldMask := playerProtectionState.key
 	newMask := frame ^ nextPlayerProtectionMask_56F240()
@@ -174,9 +174,9 @@ func remaskPlayerProtectionRecords() int32 {
 		size := int32(*count)
 		high := commonRandomInt((size>>1)+1, size-1)
 		if low != high {
-			second := playerProtectionRecordByIndex(high)
-			first := playerProtectionRecordByIndex(low)
-			swapPlayerProtectionWords((*[2]uint32)(unsafe.Pointer(first)), (*[2]uint32)(unsafe.Pointer(second)))
+			second := playerProtectionRecordAtIndex_56F6F0(high)
+			first := playerProtectionRecordAtIndex_56F6F0(low)
+			swapPlayerProtectionRecordWords_56F720((*[2]uint32)(unsafe.Pointer(first)), (*[2]uint32)(unsafe.Pointer(second)))
 		}
 	}
 
@@ -191,7 +191,7 @@ func remaskPlayerProtectionRecords() int32 {
 	return int32(newMask)
 }
 
-func playerProtectionRecordByIndex(index int32) *playerProtectionRecord {
+func playerProtectionRecordAtIndex_56F6F0(index int32) *playerProtectionRecord {
 	for node := playerProtectionState.head; node != nil; node = node.next {
 		if index == 0 {
 			return node
@@ -201,7 +201,7 @@ func playerProtectionRecordByIndex(index int32) *playerProtectionRecord {
 	return nil
 }
 
-func swapPlayerProtectionWords(first, second *[2]uint32) {
+func swapPlayerProtectionRecordWords_56F720(first, second *[2]uint32) {
 	if first == nil || second == nil {
 		return
 	}

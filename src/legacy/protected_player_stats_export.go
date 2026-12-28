@@ -48,5 +48,5 @@ func nox_xxx_protectMana_56F9E0(token C.int, delta C.short) C.int32_t {
 
 //export sub_56FA40
 func sub_56FA40(token C.int, delta C.float) C.int32_t {
-	return C.int32_t(addPlayerProtectedExperience(uint32(token), float32(delta)))
+	return C.int32_t(addPlayerProtectedExperience_56FA40(uint32(token), float32(delta)))
 }

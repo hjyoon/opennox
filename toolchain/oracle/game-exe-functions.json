@@ -60362,6 +60362,102 @@
       "direct_call_site": "0x0056F515"
     },
     {
+      "name": "refreshPlayerProtectionRecords_56F5C0",
+      "address": "0x0056F5C0",
+      "size": 299,
+      "sha256": "79118f592519d97a668f0edd4eb272325a34719023a1e503a2c531fd70e8cacf",
+      "purpose": "Refreshes the stat records after a normal stat update or reset.",
+      "direct_call_site": "0x0056F90C"
+    },
+    {
+      "name": "playerProtectionRecordAtIndex_56F6F0",
+      "address": "0x0056F6F0",
+      "size": 40,
+      "sha256": "822914782da0deb0006426ef34f0399cbef35bb15863b2b9b81e0261c0d4eaea",
+      "purpose": "Returns the player stat record at the requested list index.",
+      "direct_call_site": "0x0056F651"
+    },
+    {
+      "name": "swapPlayerProtectionRecordWords_56F720",
+      "address": "0x0056F720",
+      "size": 85,
+      "sha256": "13ec561666720643c39ad41b0a884b303e596a2fda929fcda88c8121aff4bd6d",
+      "purpose": "Exchanges the two stored words between the two player stat records.",
+      "direct_call_site": "0x0056F664"
+    },
+    {
+      "name": "setPlayerProtectedIntegerStat_56F780",
+      "address": "0x0056F780",
+      "size": 74,
+      "sha256": "d174fd096a3faabcc905af251f4e67f559a5e818f9d13db12283b21d02513076",
+      "purpose": "Assigns the supplied integer value to the selected player stat record.",
+      "direct_call_site": "0x0041A78F"
+    },
+    {
+      "name": "resetPlayerProtectedIntegerStat_56F7D0",
+      "address": "0x0056F7D0",
+      "size": 74,
+      "sha256": "c1e7faad59774912fc46dc2bdd01d494550ef21c5396c973d487fbc4ddb6e504",
+      "purpose": "Sets the selected integer stat record to the value used during a stat reset.",
+      "direct_call_site": "0x0041A74F"
+    },
+    {
+      "name": "setPlayerProtectedByteStat_56F820",
+      "address": "0x0056F820",
+      "size": 80,
+      "sha256": "2bfd5d16b60d5220fa307eef4f591eb50407817c884957793646bd910c027ee2",
+      "purpose": "Assigns an unsigned byte value to a player stat record.",
+      "direct_call_site": "0x0041A7F1"
+    },
+    {
+      "name": "setPlayerProtectedWordStat_56F870",
+      "address": "0x0056F870",
+      "size": 80,
+      "sha256": "05a26b4a9287e4616ea8db2352d224889c7a1ad565f7eebaba61de908e853081",
+      "purpose": "Assigns an unsigned 16-bit value to a player stat record used for health or mana.",
+      "direct_call_site": "0x004E45D1"
+    },
+    {
+      "name": "setPlayerProtectedFloatStat_56F8C0",
+      "address": "0x0056F8C0",
+      "size": 83,
+      "sha256": "bb0e40ef6a2a6c53b3b7b65a01ad78ebe4d83540db0534e2a94cba570e43bca9",
+      "purpose": "Converts a single-precision input to an integer stat value and assigns it to the record.",
+      "direct_call_site": "0x0041ABE9"
+    },
+    {
+      "name": "addPlayerProtectedIntegerStat_56F920",
+      "address": "0x0056F920",
+      "size": 83,
+      "sha256": "088552da8c0fbd54daa31bcd6ba72a63af5e8ac691850638c0e91515d74139c5",
+      "purpose": "Adds a 32-bit integer delta to the selected stat record, including gold updates.",
+      "direct_call_site": "0x004FA5C1"
+    },
+    {
+      "name": "addPlayerProtectedByteStat_56F980",
+      "address": "0x0056F980",
+      "size": 89,
+      "sha256": "353aa828c4341fd4e715247f2b48131e7e8118e3889f3226158d984a74ce7ac0",
+      "purpose": "Adds an unsigned byte delta to the selected stat record.",
+      "direct_call_site": "0x004EF340"
+    },
+    {
+      "name": "addPlayerProtectedSignedWordStat_56F9E0",
+      "address": "0x0056F9E0",
+      "size": 84,
+      "sha256": "5c8ea8b141cf4a33d4175089e313bf4b2ff693aea52bce18b7ace315e22bad10",
+      "purpose": "Adds a signed 16-bit delta to a player stat record used for mana.",
+      "direct_call_site": "0x004EEBC2"
+    },
+    {
+      "name": "addPlayerProtectedExperience_56FA40",
+      "address": "0x0056FA40",
+      "size": 114,
+      "sha256": "ba545feaebc854b85ee900778987c18e1b962b7a0ddbe13a882ee7c6c730a44c",
+      "purpose": "Adds a single-precision experience delta and stores the resulting integer stat value.",
+      "direct_call_site": "0x004EF2C0"
+    },
+    {
       "name": "xorCompleteWords_56FAC0",
       "address": "0x0056FAC0",
       "size": 28,
@@ -92833,6 +92929,86 @@
       "size": 3,
       "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
       "purpose": "NOP alignment after a verified player stat record routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F6EB",
+      "address": "0x0056F6EB",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment after a verified player stat update routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F718",
+      "address": "0x0056F718",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment after a verified player stat update routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F775",
+      "address": "0x0056F775",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment after a verified player stat update routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F7CA",
+      "address": "0x0056F7CA",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment after a verified player stat update routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F81A",
+      "address": "0x0056F81A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment after a verified player stat update routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F913",
+      "address": "0x0056F913",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment after a verified player stat update routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F973",
+      "address": "0x0056F973",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment after a verified player stat update routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F9D9",
+      "address": "0x0056F9D9",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment after a verified player stat update routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56FA34",
+      "address": "0x0056FA34",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment after a verified player stat update routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56FAB2",
+      "address": "0x0056FAB2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment after a verified player stat update routine.",
       "executable_section": true
     }
   ],

@@ -70,16 +70,16 @@ func sub_56F590(token C.int) *C.uint32_t {
 }
 
 //export nox_xxx_protectData_56F5C0
-func nox_xxx_protectData_56F5C0() C.int { return C.int(remaskPlayerProtectionRecords()) }
+func nox_xxx_protectData_56F5C0() C.int { return C.int(refreshPlayerProtectionRecords_56F5C0()) }
 
 //export sub_56F6F0
 func sub_56F6F0(index C.int) *C.uint32_t {
-	return (*C.uint32_t)(unsafe.Pointer(playerProtectionRecordByIndex(int32(index))))
+	return (*C.uint32_t)(unsafe.Pointer(playerProtectionRecordAtIndex_56F6F0(int32(index))))
 }
 
 //export sub_56F720
 func sub_56F720(first, second *C.int) {
-	swapPlayerProtectionWords((*[2]uint32)(unsafe.Pointer(first)), (*[2]uint32)(unsafe.Pointer(second)))
+	swapPlayerProtectionRecordWords_56F720((*[2]uint32)(unsafe.Pointer(first)), (*[2]uint32)(unsafe.Pointer(second)))
 }
 
 //export nox_xxx_unkDoubleSmth_56FE30

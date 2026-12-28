@@ -5,7 +5,7 @@ import "github.com/opennox/opennox/v1/server"
 func unitGiveXPRuntime4EF270() server.UnitGiveXPRuntime4EF270 {
 	return server.UnitGiveXPRuntime4EF270{
 		ProtectExperience: func(token uint32, award float32) {
-			addPlayerProtectedExperience(token, award)
+			addPlayerProtectedExperience_56FA40(token, award)
 		},
 		SyncLevel: func(unit *server.Object) {
 			experienceLevelUpdateCall4EF2E0(unit)

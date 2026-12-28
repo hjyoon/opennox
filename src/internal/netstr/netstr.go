@@ -206,7 +206,7 @@ func (g *Streams) connByAddr(addr netip.AddrPort) *Conn {
 	return nil
 }
 
-func (g *Streams) findJoinPingProbeByAddr(addr netip.AddrPort) int {
+func (g *Streams) findJoinPingProbeByAddr_553D30(addr netip.AddrPort) int {
 	for i := range g.joinProbes {
 		nx := &g.joinProbes[i]
 		if addr == nx.addr {
@@ -391,7 +391,7 @@ func (g *Streams) processJoinPong_553588(out []byte, packet []byte, from netip.A
 	}
 	token := binary.LittleEndian.Uint32(packet[4:])
 	dt := joinPingElapsed(g.Now(), token)
-	index := g.findJoinPingProbeByAddr(from)
+	index := g.findJoinPingProbeByAddr_553D30(from)
 	if index < 0 {
 		return 0
 	}

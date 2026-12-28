@@ -63776,6 +63776,14 @@
       "direct_call_site": "0x0055465D"
     },
     {
+      "name": "findJoinPingProbeByAddr_553D30",
+      "address": "0x00553D30",
+      "size": 48,
+      "sha256": "183472b19789043fe9f8039bb24ce61b4b1e4ae0c7f3c05fb4b81afd70990852",
+      "purpose": "Find the first join RTT probe with the given IPv4 address and port.",
+      "direct_call_site": "0x0055359E"
+    },
+    {
       "name": "SamplePeerTransferBytes_553ED0",
       "address": "0x00553ED0",
       "size": 100,
@@ -66585,6 +66593,20 @@
       "purpose": "Refreshes the socket clock and closes pending accepts only after the original 300-frame cutoff."
     },
     {
+      "name": "processJoinPong_553588",
+      "address": "0x00553588",
+      "size": 127,
+      "sha256": "e71d36802375b8b51cd3fae4921953ba0886294c82afb2079e922bf6cb35d63b",
+      "purpose": "Record a response for the matching join probe and prepare the next ping until the sample batch is full."
+    },
+    {
+      "name": "beginLegacyGameJoinAdmission_553607",
+      "address": "0x00553607",
+      "size": 39,
+      "sha256": "444808921c92c5e8aa3b44bb0daffe2bde005e4d1cc9140881d69946da8cb89e",
+      "purpose": "Read the published game settings and stage the initial join response header."
+    },
+    {
       "name": "evaluatePrivateTeamObserverCapacity_5536E4",
       "address": "0x005536E4",
       "size": 103,
@@ -66613,6 +66635,13 @@
       "purpose": "Disconnect the observer, record a reservation for the freed slot and return a join retry response."
     },
     {
+      "name": "beginLegacyServerConnect_5539B1",
+      "address": "0x005539B1",
+      "size": 34,
+      "sha256": "da6c20bb9cf2ad5446ac48241ab6f7708389f0de86f7f2ade6f383507b9e2f67",
+      "purpose": "Check whether the current listening mode admits a new stream."
+    },
+    {
       "name": "processClientCloseBranch_553BE3",
       "address": "0x00553BE3",
       "size": 138,
@@ -66634,6 +66663,20 @@
       "purpose": "The game listener's final close closes the underlying UDP socket, frees the listener stream, unregisters its slot, and releases Winsock."
     },
     {
+      "name": "selectLegacyStreamMessage_553278",
+      "address": "0x00553278",
+      "size": 29,
+      "sha256": "f0c9561f2b59c1ac547e1937f97b7b2dd5110e4bafe84d4e71c2cb3ac7b06b59",
+      "purpose": "Select the legacy message handler from the bounded opcode map and destination table."
+    },
+    {
+      "name": "applyLegacyServerAcceptReply_553295",
+      "address": "0x00553295",
+      "size": 37,
+      "sha256": "5fd865090ca2ce90528d6c322144e6347d9c3d5e2c5b2b226d5d39be4132cbd2",
+      "purpose": "Record the assigned peer and complete the first server response."
+    },
+    {
       "name": "setServerFullStatus_5532BA",
       "address": "0x005532BA",
       "size": 19,
@@ -66653,6 +66696,13 @@
       "size": 19,
       "sha256": "320493d0212fef9bca67020c6b1eabee0805dde45851998d03d448d1d49f46ca",
       "purpose": "Stores the signed refusal result -13, marks the first response received, and joins the packet receive loop."
+    },
+    {
+      "name": "applyLegacyReliableAcceptSequence_5532F3",
+      "address": "0x005532F3",
+      "size": 82,
+      "sha256": "480345470d1cbfa8dd40d7f2864f7f7a1a255166e3315098ad51a5307825d800",
+      "purpose": "Refresh the accepted sequence, acknowledge earlier reliable packets and notify the receiver."
     },
     {
       "name": "advanceStreamReceiveBatch_553345",
@@ -66830,11 +66880,46 @@
       "purpose": "Reads the UDP datagram and stages the sender sockaddr in an independent reply buffer before dispatch and send."
     },
     {
-      "name": "decodeLegacyStreamDatagram_553210",
+      "name": "processLegacyStreamDatagram_553210",
       "address": "0x00553210",
-      "size": 133,
-      "sha256": "4d8281e3c4561cd31af56365ca85ecfb1407d13961376e087f7f02b6d6e67f01",
-      "purpose": "Reads the message and its sequence and copies the staged sender sockaddr into the handler stack."
+      "size": 2706,
+      "sha256": "91ce2f6ebc410af01824cb5d1896eb18d5da4418aa6d364bbdffb2989de07fa0",
+      "purpose": "Processes the legacy stream datagram, walks its bounded message dispatch and stages replies or receiver notifications."
+    },
+    {
+      "name": "processClientPing_553359",
+      "address": "0x00553359",
+      "size": 104,
+      "sha256": "39577400fb039a07d506a6221baed8babccfa08d51fdc6b090ec55cddce8278a",
+      "purpose": "Notify the receiver and stage a pong using the received clock value."
+    },
+    {
+      "name": "processClientPong_5533C1",
+      "address": "0x005533C1",
+      "size": 113,
+      "sha256": "87e9d5ab5638d442276c1b3f5c51ceef65cb787b754fcfff5b8e91c34db432e7",
+      "purpose": "Confirm the pending ping, update the elapsed time and report the current stream clock."
+    },
+    {
+      "name": "processPeerRoundTripReport_553432",
+      "address": "0x00553432",
+      "size": 118,
+      "sha256": "c5cfd08cd8cb4d45a806f76b614d9a0cfe2d10df6c030ba271dfdc5b7db03702",
+      "purpose": "Record positive sub-second round trips and average each complete five-sample batch."
+    },
+    {
+      "name": "replyLegacyStreamClockEcho_5534A8",
+      "address": "0x005534A8",
+      "size": 29,
+      "sha256": "bf9fc5e6759bceb6366ba20b750bdd0e6ecd050fee948e1e62c71bc9ac317afc",
+      "purpose": "Echo the four-byte stream clock value in response operation 7."
+    },
+    {
+      "name": "processSpeedResponse_5534C5",
+      "address": "0x005534C5",
+      "size": 112,
+      "sha256": "c1df6c1bfe499ab6f50501ea2d378b85f886b70a8d91aeecfdc0d9aa422da2d2",
+      "purpose": "Report transfer speed via the receiver callback when the timing state is active."
     },
     {
       "name": "handleJoinProbeDispatch_553535",
@@ -66844,11 +66929,25 @@
       "purpose": "Handles password, PONG and normal join branches. The initial reply stages the request sequence and a PONG reply inherits its sockaddr header."
     },
     {
-      "name": "findJoinProbeByAddressOrFreeSlot_553D10",
+      "name": "processLegacyServerCloseBranch_553C6D",
+      "address": "0x00553C6D",
+      "size": 43,
+      "sha256": "8ab132cbed148be93db327954c6a68b187e1559676992a86f7f424f5089372b3",
+      "purpose": "Deliver the local server-close acknowledgement and release the receiving socket."
+    },
+    {
+      "name": "finishLegacyStreamMessage_553C98",
+      "address": "0x00553C98",
+      "size": 10,
+      "sha256": "252f4bdfa58c7dbe03ff08058aa8f526d587a5d128b160466e52868477941fef",
+      "purpose": "Restore the receive frame and return without a staged response."
+    },
+    {
+      "name": "findFreeJoinPingProbe_553D10",
       "address": "0x00553D10",
-      "size": 80,
-      "sha256": "4d564fe6b4c78920e0260eca5bdbc7476f50f9dbd237594720624234de8514be",
-      "purpose": "Finds the first inactive probe slot or the first matching IPv4 address and port entry."
+      "size": 28,
+      "sha256": "0e7c6e146a938fdf0fcc2d4eda72c2dc96a5cbf23b0c8680e8516aa226329da8",
+      "purpose": "Find the first inactive record in the original table of join RTT probes."
     },
     {
       "name": "serviceReliableStreamRetries_552460",
@@ -103810,6 +103909,46 @@
       "size": 2,
       "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
       "purpose": "Original instruction alignment after the shape parser and before the MCI device routines.",
+      "executable_section": true
+    },
+    {
+      "name": "legacyStreamDispatchTableAlignment_553CA2",
+      "address": "0x00553CA2",
+      "size": 2,
+      "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
+      "purpose": "Original padding after the receive frame return.",
+      "executable_section": true
+    },
+    {
+      "name": "legacyStreamMessageDestinations_553CA4",
+      "address": "0x00553CA4",
+      "size": 68,
+      "sha256": "8d15219061b2e1b09c260745498a190d32abca617dfbd50ea742eac96f1aabd0",
+      "purpose": "Seventeen destinations for the verified receive opcode dispatch.",
+      "executable_section": true
+    },
+    {
+      "name": "legacyStreamOpcodeMap_553CE8",
+      "address": "0x00553CE8",
+      "size": 32,
+      "sha256": "6cec2ec92190f997c10ff04f67e59731ccb9ce54e050587f5d375bd7fe7274e7",
+      "purpose": "One destination index for each of the thirty-two original receive opcodes.",
+      "executable_section": true
+    },
+    {
+      "name": "legacyStreamProbeTableAlignment_553D08",
+      "address": "0x00553D08",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Original padding before the join probe functions.",
+      "executable_section": true
+    },
+    {
+      "name": "legacyJoinProbeLookupAlignment_553D2C",
+      "address": "0x00553D2C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "Original padding between the free-slot and address search functions.",
       "executable_section": true
     }
   ],

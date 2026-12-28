@@ -533,7 +533,7 @@ func (ns *Conn) handlePendingClientAccept_551EB0(peer *Conn, sequence byte, pack
 	return true
 }
 
-func (ns *Conn) processStreamOp(packet []byte, out []byte, datagram udpDatagram) int {
+func (ns *Conn) processLegacyStreamDatagram_553210(packet []byte, out []byte, datagram udpDatagram) int {
 	if ns == nil {
 		return 0
 	}
@@ -601,7 +601,7 @@ func (ns *Conn) processStreamOp(packet []byte, out []byte, datagram udpDatagram)
 		case code9:
 			return ns.g.processPeerRoundTripReport_553432(pid, packetCur)
 		case netmsg.MSG_CLIENT_CLOSE:
-			return ns.processClientClose(pid.Get(), out)
+			return ns.processClientCloseBranch_553BE3(pid.Get(), out)
 		case netmsg.MSG_SERVER_CLOSE:
 			ns7 := pid.Get()
 			if ns7 == nil {
@@ -642,7 +642,7 @@ func (ns *Conn) processStreamOp(packet []byte, out []byte, datagram udpDatagram)
 	return 0
 }
 
-func (ns *Conn) processClientClose(ns2 *Conn, out []byte) int {
+func (ns *Conn) processClientCloseBranch_553BE3(ns2 *Conn, out []byte) int {
 	if ns2 == nil || ns2.handshakeState == awaitingClientAccept {
 		return 0
 	}
@@ -766,7 +766,7 @@ func (ns *Conn) recvLoop(flags RecvFlags) int {
 				}
 			} else if encodedStreamID == anyID {
 				if op == 0 {
-					n = ns.processStreamOp(ns.recv.Bytes(), tmp[:], datagram)
+					n = ns.processLegacyStreamDatagram_553210(ns.recv.Bytes(), tmp[:], datagram)
 					if n > 0 {
 						n, _ = ns.writeTo(tmp[:n], src)
 					}
@@ -790,7 +790,7 @@ func (ns *Conn) recvLoop(flags RecvFlags) int {
 			}
 		}
 		if op < netmsg.MSG_CLIENT_ACCEPT {
-			n = ns.processStreamOp(ns.recv.Bytes(), tmp[:], datagram)
+			n = ns.processLegacyStreamDatagram_553210(ns.recv.Bytes(), tmp[:], datagram)
 			if n > 0 {
 				n, _ = ns.writeTo(tmp[:n], src)
 			}

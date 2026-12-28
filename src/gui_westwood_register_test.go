@@ -199,12 +199,12 @@ func TestWestwoodRegistrationMatchesOriginal4685D0(t *testing.T) {
 		require.Nil(t, st.attempt)
 	}
 
-	st.showRegistration()
+	st.showWestwoodRegistration_4683B0()
 	inspect("open registration")
 	click(registrationBack)
 	inspect("Back from age form")
 
-	st.showRegistration()
+	st.showWestwoodRegistration_4683B0()
 	fillAdult("Expired")
 	st.registerAccount = func(context.Context, westwoodProfile) error { return context.DeadlineExceeded }
 	click(registrationOK)

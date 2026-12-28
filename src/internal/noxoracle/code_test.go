@@ -117,6 +117,15 @@ func TestValidateCodeManifest(t *testing.T) {
 			},
 			want: "invalid callback table offset 0",
 		},
+		{
+			name: "indexed callback table with a named terminator",
+			edit: func(m *codeManifest) {
+				m.Data[0].CallbackTableStride = 8
+				m.Data[0].CallbackTableIndexed = true
+				m.Data[0].CallbackTableNameTerminated = true
+			},
+			want: "cannot have a null-name terminator",
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -218,7 +227,13 @@ func TestVerifyCallbackTableRequiresExactFunctionStarts(t *testing.T) {
 	binary.LittleEndian.PutUint32(table[stride+4:], entry)
 	starts := map[uint64]struct{}{entry: {}}
 	targets := make(map[uint64]struct{})
-	if err := verifyCallbackTable(f, table, stride, nil, false, starts, targets); err != nil {
+	verifyNamed := func(data []byte, offsets []uint32, nameTerminated bool) error {
+		rec := codeRecord{
+			CallbackTableStride: stride, CallbackTableOffsets: offsets, CallbackTableNameTerminated: nameTerminated,
+		}
+		return verifyCallbackTable(f, data, rec, starts, targets)
+	}
+	if err := verifyNamed(table, nil, false); err != nil {
 		t.Fatal(err)
 	}
 	if _, ok := targets[entry]; !ok || len(targets) != 1 {
@@ -228,40 +243,63 @@ func TestVerifyCallbackTableRequiresExactFunctionStarts(t *testing.T) {
 		named := bytes.Clone(table)
 		terminator := named[len(named)-stride:]
 		binary.LittleEndian.PutUint32(terminator[8:], label)
-		if err := verifyCallbackTable(f, named, stride, nil, false, starts, targets); err == nil {
+		if err := verifyNamed(named, nil, false); err == nil {
 			t.Fatal("accepted metadata in an all-zero terminator")
 		}
-		if err := verifyCallbackTable(f, named, stride, nil, true, starts, targets); err != nil {
+		if err := verifyNamed(named, nil, true); err != nil {
 			t.Fatal(err)
 		}
 		binary.LittleEndian.PutUint32(terminator[4:], entry)
-		if err := verifyCallbackTable(f, named, stride, nil, true, starts, targets); err == nil || !strings.Contains(err.Error(), "contains a callback") {
+		if err := verifyNamed(named, nil, true); err == nil || !strings.Contains(err.Error(), "contains a callback") {
 			t.Fatalf("callback in terminator: %v", err)
 		}
 		binary.LittleEndian.PutUint32(terminator[4:], 0)
 		binary.LittleEndian.PutUint32(terminator, label)
-		if err := verifyCallbackTable(f, named, stride, nil, true, starts, targets); err == nil || !strings.Contains(err.Error(), "null-name terminator") {
+		if err := verifyNamed(named, nil, true); err == nil || !strings.Contains(err.Error(), "null-name terminator") {
 			t.Fatalf("name in terminator: %v", err)
 		}
 	})
 	binary.LittleEndian.PutUint32(table[12:], entry+2)
-	if err := verifyCallbackTable(f, table, stride, []uint32{4, 12}, false, starts, targets); err == nil || !strings.Contains(err.Error(), "offset 12 points to unregistered function start 0x00401002") {
+	if err := verifyNamed(table, []uint32{4, 12}, false); err == nil || !strings.Contains(err.Error(), "offset 12 points to unregistered function start 0x00401002") {
 		t.Fatalf("auxiliary callback target = %v, want unregistered start", err)
 	}
 	starts[entry+2] = struct{}{}
-	if err := verifyCallbackTable(f, table, stride, []uint32{4, 12}, false, starts, targets); err != nil {
+	if err := verifyNamed(table, []uint32{4, 12}, false); err != nil {
 		t.Fatal(err)
 	}
 	if _, ok := targets[entry+2]; !ok || len(targets) != 2 {
 		t.Fatalf("auxiliary callback resolved to %v", targets)
 	}
 	binary.LittleEndian.PutUint32(table[4:], entry+1)
-	if err := verifyCallbackTable(f, table, stride, nil, false, starts, targets); err == nil || !strings.Contains(err.Error(), "unregistered function start 0x00401001") {
+	if err := verifyNamed(table, nil, false); err == nil || !strings.Contains(err.Error(), "unregistered function start 0x00401001") {
 		t.Fatalf("interior callback target = %v, want unregistered start", err)
 	}
 	table[len(table)-1] = 1
-	if err := verifyCallbackTable(f, table, stride, nil, false, starts, targets); err == nil || !strings.Contains(err.Error(), "zero terminator") {
+	if err := verifyNamed(table, nil, false); err == nil || !strings.Contains(err.Error(), "zero terminator") {
 		t.Fatalf("callback terminator = %v, want invalid terminator", err)
+	}
+}
+
+func TestVerifyIndexedCallbackTableIncludesTheLastRow(t *testing.T) {
+	const enter, leave = 0x00401000, 0x00401010
+	rec := codeRecord{CallbackTableStride: 8, CallbackTableOffsets: []uint32{0, 4}, CallbackTableIndexed: true}
+	table := make([]byte, 24)
+	binary.LittleEndian.PutUint32(table[8:], leave)
+	binary.LittleEndian.PutUint32(table[20:], enter)
+	starts := map[uint64]struct{}{leave: {}}
+	if err := verifyCallbackTable(nil, table, rec, starts, make(map[uint64]struct{})); err == nil ||
+		!strings.Contains(err.Error(), "row 2 at offset 4 points to unregistered function start 0x00401000") {
+		t.Fatalf("final indexed row = %v", err)
+	}
+	starts[enter] = struct{}{}
+	targets := make(map[uint64]struct{})
+	if err := verifyCallbackTable(nil, table, rec, starts, targets); err != nil {
+		t.Fatal(err)
+	}
+	_, foundEnter := targets[enter]
+	_, foundLeave := targets[leave]
+	if !foundEnter || !foundLeave || len(targets) != 2 {
+		t.Fatalf("indexed callbacks resolved to %v", targets)
 	}
 }
 
@@ -333,14 +371,16 @@ func TestVerifyWindowCallbackRegistration(t *testing.T) {
 		{"single slot", []byte{0x50}, single, ""},
 		{"two other callbacks and the window", []byte{0x6a, 0, 0x68, 0x10, 0x20, 0x40, 0, 0x50}, triple, ""},
 		{"window definition callback", []byte{0x50}, loader, ""},
+		{"absolute store to the zero-filled window slot", []byte{0x50, 0xa3, 0x80, 0x30, 0x40, 0}, triple, ""},
+		{"absolute store to code", []byte{0x50, 0xa3, 0, 0x10, 0x40, 0}, triple, "writes outside writable PE data"},
 		{"quickbar event callback", []byte{0x50, 0x51, 0x52, 0x53, 0x56}, quickbar, ""},
 		{"quickbar draw callback", []byte{0x68, 0x10, 0x20, 0x40, 0, 0x50, 0x51, 0x52, 0x53, 0x56}, quickbar, ""},
 		{"quickbar spacing is not a callback", []byte{0x50, 0x51, 0x52, 0x53}, quickbar, "outside the window callback slots"},
 		{"window pointer slot", nil, single, "invalid window callback argument span"},
 		{"extra argument", []byte{0x51, 0x50}, single, "outside the window callback slots"},
 		{"not a callback setter", []byte{0x50}, 0x0046B010, "outside the original window callback setters"},
-		{"interrupted push sequence", []byte{0x90, 0x50}, single, "expected consecutive PUSH"},
-		{"truncated argument", []byte{0x6a}, single, "expected consecutive PUSH"},
+		{"interrupted push sequence", []byte{0x90, 0x50}, single, "expected PUSH arguments"},
+		{"truncated argument", []byte{0x6a}, single, "expected PUSH arguments"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -356,6 +396,12 @@ func TestVerifyWindowCallbackRegistration(t *testing.T) {
 						Characteristics: pe.IMAGE_SCN_MEM_EXECUTE,
 					},
 					ReaderAt: bytes.NewReader(code),
+				}, {
+					SectionHeader: pe.SectionHeader{
+						Name: ".data", VirtualAddress: 0x3000, VirtualSize: 0x100, Size: 4,
+						Characteristics: pe.IMAGE_SCN_MEM_WRITE,
+					},
+					ReaderAt: bytes.NewReader(make([]byte, 4)),
 				}},
 			}
 			err := verifyWindowCallbackRegistration(f, base, uint64(call), entry)

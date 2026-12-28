@@ -96,6 +96,19 @@ class CodeImage:
         return self.data[offset:offset + size]
 
 
+class IndexedCallbackTableTest(unittest.TestCase):
+    def test_reads_both_indexed_slots_including_the_last_row(self):
+        record = {"name": "lifecycle", "callback_table_stride": 8, "callback_table_indexed": True,
+                  "callback_table_offsets": [0, 4]}
+        data = struct.pack("<6I", 0, 0, 0x401000, 0, 0, 0x401010)
+        entries = list(finder["callback_sites"](None, 0x595B78, data, record))
+        self.assertEqual(entries, [(0x401000, 0x595B80), (0x401010, 0x595B8C)])
+        with self.assertRaisesRegex(ValueError, "null-name terminator"):
+            list(finder["callback_sites"](None, 0x595B78, data, {
+                **record, "callback_table_name_terminated": True,
+            }))
+
+
 class ExecutableSectionCoverageTest(unittest.TestCase):
     def test_overlapping_code_and_executable_data_count_once(self):
         base = 0x00402000
@@ -561,19 +574,26 @@ class RasterRegisterCallsTest(unittest.TestCase):
 
 
 class WindowCallbackSetupTest(unittest.TestCase):
-    def window_callbacks(self, store):
+    def window_callbacks(self, store, *, declared=False):
         base = 0x00470000
         callbacks = (0x00470200, 0x00470220, 0x00470240)
         code = b"".join(b"\x68" + struct.pack("<I", value) for value in callbacks)
         code += b"\x50" + store
-        code += b"\xe8" + struct.pack("<i", 0x46B430 - (base + len(code) + 5)) + b"\xc3"
+        call = base + len(code)
+        code += b"\xe8" + struct.pack("<i", 0x46B430 - (call + 5)) + b"\xc3"
         image = CodeImage(base, code)
-        image.sections.append(finder["Section"](".data", 0x00830000, 0x1000, len(image.data), False, 0x1000))
-        image.data += bytes(0x1000)
+        image.sections.append(finder["Section"](".data", 0x00830000, 16, len(image.data), False, 0x1000, True))
+        image.data += bytes(16)
         manifest = {"data": [], "functions": [{
             "name": "window_factory", "address": f"0x{base:08X}", "size": len(code),
             "sha256": hashlib.sha256(code).hexdigest(),
         }]}
+        if declared:
+            manifest["functions"].append({
+                "name": "window_callback", "address": f"0x{callbacks[-1]:08X}", "size": 1,
+                "sha256": hashlib.sha256(b"\xcc").hexdigest(),
+                "window_callback_registration": {"push_site": f"0x{base + 10:08X}", "call_site": f"0x{call:08X}"},
+            })
         entries = finder["EntrySearch"](image, manifest).report()["entries"]
         return {r["address"] for r in entries if "window_callbacks" in r["references"]}
 
@@ -584,6 +604,13 @@ class WindowCallbackSetupTest(unittest.TestCase):
     def test_leaves_the_overwritten_window_callback_slot_unresolved(self):
         self.assertEqual(self.window_callbacks(bytes.fromhex("89 44 24 08")),
                          {"0x00470200", "0x00470240"})
+
+    def test_declared_window_registration_allows_only_the_absolute_writable_store(self):
+        self.assertEqual(self.window_callbacks(bytes.fromhex("A3 40 00 83 00"), declared=True),
+                         {"0x00470200", "0x00470220", "0x00470240"})
+        for store in ("A3 00 00 47 00", "89 44 24 08"):
+            with self.subTest(store=store), self.assertRaisesRegex(ValueError, "invalid declared window callback"):
+                self.window_callbacks(bytes.fromhex(store), declared=True)
 
 
 class ReviewedCallbackArgumentWindowTest(unittest.TestCase):

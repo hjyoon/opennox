@@ -13,7 +13,7 @@ const (
 	westwoodProgressCancel     = 1806
 )
 
-func (st *westwoodOnlineScreen) showLoginProgress(checkForUpdates bool) *gui.Window {
+func (st *westwoodOnlineScreen) showWestwoodLoginProgress_467F30(checkForUpdates bool) *gui.Window {
 	// GAME.EXE 467F30 opens wolProg.wnd over the login screen's right panel.
 	win := nox_new_window_from_file("wolProg.wnd", nil)
 	if win == nil {
@@ -46,12 +46,12 @@ func (st *westwoodOnlineScreen) showLoginProgress(checkForUpdates bool) *gui.Win
 		}
 		return nil
 	})
-	win.SetInputProc(st.loginProgressKey)
+	win.SetInputProc(st.handleWestwoodLoginProgressKey_467F70)
 	win.Focus()
 	return win
 }
 
-func (st *westwoodOnlineScreen) loginProgressKey(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+func (st *westwoodOnlineScreen) handleWestwoodLoginProgressKey_467F70(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	if key, ok := event.(gui.WindowKeyPress); ok && key.Key == keybind.KeyEsc {
 		if key.Pressed {
 			clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)

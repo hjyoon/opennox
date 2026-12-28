@@ -140,7 +140,7 @@ type westwoodRegistration struct {
 	needsParentEmail bool
 }
 
-func (st *westwoodOnlineScreen) showRegistration() {
+func (st *westwoodOnlineScreen) showWestwoodRegistration_4683B0() {
 	// GAME.EXE 0044AD5E opens the right-hand registration panel at 004683B0.
 	window := newWestwoodModal("wolreg.wnd", registrationOK, registrationBack,
 		registrationMessagePane, registrationAgePane, registrationAccountPane, registrationMessage,
@@ -158,10 +158,10 @@ func (st *westwoodOnlineScreen) showRegistration() {
 	st.root.SetEnabled(false)
 	setOptionsBackEnabled_4A1BE0(0)
 
-	window.SetInputProc(reg.key)
-	window.SetMessageProc(reg.proc)
-	window.ChildByID(registrationAgePane).SetMessageProc(reg.proc)
-	window.ChildByID(registrationAccountPane).SetMessageProc(reg.proc)
+	window.SetInputProc(reg.handleWestwoodRegistrationKey_468480)
+	window.SetMessageProc(reg.handleWestwoodRegistrationEvent_4685D0)
+	window.ChildByID(registrationAgePane).SetMessageProc(reg.handleWestwoodRegistrationEvent_4685D0)
+	window.ChildByID(registrationAccountPane).SetMessageProc(reg.handleWestwoodRegistrationEvent_4685D0)
 	for _, id := range []uint{registrationNewsletter, registrationShareInfo} {
 		check := window.ChildByID(id).DrawData()
 		check.SetStateFlags(4, true)
@@ -189,7 +189,7 @@ func (st *westwoodOnlineScreen) showRegistration() {
 }
 
 // GAME.EXE 004685D0 dispatches OK and Back within wolreg.wnd.
-func (reg *westwoodRegistration) proc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+func (reg *westwoodRegistration) handleWestwoodRegistrationEvent_4685D0(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
 	case gui.WindowFocus:
 		return gui.RawEventResp(1)
@@ -203,7 +203,7 @@ func (reg *westwoodRegistration) proc(_ *gui.Window, ev gui.WindowEvent) gui.Win
 		clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		switch ev.Control.ID() {
 		case registrationBack:
-			reg.back()
+			reg.backWestwoodRegistrationStage_4684C0()
 		case registrationOK:
 			switch reg.stage {
 			case registrationAge:
@@ -219,18 +219,18 @@ func (reg *westwoodRegistration) proc(_ *gui.Window, ev gui.WindowEvent) gui.Win
 	return nil
 }
 
-func (reg *westwoodRegistration) key(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+func (reg *westwoodRegistration) handleWestwoodRegistrationKey_468480(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	if key, ok := ev.(gui.WindowKeyPress); ok && key.Key == keybind.KeyEsc {
 		if key.Pressed && !hasModalDialog_44A4A0() {
 			clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100) // GAME.EXE 004684A2.
-			reg.back()
+			reg.backWestwoodRegistrationStage_4684C0()
 		}
 		return gui.RawEventResp(1)
 	}
 	return nil
 }
 
-func (reg *westwoodRegistration) back() {
+func (reg *westwoodRegistration) backWestwoodRegistrationStage_4684C0() {
 	if reg.online.attempt != nil {
 		// A canceled registration reply must not complete a later attempt.
 		reg.online.closeLoginAttempt()
@@ -290,7 +290,7 @@ func (reg *westwoodRegistration) setStage(stage westwoodRegistrationStage) {
 }
 
 // GAME.EXE 00468840 displays validation and server responses in the same panel.
-func (reg *westwoodRegistration) showMessage(stage westwoodRegistrationStage, text func() string) {
+func (reg *westwoodRegistration) showWestwoodRegistrationMessage_468840(stage westwoodRegistrationStage, text func() string) {
 	reg.window.ChildByID(registrationMessage).SetLocalizedText(text)
 	reg.setStage(stage)
 }
@@ -320,10 +320,10 @@ func (reg *westwoodRegistration) submitAge() {
 		gui.EntryFieldValue(win.ChildByID(registrationYear)))
 	switch {
 	case fieldError != "":
-		reg.showMessage(registrationAgeError, func() string { return westwoodRegistrationError(fieldError) })
+		reg.showWestwoodRegistrationMessage_468840(registrationAgeError, func() string { return westwoodRegistrationError(fieldError) })
 	case age < 13:
 		// The former consent service at GAME.EXE 004687A5 has no XWIS equivalent.
-		reg.showMessage(registrationConsent, func() string {
+		reg.showWestwoodRegistrationMessage_468840(registrationConsent, func() string {
 			return noxClient.language.text(
 				"Westwood Online's parental consent service is unavailable. Press Back to return to Login.",
 				"Westwood Online 보호자 동의 서비스를 이용할 수 없습니다. 뒤로 가기를 눌러 로그인 화면으로 돌아가세요.")
@@ -381,7 +381,7 @@ func (reg *westwoodRegistration) submitAccount() {
 		fieldError = "Wolreg.c:ErrNeedParentsEmail"
 	}
 	if fieldError != "" {
-		reg.showMessage(registrationAccountError, func() string { return westwoodRegistrationError(fieldError) })
+		reg.showWestwoodRegistrationMessage_468840(registrationAccountError, func() string { return westwoodRegistrationError(fieldError) })
 		return
 	}
 	profile := westwoodProfile{Name: name, Token: token}
@@ -398,7 +398,7 @@ func (reg *westwoodRegistration) submitAccount() {
 			win.SetEnabled(true)
 			if result.err != nil {
 				id := westwoodRegistrationResponseID(result.err)
-				reg.showMessage(registrationAccountError, func() string {
+				reg.showWestwoodRegistrationMessage_468840(registrationAccountError, func() string {
 					return strMan.GetStringInFile(id, "wolreg.c")
 				})
 				return
@@ -406,7 +406,7 @@ func (reg *westwoodRegistration) submitAccount() {
 			// The original success callback at 0040DDD1 saves the login before OK.
 			reg.online.profiles.remember(profile, true)
 			reg.online.saveProfiles()
-			reg.showMessage(registrationComplete, func() string {
+			reg.showWestwoodRegistrationMessage_468840(registrationComplete, func() string {
 				return noxClient.language.text(
 					"XWIS accepted your login name and password.",
 					"XWIS가 로그인 이름과 비밀번호를 확인했습니다.")

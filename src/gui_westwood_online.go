@@ -262,7 +262,7 @@ func (st *westwoodOnlineScreen) handleWestwoodLoginWindowEvent_44AB30(_ *gui.Win
 	case *WindowControlActivated:
 		switch ev.Control.ID() {
 		case westwoodRegister:
-			st.showRegistration()
+			st.showWestwoodRegistration_4683B0()
 		case westwoodOnlineLogin:
 			st.login()
 		case westwoodGuestLogin:
@@ -404,7 +404,7 @@ func (st *westwoodOnlineScreen) startLogin(profile westwoodProfile, address stri
 			gui.DialogCancelButton|gui.DialogCloseOnResponse, nil, st.cancelLogin)
 		attempt.legacyDialog = activeModalDialog_69F0A4
 		attempt.legacyDialog.SetInputProc(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-			if handled := st.loginProgressKey(win, ev); handled != nil {
+			if handled := st.handleWestwoodLoginProgressKey_467F70(win, ev); handled != nil {
 				return handled
 			}
 			return handleModalDialogKey_449BE0(win, ev)
@@ -440,13 +440,13 @@ func (st *westwoodOnlineScreen) startLogin(profile westwoodProfile, address stri
 		done(result)
 	}
 	if address != "" {
-		attempt.progress = st.showLoginProgress(false)
+		attempt.progress = st.showWestwoodLoginProgress_467F30(false)
 		attempt.connect(xwis.LobbyServer{Addr: address})
 		return
 	}
 	// GAME.EXE 0044AF0E enters the directory phase before 0041DBE4 opens servlist.wnd.
 	changeWOLState_41E300(westwoodPhaseDirectory)
-	attempt.progress = st.showLoginProgress(true)
+	attempt.progress = st.showWestwoodLoginProgress_467F30(true)
 	if attempt.progress == nil {
 		showProgressDialog("WolProg.wnd:Checkingforupdates")
 	}

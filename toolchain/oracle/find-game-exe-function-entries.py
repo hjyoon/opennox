@@ -372,22 +372,32 @@ def range_bytes(image, record, executable):
 
 def callback_sites(image, start, data, record):
     stride = record["callback_table_stride"]
-    offsets = record.get("callback_table_offsets") or [4]
-    if stride < 8 or stride % 4 or len(data) < 2 * stride or len(data) % stride or any(
-        offset < 4 or offset % 4 or offset + 4 > stride for offset in offsets
+    indexed = record.get("callback_table_indexed", False)
+    first_offset, min_stride, min_rows = (0, 4, 1) if indexed else (4, 8, 2)
+    offsets = record.get("callback_table_offsets") or [first_offset]
+    if stride < min_stride or stride % 4 or len(data) < min_rows * stride or len(data) % stride or any(
+        offset < first_offset or offset % 4 or offset + 4 > stride for offset in offsets
     ):
         raise ValueError(f"{record['name']} has invalid callback table rows")
-    terminator = data[-stride:]
-    if record.get("callback_table_name_terminated"):
-        if any(struct.unpack_from("<I", terminator, offset)[0] for offset in [0, *offsets]):
-            raise ValueError(f"{record['name']} has an invalid null-name callback terminator")
-    elif any(terminator):
-        raise ValueError(f"{record['name']} is not a terminated original callback table")
-    for row in range(0, len(data) - stride, stride):
-        name, = struct.unpack_from("<I", data, row)
-        section = image.section(name)
-        if section is None or section.executable or image.read(name, 1) == b"\0":
-            raise ValueError(f"{record['name']} has an invalid callback name pointer")
+    name_terminated = record.get("callback_table_name_terminated", False)
+    end = len(data)
+    if indexed:
+        if name_terminated:
+            raise ValueError(f"{record['name']} cannot have a null-name terminator in an indexed callback table")
+    else:
+        end -= stride
+        terminator = data[end:]
+        if name_terminated:
+            if any(struct.unpack_from("<I", terminator, offset)[0] for offset in [0, *offsets]):
+                raise ValueError(f"{record['name']} has an invalid null-name callback terminator")
+        elif any(terminator):
+            raise ValueError(f"{record['name']} is not a terminated original callback table")
+    for row in range(0, end, stride):
+        if not indexed:
+            name, = struct.unpack_from("<I", data, row)
+            section = image.section(name)
+            if section is None or section.executable or image.read(name, 1) == b"\0":
+                raise ValueError(f"{record['name']} has an invalid callback name pointer")
         for offset in offsets:
             callback, = struct.unpack_from("<I", data, row + offset)
             if callback:
@@ -669,7 +679,7 @@ class EntrySearch:
     def verify_window_callback(self, destination, registration):
         push_site = int(registration["push_site"], 16)
         call_site = int(registration["call_site"], 16)
-        if not 6 <= call_site - push_site <= 20 or self.touches_data(push_site, call_site + 5):
+        if call_site - push_site < 6 or self.touches_data(push_site, call_site + 5):
             return False
         call = self.instruction(call_site)
         push = self.instruction(push_site)
@@ -677,16 +687,24 @@ class EntrySearch:
                 immediate(push) != destination):
             return False
         slots = WINDOW_CALLBACK_ARGUMENTS.get(immediate(call))
-        if not slots:
+        if not slots or call_site - push_site > (slots[-1] + 2) * 5:
             return False
         cursor = push_site + push.size
         count = 0
-        while cursor < call_site and count < slots[-1]:
+        while cursor < call_site:
             arg = self.instruction(cursor)
-            if arg is None or arg.mnemonic != "push":
+            if arg is None:
+                return False
+            opcode = arg.bytes[0]
+            if opcode == 0xA3:
+                target, = struct.unpack_from("<I", arg.bytes, 1)
+                if not any(start <= target and target + 4 <= end for start, end in self.writable_data):
+                    return False
+            elif 0x50 <= opcode <= 0x57 or opcode in (0x68, 0x6A):
+                count += 1
+            else:
                 return False
             cursor += arg.size
-            count += 1
         return count in slots and cursor == call_site
 
     def add_callback_arguments(self, source, arguments, site, previous, branch_targets):

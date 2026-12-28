@@ -29,6 +29,7 @@ type codeRecord struct {
 	ExecutableSection           bool                        `json:"executable_section,omitempty"`
 	CallbackTableStride         uint32                      `json:"callback_table_stride,omitempty"`
 	CallbackTableOffsets        []uint32                    `json:"callback_table_offsets,omitempty"`
+	CallbackTableIndexed        bool                        `json:"callback_table_indexed,omitempty"`
 	CallbackTableNameTerminated bool                        `json:"callback_table_name_terminated,omitempty"`
 }
 
@@ -169,7 +170,7 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerif
 			return nil, fmt.Errorf("%s at %s in %s has SHA-256 %x, want %s", rec.Name, rec.Address, section, got, rec.SHA256)
 		}
 		if rec.CallbackTableStride != 0 {
-			if err := verifyCallbackTable(f, data, int(rec.CallbackTableStride), rec.CallbackTableOffsets, rec.CallbackTableNameTerminated, functionStarts, callbackStarts); err != nil {
+			if err := verifyCallbackTable(f, data, rec, functionStarts, callbackStarts); err != nil {
 				return nil, fmt.Errorf("%s at %s: %w", rec.Name, rec.Address, err)
 			}
 			callbackTables++
@@ -235,8 +236,9 @@ func verifyWindowCallbackRegistration(f *pe.File, push, call, entry uint64) erro
 	default:
 		return fmt.Errorf("CALL to 0x%08X is outside the original window callback setters and loaders", setter)
 	}
-	// The supported PUSH instructions occupy at most five bytes each.
-	if call-push > uint64(lastSlot+1)*5 {
+	// Each supported PUSH occupies at most five bytes. The window factories
+	// can also store the window pointer in a global before calling the setter.
+	if call-push > uint64(lastSlot+2)*5 {
 		return errors.New("invalid window callback argument span")
 	}
 	args, _, err := readCodeRange(f, push, uint32(call-push))
@@ -252,9 +254,15 @@ func verifyWindowCallbackRegistration(f *pe.File, push, call, entry uint64) erro
 	// In cdecl, the pushes after the callback determine its zero-based
 	// argument position.
 	slot := 0
-	for tail := args[5:]; len(tail) != 0; slot++ {
+	for tail := args[5:]; len(tail) != 0; {
 		var size int
 		switch op := tail[0]; {
+		case op == 0xa3 && len(tail) >= 5:
+			if !writablePEDataContains(f, uint64(binary.LittleEndian.Uint32(tail[1:5])), 4) {
+				return errors.New("window callback setup writes outside writable PE data")
+			}
+			tail = tail[5:]
+			continue
 		case op >= 0x50 && op <= 0x57:
 			size = 1
 		case op == 0x6a:
@@ -263,9 +271,10 @@ func verifyWindowCallbackRegistration(f *pe.File, push, call, entry uint64) erro
 			size = 5
 		}
 		if size == 0 || size > len(tail) {
-			return errors.New("expected consecutive PUSH arguments before the window callback setter")
+			return errors.New("expected PUSH arguments or an absolute data store before the window callback setter")
 		}
 		tail = tail[size:]
+		slot++
 	}
 	if slot < firstSlot || slot > lastSlot {
 		return fmt.Errorf("argument at stack position %d is outside the window callback slots", slot+1)
@@ -273,36 +282,45 @@ func verifyWindowCallbackRegistration(f *pe.File, push, call, entry uint64) erro
 	return nil
 }
 
-// verifyCallbackTable reads the original PE32 name and callback pointers.
-// A zero callback is a valid named registration.
-func verifyCallbackTable(f *pe.File, data []byte, stride int, callbackOffsets []uint32, nameTerminated bool, functionStarts, callbackStarts map[uint64]struct{}) error {
+// verifyCallbackTable reads registered PE32 callback pointers from named
+// entries or fixed rows selected by an index. Either can contain null callbacks.
+func verifyCallbackTable(f *pe.File, data []byte, rec codeRecord, functionStarts, callbackStarts map[uint64]struct{}) error {
+	stride, callbackOffsets := int(rec.CallbackTableStride), rec.CallbackTableOffsets
 	if len(callbackOffsets) == 0 {
 		callbackOffsets = []uint32{4}
+		if rec.CallbackTableIndexed {
+			callbackOffsets[0] = 0
+		}
 	}
-	end := len(data) - stride
-	terminator := data[end:]
-	if nameTerminated {
-		if binary.LittleEndian.Uint32(terminator) != 0 {
-			return errors.New("callback table is missing its null-name terminator")
-		}
-		for _, offset := range callbackOffsets {
-			if binary.LittleEndian.Uint32(terminator[offset:]) != 0 {
-				return fmt.Errorf("callback table terminator contains a callback at offset %d", offset)
+	end := len(data)
+	if !rec.CallbackTableIndexed {
+		end -= stride
+		terminator := data[end:]
+		if rec.CallbackTableNameTerminated {
+			if binary.LittleEndian.Uint32(terminator) != 0 {
+				return errors.New("callback table is missing its null-name terminator")
 			}
-		}
-	} else {
-		for _, value := range terminator {
-			if value != 0 {
-				return errors.New("callback table is missing its zero terminator")
+			for _, offset := range callbackOffsets {
+				if binary.LittleEndian.Uint32(terminator[offset:]) != 0 {
+					return fmt.Errorf("callback table terminator contains a callback at offset %d", offset)
+				}
+			}
+		} else {
+			for _, value := range terminator {
+				if value != 0 {
+					return errors.New("callback table is missing its zero terminator")
+				}
 			}
 		}
 	}
 	for offset := 0; offset < end; offset += stride {
 		row := data[offset : offset+stride]
-		name := binary.LittleEndian.Uint32(row)
-		firstByte, _, err := readDataRange(f, uint64(name), 1)
-		if err != nil || firstByte[0] == 0 {
-			return fmt.Errorf("callback row %d has invalid name pointer %#08x", offset/stride, name)
+		if !rec.CallbackTableIndexed {
+			name := binary.LittleEndian.Uint32(row)
+			firstByte, _, err := readDataRange(f, uint64(name), 1)
+			if err != nil || firstByte[0] == 0 {
+				return fmt.Errorf("callback row %d has invalid name pointer %#08x", offset/stride, name)
+			}
 		}
 		for _, callbackOffset := range callbackOffsets {
 			entry := uint64(binary.LittleEndian.Uint32(row[callbackOffset:]))
@@ -435,16 +453,23 @@ func validateCodeRecords(kind string, records []codeRecord, base uint64, names m
 				}
 			}
 		}
-		if stride := rec.CallbackTableStride; stride != 0 || len(rec.CallbackTableOffsets) != 0 || rec.CallbackTableNameTerminated {
+		if stride := rec.CallbackTableStride; stride != 0 || len(rec.CallbackTableOffsets) != 0 || rec.CallbackTableNameTerminated || rec.CallbackTableIndexed {
 			if kind != "data" || rec.ExecutableSection {
 				return fmt.Errorf("callback_table_stride is only valid for non-executable data records: %q", rec.Name)
 			}
-			if stride < 8 || stride%4 != 0 || rec.Size%stride != 0 || rec.Size/stride < 2 {
+			minStride, minRows, firstOffset := uint32(8), uint32(2), uint32(4)
+			if rec.CallbackTableIndexed {
+				if rec.CallbackTableNameTerminated {
+					return fmt.Errorf("indexed callback table %q cannot have a null-name terminator", rec.Name)
+				}
+				minStride, minRows, firstOffset = 4, 1, 0
+			}
+			if stride < minStride || stride%4 != 0 || rec.Size%stride != 0 || rec.Size/stride < minRows {
 				return fmt.Errorf("invalid callback table stride %d for %q", stride, rec.Name)
 			}
 			seenOffsets := make(map[uint32]struct{}, len(rec.CallbackTableOffsets))
 			for _, offset := range rec.CallbackTableOffsets {
-				if offset < 4 || offset%4 != 0 || offset > stride-4 {
+				if offset < firstOffset || offset%4 != 0 || offset > stride-4 {
 					return fmt.Errorf("invalid callback table offset %d for %q", offset, rec.Name)
 				}
 				if _, ok := seenOffsets[offset]; ok {
@@ -489,6 +514,27 @@ func readCodeRange(f *pe.File, va uint64, size uint32) ([]byte, string, error) {
 
 func readDataRange(f *pe.File, va uint64, size uint32) ([]byte, string, error) {
 	return readPERange(f, va, size, false)
+}
+
+func writablePEDataContains(f *pe.File, va uint64, size uint64) bool {
+	oh, ok := f.OptionalHeader.(*pe.OptionalHeader32)
+	if !ok {
+		return false
+	}
+	for _, section := range f.Sections {
+		if section.Characteristics&(pe.IMAGE_SCN_MEM_WRITE|pe.IMAGE_SCN_MEM_EXECUTE) != pe.IMAGE_SCN_MEM_WRITE {
+			continue
+		}
+		start := uint64(oh.ImageBase) + uint64(section.VirtualAddress)
+		length := uint64(section.VirtualSize)
+		if length == 0 {
+			length = uint64(section.Size)
+		}
+		if va >= start && va+size <= start+length {
+			return true
+		}
+	}
+	return false
 }
 
 func readPERange(f *pe.File, va uint64, size uint32, executable bool) ([]byte, string, error) {

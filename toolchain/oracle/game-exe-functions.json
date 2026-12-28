@@ -74876,6 +74876,212 @@
       "sha256": "9cb9f784ef4d8db6173114c4b0485f2667c40f6b5b193a0c0dee08f3f64c3805",
       "purpose": "Searches each channel category in order and returns the first channel with an exact UTF-16 display name.",
       "direct_call_site": "0x0041F149"
+    },
+    {
+      "name": "slideWestwoodLobbyToGameList_446A90",
+      "address": "0x00446A90",
+      "size": 50,
+      "sha256": "dcd09fbde899bc7d389ca4ee12fae6b2eb24b8ae5a68f299c4377f48495768ea",
+      "purpose": "Starts the lobby slide-out and installs the game list opener when the animation ends."
+    },
+    {
+      "name": "slideWestwoodLoginToChatLobby_44AF70",
+      "address": "0x0044AF70",
+      "size": 60,
+      "sha256": "832fcb390e5d617f431a1a8216ecb2abe75445dfb002a765106bfd8ee36781fe",
+      "purpose": "Starts the login slide-out, installs the chat lobby opener and releases the cached login window."
+    },
+    {
+      "name": "showWestwoodLoginProgress_467F30",
+      "address": "0x00467F30",
+      "size": 60,
+      "sha256": "a30bf13012499a554c916f596adc9e0dd5b290d9c42e3ccebf2a6b4bcd4cb16f",
+      "purpose": "Loads the login progress window, installs its message and key callbacks and shows the update check indicator."
+    },
+    {
+      "name": "handleWestwoodLoginProgressKey_467F70",
+      "address": "0x00467F70",
+      "size": 67,
+      "sha256": "67fe804e2d2eb664fa7c4889052442b378ce68ba7868c7baad7a174c18aa5bdc",
+      "purpose": "Handles Escape in the login progress pane, plays its sound and returns the client window lifecycle to login.",
+      "window_callback_registration": {
+        "push_site": "0x00467F43",
+        "call_site": "0x00467F4E"
+      }
+    },
+    {
+      "name": "handleWestwoodLoginProgressEvent_467FC0",
+      "address": "0x00467FC0",
+      "size": 93,
+      "sha256": "895750800f568102785efdd8236c5053d46cb0184d51f37b1ba2957c2f5e2624",
+      "purpose": "Handles hover and button events and returns from the progress window for the Cancel or Close control.",
+      "window_callback_registration": {
+        "push_site": "0x00467F30",
+        "call_site": "0x00467F3A"
+      }
+    },
+    {
+      "name": "reopenWestwoodLoginFromProgress_468020",
+      "address": "0x00468020",
+      "size": 50,
+      "sha256": "5e052086b44b0e7780cac958b3d4aead9db22196f006748cb7af8fe46affe4ae",
+      "purpose": "Destroys the login progress pane, restores the login window state and disables the current Westwood service calls.",
+      "direct_call_site": "0x0044988C"
+    },
+    {
+      "name": "destroyWestwoodLoginProgress_468060",
+      "address": "0x00468060",
+      "size": 29,
+      "sha256": "3a51e9f3912b8046d2dd139d1e5466b86947350552e1b22dfec4e46c945614af",
+      "purpose": "Destroys the progress window tree and clears its cached window pointer.",
+      "direct_call_site": "0x00468038"
+    },
+    {
+      "name": "showWestwoodLoggingInIndicator_468080",
+      "address": "0x00468080",
+      "size": 44,
+      "sha256": "5b68c09928446bfb437cf27d84aea5f45054707baec2c33498e54419bb08e201",
+      "purpose": "Shows and checks the read-only Logging In indicator on the progress window.",
+      "direct_call_site": "0x0041DC7C"
+    },
+    {
+      "name": "showWestwoodUpdateCheckIndicator_4680B0",
+      "address": "0x004680B0",
+      "size": 44,
+      "sha256": "ca293491a8cf311575d19357a9eb7ea61087b96b099f475c0a6ca5fdb4559ed3",
+      "purpose": "Shows and checks the read-only update check indicator on the progress window.",
+      "direct_call_site": "0x00467F61"
+    },
+    {
+      "name": "showWestwoodLoggedInIndicator_4680E0",
+      "address": "0x004680E0",
+      "size": 44,
+      "sha256": "530288c6e26284f029fd4282d26523e8b12727f975f4c9ff5762f1c5d6313d0a",
+      "purpose": "Shows and checks the read-only Logged In indicator on the progress window."
+    },
+    {
+      "name": "showWestwoodPatchDownloadStart_468110",
+      "address": "0x00468110",
+      "size": 88,
+      "sha256": "e82f95c08b24212704202429d1c8f6384a00e45ccf8eeff0f1744c302b7a3d5d",
+      "purpose": "Shows the patch download progress bar and sets the starting download text.",
+      "direct_call_site": "0x0041DBF9"
+    },
+    {
+      "name": "updateWestwoodPatchDownloadProgress_468170",
+      "address": "0x00468170",
+      "size": 313,
+      "sha256": "adc56bc06c2c0b1c3bd4e0489c7e2ef3dba075f61296e03408eec0bda6e1f0b7",
+      "purpose": "Reads the byte and time counters, updates the progress percentage and formats elapsed and remaining time for the download pane.",
+      "direct_call_site": "0x0041DD65"
+    },
+    {
+      "name": "completeWestwoodPatchDownloadProgress_4682B0",
+      "address": "0x004682B0",
+      "size": 144,
+      "sha256": "8894a0e79caeabbd4d67f196e8fada723d7bacc8548face105f6be52e23ecbbf",
+      "purpose": "Displays the patch completion text and, if the patch preparation callback returns zero, replaces Cancel with Close and requests exit from the game loop.",
+      "direct_call_site": "0x0041DD7D"
+    },
+    {
+      "name": "showWestwoodPatchDownloadError_468340",
+      "address": "0x00468340",
+      "size": 106,
+      "sha256": "4120b0012c0b70028b88af72b4cef67b8053a2608ecfa540c8bbb9973405a5af",
+      "purpose": "Shows the available download error text and switches the progress window from Cancel to Close.",
+      "direct_call_site": "0x0041DD6C"
+    },
+    {
+      "name": "showWestwoodRegistration_4683B0",
+      "address": "0x004683B0",
+      "size": 197,
+      "sha256": "bcac941522f376b21a9624cc80e77fa97744e9a6f0ab147350191b7de8f4d36e",
+      "purpose": "Loads the registration window, installs its input, event and idle callbacks and caches the age, account and message panels."
+    },
+    {
+      "name": "handleWestwoodRegistrationKey_468480",
+      "address": "0x00468480",
+      "size": 53,
+      "sha256": "9be1d029be184b196276d6a1d8f8580ea21652cd9639508b9889107d7d4af974",
+      "purpose": "Plays the Escape sound and routes the key event to the registration Back handler.",
+      "window_callback_registration": {
+        "push_site": "0x004683CD",
+        "call_site": "0x004683D8"
+      }
+    },
+    {
+      "name": "backWestwoodRegistrationStage_4684C0",
+      "address": "0x004684C0",
+      "size": 241,
+      "sha256": "c62292ef4c751614494d82417a4d288732dcea3b412da86f51a7c24e67918c7b",
+      "purpose": "Returns to the appropriate form or restores the login window according to the registration stage.",
+      "direct_call_site": "0x004684AA"
+    },
+    {
+      "name": "handleWestwoodRegistrationEvent_4685D0",
+      "address": "0x004685D0",
+      "size": 596,
+      "sha256": "d77b1f21365d1192948fcb39ccb3a5a47ce54b2b08ea9529687304e30181d937",
+      "purpose": "Handles registration control focus, hover, Back and OK and routes the active stage to its handler.",
+      "window_callback_registration": {
+        "push_site": "0x004683BA",
+        "call_site": "0x004683C4"
+      }
+    },
+    {
+      "name": "showWestwoodRegistrationMessage_468840",
+      "address": "0x00468840",
+      "size": 68,
+      "sha256": "b48cdede097fc5ca04c84c5f744e269f80ecd2c323208aaddebde3d0686b0766",
+      "purpose": "Copies response text into the shared registration buffer and shows it in the message panel.",
+      "direct_call_site": "0x004686D6"
+    },
+    {
+      "name": "validateWestwoodRegistrationAccountFields_468890",
+      "address": "0x00468890",
+      "size": 798,
+      "sha256": "5af79a0ffcbe82f1f0fc10919c3973d172121d5e313a7a4f34388d31fd12f39c",
+      "purpose": "Reads and validates the registration account fields and formats the first applicable validation message.",
+      "direct_call_site": "0x00468718"
+    },
+    {
+      "name": "validateWestwoodRegistrationBirthdateFields_468BB0",
+      "address": "0x00468BB0",
+      "size": 515,
+      "sha256": "9fabad146c634086557aa39b31b2f2950114e0d581af18ea5e2f8d583ef3f14c",
+      "purpose": "Reads the email and birth date fields and checks the required year length and supported ranges before requesting an age decision.",
+      "direct_call_site": "0x00468675"
+    },
+    {
+      "name": "destroyWestwoodRegistration_468DC0",
+      "address": "0x00468DC0",
+      "size": 47,
+      "sha256": "278c208b29b0005684ce96ea8b6ff010fe66aa007b455f50fb19cec0061461ff",
+      "purpose": "Destroys the registration window and clears its root and three cached panel pointers."
+    },
+    {
+      "name": "showWestwoodRegistrationRequestError_468DF0",
+      "address": "0x00468DF0",
+      "size": 107,
+      "sha256": "ccec7a18a75484b887d4bf3bdd49beab7127cd990b164bd2acea247a83999d02",
+      "purpose": "Re-enables the registration window, selects the error stage for the current form and shows the service message.",
+      "direct_call_site": "0x0041DEC2"
+    },
+    {
+      "name": "applyWestwoodRegistrationReply_468E60",
+      "address": "0x00468E60",
+      "size": 198,
+      "sha256": "230678b1f5451c0c89003bae1259c2d6c6863230856539c0f722848bccc457cd",
+      "purpose": "Re-enables the panel and advances from the age form to the account form or from the account form to its completion message.",
+      "direct_call_site": "0x0041DDEB"
+    },
+    {
+      "name": "showWestwoodRegistrationConsentError_468F30",
+      "address": "0x00468F30",
+      "size": 69,
+      "sha256": "bdf132fabe7b82711063ab962e83757e541ccbd299e6c0464973e9af026de434",
+      "purpose": "Shows the consent error, hides the age form and re-enables the registration window.",
+      "direct_call_site": "0x0041DECC"
     }
   ],
   "data": [
@@ -86298,6 +86504,35 @@
       "size": 3,
       "sha256": "28859c3e57be893afbf638b48b2a4aff1f7a9a00f7e78f43ea489d70af3d949f",
       "purpose": "Wide string format for text using the single-byte chat path."
+    },
+    {
+      "name": "westwoodWindowLifecycleCallbacks_595B78",
+      "address": "0x00595B78",
+      "size": 56,
+      "sha256": "649f6c27ab71cfae555b7f18a4b250cedb766c1bc7f76aba3f06817544ba9c91",
+      "purpose": "Seven indexed window lifecycle rows. Each row holds the callbacks for leaving and entering that state.",
+      "callback_table_stride": 8,
+      "callback_table_offsets": [
+        0,
+        4
+      ],
+      "callback_table_indexed": true
+    },
+    {
+      "name": "westwoodRegistrationBackStageBranches_4685B4",
+      "address": "0x004685B4",
+      "size": 20,
+      "sha256": "9f4020091891316f896679a0792885a13fc40bbb2c8c889c49fe9873edc7ef3e",
+      "purpose": "Five original Back control targets ordered by registration stage.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodRegistrationSubmitStageBranches_468824",
+      "address": "0x00468824",
+      "size": 24,
+      "sha256": "9d4e253e8055694261f51fdbdac81ccea9cef3b297b86ca64bfc99c3c5db1332",
+      "purpose": "Six original OK control targets ordered by registration stage.",
+      "executable_section": true
     }
   ],
   "allow_overlapping_ranges": true

@@ -251,7 +251,7 @@ func (a *serverAbilities) reloadGamedata() {
 	a.defs[server.AbilityInfravis].activeDuration = int(a.s.Balance.Int32("EyeOfTheWolfDuration"))
 }
 
-func (a *serverAbilities) sound(ability server.Ability, variant int) sound.ID {
+func (a *serverAbilities) readAbilitySound_425230(ability server.Ability, variant int) sound.ID {
 	def := &a.defs[ability]
 	switch variant {
 	case 0:
@@ -264,7 +264,7 @@ func (a *serverAbilities) sound(ability server.Ability, variant int) sound.ID {
 	return 0
 }
 
-func (a *serverAbilities) activeDurationFrames(ability server.Ability) int {
+func (a *serverAbilities) abilityActiveDurationFrames_425470(ability server.Ability) int {
 	return a.defs[ability].activeDuration
 }
 

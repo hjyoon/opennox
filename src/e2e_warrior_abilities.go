@@ -228,7 +228,7 @@ func (f *e2eWarriorAbilityFixture) prepare() {
 		e2eError(fmt.Errorf("warrior %s was not awarded by normal regular-game initialization", f.ability))
 		return
 	}
-	delay, duration := noxServer.abilities.cooldownFrames(f.ability), noxServer.abilities.activeDurationFrames(f.ability)
+	delay, duration := noxServer.abilities.cooldownFrames(f.ability), noxServer.abilities.abilityActiveDurationFrames_425470(f.ability)
 	if delay <= 0 || delay > 120000 || duration < 0 || duration > 120000 || duration == 0 && f.ability != server.AbilityHarpoon {
 		e2eError(fmt.Errorf("warrior %s has invalid stock delay/duration: %d/%d", f.ability, delay, duration))
 		return
@@ -484,7 +484,7 @@ func (sc *e2eScenario) CheckWarriorAbility(ability server.Ability, name string, 
 			}
 			f.startCooldown = noxServer.Abils.GetCooldownForUnit(f.unit, ability)
 			hud := f.observeHUD()
-			duration := noxServer.abilities.activeDurationFrames(ability)
+			duration := noxServer.abilities.abilityActiveDurationFrames_425470(ability)
 			invalidRecord := f.exec == nil || f.exec.Active != 1 || f.deadline-f.startFrame > uint32(duration)
 			if duration == 0 && ability == server.AbilityHarpoon {
 				invalidRecord = f.exec != nil || f.unit.UpdateDataPlayer().HarpoonBolt == nil || hud.Active&(1<<ability) != 0

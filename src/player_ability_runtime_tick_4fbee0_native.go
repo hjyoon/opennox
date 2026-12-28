@@ -64,7 +64,7 @@ func (a *serverAbilities) playerAbilityRuntimeTick4FBEE0() {
 		},
 		loadFrame: a.s.Frame,
 		loadEndingSound: func(ability server.Ability, slot int32) int32 {
-			return int32(a.sound(ability, int(slot)))
+			return int32(a.readAbilitySound_425230(ability, int(slot)))
 		},
 		audio: func(soundID int32, unit *server.Object, kind int32, code uint32) {
 			a.s.Audio.EventObj(sound.ID(soundID), unit, int(kind), code)

@@ -52,7 +52,7 @@ func (a *serverAbilities) invokeWarriorAbility_4FBAF0(unit *server.Object, abili
 		berserk:      activateBerserkerCharge_53FEB0,
 		warcry:       activateWarCry_53FF40,
 		harpoon:      a.harpoon.activateHarpoon_540070,
-		loadDuration: a.activeDurationFrames,
+		loadDuration: a.abilityActiveDurationFrames_425470,
 		treadLightly: activateTreadLightly_5400B0,
 		infravis:     activateInfravision_540110,
 	})

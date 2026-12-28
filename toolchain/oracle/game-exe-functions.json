@@ -4388,11 +4388,11 @@
       "direct_call_site": "0x004D163A"
     },
     {
-      "name": "ReadAbilityTimingSlot_425230",
+      "name": "ReadAbilitySound_425230",
       "address": "0x00425230",
       "size": 24,
       "sha256": "5c046e5d70f3f4c7dd38bec9909f8ddcf984d5008f710f6a18d010a25f7626be",
-      "purpose": "Reads the selected timing slot from the ability configuration table.",
+      "purpose": "Read the indexed invoke, activation or deactivation sound from the selected ability.",
       "direct_call_site": "0x004FBDFC"
     },
     {
@@ -4410,6 +4410,13 @@
       "sha256": "f6660737b95cd0913d00b66533d9cbbdf2a599dac846aef6ca7d02da2d823b6f",
       "purpose": "Returns the localized display name of the selected ability.",
       "direct_call_site": "0x0045BF44"
+    },
+    {
+      "name": "FindLoadedAbilityByDisplayName_425290",
+      "address": "0x00425290",
+      "size": 64,
+      "sha256": "264fa486b238cda276dba8546cb95f4442cfd745cd73eb8940a76a9f7fc96b4d",
+      "purpose": "Return the first loaded ability with an exact UTF-16 display name."
     },
     {
       "name": "AbilityCooldownFrames_4252D0",
@@ -4452,6 +4459,48 @@
       "direct_call_site": "0x0045AF0E"
     },
     {
+      "name": "PreviousLoadedAbility_425380",
+      "address": "0x00425380",
+      "size": 42,
+      "sha256": "46fcdd09ec067fcad67dd7741e12ff3b712d1859415b0c4e87443a67113e461f",
+      "purpose": "Scan backward for the first populated ability after decrementing the requested ID."
+    },
+    {
+      "name": "ReadAbilityLoadedWord_4253B0",
+      "address": "0x004253B0",
+      "size": 18,
+      "sha256": "a74c90f713db61eac41b8f7cda493981f64f37fb5b651725326266af45a7171e",
+      "purpose": "Return the selected definition's loaded word."
+    },
+    {
+      "name": "ReadAbilityEnabledWord_4253D0",
+      "address": "0x004253D0",
+      "size": 18,
+      "sha256": "502f8485748b7a469dac4f9090a333cd68f2751e9649edb163ba21bdf3013492",
+      "purpose": "Return the selected definition's enabled word."
+    },
+    {
+      "name": "EnableAbilityDefinition_4253F0",
+      "address": "0x004253F0",
+      "size": 22,
+      "sha256": "e1a5fcebbd2332983c13d1528227f31e0552c0bf3d09eaf6669aa4fb01f18231",
+      "purpose": "Store one in the selected definition's enabled word."
+    },
+    {
+      "name": "DisableAbilityDefinition_425410",
+      "address": "0x00425410",
+      "size": 22,
+      "sha256": "e872386125ccf905923db9c8438de20f9ecbde1a2e43c1da546223478bab5a16",
+      "purpose": "Store zero in the selected definition's enabled word."
+    },
+    {
+      "name": "AbilityHasAnyDefinitionFlag_425430",
+      "address": "0x00425430",
+      "size": 30,
+      "sha256": "7370efac39d874a2f349d3f7b780e07238e8b814f73608fac0d988365b5db664",
+      "purpose": "Check whether the selected definition has any flag in the given mask."
+    },
+    {
       "name": "AbilityFlags_425450",
       "address": "0x00425450",
       "size": 18,
@@ -4466,6 +4515,13 @@
       "sha256": "12fea2ef1b005b55d99957be34fa4ce2d275b17aea47656cf958cb8d7f652eec",
       "purpose": "Returns the configured duration used when activating the ability.",
       "direct_call_site": "0x004FBB32"
+    },
+    {
+      "name": "SeedLegacyCRTRandomStream_425490",
+      "address": "0x00425490",
+      "size": 12,
+      "sha256": "c9dcc5620b2b847eab505785e6a3145103c453d8bfb77f4ab80c02e3903e3e11",
+      "purpose": "Seed the original CRT game random stream with its fixed setup value."
     },
     {
       "name": "InitBitReader_4254A0",
@@ -7836,6 +7892,20 @@
       "size": 83,
       "sha256": "f7827d4014bd8fd1214cee4087f9fc91f2d427423d19e840c9cc95d889627c2b",
       "purpose": "inserts a queue node in ascending sequence order and returns the insertion index"
+    },
+    {
+      "name": "AppendIntrusiveList_425840",
+      "address": "0x00425840",
+      "size": 44,
+      "sha256": "5d857fe658a1889cdc8a15570531d25678e05f75309d1d69727f8eb578fbdc0c",
+      "purpose": "Move the entire source list to the end of the destination and reset the source head."
+    },
+    {
+      "name": "CountIntrusiveListNodes_425870",
+      "address": "0x00425870",
+      "size": 20,
+      "sha256": "44f545da1932a6c1ba4afaedc9fce8348e7476ea53bff13248f38cd58f7a3d9b",
+      "purpose": "Count nodes until the circular list head is reached."
     },
     {
       "name": "first_intrusive_list_node_425890",
@@ -97960,6 +98030,134 @@
       "size": 7,
       "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
       "purpose": "NOP alignment between the original effect and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "abilityAndListAlignment_425226",
+      "address": "0x00425226",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment around the original ability-table and intrusive-list routines.",
+      "executable_section": true
+    },
+    {
+      "name": "abilityAndListAlignment_425248",
+      "address": "0x00425248",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment around the original ability-table and intrusive-list routines.",
+      "executable_section": true
+    },
+    {
+      "name": "abilityAndListAlignment_42525C",
+      "address": "0x0042525C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment around the original ability-table and intrusive-list routines.",
+      "executable_section": true
+    },
+    {
+      "name": "abilityAndListAlignment_42537B",
+      "address": "0x0042537B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment around the original ability-table and intrusive-list routines.",
+      "executable_section": true
+    },
+    {
+      "name": "abilityAndListAlignment_4253AA",
+      "address": "0x004253AA",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment around the original ability-table and intrusive-list routines.",
+      "executable_section": true
+    },
+    {
+      "name": "abilityAndListAlignment_4253C2",
+      "address": "0x004253C2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment around the original ability-table and intrusive-list routines.",
+      "executable_section": true
+    },
+    {
+      "name": "abilityAndListAlignment_4253E2",
+      "address": "0x004253E2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment around the original ability-table and intrusive-list routines.",
+      "executable_section": true
+    },
+    {
+      "name": "abilityAndListAlignment_425406",
+      "address": "0x00425406",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment around the original ability-table and intrusive-list routines.",
+      "executable_section": true
+    },
+    {
+      "name": "abilityAndListAlignment_425426",
+      "address": "0x00425426",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment around the original ability-table and intrusive-list routines.",
+      "executable_section": true
+    },
+    {
+      "name": "abilityAndListAlignment_42544E",
+      "address": "0x0042544E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "NOP alignment around the original ability-table and intrusive-list routines.",
+      "executable_section": true
+    },
+    {
+      "name": "abilityAndListAlignment_425462",
+      "address": "0x00425462",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment around the original ability-table and intrusive-list routines.",
+      "executable_section": true
+    },
+    {
+      "name": "abilityAndListAlignment_425482",
+      "address": "0x00425482",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment around the original ability-table and intrusive-list routines.",
+      "executable_section": true
+    },
+    {
+      "name": "abilityAndListAlignment_42549C",
+      "address": "0x0042549C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment around the original ability-table and intrusive-list routines.",
+      "executable_section": true
+    },
+    {
+      "name": "abilityAndListAlignment_425839",
+      "address": "0x00425839",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment around the original ability-table and intrusive-list routines.",
+      "executable_section": true
+    },
+    {
+      "name": "abilityAndListAlignment_42586C",
+      "address": "0x0042586C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment around the original ability-table and intrusive-list routines.",
+      "executable_section": true
+    },
+    {
+      "name": "abilityAndListAlignment_425884",
+      "address": "0x00425884",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment around the original ability-table and intrusive-list routines.",
       "executable_section": true
     }
   ],

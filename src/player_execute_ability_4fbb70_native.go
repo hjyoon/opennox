@@ -156,7 +156,7 @@ func (a *serverAbilities) playerExecuteAbility4FBB70(unit *server.Object, abilit
 		},
 		reportState: a.reportCooldownState_4D8100,
 		loadDuration: func(ability server.Ability) int32 {
-			return int32(a.activeDurationFrames(ability))
+			return int32(a.abilityActiveDurationFrames_425470(ability))
 		},
 		allocExec: func() *server.ExecAbilityClass {
 			return new(server.ExecAbilityClass)
@@ -170,7 +170,7 @@ func (a *serverAbilities) playerExecuteAbility4FBB70(unit *server.Object, abilit
 		},
 		invoke: a.invokeWarriorAbility_4FBAF0,
 		loadSound: func(ability server.Ability, slot int32) int32 {
-			return int32(a.sound(ability, int(slot)))
+			return int32(a.readAbilitySound_425230(ability, int(slot)))
 		},
 		audio: func(soundID int32, unit *server.Object, kind int32, code uint32) {
 			a.s.Audio.EventObj(sound.ID(soundID), unit, int(kind), code)

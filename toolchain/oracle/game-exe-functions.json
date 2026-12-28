@@ -61981,6 +61981,20 @@
       "purpose": "Allocate a PE32 map debug record, copy its key and value including NUL, and prepend it to the doubly linked list."
     },
     {
+      "name": "RemoveFirstMapDebugRecordByKey_57C5A0",
+      "address": "0x0057C5A0",
+      "size": 170,
+      "sha256": "743c1eb83c75f61a3882dc4f6d01580eba52a2e22ec4355f0ab528052d9f6b3f",
+      "purpose": "Remove the first exact key match from the map debug list and release its record to the pool."
+    },
+    {
+      "name": "ProjectAndClampPointToSegment_57C650",
+      "address": "0x0057C650",
+      "size": 308,
+      "sha256": "aabcd26ae86bbff31ee6c1e759c6bc2f157ecc1295922eeb0b896700e059c293",
+      "purpose": "Compute the segment length with its minimum bound, project the point, and clamp to the endpoint bounds."
+    },
+    {
       "name": "ClampPointToSegment_57C790",
       "address": "0x0057C790",
       "size": 261,
@@ -90633,7 +90647,7 @@
       "address": "0x00583A9C",
       "size": 4,
       "sha256": "0d66bd808e9247acb560fe33efaa62ad6f11ee6f85cc4f61bd17673263de04ee",
-      "purpose": "Exact binary32 speed threshold for fully executed original movement predicate534320; retained in both FPU-profile pure-predicate reference, including unordered inputs. Original source bytes are unchanged."
+      "purpose": "Exact binary32 speed threshold for fully executed original movement predicate534320; retained in both FPU-profile pure-predicate reference, including unordered inputs. Original source bytes are unchanged. The point projection at 0057C650 uses the same value as its minimum segment length."
     },
     {
       "name": "enemyPlantTypeName_5C7664",
@@ -94817,6 +94831,30 @@
       "size": 9,
       "sha256": "f30d5f8b231f2c6faad2a38e5178297c85bdfda4f0de252b089b474e94ea752a",
       "purpose": "Format the selected numbered save directory."
+    },
+    {
+      "name": "mapDebugAndProjectionAlignment_57C593",
+      "address": "0x0057C593",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment between verified debug record and projection routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapDebugAndProjectionAlignment_57C64A",
+      "address": "0x0057C64A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment between verified debug record and projection routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapDebugAndProjectionAlignment_57C784",
+      "address": "0x0057C784",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment between verified debug record and projection routines.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [

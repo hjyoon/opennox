@@ -413,6 +413,27 @@ class ExecutableSectionCoverageTest(unittest.TestCase):
             "start": "0x00402000", "end": "0x00403000", "padding_bytes_only": False,
         }])
 
+    def test_alignment_uses_complete_identity_instructions(self):
+        base = 0x00402000
+        padding = bytes.fromhex("90 8B FF 8D 49 00 CC 8D A4 24 00 00 00 00")
+        for gap, expected in (
+                (padding, True),
+                (padding[:-1], False),
+                (padding + b"\xc3", False),
+                (bytes.fromhex("8D 49 04"), False),
+                (bytes.fromhex("8B F8"), False)):
+            with self.subTest(gap=gap):
+                code = b"\xc3" + gap + b"\xc3"
+                end = base + len(code)
+                coverage = finder["executable_section_coverage"](CodeImage(base, code),
+                                                                 [(base, base + 1), (end - 1, end)])
+                entry = coverage[0]
+                self.assertEqual(entry["verified_bytes"], 2)
+                self.assertEqual(entry["gaps"][0], {
+                    "start": f"0x{base + 1:08X}", "end": f"0x{end - 1:08X}",
+                    "padding_bytes_only": expected,
+                })
+
 
 class FunctionPointerArgumentTest(unittest.TestCase):
     def callbacks(self, callee, args, source="comparison_callbacks"):

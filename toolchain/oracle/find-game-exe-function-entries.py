@@ -536,6 +536,27 @@ def merge_intervals(intervals):
     return merged
 
 
+def original_alignment_only(raw):
+    """Recognize complete MSVC x86 alignment encodings found between registered ranges."""
+    multi_byte = (
+        b"\x8b\xff",                      # mov edi, edi
+        b"\x8d\x49\x00",                  # lea ecx, [ecx]
+        b"\x8d\xa4\x24\x00\x00\x00\x00",  # lea esp, [esp]
+    )
+    cursor = 0
+    while cursor < len(raw):
+        if raw[cursor] in (0x00, 0x90, 0xCC):
+            cursor += 1
+            continue
+        for instruction in multi_byte:
+            if raw.startswith(instruction, cursor):
+                cursor += len(instruction)
+                break
+        else:
+            return False
+    return True
+
+
 def executable_section_coverage(image, ranges):
     """Measure the union of verified code and data in file-backed executable sections."""
     merged = merge_intervals(ranges)
@@ -555,7 +576,7 @@ def executable_section_coverage(image, ranges):
                 gaps.append({
                     "start": address(cursor),
                     "end": address(lo),
-                    "padding_bytes_only": set(raw) <= {0x00, 0x90, 0xCC},
+                    "padding_bytes_only": original_alignment_only(raw),
                 })
             covered += hi - lo
             cursor = hi

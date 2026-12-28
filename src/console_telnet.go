@@ -25,12 +25,12 @@ var consoleTelnetOutput consoleTelnetCapture
 func init() {
 	consoleMux.Add(&consoleTelnetOutput)
 	noxConsole.Register(&console.Command{Token: "telnet", HelpID: "telnethelp", Flags: console.Server, Sub: []*console.Command{
-		{Token: "on", HelpID: "telnetonhelp", Flags: console.Server, Func: consoleTelnetOn},
-		{Token: "off", HelpID: "telnetoffhelp", Flags: console.Server, Func: consoleTelnetOff},
+		{Token: "on", HelpID: "telnetonhelp", Flags: console.Server, Func: consoleTelnetOn_440EB0},
+		{Token: "off", HelpID: "telnetoffhelp", Flags: console.Server, Func: consoleTelnetOff_440E60},
 	}})
 }
 
-func consoleTelnetOn(_ context.Context, c *console.Console, args []string) bool {
+func consoleTelnetOn_440EB0(_ context.Context, c *console.Console, args []string) bool {
 	if len(args) > 1 {
 		return false
 	}
@@ -71,7 +71,7 @@ func consoleTelnetOn(_ context.Context, c *console.Console, args []string) bool 
 	return true
 }
 
-func consoleTelnetOff(_ context.Context, _ *console.Console, args []string) bool {
+func consoleTelnetOff_440E60(_ context.Context, _ *console.Console, args []string) bool {
 	if len(args) != 0 {
 		return false
 	}

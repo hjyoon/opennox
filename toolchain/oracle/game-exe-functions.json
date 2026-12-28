@@ -10295,6 +10295,20 @@
       "purpose": "Searches the seven mode names and writes the selected flags to the options record."
     },
     {
+      "name": "consoleTelnetOff_440E60",
+      "address": "0x00440E60",
+      "size": 71,
+      "sha256": "f7f6c5dc51f1e149f31c1b8b311366ddb7a49d28571706628e730bd7d159e3d3",
+      "purpose": "Stops the console's Telnet service when the command is available for the current mode."
+    },
+    {
+      "name": "consoleTelnetOn_440EB0",
+      "address": "0x00440EB0",
+      "size": 155,
+      "sha256": "38e39daaa36d1c0ee908ab21edaddba24f6450c300d274266561ee5a88e308c5",
+      "purpose": "Parses the optional listener port and reports the configured Telnet port when the mode permits the command."
+    },
+    {
       "name": "ConsoleEnableMacros_440F50",
       "address": "0x00440F50",
       "size": 59,
@@ -61122,6 +61136,30 @@
       "purpose": "Resets the ending index DWORD at 005D304C to minus one. PE32 file offset 0x178E00."
     },
     {
+      "name": "startTelnetConsole_5797F0",
+      "address": "0x005797F0",
+      "size": 56,
+      "sha256": "a692dadfcafe70fad952de45cdca96762390843792f41075cb6d57a16fadc88a",
+      "purpose": "Chooses the requested or default listener port, starts the service, and records the running state.",
+      "direct_call_site": "0x00440EE6"
+    },
+    {
+      "name": "stopTelnetConsole_579830",
+      "address": "0x00579830",
+      "size": 25,
+      "sha256": "3b6c28d080a66ddd526cc45e1f6986a81769a1758c956ea65d4fa3f0da07519b",
+      "purpose": "Stops an active listener and clears the service running flag.",
+      "direct_call_site": "0x00440E7B"
+    },
+    {
+      "name": "configuredTelnetConsolePort_579850",
+      "address": "0x00579850",
+      "size": 7,
+      "sha256": "882973ede7c0ac2e3b1e64d0a65c375c9bef6addd5a986e2c584cf5dabcf2aa5",
+      "purpose": "Returns the recorded listener port as a 16-bit value.",
+      "direct_call_site": "0x00440F11"
+    },
+    {
       "name": "firstPublishedWaypoint_579860",
       "address": "0x00579860",
       "size": 6,
@@ -70917,6 +70955,30 @@
       "sha256": "04f9626ccd80956a72653c70df759cbdd060628d698a6b12968659f288aad85e",
       "purpose": "Returns the reference to the smaller unsigned setting, selecting the second on equality.",
       "direct_call_site": "0x00573B36"
+    },
+    {
+      "name": "openTelnetListener_578E10",
+      "address": "0x00578E10",
+      "size": 271,
+      "sha256": "114f47b88dfffcedb68cab692fc6bb5592a459e4088604e748945237729e05c7",
+      "purpose": "Creates and configures the original IPv4 listener socket for the text console.",
+      "direct_call_site": "0x00579818"
+    },
+    {
+      "name": "setTelnetListenerState_578F20",
+      "address": "0x00578F20",
+      "size": 10,
+      "sha256": "0002f6bfa3af6ce649b71faa705663b16914c4b2feeac99b3eaaf694c43a38b1",
+      "purpose": "Stores the listener state selected by the socket setup routine.",
+      "direct_call_site": "0x00578EA6"
+    },
+    {
+      "name": "closeTelnetListenerSockets_578F30",
+      "address": "0x00578F30",
+      "size": 139,
+      "sha256": "7bf3ade8533805b0bc9354b09c0c6a6f4cec15fd805f742fea216a8ed6014594",
+      "purpose": "Releases the connected and listener sockets owned by the Telnet console.",
+      "direct_call_site": "0x00579839"
     },
     {
       "name": "HasLegacyTelnetConsoleClients_579740",
@@ -93756,7 +93818,12 @@
       "address": "0x0059EC10",
       "size": 72,
       "sha256": "b8e45902d864a5e9449de80f5d5deac532267fd2795c3c7f741f5835bcdb748e",
-      "purpose": "Original telnet subcommand table read by 00443A20, including the null-name terminator."
+      "purpose": "Original telnet subcommand table read by 00443A20, including the null-name terminator.",
+      "callback_table_stride": 24,
+      "callback_table_offsets": [
+        20
+      ],
+      "callback_table_name_terminated": true
     },
     {
       "name": "rootConsoleCommands_59EC58",

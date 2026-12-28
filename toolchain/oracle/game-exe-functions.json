@@ -14354,6 +14354,13 @@
       "direct_call_site": "0x0045F6B7"
     },
     {
+      "name": "cycleTrapQuickbarOnRepeatedInput_460440",
+      "address": "0x00460440",
+      "size": 102,
+      "sha256": "47ef7220de592d4a554479385ceaa20c22e345da8e4f4d3f360237e5801d0893",
+      "purpose": "Uses input slot six and half the simulation rate to restart or advance trap selection, then updates the active row pointer and sound for rows zero through two."
+    },
+    {
       "name": "SelectQuickbarTrapRow_4604B0",
       "address": "0x004604B0",
       "size": 40,
@@ -14530,6 +14537,13 @@
       "direct_call_site": "0x00460803"
     },
     {
+      "name": "isTrapQuickbarDisplayed_461080",
+      "address": "0x00461080",
+      "size": 6,
+      "sha256": "8972ca3397e87b5fc9e179bf84d17566f20488a4690c504253dc01695b92d9c7",
+      "purpose": "Returns the trap quickbar visibility word used by the open, close and toggle handlers."
+    },
+    {
       "name": "SetClientAbilityAvailability_461090",
       "address": "0x00461090",
       "size": 54,
@@ -14626,6 +14640,13 @@
       "direct_call_site": "0x0045D34B"
     },
     {
+      "name": "saveQuickbarBackup_4613B0",
+      "address": "0x004613B0",
+      "size": 79,
+      "sha256": "1c72c00d81a56568a0ffaf1745dd06ef9593eba1eeb49435b37f73abe76563c2",
+      "purpose": "Copies the spell action ID and cast flags of each of the five-by-five main slots into the backup slots."
+    },
+    {
       "name": "RestoreQuickbarBackup_461400",
       "address": "0x00461400",
       "size": 59,
@@ -14712,6 +14733,13 @@
       "sha256": "562bff5a439f2830dac3151a0c45b519ec8b5e7df8c646bd10302e37524d1050",
       "purpose": "Walk the inventory cells and clear the marker indicating the alternate weapon.",
       "direct_call_site": "0x00461578"
+    },
+    {
+      "name": "beginInventoryWorldTargetOnDragEnd_461A30",
+      "address": "0x00461A30",
+      "size": 78,
+      "sha256": "65092cbd3723c6c6f58a12b9c5374eaa3c4f43e39498bb5abfb02148d79e24f7",
+      "purpose": "On the left-button drag-end event, sets the inventory world-target mode, publishes the grab instruction and captures input on the button's parent window."
     },
     {
       "name": "RemoveDroppedInventoryItem_461A80",
@@ -15060,6 +15088,13 @@
       "sha256": "9a7495f292c6b12e5f10ffba9f47f1963daa2a2b8d454cc28098f8c972d98f52",
       "purpose": "Read the current inventory interaction mode.",
       "direct_call_site": "0x0046BDEE"
+    },
+    {
+      "name": "setInventoryInteractionMode_4675C0",
+      "address": "0x004675C0",
+      "size": 24,
+      "sha256": "d48c2d7e89bda72bfff090c99793975c72b6f957f12ee8815dc594596e74b7f8",
+      "purpose": "Stores the inventory interaction mode and transfers control to the open or close handler for item identification."
     },
     {
       "name": "SetInventoryItemDurability_4675E0",
@@ -20836,11 +20871,12 @@
       "purpose": "Shows or hides the weapon HUD stored at PE32 006D7BD0."
     },
     {
-      "name": "closeInventoryIdentify_462740_call_467650",
+      "name": "showInventoryRepair_467650",
       "address": "0x00467650",
-      "size": 5,
-      "sha256": "9651b8f9665185a04fd33228f9def5651f862d2fed78acaa58a3f73e2c166923",
-      "purpose": "an exact decoded direct rel32 call from inventory event handling to the inventory-identify closer at 00462740"
+      "size": 40,
+      "sha256": "0d0a7401de58964fba3530b401418cc3c1b9dc2fe458728f5f6aa635db0ebf20",
+      "purpose": "Closes identification, enters the shop's repair mode, sets the repair cursor and opens the inventory tray if needed.",
+      "direct_call_site": "0x004785DF"
     },
     {
       "name": "syncAlternateWeaponSelection_467750",
@@ -91599,6 +91635,94 @@
       "size": 2,
       "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
       "purpose": "Alignment in the original General tab code.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_460432",
+      "address": "0x00460432",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "Alignment next to a verified quickbar or inventory routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4604A6",
+      "address": "0x004604A6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Alignment next to a verified quickbar or inventory routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_461073",
+      "address": "0x00461073",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "Alignment next to a verified quickbar or inventory routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_461086",
+      "address": "0x00461086",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Alignment next to a verified quickbar or inventory routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4613AA",
+      "address": "0x004613AA",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "Alignment next to a verified quickbar or inventory routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4613FF",
+      "address": "0x004613FF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Alignment next to a verified quickbar or inventory routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_461A2F",
+      "address": "0x00461A2F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Alignment next to a verified quickbar or inventory routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_461A7E",
+      "address": "0x00461A7E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Alignment next to a verified quickbar or inventory routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4675B6",
+      "address": "0x004675B6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Alignment next to a verified quickbar or inventory routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4675D8",
+      "address": "0x004675D8",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Alignment next to a verified quickbar or inventory routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_467678",
+      "address": "0x00467678",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Alignment next to a verified quickbar or inventory routine.",
       "executable_section": true
     }
   ],

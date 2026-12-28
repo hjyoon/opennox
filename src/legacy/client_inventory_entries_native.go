@@ -93,7 +93,7 @@ func sub_4675E0(code C.int, current, maximum C.short) C.short {
 }
 
 //export sub_467650
-func sub_467650() C.int { return C.int(showInventoryRepair()) }
+func sub_467650() C.int { return C.int(showInventoryRepair_467650()) }
 
 //export sub_4676D0
 func sub_4676D0(code C.int) *C.nox_drawable {

@@ -116,7 +116,7 @@ func clientShopWindowInput(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventRes
 	return gui.RawEventResp(handleShopStockPointer_478650(ev.EventCode(), packed))
 }
 
-func showInventoryRepair() int32 {
+func showInventoryRepair_467650() int32 {
 	closeInventoryIdentify_462740()
 	inventoryOwner.interactionMode_6D4A9C = inventoryShopMode
 	GetClient().Nox_client_setCursorType(8)
@@ -152,7 +152,7 @@ func handleShopEvent_478480(event int, sender, value uintptr) int {
 		}
 	case 3803:
 		if clientUIWords.shopActive_6E0914 != 0 {
-			showInventoryRepair()
+			showInventoryRepair_467650()
 			clientUIWords.shopMode_6E0918 = ShopModeRepair
 		}
 	case 3804:

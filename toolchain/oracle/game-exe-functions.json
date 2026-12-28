@@ -10342,6 +10342,13 @@
       "purpose": "Send MSG_OUTGOING_CLIENT, wait for its sequence, then poll without hooks before clearing queue kind 0. PE32 file offset 0x03CB50."
     },
     {
+      "name": "pollClientStreamAndCheckWestwoodTimeout_43CBB0",
+      "address": "0x0043CBB0",
+      "size": 161,
+      "sha256": "60587f7d2ed0395b0bdf55575af7671a92d81dbd2b5c30842c300191e8c26f4a",
+      "purpose": "Receive pending data, sample a ping at 2 seconds, service reliable retries and report a Westwood timeout after a nonzero receive timestamp ages past 20 seconds."
+    },
+    {
       "name": "CloseClientConnection_43CC80",
       "address": "0x0043CC80",
       "size": 25,
@@ -10386,6 +10393,13 @@
       "size": 5,
       "sha256": "616606b71d98bd07ceba72f3ca5abee4e180edfae7b45d8990287a8096d2d006",
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
+    },
+    {
+      "name": "pollClientStreamReceiveStatus_43CFD0",
+      "address": "0x0043CFD0",
+      "size": 27,
+      "sha256": "8b663fee3a87ec0c306979d67a80f1c832f815b6666f560ea52983adb814ebaa",
+      "purpose": "Poll the current client stream and return whether the receive function returned a value other than minus one."
     },
     {
       "name": "waitForInitialMapAnnouncement_43CFF0",
@@ -36903,6 +36917,13 @@
       "size": 104,
       "sha256": "86c0317e46c1c6184be45e6e1ef8184a6158af0f00d64afc2ed0e7a055c0b197",
       "purpose": "Prepare the game stream options, including the 2048-byte buffer and host callbacks, before opening the listener."
+    },
+    {
+      "name": "dispatchHostStreamPayload_4DEC30",
+      "address": "0x004DEC30",
+      "size": 30,
+      "sha256": "6c0788c131af12ad75785226bdd38226b8a2f3d71097521414048b8d20d00993",
+      "purpose": "Convert the stream slot into a player index, pass the payload to the host message decoder and return success."
     },
     {
       "name": "SendPlayerServerClose_4DEC50",
@@ -67174,6 +67195,13 @@
       "purpose": "Refreshes the millisecond clock, takes a sweep after 1000ms and visits stream queues in slot order."
     },
     {
+      "name": "readLobbyDiscoveryActive_555100",
+      "address": "0x00555100",
+      "size": 6,
+      "sha256": "73983cfad22232354c97de24faa6c9d769ad380e7fda16d7fa6494486bb2793f",
+      "purpose": "Read the active flag set on successful lobby socket startup and cleared on socket shutdown."
+    },
+    {
       "name": "seedCRTRandom_555110",
       "address": "0x00555110",
       "size": 12,
@@ -73648,6 +73676,20 @@
       "size": 310,
       "sha256": "343102773384844e91dc4b82a54b35bf6f95bde570100cae6b8c793337468d1b",
       "purpose": "Services pending game stream work on the main loop, including timed connection probes and queue maintenance. Registered by the main-loop callback call at 0x005520B7."
+    },
+    {
+      "name": "sendLegacySpeedProbe_552F20",
+      "address": "0x00552F20",
+      "size": 174,
+      "sha256": "f6e42beadf3a8573f0ad008bb12741a961048e531457b48b8550210953fe6870",
+      "purpose": "Select the peer or a listener's active children, increment each probe sequence and queue a two-byte speed probe using the stream clock."
+    },
+    {
+      "name": "queryLegacyStreamSocketReadableBytes_552FD0",
+      "address": "0x00552FD0",
+      "size": 43,
+      "sha256": "c57dff96d2e92bd9ff8ef2c93460f2ffa07e8fe41b1d7f4fffb7e431f7788f57",
+      "purpose": "Ask Winsock for the stream socket's readable byte count and return minus one on failure."
     },
     {
       "name": "AllocateGameStreamPeerResources_553000",

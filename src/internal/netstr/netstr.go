@@ -28,8 +28,8 @@ const (
 	codeErr2           = netmsg.Op(0x02)
 	code3              = netmsg.Op(0x03)
 	codeAlreadyJoined4 = netmsg.Op(0x04)
-	code5              = netmsg.Op(0x05)
-	code7              = netmsg.Op(0x07)
+	codeSpeedProbe     = netmsg.Op(0x05) // GAME.EXE 00552F74 constructs the probe.
+	codeSpeedProbeAck  = netmsg.Op(0x07) // GAME.EXE 005534AB sets the reply opcode.
 	code9              = netmsg.Op(0x09)
 	code37             = netmsg.Op(0x25)
 	code38             = netmsg.Op(0x26)

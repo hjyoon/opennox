@@ -413,12 +413,7 @@ func (ns *Conn) processSpeedResponse_5534C5(ns2 *Conn, out []byte) int {
 	}
 	out[0] = byte(netmsg.MSG_SPEED)
 	binary.LittleEndian.PutUint32(out[1:], uint32(speed))
-	// TODO: these two were sending hook payload from either ns1 or ns4
-	if ns.id == -1 {
-		ns.callOnReceive(ns2, out[:5])
-	} else {
-		ns.callOnReceive(ns2, out[:5])
-	}
+	ns.callOnReceive(ns2, out[:5])
 	return 0
 }
 
@@ -582,19 +577,19 @@ func (ns *Conn) processLegacyStreamDatagram_553210(packet []byte, out []byte, da
 		case codeAlreadyJoined4:
 			ns.id = -13
 			ns.g.Responded = true
-		case code5:
+		case codeSpeedProbe:
 			if len(packetCur) < 4 {
 				return 0
 			}
 			v := binary.LittleEndian.Uint32(packetCur[:4])
 			out[0] = ns.xorKey
 			out[1] = 0
-			out[2] = byte(code7)
+			out[2] = byte(codeSpeedProbeAck)
 			binary.LittleEndian.PutUint32(out[3:], v)
 			return 7
 		case netmsg.MSG_CLIENT_PING:
 			return ns.processClientPing_553359(pid.Get(), out, packetCur, datagram.replied)
-		case code7:
+		case codeSpeedProbeAck:
 			return ns.processSpeedResponse_5534C5(pid.Get(), out)
 		case netmsg.MSG_CLIENT_PONG:
 			return ns.processClientPong_5533C1(pid.Get(), out, packetCur, datagram.arrived)

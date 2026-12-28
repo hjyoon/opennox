@@ -33811,6 +33811,14 @@
       "purpose": "Resolve reciprocal elevator and shaft links and select the first pending transporter matching the stored map extent."
     },
     {
+      "name": "UnlinkActiveWorldObject_4DAFD0",
+      "address": "0x004DAFD0",
+      "size": 96,
+      "sha256": "dfff0394a53afb907998b5d18aa5ca95a6cfe6184d57e1565bbb8a0788920732",
+      "purpose": "Clear active membership and update the world list links and head.",
+      "direct_call_site": "0x00527B50"
+    },
+    {
       "name": "ClearPendingWorldObjects_4DB030",
       "address": "0x004DB030",
       "size": 83,
@@ -51635,6 +51643,21 @@
       "direct_call_site": "0x00522C86"
     },
     {
+      "name": "RemovePublishedMapgenWaypoint_51D1E0",
+      "address": "0x0051D1E0",
+      "size": 136,
+      "sha256": "8a085e47aa89cb88e25cfc57d1c26fb7cf41801c9b9bdb57d776ea40add4b822",
+      "purpose": "Require published membership, remove typed inbound links and release the waypoint.",
+      "direct_call_site": "0x0051D2A8"
+    },
+    {
+      "name": "RemoveMapgenWaypointAtPosition_51D270",
+      "address": "0x0051D270",
+      "size": 68,
+      "sha256": "4765dbe4097542493d0fe2d6b2df7205d43e5d26ed4e5b69f9fbde28e90c5d2f",
+      "purpose": "Transform the coordinates, find the published waypoint near them and remove it."
+    },
+    {
       "name": "LinkMapgenWaypointsWithCurrentKind_51D2C0",
       "address": "0x0051D2C0",
       "size": 25,
@@ -51643,12 +51666,27 @@
       "direct_call_site": "0x0051D42E"
     },
     {
+      "name": "UnlinkMapgenWaypointsWithCurrentKind_51D2E0",
+      "address": "0x0051D2E0",
+      "size": 25,
+      "sha256": "aa0673dedda0322a98be564d90a6ed7a64d0a175373bd9ab6e07ea1b3014d682",
+      "purpose": "Remove a directed waypoint link of the currently selected kind."
+    },
+    {
       "name": "AppendMapgenWaypointLink_51D300",
       "address": "0x0051D300",
       "size": 110,
       "sha256": "5f49a60980eddf876b3bf7795091f09b1fa5613296083bf310153dcce0f8c878",
       "purpose": "Adds a target waypoint and link kind if the source has capacity and the original duplicate checks permit it.",
       "direct_call_site": "0x0051D177"
+    },
+    {
+      "name": "RemoveTypedMapgenWaypointLink_51D370",
+      "address": "0x0051D370",
+      "size": 123,
+      "sha256": "dcf62b72788fc06a7d96ca00fb3c10bb03b38d7e0fcc9a7922a6890a69f071bf",
+      "purpose": "Remove the first matching destination and link kind and compact the remaining entries.",
+      "direct_call_site": "0x0051D22E"
     },
     {
       "name": "LinkMapgenWaypointPositions_51D3F0",
@@ -53400,6 +53438,34 @@
       "direct_call_site": "0x005273CA"
     },
     {
+      "name": "SetMapgenWallTile_5277D0",
+      "address": "0x005277D0",
+      "size": 107,
+      "sha256": "9157120957cdff8445dc82a882b26dbbb11f45f676dd032c76f3d1e61d7d349a",
+      "purpose": "Set the wall tile and clear the old variation if it is out of range for that tile."
+    },
+    {
+      "name": "SetMapgenWallDirection_527840",
+      "address": "0x00527840",
+      "size": 102,
+      "sha256": "37abc2ec603f130ee5f5b0260ad1b4467a36f5d4dadea4887f6afc3560f9ba5f",
+      "purpose": "Set the wall direction and clear the old variation if it is out of range for that direction."
+    },
+    {
+      "name": "SetMapgenWallVariation_5278B0",
+      "address": "0x005278B0",
+      "size": 98,
+      "sha256": "6ca93276ed6b2dbb4b6627112f3d1e7bdb29d5f7ac4007657508ba4655cd7338",
+      "purpose": "Set the selected variation if it is below the wall definition's variation count."
+    },
+    {
+      "name": "LookupMapgenObjectTypeByName_527920",
+      "address": "0x00527920",
+      "size": 21,
+      "sha256": "b4a65c1ebceb37f18164e6460e1b4e3cf18ce01b151eb19ebdfb331723f7dac6",
+      "purpose": "Resolve an object type name and return minus one for a missing type."
+    },
+    {
       "name": "GetMapgenObjectTypeID_527940",
       "address": "0x00527940",
       "size": 64,
@@ -53435,6 +53501,35 @@
       "size": 115,
       "sha256": "4bc4fd874a5c05464de305048d568d48bd862169591c6d67768961a1462e151d",
       "purpose": "original map-generation object placement suffix; together with the preserved Door identity comparison and the other segment seals the complete 240-byte body without overlapping prior records"
+    },
+    {
+      "name": "RemoveMapgenObjectAtPosition_527B00",
+      "address": "0x00527B00",
+      "size": 104,
+      "sha256": "da0d7b63b4025ff09e419f59f74fa2c1b546c3b8ada0f88a7fbd4172dfc60ec6",
+      "purpose": "Transform the coordinates and release the nearest object in range."
+    },
+    {
+      "name": "FindNearestMapgenWorldObject_527B70",
+      "address": "0x00527B70",
+      "size": 107,
+      "sha256": "f6f180124f5499d9cb9e959af3978bfd3507d658136cc4fa4665524cef63016b",
+      "purpose": "Find the first closest world object below a squared distance limit using integral positions.",
+      "direct_call_site": "0x00527B3C"
+    },
+    {
+      "name": "RemoveMapgenObjectByPointer_527BE0",
+      "address": "0x00527BE0",
+      "size": 35,
+      "sha256": "294ec3bc2a2c4dfacdcb4140d80bb272a058bc6073cca0998f281284a5b20e5c",
+      "purpose": "Unlink a non-null object from the world and release it."
+    },
+    {
+      "name": "FindMapgenObjectAtPosition_527C10",
+      "address": "0x00527C10",
+      "size": 72,
+      "sha256": "73408a91161fc1fce7ccbda1c4e6735537bfab5ac0b22dc14e0c100d97dff2c1",
+      "purpose": "Transform the coordinates and look up the nearest world object in range."
     },
     {
       "name": "OrientMapgenObject_527C60",
@@ -61759,6 +61854,21 @@
       "size": 84,
       "sha256": "ace7df5ed0a6f0bc6fc1fb6ca4efbf27f1d875e08d2ac2d31c07484fa708d136",
       "purpose": "Selects the next better waypoint within the squared radius of 100 using the x87 C0 result and a binary32 best-distance store. PE32 file offset 0x179AD0."
+    },
+    {
+      "name": "UnpublishAndFreeWaypoint_579B30",
+      "address": "0x00579B30",
+      "size": 194,
+      "sha256": "1c95d575260068b94fe0bbf21ef7229498824a8465dd6e0d2efa57cc778ab4f6",
+      "purpose": "Remove inbound links, unlink the waypoint and remove its host spatial registration before releasing it.",
+      "direct_call_site": "0x0051D258"
+    },
+    {
+      "name": "FreePublishedWaypointList_579C00",
+      "address": "0x00579C00",
+      "size": 50,
+      "sha256": "07ec037b019fd533e23ad277229689f8f11cb2f4f788e2d1031c9b573f536c32",
+      "purpose": "Release the published waypoint list and clear its head."
     },
     {
       "name": "publishedWaypointByIndex_579C40",
@@ -96968,6 +97078,158 @@
       "size": 11,
       "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
       "purpose": "NOP alignment after the original MCI playback completion predicate.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_5277CB",
+      "address": "0x005277CB",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_52783B",
+      "address": "0x0052783B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_5278A6",
+      "address": "0x005278A6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_527912",
+      "address": "0x00527912",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_527935",
+      "address": "0x00527935",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_527B68",
+      "address": "0x00527B68",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_527BDB",
+      "address": "0x00527BDB",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_527C03",
+      "address": "0x00527C03",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_527C58",
+      "address": "0x00527C58",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_51D1D3",
+      "address": "0x0051D1D3",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_51D268",
+      "address": "0x0051D268",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_51D2B4",
+      "address": "0x0051D2B4",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_51D2D9",
+      "address": "0x0051D2D9",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_51D2F9",
+      "address": "0x0051D2F9",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_51D36E",
+      "address": "0x0051D36E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_51D3EB",
+      "address": "0x0051D3EB",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_579B24",
+      "address": "0x00579B24",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_579BF2",
+      "address": "0x00579BF2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapEditorRoutineAlignment_579C32",
+      "address": "0x00579C32",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment between the original map editing routines.",
       "executable_section": true
     }
   ],

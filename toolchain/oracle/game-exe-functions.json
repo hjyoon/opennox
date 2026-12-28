@@ -76508,6 +76508,38 @@
       "sha256": "1924df1f438990e14dffcb3cd50723404527294f17619852aaeed9fc7fd01e11",
       "purpose": "Checks the installed SKU and Quest map directory and dispatches migration for an older product code.",
       "direct_call_site": "0x004014B0"
+    },
+    {
+      "name": "decodeFramedWestwoodListingBytes_4255F0",
+      "address": "0x004255F0",
+      "size": 136,
+      "sha256": "72e4e5b0bd937826ce1c506b6ef8a5196da251bb91d73b64e9b6f268b8b47d24",
+      "purpose": "Decodes a fixed number of data bits past the legacy framing markers and returns the resulting byte count.",
+      "direct_call_site": "0x0043AD69"
+    },
+    {
+      "name": "decodeFramedWestwoodWideChatText_425680",
+      "address": "0x00425680",
+      "size": 136,
+      "sha256": "05502ac445e705edb420236b6ccca79e0ddbc0a36e4e30d24f5d9efabf38cab0",
+      "purpose": "Decodes marked wide chat text and stops when the scanned output contains an aligned wide terminator.",
+      "direct_call_site": "0x00448660"
+    },
+    {
+      "name": "hasAlignedWideTextTerminator_425710",
+      "address": "0x00425710",
+      "size": 71,
+      "sha256": "b87dc151964eb9c5c2f7d5cc56394d26ce960ac975aca3420385a40f6f497f71",
+      "purpose": "Checks a byte span for a zero wide code unit at an even byte offset.",
+      "direct_call_site": "0x004256F6"
+    },
+    {
+      "name": "sendGameStreamSocketDatagram_551F90",
+      "address": "0x00551F90",
+      "size": 118,
+      "sha256": "1b4e5c835f7fdbfa7753e7fcd7804d23850458bb83935506bcb5b461f3aa7cb8",
+      "purpose": "Sends a legacy game datagram to the supplied endpoint, using the send mode of the matching peer when one is present.",
+      "direct_call_site": "0x0055231C"
     }
   ],
   "data": [

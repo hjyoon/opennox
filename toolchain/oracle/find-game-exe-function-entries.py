@@ -211,6 +211,40 @@ def merge_intervals(intervals):
     return merged
 
 
+def executable_section_coverage(image, ranges):
+    """Measure the union of verified code and data in file-backed executable sections."""
+    merged = merge_intervals(ranges)
+    result = []
+    for section in image.sections:
+        if not section.executable or section.size == 0:
+            continue
+        end = section.start + section.size
+        spans = [(max(lo, section.start), min(hi, end))
+                 for lo, hi in merged if lo < end and hi > section.start]
+        cursor = section.start
+        gaps = []
+        covered = 0
+        for lo, hi in spans + [(end, end)]:
+            if cursor < lo:
+                raw = image.read(cursor, lo - cursor)
+                gaps.append({
+                    "start": address(cursor),
+                    "end": address(lo),
+                    "padding_bytes_only": set(raw) <= {0x00, 0x90, 0xCC},
+                })
+            covered += hi - lo
+            cursor = hi
+        result.append({
+            "name": section.name,
+            "start": address(section.start),
+            "end": address(end),
+            "bytes": section.size,
+            "verified_bytes": covered,
+            "gaps": gaps,
+        })
+    return result
+
+
 def immediate(insn):
     if insn.operands and insn.operands[0].type == X86_OP_IMM:
         return insn.operands[0].imm & 0xFFFFFFFF
@@ -509,6 +543,7 @@ class EntrySearch:
         self.entries = defaultdict(lambda: defaultdict(set))
         self.names = defaultdict(list)
         self.code = []
+        self.executable_data = []
         self.sealed_tables = {}
         self.sealed_readonly_data = {}
         self.sealed_msvc_vtables = {}
@@ -534,10 +569,13 @@ class EntrySearch:
         for record in manifest["data"]:
             executable = record.get("executable_section", False)
             start, data = range_bytes(image, record, executable)
-            if executable and EXECUTABLE_READ_VIEWS.get(start) != (len(data), record["sha256"]):
-                ranges.append((start, start + len(data)))
-                if len(data) % 4 == 0 and 8 <= len(data) <= 1024:
-                    self.sealed_tables[start] = struct.unpack(f"<{len(data) // 4}I", data)
+            if executable:
+                span = (start, start + len(data))
+                self.executable_data.append(span)
+                if EXECUTABLE_READ_VIEWS.get(start) != (len(data), record["sha256"]):
+                    ranges.append(span)
+                    if len(data) % 4 == 0 and 8 <= len(data) <= 1024:
+                        self.sealed_tables[start] = struct.unpack(f"<{len(data) // 4}I", data)
             section = image.section(start, len(data))
             if not executable and not section.writable and 12 <= len(data) <= 768 and len(data) % 12 == 0:
                 self.sealed_readonly_data[start] = data
@@ -1112,6 +1150,7 @@ class EntrySearch:
             })
         return {
             "entries": entries,
+            "executable_section_coverage": executable_section_coverage(self.image, self.code + self.executable_data),
             "possible_tail_entries": {
                 address(dest): [address(site) for site in sorted(sites)]
                 for dest, sites in sorted(self.jumps.items())
@@ -1167,6 +1206,8 @@ def main():
     unregistered = [row for row in entries if not row["registered_names"]]
     print(f"Referenced entry addresses: {len(entries)} ({len(unregistered)} with no registered start)")
     print(f"Referenced addresses with a registered start: {len(entries) - len(unregistered)}/{len(entries)}")
+    for section in report["executable_section_coverage"]:
+        print(f"Verified {section['name']} bytes: {section['verified_bytes']}/{section['bytes']}")
     print(f"Spatial callback addresses: {sum('spatial_callbacks' in row['references'] for row in entries)}")
     print(f"Comparator callback addresses: {sum('comparison_callbacks' in row['references'] for row in entries)}")
     print(f"Global callback addresses: {sum('global_callbacks' in row['references'] for row in entries)}")

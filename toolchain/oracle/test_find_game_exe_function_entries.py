@@ -96,6 +96,54 @@ class CodeImage:
         return self.data[offset:offset + size]
 
 
+class ExecutableSectionCoverageTest(unittest.TestCase):
+    def test_overlapping_code_and_executable_data_count_once(self):
+        base = 0x00402000
+        image = CodeImage(base, bytes.fromhex("CC C3 90 90 90 90 90 90 90 90 AB 90 90 CC"))
+        readonly = finder["Section"](".rdata", 0x00403000, 4, len(image.data), False, 4)
+        image.sections.append(readonly)
+        image.data += b"name"
+        secondary = finder["Section"]("secondary", 0x00404000, 4, len(image.data), True, 16)
+        image.sections.append(secondary)
+        image.data += bytes.fromhex("C3 00 90 CC")
+
+        def record(name, start, size, **fields):
+            return {"name": name, "address": f"0x{start:08X}", "size": size,
+                    "sha256": hashlib.sha256(image.read(start, size)).hexdigest(), **fields}
+
+        view = record("instruction_data_view", base + 5, 5, executable_section=True)
+        manifest = {
+            "functions": [record("entry", base + 1, 5), record("overlap", base + 4, 4),
+                          record("secondary_entry", secondary.start, 1)],
+            "data": [view, record("table", base + 12, 2, executable_section=True),
+                     record("readonly", readonly.start, readonly.size)],
+        }
+        read_views = {base + 5: (view["size"], view["sha256"])}
+        with patch.dict(finder["EXECUTABLE_READ_VIEWS"], read_views, clear=True):
+            sections = finder["EntrySearch"](image, manifest).report()["executable_section_coverage"]
+        self.assertEqual(sections, [{
+            "name": ".text", "start": "0x00402000", "end": "0x00403000",
+            "bytes": 0x1000, "verified_bytes": 11,
+            "gaps": [
+                {"start": "0x00402000", "end": "0x00402001", "padding_bytes_only": True},
+                {"start": "0x0040200A", "end": "0x0040200C", "padding_bytes_only": False},
+                {"start": "0x0040200E", "end": "0x00403000", "padding_bytes_only": True},
+            ],
+        }, {
+            "name": "secondary", "start": "0x00404000", "end": "0x00404004",
+            "bytes": 4, "verified_bytes": 1,
+            "gaps": [{"start": "0x00404001", "end": "0x00404004", "padding_bytes_only": True}],
+        }])
+
+    def test_missing_ranges_cover_the_whole_unregistered_section(self):
+        image = CodeImage(0x00402000, b"\xc3")
+        sections = finder["executable_section_coverage"](image, [])
+        self.assertEqual(sections[0]["verified_bytes"], 0)
+        self.assertEqual(sections[0]["gaps"], [{
+            "start": "0x00402000", "end": "0x00403000", "padding_bytes_only": False,
+        }])
+
+
 class FunctionPointerArgumentTest(unittest.TestCase):
     def callbacks(self, callee, args, source="comparison_callbacks"):
         base = 0x00566000

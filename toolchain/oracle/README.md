@@ -48,6 +48,8 @@
 
 Python 3과 Capstone으로 검증 범위의 분기와 직접 호출, 원본 등록표와 창·공간 검색·비교 콜백, PE 진입점을 다시 읽는다. Capstone 5.0.6으로 검증했다. `--json`을 지정하면 출처 주소와 등록 이름을 지정한 새 파일에 기록한다.
 
+`executable_section_coverage`는 PE의 각 실행 섹션에서 파일에 저장된 바이트와, 해시를 검증한 코드·데이터가 덮는 바이트를 집계한다. 겹치는 범위는 한 번만 센다. `gaps`의 끝 주소는 범위에 포함되지 않는다. `00`·`90`·`CC` 바이트만 있는 구간은 패딩 후보로 표시한다. 실행 섹션 단위의 검증 범위를 참조 주소 집계와 함께 볼 수 있다.
+
 ```sh
 python3 toolchain/oracle/find-game-exe-function-entries.py \
     --exe ../Nox/GAME.EXE --json /tmp/game-exe-entry-report.json

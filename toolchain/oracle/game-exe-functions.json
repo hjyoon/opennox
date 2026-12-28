@@ -1899,6 +1899,13 @@
       "purpose": "Tests a point against the diagonal regions for the selected floor edge shape."
     },
     {
+      "name": "seedCRTRandom_411B80",
+      "address": "0x00411B80",
+      "size": 12,
+      "sha256": "9156898dc32cad0aa7fadf72f26d62195d28de96c83ed2d64e44263f154938d3",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x962 and restore the argument stack."
+    },
+    {
       "name": "ParseEquipmentDescription_411B90",
       "address": "0x00411B90",
       "size": 171,
@@ -2174,6 +2181,13 @@
       "size": 3,
       "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
       "purpose": "the exact three NOP bytes separating item-enchantment tooltip lookup from the debug assertion stub at 004134C0"
+    },
+    {
+      "name": "seedCRTRandom_4134C0",
+      "address": "0x004134C0",
+      "size": 12,
+      "sha256": "7d63aa01054afc1e850b1e1710242ef138d8157d373398d9f0ddac05f2d148a5",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x963 and restore the argument stack."
     },
     {
       "name": "InitStartupPauseState_4134D0",
@@ -2462,6 +2476,20 @@
       "direct_call_site": "0x00401609"
     },
     {
+      "name": "seedCRTRandom_4157A0",
+      "address": "0x004157A0",
+      "size": 12,
+      "sha256": "e61e77f46b6bc60c7f351f9f2468aea7dc79b681a43234b9f10dbe1470c7121d",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x9E1 and restore the argument stack."
+    },
+    {
+      "name": "seedCRTRandom_4157B0",
+      "address": "0x004157B0",
+      "size": 12,
+      "sha256": "b2b1499b7e2beba44af4728ae338550b13b2b07ab39d903d910564e9ddae5253",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x964 and restore the argument stack."
+    },
+    {
       "name": "InitializeWeaponTypeTable_4157C0",
       "address": "0x004157C0",
       "size": 87,
@@ -2548,6 +2576,20 @@
       "sha256": "174ec64719e76e0ee769ac36c54c108b9d9a2220aa57c950d95924bcad4a0709",
       "purpose": "Finds the weapon table entry associated with the supplied title.",
       "direct_call_site": "0x00442D88"
+    },
+    {
+      "name": "seedCRTRandom_415A90",
+      "address": "0x00415A90",
+      "size": 12,
+      "sha256": "bd44acb53d4b9b41f167bf664e1e016d4cd01d138a128f2a868690539be902ab",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x965 and restore the argument stack."
+    },
+    {
+      "name": "seedCRTRandom_415AA0",
+      "address": "0x00415AA0",
+      "size": 12,
+      "sha256": "e77966a924546c18c0912545d0cfa115db7417ad235f605aa45bbaa7e5869fcd",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x960 and restore the argument stack."
     },
     {
       "name": "InitializeArmorTypeTable_415AB0",
@@ -2652,6 +2694,13 @@
       "sha256": "b2f27e48101283edb780cfdc5d6d7fb31d046e634add43a2bfb3ed11b7eb75d9",
       "purpose": "Finds the armor table entry associated with the supplied title.",
       "direct_call_site": "0x00442F18"
+    },
+    {
+      "name": "seedCRTRandom_415F20",
+      "address": "0x00415F20",
+      "size": 12,
+      "sha256": "e1d04f0a61169d6b56142e5ec15796e60041cb1fe3503c7df59f9db32e8c3923",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x961 and restore the argument stack."
     },
     {
       "name": "writeReplayLogicIndex_415F30",
@@ -2993,6 +3042,13 @@
       "purpose": "Calculate the signed low-DWORD delay from the original millisecond scale and call Sleep only when positive."
     },
     {
+      "name": "seedCRTRandom_416E20",
+      "address": "0x00416E20",
+      "size": 12,
+      "sha256": "6efbc961c88738cd2efbab458ed359d19ae1dadb854d2751880b1b85a3884252",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x9D8 and restore the argument stack."
+    },
+    {
       "name": "ClearPlayerInfoRecords_416E30",
       "address": "0x00416E30",
       "size": 17,
@@ -3103,6 +3159,13 @@
       "sha256": "8bbdbd1b6a51e7c6dee29a287c2e01b83134955f2c69119cbdaeb174df09b3a7",
       "purpose": "Applies the unequip update and releases the relevant client appearance state.",
       "direct_call_site": "0x004908A0"
+    },
+    {
+      "name": "seedCRTRandom_417C50",
+      "address": "0x00417C50",
+      "size": 12,
+      "sha256": "7e968c9d5c577e4d8368d917ebec55735124b1c3491e6ea137779d857dd19929",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x9D9 and restore the argument stack."
     },
     {
       "name": "ResetSessionTeamTable_417C60",
@@ -4890,6 +4953,20 @@
       "sha256": "6689d1d27444fd4ebe791be01134d70c90303ead5adcee2d405b33fd76f44393",
       "purpose": "Returns the active file handle used by the map transfer.",
       "direct_call_site": "0x004F5550"
+    },
+    {
+      "name": "seedCRTRandom_426FF0",
+      "address": "0x00426FF0",
+      "size": 12,
+      "sha256": "c79f041d6cc00a8c33e24e902ffb3520be6f0c9f0fdd45413ea91ade8efe1b4c",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x9C5 and restore the argument stack."
+    },
+    {
+      "name": "seedCRTRandom_427000",
+      "address": "0x00427000",
+      "size": 12,
+      "sha256": "a3c3ea17e124442de76442ecda2fd90a468d53655a8208290141282801ca45b5",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x9DA and restore the argument stack."
     },
     {
       "name": "FieldGuideIDByName_427010",
@@ -6712,6 +6789,13 @@
       "direct_call_site": "0x00433CB7"
     },
     {
+      "name": "seedCRTRandom_4355A0",
+      "address": "0x004355A0",
+      "size": 12,
+      "sha256": "16574afb8c6a5cd4c3f67aeea40e8eb9ace138cf1b90fcafdc3097df93148357",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0xA28 and restore the argument stack."
+    },
+    {
       "name": "SetCameraShakeIntensity_4355B0",
       "address": "0x004355B0",
       "size": 10,
@@ -6921,6 +7005,13 @@
       "sha256": "56b7bb361cb1715012f19af45488a3c94b8269cb06eb55ace7136e51cbf461ed",
       "purpose": "Tests the observer bit in the local client's player record.",
       "direct_call_site": "0x00471C17"
+    },
+    {
+      "name": "seedCRTRandom_437310",
+      "address": "0x00437310",
+      "size": 12,
+      "sha256": "eb0ba12b1df8cee838298097a6ac540fc8b88ea663d66f8c5302b6b9c120967d",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0xA29 and restore the argument stack."
     },
     {
       "name": "UpdateWOLMapRowIcon_437320",
@@ -7390,6 +7481,13 @@
       "size": 17,
       "sha256": "6ed976f17118c80253abc72ddf922e02ec71cbd762cfca439e9ac654f1242469",
       "purpose": "Unchanged original color-light direction checkpoint: acos-spill; gameplay precision53/chop with CRT acos temporarily selecting nearest; checked static lookup and process math-error policy boundaries are documented in the fixture."
+    },
+    {
+      "name": "seedCRTRandom_419E00",
+      "address": "0x00419E00",
+      "size": 12,
+      "sha256": "a500f77331b7cb3b938785f63e9f1cbfd0cea6d067ccc8d6fbf01b503b3b3a12",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x9CE and restore the argument stack."
     },
     {
       "name": "setPlayerSaveLoading_419E10",
@@ -8029,6 +8127,13 @@
       "purpose": "version-3 floor codec: fixed128 tile scans, row-major four-DWORD header, flag/count bytes, 16-byte scalar nodes, selected-region parity and original row coordinates"
     },
     {
+      "name": "seedCRTRandom_4243E0",
+      "address": "0x004243E0",
+      "size": 12,
+      "sha256": "901df7de31c10878d20c044907e3c720425d2ec6152138bddef1f38291c799e7",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x9DE and restore the argument stack."
+    },
+    {
       "name": "findSpellIDByName_4243F0",
       "address": "0x004243F0",
       "size": 97,
@@ -8083,6 +8188,20 @@
       "size": 5,
       "sha256": "498eee6fd8c563ff4b24589df59e9556da308c827591c7b14b278abc997310fb",
       "purpose": "the exact decoded direct rel32 call at 00424CCE targeting unit buff membership testing at 004FF350"
+    },
+    {
+      "name": "seedCRTRandom_424D60",
+      "address": "0x00424D60",
+      "size": 12,
+      "sha256": "13cbcbeb7cbe9901e5df8c3ca8678ad982d9dcf6856fbc77ea4108f5a4c4db1a",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x9DF and restore the argument stack."
+    },
+    {
+      "name": "seedCRTRandom_424D70",
+      "address": "0x00424D70",
+      "size": 12,
+      "sha256": "54ebac59bf24ac9e5e8bc8ed3828ab69bbec4cf258717fb6302a09ffcd1bc42b",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x91A and restore the argument stack."
     },
     {
       "name": "abilityIDByName_424D80",
@@ -8174,6 +8293,13 @@
       "size": 19,
       "sha256": "a1529e47ad181f79032b41717cd8dd039804380374d38e22eb1b3b9266775e4b",
       "purpose": "Return the address after the count words of the 27 twelve-byte game data buckets."
+    },
+    {
+      "name": "seedCRTRandom_4268D0",
+      "address": "0x004268D0",
+      "size": 12,
+      "sha256": "a0f7c5dbefb231066ba0d63cd23cc27266b5ff03bd05e44ef119b125efb00242",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x9C4 and restore the argument stack."
     },
     {
       "name": "ReserveChecksumBlock_4268E0",
@@ -8307,6 +8433,13 @@
       "size": 4,
       "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
       "purpose": "the exact four NOP bytes separating unchecked guide-name lookup from the bounded localized creature-name helper at 00427240"
+    },
+    {
+      "name": "seedCRTRandom_427480",
+      "address": "0x00427480",
+      "size": 12,
+      "sha256": "a66737aec483f574fa749b9dddf980bc9c950fa12a2acd0c1a1299723d9b1d6c",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x9DB and restore the argument stack."
     },
     {
       "name": "allocatePlayerJournalEntry_427490",
@@ -9736,6 +9869,13 @@
       "direct_call_site": "0x004A1C6C"
     },
     {
+      "name": "seedCRTRandom_43C640",
+      "address": "0x0043C640",
+      "size": 12,
+      "sha256": "82f30ba85b4fb60fb80550e7e92d7da605bd85de7ecd7797dd58caefd6dd54dd",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x2710 and restore the argument stack."
+    },
+    {
       "name": "record_server_timestamp_interval_43C650",
       "address": "0x0043C650",
       "size": 138,
@@ -9897,6 +10037,13 @@
       "size": 168,
       "sha256": "513467a571dd11d843a9e5a25f7a3c9cfa0a49d41f14df156cc01c92a2ea4aa3",
       "purpose": "Complete first-map wait. Receives, flushes and resets the host packet queue, services reliable traffic and checks the map announcement before comparing elapsed ticks with ten seconds."
+    },
+    {
+      "name": "seedCRTRandom_43D2C0",
+      "address": "0x0043D2C0",
+      "size": 12,
+      "sha256": "b724095ea3702273b7a0b32692f2c505d0e292eb955aec4bef8fba5a8b0ffd02",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x2711 and restore the argument stack."
     },
     {
       "name": "UpdateMusicVolume_43D2D0",
@@ -10138,6 +10285,13 @@
       "direct_call_site": "0x0046C9C7"
     },
     {
+      "name": "seedCRTRandom_43DDC0",
+      "address": "0x0043DDC0",
+      "size": 12,
+      "sha256": "f8463a145ca5757d627f34262ff7b905e0afd79699148fd5226824b0ad7edaea",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x1E77 and restore the argument stack."
+    },
+    {
       "name": "SetMenuOrHostLoopEnabled_43DDD0",
       "address": "0x0043DDD0",
       "size": 10,
@@ -10293,6 +10447,13 @@
       "sha256": "981193562debe4f695cf564a129db403cb9c34bcf013f9b92e785690904721f7",
       "purpose": "Stores whether the cursor's screen particle effect is disabled.",
       "direct_call_site": "0x0043C089"
+    },
+    {
+      "name": "seedCRTRandom_43E8D0",
+      "address": "0x0043E8D0",
+      "size": 12,
+      "sha256": "06b7e3f55479a778bdf7a528260e1dbc7cadb0db34441e16d6dac7dc62beb9a6",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x1E76 and restore the argument stack."
     },
     {
       "name": "PauseAudioOnFocusLoss_43E8E0",
@@ -19352,6 +19513,13 @@
       "direct_call_site": "0x0049330C"
     },
     {
+      "name": "seedCRTRandom_48E960",
+      "address": "0x0048E960",
+      "size": 12,
+      "sha256": "5695838f9878ba1cfc4b9c1da411e3f049e6f32a9f42c66488ad6353ad0fa21d",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0xA32 and restore the argument stack."
+    },
+    {
       "name": "CreateNetworkDrawable_48E970",
       "address": "0x0048E970",
       "size": 255,
@@ -25894,6 +26062,13 @@
       "purpose": "Read five thing-name pointers from 005AE5C0 and publish the matching type indices at 006F9840 in tier order. PE32 file offset 0x094F93."
     },
     {
+      "name": "seedCRTRandom_494FE0",
+      "address": "0x00494FE0",
+      "size": 12,
+      "sha256": "7d41a60eead52be54cd3637c9e2d058ef61a199a99e7bd0975f393e09e2f01fa",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0xA33 and restore the argument stack."
+    },
+    {
       "name": "findFreeAllyHealthSlot_494FF0",
       "address": "0x00494FF0",
       "size": 36,
@@ -29873,12 +30048,26 @@
       "direct_call_site": "0x0045D6D5"
     },
     {
+      "name": "seedCRTRandom_4BF000",
+      "address": "0x004BF000",
+      "size": 12,
+      "sha256": "b5b513d0eeb5544c39491cf41c27e0a0f866af4d3b87e1a4108f6bcdb321af1c",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x15EA1 and restore the argument stack."
+    },
+    {
       "name": "SendSecondaryWeaponSelection_4BF010",
       "address": "0x004BF010",
       "size": 43,
       "sha256": "09444842503f75fe6327d20c3aa861d33278b5c9318edc2c33eb85c0cfe49dbd",
       "purpose": "Sends the selected secondary weapon network code to the server.",
       "direct_call_site": "0x004615A9"
+    },
+    {
+      "name": "seedCRTRandom_4BF040",
+      "address": "0x004BF040",
+      "size": 12,
+      "sha256": "d070e1a36ce6a87c0c9ea6fbad5d8467c44e79ac67ac3646f11c6d5fa45367d9",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x15EAB and restore the argument stack."
     },
     {
       "name": "nox_xxx_clientAskInfoMb_4BF050",
@@ -32247,6 +32436,13 @@
       "purpose": "Find the first available map catalog record whose name matches case-insensitively. Skip matching unavailable records and return null after an exhausted list."
     },
     {
+      "name": "seedCRTRandom_4D0A20",
+      "address": "0x004D0A20",
+      "size": 12,
+      "sha256": "f6f95f50454ff42cb186462e5f73a60e47a0485beeaa71d409562feb090aa05c",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x7D3 and restore the argument stack."
+    },
+    {
       "name": "LoadMapCycle_4D0A30",
       "address": "0x004D0A30",
       "size": 574,
@@ -32490,6 +32686,13 @@
       "size": 6,
       "sha256": "9dad535b39706e4a417ad13c181312335e1dd15ab31390ab1a90a89fd7ee74e9",
       "purpose": "Read the shared server session latch at 0074E670."
+    },
+    {
+      "name": "seedCRTRandom_4D15E0",
+      "address": "0x004D15E0",
+      "size": 12,
+      "sha256": "cd93ca1e5138c7a2ae4f59199e3df9499aa6603b514e579a0039cc441f640f2e",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x141E and restore the argument stack."
     },
     {
       "name": "markServerMapLoadFailed_4D15F0",
@@ -33078,6 +33281,13 @@
       "size": 48,
       "sha256": "5cd95c4cc9c43c18608691f5275da7162cc943597a14b905cc5e78fa69ffc246",
       "purpose": "Format and delete the session temporary player save after the last network queue reset."
+    },
+    {
+      "name": "seedCRTRandom_4D3360",
+      "address": "0x004D3360",
+      "size": 12,
+      "sha256": "4863c7afa660211904db49d792dd4e61d603a8c9c601b8e4039b696a01308f1a",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x141F and restore the argument stack."
     },
     {
       "name": "startReplayRecording_4D3370",
@@ -34069,6 +34279,13 @@
       "direct_call_site": "0x00409EA4"
     },
     {
+      "name": "seedCRTRandom_4D7ED0",
+      "address": "0x004D7ED0",
+      "size": 12,
+      "sha256": "e36302b436278603954fec5c91729f7b6b9a7332b6233fc15f5950785f8aab52",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x2310 and restore the argument stack."
+    },
+    {
       "name": "SendCreatureCommand_4D7EE0",
       "address": "0x004D7EE0",
       "size": 39,
@@ -34805,6 +35022,13 @@
       "purpose": "Queues the two-byte Quest rank mode reset with subtype 20."
     },
     {
+      "name": "seedCRTRandom_4D9EA0",
+      "address": "0x004D9EA0",
+      "size": 12,
+      "sha256": "5a6cbdca153f75dcba38f6d97cce216e02132bf184713b4bbdaf6acdaea548bf",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x2311 and restore the argument stack."
+    },
+    {
       "name": "nox_xxx_netSendLineMessage_4D9EB0",
       "address": "0x004D9EB0",
       "size": 275,
@@ -35463,6 +35687,13 @@
       "direct_call_site": "0x0051CE09"
     },
     {
+      "name": "seedCRTRandom_4DD130",
+      "address": "0x004DD130",
+      "size": 12,
+      "sha256": "f627c227923ec303290489772dd0b50a604c922fff3d07e1a108a5c29c55b471",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x49C3B96 and restore the argument stack."
+    },
+    {
       "name": "sendMOTDToPlayer_4DD140",
       "address": "0x004DD140",
       "size": 50,
@@ -35900,6 +36131,20 @@
       "direct_call_site": "0x005522E5"
     },
     {
+      "name": "seedCRTRandom_4DF560",
+      "address": "0x004DF560",
+      "size": 12,
+      "sha256": "052186bf7edfc8712e59f4169af82b86f8c6324e4771103b8998d644fe6b8fea",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x49C3B97 and restore the argument stack."
+    },
+    {
+      "name": "seedCRTRandom_4DF570",
+      "address": "0x004DF570",
+      "size": 12,
+      "sha256": "edf5073598d6434aae0ecad23f0ed312b3653de227c227c903e5e5904c583c60",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x22FE and restore the argument stack."
+    },
+    {
       "name": "selectNearbyQueuedObjectPosition_4DF580",
       "address": "0x004DF580",
       "size": 84,
@@ -35990,6 +36235,20 @@
       "sha256": "23ef5ce0c96b044bf53c1daefe2560cef37755895e5322359d778d468c7f71f8",
       "purpose": "Read the already-packed byte count used by the server update budget check.",
       "direct_call_site": "0x0040EB88"
+    },
+    {
+      "name": "seedCRTRandom_4DFB30",
+      "address": "0x004DFB30",
+      "size": 12,
+      "sha256": "d6cbb22c4faa67235d771125e6e26884da263e702de315be81934c528bdc4ecc",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x22FF and restore the argument stack."
+    },
+    {
+      "name": "seedCRTRandom_4DFB40",
+      "address": "0x004DFB40",
+      "size": 12,
+      "sha256": "b200e43d83fe5dd8c348720a50b1a7a5aab48e563096aa119bd29238d3e7bda0",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x2274 and restore the argument stack."
     },
     {
       "name": "engageBrilliance_with_padding_4DFB50",
@@ -36116,6 +36375,20 @@
       "size": 64,
       "sha256": "4e7155e588f747a9ff85a6b59a97fe9177eed19b0c8820ab905f9f1faf4fda75",
       "purpose": "disengage regeneration for a player-class owner, retain bit 32 while another equipped modifier supplies it, and play sound 124 with alignment"
+    },
+    {
+      "name": "seedCRTRandom_4E01B0",
+      "address": "0x004E01B0",
+      "size": 12,
+      "sha256": "2283df0f84c4f94341a2b49c213272aa8d1673a23bf401559f950ee9d22abdbb",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x2275 and restore the argument stack."
+    },
+    {
+      "name": "seedCRTRandom_4E01C0",
+      "address": "0x004E01C0",
+      "size": 12,
+      "sha256": "764afef3be12362fc0b4a3f0295a4860ecfaeabd69232f0e5856959b1994a65e",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x227E and restore the argument stack."
     },
     {
       "name": "nox_xxx_effectRegeneration_4E01D0",
@@ -36368,6 +36641,20 @@
       "size": 1,
       "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
       "purpose": "Original attack effect callback registered as ReplenishmentEffect in the row at 0058D968. This callback immediately returns."
+    },
+    {
+      "name": "seedCRTRandom_4E09E0",
+      "address": "0x004E09E0",
+      "size": 12,
+      "sha256": "462328fe77623d55605dc667fab96a836deb71a5e1412824841be3c627d89b44",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x226B and restore the argument stack."
+    },
+    {
+      "name": "seedCRTRandom_4E09F0",
+      "address": "0x004E09F0",
+      "size": 12,
+      "sha256": "cfb2f3b2200f4254b24f1c74fe626a70c3046aa1f21d595018b5feaf169bac5e",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x7DC and restore the argument stack."
     },
     {
       "name": "FindDamageTypeByName_4E0A00",
@@ -36658,6 +36945,20 @@
       "size": 5,
       "sha256": "8031f6f47311c7d611a0410a9d934bcd63cc73b80821d8a45f95f46ca82197f9",
       "purpose": "the exact decoded direct rel32 call from MonsterGenerator damage handling to the script callback dispatcher at 00502490"
+    },
+    {
+      "name": "seedCRTRandom_4E29B0",
+      "address": "0x004E29B0",
+      "size": 12,
+      "sha256": "7fa69d7bd3b57622b06766c2a21cb59b60560fc7acd770c44e128d8a27c7ee8b",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x7DD and restore the argument stack."
+    },
+    {
+      "name": "seedCRTRandom_4E29C0",
+      "address": "0x004E29C0",
+      "size": 12,
+      "sha256": "6a82d002844c4557c82974d5890bcce5d8b5073e38b151f6c1f1dfb692e60e5a",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x898 and restore the argument stack."
     },
     {
       "name": "sortServerThingNames_4E29D0",
@@ -37077,6 +37378,13 @@
       "direct_call_site": "0x004D1688"
     },
     {
+      "name": "seedCRTRandom_4E3C90",
+      "address": "0x004E3C90",
+      "size": 12,
+      "sha256": "22761f75cda72eb7db3768f7085a02f12a6c76a13a1239d285099841ef1a6dbc",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x899 and restore the argument stack."
+    },
+    {
       "name": "GetQuestDifficulty_4E3CA0",
       "address": "0x004E3CA0",
       "size": 7,
@@ -37214,6 +37522,13 @@
       "sha256": "622ed424d485badbd52abb8a36ce378efca9dcc047e01bbb13c1226da1a83c11",
       "purpose": "Write the current banned and allowed server access entries.",
       "direct_call_site": "0x00416957"
+    },
+    {
+      "name": "seedCRTRandom_4E44D0",
+      "address": "0x004E44D0",
+      "size": 12,
+      "sha256": "492d3e7642bdf2b191873474f614d1e00f462ec56a30687dd792642eae1d7a0a",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x1428 and restore the argument stack."
     },
     {
       "name": "ClearPendingObjectSyncMask_4E44E0",
@@ -43031,6 +43346,13 @@
       "direct_call_site": "0x004E8D96"
     },
     {
+      "name": "seedCRTRandom_4FAE70",
+      "address": "0x004FAE70",
+      "size": 12,
+      "sha256": "07f461469fb6a5fea376292b8132df98b94691d992199f0fc3a35840f81863b0",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x1432 and restore the argument stack."
+    },
+    {
       "name": "AwardBeastGuide_4FAE80",
       "address": "0x004FAE80",
       "size": 379,
@@ -43053,6 +43375,20 @@
       "sha256": "f37d4f3d37b633ddbf50e82bf201efc9e02208eb32ce778a4399bc2c6c395704",
       "purpose": "Checks the player's guide for the attacked creature and applies the configured damage multiplier and original rounding.",
       "direct_call_site": "0x004E117C"
+    },
+    {
+      "name": "seedCRTRandom_4FB090",
+      "address": "0x004FB090",
+      "size": 12,
+      "sha256": "952f3a55ea1c158f64b85483c83ff904e90148a46b2a09dd72b4d108fd6c650b",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x1433 and restore the argument stack."
+    },
+    {
+      "name": "seedCRTRandom_4FB0A0",
+      "address": "0x004FB0A0",
+      "size": 12,
+      "sha256": "2317333e9d03fe3b9c9c1be32269e1f8ed346dddbad730ce00c764f45f51d881",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x143C and restore the argument stack."
     },
     {
       "name": "nox_xxx_abilGetError_4FB0B0_magic_plyrspel",
@@ -51903,6 +52239,13 @@
       "direct_call_site": "0x0050CD0D"
     },
     {
+      "name": "seedCRTRandom_518760",
+      "address": "0x00518760",
+      "size": 12,
+      "sha256": "f380ecec90bb3c32328c5fd0737fe3408296b18672de22b8897f4d6e5be4ad5e",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x22F4 and restore the argument stack."
+    },
+    {
       "name": "ResolveNavigationHazardTypes_518770",
       "address": "0x00518770",
       "size": 97,
@@ -52008,6 +52351,13 @@
       "sha256": "b78222192559cb8ad61bd932b89b043b5ba3fc6b968df4c33bed14f949dfc2a5",
       "purpose": "Advances the minimap object cursor and sends offscreen tracking updates to the selected player.",
       "direct_call_site": "0x005191A3"
+    },
+    {
+      "name": "seedCRTRandom_519820",
+      "address": "0x00519820",
+      "size": 12,
+      "sha256": "f1a39e97e05e7f034df153afce646e694c449a6201e55f1cc534eeafcb3eba77",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x22F5 and restore the argument stack."
     },
     {
       "name": "clearPlayerMapSend_519830",
@@ -52607,6 +52957,13 @@
       "purpose": "Handles holes, bounces, vertical acceleration and landing, including the reloaded speed and class before the thud. PE32 file offset 0x11B870."
     },
     {
+      "name": "seedCRTRandom_51BAC0",
+      "address": "0x0051BAC0",
+      "size": 12,
+      "sha256": "05440b8c0df851b65fb7d28281b1bcf1a95928c99eadeb8083344bceb00024c7",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x2308 and restore the argument stack."
+    },
+    {
       "name": "refresh_last_packet_frame_for_empty_input_51BAD0",
       "address": "0x0051BAD0",
       "size": 65,
@@ -52964,6 +53321,13 @@
       "purpose": "The keepalive branch stores the same game-frame member and returns success. PE32 offset 0x11CE77."
     },
     {
+      "name": "seedCRTRandom_51D0D0",
+      "address": "0x0051D0D0",
+      "size": 12,
+      "sha256": "d7a8de644ac3690cfe22455031960ff49ce19c59c3eeec7d00fe16d453e5a57e",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x2309 and restore the argument stack."
+    },
+    {
       "name": "clearLastGeneratedWaypoint_51D0E0",
       "address": "0x0051D0E0",
       "size": 11,
@@ -53186,6 +53550,13 @@
       "direct_call_site": "0x005439F2"
     },
     {
+      "name": "seedCRTRandom_51DE90",
+      "address": "0x0051DE90",
+      "size": 12,
+      "sha256": "47eafede27303ef69e9de7e668d889a6442d81d1795c6fa88caab69cdc813255",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x7D4 and restore the argument stack."
+    },
+    {
       "name": "includeWallInSavedMapOrigin_51DEA0",
       "address": "0x0051DEA0",
       "size": 45,
@@ -53249,6 +53620,13 @@
       "size": 6,
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
       "purpose": "the exact six NOP bytes separating the map-save section driver from the debug-break stub at 0051E1C0"
+    },
+    {
+      "name": "seedCRTRandom_51E1C0",
+      "address": "0x0051E1C0",
+      "size": 12,
+      "sha256": "e911dee38ba69137533356e047ea484e1458a1f7007460538403008c7308b2d2",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x7D5 and restore the argument stack."
     },
     {
       "name": "nox_xxx_mapGenSpellIdByName_51E1D0",
@@ -57566,6 +57944,13 @@
       "direct_call_site": "0x004ED8A0"
     },
     {
+      "name": "seedCRTRandom_535960",
+      "address": "0x00535960",
+      "size": 12,
+      "sha256": "72c52f6bbc367ed4770a8b8f95af6460adba51a9dc267b88d9b0030e87b3305d",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x8A2 and restore the argument stack."
+    },
+    {
       "name": "parseTypeExperience_535970",
       "address": "0x00535970",
       "size": 32,
@@ -57676,6 +58061,13 @@
       "size": 53,
       "sha256": "161b69c65529d33e8280067a06c78321a0526032d6916a12c9119a6a97350016",
       "purpose": "Skips a bag index or the full external image reference. PE32 file offset 0x135C80."
+    },
+    {
+      "name": "seedCRTRandom_535CC0",
+      "address": "0x00535CC0",
+      "size": 12,
+      "sha256": "78a41afa41e6a6c18423e57a2b64840edc7c0204ca6482c4f4d38357df6763e2",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x8A3 and restore the argument stack."
     },
     {
       "name": "parseDraw_535CD0",
@@ -62156,6 +62548,13 @@
       "purpose": "Skips slot 31, checks that the first sample is positive as a signed DWORD, and reloads the slot and sample for a wrapping sum followed by signed division."
     },
     {
+      "name": "seedCRTRandom_554B30",
+      "address": "0x00554B30",
+      "size": 12,
+      "sha256": "0d29f3695d19fdd19cfef7dac1d61a58b96745dd9afb90224e2dcb383d862739",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x910 and restore the argument stack."
+    },
+    {
       "name": "OpenLobbyDiscoverySocket_554B40",
       "address": "0x00554B40",
       "size": 313,
@@ -62202,6 +62601,13 @@
       "sha256": "90ef3a33ce558119bb7bd4770870866b9ed003db2a3eb8c480067738cbe428f8",
       "purpose": "Clears queued reliable messages confirmed by the supplied sequence number, with the original wrap handling.",
       "direct_call_site": "0x00552D5D"
+    },
+    {
+      "name": "seedCRTRandom_555420",
+      "address": "0x00555420",
+      "size": 12,
+      "sha256": "8d01c609d69127d74da34efdcbb9d5c465a6669b704859631986993c8f702c4a",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x907 and restore the argument stack."
     },
     {
       "name": "RunVQAMoviePlayback_555430",
@@ -63653,6 +64059,13 @@
       "direct_call_site": "0x004D0700"
     },
     {
+      "name": "seedCRTRandom_57AE90",
+      "address": "0x0057AE90",
+      "size": 12,
+      "sha256": "087f89fc2ff40ff5b7040a0279fc8046b28ed5d9f8d88205fdacbc5fa8c2132e",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x9DC and restore the argument stack."
+    },
+    {
       "name": "SpellAllowedForPlayerClass_57AEA0",
       "address": "0x0057AEA0",
       "size": 61,
@@ -63674,6 +64087,13 @@
       "size": 5,
       "sha256": "493e5bea8a83a95e02e2bf5690e5bec5225c1b4fe6ff9fab298560bbd439d7e7",
       "purpose": "the exact decoded direct rel32 call from the spell-capacity predicate to controlled-creature counting"
+    },
+    {
+      "name": "seedCRTRandom_57AF10",
+      "address": "0x0057AF10",
+      "size": 12,
+      "sha256": "d4f56c19ab8b9871c6e16977a3d59a957f79c22634c2350b00b798da42979429",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x9DD and restore the argument stack."
     },
     {
       "name": "IsPauseEffectActive_57AF20",
@@ -64381,6 +64801,20 @@
       "purpose": "Complete145-byte armor sum and original112-byte item-value body with declared definition lookup.32checked finite contexts/128startup-nearest-down-up observations. Per-item binary64 and binary32 ToZero spills preserve original armor bits; unchanged native body differs14contexts and passes18controls. Exact native root/high-pointer/canary regression, declared item-value/output services; no full modifier callback, stock gameplay or linked CGo closure claim."
     },
     {
+      "name": "seedCRTRandom_4E0350",
+      "address": "0x004E0350",
+      "size": 12,
+      "sha256": "0fa00b34f37616db3f1e8bcafe4370e06c45b666d46059b8a46f96bfe5ff68e1",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x227F and restore the argument stack."
+    },
+    {
+      "name": "seedCRTRandom_4E0360",
+      "address": "0x004E0360",
+      "size": 12,
+      "sha256": "2d34c33aae3293300fb5ecb9a055a7ca84899d822a415a6ee02c1df059bbbafe",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x2260 and restore the argument stack."
+    },
+    {
       "name": "original_complete_armor_multiplier_4E0370",
       "address": "0x004E0370",
       "size": 16,
@@ -64393,6 +64827,20 @@
       "size": 28,
       "sha256": "461f83fdd9ddbb6fc1bbce6fd20d5aea7404389175b2f0a305433a4e2b5f1b5f",
       "purpose": "Complete closed original modifier leaf.32declared finite contexts per function and4raw FP modes retain256total observations. Native output-bit, return-pointer, coefficient-getter and canary regression preserves original startup ToZero arithmetic; durability keeps (1-coefficient)+1 as separate steps. Original native Armor/Durability differences6/12 and controls26/20. No stock-table or full transitive/runtime closure claim."
+    },
+    {
+      "name": "seedCRTRandom_4E04A0",
+      "address": "0x004E04A0",
+      "size": 12,
+      "sha256": "b1df7f442e44024e90778c50d410448cd5bf8219d10cc0467e951545d9c1dd01",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x2261 and restore the argument stack."
+    },
+    {
+      "name": "seedCRTRandom_4E04B0",
+      "address": "0x004E04B0",
+      "size": 12,
+      "sha256": "0292c3655d1942d2afad3439c8ddec45c2d6feb8761f54de35a81c33b1fe2d9b",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x226A and restore the argument stack."
     },
     {
       "name": "original_complete_damage_multiplier_4E04C0",
@@ -65025,6 +65473,20 @@
       "size": 93,
       "sha256": "13fffddd2bf0fe30a059dca8cce54dac85e8a0a18a0db5c4b8898a2b1c373caa",
       "purpose": "Refreshes the millisecond clock, takes a sweep after 1000ms and visits stream queues in slot order."
+    },
+    {
+      "name": "seedCRTRandom_555110",
+      "address": "0x00555110",
+      "size": 12,
+      "sha256": "8f8cafeba0795e904994760252c810e6e9b89dbaf53b7b4e54d32265b521e31c",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x911 and restore the argument stack."
+    },
+    {
+      "name": "seedCRTRandom_555120",
+      "address": "0x00555120",
+      "size": 12,
+      "sha256": "f0ad049a1cb011a619048308a9603bfb06ad1bd4d743ca808a25877b3dcf704a",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x906 and restore the argument stack."
     },
     {
       "name": "queueReliableStreamPayload_555130",
@@ -65973,6 +66435,13 @@
       "size": 26,
       "sha256": "4c06933abdf46a3207db6c16d2683d0d7cae8ca5c5a90ecd65d0e42ac42a1b66",
       "purpose": "Zeroes the timed-pause deadline before clearing cooperative pause. PE32 file offset 0x013960."
+    },
+    {
+      "name": "seedCRTRandom_414D30",
+      "address": "0x00414D30",
+      "size": 12,
+      "sha256": "3295260ba42612136f7f0c2993905734ceff646206686377164e154a343ea63f",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x9E0 and restore the argument stack."
     },
     {
       "name": "skipAudioDefinitions_414D40",
@@ -69173,6 +69642,13 @@
       "direct_call_site": "0x0055649D"
     },
     {
+      "name": "seedCRTRandom_401010",
+      "address": "0x00401010",
+      "size": 9,
+      "sha256": "8c8c5fd91b8516108f8f23a3e340eb736f9f0ff63436a29329a39fe873bc830a",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x1 and restore the argument stack."
+    },
+    {
       "name": "FormatOriginalVersionLabel_401020",
       "address": "0x00401020",
       "size": 29,
@@ -71113,6 +71589,13 @@
       "direct_call_site": "0x00426082"
     },
     {
+      "name": "seedCRTRandom_554370",
+      "address": "0x00554370",
+      "size": 12,
+      "sha256": "f5742613999a6dfaf4ce6995b2c1f52946c684081c6c21c0f4437fc6fe35a25f",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x8FD and restore the argument stack."
+    },
+    {
       "name": "OpenGameStreamListener_554380",
       "address": "0x00554380",
       "size": 539,
@@ -72211,6 +72694,13 @@
       "sha256": "2d657deaf89a7cb5008db99b696e4f6d3530558bd67785db7f8cdd1b81fe444d",
       "purpose": "Returns when the caller's stack-pointer comparison matches and otherwise executes the original debug breakpoint.",
       "direct_call_site": "0x005700C1"
+    },
+    {
+      "name": "seedCRTRandom_401B10",
+      "address": "0x00401B10",
+      "size": 9,
+      "sha256": "772d52a6dc20dd2df7583b6a8147bbd296b2e90624bb6021989d24e95c181760",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0xC and restore the argument stack."
     },
     {
       "name": "RunWindowsGameApplication_401C70",
@@ -80945,6 +81435,13 @@
       "direct_call_site": "0x0046869F"
     },
     {
+      "name": "seedCRTRandom_41D1C0",
+      "address": "0x0041D1C0",
+      "size": 12,
+      "sha256": "a61c0e076d132ab5b62941438cae1c733cd8bc36416f8811715015bb68ac80fa",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x9CF and restore the argument stack."
+    },
+    {
       "name": "showWestwoodServiceError_41D1D0",
       "address": "0x0041D1D0",
       "size": 545,
@@ -82107,6 +82604,13 @@
       "sha256": "36669be9035783704b4bd7a684a7b2ce0a56cbff0fea727f80628d7681998674",
       "direct_call_site": "0x0040C278",
       "purpose": "Accepts the current product or lobby channel, copies and sorts the record, and updates counts and the visible directory row."
+    },
+    {
+      "name": "seedCRTRandom_551DF0",
+      "address": "0x00551DF0",
+      "size": 12,
+      "sha256": "9e319339e3ad8e43e8871cbf0483dcb97b94728021efeea795157bf90524418c",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x8FC and restore the argument stack."
     },
     {
       "name": "matchesLegacyPeerSlotAndEndpoint_551E00",
@@ -83550,6 +84054,13 @@
       "size": 684,
       "sha256": "80ea9df71f3b66c15587b993ea368b0f58f9c2013693c3b5444324723e1c9927",
       "purpose": "Immediate effect selected by original spell acceptance for SPELL_GLYPH."
+    },
+    {
+      "name": "seedCRTRandom_540150",
+      "address": "0x00540150",
+      "size": 12,
+      "sha256": "960a7f1728ea051bc9059140778994d8b930b415735a1ac67805584009725ea8",
+      "purpose": "Seed the C runtime random-number generator with the fixed value 0x22E1 and restore the argument stack."
     },
     {
       "name": "castMagicMissile_540160",

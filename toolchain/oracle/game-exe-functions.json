@@ -16692,6 +16692,13 @@
       "direct_call_site": "0x004371C2"
     },
     {
+      "name": "createOverlappingClientWindows_46C610",
+      "address": "0x0046C610",
+      "size": 115,
+      "sha256": "c19ed09ff7a48f22d9fb0cec64f9c97bed8ebcd8cb712398a41530db8f3cd88d",
+      "purpose": "Create two 200-by-200 root windows at (100,100) and (150,150) and assign their draw data with background color words 4 and 8."
+    },
+    {
       "name": "PushWindowOnInputStack_46C690",
       "address": "0x0046C690",
       "size": 72,
@@ -18646,12 +18653,26 @@
       "direct_call_site": "0x0048A5A8"
     },
     {
-      "name": "SetObserverVoteWindowVisible_48CA70",
+      "name": "setObserverStatusIconHidden_48CA70",
       "address": "0x0048CA70",
       "size": 21,
       "sha256": "dd60e337eb88b3c95f3abcbfdec0780be1bb70bb9f5c891be75da8f5a84444d5",
-      "purpose": "Updates visibility of the observer vote controls.",
+      "purpose": "Forward the requested hidden value to the GUI window setter for the current observer status window.",
       "direct_call_site": "0x004357B4"
+    },
+    {
+      "name": "observerStatusIconIsVisible_48CA90",
+      "address": "0x0048CA90",
+      "size": 31,
+      "sha256": "d440d362245349f11f154b8e0d3a930b2f291f9599a538e1f11de253d3d5983d",
+      "purpose": "Return true only when the observer status window exists and its hidden bit is clear."
+    },
+    {
+      "name": "destroyObserverStatusIcon_48CAB0",
+      "address": "0x0048CAB0",
+      "size": 25,
+      "sha256": "8d844ba686561b1306557a6342c31b52b0114abf0a8bb505a1ff7d14bdd224fa",
+      "purpose": "Destroy the current observer status window through the GUI tree destructor and clear the global window slot."
     },
     {
       "name": "CloseClientVoteWindow_48CAD0",
@@ -24417,6 +24438,13 @@
       "size": 34,
       "sha256": "33bdbb3ac821cda43fe22a633748a4e90d368debb97d3d36ec17f9f4460786e9",
       "purpose": "Retains the original mode word and unhides the indicator only for value one."
+    },
+    {
+      "name": "readVoteIndicatorMode_48D4E0",
+      "address": "0x0048D4E0",
+      "size": 6,
+      "sha256": "b83bc4f4dbafbee80ebf72dbccd97677fd2dc9a2f2ce1bc5012598a3002afda5",
+      "purpose": "Return the last DWORD mode stored by the client vote indicator's setter at 0048D4B7."
     },
     {
       "name": "client_sequence_already_passed_48D4F0",
@@ -98640,6 +98668,62 @@
       "size": 9,
       "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
       "purpose": "NOP alignment within the original client distance and query routines.",
+      "executable_section": true
+    },
+    {
+      "name": "clientWindowHelperAlignment_46C606",
+      "address": "0x0046C606",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment within the original client window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "clientWindowHelperAlignment_46C683",
+      "address": "0x0046C683",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment within the original client window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "clientWindowHelperAlignment_48CA85",
+      "address": "0x0048CA85",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment within the original client window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "clientWindowHelperAlignment_48CAAF",
+      "address": "0x0048CAAF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment within the original client window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "clientWindowHelperAlignment_48CAC9",
+      "address": "0x0048CAC9",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment within the original client window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "clientWindowHelperAlignment_48D4D2",
+      "address": "0x0048D4D2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment within the original client window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "clientWindowHelperAlignment_48D4E6",
+      "address": "0x0048D4E6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment within the original client window helpers.",
       "executable_section": true
     }
   ],

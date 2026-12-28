@@ -21,11 +21,11 @@ func init() { voteWindowEventProcC_48D0A0 = unsafe.Pointer(C.nox_xxx_guiKick_48D
 
 //export nox_xxx_showObserverWindow_48CA70
 func nox_xxx_showObserverWindow_48CA70(hidden C.int) C.int {
-	return C.int(setStatusHidden(observerStatusIcon, hidden != 0))
+	return C.int(setStatusHidden(observerStatusIcon_6F7C84, hidden != 0))
 }
 
 //export nox_xxx_cliToggleObsWindow_4357A0
-func nox_xxx_cliToggleObsWindow_4357A0() C.int { return C.int(toggleObserverStatusIcon()) }
+func nox_xxx_cliToggleObsWindow_4357A0() C.int { return C.int(updateObserverStatusIcon_4357A0()) }
 
 //export sub_48CAD0
 func sub_48CAD0() C.int { return C.int(closeClientVoteWindow_48CAD0()) }

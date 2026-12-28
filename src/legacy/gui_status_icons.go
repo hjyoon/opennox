@@ -8,8 +8,8 @@ import (
 )
 
 var (
-	chatStatusIcon     *gui.Window // PE32 0069DF24. Cleared at 0044577E.
-	observerStatusIcon *gui.Window // PE32 006F7C84. Stored at 0048C9BE.
+	chatStatusIcon            *gui.Window // PE32 0069DF24. Cleared at 0044577E.
+	observerStatusIcon_6F7C84 *gui.Window // PE32 006F7C84. Stored at 0048C9BE.
 )
 
 func clientStatusIcon(slot **gui.Window, name string, verticalOffset int32, draw gui.WindowDrawFunc) *gui.Window {
@@ -38,11 +38,11 @@ func Nox_xxx_guiChatIconLoad_445650() int {
 
 func Nox_xxx_guiChatShowHide_445730(hidden bool) { setStatusHidden(chatStatusIcon, hidden) }
 
-func Nox_xxx_cliToggleObsWindow_4357A0() { toggleObserverStatusIcon() }
+func Nox_xxx_cliToggleObsWindow_4357A0() { updateObserverStatusIcon_4357A0() }
 
-func toggleObserverStatusIcon() int32 {
+func updateObserverStatusIcon_4357A0() int32 {
 	player := LocalClientPlayer_853BB0()
-	return setStatusHidden(observerStatusIcon, player == nil || player.StatusFlags&1 == 0)
+	return setStatusHidden(observerStatusIcon_6F7C84, player == nil || player.StatusFlags&1 == 0)
 }
 
 func setStatusHidden(win *gui.Window, hidden bool) int32 {
@@ -68,7 +68,7 @@ func destroyChatStatusIcon_445770() int32 {
 
 func LoadObserverStatusIcon_48C980() int {
 	// GAME.EXE 0048C98A stores the image handle at 006F7C88.
-	win := clientStatusIcon(&observerStatusIcon, "ObserverIcon", -100, drawObserverStatusIcon)
+	win := clientStatusIcon(&observerStatusIcon_6F7C84, "ObserverIcon", -100, drawObserverStatusIcon)
 	return bool2int(win != nil)
 }
 
@@ -101,8 +101,8 @@ func drawObserverStatusIcon(win *gui.Window, _ *gui.WindowData) int {
 	if LocalClientPlayer_853BB0() != nil {
 		const source = `C:\\NoxPost\\src\\client\\Gui\\guiobs.c`
 		text := alloc.GoString16(loadLocalizedString("observermode", source))
-		if observerStatusIcon != nil {
-			observerStatusIcon.DrawData().SetTooltip(GetClient().Cli().Strings(), text)
+		if observerStatusIcon_6F7C84 != nil {
+			observerStatusIcon_6F7C84.DrawData().SetTooltip(GetClient().Cli().Strings(), text)
 		}
 		drawStatusImage(win, pos)
 	}

@@ -72,7 +72,7 @@ func TestStatusIconsAndVoteReports(t *testing.T) {
 	oldDisplay, oldLocal := *clientDisplayStorageNative, LocalClientPlayer_853BB0()
 	mode := memmap.PtrUint32(0x5D4594, voteIndicatorModeOffset_6F8A8C)
 	oldMode, oldReset, oldPrevious := *mode, legacyWords.questResetVoteSelected_6F8AA8, legacyWords.previousQuestResetVote_6F8AAC
-	oldChat, oldObserver, oldVote := chatStatusIcon, observerStatusIcon, voteIndicatorWindow_716E94
+	oldChat, oldObserver, oldVote := chatStatusIcon, observerStatusIcon_6F7C84, voteIndicatorWindow_716E94
 	t.Cleanup(func() {
 		windows.DestroyAll()
 		SetLocalClientPlayer_853BB0(oldLocal)
@@ -80,7 +80,7 @@ func TestStatusIconsAndVoteReports(t *testing.T) {
 		GetClient, GetServer, Nox_xxx_gLoadImg = oldClient, oldServer, oldLoad
 		*clientDisplayStorageNative = oldDisplay
 		*mode, legacyWords.questResetVoteSelected_6F8AA8, legacyWords.previousQuestResetVote_6F8AAC = oldMode, oldReset, oldPrevious
-		chatStatusIcon, observerStatusIcon, voteIndicatorWindow_716E94 = oldChat, oldObserver, oldVote
+		chatStatusIcon, observerStatusIcon_6F7C84, voteIndicatorWindow_716E94 = oldChat, oldObserver, oldVote
 	})
 	GetClient = func() Client {
 		return clientMeterWindowTestClient{front: &client.Client{GUI: windows, Server: world}, render: render}
@@ -88,7 +88,7 @@ func TestStatusIconsAndVoteReports(t *testing.T) {
 	var moveOnLookup bool
 	GetServer = func() Server {
 		if moveOnLookup {
-			observerStatusIcon.SetPos(observerStatusIcon.Offs().Add(image.Pt(9, 7)))
+			observerStatusIcon_6F7C84.SetPos(observerStatusIcon_6F7C84.Offs().Add(image.Pt(9, 7)))
 			moveOnLookup = false
 		}
 		return &clientStringsTestServer{game: world}
@@ -107,7 +107,7 @@ func TestStatusIconsAndVoteReports(t *testing.T) {
 		case "ChatIcon":
 			initialized, slot = Nox_xxx_guiChatIconLoad_445650(), &chatStatusIcon
 		case "ObserverIcon":
-			initialized, slot = LoadObserverStatusIcon_48C980(), &observerStatusIcon
+			initialized, slot = LoadObserverStatusIcon_48C980(), &observerStatusIcon_6F7C84
 		case "VoteInProgress":
 			initialized, slot = InitVoteIndicator_4C3390(), &voteIndicatorWindow_716E94
 		default:

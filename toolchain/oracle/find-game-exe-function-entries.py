@@ -47,10 +47,17 @@ MENU_ANIMATION_CALLBACK_WINDOWS = {
 # The main menu installs its movie callback in the animation completion
 # field. The spellbook installs its page callbacks through its image data.
 UI_ANIMATION_CALLBACK_STORES = {
+    0x4AABE0: (0x4AACE6, 0x4AACFA, "61e60b334221ff3948cdb70a3fbd50f89bafe2f5e37911671dba4a541b5169b7",
+               ((0x4AACE6, 0x38), (0x4AACF3, 0x34))),
     0x4A1DC0: (0x4A2163, 0x4A2174, "2610dbccae1168373ea986e2cd0ba5d8792d9e42d98f08a7f98bf09ad3aa6888",
                ((0x4A216D, 0x34),)),
     0x45B930: (0x45B943, 0x45B975, "417623415fab206837f006c35236e98bf0325debd89f65bd30065181d667e8a4",
                ((0x45B95F, 0), (0x45B96F, 0))),
+}
+# The client connection initializes the receiver in the stream options.
+CLIENT_STREAM_CALLBACK_STORES = {
+    0x43C7B0: (0x43C7F5, 0x43C807, "c63acb46b97dd93a18840f8950913f1fbbc363738f37100d617cc3bf6a5f87d2",
+               ((0x43C7F9, 0x34),)),
 }
 # The stock spell selector has one shared immediate-effect call and
 # duration branches that push three optional lifecycle callbacks.
@@ -187,6 +194,7 @@ VQA_INDEXED_ROW_DISPATCHES = {
 # Each index is zero-based in the original cdecl argument list.
 FUNCTION_POINTER_ARGUMENTS = {
     0x42EBB0: ("focus_callbacks", 1),
+    0x43DDF0: ("game_tick_callbacks", 0),
     0x43DE20: ("client_idle_draw_callbacks", 0),
     0x43DE40: ("main_loop_callbacks", 0),
     0x44DAB0: ("screen_fade_callbacks", 2),
@@ -220,6 +228,9 @@ FUNCTION_POINTER_ARGUMENTS = {
 # Each key identifies the routine, call site and zero-based argument. After
 # the digest, a window can list its reviewed internal (source, target) edges.
 REVIEWED_CALLBACK_ARGUMENT_WINDOWS = {
+    # The autosave confirmation prepares two localized strings after the callbacks.
+    (0x445840, 0x445A5A, 4): (0x445A19, 0x445A1E, "4c1c78d2ac68d4ddf6a19a3f71519022220b7e7289406493f77d89af85b2ae01"),
+    (0x445840, 0x445A5A, 5): (0x445A19, 0x445A19, "4c1c78d2ac68d4ddf6a19a3f71519022220b7e7289406493f77d89af85b2ae01"),
     # The caller pushes each wall callback before calculating its x87 bounds.
     (0x518EE0, 0x51918B, 1): (0x5190FF, 0x5190FF, "e9dd40dea2f92fb90146b7f2c1334fbeea00218f647f41483c595e97a3d66d7c"),
     (0x51B100, 0x51B7C7, 1): (0x51B758, 0x51B758, "36f1dd799df8cdd84c8a1e53b1ef838382b268545b93f772667db2d4aefc2597"),
@@ -1564,6 +1575,8 @@ class EntrySearch:
             self.add_verified_callback_stores("audio_voice_callbacks", start, *audio_installation, reached)
         if context_installation := AUDIO_CONTEXT_CALLBACK_WINDOWS.get(start):
             self.add_verified_callback_stores("audio_context_callbacks", start, *context_installation, reached)
+        if stream_installation := CLIENT_STREAM_CALLBACK_STORES.get(start):
+            self.add_verified_callback_stores("client_stream_callbacks", *stream_installation, reached)
         if ui_installation := UI_ANIMATION_CALLBACK_STORES.get(start):
             self.add_verified_callback_stores("ui_animation_callbacks", *ui_installation, reached)
         if wall_installation := SAVED_WALL_CALLBACK_STORES.get(start):

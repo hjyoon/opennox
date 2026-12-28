@@ -2129,11 +2129,27 @@
       "purpose": "Clears five startup state words and tail-calls the original game-disc state initializer."
     },
     {
+      "name": "requestGameLoopExit_413760",
+      "address": "0x00413760",
+      "size": 26,
+      "sha256": "47dd02fdf5673a28cb56a2998098235acd66ca4583a8cf569aaa754b0314e669",
+      "purpose": "Clears the menu loop flag, requests exit and records the exit reason after a failed state switch.",
+      "tail_jump_site": "0x0041381C"
+    },
+    {
       "name": "ResumeStartupMusic_4137E0",
       "address": "0x004137E0",
       "size": 25,
       "sha256": "7d47aa8a1405527eb928cba99f811baa3d0d3ba3430c82fb7648454a2f6fde1d",
       "purpose": "Clears the startup music resume flag and invokes the resume service when it had been set."
+    },
+    {
+      "name": "switchInitialGameplayState_413800",
+      "address": "0x00413800",
+      "size": 34,
+      "sha256": "80274846fdd3b2b4bf18f6722128f2638e8956cf0abecf414f4717b99f95a937",
+      "purpose": "Selects the initial state once and requests loop exit if the selection fails.",
+      "direct_call_site": "0x00413633"
     },
     {
       "name": "InitGameDiscState_413850",
@@ -9161,6 +9177,13 @@
       "direct_call_site": "0x00401690"
     },
     {
+      "name": "tickClientMenuWait_43C020",
+      "address": "0x0043C020",
+      "size": 50,
+      "sha256": "3b702d16501143281940902336c7d9060adb0e56719ab6f49b0cfcea0811cc40",
+      "purpose": "Advances the game frame during the menu and clears the display when the menu is no longer active."
+    },
+    {
       "name": "InitializeClientPresentation_43C060",
       "address": "0x0043C060",
       "size": 61,
@@ -10666,6 +10689,13 @@
       "sha256": "3b2d89ee0cfbd09f0a21202e8f10e23c9b0706d42696dc99a734efb15f49e979",
       "purpose": "Resume the paused cooperative state before loading its saved game and display a localized modal error on failure.",
       "direct_call_site": "0x00445A6F"
+    },
+    {
+      "name": "resumeCoopAfterAutosaveCancel_445BA0",
+      "address": "0x00445BA0",
+      "size": 9,
+      "sha256": "816daf940a8d7e787268c6ecafa419c1da62f9f95db8e80ddfea5c84c6a883c1",
+      "purpose": "Unpauses cooperative play when the autosave confirmation is cancelled."
     },
     {
       "name": "ConsumeEscapeMenuOverlayEvent_445BB0",
@@ -26615,11 +26645,25 @@
       "purpose": "Main-menu Options dispatcher and jump tables. Its audio branches set the slider timer from the DWORD before checking thumb capture, driving checkboxes or playing previews."
     },
     {
+      "name": "leaveMenuOptionsForKeyboard_4AACDC",
+      "address": "0x004AACDC",
+      "size": 32,
+      "sha256": "d468283ce66b6579a851f9be2ff43ee09352b78bde84e14ba4f53f26f312ab78",
+      "purpose": "Starts the Options slide out and installs the keyboard transition and cleanup continuations in the live animation."
+    },
+    {
       "name": "dispatchMenuOptionsAudio_4AABE0_call_cycleOptionsDialog_4AA650_4AAEC8",
       "address": "0x004AAEC8",
       "size": 5,
       "sha256": "0de7dbd8226c72ab50d2bf4bbbfa7ad861050e3d43a3036d3eed23acb527abae",
       "purpose": "the exact decoded direct rel32 call from the first PE32 options callback to the options dialog-cycle routine"
+    },
+    {
+      "name": "finishOptionsKeyboardSlideOut_4AB0C0",
+      "address": "0x004AB0C0",
+      "size": 38,
+      "sha256": "37e8661ac04c4927f69f37ea6ad4af74e9ae2d928ae33a16137b9c7b9e298190",
+      "purpose": "Releases the Options window and animation, then invokes the continuation saved in the animation."
     },
     {
       "name": "playNoxLogoAtStartup_4AB0F0",
@@ -26879,6 +26923,20 @@
       "size": 631,
       "sha256": "f3356745a7cc1520193f3e229454c923f3a33bf81e37b69a7c82b52ca9d00d15",
       "purpose": "Publishes the in-game Options root and sets up audio before video. Each slider sizes its thumb, loads three images and resolves the current timer only after setting the range."
+    },
+    {
+      "name": "drawInGameOptionsShadedArea_4ADEF0",
+      "address": "0x004ADEF0",
+      "size": 60,
+      "sha256": "30ae855b10d3eee24125c4207cab7f2b082e7ae77ee523f2e76ef736ecd9aee7",
+      "purpose": "Finds a child window's global bounds and draws its dimmed Options backdrop."
+    },
+    {
+      "name": "createInGameOptionsShadedAreas_4ADE4A",
+      "address": "0x004ADE4A",
+      "size": 53,
+      "sha256": "51c4f9fb5a92e9bd531e4dcb289b391fe6675edd0a1baccd30660866188dc292",
+      "purpose": "Creates one child window for each rectangle and installs the dimmed background drawing callback."
     },
     {
       "name": "nox_xxx_windowOptionsProc_4ADF30_event_click_dispatch_prefix",
@@ -74399,6 +74457,13 @@
       "direct_call_site": "0x0043B3F3"
     },
     {
+      "name": "receiveServerStreamDatagram_43C860",
+      "address": "0x0043C860",
+      "size": 144,
+      "sha256": "91bf9f40ed920c14567aa12e1eb471865414834e7baf5c2521a2a32893fdff9b",
+      "purpose": "Dispatches gameplay datagrams and connection notifications, records liveness and clears the disconnect indications."
+    },
+    {
       "name": "queuePlayerControlsAndMouse_43C8F0",
       "address": "0x0043C8F0",
       "size": 255,
@@ -91149,6 +91214,38 @@
       "size": 8,
       "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
       "purpose": "Separates the audio callback from its adjacent routine.",
+      "executable_section": true
+    },
+    {
+      "name": "menuOptionsEventDispatch_4AB060",
+      "address": "0x004AB060",
+      "size": 32,
+      "sha256": "643920d6a8c6b016684bb4e664605d6e45b58ac09806c1829bd2f1f784e49558",
+      "purpose": "Eight destinations selected by the normalized Options event type.",
+      "executable_section": true
+    },
+    {
+      "name": "menuOptionsControlDispatch_4AB080",
+      "address": "0x004AB080",
+      "size": 40,
+      "sha256": "81dcd28fa74c899e627a433cb08c7d5469ad1df0c1c8c70880c769cda3584996",
+      "purpose": "Ten destinations for the indexed display and Options control selector.",
+      "executable_section": true
+    },
+    {
+      "name": "menuOptionsControlIndex_4AB0A8",
+      "address": "0x004AB0A8",
+      "size": 22,
+      "sha256": "11a081cda850031ee30cec760bdf71c5ec70f5ddcd83e3168cf2a44b1ff146a7",
+      "purpose": "Maps the 22 normalized controls to the second Options switch table.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4AB0BE",
+      "address": "0x004AB0BE",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Separates the Options switch tables from the keyboard transition callback.",
       "executable_section": true
     }
   ],

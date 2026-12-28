@@ -415,12 +415,13 @@ class ExecutableSectionCoverageTest(unittest.TestCase):
 
     def test_alignment_uses_complete_identity_instructions(self):
         base = 0x00402000
-        padding = bytes.fromhex("90 8B FF 8D 49 00 CC 8D A4 24 00 00 00 00")
+        padding = bytes.fromhex("90 8B FF 8D 49 00 CC 8D 64 24 00 8D A4 24 00 00 00 00")
         for gap, expected in (
                 (padding, True),
                 (padding[:-1], False),
                 (padding + b"\xc3", False),
                 (bytes.fromhex("8D 49 04"), False),
+                (bytes.fromhex("8D 64 24 04"), False),
                 (bytes.fromhex("8B F8"), False)):
             with self.subTest(gap=gap):
                 code = b"\xc3" + gap + b"\xc3"
@@ -1295,6 +1296,40 @@ class CRTCreateThreadCallbackTest(unittest.TestCase):
                 entries = {row["address"]: row["references"]["win32_thread_start_callbacks"]
                            for row in report["entries"] if "win32_thread_start_callbacks" in row["references"]}
                 self.assertEqual(entries, {"0x00567CCD": ["0x00567C7A"]} if imported else {})
+
+
+class CRTUnhandledExceptionFilterTest(unittest.TestCase):
+    def test_requires_the_filter_registration_site_import_slot_and_immediate(self):
+        base = finder["CRT_INSTALL_UNHANDLED_FILTER"]
+        filter_slot = finder["SET_UNHANDLED_EXCEPTION_FILTER_SLOT"]
+        callback = base + 0x40
+        push_callback = b"\x68" + struct.pack("<I", callback)
+        push_register = b"\x90" * 4 + b"\x50"
+        for offset, slot, imported, push, expected in (
+                (0, filter_slot, True, push_callback, {finder["address"](callback): [finder["address"](base)]}),
+                (1, filter_slot, True, push_callback, {}),
+                (0, filter_slot + 4, True, push_callback, {}),
+                (0, filter_slot, False, push_callback, {}),
+                (0, filter_slot, True, push_register, {})):
+            with self.subTest(offset=offset, slot=slot, imported=imported, push=push):
+                start = base + offset
+                code = push + b"\xff\x15" + struct.pack("<I", slot) + b"\xc3"
+                image = CodeImage(start, code)
+                image.sections.append(finder["Section"](".idata", slot, 4, len(image.data), False, 4))
+                image.data += struct.pack("<I", 0x1420)
+                if imported:
+                    image.iat_start, image.iat_end = slot, slot + 4
+                manifest = {"data": [], "functions": [{
+                    "name": "install_filter",
+                    "address": finder["address"](start),
+                    "size": len(code),
+                    "sha256": hashlib.sha256(code).hexdigest(),
+                }]}
+                report = finder["EntrySearch"](image, manifest).report()
+                kind = "win32_unhandled_exception_filters"
+                entries = {row["address"]: row["references"][kind]
+                           for row in report["entries"] if kind in row["references"]}
+                self.assertEqual(entries, expected)
 
 
 class CRTFunctionRangeTest(unittest.TestCase):

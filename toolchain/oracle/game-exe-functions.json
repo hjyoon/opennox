@@ -63,6 +63,13 @@
       "purpose": "tokenize with a byte delimiter bitmap and thread-local continuation pointer, skipping consecutive delimiters and returning null for an exhausted nonempty-token stream"
     },
     {
+      "name": "unwindCRTScopesFromExceptionFrame_402629",
+      "address": "0x00402629",
+      "size": 27,
+      "sha256": "e433388e36f09cbb601fe6c6428a094ab04d291f3fa4adecb52c5b57ab907742",
+      "purpose": "Restores the frame base from the supplied record and forwards its registration and state to the local structured-exception unwinder."
+    },
+    {
       "name": "WindowsCRTStartup_402644",
       "address": "0x00402644",
       "size": 264,
@@ -65061,6 +65068,13 @@
       "purpose": "Produces the sign, decimal position and seventeen significant digits used by the CRT formatter. PE32 file offset 0x16C1E7."
     },
     {
+      "name": "dispatchCRTUnhandledExceptionFilter_56C310",
+      "address": "0x0056C310",
+      "size": 70,
+      "sha256": "bbabf6b781c749c5d6381af575810ad0425462b6c3d28277bd8ecfa807f802c5",
+      "purpose": "Handles the original C++ exception signature through the CRT fatal path. For other cases, checks and calls the previous Windows exception filter if present."
+    },
+    {
       "name": "InstallCRTUnhandledExceptionFilter_56C356",
       "address": "0x0056C356",
       "size": 17,
@@ -73446,6 +73460,13 @@
       "purpose": "Multiplies the RGBA4444 source color channels by the drawing tint before alpha blending. Installed through the verified pointer store at 0x004C75ED."
     },
     {
+      "name": "returnFirstNarrowStringCharacterMatch_408BE0",
+      "address": "0x00408BE0",
+      "size": 5,
+      "sha256": "129f1135daa1b60c707996d1ed0561b8f4731388ee1f4732c0a27db4c5e3a907",
+      "purpose": "Returns the matching byte immediately before the advanced cursor in the unaligned narrow-string scan."
+    },
+    {
       "name": "FindFirstNarrowStringCharacter_408BF0",
       "address": "0x00408BF0",
       "size": 188,
@@ -76646,6 +76667,13 @@
       "direct_call_site": "0x0048BE83"
     },
     {
+      "name": "isCRTDoubleNonnegative_5689CC",
+      "address": "0x005689CC",
+      "size": 24,
+      "sha256": "56abfcaffa5aadffe72fa80fc9ba45338f6ebeeb4e7f152126918376cfe8319d",
+      "purpose": "Tests a referenced double against positive zero and returns false for unordered or negative values."
+    },
+    {
       "name": "StoreCRTScannedFloatOrDouble_5689E4",
       "address": "0x005689E4",
       "size": 62,
@@ -78698,6 +78726,21 @@
       "direct_call_site": "0x0057F4E9"
     },
     {
+      "name": "destroyCRTExceptionMessage_57F971",
+      "address": "0x0057F971",
+      "size": 41,
+      "sha256": "b8455fd25171061f90f45599a8cc95f7131d8844f687f345b6f0a939f7084b00",
+      "purpose": "Reinstalls the base exception vtable and releases the owned message while holding CRT lock 27.",
+      "direct_call_site": "0x0057F99D"
+    },
+    {
+      "name": "deleteCRTExceptionObject_57F99A",
+      "address": "0x0057F99A",
+      "size": 28,
+      "sha256": "875f693c88017f320fd59910f4ba2bb6e7742f8c9fce02f9bc9c0fbef1bcd176",
+      "purpose": "Destroys the CRT exception message and releases the object storage when requested by the deleting-destructor flag."
+    },
+    {
       "name": "InstallCRTCompactExceptionFrame_57F9B8",
       "address": "0x0057F9B8",
       "size": 31,
@@ -78993,7 +79036,8 @@
       "address": "0x005692E7",
       "size": 97,
       "sha256": "8160b994eb3402a73e527e74bf07abb924608d502db9ad830ee7d4879dc2cd06",
-      "purpose": "Runs the thread-local CRT termination callback inside structured exception handling, then follows the fatal runtime exit."
+      "purpose": "Runs the thread-local CRT termination callback inside structured exception handling, then follows the fatal runtime exit.",
+      "tail_jump_site": "0x0056C32E"
     },
     {
       "name": "DispatchCRTCppCatchAllHandlers_5695EC",
@@ -104681,6 +104725,30 @@
       "size": 4,
       "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
       "purpose": "Original padding between the free-slot and address search functions.",
+      "executable_section": true
+    },
+    {
+      "name": "crtExceptionDeletingDestructorSlot_58417C",
+      "address": "0x0058417C",
+      "size": 4,
+      "sha256": "f4dd1c1333568fa8145405d55c50ddbbf630e53d9bd18a0fdcb4cdbc4c4a375e",
+      "purpose": "Base exception object's deleting-destructor slot installed by the message destructor.",
+      "callback_table_stride": 4,
+      "callback_table_indexed": true
+    },
+    {
+      "name": "crtNonnegativeDoubleComparisonZero_5839B0",
+      "address": "0x005839B0",
+      "size": 8,
+      "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "purpose": "Positive zero used by the original x87 nonnegative-double predicate."
+    },
+    {
+      "name": "crtStructuredExceptionTag_402564",
+      "address": "0x00402564",
+      "size": 8,
+      "sha256": "81b6745f15f00b99965bf53e8f5b033e3e0ccc97e5f4a76c2d06eb3d3e3323e5",
+      "purpose": "Eight-byte tag between the local scope notification and structured exception dispatch routines.",
       "executable_section": true
     }
   ],

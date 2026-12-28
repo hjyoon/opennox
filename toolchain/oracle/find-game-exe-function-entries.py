@@ -277,6 +277,14 @@ DIRECTDRAW_ATTACHED_SURFACE_ENUM_SITES = {
 CRT_BEGIN_THREAD = 0x567C56
 CRT_CREATE_THREAD_SITE = 0x567C8E
 CREATE_THREAD_SLOT = 0x5811D8
+CRT_INSTALL_UNHANDLED_FILTER = 0x56C356
+CRT_SET_UNHANDLED_FILTER_SITE = 0x56C35B
+SET_UNHANDLED_EXCEPTION_FILTER_SLOT = 0x5811EC
+WIN32_CALLBACK_ARGUMENTS = {
+    (CRT_BEGIN_THREAD, CRT_CREATE_THREAD_SITE): (CREATE_THREAD_SLOT, "win32_thread_start_callbacks", 2),
+    (CRT_INSTALL_UNHANDLED_FILTER, CRT_SET_UNHANDLED_FILTER_SITE):
+        (SET_UNHANDLED_EXCEPTION_FILTER_SLOT, "win32_unhandled_exception_filters", 0),
+}
 # Original call setups where the callback argument survives calls, string
 # stores or other operations the general argument walk cannot follow.
 # Each key identifies the routine, call site and zero-based argument. After
@@ -541,6 +549,7 @@ def original_alignment_only(raw):
     multi_byte = (
         b"\x8b\xff",                      # mov edi, edi
         b"\x8d\x49\x00",                  # lea ecx, [ecx]
+        b"\x8d\x64\x24\x00",              # lea esp, [esp]
         b"\x8d\xa4\x24\x00\x00\x00\x00",  # lea esp, [esp]
     )
     cursor = 0
@@ -1984,11 +1993,10 @@ class EntrySearch:
                         insn.bytes == b"\xff\x52\x24"):
                     self.add_callback_arguments("directdraw_surface_callbacks", (2,), va,
                                                 previous, branch_targets)
-                if ((start, va) == (CRT_BEGIN_THREAD, CRT_CREATE_THREAD_SITE) and
-                        absolute_memory_address(insn.operands[0]) == CREATE_THREAD_SLOT and
-                        self.is_import_slot(CREATE_THREAD_SLOT)):
-                    self.add_function_pointer_argument(start, va, "win32_thread_start_callbacks", 2,
-                                                       previous, branch_targets)
+                if registration := WIN32_CALLBACK_ARGUMENTS.get((start, va)):
+                    slot, source, argument = registration
+                    if absolute_memory_address(insn.operands[0]) == slot and self.is_import_slot(slot):
+                        self.add_function_pointer_argument(start, va, source, argument, previous, branch_targets)
             elif insn.bytes[0] == 0xE8 and dest != va + insn.size:
                 self.add_entry(dest, "direct_calls", va)
                 if arguments := WINDOW_CALLBACK_ARGUMENTS.get(dest):
@@ -2229,6 +2237,7 @@ def main():
     print(f"CRT exit callback addresses: {sum('crt_atexit_callbacks' in row['references'] for row in entries)}")
     print(f"CRT thread callback addresses: {sum('crt_thread_callbacks' in row['references'] for row in entries)}")
     print(f"Win32 thread entry addresses: {sum('win32_thread_start_callbacks' in row['references'] for row in entries)}")
+    print(f"Win32 unhandled exception filters: {sum('win32_unhandled_exception_filters' in row['references'] for row in entries)}")
     print(f"C++ exception handler addresses: {sum('cpp_exception_handlers' in row['references'] for row in entries)}")
     print(f"C++ unwind callback addresses: {sum('cpp_unwind_callbacks' in row['references'] for row in entries)}")
     print(f"C++ catch callback addresses: {sum('cpp_catch_callbacks' in row['references'] for row in entries)}")

@@ -39,13 +39,13 @@ func sub_4E7EC0(owner, item *C.unit_query_const_object_t) C.int32_t {
 
 //export nox_xxx_unitIsCrown_4E7BE0
 func nox_xxx_unitIsCrown_4E7BE0(owner *C.unit_query_const_object_t) C.int {
-	return C.int(bool2int(unitHasCrown((*server.Object)(unsafe.Pointer(owner)))))
+	return C.int(bool2int(unitHasCrown_4E7BE0((*server.Object)(unsafe.Pointer(owner)))))
 }
 
 //export nox_xxx_unitIsGameball_4E7C30
 func nox_xxx_unitIsGameball_4E7C30(owner *C.unit_query_const_object_t) C.int {
 	cache := memmap.PtrUint32(0x5D4594, 1567720)
-	return C.int(unitIsGameBall4E7C30(cache, (*server.Object)(unsafe.Pointer(owner)), unitOwnedTypeNativeHooks))
+	return C.int(unitHasGameBall4E7C30(cache, (*server.Object)(unsafe.Pointer(owner)), unitOwnedTypeNativeHooks))
 }
 
 //export nox_xxx_unitFreezeGateRef_4E79B0

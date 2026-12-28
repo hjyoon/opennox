@@ -21,7 +21,7 @@ func playerHandleKotrDeathRuntime54DC40(srv Server) server.PlayerHandleKotrDeath
 	s := srv.S()
 	return server.PlayerHandleKotrDeathRuntime54DC40{
 		PlayerUpdateScoreRuntime54D980: playerUpdateScoreRuntime54D980(srv),
-		IsCrown:                        unitHasCrown,
+		IsCrown:                        unitHasCrown_4E7BE0,
 		BalanceFloat:                   s.Balance.Float,
 		FloatToInt:                     server.PlayerKotrPoints54DC40,
 		GameplayFlag: func(mask uint32) bool {

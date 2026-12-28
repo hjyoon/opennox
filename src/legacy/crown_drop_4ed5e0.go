@@ -92,7 +92,7 @@ var unitOwnedTypeNativeHooks = unitOwnedTypeHooks4E7BE0[*uint32, *server.Object]
 	loadNext:   func(obj *server.Object) *server.Object { return obj.OwnedNext },
 }
 
-func unitHasCrown(owner *server.Object) bool {
+func unitHasCrown_4E7BE0(owner *server.Object) bool {
 	cache := memmap.PtrUint32(0x5D4594, 1567716)
-	return unitIsCrown4E7BE0(cache, owner, unitOwnedTypeNativeHooks) != 0
+	return unitHasCrown4E7BE0(cache, owner, unitOwnedTypeNativeHooks) != 0
 }

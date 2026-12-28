@@ -37,10 +37,10 @@ func unitHasOwnedType4E7BE0[C, O comparable](
 	return 0
 }
 
-func unitIsCrown4E7BE0[C, O comparable](cache C, owner O, hooks unitOwnedTypeHooks4E7BE0[C, O]) uint32 {
+func unitHasCrown4E7BE0[C, O comparable](cache C, owner O, hooks unitOwnedTypeHooks4E7BE0[C, O]) uint32 {
 	return unitHasOwnedType4E7BE0(cache, owner, "Crown", hooks)
 }
 
-func unitIsGameBall4E7C30[C, O comparable](cache C, owner O, hooks unitOwnedTypeHooks4E7BE0[C, O]) uint32 {
+func unitHasGameBall4E7C30[C, O comparable](cache C, owner O, hooks unitOwnedTypeHooks4E7BE0[C, O]) uint32 {
 	return unitHasOwnedType4E7BE0(cache, owner, "GameBall", hooks)
 }

@@ -60,7 +60,7 @@ func TestUnitOwnedType4E7BE0CacheMissPrecedesOwnerRead(t *testing.T) {
 		return 0x2468
 	}
 
-	if got := unitIsCrown4E7BE0(cache, owner, hooks); got != 1 {
+	if got := unitHasCrown4E7BE0(cache, owner, hooks); got != 1 {
 		t.Fatalf("Crown result = %d, want 1", got)
 	}
 	want := []string{"cache", "lookup:Crown", "store", "first", "type"}
@@ -90,7 +90,7 @@ func TestUnitOwnedType4E7BE0CacheHitAndMatchSkipCallbacks(t *testing.T) {
 		return nil
 	}
 
-	if got := unitIsGameBall4E7C30(cache, owner, hooks); got != 1 {
+	if got := unitHasGameBall4E7C30(cache, owner, hooks); got != 1 {
 		t.Fatalf("GameBall result = %d, want 1", got)
 	}
 	if want := []string{"cache", "first", "type"}; !reflect.DeepEqual(events, want) {
@@ -110,7 +110,7 @@ func TestUnitOwnedType4E7BE0TraversalOrder(t *testing.T) {
 	var events []string
 	hooks := unitOwnedTypeTestHooks4E7BE0(&events)
 
-	if got := unitIsCrown4E7BE0(cache, owner, hooks); got != 1 {
+	if got := unitHasCrown4E7BE0(cache, owner, hooks); got != 1 {
 		t.Fatalf("middle match result = %d, want 1", got)
 	}
 	want := []string{"cache", "first", "type", "next", "type"}
@@ -123,7 +123,7 @@ func TestUnitOwnedType4E7BE0TraversalOrder(t *testing.T) {
 
 	events = nil
 	cache.value = 6
-	if got := unitIsCrown4E7BE0(cache, owner, hooks); got != 0 {
+	if got := unitHasCrown4E7BE0(cache, owner, hooks); got != 0 {
 		t.Fatalf("missing result = %d, want 0", got)
 	}
 	want = []string{"cache", "first", "type", "next", "type", "next", "type", "next"}
@@ -139,7 +139,7 @@ func TestUnitOwnedType4E7BE0UsesZeroExtendedType(t *testing.T) {
 	var events []string
 	hooks := unitOwnedTypeTestHooks4E7BE0(&events)
 
-	if got := unitIsCrown4E7BE0(cache, owner, hooks); got != 0 {
+	if got := unitHasCrown4E7BE0(cache, owner, hooks); got != 0 {
 		t.Fatalf("32-bit cache versus 16-bit type result = %d, want 0", got)
 	}
 	want := []string{"cache", "first", "type", "next"}
@@ -160,7 +160,7 @@ func TestUnitOwnedType4E7BE0ZeroLookupCanMatchAndRepeats(t *testing.T) {
 	}
 
 	for i := 0; i < 2; i++ {
-		if got := unitIsGameBall4E7C30(cache, owner, hooks); got != 1 {
+		if got := unitHasGameBall4E7C30(cache, owner, hooks); got != 1 {
 			t.Fatalf("zero-ID call %d result = %d, want 1", i+1, got)
 		}
 	}
@@ -199,7 +199,7 @@ func TestUnitOwnedType4E7BE0NullOwnerFaultOrder(t *testing.T) {
 					t.Fatalf("cache = %#x, want %#x", cache.value, tc.wantCache)
 				}
 			}()
-			_ = unitIsCrown4E7BE0(cache, (*unitOwnedTypeObject4E7BE0)(nil), hooks)
+			_ = unitHasCrown4E7BE0(cache, (*unitOwnedTypeObject4E7BE0)(nil), hooks)
 		})
 	}
 }
@@ -209,7 +209,7 @@ func TestUnitOwnedType4E7BE0EmptyListReturnsZero(t *testing.T) {
 	owner := &unitOwnedTypeObject4E7BE0{}
 	var events []string
 	hooks := unitOwnedTypeTestHooks4E7BE0(&events)
-	if got := unitIsCrown4E7BE0(cache, owner, hooks); got != 0 {
+	if got := unitHasCrown4E7BE0(cache, owner, hooks); got != 0 {
 		t.Fatalf("empty list result = %d, want 0", got)
 	}
 	if want := []string{"cache", "first"}; !reflect.DeepEqual(events, want) {

@@ -3604,6 +3604,13 @@
       "direct_call_site": "0x00456C95"
     },
     {
+      "name": "teamHasCrownCarrier_4199C0",
+      "address": "0x004199C0",
+      "size": 72,
+      "sha256": "aef825fdb79ee7bca807f641d998d309d116664fd0bd3e56c55e8daf356f6589",
+      "purpose": "Visit live player units on the requested team and report whether one owns a Crown."
+    },
+    {
       "name": "Float32Magnitude_419A10",
       "address": "0x00419A10",
       "size": 27,
@@ -4964,6 +4971,22 @@
       "sha256": "15891c3eb7265612f3294dd03c0f9786e8a3601c7ae573c621ebb072b6e5145c",
       "purpose": "Counts observing players in clan ladder mode, excluding eliminated observers and the host slot.",
       "direct_call_site": "0x005536ED"
+    },
+    {
+      "name": "findFirstObserverReplacementCandidate_425C40",
+      "address": "0x00425C40",
+      "size": 43,
+      "sha256": "06b5475d9f7b2c380240ebc82c82986426521e94f23003158d6dcfe3a84190b3",
+      "purpose": "Find the first active observer with a player slot other than 255.",
+      "direct_call_site": "0x0055376A"
+    },
+    {
+      "name": "findObserverReplacementCandidateFrom_425C70",
+      "address": "0x00425C70",
+      "size": 42,
+      "sha256": "5d1c8f0b4e8f83443abd05676653fcbeb7925a95759b2921b8312f3c55cfbcff",
+      "purpose": "Test the supplied active player before advancing and return the first eligible observer.",
+      "direct_call_site": "0x0055378C"
     },
     {
       "name": "RecordPlayerKillStats_425CA0",
@@ -38963,14 +38986,14 @@
       "purpose": "return zero without a field read for a null object, otherwise load one complete class word and return its Player bit as exactly zero or one"
     },
     {
-      "name": "nox_xxx_unitIsCrown_4E7BE0",
+      "name": "unitHasCrown_4E7BE0",
       "address": "0x004E7BE0",
       "size": 70,
       "sha256": "6e8d12255608c4a242e835defa9c3ce6cc1e14a4a348441645f36f31c9962957",
       "purpose": "load the Crown type cache once, fill a zero cache before dereferencing the owner, and match the zero-extended type index while traversing the native owned-object list"
     },
     {
-      "name": "nox_xxx_unitIsGameball_4E7C30",
+      "name": "unitHasGameBall_4E7C30",
       "address": "0x004E7C30",
       "size": 70,
       "sha256": "1569bacb47f5ac529bef4469d1d7b06a80746e2c307c4c47c1c5dd9b6ea40d78",
@@ -66474,6 +66497,34 @@
       "purpose": "Refreshes the socket clock and closes pending accepts only after the original 300-frame cutoff."
     },
     {
+      "name": "evaluatePrivateTeamObserverCapacity_5536E4",
+      "address": "0x005536E4",
+      "size": 103,
+      "sha256": "c223ae03f0798c8e5b8369b8cbb291da6fa949e6952bd84f415a3b6f978a3819",
+      "purpose": "Check the observer limit for unaffiliated requests and allow eligible teams to replace an observer."
+    },
+    {
+      "name": "checkJoinObserverReplacementAtCapacity_55374B",
+      "address": "0x0055374B",
+      "size": 31,
+      "sha256": "1839d64e1343d35b88e468ec1558da24036b0707aa50606104aae1da3a01d957",
+      "purpose": "Continue normally when space is available or require an eligible request and enabled observer replacement."
+    },
+    {
+      "name": "findUnreservedObserverReplacement_55376A",
+      "address": "0x0055376A",
+      "size": 48,
+      "sha256": "299a3b3a52125d209e7ad636af146fd78009e91ef6765630b0e104bfcc374c73",
+      "purpose": "Walk eligible observers, skip reservations that already exist and select the observer to disconnect."
+    },
+    {
+      "name": "disconnectAndReserveReplacedObserver_5537F7",
+      "address": "0x005537F7",
+      "size": 78,
+      "sha256": "36f4e6f73eff25c807f86d52adc1cb240f560d4ac996dfb8f3e0d2b1c436efc7",
+      "purpose": "Disconnect the observer, record a reservation for the freed slot and return a join retry response."
+    },
+    {
       "name": "processClientCloseBranch_553BE3",
       "address": "0x00553BE3",
       "size": 138,
@@ -72845,11 +72896,11 @@
       "direct_call_site": "0x0040EE41"
     },
     {
-      "name": "FindGameStreamRecordByID_5541D0",
+      "name": "findReplacedObserverReservation_5541D0",
       "address": "0x005541D0",
       "size": 44,
       "sha256": "68e405dfb64894d6bb93f47210375b6e7265d0fffdd59875981ef533f313332d",
-      "purpose": "Searches the game stream record list for the supplied identifier.",
+      "purpose": "Looks up the given stream identifier in the observer replacement reservation list.",
       "direct_call_site": "0x00553C31"
     },
     {

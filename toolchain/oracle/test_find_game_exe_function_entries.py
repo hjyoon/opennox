@@ -181,6 +181,11 @@ class FunctionPointerArgumentTest(unittest.TestCase):
         references = self.callbacks(0x4A0AD0, [0x00566200, 0x00566220], source="window_callbacks")
         self.assertEqual(references, {"0x00566200": ["0x00566000"]})
 
+    def test_plasma_spline_uses_the_segment_emitter_and_not_its_context(self):
+        pushed = [0x00566200 + 0x20 * i for i in range(8)]
+        refs = self.callbacks(0x4BEDE0, pushed, source="plasma_segment_callbacks")
+        self.assertEqual(refs, {"0x00566220": ["0x00566005"]})
+
     def test_quickbar_constructor_uses_only_the_event_and_draw_arguments(self):
         # Give the data and geometry arguments executable-looking values too.
         args = [0x00566200 + 0x20 * i for i in range(7)]

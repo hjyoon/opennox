@@ -62150,11 +62150,11 @@
       "purpose": "Complete original body entered in world FLAME Quest cases under actual startup and three controls; integer/warm-cache inputs and four excluded services declared. No FP substitutions."
     },
     {
-      "name": "original_world_flame_quest_precision_signed_DWORD_complete",
+      "name": "RoundFloat32ToInt32_419A70",
       "address": "0x00419A70",
       "size": 17,
       "sha256": "10e536e2a987ea0fe14c91f007b2d5361cd87d4f0ca4cf5385fc82e53913d186",
-      "purpose": "Complete original body entered in world FLAME Quest cases under actual startup and three controls; integer/warm-cache inputs and four excluded services declared. No FP substitutions."
+      "purpose": "Converts a binary32 float to a signed 32-bit integer using the current x87 rounding control."
     },
     {
       "name": "original_world_flame_quest_precision_Quest_getter_complete",
@@ -76540,6 +76540,27 @@
       "sha256": "1b4e5c835f7fdbfa7753e7fcd7804d23850458bb83935506bcb5b461f3aa7cb8",
       "purpose": "Sends a legacy game datagram to the supplied endpoint, using the send mode of the matching peer when one is present.",
       "direct_call_site": "0x0055231C"
+    },
+    {
+      "name": "storePlasmaSegment_4BA8B0",
+      "address": "0x004BA8B0",
+      "size": 200,
+      "sha256": "61b52031ec951ac6036746ed4a9301192597925fa638f393241a7cd2f4ea8b3f",
+      "purpose": "Receives the spline emitter's segment and lane, stores both points, advances the lane offset and conditionally spawns a cosmetic spark."
+    },
+    {
+      "name": "drawCenteredImageAnimationFrame_4BE750",
+      "address": "0x004BE750",
+      "size": 87,
+      "sha256": "5d40b90f3a54d6b26e40c60235feef6ea4e98bdae228e39c772e09a576aaf1c7",
+      "purpose": "Selects the current image animation frame with no tick offset and draws it centered using the sprite dimensions."
+    },
+    {
+      "name": "drawPlasmaSplineSegments_4BE840",
+      "address": "0x004BE840",
+      "size": 643,
+      "sha256": "b767743a375dbe78b7952a5c0cf7882403ff64880f5da9c9caf3c99db3beccf6",
+      "purpose": "Uses the spline basis and forward differences to render connected line segments and an optional halo."
     }
   ],
   "data": [

@@ -131,6 +131,7 @@ FUNCTION_POINTER_ARGUMENTS = {
     0x4AFB70: ("particle_draw_callbacks", 1),
     0x4AFCF0: ("particle_emitter_callbacks", 0),
     0x4B0640: ("movie_completion_callbacks", 0),
+    0x4BEDE0: ("plasma_segment_callbacks", 6),
     0x517B70: ("spatial_callbacks", 1),  # Single grid cell
     0x517C10: ("spatial_callbacks", 1),  # Objects in a rectangle
     0x517DC0: ("spatial_callbacks", 1),  # Missiles in a rectangle
@@ -1369,6 +1370,7 @@ def main():
         print(f"Verified {section['name']} bytes: {section['verified_bytes']}/{section['bytes']}")
     print(f"Spatial callback addresses: {sum('spatial_callbacks' in row['references'] for row in entries)}")
     print(f"Comparator callback addresses: {sum('comparison_callbacks' in row['references'] for row in entries)}")
+    print(f"Plasma segment callback addresses: {sum('plasma_segment_callbacks' in row['references'] for row in entries)}")
     print(f"Global callback addresses: {sum('global_callbacks' in row['references'] for row in entries)}")
     print(f"Initialized global callback addresses: {sum('initial_global_callbacks' in row['references'] for row in entries)}")
     print(f"Register-loaded global callback addresses: {sum('register_global_callbacks' in row['references'] for row in entries)}")

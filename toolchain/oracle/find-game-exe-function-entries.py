@@ -224,6 +224,7 @@ REVIEWED_CALLBACK_ARGUMENT_WINDOWS = {
     (0x445840, 0x4459DE, 5): (0x445997, 0x445997, "811d36d1f14d0a335064ea90e973f879218e16235d6109b09685bdfc3a6ea864"),
     (0x4A18E0, 0x4A1984, 4): (0x4A1947, 0x4A1949, "c27ec35e76b6885a0a6888cf1ffd3b08df3891fa3bb783b0566a5da087739496"),
     (0x4A1AA0, 0x4A1B76, 4): (0x4A1B32, 0x4A1B34, "dc22df7ea14c4bc955c69a01ac6c8abefa32378f6f155d82b6f64a0260b7053c"),
+    (0x5408D0, 0x540952, 2): (0x540930, 0x540930, "f6b9615b9ce39732851bab38ad6980d1363b482a6ebf4b6896bada7657203a22"),
 }
 # The exact original sector and disc bodies keep their selected raster
 # callback in a callee-saved register across calls to the span routines.

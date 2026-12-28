@@ -160,7 +160,12 @@ func (s *Server) MonsterSpawnCullDistant50D8D0(rt MonsterSpawnDeleteRuntime50E21
 		for unit := rt.FirstPlayerUnit(); unit != nil; unit = rt.NextPlayerUnit(unit) {
 			update := unit.UpdateDataPlayer()
 			player := update.Player
-			if player != nil && player.QuestParticipation == 1 && update.QuestExit == nil && rt.Distance(unit, link.Object) < 700 {
+			if player == nil || player.QuestParticipation != 1 || update.QuestExit != nil {
+				continue
+			}
+			distance := rt.Distance(unit, link.Object)
+			// The x87 C0 test at 0050D924 keeps the spawn on an unordered comparison.
+			if distance < 700 || math.IsNaN(distance) {
 				keep = true
 			}
 		}
@@ -325,10 +330,11 @@ func (s *Server) MonsterSpawnCullVisible50D960(rt MonsterSpawnDeleteRuntime50E21
 // MonsterSpawnTick50D890 also preserves the public scalar return on frames
 // which skip the screen cleanup. Callers may ignore that original value.
 func (s *Server) MonsterSpawnTick50D890(rt MonsterSpawnDeleteRuntime50E210) uint32 {
-	frame := s.Frame()
-	if rate := s.TickRate(); rate != 0 && frame%(5*rate) == 0 {
+	if rate := s.TickRate(); rate != 0 && s.Frame()%(5*rate) == 0 {
 		s.MonsterSpawnCullDistant50D8D0(rt)
 	}
+	// GAME.EXE 0050D8AA reloads the frame after distant-spawn cleanup.
+	frame := s.Frame()
 	if frame%15 == 0 {
 		return uint32(s.MonsterSpawnCullVisible50D960(rt))
 	}

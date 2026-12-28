@@ -1,6 +1,7 @@
 package server
 
 import (
+	"math"
 	"testing"
 	"unsafe"
 
@@ -128,5 +129,82 @@ func TestMonsterSpawnTick50D890CachesNextAcrossImmediateCleanup(t *testing.T) {
 	}
 	if firstData.SpawnRegistryLink != nil || secondData.SpawnRegistryLink != nil || s.monsterSpawns50D780.head != nil {
 		t.Fatal("immediate cleanup left a tracked spawn")
+	}
+}
+
+func TestMonsterSpawnTick50D890ReloadsFrameAfterDistantCleanup(t *testing.T) {
+	for _, tc := range []struct {
+		name                   string
+		rate, frame, nextFrame uint32
+		wantResult             uint32
+		wantVisibleChecks      int
+	}{
+		{name: "skip screen cleanup", rate: 30, frame: 150, nextFrame: 151, wantResult: 10},
+		{name: "run screen cleanup", rate: 1, frame: 5, nextFrame: 15, wantVisibleChecks: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := new(Server)
+			t.Cleanup(s.MonsterSpawnFree50D820)
+			s.SetTickRate(tc.rate)
+			s.SetFrame(tc.frame)
+			s.MonsterSpawnInit50D780()
+			generator, _ := monsterSpawnTestGenerator50D780(0)
+			spawn, _ := monsterSpawnTestMonster50D780(0)
+			if !s.MonsterSpawnRegister50E030(generator, spawn, MonsterSpawnRegisterRuntime50E030{}) {
+				t.Fatal("could not register the spawn")
+			}
+			visibleChecks := 0
+			result := s.MonsterSpawnTick50D890(MonsterSpawnDeleteRuntime50E210{
+				DelayedDelete: func(unit *Object) {
+					s.MonsterSpawnCleanup50E140(unit)
+					s.SetFrame(tc.nextFrame)
+				},
+				MaxOnscreen: func() float64 {
+					visibleChecks++
+					return 10
+				},
+			})
+			if s.Frame() != tc.nextFrame || result != tc.wantResult || visibleChecks != tc.wantVisibleChecks {
+				t.Fatalf("frame %d, result %d, screen checks %d; want %d, %d, %d",
+					s.Frame(), result, visibleChecks, tc.nextFrame, tc.wantResult, tc.wantVisibleChecks)
+			}
+		})
+	}
+}
+
+func TestMonsterSpawnCullDistant50D8D0DistanceOrdering(t *testing.T) {
+	s := new(Server)
+	t.Cleanup(s.MonsterSpawnFree50D820)
+	s.MonsterSpawnInit50D780()
+	generator, _ := monsterSpawnTestGenerator50D780(0)
+	spawn, _ := monsterSpawnTestMonster50D780(0)
+	if !s.MonsterSpawnRegister50E030(generator, spawn, MonsterSpawnRegisterRuntime50E030{}) {
+		t.Fatal("could not register the spawn")
+	}
+	player := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&PlayerUpdateData{
+		Player: &Player{QuestParticipation: 1},
+	})}
+	for _, tc := range []struct {
+		name       string
+		distance   float64
+		wantDelete bool
+	}{
+		{name: "inside range", distance: 699.999},
+		{name: "at limit", distance: 700, wantDelete: true},
+		{name: "outside range", distance: 700.001, wantDelete: true},
+		{name: "unordered", distance: math.NaN()},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			deleted := false
+			s.MonsterSpawnCullDistant50D8D0(MonsterSpawnDeleteRuntime50E210{
+				FirstPlayerUnit: func() *Object { return player },
+				NextPlayerUnit:  func(*Object) *Object { return nil },
+				Distance:        func(*Object, *Object) float64 { return tc.distance },
+				DelayedDelete:   func(*Object) { deleted = true },
+			})
+			if deleted != tc.wantDelete {
+				t.Fatalf("distance %v: deleted = %t, want %t", tc.distance, deleted, tc.wantDelete)
+			}
+		})
 	}
 }

@@ -45345,11 +45345,12 @@
       "purpose": "the exact eleven NOP bytes separating movement-path selection from the monster-spawn registry at 0050D780"
     },
     {
-      "name": "monster_spawn_registry_50D780",
+      "name": "initializeMonsterSpawnRegistry_50D780",
       "address": "0x0050D780",
-      "size": 2848,
-      "sha256": "f50b377e069e7d2f05683d2d66d7604b35af7af9c3c2e8adab86f08c89d3d907",
-      "purpose": "the complete Quest monster-spawn registry lifecycle through 0050E29F: pool allocation and reset, timed visibility culling, generator placement admission, spawn-link registration, glyph inventory attachment, unlinking, and deletion cleanup"
+      "size": 93,
+      "sha256": "3aa7bcccab5e7fafdd1e33ffab43bad14ec052151cc749c6542445c714039822",
+      "purpose": "Create the spawn-link and visible-spawn scratch pools, then initialize their list state.",
+      "direct_call_site": "0x004D175B"
     },
     {
       "name": "ResetMonsterSpawnRegistry_50D7E0",
@@ -77950,6 +77951,60 @@
       "sha256": "f3d242b3b71db2dea52ce4d95f3a920090a27f45cbd91663ee1af18cd2b1ecd7",
       "purpose": "Choose an enabled unvisited link using the game RNG, with a fallback to a linked path-history entry.",
       "direct_call_site": "0x00545BF2"
+    },
+    {
+      "name": "compareVisibleMonsterSpawnDistance_50D860",
+      "address": "0x0050D860",
+      "size": 47,
+      "sha256": "008204a209eec76bbc7ca8bc233e5d4cb06a0f3a5708c25bbaef1d2b875ea1d8",
+      "purpose": "Compare two scratch records' average distance fields, returning equality for an unordered comparison."
+    },
+    {
+      "name": "tickMonsterSpawnRegistry_50D890",
+      "address": "0x0050D890",
+      "size": 50,
+      "sha256": "c63c38ea7d66781c1c593f379d0614bc2d7baec46e13f21761ab9e65b9d97c7f",
+      "purpose": "Periodically cull distant and on-screen Quest spawns, reloading the frame before the second check.",
+      "direct_call_site": "0x004D2AA0"
+    },
+    {
+      "name": "cullDistantMonsterSpawns_50D8D0",
+      "address": "0x0050D8D0",
+      "size": 133,
+      "sha256": "f72ae5bd83af44274c1b14dbd35955d4ad579bf287ddc5e0ef67c546299629f3",
+      "purpose": "Queue distant Quest spawns for deletion when their registered monster is beyond range of eligible players.",
+      "direct_call_site": "0x0050D8A5"
+    },
+    {
+      "name": "cullVisibleMonsterSpawns_50D960",
+      "address": "0x0050D960",
+      "size": 1198,
+      "sha256": "8110ac42ff9abbcaa035786609b221991be07d9479b903ede9f7cefd02566e33",
+      "purpose": "Collect visible spawn records, order candidates by average distance, and cull those exceeding the player limits.",
+      "tail_jump_site": "0x0050D8BC"
+    },
+    {
+      "name": "clearVisibleMonsterSpawnRecords_50DE10",
+      "address": "0x0050DE10",
+      "size": 69,
+      "sha256": "e95571e1b72b7e3827b6f6194e7cca873ff2536260f037d1bda1121b9db267e4",
+      "purpose": "Return the temporary visible-spawn records to their pool and clear the list state.",
+      "direct_call_site": "0x0050DE01"
+    },
+    {
+      "name": "findVisibleMonsterSpawnRecord_50DE60",
+      "address": "0x0050DE60",
+      "size": 30,
+      "sha256": "dbb8373f017e0afc1e4b44f695e5ee2005964a71431f0204ceb989d45afa38e0",
+      "purpose": "Look up a temporary visible-spawn record by its monster object.",
+      "direct_call_site": "0x0050DABE"
+    },
+    {
+      "name": "markMonsterInversionMissileThreat_540B60",
+      "address": "0x00540B60",
+      "size": 44,
+      "sha256": "66d4a7e78f4831bdbb6c92ee9f16b30bd0d61851ce2484823eab847a9f4906a2",
+      "purpose": "Record a threat when the scanned magic missile targets the monster considering Inversion."
     }
   ],
   "data": [
@@ -89834,6 +89889,142 @@
         12
       ],
       "callback_table_indexed": true
+    },
+    {
+      "name": "monsterSpawnAlignment_50D7DD",
+      "address": "0x0050D7DD",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterSpawnAlignment_50D819",
+      "address": "0x0050D819",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterSpawnAlignment_50D85D",
+      "address": "0x0050D85D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterSpawnAlignment_50D88F",
+      "address": "0x0050D88F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterSpawnAlignment_50D8C2",
+      "address": "0x0050D8C2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterSpawnAlignment_50D955",
+      "address": "0x0050D955",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterSpawnAlignment_50DE0E",
+      "address": "0x0050DE0E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterSpawnAlignment_50DE55",
+      "address": "0x0050DE55",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterSpawnAlignment_50DE7E",
+      "address": "0x0050DE7E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterSpawnAlignment_50DFA8",
+      "address": "0x0050DFA8",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterSpawnAlignment_50E021",
+      "address": "0x0050E021",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterSpawnAlignment_50E10E",
+      "address": "0x0050E10E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterSpawnAlignment_50E137",
+      "address": "0x0050E137",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterSpawnAlignment_50E1A3",
+      "address": "0x0050E1A3",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterSpawnAlignment_50E1D9",
+      "address": "0x0050E1D9",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterSpawnAlignment_50E202",
+      "address": "0x0050E202",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterSpawnAlignment_50E296",
+      "address": "0x0050E296",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Original NOP alignment between spawn registry functions.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [

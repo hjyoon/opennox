@@ -62327,11 +62327,18 @@
       "purpose": "Applies the signed absolute or relative viewport cut, writes the inclusive viewport bounds and marks the floor and margins dirty."
     },
     {
+      "name": "stampDrawableIntoIndexedFloor_476850",
+      "address": "0x00476850",
+      "size": 644,
+      "sha256": "1e83e9cb2360bea400d415be5e4d517ec462764c33655cbcba15492beaf953b0",
+      "purpose": "Selects the drawable image and writes its opaque indexed sprite runs into the circular eight-bit floor buffer after checking bounds and the stamp pass."
+    },
+    {
       "name": "stampDrawableIntoFloor_476AE0",
       "address": "0x00476AE0",
       "size": 641,
       "sha256": "eee56d3b07d566ba95e8f5639acdbccfc16e9f4ffcd383aecb346401e2a141d0",
-      "purpose": "Selects a static image or an indexed variant, computes its terrain position, checks the cache bounds and stamp pass, then decodes RGB555 sprite spans into the floor buffer. PE32 file offset 0x076AE0."
+      "purpose": "Composites a packed sprite into the RGB555 floor buffer, choosing a word copy or RGB565 conversion according to the display format and textured-floor flag."
     },
     {
       "name": "resolveFloorStampImage_476AF1",
@@ -62395,6 +62402,13 @@
       "size": 44,
       "sha256": "9bf7ae60a3310cd76570580c4f7c5bbe08a4f87512aa0e3555ac1e2b369b572d",
       "purpose": "Copies pairs of RGB555 pixels with DWORD stores and a final WORD when the copy ends with one pixel. PE32 file offset 0x076D70."
+    },
+    {
+      "name": "copyRGB565StampToRGB555_476DA0",
+      "address": "0x00476DA0",
+      "size": 83,
+      "sha256": "e9bc1182a50e3cdd13dd870be3511154e79b18dfb319b1dfa9e7998cad71c446",
+      "purpose": "Copies the sprite run to the floor buffer, narrowing RGB565 words to RGB555 by dropping the low green bit."
     },
     {
       "name": "setClientPhonemeFlashFrame_476E00",
@@ -91723,6 +91737,38 @@
       "size": 8,
       "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
       "purpose": "Alignment next to a verified quickbar or inventory routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_47684F",
+      "address": "0x0047684F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Alignment next to a verified floor stamp routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_476AD4",
+      "address": "0x00476AD4",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "Alignment next to a verified floor stamp routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_476D9C",
+      "address": "0x00476D9C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "Alignment next to a verified floor stamp routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_476DF3",
+      "address": "0x00476DF3",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "Alignment next to a verified floor stamp routine.",
       "executable_section": true
     }
   ],

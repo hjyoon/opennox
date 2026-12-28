@@ -37,7 +37,7 @@ type doorBoxCollisionHooks551250 struct {
 }
 
 // Both original axis helpers retain their denominators and spill t and u.
-func doorBoxAxisIntersection551780(segment doorBoxSegment551250, edge1, edge2, fixed float32, allowNegative, vertical bool) (types.Pointf, bool) {
+func intersectDoorSegmentWithAxisAlignedEdge(segment doorBoxSegment551250, edge1, edge2, fixed float32, allowNegative, vertical bool) (types.Pointf, bool) {
 	add, sub, mul, div := objectForceAdd53_52DF80, objectForceSub53_52DF80, objectForceMul53_52DF80, objectForceDiv53_52DF80
 	spill, memory := experienceSpill32TowardZero, objectForceMemory32_52DF80
 	startFixed, endFixed := segment.start.Y, segment.end.Y
@@ -70,12 +70,12 @@ func doorBoxAxisIntersection551780(segment doorBoxSegment551250, edge1, edge2, f
 	return types.Ptf(value, fixed), true
 }
 
-func doorBoxHorizontalIntersection551780(segment doorBoxSegment551250, edgeX1, edgeX2, edgeY float32, allowNegative bool) (types.Pointf, bool) {
-	return doorBoxAxisIntersection551780(segment, edgeX1, edgeX2, edgeY, allowNegative, false)
+func intersectDoorSegmentWithHorizontalEdge_551780(segment doorBoxSegment551250, edgeX1, edgeX2, edgeY float32, allowNegative bool) (types.Pointf, bool) {
+	return intersectDoorSegmentWithAxisAlignedEdge(segment, edgeX1, edgeX2, edgeY, allowNegative, false)
 }
 
-func doorBoxVerticalIntersection551870(segment doorBoxSegment551250, edgeX, edgeY1, edgeY2 float32, allowNegative bool) (types.Pointf, bool) {
-	return doorBoxAxisIntersection551780(segment, edgeY1, edgeY2, edgeX, allowNegative, true)
+func intersectDoorSegmentWithVerticalEdge_551870(segment doorBoxSegment551250, edgeX, edgeY1, edgeY2 float32, allowNegative bool) (types.Pointf, bool) {
+	return intersectDoorSegmentWithAxisAlignedEdge(segment, edgeY1, edgeY2, edgeX, allowNegative, true)
 }
 
 func doorBoxSegmentRectIntersections5516A0(segment doorBoxSegment551250, rect doorBoxRect551250, limit int, allowNegative bool) []types.Pointf {
@@ -88,13 +88,13 @@ func doorBoxSegmentRectIntersections5516A0(segment doorBoxSegment551250, rect do
 		var ok bool
 		switch edge {
 		case 0:
-			point, ok = doorBoxHorizontalIntersection551780(segment, rect.minX, rect.maxX, rect.minY, allowNegative)
+			point, ok = intersectDoorSegmentWithHorizontalEdge_551780(segment, rect.minX, rect.maxX, rect.minY, allowNegative)
 		case 1:
-			point, ok = doorBoxVerticalIntersection551870(segment, rect.maxX, rect.minY, rect.maxY, allowNegative)
+			point, ok = intersectDoorSegmentWithVerticalEdge_551870(segment, rect.maxX, rect.minY, rect.maxY, allowNegative)
 		case 2:
-			point, ok = doorBoxHorizontalIntersection551780(segment, rect.minX, rect.maxX, rect.maxY, allowNegative)
+			point, ok = intersectDoorSegmentWithHorizontalEdge_551780(segment, rect.minX, rect.maxX, rect.maxY, allowNegative)
 		case 3:
-			point, ok = doorBoxVerticalIntersection551870(segment, rect.minX, rect.minY, rect.maxY, allowNegative)
+			point, ok = intersectDoorSegmentWithVerticalEdge_551870(segment, rect.minX, rect.minY, rect.maxY, allowNegative)
 		}
 		if ok {
 			out = append(out, point)
@@ -103,7 +103,7 @@ func doorBoxSegmentRectIntersections5516A0(segment doorBoxSegment551250, rect do
 	return out
 }
 
-func doorBoxPointInRect551A90(point types.Pointf, rect doorBoxRect551250) bool {
+func doorBoxContainsPoint_551A90(point types.Pointf, rect doorBoxRect551250) bool {
 	return point.X >= rect.minX && point.X <= rect.maxX && point.Y >= rect.minY && point.Y <= rect.maxY
 }
 
@@ -121,7 +121,7 @@ func doorBoxCollisionMidpoint551960(segment doorBoxSegment551250, segmentBounds,
 			return average(points[1], points[0]), true
 		case 1:
 			endpoint := segment.end
-			if doorBoxPointInRect551A90(segment.start, boxBounds) {
+			if doorBoxContainsPoint_551A90(segment.start, boxBounds) {
 				endpoint = segment.start
 			}
 			return average(points[0], endpoint), true

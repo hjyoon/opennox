@@ -665,7 +665,7 @@ func sendServerPlayerSave_41CC00(savePath string) {
 		Type:   server.NetXferSaveServerType,
 		Data:   data,
 	}, func() {
-		netXferSendDone(act)
+		acknowledgeSaveTransferDuringQuit_40B850(act)
 	}, func(_ netxfer.Error) {
 		netXferSendAborted(act)
 	})
@@ -689,7 +689,7 @@ func (s *Server) sendMOTDToPlayer_4DD140(playerIndex ntype.PlayerInd) {
 		Type:   server.NetXferMOTDType,
 		Data:   payload,
 	}, func() {
-		netXferSendDone(act)
+		acknowledgeSaveTransferDuringQuit_40B850(act)
 	}, func(_ netxfer.Error) {
 		netXferSendAborted(act)
 	})

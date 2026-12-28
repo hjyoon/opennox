@@ -11,7 +11,7 @@ from pathlib import Path
 import struct
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32, CS_GRP_CALL, CS_GRP_JUMP, CS_GRP_RET
-from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_ESP
+from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_EBP, X86_REG_ESP
 
 WINDOW_CALLBACK_COUNTS = {
     0x46B070: 1,
@@ -21,12 +21,27 @@ WINDOW_CALLBACK_COUNTS = {
     0x46B430: 3,
 }
 CRT_FUNCTION_RANGE = 0x40382A
+CRT_SEH3_HANDLER = 0x40256C
+CRT_CPP_FRAME_HANDLER = 0x56653A
+CRT_REGISTER_EXCEPTION_FRAME = 0x57F9B8
+CRT_THROW_CPP_EXCEPTION = 0x57F9D7
+CRT_THROW_DESCRIPTOR_PUSH = {0x57F374: 0x57F367, 0x57F5A0: 0x57F593}
+VQA_DECODER_SETUP = 0x55FC50
+SET_WINDOW_LONG_A_SLOT = 0x5812A4
+GWL_WNDPROC = 0xFFFFFFFC
+VQA_FRAME_CALLBACK_OFFSETS = {0x77C, 0x780, 0x784, 0x788}
 # Each index is zero-based in the original cdecl argument list.
 FUNCTION_POINTER_ARGUMENTS = {
+    0x43DE20: ("client_idle_draw_callbacks", 0),
     0x43DE40: ("main_loop_callbacks", 0),
     0x46C3E0: ("window_constructor_callbacks", 6),
     0x47D5B0: ("render_source_callbacks", 0),
     0x48A210: ("display_mode_callbacks", 0),
+    0x49AB00: ("drawable_rectangle_callbacks", 1),
+    0x4AF690: ("particle_sample_callbacks", 1),
+    0x4AFB60: ("particle_update_callbacks", 1),
+    0x4AFB70: ("particle_draw_callbacks", 1),
+    0x4AFCF0: ("particle_emitter_callbacks", 0),
     0x4B0640: ("movie_completion_callbacks", 0),
     0x517B70: ("spatial_callbacks", 1),  # Single grid cell
     0x517C10: ("spatial_callbacks", 1),  # Objects in a rectangle
@@ -38,6 +53,29 @@ FUNCTION_POINTER_ARGUMENTS = {
     0x518170: ("spatial_callbacks", 2),  # Missiles in a circle
     0x56624F: ("comparison_callbacks", 3),  # Sort fixed-width records
     0x56641D: ("comparison_callbacks", 4),  # Binary search of fixed-width records
+    0x56777F: ("crt_atexit_callbacks", 0),
+    0x567C56: ("crt_thread_callbacks", 0),
+}
+# The original indexed light grid writes its known 2,565-byte buffer
+# between the callback push and the rectangle call. The verified bytes
+# include the buffer address, write count, and outgoing argument setup.
+REVIEWED_CALLBACK_ARGUMENT_WINDOWS = {
+    (0x484E60, 0x484F80): (0x484F2F, 0x484F43, "eb45d2ed7dffdef3ab2b56b662cf8b3e60a29dbb6bd244fd86015003b516b348"),
+}
+# The exact original sector and disc bodies keep their selected raster
+# callback in a callee-saved register across calls to the span routines.
+RASTER_CALLBACK_ROUTINES = {
+    0x4AE6F0: (0x4AEBCA, "edi", "61c42bfa0ad5c5a24ef9eccb987d78a94fab4e96bc69dd9cf602eaf25f7cd3fa"),
+    0x4B0BC0: (0x4B0D29, "esi", "ed99acec3fd2dd2c1d3b880bbe9a061ec6fdd24f5ff7ff7d7df23a3ddf0eddc4"),
+}
+RASTER_SPAN_SLOTS = {0x973C48, 0x973C54}
+# These original sprite and effect routines install drawable update handlers.
+# Do not treat arbitrary stores to the same offset in another object as callbacks.
+REVIEWED_DRAWABLE_UPDATE_STORES = {
+    0x48F1E2: (0x1CC, "eax", "secondary_drawable_update_callbacks"),
+    0x4995E4: (0x1D0, "esi", "primary_drawable_update_callbacks"),
+    0x49991C: (0x1CC, "esi", "secondary_drawable_update_callbacks"),
+    0x4CE300: (0x1CC, "esi", "secondary_drawable_update_callbacks"),
 }
 REGISTER_OPERATIONS = {"add", "and", "dec", "inc", "lea", "mov", "movsx", "movzx", "or", "sub", "xor"}
 NO_STACK_WRITES = {"fadd", "fdiv", "fild", "fld", "fmul", "fsub", "nop"}
@@ -52,12 +90,16 @@ REGISTER_PARTS = {
     "ebp": {"ebp", "bp"},
     "esp": {"esp", "sp"},
 }
-# The verified byte-copy routine indexes some of its tables from a biased base.
+# The verified CRT copy routines index some of their tables from a biased base.
 SEALED_TABLE_FIRST_INDEX = {
     0x40532D: 1,
     0x405334: -4,
     0x4054A2: -7,
     0x4054BD: 1,
+    0x406FED: 1,
+    0x406FF4: -4,
+    0x407162: -7,
+    0x40717D: 1,
 }
 
 
@@ -152,18 +194,17 @@ def absolute_memory_address(operand):
     return memory.disp & 0xFFFFFFFF
 
 
-def register_loaded_slot(branch, previous, branch_targets):
-    """Find the absolute slot loaded into a branch register on one path."""
-    operand = branch.operands[0]
+def register_move_source(operand, insn, previous, branch_targets):
+    """Find the input operand of a register load on one decoded path."""
     if operand.type != X86_OP_REG or operand.size != 4:
         return None
-    register, site = operand.reg, branch.address
+    register, site = operand.reg, insn.address
     for _ in range(16):
         if site in branch_targets:
             return None
         prior = previous.get(site)
         if (prior is None or prior.group(CS_GRP_CALL) or prior.group(CS_GRP_RET) or
-                prior.mnemonic in ("jmp", "int", "int3", "ud2")):
+                prior.mnemonic in ("jmp", "int", "int3", "into", "syscall", "sysenter", "ud2")):
             return None
         site = prior.address
         if prior.mnemonic == "mov":
@@ -172,14 +213,14 @@ def register_loaded_slot(branch, previous, branch_targets):
                 if source.type == X86_OP_REG:
                     register = source.reg
                     continue
-                return absolute_memory_address(source)
-        parts = REGISTER_PARTS.get(branch.reg_name(register), ())
+                return source
+        parts = REGISTER_PARTS.get(insn.reg_name(register), ())
         if any(prior.reg_name(written) in parts for written in prior.regs_access()[1]):
             return None
     return None
 
 
-def immediate_callback_push(argument, site, previous, branch_targets, mapped_data):
+def immediate_callback_push(argument, site, previous, branch_targets, mapped_data, frame_local_size=0):
     """Find a callback argument pushed on one decoded path to a cdecl call."""
     for _ in range(16):
         if site in branch_targets:
@@ -206,10 +247,15 @@ def immediate_callback_push(argument, site, previous, branch_targets, mapped_dat
                 slot = argument * 4
                 if start < slot + 4 and slot < end:
                     return None
+            elif frame_local_size and memory.base == X86_REG_EBP:
+                if not -frame_local_size <= start < end <= 0:
+                    return None
             elif memory.base or not any(lo <= start and end <= hi for lo, hi in mapped_data):
                 return None
             continue
         if insn.mnemonic not in REGISTER_OPERATIONS or dest.type != X86_OP_REG or dest.size != 4:
+            return None
+        if frame_local_size and dest.reg == X86_REG_EBP:
             return None
         if dest.reg != X86_REG_ESP:
             continue
@@ -328,6 +374,99 @@ def switch_destinations(image, jump, previous, sealed_tables, inside_code):
     return destinations
 
 
+def msvc_vtable_slots(image, start, data):
+    if not 12 <= len(data) <= 132 or len(data) % 4:
+        return ()
+    locator, *slots = struct.unpack(f"<{len(data) // 4}I", data)
+    section = image.section(locator, 20)
+    if section is None or section.executable or section.writable:
+        return ()
+    signature, offset, construction, type_desc, hierarchy = struct.unpack("<5I", image.read(locator, 20))
+    if (signature, offset, construction) != (0, 0, 0):
+        return ()
+    type_section = image.section(type_desc, 12)
+    class_section = image.section(hierarchy, 16)
+    if type_section is None or type_section.executable or class_section is None:
+        return ()
+    if class_section.executable or class_section.writable:
+        return ()
+    length = min(128, type_section.start + type_section.size - type_desc - 8)
+    type_name, terminator, _ = image.read(type_desc + 8, length).partition(b"\0")
+    if not terminator or not type_name.isascii() or not type_name.startswith((b".?AV", b".?AU")):
+        return ()
+    sig, attributes, count, array = struct.unpack("<4I", image.read(hierarchy, 16))
+    if sig or attributes & ~7 or not 1 <= count <= 32:
+        return ()
+    base_array = image.read(array, 4 * count)
+    if base_array is None:
+        return ()
+    first, = struct.unpack_from("<I", base_array)
+    root = image.read(first, 8)
+    if root is None or struct.unpack("<2I", root) != (type_desc, count - 1):
+        return ()
+    for target in slots:
+        section = image.section(target)
+        if section is None or not section.executable:
+            return ()
+    return slots
+
+
+# A verified fixture can read an instruction's bytes as a value. Such a
+# record remains SHA-bound without excluding the original instructions.
+EXECUTABLE_READ_VIEWS = {
+    0x576658: (8, "d80533d6d7a6cdf63d50b40cf8c618e002de57a39e35de58529d137eb2c61fd8"),
+}
+
+
+def raster_register_calls(start, reached, register):
+    """Associate original raster calls with slots on every incoming path."""
+    parts = REGISTER_PARTS[register]
+    incoming = {start: {None}}
+    pending = [start]
+
+    def tracked_call(insn):
+        if not insn.group(CS_GRP_CALL):
+            return False
+        operand = insn.operands[0]
+        return operand.type == X86_OP_REG and insn.reg_name(operand.reg) == register
+
+    while pending:
+        site = pending.pop()
+        insn = reached[site]
+        if insn.group(CS_GRP_RET):
+            continue
+        outs = incoming[site]
+        writes_register = any(insn.reg_name(reg) in parts for reg in insn.regs_access()[1])
+        if writes_register or (insn.group(CS_GRP_CALL) and not tracked_call(insn)):
+            slot = None
+            if insn.mnemonic == "mov":
+                dest, source = insn.operands
+                if dest.type == X86_OP_REG and insn.reg_name(dest.reg) == register:
+                    slot = absolute_memory_address(source)
+            outs = {slot if slot in RASTER_SPAN_SLOTS else None}
+
+        following = insn.address + insn.size
+        successors = [following]
+        if insn.group(CS_GRP_JUMP):
+            dest = immediate(insn)
+            if dest is None:
+                return {}
+            successors = [dest] if insn.mnemonic == "jmp" else [following, dest]
+        for next_site in successors:
+            if next_site not in reached:
+                return {}
+            past = incoming.get(next_site, set())
+            merged = past | outs
+            if merged != past:
+                incoming[next_site] = merged
+                pending.append(next_site)
+
+    return {
+        site: slots for site, slots in incoming.items()
+        if None not in slots and tracked_call(reached[site])
+    }
+
+
 class EntrySearch:
     def __init__(self, image, manifest):
         self.image = image
@@ -337,9 +476,14 @@ class EntrySearch:
         self.names = defaultdict(list)
         self.code = []
         self.sealed_tables = {}
+        self.sealed_readonly_data = {}
+        self.sealed_msvc_vtables = {}
         self.switches = set()
         self.indirect = {}
         self.indirect_slots = set()
+        self.resolved_register_branches = set()
+        self.raster_register_call_slots = {}
+        self.drawable_update_installations = {}
         self.callback_stores = {}
         self.jumps = defaultdict(set)
         self.mapped_data = [
@@ -354,10 +498,17 @@ class EntrySearch:
         for record in manifest["data"]:
             executable = record.get("executable_section", False)
             start, data = range_bytes(image, record, executable)
-            if executable:
+            if executable and EXECUTABLE_READ_VIEWS.get(start) != (len(data), record["sha256"]):
                 ranges.append((start, start + len(data)))
                 if len(data) % 4 == 0 and 8 <= len(data) <= 1024:
                     self.sealed_tables[start] = struct.unpack(f"<{len(data) // 4}I", data)
+            section = image.section(start, len(data))
+            if not executable and not section.writable and 12 <= len(data) <= 768 and len(data) % 12 == 0:
+                self.sealed_readonly_data[start] = data
+            if not executable and not section.writable:
+                slots = msvc_vtable_slots(image, start, data)
+                if slots:
+                    self.sealed_msvc_vtables[start + 4] = slots
             if "callback_table_stride" in record:
                 callback_tables.append((start, data, record))
         self.data_ranges = merge_intervals(ranges)
@@ -389,6 +540,19 @@ class EntrySearch:
                     raise ValueError(f"{record['name']} has a callback outside original code")
         if not self.add_entry(image.entry, "pe_entry", image.entry):
             raise ValueError("PE entry point is outside original code")
+
+    def reviewed_callback_window_push(self, start, call, branch_targets):
+        proof = REVIEWED_CALLBACK_ARGUMENT_WINDOWS.get((start, call))
+        if proof is None:
+            return None
+        begin, push, digest = proof
+        if any(begin < target <= call for target in branch_targets):
+            return None
+        code = self.image.read(begin, call + 5 - begin)
+        if code is None or hashlib.sha256(code).hexdigest() != digest:
+            return None
+        insn = self.instruction(push)
+        return insn if insn is not None and insn.bytes[0] == 0x68 else None
 
     def touches_data(self, start, end):
         index = bisect_left(self.data_starts, end) - 1
@@ -431,17 +595,11 @@ class EntrySearch:
         return count > 0 and cursor == call_site
 
     def add_window_callbacks(self, destination, site, previous, branch_targets):
-        arguments = []
-        for _ in range(WINDOW_CALLBACK_COUNTS[destination] + 1):
-            push = previous.get(site)
-            if push is None or push.mnemonic != "push":
-                return
-            arguments.append(push)
-            site = push.address
-        if any(push.address in branch_targets for push in arguments[:-1]):
-            return
-        for push in arguments[1:]:
-            if push.bytes[0] == 0x68:
+        # A setter can store the window in a global after pushing it.
+        # Recover each callback only if its argument slot stays intact.
+        for index in range(1, WINDOW_CALLBACK_COUNTS[destination] + 1):
+            push = immediate_callback_push(index, site, previous, branch_targets, self.mapped_data)
+            if push is not None:
                 self.add_entry(immediate(push), "window_callbacks", push.address)
 
     def add_crt_range_callbacks(self, site, previous, branch_targets):
@@ -466,29 +624,303 @@ class EntrySearch:
         operand = insn.operands[0]
         slot = absolute_memory_address(operand)
         if slot is None:
-            slot = register_loaded_slot(insn, previous, branch_targets)
+            source = register_move_source(operand, insn, previous, branch_targets)
+            if source is not None:
+                if source.type == X86_OP_IMM and self.add_entry(
+                    source.imm & 0xFFFFFFFF, "register_branch_callbacks", insn.address
+                ):
+                    self.resolved_register_branches.add(insn.address)
+                    return
+                slot = absolute_memory_address(source)
         if slot is not None:
             if self.image.iat_start <= slot < self.image.iat_end:
+                if slot == SET_WINDOW_LONG_A_SLOT and insn.mnemonic == "call":
+                    push = immediate_callback_push(2, insn.address, previous, branch_targets, self.mapped_data)
+                    if push is not None:
+                        index = self.instruction(push.address + push.size)
+                        if index is not None and index.mnemonic == "push" and immediate(index) == GWL_WNDPROC:
+                            self.add_entry(immediate(push), "native_window_procedure_callbacks", push.address)
                 return
             if operand.size == 4:
                 self.indirect_slots.add(slot)
         self.indirect[insn.address] = insn.mnemonic
 
-    def record_callback_store(self, insn):
+    def add_manual_exception_frame_callback(self, install, previous, branch_targets):
+        def pair(insn, mnemonic):
+            if insn is not None and insn.mnemonic == mnemonic and len(insn.operands) == 2:
+                return insn.operands
+            return ()
+
+        def eax(insn, operand):
+            return operand.type == X86_OP_REG and insn.reg_name(operand.reg) == "eax"
+
+        def fs_head(insn, operand):
+            if operand.type != X86_OP_MEM or operand.size != 4:
+                return False
+            m = operand.mem
+            return not (m.base or m.index or m.disp) and insn.reg_name(m.segment) == "fs"
+
+        def frame_offset(insn, operand):
+            if operand.type != X86_OP_MEM:
+                return None
+            m = operand.mem
+            if not (m.index or m.segment) and insn.reg_name(m.base) == "ebp":
+                return m.disp
+            return None
+
+        def predecessor(insn):
+            if insn is not None and insn.address not in branch_targets:
+                return previous.get(insn.address)
+            return None
+
+        # The compiler publishes {previous head, handler, ...} at FS:[0].
+        # Match both the saved old head and the address of that same frame record.
+        inst = pair(install, "mov")
+        if not inst or not fs_head(install, inst[0]):
+            return
+        link = inst[1]
+        if link.type == X86_OP_REG and install.reg_name(link.reg) == "esp":
+            save = predecessor(install)
+            if save is None or save.mnemonic != "push" or not fs_head(save, save.operands[0]):
+                return
+            handler = predecessor(save)
+            if handler is not None and handler.mnemonic == "push" and handler.bytes[0] == 0x68:
+                self.add_entry(immediate(handler), "stack_exception_frame_callbacks", handler.address)
+            return
+        if not eax(install, link):
+            return
+        locate = predecessor(install)
+        load_address = pair(locate, "lea")
+        if not load_address or not eax(locate, load_address[0]):
+            return
+        offset = frame_offset(locate, load_address[1])
+        if offset is None or offset > -8 or offset % 4:
+            return
+        save = predecessor(locate)
+        frame_head = pair(save, "mov")
+        if not frame_head or frame_offset(save, frame_head[0]) != offset or not eax(save, frame_head[1]):
+            return
+        read = predecessor(save)
+        old_head = pair(read, "mov")
+        if not old_head or not eax(read, old_head[0]) or not fs_head(read, old_head[1]):
+            return
+
+        slot = offset + 4
+        cursor = read
+        for _ in range(24):
+            cursor = predecessor(cursor)
+            if cursor is None or cursor.mnemonic not in ("mov", "add", "and", "sub", "inc", "dec", "xor"):
+                return
+            loc = cursor.operands[0]
+            if loc.type == X86_OP_REG:
+                if cursor.reg_name(loc.reg) in REGISTER_PARTS["ebp"]:
+                    return
+                continue
+            address = frame_offset(cursor, loc)
+            if address is None:
+                return
+            if address + loc.size <= slot or address >= slot + 4:
+                continue
+            operands = pair(cursor, "mov")
+            if address == slot and loc.size == 4 and operands and operands[1].type == X86_OP_IMM:
+                self.add_entry(operands[1].imm & 0xFFFFFFFF, "manual_exception_frame_callbacks", cursor.address)
+            return
+
+    def add_msvc_vtable_callbacks(self, insn):
+        if insn.mnemonic != "mov" or len(insn.operands) != 2:
+            return
+        dest, source = insn.operands
+        if dest.type != X86_OP_MEM or dest.size != 4 or not dest.mem.base or dest.mem.index or dest.mem.segment:
+            return
+        if source.type != X86_OP_IMM:
+            return
+        table = source.imm & 0xFFFFFFFF
+        slots = self.sealed_msvc_vtables.get(table)
+        if not slots or any(self.touches_data(a, a + 1) for a in slots):
+            return
+        for index, target in enumerate(slots):
+            self.add_entry(target, "msvc_vtable_callbacks", table + 4 * index)
+
+    def record_drawable_update_store(self, insn):
+        proof = REVIEWED_DRAWABLE_UPDATE_STORES.get(insn.address)
+        if proof is None:
+            return
+        offset, base, kind = proof
+        dest, source = insn.operands
+        if (dest.type != X86_OP_MEM or dest.size != 4 or dest.mem.disp != offset or
+                not dest.mem.base or insn.reg_name(dest.mem.base) != base or
+                dest.mem.index or dest.mem.segment or source.type != X86_OP_IMM):
+            return
+        if self.add_entry(source.imm & 0xFFFFFFFF, kind, insn.address):
+            self.drawable_update_installations[insn.address] = (offset, source.imm & 0xFFFFFFFF)
+
+    def record_callback_store(self, insn, previous, branch_targets):
         destination, value = insn.operands
-        if destination.size != 4 or value.type != X86_OP_IMM:
+        if destination.size != 4:
             return
         slot = absolute_memory_address(destination)
         if slot is None or not any(lo <= slot and slot + 4 <= hi for lo, hi in self.writable_data):
             return
-        self.callback_stores[insn.address] = (slot, value.imm & 0xFFFFFFFF)
+        kind = "global_callbacks"
+        if value.type == X86_OP_REG:
+            value = register_move_source(value, insn, previous, branch_targets)
+            kind = "register_global_callbacks"
+        if value is not None and value.type == X86_OP_IMM:
+            self.callback_stores[insn.address] = (slot, value.imm & 0xFFFFFFFF, kind)
+
+    def add_vqa_frame_callback(self, insn):
+        destination, value = insn.operands
+        if destination.type != X86_OP_MEM or destination.size != 4 or value.type != X86_OP_IMM:
+            return
+        slot = destination.mem
+        if (insn.reg_name(slot.base) == "esi" and not slot.index and not slot.segment and
+                slot.disp in VQA_FRAME_CALLBACK_OFFSETS):
+            self.add_entry(value.imm & 0xFFFFFFFF, "vqa_frame_callbacks", insn.address)
+
+    def add_cpp_throw_destructor(self, site, previous, branch_targets):
+        push = immediate_callback_push(1, site, previous, branch_targets, self.mapped_data)
+        if push is None and (start := CRT_THROW_DESCRIPTOR_PUSH.get(site)) is not None:
+            # Both original throwers store the vtable in the local exception
+            # object after pushing its address and immediately before throwing.
+            offsets = (site, site - 7, site - 8)
+            setup = tuple(previous.get(offset) for offset in offsets)
+            if (tuple(insn.address if insn is not None else None for insn in setup) ==
+                    (site - 7, site - 8, start) and not any(offset in branch_targets for offset in offsets)):
+                code = self.image.read(start, 13)
+                if code is not None and code[0] == 0x68 and code[5:9] == bytes.fromhex("50 C7 45 C4"):
+                    push = setup[-1]
+        if push is None:
+            return
+        info = immediate(push)
+        section = self.image.section(info, 16)
+        if section is None or section.executable or section.writable:
+            return
+        raw = self.image.read(info, 16)
+        if raw is not None:
+            _, destructor, _, _ = struct.unpack("<4I", raw)
+            if destructor:
+                self.add_entry(destructor, "cpp_exception_destructors", info + 4)
+
+    def add_seh3_scope_callbacks(self, start, end):
+        # The inline x86 prologue installs the scope table and _except_handler3
+        # together in the current thread's exception registration chain.
+        if end - start < 29:
+            return ()
+        prologue = self.image.read(start, 29)
+        if (prologue[:6] != bytes.fromhex("55 8B EC 6A FF 68") or prologue[10] != 0x68 or
+                prologue[15:] != bytes.fromhex("64 A1 00 00 00 00 50 64 89 25 00 00 00 00")):
+            return ()
+        table, handler = struct.unpack("<I", prologue[6:10])[0], struct.unpack("<I", prologue[11:15])[0]
+        if handler != CRT_SEH3_HANDLER:
+            return ()
+        scopes = self.sealed_readonly_data.get(table)
+        if not scopes:
+            return ()
+        callbacks = []
+        for index, (enclosing, predicate, action) in enumerate(struct.iter_unpack("<iII", scopes)):
+            if not -1 <= enclosing < index or not action:
+                return ()
+            if predicate:
+                callbacks.append((predicate, "seh3_filters", table + 12 * index + 4))
+            kind = "seh3_handlers" if predicate else "seh3_finalizers"
+            callbacks.append((action, kind, table + 12 * index + 8))
+        for target, _, _ in callbacks:
+            section = self.image.section(target)
+            if section is None or not section.executable or self.touches_data(target, target + 1):
+                return ()
+        self.add_entry(handler, "seh3_runtime_handlers", start + 10)
+        for target, kind, site in callbacks:
+            self.add_entry(target, kind, site)
+        return tuple(target for target, _, _ in callbacks if start < target < end)
+
+    def add_cpp_exception_callbacks(self, start, end):
+        # PE32 MSVC registration of the per-function C++ frame handler.
+        if end - start < 24:
+            return
+        prologue = self.image.read(start, 24)
+        if prologue is None:
+            return
+        if (prologue[:6] == bytes.fromhex("55 8B EC 6A FF 68") and
+                prologue[10:] == bytes.fromhex("64 A1 00 00 00 00 50 64 89 25 00 00 00 00")):
+            handler, = struct.unpack_from("<I", prologue, 6)
+            registration = start + 5
+        elif prologue[0] == 0xB8 and prologue[5] == 0xE8:
+            displacement, = struct.unpack_from("<i", prologue, 6)
+            if ((start + 10 + displacement) & 0xFFFFFFFF) != CRT_REGISTER_EXCEPTION_FRAME:
+                return
+            handler, = struct.unpack_from("<I", prologue, 1)
+            registration = start
+        else:
+            return
+        handler_section = self.image.section(handler, 10)
+        if handler_section is None or not handler_section.executable or self.touches_data(handler, handler + 10):
+            return
+        stub = self.image.read(handler, 10)
+        if stub is None or stub[0] != 0xB8 or stub[5] != 0xE9:
+            return
+        displacement, = struct.unpack_from("<i", stub, 6)
+        if ((handler + 10 + displacement) & 0xFFFFFFFF) != CRT_CPP_FRAME_HANDLER:
+            return
+
+        def read_metadata(address, size):
+            section = self.image.section(address, size)
+            if section is not None and not section.executable and not section.writable:
+                return self.image.read(address, size)
+            return None
+
+        descriptor, = struct.unpack_from("<I", stub, 1)
+        info = read_metadata(descriptor, 32)
+        if info is None:
+            return
+        magic, count, table, try_count, try_table = struct.unpack_from("<IiIiI", info)
+        if magic != 0x19930520 or count < 0 or try_count < 0:
+            return
+        rows = ()
+        if count:
+            data = read_metadata(table, count * 8)
+            if data is None:
+                return
+            rows = tuple(struct.iter_unpack("<iI", data))
+            for state, (parent, callback) in enumerate(rows):
+                if not -1 <= parent < state:
+                    return
+                if callback:
+                    section = self.image.section(callback)
+                    if section is None or not section.executable or self.touches_data(callback, callback + 1):
+                        return
+        catches = []
+        if try_count:
+            blocks = read_metadata(try_table, try_count * 20)
+            if blocks is None:
+                return
+            for low, high, catch_high, handler_count, handlers in struct.iter_unpack("<iiiiI", blocks):
+                if not 0 <= low <= high < catch_high < count or handler_count <= 0:
+                    return
+                entries = read_metadata(handlers, handler_count * 16)
+                if entries is None:
+                    return
+                for index, (_, _, _, callback) in enumerate(struct.iter_unpack("<IIiI", entries)):
+                    section = self.image.section(callback)
+                    if section is None or not section.executable or self.touches_data(callback, callback + 1):
+                        return
+                    catches.append((callback, handlers + index * 16 + 12))
+
+        self.add_entry(handler, "cpp_exception_handlers", registration)
+        for state, (_, callback) in enumerate(rows):
+            if callback:
+                self.add_entry(callback, "cpp_unwind_callbacks", table + state * 8 + 4)
+
+        for callback, site in catches:
+            self.add_entry(callback, "cpp_catch_callbacks", site)
+        return tuple(callback for callback, _ in catches)
 
     def walk(self, start, end):
+        catch_entries = (*self.add_seh3_scope_callbacks(start, end), *(self.add_cpp_exception_callbacks(start, end) or ()))
         def inside_code(va):
             return start <= va < end and not self.touches_data(va, va + 1)
 
-        pending, reached, previous = [start], {}, {}
-        branch_targets = set()
+        pending, reached, previous = [start, *catch_entries], {}, {}
+        branch_targets = set(catch_entries)
         while pending:
             va = pending.pop()
             if va in reached or not inside_code(va):
@@ -502,6 +934,8 @@ class EntrySearch:
             reached[va] = insn
             previous[following] = None if following in previous else insn
             if insn.group(CS_GRP_RET) or insn.mnemonic in ("int3", "ud2"):
+                continue
+            if insn.group(CS_GRP_CALL) and immediate(insn) == CRT_THROW_CPP_EXCEPTION:
                 continue
             if insn.group(CS_GRP_JUMP):
                 dest = immediate(insn)
@@ -523,9 +957,23 @@ class EntrySearch:
                     continue
             pending.append(following)
 
+        raster_proof = RASTER_CALLBACK_ROUTINES.get(start)
+        if raster_proof is not None and end == raster_proof[0]:
+            _, register, digest = raster_proof
+            if hashlib.sha256(self.image.read(start, end - start)).hexdigest() == digest:
+                slots = raster_register_calls(start, reached, register)
+                self.raster_register_call_slots.update(slots)
+                for sources in slots.values():
+                    self.indirect_slots.update(sources)
+
         for va, insn in reached.items():
             if insn.mnemonic == "mov":
-                self.record_callback_store(insn)
+                self.record_callback_store(insn, previous, branch_targets)
+                self.record_drawable_update_store(insn)
+                self.add_msvc_vtable_callbacks(insn)
+                self.add_manual_exception_frame_callback(insn, previous, branch_targets)
+                if start == VQA_DECODER_SETUP:
+                    self.add_vqa_frame_callback(insn)
             if insn.mnemonic == "jmp" and immediate(insn) is None and va not in self.switches:
                 self.indirect_site(insn, previous, branch_targets)
             if not insn.group(CS_GRP_CALL):
@@ -537,11 +985,20 @@ class EntrySearch:
                 self.add_entry(dest, "direct_calls", va)
                 if dest in WINDOW_CALLBACK_COUNTS:
                     self.add_window_callbacks(dest, va, previous, branch_targets)
+                if dest == CRT_THROW_CPP_EXCEPTION:
+                    self.add_cpp_throw_destructor(va, previous, branch_targets)
                 if dest == CRT_FUNCTION_RANGE:
                     self.add_crt_range_callbacks(va, previous, branch_targets)
                 if pointer := FUNCTION_POINTER_ARGUMENTS.get(dest):
                     source, argument = pointer
-                    push = immediate_callback_push(argument, va, previous, branch_targets, self.mapped_data)
+                    # The light-grid caller keeps its rectangle above the saved
+                    # registers and outgoing arguments in a 0x24-byte frame.
+                    frame_local_size = 0
+                    if (start, va) == (0x468F80, 0x46912B) and self.image.read(start, 6) == bytes.fromhex("55 8B EC 83 EC 24"):
+                        frame_local_size = 0x24
+                    push = immediate_callback_push(argument, va, previous, branch_targets, self.mapped_data, frame_local_size)
+                    if push is None:
+                        push = self.reviewed_callback_window_push(start, va, branch_targets)
                     if push is not None:
                         self.add_entry(immediate(push), source, push.address)
 
@@ -553,9 +1010,9 @@ class EntrySearch:
             if section is not None and not section.executable:
                 destination, = struct.unpack("<I", self.image.read(slot, 4))
                 self.add_entry(destination, "initial_global_callbacks", slot)
-        for site, (slot, target) in self.callback_stores.items():
+        for site, (slot, target, kind) in self.callback_stores.items():
             if slot in self.indirect_slots:
-                self.add_entry(target, "global_callbacks", site)
+                self.add_entry(target, kind, site)
         code_and_data = merge_intervals(self.code + self.data_ranges)
         starts = [start for start, _ in code_and_data]
         entries = []
@@ -576,9 +1033,19 @@ class EntrySearch:
                 if dest not in self.entries and dest not in self.names
             },
             "unresolved_indirect_sites": {
-                address(site): kind for site, kind in sorted(self.indirect.items()) if site not in self.switches
+                address(site): kind for site, kind in sorted(self.indirect.items())
+                if site not in self.switches and site not in self.resolved_register_branches
             },
             "resolved_switches": [address(site) for site in sorted(self.switches)],
+            "resolved_register_branches": [address(site) for site in sorted(self.resolved_register_branches)],
+            "drawable_update_installations": {
+                address(site): {"offset": offset, "target": address(target)}
+                for site, (offset, target) in sorted(self.drawable_update_installations.items())
+            },
+            "raster_register_call_slots": {
+                address(site): [address(slot) for slot in sorted(slots)]
+                for site, slots in sorted(self.raster_register_call_slots.items())
+            },
         }
 
 
@@ -616,7 +1083,17 @@ def main():
     print(f"Comparator callback addresses: {sum('comparison_callbacks' in row['references'] for row in entries)}")
     print(f"Global callback addresses: {sum('global_callbacks' in row['references'] for row in entries)}")
     print(f"Initialized global callback addresses: {sum('initial_global_callbacks' in row['references'] for row in entries)}")
+    print(f"Register-loaded global callback addresses: {sum('register_global_callbacks' in row['references'] for row in entries)}")
+    print(f"Native window procedure addresses: {sum('native_window_procedure_callbacks' in row['references'] for row in entries)}")
+    print(f"Resolved register branches: {len(report['resolved_register_branches'])}")
     print(f"CRT function range callbacks: {sum('crt_range_callbacks' in row['references'] for row in entries)}")
+    print(f"CRT exit callback addresses: {sum('crt_atexit_callbacks' in row['references'] for row in entries)}")
+    print(f"CRT thread callback addresses: {sum('crt_thread_callbacks' in row['references'] for row in entries)}")
+    print(f"C++ exception handler addresses: {sum('cpp_exception_handlers' in row['references'] for row in entries)}")
+    print(f"C++ unwind callback addresses: {sum('cpp_unwind_callbacks' in row['references'] for row in entries)}")
+    print(f"C++ catch callback addresses: {sum('cpp_catch_callbacks' in row['references'] for row in entries)}")
+    print(f"C++ exception destructor addresses: {sum('cpp_exception_destructors' in row['references'] for row in entries)}")
+    print(f"VQA frame callback addresses: {sum('vqa_frame_callbacks' in row['references'] for row in entries)}")
     print(f"Unregistered addresses within other verified ranges: {sum(r['in_registered_range'] for r in unregistered)}")
     print(f"Other jump destinations requiring entry review: {len(report['possible_tail_entries'])}")
     print(f"Resolved switches: {len(report['resolved_switches'])}")

@@ -67,7 +67,7 @@ func boxWallGrid5504B0(value float32) int32 {
 		objectForceMul53_52DF80(float64(value), float64(boxWallGridScale5504B0)))))
 }
 
-func boxWallQuadrant550CB0(point, wall types.Pointf) byte {
+func classifyBoxWallQuadrant_550CB0(point, wall types.Pointf) byte {
 	x := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(point.X), objectForceMemory32_52DF80(wall.X)))
 	y := objectForceSub53_52DF80(float64(point.Y), objectForceMemory32_52DF80(wall.Y))
 	// Original C0/ZF tests send unordered comparisons down the <= arms.
@@ -83,10 +83,10 @@ func boxWallQuadrant550CB0(point, wall types.Pointf) byte {
 	return 4
 }
 
-// boxWallResponse550760 retains the wide spring/damping result until its
+// applyBoxWallContactResponse retains the wide spring/damping result until its
 // component stores. The first wall rotates it before both equal stores;
 // the second rotates the unspilled result separately for X and Y.
-func boxWallResponse550760(obj *Object, velocity, penetration, spring, overlap float32, first bool, coefficient func() float32, addCollision func(*Object, types.Pointf)) {
+func applyBoxWallContactResponse(obj *Object, velocity, penetration, spring, overlap float32, first bool, coefficient func() float32, addCollision func(*Object, types.Pointf)) {
 	mul, add, sub := objectForceMul53_52DF80, objectForceAdd53_52DF80, objectForceSub53_52DF80
 	spill := experienceSpill32TowardZero
 	k := float64(boxWallSqrtHalf5504B0)
@@ -119,7 +119,7 @@ func boxWallResponse550760(obj *Object, velocity, penetration, spring, overlap f
 	addCollision(obj, impulse)
 }
 
-func boxWallCollisionSecond550760(obj *Object, current, previous *types.Pointf, bounds *boxWallBounds5504B0, line types.Pointf, length float32, coefficient func() float32, addCollision func(*Object, types.Pointf)) bool {
+func resolveBoxHorizontalWallContact_550760(obj *Object, current, previous *types.Pointf, bounds *boxWallBounds5504B0, line types.Pointf, length float32, coefficient func() float32, addCollision func(*Object, types.Pointf)) bool {
 	add, sub, mul, div := objectForceAdd53_52DF80, objectForceSub53_52DF80, objectForceMul53_52DF80, objectForceDiv53_52DF80
 	spill, memory := experienceSpill32TowardZero, objectForceMemory32_52DF80
 	end := add(float64(length), memory(line.X))
@@ -166,11 +166,11 @@ func boxWallCollisionSecond550760(obj *Object, current, previous *types.Pointf, 
 	if !(delta >= 0) {
 		spring = -spring
 	}
-	boxWallResponse550760(obj, velocity, penetration, spill(spring), overlap, false, coefficient, addCollision)
+	applyBoxWallContactResponse(obj, velocity, penetration, spill(spring), overlap, false, coefficient, addCollision)
 	return true
 }
 
-func boxWallCollisionFirst550A10(obj *Object, current, previous *types.Pointf, bounds *boxWallBounds5504B0, line types.Pointf, length float32, coefficient func() float32, addCollision func(*Object, types.Pointf)) bool {
+func resolveBoxVerticalWallContact_550A10(obj *Object, current, previous *types.Pointf, bounds *boxWallBounds5504B0, line types.Pointf, length float32, coefficient func() float32, addCollision func(*Object, types.Pointf)) bool {
 	add, sub, mul, div := objectForceAdd53_52DF80, objectForceSub53_52DF80, objectForceMul53_52DF80, objectForceDiv53_52DF80
 	spill, memory := experienceSpill32TowardZero, objectForceMemory32_52DF80
 	end := add(float64(length), memory(line.Y))
@@ -217,7 +217,7 @@ func boxWallCollisionFirst550A10(obj *Object, current, previous *types.Pointf, b
 	if !(delta >= 0) {
 		spring = -spring
 	}
-	boxWallResponse550760(obj, velocity, penetration, spill(spring), overlap, true, coefficient, addCollision)
+	applyBoxWallContactResponse(obj, velocity, penetration, spill(spring), overlap, true, coefficient, addCollision)
 	return true
 }
 
@@ -249,7 +249,7 @@ func boxWallCollisionAt550580(grid image.Point, obj *Object, hooks boxWallCollis
 		maxY: spill(add(float64(halfH), memory(current.Y))),
 	}
 	wall := types.Ptf(spill(mul(add(wallY, wallX), k)), spill(mul(sub(wallY, wallX), k)))
-	quadrant := boxWallQuadrant550CB0(current, wall)
+	quadrant := classifyBoxWallQuadrant_550CB0(current, wall)
 	collided := false
 	definition := boxWallDefinition_5CE6A8(byte(wallType))
 	if definition.vertical.enabled != 0 && quadrant&definition.vertical.excludedQuadrants == 0 {
@@ -257,14 +257,14 @@ func boxWallCollisionAt550580(grid image.Point, obj *Object, hooks boxWallCollis
 			spill(add(float64(wall.X), float64(boxWallHalfStep5504B0))),
 			spill(add(sub(float64(wall.Y), float64(boxWallHalfStep5504B0)), memory(definition.vertical.startOffset))),
 		)
-		if boxWallCollisionFirst550A10(obj, &current, &previous, &bounds, line, definition.vertical.length, hooks.spring, hooks.addCollision) {
+		if resolveBoxVerticalWallContact_550A10(obj, &current, &previous, &bounds, line, definition.vertical.length, hooks.spring, hooks.addCollision) {
 			collided = true
 		}
 	}
 	// 005506F6 reads the horizontal segment after any vertical collision callbacks.
 	if definition.horizontal.enabled != 0 && quadrant&definition.horizontal.excludedQuadrants == 0 {
 		line := types.Ptf(spill(add(float64(wall.X), memory(definition.horizontal.startOffset))), wall.Y)
-		if boxWallCollisionSecond550760(obj, &current, &previous, &bounds, line, definition.horizontal.length, hooks.spring, hooks.addCollision) {
+		if resolveBoxHorizontalWallContact_550760(obj, &current, &previous, &bounds, line, definition.horizontal.length, hooks.spring, hooks.addCollision) {
 			collided = true
 		}
 	}

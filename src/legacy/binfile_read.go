@@ -31,7 +31,7 @@ func readBinfileBytes(file *binfile.File, buf []byte) int {
 	return n
 }
 
-func binfileSkipLine409520(handle unsafe.Pointer) int32 {
+func skipBinfileLine_409520(handle unsafe.Pointer) int32 {
 	file := nativeFileByHandle(handle)
 	if err := file.Bin.SkipLine(); err != nil {
 		binfile.Log.Println(err)

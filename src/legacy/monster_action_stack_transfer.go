@@ -33,7 +33,7 @@ func sub_52A440(_ C.int, record unsafe.Pointer, delta C.int) C.int {
 		return 0
 	}
 	item := (*server.AIStackItem)(record)
-	name, ok := monsterActionNameNative534650(item.Action)
+	name, ok := monsterActionNameByID_534650(item.Action)
 	if !ok {
 		return 0
 	}
@@ -46,7 +46,7 @@ func sub_52A440(_ C.int, record unsafe.Pointer, delta C.int) C.int {
 	if end := bytes.IndexByte(storedName, 0); end >= 0 {
 		storedName = storedName[:end]
 	}
-	item.Action = uint32(monsterActionByName528DB0(string(storedName), monsterSavedActionCount, ai.ACTION_IDLE))
+	item.Action = uint32(lookupMonsterActionID(string(storedName), monsterSavedActionCount, ai.ACTION_IDLE))
 	// As in the PE32 table, unused argument kinds have value zero (point).
 	// This compatibility entry uses the count read from the stream.
 	var kinds [len(item.Args) / 2]monsterActionArgKind

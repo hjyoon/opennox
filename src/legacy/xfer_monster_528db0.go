@@ -313,7 +313,7 @@ func monsterXferDefinitionCommon528DB0(cf *cryptfile.CryptFile, ud *server.Monst
 			return fmt.Errorf("AI action: %w", err)
 		}
 		if cf.ReadOnly() {
-			ud.InitialAction = uint32(monsterActionByName528DB0(actionName, 39, ai.ACTION_INVALID))
+			ud.InitialAction = uint32(lookupMonsterActionID(actionName, 39, ai.ACTION_INVALID))
 		}
 	}
 	return nil

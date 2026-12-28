@@ -91,7 +91,7 @@ func readLegacyTextToken_409470(file, token unsafe.Pointer) int32 {
 			*(*byte)(unsafe.Add(token, tokenLength)) = byte(currentByte)
 			tokenLength++
 		} else {
-			binfileSkipLine409520(file)
+			skipBinfileLine_409520(file)
 			tokenLength = 0
 			currentByte = fileByte
 			atTokenStart = true

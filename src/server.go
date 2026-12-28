@@ -86,7 +86,7 @@ func NewServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager) *
 	s.NetStr.GetMaxPlayers = func() int {
 		return s.getServerMaxPlayers()
 	}
-	s.NetXferLocal = netXferLocal
+	s.NetXferLocal = deliverLocalNetXfer_40B810
 	s.ObjectByNetCode = s.getObjectFromNetCode
 	s.configUnbind = []func(){
 		configBoolPtr("network.xor", "NOX_NET_XOR", true, &s.NetStr.Xor),

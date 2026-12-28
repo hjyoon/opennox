@@ -371,7 +371,7 @@ func netXferSendAborted(act netxfer.Action) {
 	}
 }
 
-func netXferSendDone(act netxfer.Action) {
+func acknowledgeSaveTransferDuringQuit_40B850(act netxfer.Action) {
 	if act == server.NetXferSavedata && quitWaitActive_446030() {
 		acknowledgeServerQuit_446070()
 		if serverQuitAcksReceived_446090() {
@@ -381,9 +381,9 @@ func netXferSendDone(act netxfer.Action) {
 	}
 }
 
-func netXferLocal(data netxfer.Data) {
+func deliverLocalNetXfer_40B810(data netxfer.Data) {
 	handleReceivedTransfer_40AF90(server.HostPlayerIndex, data)
-	netXferSendDone(data.Action)
+	acknowledgeSaveTransferDuringQuit_40B850(data.Action)
 }
 
 func shutdownRequested_446180() int {
@@ -789,7 +789,7 @@ func sendPlayerSaveToClient_41CFA0(path string, playerIndex ntype.PlayerInd) boo
 		Type:   server.NetXferSavedataType,
 		Data:   buf,
 	}, func() {
-		netXferSendDone(act)
+		acknowledgeSaveTransferDuringQuit_40B850(act)
 	}, func(_ netxfer.Error) {
 		clearPending()
 		netXferSendAborted(act)

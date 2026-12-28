@@ -335,7 +335,7 @@ func monsterXferAIStackItem52A440(cf *cryptfile.CryptFile, item *server.AIStackI
 	actionName := ai.ActionType(item.Action).String()
 	// Slot 39 is unnamed in the original wire table. Keep String's
 	// diagnostic spelling separate from the serialized action name.
-	if name, ok := monsterActionNameNative534650(item.Action); ok {
+	if name, ok := monsterActionNameByID_534650(item.Action); ok {
 		actionName = name
 	}
 	if cf.ReadOnly() {
@@ -347,7 +347,7 @@ func monsterXferAIStackItem52A440(cf *cryptfile.CryptFile, item *server.AIStackI
 		return fmt.Errorf("action name: %w", err)
 	}
 	if cf.ReadOnly() {
-		item.Action = uint32(monsterActionByName528DB0(actionName, monsterSavedActionCount, ai.ACTION_IDLE))
+		item.Action = uint32(lookupMonsterActionID(actionName, monsterSavedActionCount, ai.ACTION_IDLE))
 		if actionName == "" {
 			item.Action = 39
 		}

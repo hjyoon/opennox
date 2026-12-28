@@ -128,7 +128,7 @@ func (s *List) ResetAll() {
 	}
 }
 
-func (s *List) allocBufferRaw(ind ntype.PlayerInd, kind Kind, buf []byte) []byte {
+func (s *List) appendPacketToFixedQueueBuffer_40EC30(ind ntype.PlayerInd, kind Kind, buf []byte) []byte {
 	if len(buf) == 0 {
 		return nil
 	}
@@ -143,11 +143,11 @@ func (s *List) allocBufferRaw(ind ntype.PlayerInd, kind Kind, buf []byte) []byte
 }
 
 func (s *List) allocBuffer(ind ntype.PlayerInd, kind Kind, buf []byte) []byte {
-	return s.allocBufferRaw(ind, kind+1, buf)
+	return s.appendPacketToFixedQueueBuffer_40EC30(ind, kind+1, buf)
 }
 
 func (s *List) allocBuffer0(ind ntype.PlayerInd, buf []byte) []byte {
-	return s.allocBufferRaw(ind, Kind0, buf)
+	return s.appendPacketToFixedQueueBuffer_40EC30(ind, Kind0, buf)
 }
 
 func (s *List) AddToMsgListCli(ind ntype.PlayerInd, kind Kind, buf []byte) bool {

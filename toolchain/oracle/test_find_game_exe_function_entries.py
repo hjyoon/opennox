@@ -3,6 +3,7 @@ from pathlib import Path
 import runpy
 import struct
 import unittest
+from unittest.mock import patch
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 
@@ -12,7 +13,7 @@ callback_push = finder["immediate_callback_push"]
 
 
 class SpatialCallbackArgumentTest(unittest.TestCase):
-    def callback_site(self, code, argument, branch_targets=(), mapped_data=()):
+    def callback_site(self, code, argument, branch_targets=(), mapped_data=(), frame_local_size=0):
         base = 0x00402000
         data = bytes.fromhex(code)
         disassembler = Cs(CS_ARCH_X86, CS_MODE_32)
@@ -23,6 +24,7 @@ class SpatialCallbackArgumentTest(unittest.TestCase):
         }
         push = callback_push(
             argument, base + len(data), previous, {base + offset for offset in branch_targets}, mapped_data,
+            frame_local_size,
         )
         return push.address - base if push is not None else None
 
@@ -52,6 +54,22 @@ class SpatialCallbackArgumentTest(unittest.TestCase):
     def test_does_not_skip_a_partial_store_to_the_callback_slot(self):
         # push callback; push eax; mov byte ptr [esp+5], 0
         self.assertIsNone(self.callback_site("68 60 B3 53 00 50 C6 44 24 05 00", 1))
+
+    def test_reads_past_a_store_to_a_verified_frame_local(self):
+        # push callback; push eax; mov [ebp-36], edx
+        code = "68 60 B3 53 00 50 89 55 DC"
+        self.assertEqual(self.callback_site(code, 1, frame_local_size=36), 0)
+        self.assertIsNone(self.callback_site(code, 1))
+
+    def test_requires_a_store_wholly_inside_the_frame_locals(self):
+        # The write starts inside the frame and ends in its saved EBP slot.
+        code = "68 60 B3 53 00 50 89 55 FE"
+        self.assertIsNone(self.callback_site(code, 1, frame_local_size=36))
+
+    def test_does_not_follow_stores_across_a_frame_pointer_change(self):
+        # push callback; push eax; mov ebp, esp; mov [ebp-4], edx
+        code = "68 60 B3 53 00 50 89 E5 89 55 FC"
+        self.assertIsNone(self.callback_site(code, 1, frame_local_size=36))
 
     def test_allows_a_store_to_mapped_original_data(self):
         # push callback; push eax; mov dword ptr [0x833c48], 0
@@ -109,14 +127,425 @@ class FunctionPointerArgumentTest(unittest.TestCase):
     def test_omits_a_comparator_passed_through_a_register(self):
         self.assertEqual(self.callbacks(0x56641D, (None, 8, 3, 0x00566800, 0x00566900)), {})
 
+    def test_uses_the_crt_thread_start_routine(self):
+        args = (0x00566800, 0, 0x00566700)
+        self.assertEqual(self.callbacks(0x567C56, args, "crt_thread_callbacks"),
+                         {"0x00566700": ["0x0056600A"]})
+
+    def test_uses_the_crt_exit_callback_argument(self):
+        self.assertEqual(self.callbacks(0x56777F, (0x00566700,), "crt_atexit_callbacks"),
+                         {"0x00566700": ["0x00566000"]})
+
     def test_uses_only_the_last_argument_of_the_window_constructor(self):
         args = (0x00566700, 40, 200, 4, 12, 1, 0x00566800)
         self.assertEqual(self.callbacks(0x46C3E0, args, "window_constructor_callbacks"),
                          {"0x00566700": ["0x00566000"]})
 
+    def test_uses_the_declared_idle_draw_and_particle_callback_arguments(self):
+        callback = 0x00566700
+        context = 0x00566800
+        want = {"0x00566700": ["0x00566000"]}
+        self.assertEqual(self.callbacks(0x43DE20, (callback,), "client_idle_draw_callbacks"), want)
+        self.assertEqual(self.callbacks(0x49AB00, (context, callback, context), "drawable_rectangle_callbacks"),
+                         {"0x00566700": ["0x00566005"]})
+        self.assertEqual(self.callbacks(0x4AF690, (callback, context), "particle_sample_callbacks"), want)
+        self.assertEqual(self.callbacks(0x4AFB60, (callback, context), "particle_update_callbacks"), want)
+        self.assertEqual(self.callbacks(0x4AFB70, (callback, context), "particle_draw_callbacks"), want)
+        self.assertEqual(self.callbacks(0x4AFCF0, (context, 1, context, callback), "particle_emitter_callbacks"),
+                         {"0x00566700": ["0x0056600F"]})
+
     def test_uses_the_first_argument_of_the_sprite_data_reader_setter(self):
         self.assertEqual(self.callbacks(0x47D5B0, (0x00566700,), "render_source_callbacks"),
                          {"0x00566700": ["0x00566000"]})
+
+
+class CppExceptionCallbackTest(unittest.TestCase):
+    base = 0x00566000
+    handler = base + 0x100
+    descriptor = 0x00584000
+    table = descriptor + 32
+    first = base + 0x200
+
+    def callbacks(self, rows=None, magic=0x19930520, writable=False, handler_target=None, compact=False):
+        if rows is None:
+            rows = ((-1, self.first), (0, self.first + 0x10))
+        if handler_target is None:
+            handler_target = finder["CRT_CPP_FRAME_HANDLER"]
+        register = bytes.fromhex("55 8B EC 6A FF 68") + struct.pack("<I", self.handler)
+        register += bytes.fromhex("64 A1 00 00 00 00 50 64 89 25 00 00 00 00 C3")
+        if compact:
+            register = bytes.fromhex("B8") + struct.pack("<I", self.handler)
+            register += bytes.fromhex("E8") + struct.pack("<i", finder["CRT_REGISTER_EXCEPTION_FRAME"] - self.base - 10)
+            register = register.ljust(24, bytes.fromhex("90")) + bytes.fromhex("C3")
+        thunk = bytes.fromhex("B8") + struct.pack("<I", self.descriptor)
+        thunk += bytes.fromhex("E9") + struct.pack("<i", handler_target - self.handler - 10)
+        image = CodeImage(self.base, register.ljust(self.handler - self.base, bytes.fromhex("CC")) + thunk)
+        info = struct.pack("<8I", magic, len(rows), self.table, 0, 0, 0, 0, 0)
+        data = info + b"".join(struct.pack("<iI", *row) for row in rows)
+        image.sections.append(
+            finder["Section"](".rdata", self.descriptor, len(data), len(image.data), False, len(data), writable)
+        )
+        image.data += data
+        manifest = {"data": [], "functions": [{"name": "cpp_caller", "address": f"0x{self.base:08X}",
+                    "size": len(register), "sha256": hashlib.sha256(register).hexdigest()}]}
+        entries = finder["EntrySearch"](image, manifest).report()["entries"]
+        return {row["address"]: refs for row in entries
+                if (refs := {k: sites for k, sites in row["references"].items() if k.startswith("cpp_")})}
+
+    def test_links_handler_and_unwind_action_addresses(self):
+        self.assertEqual(self.callbacks(), {
+            "0x00566100": {"cpp_exception_handlers": ["0x00566005"]},
+            "0x00566200": {"cpp_unwind_callbacks": ["0x00584024"]},
+            "0x00566210": {"cpp_unwind_callbacks": ["0x0058402C"]},
+        })
+
+    def test_compact_frame_helper_registers_its_handler(self):
+        entries = self.callbacks(compact=True)
+        self.assertEqual(entries["0x00566100"], {"cpp_exception_handlers": ["0x00566000"]})
+        self.assertEqual(entries["0x00566200"], {"cpp_unwind_callbacks": ["0x00584024"]})
+
+    def test_uses_the_throw_destructor_and_stops_at_the_throw(self):
+        destructor = self.base + 0x200
+        unreachable = self.base + 0x300
+        code = bytes.fromhex("68") + struct.pack("<I", self.descriptor) + bytes.fromhex("50 E8")
+        code += struct.pack("<i", finder["CRT_THROW_CPP_EXCEPTION"] - self.base - 11)
+        code += bytes.fromhex("E8") + struct.pack("<i", unreachable - self.base - 16) + bytes.fromhex("C3")
+        image = CodeImage(self.base, code)
+        data = struct.pack("<4I", 0, destructor, 0, self.descriptor + 16) + bytes(4)
+        image.sections.append(
+            finder["Section"](".rdata", self.descriptor, len(data), len(image.data), False, len(data))
+        )
+        image.data += data
+        manifest = {"data": [], "functions": [{"name": "throws", "address": f"0x{self.base:08X}",
+                    "size": len(code), "sha256": hashlib.sha256(code).hexdigest()}]}
+        report = finder["EntrySearch"](image, manifest).report()
+        entries = {row["address"]: row["references"] for row in report["entries"]}
+        self.assertEqual(entries[f"0x{destructor:08X}"], {"cpp_exception_destructors": ["0x00584004"]})
+        self.assertNotIn(f"0x{unreachable:08X}", entries)
+
+    def test_skips_empty_unwind_actions(self):
+        self.assertEqual(self.callbacks(rows=((-1, 0),)),
+                         {"0x00566100": {"cpp_exception_handlers": ["0x00566005"]}})
+
+    def walk_local_catch(self, catch_high):
+        catch = self.base + 0x20
+        callee = self.base + 0x400
+        register = bytes.fromhex("55 8B EC 6A FF 68") + struct.pack("<I", self.handler)
+        register += bytes.fromhex("64 A1 00 00 00 00 50 64 89 25 00 00 00 00 C3")
+        code = register.ljust(catch - self.base, bytes.fromhex("90"))
+        code += bytes.fromhex("E8") + struct.pack("<i", callee - catch - 5) + bytes.fromhex("C3")
+        thunk = bytes.fromhex("B8") + struct.pack("<I", self.descriptor)
+        thunk += bytes.fromhex("E9") + struct.pack("<i", finder["CRT_CPP_FRAME_HANDLER"] - self.handler - 10)
+        image = CodeImage(self.base, code.ljust(self.handler - self.base, bytes.fromhex("CC")) + thunk)
+        try_table, handlers = self.table + 16, self.table + 36
+        data = struct.pack("<8I", 0x19930520, 2, self.table, 1, try_table, 0, 0, 0)
+        data += struct.pack("<iIiI", -1, 0, -1, 0)
+        data += struct.pack("<iiiiI", 0, 0, catch_high, 1, handlers)
+        data += struct.pack("<IIII", 0, 0, 0, catch)
+        image.sections.append(
+            finder["Section"](".rdata", self.descriptor, len(data), len(image.data), False, len(data))
+        )
+        image.data += data
+        manifest = {"data": [], "functions": [{"name": "cpp_caller", "address": f"0x{self.base:08X}",
+                    "size": len(code), "sha256": hashlib.sha256(code).hexdigest()}]}
+        report = finder["EntrySearch"](image, manifest).report()
+        return {row["address"]: row["references"] for row in report["entries"]}
+
+    def test_traces_the_body_of_a_local_catch(self):
+        entries = self.walk_local_catch(catch_high=1)
+        self.assertEqual(entries["0x00566020"], {"cpp_catch_callbacks": ["0x00584050"]})
+        self.assertEqual(entries["0x00566400"], {"direct_calls": ["0x00566020"]})
+
+    def test_does_not_trace_an_invalid_catch_range(self):
+        self.assertEqual(self.walk_local_catch(catch_high=2), {"0x00566000": {"pe_entry": ["0x00566000"]}})
+
+    def test_rejects_invalid_exception_descriptors(self):
+        for args in ({"magic": 0}, {"writable": True}, {"handler_target": self.base},
+                     {"rows": ((0, self.first),)}, {"rows": ((-1, self.descriptor),)}):
+            with self.subTest(args=args):
+                self.assertEqual(self.callbacks(**args), {})
+
+
+class ExecutableReadViewTest(unittest.TestCase):
+    base = 0x00402000
+
+    def scan(self, *, read_view):
+        target = self.base + 0x100
+        code = b"\xe8" + struct.pack("<i", target - self.base - 5) + bytes.fromhex("83 F8 01 C3")
+        shared = code[:8]
+        image = CodeImage(self.base, code)
+        image.entry = self.base + len(shared)
+        manifest = {
+            "data": [{"name": "data_view", "address": f"0x{self.base:08X}", "size": len(shared),
+                      "sha256": hashlib.sha256(shared).hexdigest(), "executable_section": True}],
+            "functions": [{"name": "code", "address": f"0x{self.base:08X}", "size": len(code),
+                           "sha256": hashlib.sha256(code).hexdigest()}],
+        }
+        with patch.dict(finder["EXECUTABLE_READ_VIEWS"], read_view, clear=True):
+            report = finder["EntrySearch"](image, manifest).report()
+        return {r["address"]: r["references"] for r in report["entries"]}
+
+    def test_a_sealed_data_view_preserves_the_overlapping_code(self):
+        shared = bytes.fromhex("E8 FB 00 00 00 83 F8 01")
+        read_view = {self.base: (8, hashlib.sha256(shared).hexdigest())}
+        self.assertEqual(self.scan(read_view=read_view)["0x00402100"], {"direct_calls": ["0x00402000"]})
+
+    def test_other_executable_data_still_excludes_instruction_decoding(self):
+        for view in ({}, {self.base: (8, "0" * 64)}):
+            self.assertNotIn("0x00402100", self.scan(read_view=view))
+
+
+class StackExceptionFrameTest(unittest.TestCase):
+    base = 0x00402000
+
+    def scan(self, head_push, frame_store="64 89 25 00 00 00 00"):
+        code = b"\x68" + struct.pack("<I", self.base + 0x100)
+        code += bytes.fromhex(head_push + " " + frame_store + " C3")
+        image = CodeImage(self.base, code)
+        manifest = {"data": [], "functions": [{
+            "name": "registers_stack_exception_frame", "address": f"0x{self.base:08X}", "size": len(code),
+            "sha256": hashlib.sha256(code).hexdigest(),
+        }]}
+        report = finder["EntrySearch"](image, manifest).report()
+        return {r["address"]: r["references"]["stack_exception_frame_callbacks"]
+                for r in report["entries"] if "stack_exception_frame_callbacks" in r["references"]}
+
+    def test_uses_the_callback_preceding_the_saved_fs_head(self):
+        self.assertEqual(self.scan("64 FF 35 00 00 00 00"), {"0x00402100": ["0x00402000"]})
+
+    def test_rejects_other_pushed_values_and_non_fs_destinations(self):
+        self.assertEqual(self.scan("50"), {})
+        self.assertEqual(self.scan("64 FF 35 00 00 00 00", "89 25 00 00 00 00"), {})
+
+
+class ManualExceptionFrameTest(unittest.TestCase):
+    base = 0x00402000
+
+    def scan(self, *, extra="", save="89 45 E0", read="64 A1 00 00 00 00", locate="8D 45 E0"):
+        code = bytes.fromhex("55 8B EC 83 EC 20 C7 45 E4") + struct.pack("<I", self.base + 0x100)
+        code += bytes.fromhex(extra + " " + read + " " + save + " " + locate + " 64 A3 00 00 00 00 C3")
+        image = CodeImage(self.base, code)
+        manifest = {"data": [], "functions": [{
+            "name": "manual_registration", "address": f"0x{self.base:08X}", "size": len(code),
+            "sha256": hashlib.sha256(code).hexdigest(),
+        }]}
+        report = finder["EntrySearch"](image, manifest).report()
+        return {r["address"]: r["references"]["manual_exception_frame_callbacks"]
+                for r in report["entries"] if "manual_exception_frame_callbacks" in r["references"]}
+
+    def test_links_the_handler_field_of_the_published_exception_frame(self):
+        self.assertEqual(self.scan(extra="89 4D E8"), {"0x00402100": ["0x00402006"]})
+
+    def test_omits_frames_without_the_matching_old_link(self):
+        for options in (
+            {"read": "A1 00 00 00 00"},
+            {"save": "89 45 DC"},
+            {"locate": "8D 45 DC"},
+        ):
+            self.assertEqual(self.scan(**options), {})
+
+    def test_omits_a_partially_overwritten_handler_or_a_changed_frame_base(self):
+        self.assertEqual(self.scan(extra="C6 45 E5 01"), {})
+        self.assertEqual(self.scan(extra="89 C5"), {})
+
+
+class MSVCVtableTest(unittest.TestCase):
+    base = 0x00402000
+    data = 0x00584000
+
+    def scan(self, *, store_operand="C7 00", root_delta=0, sealed=True, valid_target=True):
+        class_record = self.data + 0x60
+        signatures = bytearray(0xC0)
+        table = struct.pack("<3I", self.data + 0x40, self.base + 0x100,
+                            self.base + 0x120 if valid_target else self.data + 0x10)
+        signatures[:len(table)] = table
+        struct.pack_into("<5I", signatures, 0x40, 0, 0, 0, class_record, self.data + 0x80)
+        name = b".?AVexception@@\0"
+        signatures[0x68:0x68 + len(name)] = name
+        struct.pack_into("<5I", signatures, 0x80, 0, 0, 1, self.data + 0x90, self.data + 0xA0)
+        struct.pack_into("<2I", signatures, 0xA0, class_record + root_delta, 0)
+        code = bytes.fromhex(store_operand) + struct.pack("<I", self.data + 4) + b"\xc3"
+        image = CodeImage(self.base, code)
+        image.sections.append(finder["Section"](
+            ".rdata", self.data, len(signatures), len(image.data), False, len(signatures),
+        ))
+        image.data += signatures
+        manifest = {"data": [{
+            "name": "vtable", "address": f"0x{self.data:08X}", "size": len(table),
+            "sha256": hashlib.sha256(table).hexdigest(),
+        }] if sealed else [], "functions": [{
+            "name": "initializes_exception", "address": f"0x{self.base:08X}", "size": len(code),
+            "sha256": hashlib.sha256(code).hexdigest(),
+        }]}
+        report = finder["EntrySearch"](image, manifest).report()
+        return {r["address"]: r["references"]["msvc_vtable_callbacks"]
+                for r in report["entries"] if "msvc_vtable_callbacks" in r["references"]}
+
+    def test_discovers_the_methods_of_a_registered_vtable(self):
+        self.assertEqual(self.scan(), {
+            "0x00402100": ["0x00584004"], "0x00402120": ["0x00584008"],
+        })
+
+    def test_requires_a_vtable_store_and_a_verified_range(self):
+        self.assertEqual(self.scan(store_operand="B8"), {})
+        self.assertEqual(self.scan(sealed=False), {})
+
+    def test_rejects_a_mismatching_class_or_non_code_method(self):
+        self.assertEqual(self.scan(root_delta=4), {})
+        self.assertEqual(self.scan(valid_target=False), {})
+
+
+class SEH3ScopeTest(unittest.TestCase):
+    base = 0x00402000
+    table = 0x00584000
+
+    def scan(self, rows, *, writable=False, sealed=True, register=True):
+        filter_ = self.base + 0x40
+        handler = self.base + 0x50
+        finalizer = self.base + 0x60
+        target = self.base + 0x80
+        code = bytes.fromhex("55 8B EC 6A FF 68") + struct.pack("<I", self.table)
+        code += b"\x68" + struct.pack("<I", finder["CRT_SEH3_HANDLER"])
+        code += bytes.fromhex("64 A1 00 00 00 00 50 64 89 25 00 00 00 00 C3")
+        if not register:
+            code = code[:15] + b"\x90" + code[16:]
+        code = code.ljust(0x40, b"\xcc") + bytes.fromhex("6A 01 58 C3")
+        code = code.ljust(0x50, b"\xcc") + b"\xe8" + struct.pack("<i", target - handler - 5) + b"\xc3"
+        code = code.ljust(0x60, b"\xcc") + b"\xc3"
+        image = CodeImage(self.base, code)
+        data = b"".join(struct.pack("<iII", level, filter_, action)
+                        for level, filter_, action in rows(filter_, handler, finalizer))
+        image.sections.append(finder["Section"](
+            ".rdata", self.table, len(data), len(image.data), False, len(data), writable,
+        ))
+        image.data += data
+        manifest = {
+            "data": [{"name": "scopes", "address": f"0x{self.table:08X}", "size": len(data),
+                      "sha256": hashlib.sha256(data).hexdigest()}] if sealed else [],
+            "functions": [{"name": "owner", "address": f"0x{self.base:08X}", "size": len(code),
+                           "sha256": hashlib.sha256(code).hexdigest()}],
+        }
+        entries = finder["EntrySearch"](image, manifest).report()["entries"]
+        return {r["address"]: r["references"] for r in entries if r["address"] != "0x00402000"}
+
+    def test_reaches_filters_handlers_and_finalizers(self):
+        seen = self.scan(lambda f, h, c: [(-1, 0, c), (0, f, h)])
+        self.assertEqual(seen, {
+            "0x00402040": {"seh3_filters": ["0x00584010"]},
+            "0x00402050": {"seh3_handlers": ["0x00584014"]},
+            "0x00402060": {"seh3_finalizers": ["0x00584008"]},
+            "0x00402080": {"direct_calls": ["0x00402050"]},
+            "0x0040256C": {"seh3_runtime_handlers": ["0x0040200A"]},
+        })
+
+    def test_rejects_missing_registration_or_readonly_proof(self):
+        scopes = lambda f, h, c: [(-1, f, h)]
+        for options in ({"register": False}, {"writable": True}, {"sealed": False}):
+            self.assertEqual(self.scan(scopes, **options), {})
+
+    def test_rejects_invalid_parent_or_callback(self):
+        for scopes in (
+            lambda f, h, c: [(0, f, h)],
+            lambda f, h, c: [(-1, self.table, h)],
+            lambda f, h, c: [(-1, f, 0)],
+        ):
+            self.assertEqual(self.scan(scopes), {})
+
+
+class DrawableUpdateInstallationTest(unittest.TestCase):
+    def collect(self, register_encoding, review=True):
+        base = 0x00470000
+        callback = 0x00470400
+        code = bytes([0xC7, register_encoding]) + struct.pack("<II", 0x1CC, callback) + b"\xc3"
+        manifest = {"data": [], "functions": [{
+            "name": "drawable_update_installer", "address": f"0x{base:08X}", "size": len(code),
+            "sha256": hashlib.sha256(code).hexdigest(),
+        }]}
+        spec = {base: (0x1CC, "eax", "secondary_drawable_update_callbacks")} if review else {}
+        with patch.dict(finder["REVIEWED_DRAWABLE_UPDATE_STORES"], spec, clear=True):
+            return finder["EntrySearch"](CodeImage(base, code), manifest).report()
+
+    def test_reports_only_the_reviewed_drawable_field_assignment(self):
+        report = self.collect(0x80)
+        self.assertEqual(report["drawable_update_installations"],
+                         {"0x00470000": {"offset": 0x1CC, "target": "0x00470400"}})
+        known = next(r for r in report["entries"] if r["address"] == "0x00470400")
+        self.assertEqual(known["references"], {"secondary_drawable_update_callbacks": ["0x00470000"]})
+        self.assertEqual(self.collect(0x80, review=False)["drawable_update_installations"], {})
+
+    def test_rejects_the_same_offset_on_another_base_register(self):
+        self.assertEqual(self.collect(0x86)["drawable_update_installations"], {})
+
+
+class RasterRegisterCallsTest(unittest.TestCase):
+    def analyze(self, middle):
+        base = 0x004AE000
+        # Load one raster slot on each arm, then merge at the calls.
+        insns = bytes.fromhex("8B 3D 48 3C 97 00 75 06 8B 3D 54 3C 97 00")
+        insns += middle + bytes.fromhex("FF D7 FF D7 C3")
+        dis = Cs(CS_ARCH_X86, CS_MODE_32)
+        dis.detail = True
+        reached = {insn.address: insn for insn in dis.disasm(insns, base)}
+        return finder["raster_register_calls"](base, reached, "edi")
+
+    def test_preserves_both_slots_across_the_reviewed_raster_calls(self):
+        slots = {0x973C48, 0x973C54}
+        self.assertEqual(self.analyze(b""), {0x004AE00E: slots, 0x004AE010: slots})
+
+    def test_omits_calls_after_an_unverified_register_write(self):
+        self.assertEqual(self.analyze(bytes.fromhex("66 BF 20 00")), {})
+
+    def test_omits_calls_after_an_unreviewed_call(self):
+        self.assertEqual(self.analyze(bytes.fromhex("FF D0")), {})
+
+
+class WindowCallbackSetupTest(unittest.TestCase):
+    def window_callbacks(self, store):
+        base = 0x00470000
+        callbacks = (0x00470200, 0x00470220, 0x00470240)
+        code = b"".join(b"\x68" + struct.pack("<I", value) for value in callbacks)
+        code += b"\x50" + store
+        code += b"\xe8" + struct.pack("<i", 0x46B430 - (base + len(code) + 5)) + b"\xc3"
+        image = CodeImage(base, code)
+        image.sections.append(finder["Section"](".data", 0x00830000, 0x1000, len(image.data), False, 0x1000))
+        image.data += bytes(0x1000)
+        manifest = {"data": [], "functions": [{
+            "name": "window_factory", "address": f"0x{base:08X}", "size": len(code),
+            "sha256": hashlib.sha256(code).hexdigest(),
+        }]}
+        entries = finder["EntrySearch"](image, manifest).report()["entries"]
+        return {r["address"] for r in entries if "window_callbacks" in r["references"]}
+
+    def test_reads_window_callbacks_across_a_store_to_mapped_data(self):
+        self.assertEqual(self.window_callbacks(bytes.fromhex("A3 40 00 83 00")),
+                         {"0x00470200", "0x00470220", "0x00470240"})
+
+    def test_leaves_the_overwritten_window_callback_slot_unresolved(self):
+        self.assertEqual(self.window_callbacks(bytes.fromhex("89 44 24 08")),
+                         {"0x00470200", "0x00470240"})
+
+
+class ReviewedCallbackArgumentWindowTest(unittest.TestCase):
+    base = 0x00566000
+    target = 0x00566040
+
+    def window_push(self, mutate=False, branch_targets=()):
+        prefix = b"\x56\x68" + struct.pack("<I", self.target) + b"\xf3\xab\xaa\x50"
+        call = self.base + len(prefix)
+        code = prefix + b"\xe8" + struct.pack("<i", 0x49AB00 - (call + 5))
+        proof = (self.base, self.base + 1, hashlib.sha256(code).hexdigest())
+        if mutate:
+            code = code[:8] + b"\xab" + code[9:]
+        search = finder["EntrySearch"](CodeImage(self.base, code), {"functions": [], "data": []})
+        with patch.dict(finder["REVIEWED_CALLBACK_ARGUMENT_WINDOWS"], {(self.base, call): proof}):
+            return search.reviewed_callback_window_push(self.base, call, branch_targets)
+
+    def test_uses_only_a_push_in_the_reviewed_window(self):
+        self.assertEqual(self.window_push().address, self.base + 1)
+        self.assertIsNone(self.window_push(mutate=True))
+
+    def test_does_not_use_a_window_that_can_be_entered_mid_setup(self):
+        self.assertIsNone(self.window_push(branch_targets=(self.base + 6,)))
 
 
 class CRTFunctionRangeTest(unittest.TestCase):
@@ -214,6 +643,36 @@ class GlobalCallbackTest(unittest.TestCase):
         code += b"\xff\xd1\xc3"  # call ecx; ret
         self.assertEqual(self.scan(code), ({}, {"0x00402012": "call"}))
 
+    def test_collects_a_register_loaded_callback_stored_in_a_slot(self):
+        code = bytes.fromhex("B8") + struct.pack("<I", self.base + 0x100)
+        code += bytes.fromhex("89 C2 89 15") + struct.pack("<I", self.data)
+        code += bytes.fromhex("FF 15") + struct.pack("<I", self.data) + bytes.fromhex("C3")
+        self.assertEqual(self.scan(code, reference="register_global_callbacks"),
+                         ({"0x00402100": ["0x00402007"]}, {"0x0040200D": "call"}))
+
+    def test_does_not_guess_a_register_callback_after_an_overwrite(self):
+        code = bytes.fromhex("B8") + struct.pack("<I", self.base + 0x100)
+        code += bytes.fromhex("B0 01 89 05") + struct.pack("<I", self.data)
+        code += bytes.fromhex("FF 15") + struct.pack("<I", self.data) + bytes.fromhex("C3")
+        self.assertEqual(self.scan(code, reference="register_global_callbacks"),
+                         ({}, {"0x0040200D": "call"}))
+
+    def test_resolves_a_literal_register_branch(self):
+        code = bytes.fromhex("B8") + struct.pack("<I", self.base + 0x100)
+        code += bytes.fromhex("89 C2 FF D2 C3")
+        self.assertEqual(self.scan(code, reference="register_branch_callbacks"),
+                         ({"0x00402100": ["0x00402007"]}, {}))
+
+    def test_identifies_only_native_window_procedure_replacements(self):
+        self.data = finder["SET_WINDOW_LONG_A_SLOT"]
+        args = dict(imported=True, reference="native_window_procedure_callbacks")
+        prefix = bytes.fromhex("68") + struct.pack("<I", self.base + 0x100)
+        call = bytes.fromhex("50 FF 15") + struct.pack("<I", self.data) + bytes.fromhex("C3")
+        self.assertEqual(self.scan(prefix + bytes.fromhex("6A FC") + call, **args),
+                         ({"0x00402100": ["0x00402000"]}, {}))
+        self.assertEqual(self.scan(prefix + bytes.fromhex("6A EC") + call, **args), ({}, {}))
+
+
     def test_collects_the_executable_pointer_initialized_in_the_file(self):
         code = b"\xff\x15" + struct.pack("<I", self.data) + b"\xc3"
         kwargs = {"initialized": self.base + 0x100, "reference": "initial_global_callbacks"}
@@ -221,12 +680,48 @@ class GlobalCallbackTest(unittest.TestCase):
         self.assertEqual(self.scan(code, imported=True, **kwargs), ({}, {}))
 
 
+class VQAFrameCallbackTest(unittest.TestCase):
+    def callbacks(self, start, code):
+        manifest = {
+            "data": [],
+            "functions": [{
+                "name": "vqa_setup",
+                "address": f"0x{start:08X}",
+                "size": len(code),
+                "sha256": hashlib.sha256(code).hexdigest(),
+            }],
+        }
+        entries = finder["EntrySearch"](CodeImage(start, code), manifest).report()["entries"]
+        return {
+            row["address"]: row["references"]["vqa_frame_callbacks"]
+            for row in entries if "vqa_frame_callbacks" in row["references"]
+        }
+
+    def test_collects_immediate_writes_to_vqa_decoder_callback_slots(self):
+        setup = 0x0055FC50
+        expected = {}
+        code = b""
+        for i, slot in enumerate((0x77C, 0x780, 0x784, 0x788)):
+            target = setup + 0x100 + 16 * i
+            expected[f"0x{target:08X}"] = [f"0x{setup + len(code):08X}"]
+            code += b"\xc7\x86" + struct.pack("<II", slot, target)
+        code += b"\xc7\x86" + struct.pack("<II", 0x78C, setup + 0x200)
+        code += b"\xc7\x87" + struct.pack("<II", 0x784, setup + 0x210)
+        code += b"\xc6\x86" + struct.pack("<I", 0x784) + b"\x90"
+        code += b"\xc3"
+        self.assertEqual(self.callbacks(setup, code), expected)
+        self.assertEqual(self.callbacks(setup + 0x10, code), {})
+
+
 class SealedSwitchTest(unittest.TestCase):
     def test_uses_the_verified_first_index_of_copy_tables(self):
         decode = Cs(CS_ARCH_X86, CS_MODE_32)
         decode.detail = True
         targets = (0x405350, 0x40537C)
-        for site, base, start in ((0x40532D, 0x405340, 0x405344), (0x4054A2, 0x405570, 0x405554)):
+        for site, base, start in (
+            (0x40532D, 0x405340, 0x405344), (0x4054A2, 0x405570, 0x405554),
+            (0x406FED, 0x407000, 0x407004), (0x407162, 0x407230, 0x407214),
+        ):
             with self.subTest(site=site):
                 code = b"\xff\x24\x85" + struct.pack("<I", base)
                 jump, = decode.disasm(code, site)

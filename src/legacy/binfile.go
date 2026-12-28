@@ -75,7 +75,7 @@ func nox_binfile_fread_align_408FE0(cbuf *C.char, sz_cgo, cnt_cgo int32, cfile *
 
 //export nox_binfile_skipLine_409520
 func nox_binfile_skipLine_409520(cfile *C.FILE) int32 {
-	return binfileSkipLine409520(unsafe.Pointer(cfile))
+	return skipBinfileLine_409520(unsafe.Pointer(cfile))
 }
 
 //export nox_binfile_fseek_409050

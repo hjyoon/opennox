@@ -11,7 +11,7 @@ func monsterSelectedActionNameNative5345B0(action uint32) string {
 	}
 }
 
-func monsterActionNameNative534650(action uint32) (string, bool) {
+func monsterActionNameByID_534650(action uint32) (string, bool) {
 	if action >= monsterSavedActionCount {
 		return "", false
 	}
@@ -23,9 +23,9 @@ func monsterActionNameNative534650(action uint32) (string, bool) {
 	return ai.ActionType(action).String(), true
 }
 
-func monsterActionByName528DB0(name string, limit int, fallback ai.ActionType) ai.ActionType {
+func lookupMonsterActionID(name string, limit int, fallback ai.ActionType) ai.ActionType {
 	for i := 0; i < limit; i++ {
-		if value, ok := monsterActionNameNative534650(uint32(i)); ok && value == name {
+		if value, ok := monsterActionNameByID_534650(uint32(i)); ok && value == name {
 			return ai.ActionType(i)
 		}
 	}

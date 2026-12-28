@@ -186,13 +186,13 @@ func testRigidGeometryOriginal(t *testing.T, row rigidRowOriginal) {
 	count := 0
 	switch i.Kind {
 	case "horizontal":
-		p, ok := doorBoxHorizontalIntersection551780(segment, math.Float32frombits(i.Edge[0]), math.Float32frombits(i.Edge[1]), math.Float32frombits(i.Edge[2]), i.AllowNegative)
+		p, ok := intersectDoorSegmentWithHorizontalEdge_551780(segment, math.Float32frombits(i.Edge[0]), math.Float32frombits(i.Edge[1]), math.Float32frombits(i.Edge[2]), i.AllowNegative)
 		if ok {
 			count = 1
 			points = append(points, rigidBitsOriginal(p))
 		}
 	case "vertical":
-		p, ok := doorBoxVerticalIntersection551870(segment, math.Float32frombits(i.Edge[0]), math.Float32frombits(i.Edge[1]), math.Float32frombits(i.Edge[2]), i.AllowNegative)
+		p, ok := intersectDoorSegmentWithVerticalEdge_551870(segment, math.Float32frombits(i.Edge[0]), math.Float32frombits(i.Edge[1]), math.Float32frombits(i.Edge[2]), i.AllowNegative)
 		if ok {
 			count = 1
 			points = append(points, rigidBitsOriginal(p))
@@ -209,7 +209,7 @@ func testRigidGeometryOriginal(t *testing.T, row rigidRowOriginal) {
 			points = append(points, rigidBitsOriginal(p))
 		}
 	case "point-in-rect":
-		if doorBoxPointInRect551A90(rigidPointOriginal(i.Point), rect) {
+		if doorBoxContainsPoint_551A90(rigidPointOriginal(i.Point), rect) {
 			count = 1
 		}
 	default:

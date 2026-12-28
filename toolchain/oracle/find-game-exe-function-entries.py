@@ -1046,10 +1046,11 @@ class EntrySearch:
             for destination, site in callback_sites(image, start, data, record):
                 if not self.add_entry(destination, "table_callbacks", site):
                     raise ValueError(f"{record['name']} has a callback outside original code")
-            if record.get("callback_table_indexed"):
-                stride = record["callback_table_stride"]
-                for offset in record.get("callback_table_offsets") or (0,):
-                    self.indexed_callback_fields[start + offset] = (start, stride, len(data) // stride)
+            indexed = record.get("callback_table_indexed", False)
+            stride = record["callback_table_stride"]
+            rows = len(data) // stride - (0 if indexed else 1)
+            for offset in record.get("callback_table_offsets") or (0 if indexed else 4,):
+                self.indexed_callback_fields[start + offset] = (start, stride, rows)
         for destination, site in console_command_callback_sites(image, manifest["data"]):
             if not self.add_entry(destination, "table_callbacks", site):
                 raise ValueError(f"console command callback outside original code at {address(site)}")
@@ -1182,8 +1183,8 @@ class EntrySearch:
             if destination:
                 self.add_entry(destination, "crt_range_callbacks", start + index * 4)
 
-    def has_callback_index_shift(self, register, stride, site, previous, branch_targets):
-        if register == X86_REG_ESP or stride & (stride - 1):
+    def has_callback_index_multiplier(self, register, factor, site, previous, branch_targets):
+        if register == X86_REG_ESP:
             return False
         for _ in range(4):
             if site in branch_targets:
@@ -1193,8 +1194,13 @@ class EntrySearch:
                 return False
             if insn.mnemonic == "shl":
                 dest, amount = insn.operands
+                return (factor & (factor - 1) == 0 and dest.type == X86_OP_REG and dest.reg == register and
+                        dest.size == 4 and amount.type == X86_OP_IMM and amount.imm == factor.bit_length() - 1)
+            if insn.mnemonic == "lea":
+                dest, source = insn.operands
                 return (dest.type == X86_OP_REG and dest.reg == register and dest.size == 4 and
-                        amount.type == X86_OP_IMM and amount.imm == stride.bit_length() - 1)
+                        source.type == X86_OP_MEM and not source.mem.segment and not source.mem.disp and
+                        source.mem.base == register and source.mem.index == register and source.mem.scale + 1 == factor)
             if insn.mnemonic not in ("push", "nop"):
                 if insn.mnemonic != "mov" or absolute_memory_address(insn.operands[0]) is None:
                     return False
@@ -1209,12 +1215,16 @@ class EntrySearch:
         if table is None:
             return
         start, stride, rows = table
-        if source.mem.base:
-            if source.mem.index or not self.has_callback_index_shift(
-                source.mem.base, stride, load.address, previous, branch_targets
-            ):
-                return
-        elif not source.mem.index or source.mem.scale != stride:
+        if source.mem.base and source.mem.index:
+            return
+        register = source.mem.base or source.mem.index
+        scale = source.mem.scale if source.mem.index else 1
+        factor, remainder = divmod(stride, scale)
+        if not register or remainder:
+            return
+        if factor != 1 and not self.has_callback_index_multiplier(
+            register, factor, load.address, previous, branch_targets
+        ):
             return
         proof = {"table": address(start), "slots": rows}
         if stride != 4:

@@ -3768,6 +3768,41 @@
       "direct_call_site": "0x004460FC"
     },
     {
+      "name": "readPlayerSaveAttributes_41CE30",
+      "address": "0x0041CE30",
+      "size": 173,
+      "sha256": "eaa243bd612f0d090aa01afd8bc41cf13ca6eef0d6435013392513cdb2ded1bc",
+      "purpose": "Scans ordinary save sections until the player attribute record or the end marker and returns the attribute transfer result."
+    },
+    {
+      "name": "readSaveAttributeSearchSectionID_41CE50",
+      "address": "0x0041CE50",
+      "size": 23,
+      "sha256": "c23bc67e7b728802607e6583048aacecdc10be6507612bb3565dabda1d444ce7",
+      "purpose": "Reads the next section ID and closes the file when the save terminator is reached."
+    },
+    {
+      "name": "readSaveAttributeSearchSectionSize_41CE67",
+      "address": "0x0041CE67",
+      "size": 23,
+      "sha256": "4c91d2e296fafc03a99f89ccf3c6445cb0e879befad5dda70a1e21c6a563a327",
+      "purpose": "Reads the section length and distinguishes the attribute section ID from other sections."
+    },
+    {
+      "name": "skipNonAttributeSaveSection_41CEA0",
+      "address": "0x0041CEA0",
+      "size": 15,
+      "sha256": "5c4d32b67adc11a6201e869914d07119702aa6472c8a5346ffe081794de40acb",
+      "purpose": "Uses the section length to seek past an unrelated player save section."
+    },
+    {
+      "name": "dispatchPlayerSaveAttributeTransfer_41CEAF",
+      "address": "0x0041CEAF",
+      "size": 36,
+      "sha256": "53608c3cb8ef6737e83f8097eaef5d345537a743a4396d79b05ee3c9d348f2e1",
+      "purpose": "Calls the selected attribute transfer with the output record, closes the stream and returns that result."
+    },
+    {
       "name": "WriteClientPlayerSave_41CEE0",
       "address": "0x0041CEE0",
       "size": 180,

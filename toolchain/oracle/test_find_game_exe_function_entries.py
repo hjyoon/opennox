@@ -251,6 +251,41 @@ class IndexedCallbackTableTest(unittest.TestCase):
                 self.assertEqual(report["indexed_callback_calls"], expected)
                 self.assertEqual(report["unresolved_indirect_sites"], {site: "call"})
 
+    def test_recognizes_named_twelve_byte_rows_through_lea_and_sib_scaling(self):
+        base, table = 0x402000, 0x594A08
+        labels = table + 36
+        data = struct.pack("<9I", labels, 2, base + 0x30, labels + 2, 3, base + 0x34, 0, 0, 0)
+        record = {
+            "name": "save_sections", "address": finder["address"](table), "size": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(), "callback_table_stride": 12,
+            "callback_table_offsets": [8],
+        }
+        multiply = b"\x8d\x0c\x49"  # lea ecx, [ecx + ecx*2]
+        for prefix, matches in (
+            (multiply, True),
+            (b"", False),
+            (b"\x8d\x0c\x52", False),  # lea ecx, [edx + edx*2]
+            (b"\x74\x03" + multiply, False),  # A branch can bypass the LEA.
+        ):
+            with self.subTest(prefix=prefix):
+                call = b"\xff\x14\x8d" + struct.pack("<I", table + 8)
+                code = prefix + b"\x56" + call + b"\xc3"
+                image = CodeImage(base, code)
+                section = data + b"a\x00b\x00"
+                image.sections.append(finder["Section"](
+                    ".data", table, len(section), len(image.data), False, len(section), True,
+                ))
+                image.data += section
+                caller = {
+                    "name": "dispatch_save_section", "address": finder["address"](base), "size": len(code),
+                    "sha256": hashlib.sha256(code).hexdigest(),
+                }
+                report = finder["EntrySearch"](image, {"functions": [caller], "data": [record]}).report()
+                expected = {finder["address"](base + len(prefix) + 1): {
+                    "table": finder["address"](table), "slots": 2, "stride": 12, "field_offset": 8,
+                }} if matches else {}
+                self.assertEqual(report["indexed_callback_calls"], expected)
+
 
 class ConsoleCommandTableTest(unittest.TestCase):
     def setUp(self):

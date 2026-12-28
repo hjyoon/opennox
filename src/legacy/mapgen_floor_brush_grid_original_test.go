@@ -74,7 +74,7 @@ func TestMapgenFloorBrushGridAgainstGameEXE(t *testing.T) {
 						t.Errorf("brush = %v, want %v", got, *sample.Brush)
 					}
 				}
-				return mapgenApplyTileQuarter(x, y, dx, dy, brush, func(col, row int32, _ *mapgenFloorBrush, layer int32) int32 {
+				return applyMapgenTileQuarter_51D9C0(x, y, dx, dy, brush, func(col, row int32, _ *mapgenFloorBrush, layer int32) int32 {
 					paints++
 					if got := [3]int32{col, row, layer}; sample.Placed == nil || got != *sample.Placed {
 						t.Errorf("painted quarter = %v, want %v", got, sample.Placed)
@@ -85,7 +85,7 @@ func TestMapgenFloorBrushGridAgainstGameEXE(t *testing.T) {
 			var result int32
 			switch sample.Name {
 			case "tile":
-				result = mapgenReadTileCoordinate(&input, sample.Tile, 3, place)
+				result = readMapgenTileCoordinate_51D8F0(&input, sample.Tile, 3, place)
 			case "subtile":
 				point := mapgenWaypointPoint{x: mapgenDecorFloat(input.x), y: mapgenDecorFloat(input.y)}
 				result = paintMapgenSubtile_544310(&point, place)

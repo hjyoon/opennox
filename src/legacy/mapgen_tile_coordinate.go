@@ -38,7 +38,7 @@ func mapgenTileGridPosition(x, y float64) (col, row, dx, dy int32) {
 	return col, row, dx, dy
 }
 
-func mapgenReadTileCoordinate(position *mapgenWorldPoint, tileID, variation uint32,
+func readMapgenTileCoordinate_51D8F0(position *mapgenWorldPoint, tileID, variation uint32,
 	place func(int32, int32, int32, int32, *mapgenFloorBrush) int32) int32 {
 	if position == nil {
 		return 0
@@ -51,7 +51,7 @@ func mapgenReadTileCoordinate(position *mapgenWorldPoint, tileID, variation uint
 	return place(cellX, cellY, dx, dy, &brush)
 }
 
-func mapgenApplyTileQuarter(x, y, dx, dy int32, brush *mapgenFloorBrush,
+func applyMapgenTileQuarter_51D9C0(x, y, dx, dy int32, brush *mapgenFloorBrush,
 	apply func(int32, int32, *mapgenFloorBrush, int32) int32) int32 {
 	if x-1 <= 0 || x >= 127 || y-1 <= 0 || y >= 127 {
 		return 0
@@ -78,7 +78,7 @@ func (editor mapgenFloorEditor) placeQuarter(x, y, dx, dy int32, brush *mapgenFl
 	if x < 2 || y < 2 {
 		return 0
 	}
-	return mapgenApplyTileQuarter(x, y, dx, dy, brush, func(x, y int32, brush *mapgenFloorBrush, layer int32) int32 {
+	return applyMapgenTileQuarter_51D9C0(x, y, dx, dy, brush, func(x, y int32, brush *mapgenFloorBrush, layer int32) int32 {
 		return editor.applyBrush_51DA70(x, y, brush, layer, 0)
 	})
 }
@@ -89,5 +89,5 @@ func paintMapgenTile(position *mapgenWorldPoint) int32 {
 
 func (editor mapgenFloorEditor) paintTile(position *mapgenWorldPoint) int32 {
 	state := editor.brush
-	return mapgenReadTileCoordinate(position, state.SelectedTile, state.SelectedVariant, editor.placeQuarter)
+	return readMapgenTileCoordinate_51D8F0(position, state.SelectedTile, state.SelectedVariant, editor.placeQuarter)
 }

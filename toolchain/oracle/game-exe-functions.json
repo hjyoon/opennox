@@ -50589,6 +50589,13 @@
       "direct_call_site": "0x004D4AB9"
     },
     {
+      "name": "FindMapgenTileDefinitionIndex_51D490",
+      "address": "0x0051D490",
+      "size": 57,
+      "sha256": "b46febbafff37f022ffdd735dc9e86970e43684ddcccd5325a34744ab9111c68",
+      "purpose": "Returns the first matching definition index in the fixed tile table, using a case-insensitive comparison."
+    },
+    {
       "name": "SelectMapgenTileByName_51D4D0",
       "address": "0x0051D4D0",
       "size": 109,
@@ -50621,46 +50628,87 @@
       "direct_call_site": "0x005041FF"
     },
     {
-      "name": "floor_brush_native_51D5E0_r304_part1",
+      "name": "PlaceMapgenTileAndRebuildWalls_51D5E0",
       "address": "0x0051D5E0",
       "size": 98,
       "sha256": "af20e938494475e0e16536f365a3864e1e1e70eaae2507fe78e6ed473e4d74ca",
-      "purpose": "Static REA/Ghidra and independently matched PE bytes of the original floor brush/coordinate/list procedure 0051D5E0; uncovered fragment retained without replacing any previous sealed range."
+      "purpose": "Snaps the world coordinates, paints the selected floor tile, and rebuilds walls when the current mode requests it.",
+      "direct_call_site": "0x005245DD"
     },
     {
-      "name": "floor_brush_native_51D8F0_r304_part1",
+      "name": "PlaceMapgenTileWithEmptySelection_51D650",
+      "address": "0x0051D650",
+      "size": 66,
+      "sha256": "f60926ddc322a0279a84176f3179e9095aaec7ecdd3f2bd3c0daa25754c4e300",
+      "purpose": "Saves the tile editor state, selects NONE while invoking the normal placement entry, restores the state, and returns the placement result."
+    },
+    {
+      "name": "EraseMapgenTileHandle_51D6A0",
+      "address": "0x0051D6A0",
+      "size": 157,
+      "sha256": "46a87b8a5cb2008a751c860f1bdf50888dde06c471584cbeac79d315406b5db2",
+      "purpose": "Selects NONE and erases the floor triangle at the stored point, optionally rebuilding walls, then restores the brush and clears the handle on success."
+    },
+    {
+      "name": "FindMapgenTileHandleAtWorldPoint_51D740",
+      "address": "0x0051D740",
+      "size": 364,
+      "sha256": "8f8afd38aa099bdcba4c8c55794f74629ffb6310085328499c5643fbc29995ed",
+      "purpose": "Snaps a world point, resolves the selected floor triangle, and stores the tile fields pointer and snapped coordinates in the handle."
+    },
+    {
+      "name": "mapgenTileIndexFromHandle_51D8B0",
+      "address": "0x0051D8B0",
+      "size": 25,
+      "sha256": "47ba1baa76c8dead2ecb433898c0ee6be9fe95a123987f8242aefa873446fbf7",
+      "purpose": "Reads the tile index from the fields referenced by a floor tile handle."
+    },
+    {
+      "name": "mapgenTileVariationFromHandle_51D8D0",
+      "address": "0x0051D8D0",
+      "size": 26,
+      "sha256": "4b2b0a6ac29ec06d4456ae2062961f6db1108ba27125b3472f8c46c6d5e916cd",
+      "purpose": "Reads the tile variation from the fields referenced by a floor tile handle."
+    },
+    {
+      "name": "PaintMapgenTileAtWorldPoint_51D8F0",
       "address": "0x0051D8F0",
       "size": 199,
       "sha256": "8f4617b9a1dfa231fe061f66343040e8118c493c03fc70c2f8caa0013dd81375",
-      "purpose": "Static REA/Ghidra and independently matched PE bytes of the original floor brush/coordinate/list procedure 0051D8F0; uncovered fragment retained without replacing any previous sealed range."
+      "purpose": "Converts a world point to the floor grid, builds the current tile brush when needed and forwards it to the triangle selector.",
+      "direct_call_site": "0x0051D60B"
     },
     {
-      "name": "floor_brush_native_51D9C0_r304_part1",
+      "name": "ApplyMapgenTileQuarter_51D9C0",
       "address": "0x0051D9C0",
       "size": 171,
       "sha256": "adea4a44570ee09405cc68b7286e14f982000a17144e7c805bc4eb38fce71540",
-      "purpose": "Static REA/Ghidra and independently matched PE bytes of the original floor brush/coordinate/list procedure 0051D9C0; uncovered fragment retained without replacing any previous sealed range."
+      "purpose": "Chooses an upper or lower floor triangle from the grid coordinates and their subcell remainders, then applies the floor brush.",
+      "direct_call_site": "0x0051D98E"
     },
     {
-      "name": "floor_brush_native_51DA70_r304_part1",
+      "name": "ApplyMapgenFloorBrush_51DA70",
       "address": "0x0051DA70",
       "size": 732,
       "sha256": "abd78f8a0b8bcf52a1b08b09893abcbe31742ecb96d94dbf9eb8600be7973181",
-      "purpose": "Static REA/Ghidra and independently matched PE bytes of the original floor brush/coordinate/list procedure 0051DA70; uncovered fragment retained without replacing any previous sealed range."
+      "purpose": "Selects the brush variation and edits the floor tile or its subtile list, updating the layer presence and cache state.",
+      "direct_call_site": "0x0051DA0D"
     },
     {
-      "name": "floor_brush_native_51DD50_r304_part1",
+      "name": "QueueMapgenFloorFloodTriangle_51DD50",
       "address": "0x0051DD50",
       "size": 223,
       "sha256": "7e34042628f1b8c668036e0e1a7921ae1b4b715badf8760ddfbf313e414a2a6f",
-      "purpose": "Static REA/Ghidra and independently matched PE bytes of the original floor brush/coordinate/list procedure 0051DD50; uncovered fragment retained without replacing any previous sealed range."
+      "purpose": "Queues a candidate triangle for the floor flood after checking its coordinates, tile, and visit status.",
+      "direct_call_site": "0x0054389F"
     },
     {
-      "name": "floor_brush_native_51DE30_r304_part1",
+      "name": "PopMapgenFloorFloodTriangle_51DE30",
       "address": "0x0051DE30",
       "size": 82,
       "sha256": "1c40d45c2adbb9a957f28607475d9881f5af4d573a012d7e1b805a968d19d56d",
-      "purpose": "Static REA/Ghidra and independently matched PE bytes of the original floor brush/coordinate/list procedure 0051DE30; uncovered fragment retained without replacing any previous sealed range."
+      "purpose": "Pops the last queued triangle and returns its column, row, and layer.",
+      "direct_call_site": "0x005439F2"
     },
     {
       "name": "nox_xxx_mapCountWallsMB_51DEA0",
@@ -51835,18 +51883,20 @@
       "direct_call_site": "0x00524F0C"
     },
     {
-      "name": "floor_brush_native_5245A0_r304_part1",
+      "name": "FillMapgenTileRectangle_5245A0",
       "address": "0x005245A0",
       "size": 111,
       "sha256": "17deae25eddd2636ec335aa29b75f997578e0964df5dc72cebae8cc11de5b184",
-      "purpose": "Static REA/Ghidra and independently matched PE bytes of the original floor brush/coordinate/list procedure 005245A0; uncovered fragment retained without replacing any previous sealed range."
+      "purpose": "Paints the selected tile at every cell center of a rectangle, in row order.",
+      "direct_call_site": "0x005246A9"
     },
     {
-      "name": "floor_brush_native_524610_r304_part1",
+      "name": "FillMapgenTileColumn_524610",
       "address": "0x00524610",
       "size": 76,
       "sha256": "a9be9f093e21391c2d531f925658e260a7ad3ba60779d142b90657c7a8a1b5f3",
-      "purpose": "Static REA/Ghidra and independently matched PE bytes of the original floor brush/coordinate/list procedure 00524610; uncovered fragment retained without replacing any previous sealed range."
+      "purpose": "Paints the selected tile at each cell center in a vertical column.",
+      "direct_call_site": "0x00524D0E"
     },
     {
       "name": "AreMapgenCoordinatesClose_524660",
@@ -92295,6 +92345,76 @@
       "size": 32,
       "sha256": "22c3b58da33791837ff7e9c005cb3d28765dda4603cea55360391356fdecc456",
       "purpose": "Four cardinal neighbor offsets in original iteration order."
+    },
+    {
+      "name": "nopAlignment_51D4C9",
+      "address": "0x0051D4C9",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "Alignment between original floor tile routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_51D642",
+      "address": "0x0051D642",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "Alignment between original floor tile routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_51D692",
+      "address": "0x0051D692",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "Alignment between original floor tile routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_51D73D",
+      "address": "0x0051D73D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "Alignment between original floor tile routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_51D8AC",
+      "address": "0x0051D8AC",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "Alignment between original floor tile routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_51D8C9",
+      "address": "0x0051D8C9",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "Alignment between original floor tile routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_51D8EA",
+      "address": "0x0051D8EA",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "Alignment between original floor tile routines.",
+      "executable_section": true
+    },
+    {
+      "name": "temporaryEmptyTileSelectionName_5C4CA8",
+      "address": "0x005C4CA8",
+      "size": 5,
+      "sha256": "ab9728203d287af032a61c88d52017d857e2e7fcdb9a4fd965a55aa6babd9c31",
+      "purpose": "The NONE tile name passed to the original selector."
+    },
+    {
+      "name": "erasedTileSelectionName_5C4CB0",
+      "address": "0x005C4CB0",
+      "size": 5,
+      "sha256": "ab9728203d287af032a61c88d52017d857e2e7fcdb9a4fd965a55aa6babd9c31",
+      "purpose": "The NONE tile name passed to the original selector."
     }
   ],
   "jump_continuations": [

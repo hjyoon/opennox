@@ -132,7 +132,7 @@ func testFloorBrushCoordinateChainR304(t *testing.T) {
 	t.Run("descriptor-stack-chain", func(t *testing.T) {
 		want := mapgenFloorBrush{tileID: 7, tileVariant: 3, anchorX: -1, anchorY: -1, edgeID: 255}
 		place := func(x, y, dx, dy int32, brush *mapgenFloorBrush) int32 {
-			return mapgenApplyTileQuarter(x, y, dx, dy, brush, func(col, row int32, got *mapgenFloorBrush, layer int32) int32 {
+			return applyMapgenTileQuarter_51D9C0(x, y, dx, dy, brush, func(col, row int32, got *mapgenFloorBrush, layer int32) int32 {
 				if col != 9 || row != 11 || layer != 1 || got == nil || *got != want {
 					t.Fatalf("floor brush advanced to %d/%d layer %d with %+v, expected 9/11 layer 1 with %+v",
 						col, row, layer, got, want)
@@ -140,7 +140,7 @@ func testFloorBrushCoordinateChainR304(t *testing.T) {
 				return 1
 			})
 		}
-		if status := mapgenReadTileCoordinate(&point, 7, 3, place); status != 1 {
+		if status := readMapgenTileCoordinate_51D8F0(&point, 7, 3, place); status != 1 {
 			t.Fatalf("brush placement returned %d, want 1", status)
 		}
 	})
@@ -149,14 +149,14 @@ func testFloorBrushCoordinateChainR304(t *testing.T) {
 			t.Fatal("the rejected boundary reached the floor brush")
 			return -1
 		}
-		if status := mapgenApplyTileQuarter(1, 10, 0, 0, nil, apply); status != 0 {
+		if status := applyMapgenTileQuarter_51D9C0(1, 10, 0, 0, nil, apply); status != 0 {
 			t.Fatalf("boundary returned %d, want 0", status)
 		}
 	})
 	t.Run("null-descriptor-control", func(t *testing.T) {
 		calls := 0
 		place := func(x, y, dx, dy int32, brush *mapgenFloorBrush) int32 {
-			return mapgenApplyTileQuarter(x, y, dx, dy, brush, func(col, row int32, got *mapgenFloorBrush, layer int32) int32 {
+			return applyMapgenTileQuarter_51D9C0(x, y, dx, dy, brush, func(col, row int32, got *mapgenFloorBrush, layer int32) int32 {
 				calls++
 				if col != 9 || row != 11 || layer != 1 || got != nil {
 					t.Fatalf("nil descriptor advanced to %d/%d layer %d with %+v", col, row, layer, got)
@@ -164,7 +164,7 @@ func testFloorBrushCoordinateChainR304(t *testing.T) {
 				return 69
 			})
 		}
-		if status := mapgenReadTileCoordinate(&point, 255, 3, place); status != 69 || calls != 1 {
+		if status := readMapgenTileCoordinate_51D8F0(&point, 255, 3, place); status != 69 || calls != 1 {
 			t.Fatalf("nil descriptor returned %d with %d calls", status, calls)
 		}
 	})

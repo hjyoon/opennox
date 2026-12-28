@@ -69352,6 +69352,22 @@
       "direct_call_site": "0x00561A7D"
     },
     {
+      "name": "ReleaseNXZStateBuffer_57DD70",
+      "address": "0x0057DD70",
+      "size": 10,
+      "sha256": "491e5dfd856d379947b2389e3a7aafdd3721a10a93f77fd90891bb77ada7c1a3",
+      "purpose": "Release the CRT buffer stored in the first field of the NXZ state.",
+      "tail_jump_site": "0x005800D3"
+    },
+    {
+      "name": "DestroyNXZEncodeContextNoOp_57DD80",
+      "address": "0x0057DD80",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Return directly from the trivial NXZ encode-context destructor.",
+      "tail_jump_site": "0x0058010D"
+    },
+    {
       "name": "AllocateNXZSymbolCounts_57DD90",
       "address": "0x0057DD90",
       "size": 35,
@@ -72411,6 +72427,307 @@
       "purpose": "Supplies this function's descriptor to the original C++ exception runtime."
     },
     {
+      "name": "ReleaseWestwoodCOMLocalDuringUnwind_57FA20",
+      "address": "0x0057FA20",
+      "size": 8,
+      "sha256": "e44e5ce26f1af7e2c661bd18c369d3e60448133114d949c0dcbb419a513017d5",
+      "purpose": "Run ReleaseWestwoodCOMLocal for subscribeWestwoodCOMEvents_40E260 at unwind state 0."
+    },
+    {
+      "name": "ReleaseWestwoodCOMLocalDuringUnwind_57FA28",
+      "address": "0x0057FA28",
+      "size": 8,
+      "sha256": "d873079681be1f1d140843ab59681fd12b8e250dc95f90db279aa1fd6189e51c",
+      "purpose": "Run ReleaseWestwoodCOMLocal for subscribeWestwoodCOMEvents_40E260 at unwind state 1."
+    },
+    {
+      "name": "HandleSubscribeWestwoodCOMEventsException_57FA30",
+      "address": "0x0057FA30",
+      "size": 10,
+      "sha256": "5fd23a731d4942168f808e2b50c210c9d72545dac4a5bcb37310d3a9f8ded832",
+      "purpose": "Pass the original C++ exception descriptor for subscribeWestwoodCOMEvents_40E260 to the frame handler."
+    },
+    {
+      "name": "ReleaseWestwoodCOMLocalDuringUnwind_57FA40",
+      "address": "0x0057FA40",
+      "size": 8,
+      "sha256": "5c054c2e309ae15d936e511ad479c8e30baa76175e7a154d692ced73088fbcde",
+      "purpose": "Run ReleaseWestwoodCOMLocal for unsubscribeWestwoodCOMEvents_40E320 at unwind state 0."
+    },
+    {
+      "name": "ReleaseWestwoodCOMLocalDuringUnwind_57FA48",
+      "address": "0x0057FA48",
+      "size": 8,
+      "sha256": "012bdfcecaf0a4b00df961d16058fb464715d5145e58b29399a6d288a5287fb6",
+      "purpose": "Run ReleaseWestwoodCOMLocal for unsubscribeWestwoodCOMEvents_40E320 at unwind state 1."
+    },
+    {
+      "name": "HandleUnsubscribeWestwoodCOMEventsException_57FA50",
+      "address": "0x0057FA50",
+      "size": 10,
+      "sha256": "a979e9296c695ed434dced3e658b2080e60920cbd6d7425a01c566c204d8efc3",
+      "purpose": "Pass the original C++ exception descriptor for unsubscribeWestwoodCOMEvents_40E320 to the frame handler."
+    },
+    {
+      "name": "ReleaseCRTObjectStorageDuringUnwind_57FA60",
+      "address": "0x0057FA60",
+      "size": 11,
+      "sha256": "a654c0ce16c7d1e1c5cc59a0db3628b46b7f96a93a3400369f71cddd8fcf2166",
+      "purpose": "Run ReleaseCRTObjectStorage for createWestwoodChatEventSink_40E3E0 at unwind state 0."
+    },
+    {
+      "name": "HandleCreateWestwoodChatEventSinkException_57FA6B",
+      "address": "0x0057FA6B",
+      "size": 10,
+      "sha256": "623e33d0db05ac27d4ca39a6ab05080ae819b5da7feb1663654f1e15ad55262b",
+      "purpose": "Pass the original C++ exception descriptor for createWestwoodChatEventSink_40E3E0 to the frame handler."
+    },
+    {
+      "name": "ReleaseCRTObjectStorageDuringUnwind_57FA80",
+      "address": "0x0057FA80",
+      "size": 11,
+      "sha256": "9ce45ae1836931aec73a4856313c6e01f28a213eb479e56f8ccccfa84963b0b4",
+      "purpose": "Run ReleaseCRTObjectStorage for PrependWestwoodStatsByte_42BCE0 at unwind state 0."
+    },
+    {
+      "name": "HandlePrependWestwoodStatsByteException_57FA8B",
+      "address": "0x0057FA8B",
+      "size": 10,
+      "sha256": "c01016122a66d729e20c334383c0a66c7fa1a6125f12dc59b59279249cefeb52",
+      "purpose": "Pass the original C++ exception descriptor for PrependWestwoodStatsByte_42BCE0 to the frame handler."
+    },
+    {
+      "name": "ReleaseCRTObjectStorageDuringUnwind_57FAA0",
+      "address": "0x0057FAA0",
+      "size": 11,
+      "sha256": "4f63204a9f5dfc83779a2beb304dc66e73eab593db461b70492eb03916f572d6",
+      "purpose": "Run ReleaseCRTObjectStorage for PrependWestwoodStatsWord_42BD50 at unwind state 0."
+    },
+    {
+      "name": "HandlePrependWestwoodStatsWordException_57FAAB",
+      "address": "0x0057FAAB",
+      "size": 10,
+      "sha256": "701c830ff0e1a75512ff1ee4d0be52ceea67b99d939e2dbca5bcef5169ca5d83",
+      "purpose": "Pass the original C++ exception descriptor for PrependWestwoodStatsWord_42BD50 to the frame handler."
+    },
+    {
+      "name": "ReleaseCRTObjectStorageDuringUnwind_57FAC0",
+      "address": "0x0057FAC0",
+      "size": 11,
+      "sha256": "97ca498a6fc86f64d65348df729669766d5338e13b9680691a1c5aa44dc3ad9b",
+      "purpose": "Run ReleaseCRTObjectStorage for PrependWestwoodStatsDword_42BDC0 at unwind state 0."
+    },
+    {
+      "name": "HandlePrependWestwoodStatsDwordException_57FACB",
+      "address": "0x0057FACB",
+      "size": 10,
+      "sha256": "1c530f4add5d4caf2896e8b51cbd4a29bad9b954f81beabfa102233496c32f33",
+      "purpose": "Pass the original C++ exception descriptor for PrependWestwoodStatsDword_42BDC0 to the frame handler."
+    },
+    {
+      "name": "ReleaseCRTObjectStorageDuringUnwind_57FAE0",
+      "address": "0x0057FAE0",
+      "size": 11,
+      "sha256": "73f52eb7367cfe1713350a6564a9ee692189acc8903cef32a4f19162fb02a6b6",
+      "purpose": "Run ReleaseCRTObjectStorage for PrependWestwoodStatsString_42BE30 at unwind state 0."
+    },
+    {
+      "name": "HandlePrependWestwoodStatsStringException_57FAEB",
+      "address": "0x0057FAEB",
+      "size": 10,
+      "sha256": "568910f977fce5bbf3a03d46979711bf3e7caee43df4f4e306fe43cb03fb61cc",
+      "purpose": "Pass the original C++ exception descriptor for PrependWestwoodStatsString_42BE30 to the frame handler."
+    },
+    {
+      "name": "ReleaseCRTObjectStorageDuringUnwind_57FB00",
+      "address": "0x0057FB00",
+      "size": 11,
+      "sha256": "417c3e081ceaa40ed065b4a138635077aacad80794d460471c291544e298a276",
+      "purpose": "Run ReleaseCRTObjectStorage for PrependWestwoodStatsBlob_42BEA0 at unwind state 0."
+    },
+    {
+      "name": "HandlePrependWestwoodStatsBlobException_57FB0B",
+      "address": "0x0057FB0B",
+      "size": 10,
+      "sha256": "5d88b37485ddb8b2994ceb2d83ef1a4f8a1e29e95100a9e32c4e565e8546ff19",
+      "purpose": "Pass the original C++ exception descriptor for PrependWestwoodStatsBlob_42BEA0 to the frame handler."
+    },
+    {
+      "name": "ReleaseCRTObjectStorageDuringUnwind_57FB20",
+      "address": "0x0057FB20",
+      "size": 11,
+      "sha256": "bcc485e7635fbaedfea44d095439ff9c73c3498030e703011f73eea30a914e8e",
+      "purpose": "Run ReleaseCRTObjectStorage for PrepareVQAVideoSurfaces_555620 at unwind state 4."
+    },
+    {
+      "name": "ReleaseCRTObjectStorageDuringUnwind_57FB2B",
+      "address": "0x0057FB2B",
+      "size": 11,
+      "sha256": "0a1359c0aa14f75cc9d79d9913316467136425e38b0cf0394bc030c705f58dea",
+      "purpose": "Run ReleaseCRTObjectStorage for PrepareVQAVideoSurfaces_555620 at unwind state 5."
+    },
+    {
+      "name": "ReleaseCRTObjectStorageDuringUnwind_57FB36",
+      "address": "0x0057FB36",
+      "size": 11,
+      "sha256": "90d6b2179e9d49d02186b47893a33cdac5c83c332a320002c33013644cd1f8fd",
+      "purpose": "Run ReleaseCRTObjectStorage for PrepareVQAVideoSurfaces_555620 at unwind state 6."
+    },
+    {
+      "name": "ReleaseCRTObjectStorageDuringUnwind_57FB41",
+      "address": "0x0057FB41",
+      "size": 11,
+      "sha256": "ccd5d9585372eb485b0ab5dae8fdddc0e6286f5abb724e68c888d69036f60685",
+      "purpose": "Run ReleaseCRTObjectStorage for PrepareVQAVideoSurfaces_555620 at unwind state 7."
+    },
+    {
+      "name": "ReleaseCRTObjectStorageDuringUnwind_57FB4C",
+      "address": "0x0057FB4C",
+      "size": 11,
+      "sha256": "5cc46f2536ade5d4ca20ff53e536700c70b3ade1d2058151324f81d8b8676539",
+      "purpose": "Run ReleaseCRTObjectStorage for PrepareVQAVideoSurfaces_555620 at unwind state 0."
+    },
+    {
+      "name": "ReleaseCRTObjectStorageDuringUnwind_57FB57",
+      "address": "0x0057FB57",
+      "size": 11,
+      "sha256": "bde02d0c0130a1df2f16a02921e76fa16cb631bab65f1c75774c1ed1c7346aa0",
+      "purpose": "Run ReleaseCRTObjectStorage for PrepareVQAVideoSurfaces_555620 at unwind state 1."
+    },
+    {
+      "name": "ReleaseCRTObjectStorageDuringUnwind_57FB62",
+      "address": "0x0057FB62",
+      "size": 11,
+      "sha256": "ebed653f20b8c20cf8069553f868e15cb371bfba5439db957954495d5a962813",
+      "purpose": "Run ReleaseCRTObjectStorage for PrepareVQAVideoSurfaces_555620 at unwind state 2."
+    },
+    {
+      "name": "ReleaseCRTObjectStorageDuringUnwind_57FB6D",
+      "address": "0x0057FB6D",
+      "size": 11,
+      "sha256": "0ffcfa033e6d6a02637f916a99942760fd06494748cde051c687db2c2edaece4",
+      "purpose": "Run ReleaseCRTObjectStorage for PrepareVQAVideoSurfaces_555620 at unwind state 3."
+    },
+    {
+      "name": "HandlePrepareVQAVideoSurfacesException_57FB78",
+      "address": "0x0057FB78",
+      "size": 10,
+      "sha256": "4be4e930f9ddb1e089cf0e8a1029cb2f2d8471dc9855f3559ec2cee9ad18d599",
+      "purpose": "Pass the original C++ exception descriptor for PrepareVQAVideoSurfaces_555620 to the frame handler."
+    },
+    {
+      "name": "ReleaseCRTObjectStorageDuringUnwind_57FB90",
+      "address": "0x0057FB90",
+      "size": 11,
+      "sha256": "32e2c3accf4140310e2db41d26f03f661a01e38635eb15b734eeb96a726fbd89",
+      "purpose": "Run ReleaseCRTObjectStorage for OpenAndPlayVQAMovie_555C40 at unwind state 0."
+    },
+    {
+      "name": "HandleOpenAndPlayVQAMovieException_57FB9B",
+      "address": "0x0057FB9B",
+      "size": 10,
+      "sha256": "c008a5d5b5aa44efd54bbc9f63d070093db569c15977b66f41db7c56aca1cb4e",
+      "purpose": "Pass the original C++ exception descriptor for OpenAndPlayVQAMovie_555C40 to the frame handler."
+    },
+    {
+      "name": "ResetVQASurfaceFieldsDuringUnwind_57FBB0",
+      "address": "0x0057FBB0",
+      "size": 8,
+      "sha256": "9888a1766034b0470f669704027ad1c1113953d033a9350010a679c502c6b172",
+      "purpose": "Run ResetVQASurfaceFields for ConstructVQABufferSurface_556500 at unwind state 0."
+    },
+    {
+      "name": "ReleaseVQAOwnedPixelsDuringUnwind_57FBB8",
+      "address": "0x0057FBB8",
+      "size": 11,
+      "sha256": "4b19afbce56251f19dee250492ea3ef78fcddcb42ae66a7b562ae0b85561ba04",
+      "purpose": "Run ReleaseVQAOwnedPixels for ConstructVQABufferSurface_556500 at unwind state 1."
+    },
+    {
+      "name": "HandleConstructVQABufferSurfaceException_57FBC3",
+      "address": "0x0057FBC3",
+      "size": 10,
+      "sha256": "ca863559e5450c4cb5d6fe480e2f76026b056fb35052e3dd7dc48b1a62690f61",
+      "purpose": "Pass the original C++ exception descriptor for ConstructVQABufferSurface_556500 to the frame handler."
+    },
+    {
+      "name": "ResetVQASurfaceFieldsDuringUnwind_57FBD0",
+      "address": "0x0057FBD0",
+      "size": 8,
+      "sha256": "dca8e541019934c3aa0cf73e2ea389974603be5b9299f1857a262fa3f0c76610",
+      "purpose": "Run ResetVQASurfaceFields for ConstructVQASurfaceByMode_556570 at unwind state 0."
+    },
+    {
+      "name": "ReleaseVQAOwnedPixelsDuringUnwind_57FBD8",
+      "address": "0x0057FBD8",
+      "size": 11,
+      "sha256": "f27deaf88134f04bc74fa12d55ab38c7c3d829d0da253ce8112da02f7ee15329",
+      "purpose": "Run ReleaseVQAOwnedPixels for ConstructVQASurfaceByMode_556570 at unwind state 1."
+    },
+    {
+      "name": "HandleConstructVQASurfaceByModeException_57FBE3",
+      "address": "0x0057FBE3",
+      "size": 10,
+      "sha256": "b6f9dd56a27ab5d2cfb53d7a06213e1ea712d3df0a44c06405dba7aa364360c7",
+      "purpose": "Pass the original C++ exception descriptor for ConstructVQASurfaceByMode_556570 to the frame handler."
+    },
+    {
+      "name": "ResetVQASurfaceFieldsDuringUnwind_57FBF0",
+      "address": "0x0057FBF0",
+      "size": 8,
+      "sha256": "4c2a992251162ebf026f88573bba784d2f1e48aab1df081965f2a415684e3ab5",
+      "purpose": "Run ResetVQASurfaceFields for ConstructVQASurfaceWithDisplayBinding_5565E0 at unwind state 0."
+    },
+    {
+      "name": "ReleaseVQAOwnedPixelsDuringUnwind_57FBF8",
+      "address": "0x0057FBF8",
+      "size": 11,
+      "sha256": "5cdb55708aabfabb462ff8cda9bc25c734e8ab792e6440a42e262dce54051861",
+      "purpose": "Run ReleaseVQAOwnedPixels for ConstructVQASurfaceWithDisplayBinding_5565E0 at unwind state 1."
+    },
+    {
+      "name": "HandleConstructVQASurfaceWithDisplayBindingException_57FC03",
+      "address": "0x0057FC03",
+      "size": 10,
+      "sha256": "302f1cbd9a61968b262a3037cbb2fc2393f170fce7296efb3552306ff8efd296",
+      "purpose": "Pass the original C++ exception descriptor for ConstructVQASurfaceWithDisplayBinding_5565E0 to the frame handler."
+    },
+    {
+      "name": "ResetVQASurfaceFieldsDuringUnwind_57FC10",
+      "address": "0x0057FC10",
+      "size": 8,
+      "sha256": "5e0dfcf61768c16edb8d9ef119a1a3c5e491129348bc0f634f3fddecc65e5ffb",
+      "purpose": "Run ResetVQASurfaceFields for DestroyVQAVideoSurface_556650 at unwind state 0."
+    },
+    {
+      "name": "ReleaseVQAOwnedPixelsDuringUnwind_57FC18",
+      "address": "0x0057FC18",
+      "size": 39,
+      "sha256": "84e2b7160d07623174d93db260c400a64729338d29c64d7ba15ef1d620711737",
+      "purpose": "Run ReleaseVQAOwnedPixels for DestroyVQAVideoSurface_556650 at unwind state 1."
+    },
+    {
+      "name": "HandleDestroyVQAVideoSurfaceException_57FC3F",
+      "address": "0x0057FC3F",
+      "size": 10,
+      "sha256": "4ba03f7fcffee9292be0123fba964379fd897477473c0ac610041aba83d42fae",
+      "purpose": "Pass the original C++ exception descriptor for DestroyVQAVideoSurface_556650 to the frame handler."
+    },
+    {
+      "name": "ResetVQAFileStreamDuringUnwind_57FC50",
+      "address": "0x0057FC50",
+      "size": 11,
+      "sha256": "db603f219117d6986b2f304e5dacae85647dce71c0bd9f44b7bfad67ab58b864",
+      "purpose": "Run ResetVQAFileStream for InitializeVQAMovieState_557C70 at unwind state 0."
+    },
+    {
+      "name": "HandleInitializeVQAMovieStateException_57FC5B",
+      "address": "0x0057FC5B",
+      "size": 10,
+      "sha256": "b45c170d680a144a44e8d35a2a283d96e53629d2b4fbc8cbf9fd5092432392f6",
+      "purpose": "Pass the original C++ exception descriptor for InitializeVQAMovieState_557C70 to the frame handler."
+    },
+    {
       "name": "ReleaseWindowsIMEHelperAllocationDuringUnwind_57FC70",
       "address": "0x0057FC70",
       "size": 11,
@@ -73249,6 +73566,146 @@
       "size": 10,
       "sha256": "a46fa3d1ff56dcb656b284fbd9f6d5c52492786bae63f047ad205aa2665f4318",
       "purpose": "Supplies the original function descriptor to the C++ frame runtime."
+    },
+    {
+      "name": "ReleaseNXZStateBufferDuringUnwind_5800D0",
+      "address": "0x005800D0",
+      "size": 8,
+      "sha256": "13a11356fcf31daf10339d12e2117d7eeae8be3cc23c92b36ed1148c01959948",
+      "purpose": "Run ReleaseNXZStateBuffer for InitializeNXZCompressor_57D0D0 at unwind state 0."
+    },
+    {
+      "name": "FreeNXZEncoderTablesDuringUnwind_5800D8",
+      "address": "0x005800D8",
+      "size": 11,
+      "sha256": "049a5d85e8b7f5c6d8d9c0c738093a344f2e297083ba3758b1c2e0bda5548a36",
+      "purpose": "Run FreeNXZEncoderTables for InitializeNXZCompressor_57D0D0 at unwind state 1."
+    },
+    {
+      "name": "HandleInitializeNXZCompressorException_5800E3",
+      "address": "0x005800E3",
+      "size": 10,
+      "sha256": "5f53b3377d33351ef351d87c493937d28c2aab39ba4bf48181f03ecc91bd5930",
+      "purpose": "Pass the original C++ exception descriptor for InitializeNXZCompressor_57D0D0 to the frame handler."
+    },
+    {
+      "name": "ReleaseNXZStateBufferDuringUnwind_5800ED",
+      "address": "0x005800ED",
+      "size": 8,
+      "sha256": "3a8854ecd1cd061426af1392f0b36286b3d65acde2c7d66f8dafda268ce96d58",
+      "purpose": "Run ReleaseNXZStateBuffer for DestroyNXZCompressorState_57D150 at unwind state 0."
+    },
+    {
+      "name": "FreeNXZEncoderTablesDuringUnwind_5800F5",
+      "address": "0x005800F5",
+      "size": 11,
+      "sha256": "9a097769f8deb97677fca9554d9d6d01389a090546d33930353d5936982a9cc1",
+      "purpose": "Run FreeNXZEncoderTables for DestroyNXZCompressorState_57D150 at unwind state 1."
+    },
+    {
+      "name": "HandleDestroyNXZCompressorStateException_580100",
+      "address": "0x00580100",
+      "size": 10,
+      "sha256": "ea23c5bae267c6223b85a4f7803ebe99bff634271245b024d8aa5103f3a02569",
+      "purpose": "Pass the original C++ exception descriptor for DestroyNXZCompressorState_57D150 to the frame handler."
+    },
+    {
+      "name": "NoOpNXZContextDestructorDuringUnwind_58010A",
+      "address": "0x0058010A",
+      "size": 8,
+      "sha256": "91b080156ecc9105ae4cd574aec145b9f4533a54eaf7116aabc2bf5876962873",
+      "purpose": "Run DestroyNXZEncodeContextNoOp for EncodeNXZCompressedBlock_57D1C0 at unwind state 0."
+    },
+    {
+      "name": "HandleEncodeNXZCompressedBlockException_580112",
+      "address": "0x00580112",
+      "size": 10,
+      "sha256": "06243830bfe5ea97fcc9a413d4e52c641f4b41c248e9aecf4d2442013401a20e",
+      "purpose": "Pass the original C++ exception descriptor for EncodeNXZCompressedBlock_57D1C0 to the frame handler."
+    },
+    {
+      "name": "FreeNXZSymbolCountsDuringUnwind_580120",
+      "address": "0x00580120",
+      "size": 8,
+      "sha256": "13a11356fcf31daf10339d12e2117d7eeae8be3cc23c92b36ed1148c01959948",
+      "purpose": "Run FreeNXZSymbolCounts for InitializeNXZEncoderTables_57DF00 at unwind state 0."
+    },
+    {
+      "name": "HandleInitializeNXZEncoderTablesException_580128",
+      "address": "0x00580128",
+      "size": 10,
+      "sha256": "2b795f07d2443844932f30d1d4d0ff4631663a6bc15eb3c6a974c1fe0ad24dc2",
+      "purpose": "Pass the original C++ exception descriptor for InitializeNXZEncoderTables_57DF00 to the frame handler."
+    },
+    {
+      "name": "FreeNXZSymbolCountsDuringUnwind_580132",
+      "address": "0x00580132",
+      "size": 8,
+      "sha256": "5935a91f7f5264183d0dbdeccdd966537ff4f2115d1e986c826e32628900d8e3",
+      "purpose": "Run FreeNXZSymbolCounts for FreeNXZEncoderTables_57DF70 at unwind state 0."
+    },
+    {
+      "name": "HandleFreeNXZEncoderTablesException_58013A",
+      "address": "0x0058013A",
+      "size": 10,
+      "sha256": "d394033a395141359d007275d684f9a849f278d3920fca3cbf79cddf6df5c60b",
+      "purpose": "Pass the original C++ exception descriptor for FreeNXZEncoderTables_57DF70 to the frame handler."
+    },
+    {
+      "name": "FreeNXZSymbolCountsDuringUnwind_580144",
+      "address": "0x00580144",
+      "size": 8,
+      "sha256": "58281114b92b3e509fbe27d51659b28a7b0797b64b416445425db04b7b7e01fa",
+      "purpose": "Run FreeNXZSymbolCounts for InitializeNXZDecoderTables_57E8A0 at unwind state 0."
+    },
+    {
+      "name": "HandleInitializeNXZDecoderTablesException_58014C",
+      "address": "0x0058014C",
+      "size": 10,
+      "sha256": "9b64db3718255fc538c793ef5b4b765ecf6e99fb0ec914ef30a0e4138ff25d24",
+      "purpose": "Pass the original C++ exception descriptor for InitializeNXZDecoderTables_57E8A0 to the frame handler."
+    },
+    {
+      "name": "FreeNXZSymbolCountsDuringUnwind_580156",
+      "address": "0x00580156",
+      "size": 8,
+      "sha256": "8e1f9e1007c2e2e4bb25982192da8d97570394cd995476a6cd83c7c07a425776",
+      "purpose": "Run FreeNXZSymbolCounts for FreeNXZDecoderTables_57E910 at unwind state 0."
+    },
+    {
+      "name": "HandleFreeNXZDecoderTablesException_58015E",
+      "address": "0x0058015E",
+      "size": 10,
+      "sha256": "01f6f9e48bddac60bb97ee704653f437d0445dc10e13898d51ec43297fab5cb6",
+      "purpose": "Pass the original C++ exception descriptor for FreeNXZDecoderTables_57E910 to the frame handler."
+    },
+    {
+      "name": "ReleaseNXZStateBufferDuringUnwind_580168",
+      "address": "0x00580168",
+      "size": 8,
+      "sha256": "49699abb3fec6ef809b5237adb161ae5d6d3dcf480501757b4f5457f2aa9a157",
+      "purpose": "Run ReleaseNXZStateBuffer for InitializeNXZDecompressor_57E9A0 at unwind state 0."
+    },
+    {
+      "name": "HandleInitializeNXZDecompressorException_580170",
+      "address": "0x00580170",
+      "size": 10,
+      "sha256": "2d0f8188b2527cfcc767b22dbc3faca693beed254a4a3308033c132415404010",
+      "purpose": "Pass the original C++ exception descriptor for InitializeNXZDecompressor_57E9A0 to the frame handler."
+    },
+    {
+      "name": "ReleaseNXZStateBufferDuringUnwind_58017A",
+      "address": "0x0058017A",
+      "size": 8,
+      "sha256": "c1da0c983771b2d85784b641a2a84b084029547af66468762a707fbf08af9f8d",
+      "purpose": "Run ReleaseNXZStateBuffer for DestroyNXZDecompressorState_57EA00 at unwind state 0."
+    },
+    {
+      "name": "HandleDestroyNXZDecompressorStateException_580182",
+      "address": "0x00580182",
+      "size": 10,
+      "sha256": "7a95942fe030af821f3688d8186c09d11c5ca21ddde0eb18efc9e24302c66018",
+      "purpose": "Pass the original C++ exception descriptor for DestroyNXZDecompressorState_57EA00 to the frame handler."
     },
     {
       "name": "ReleaseCRTLengthErrorStringDuringUnwind_58018C",
@@ -94854,6 +95311,510 @@
       "size": 12,
       "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
       "purpose": "NOP alignment between verified debug record and projection routines.",
+      "executable_section": true
+    },
+    {
+      "name": "SubscribeWestwoodCOMEventsExceptionDescriptor_584320",
+      "address": "0x00584320",
+      "size": 32,
+      "sha256": "a39b2ab543d30caf8a4d8c50e36284ddce7a386fa29fb9448da57285e7a329f5",
+      "purpose": "C++ exception descriptor for subscribeWestwoodCOMEvents_40E260."
+    },
+    {
+      "name": "SubscribeWestwoodCOMEventsUnwindMap_584340",
+      "address": "0x00584340",
+      "size": 16,
+      "sha256": "428378042e437792871852dd1b9c6d17877fa46beacdd97069a14b39d102f9f0",
+      "purpose": "C++ unwind state and cleanup table for subscribeWestwoodCOMEvents_40E260."
+    },
+    {
+      "name": "UnsubscribeWestwoodCOMEventsExceptionDescriptor_584350",
+      "address": "0x00584350",
+      "size": 32,
+      "sha256": "bc5b3a2671a65775bb90d78caebba2517d6a9b9ec5ec559bef030f16b82b6af3",
+      "purpose": "C++ exception descriptor for unsubscribeWestwoodCOMEvents_40E320."
+    },
+    {
+      "name": "UnsubscribeWestwoodCOMEventsUnwindMap_584370",
+      "address": "0x00584370",
+      "size": 16,
+      "sha256": "f41b13e8de7eec295644738caeadb8198292154a003c9ff3db7e96a841b71b69",
+      "purpose": "C++ unwind state and cleanup table for unsubscribeWestwoodCOMEvents_40E320."
+    },
+    {
+      "name": "CreateWestwoodChatEventSinkExceptionDescriptor_584380",
+      "address": "0x00584380",
+      "size": 32,
+      "sha256": "144c09f4e50f9b88f857a0487de2e019c54219ff73df30595c946e7ebcf3fc72",
+      "purpose": "C++ exception descriptor for createWestwoodChatEventSink_40E3E0."
+    },
+    {
+      "name": "CreateWestwoodChatEventSinkUnwindMap_5843A0",
+      "address": "0x005843A0",
+      "size": 8,
+      "sha256": "a5e49800b4dbc90fef3eb03659e32ad38ac36d29b3d32af41c7c247d33fd74b2",
+      "purpose": "C++ unwind state and cleanup table for createWestwoodChatEventSink_40E3E0."
+    },
+    {
+      "name": "PrependWestwoodStatsByteExceptionDescriptor_5843A8",
+      "address": "0x005843A8",
+      "size": 32,
+      "sha256": "37323697e27ea8c462900d587ba05276f52482b9f7adc8ae37c245d4a11c2843",
+      "purpose": "C++ exception descriptor for PrependWestwoodStatsByte_42BCE0."
+    },
+    {
+      "name": "PrependWestwoodStatsByteUnwindMap_5843C8",
+      "address": "0x005843C8",
+      "size": 8,
+      "sha256": "b17572ec4ffeb4c47f92141a21d59e969bcfda83bee2291a216c4537d8732cba",
+      "purpose": "C++ unwind state and cleanup table for PrependWestwoodStatsByte_42BCE0."
+    },
+    {
+      "name": "PrependWestwoodStatsWordExceptionDescriptor_5843D0",
+      "address": "0x005843D0",
+      "size": 32,
+      "sha256": "5d6a1aae769db8109e4bb5f11110e258e6767bfe45ed73a54e388427d446698c",
+      "purpose": "C++ exception descriptor for PrependWestwoodStatsWord_42BD50."
+    },
+    {
+      "name": "PrependWestwoodStatsWordUnwindMap_5843F0",
+      "address": "0x005843F0",
+      "size": 8,
+      "sha256": "f9a634cd46f99fd435293bff50b038af09b54f1777ca2b64795a003935218fff",
+      "purpose": "C++ unwind state and cleanup table for PrependWestwoodStatsWord_42BD50."
+    },
+    {
+      "name": "PrependWestwoodStatsDwordExceptionDescriptor_5843F8",
+      "address": "0x005843F8",
+      "size": 32,
+      "sha256": "e6285d49fcf23218ea901223b7ab77b93fae4c4411e1d1fa4cd5afde185c92ed",
+      "purpose": "C++ exception descriptor for PrependWestwoodStatsDword_42BDC0."
+    },
+    {
+      "name": "PrependWestwoodStatsDwordUnwindMap_584418",
+      "address": "0x00584418",
+      "size": 8,
+      "sha256": "5fd276d2c4ef3d21a03dd0a4a8229948ee82e710654c372a7565d345251f8c6a",
+      "purpose": "C++ unwind state and cleanup table for PrependWestwoodStatsDword_42BDC0."
+    },
+    {
+      "name": "PrependWestwoodStatsStringExceptionDescriptor_584420",
+      "address": "0x00584420",
+      "size": 32,
+      "sha256": "0581d5103b084b0b9da05ec3111e8df1c51de0fdb2c37c50ae42eb59de6c5c0f",
+      "purpose": "C++ exception descriptor for PrependWestwoodStatsString_42BE30."
+    },
+    {
+      "name": "PrependWestwoodStatsStringUnwindMap_584440",
+      "address": "0x00584440",
+      "size": 8,
+      "sha256": "0d3a58b87869cddb349b42ffa022257f08b7f67467961facfd3755cbb349c7fe",
+      "purpose": "C++ unwind state and cleanup table for PrependWestwoodStatsString_42BE30."
+    },
+    {
+      "name": "PrependWestwoodStatsBlobExceptionDescriptor_584448",
+      "address": "0x00584448",
+      "size": 32,
+      "sha256": "ed39362ebafd5c992d7dde421f6a96e5da2e5489c618cf0172115bf759d1eea8",
+      "purpose": "C++ exception descriptor for PrependWestwoodStatsBlob_42BEA0."
+    },
+    {
+      "name": "PrependWestwoodStatsBlobUnwindMap_584468",
+      "address": "0x00584468",
+      "size": 8,
+      "sha256": "e890f54cf7636732d8b8e122d855540740e79fe8f47a2a46ca5521b67f2a2802",
+      "purpose": "C++ unwind state and cleanup table for PrependWestwoodStatsBlob_42BEA0."
+    },
+    {
+      "name": "PrepareVQAVideoSurfacesExceptionDescriptor_584470",
+      "address": "0x00584470",
+      "size": 32,
+      "sha256": "c68cf9d71ea55ccd9bdbbc9c8706fefe6f5dfb823fc9d5ddc4e263ee0254d253",
+      "purpose": "C++ exception descriptor for PrepareVQAVideoSurfaces_555620."
+    },
+    {
+      "name": "PrepareVQAVideoSurfacesUnwindMap_584490",
+      "address": "0x00584490",
+      "size": 64,
+      "sha256": "db5407f5fb147f608114f35b7d063af8e6d7ae6f933ce8e4e3d3da9db4a6fe1e",
+      "purpose": "C++ unwind state and cleanup table for PrepareVQAVideoSurfaces_555620."
+    },
+    {
+      "name": "OpenAndPlayVQAMovieExceptionDescriptor_5844D0",
+      "address": "0x005844D0",
+      "size": 32,
+      "sha256": "f9f661963e6991b57065677f6e9926c3cadee3c0fe821a4073e4bff852a34cca",
+      "purpose": "C++ exception descriptor for OpenAndPlayVQAMovie_555C40."
+    },
+    {
+      "name": "OpenAndPlayVQAMovieUnwindMap_5844F0",
+      "address": "0x005844F0",
+      "size": 8,
+      "sha256": "c81346601481fc9d16405924fe49e6d6b537fe449578522dfd9adb3f311f0b2e",
+      "purpose": "C++ unwind state and cleanup table for OpenAndPlayVQAMovie_555C40."
+    },
+    {
+      "name": "ConstructVQABufferSurfaceExceptionDescriptor_5844F8",
+      "address": "0x005844F8",
+      "size": 32,
+      "sha256": "80efa067fd07f540d9587593f0b93950dabe189c7e469e497b062e1d336a03f6",
+      "purpose": "C++ exception descriptor for ConstructVQABufferSurface_556500."
+    },
+    {
+      "name": "ConstructVQABufferSurfaceUnwindMap_584518",
+      "address": "0x00584518",
+      "size": 16,
+      "sha256": "b3ea9e24d75ace103ac934affea6de28776a9af7bfc71e25d4a3a71d091cd821",
+      "purpose": "C++ unwind state and cleanup table for ConstructVQABufferSurface_556500."
+    },
+    {
+      "name": "ConstructVQASurfaceByModeExceptionDescriptor_584528",
+      "address": "0x00584528",
+      "size": 32,
+      "sha256": "2d1c23946271b5c671a83899ee594644cc8c1a08b2619ce1a5cc0251e5602f80",
+      "purpose": "C++ exception descriptor for ConstructVQASurfaceByMode_556570."
+    },
+    {
+      "name": "ConstructVQASurfaceByModeUnwindMap_584548",
+      "address": "0x00584548",
+      "size": 16,
+      "sha256": "791e51dca98ea2853b0d3ebc22e428912fd788ce53bd7b9459136dc704f2d326",
+      "purpose": "C++ unwind state and cleanup table for ConstructVQASurfaceByMode_556570."
+    },
+    {
+      "name": "ConstructVQASurfaceWithDisplayBindingExceptionDescriptor_584558",
+      "address": "0x00584558",
+      "size": 32,
+      "sha256": "913cff6100f97f6145532b14fd17021f2f25ad323960fc2944ee20ff53787cc7",
+      "purpose": "C++ exception descriptor for ConstructVQASurfaceWithDisplayBinding_5565E0."
+    },
+    {
+      "name": "ConstructVQASurfaceWithDisplayBindingUnwindMap_584578",
+      "address": "0x00584578",
+      "size": 16,
+      "sha256": "032b22308a982645448360e3684b64de4968ade34bf9169031fa542f86e99926",
+      "purpose": "C++ unwind state and cleanup table for ConstructVQASurfaceWithDisplayBinding_5565E0."
+    },
+    {
+      "name": "DestroyVQAVideoSurfaceExceptionDescriptor_584588",
+      "address": "0x00584588",
+      "size": 32,
+      "sha256": "70d5bd319d07242b25afa4b8cf12c5ab652a84e74be3793f9764bf0c7d0c4902",
+      "purpose": "C++ exception descriptor for DestroyVQAVideoSurface_556650."
+    },
+    {
+      "name": "DestroyVQAVideoSurfaceUnwindMap_5845A8",
+      "address": "0x005845A8",
+      "size": 16,
+      "sha256": "8e3e190f7b178abb1e37dc6dd83c2b2afb7200e160e6582e5364ea85c98ba756",
+      "purpose": "C++ unwind state and cleanup table for DestroyVQAVideoSurface_556650."
+    },
+    {
+      "name": "InitializeVQAMovieStateExceptionDescriptor_5845B8",
+      "address": "0x005845B8",
+      "size": 32,
+      "sha256": "97bfa0b1290bd1c7af478e608ba4663e4224ce2053e613d46b14ddacb09edec8",
+      "purpose": "C++ exception descriptor for InitializeVQAMovieState_557C70."
+    },
+    {
+      "name": "InitializeVQAMovieStateUnwindMap_5845D8",
+      "address": "0x005845D8",
+      "size": 8,
+      "sha256": "127430f7c1350480d6435a09b0673c6e76ff95fb714071de6f71bfe2189e3350",
+      "purpose": "C++ unwind state and cleanup table for InitializeVQAMovieState_557C70."
+    },
+    {
+      "name": "InitializeNXZCompressorExceptionDescriptor_584CA8",
+      "address": "0x00584CA8",
+      "size": 32,
+      "sha256": "dccaac6fc1dc7210085f365e247be9a723a7fa5353ce355f546f88c49a59889e",
+      "purpose": "C++ exception descriptor for InitializeNXZCompressor_57D0D0."
+    },
+    {
+      "name": "InitializeNXZCompressorUnwindMap_584CC8",
+      "address": "0x00584CC8",
+      "size": 16,
+      "sha256": "6713e266de9b7524107e7d8b92a83f8d4e31c642356cbe566bae466eb3f53a29",
+      "purpose": "C++ unwind state and cleanup table for InitializeNXZCompressor_57D0D0."
+    },
+    {
+      "name": "DestroyNXZCompressorStateExceptionDescriptor_584CD8",
+      "address": "0x00584CD8",
+      "size": 32,
+      "sha256": "2417fe58c3cfc63f79fd67488c9e793d53a5ebacefab29203b6f54764c0bb0c5",
+      "purpose": "C++ exception descriptor for DestroyNXZCompressorState_57D150."
+    },
+    {
+      "name": "DestroyNXZCompressorStateUnwindMap_584CF8",
+      "address": "0x00584CF8",
+      "size": 16,
+      "sha256": "db671c3bf3473d66c7beeb0582336e88db2010496d0a4f58f8e246e32f633efe",
+      "purpose": "C++ unwind state and cleanup table for DestroyNXZCompressorState_57D150."
+    },
+    {
+      "name": "EncodeNXZCompressedBlockExceptionDescriptor_584D08",
+      "address": "0x00584D08",
+      "size": 32,
+      "sha256": "be0149c9a38b9b716e77889683e40e7c17bb45fb461d133301f71ed13313b821",
+      "purpose": "C++ exception descriptor for EncodeNXZCompressedBlock_57D1C0."
+    },
+    {
+      "name": "EncodeNXZCompressedBlockUnwindMap_584D28",
+      "address": "0x00584D28",
+      "size": 8,
+      "sha256": "446f6b68c7af3df40d75970ea0ffab9d10b9e3bb3bdc653599b3b2ecb7803073",
+      "purpose": "C++ unwind state and cleanup table for EncodeNXZCompressedBlock_57D1C0."
+    },
+    {
+      "name": "InitializeNXZEncoderTablesExceptionDescriptor_584D30",
+      "address": "0x00584D30",
+      "size": 32,
+      "sha256": "339d7512cbebaef66aeac49ba93fe15ff74f52be4a6ff4e100b78b9cc9c2f196",
+      "purpose": "C++ exception descriptor for InitializeNXZEncoderTables_57DF00."
+    },
+    {
+      "name": "InitializeNXZEncoderTablesUnwindMap_584D50",
+      "address": "0x00584D50",
+      "size": 8,
+      "sha256": "b837e3423beeb5fb074862841a74e1ddd382a10ec1a03297fb74a6d721054a9a",
+      "purpose": "C++ unwind state and cleanup table for InitializeNXZEncoderTables_57DF00."
+    },
+    {
+      "name": "FreeNXZEncoderTablesExceptionDescriptor_584D58",
+      "address": "0x00584D58",
+      "size": 32,
+      "sha256": "1cce6e2abfd19c3b506f2e5a751170c5962a4117e89e76c907de162f27aa8aa6",
+      "purpose": "C++ exception descriptor for FreeNXZEncoderTables_57DF70."
+    },
+    {
+      "name": "FreeNXZEncoderTablesUnwindMap_584D78",
+      "address": "0x00584D78",
+      "size": 8,
+      "sha256": "1c846bf0268ecc81500ea3ff07b48643fcd09e4c20e2a064898d7ddfa4f1b8a1",
+      "purpose": "C++ unwind state and cleanup table for FreeNXZEncoderTables_57DF70."
+    },
+    {
+      "name": "InitializeNXZDecoderTablesExceptionDescriptor_584D80",
+      "address": "0x00584D80",
+      "size": 32,
+      "sha256": "25950f897834871fb12e5b9895509f959f26d58b5fce0b03e56af34c3fd1a744",
+      "purpose": "C++ exception descriptor for InitializeNXZDecoderTables_57E8A0."
+    },
+    {
+      "name": "InitializeNXZDecoderTablesUnwindMap_584DA0",
+      "address": "0x00584DA0",
+      "size": 8,
+      "sha256": "7209462e16dd70cfdadaa57232bb4a34af1661cf6d553e666f5794bcf6cab3f2",
+      "purpose": "C++ unwind state and cleanup table for InitializeNXZDecoderTables_57E8A0."
+    },
+    {
+      "name": "FreeNXZDecoderTablesExceptionDescriptor_584DA8",
+      "address": "0x00584DA8",
+      "size": 32,
+      "sha256": "872cbe78b6a799b248721afd5b20c549614200c06b85a67a4cb62b5c498c093d",
+      "purpose": "C++ exception descriptor for FreeNXZDecoderTables_57E910."
+    },
+    {
+      "name": "FreeNXZDecoderTablesUnwindMap_584DC8",
+      "address": "0x00584DC8",
+      "size": 8,
+      "sha256": "1a55b51ea1be78b5a200d6d97aa5617175c8060cc6e56275b994d705b81f4535",
+      "purpose": "C++ unwind state and cleanup table for FreeNXZDecoderTables_57E910."
+    },
+    {
+      "name": "InitializeNXZDecompressorExceptionDescriptor_584DD0",
+      "address": "0x00584DD0",
+      "size": 32,
+      "sha256": "703ac0dde2eb016050e605b538898e7df955a09b0e99b964c049e0658eed9aa6",
+      "purpose": "C++ exception descriptor for InitializeNXZDecompressor_57E9A0."
+    },
+    {
+      "name": "InitializeNXZDecompressorUnwindMap_584DF0",
+      "address": "0x00584DF0",
+      "size": 8,
+      "sha256": "cf56320d61f8abf82d52e9b56d3b90d9d73af6a9c1a68cc4dad5291da77e3d66",
+      "purpose": "C++ unwind state and cleanup table for InitializeNXZDecompressor_57E9A0."
+    },
+    {
+      "name": "DestroyNXZDecompressorStateExceptionDescriptor_584DF8",
+      "address": "0x00584DF8",
+      "size": 32,
+      "sha256": "42bae0c8d814ae28408c9d29e2087ff106d23fc8bf73a57b2e6e2accc9b674d4",
+      "purpose": "C++ exception descriptor for DestroyNXZDecompressorState_57EA00."
+    },
+    {
+      "name": "DestroyNXZDecompressorStateUnwindMap_584E18",
+      "address": "0x00584E18",
+      "size": 8,
+      "sha256": "d90b7149f4d5ae8872eae039479360919e06953d0a85d20ea2af319577d0b7c8",
+      "purpose": "C++ unwind state and cleanup table for DestroyNXZDecompressorState_57EA00."
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57FA11",
+      "address": "0x0057FA11",
+      "size": 15,
+      "sha256": "54cc9dd9593316e80ccaf5d10856e6502a0d75f20473a92fa01d63228ef1624c",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57FA3A",
+      "address": "0x0057FA3A",
+      "size": 6,
+      "sha256": "33cc4a00a0f04735602819132da3e3fac4cdeb8ec7aee92551dc79ba8488e722",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57FA5A",
+      "address": "0x0057FA5A",
+      "size": 6,
+      "sha256": "33cc4a00a0f04735602819132da3e3fac4cdeb8ec7aee92551dc79ba8488e722",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57FA75",
+      "address": "0x0057FA75",
+      "size": 11,
+      "sha256": "3682c0a62515050101266cc639bf81f5d8c5395f49e7da93fcc22603018e0943",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57FA95",
+      "address": "0x0057FA95",
+      "size": 11,
+      "sha256": "3682c0a62515050101266cc639bf81f5d8c5395f49e7da93fcc22603018e0943",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57FAB5",
+      "address": "0x0057FAB5",
+      "size": 11,
+      "sha256": "3682c0a62515050101266cc639bf81f5d8c5395f49e7da93fcc22603018e0943",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57FAD5",
+      "address": "0x0057FAD5",
+      "size": 11,
+      "sha256": "3682c0a62515050101266cc639bf81f5d8c5395f49e7da93fcc22603018e0943",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57FAF5",
+      "address": "0x0057FAF5",
+      "size": 11,
+      "sha256": "3682c0a62515050101266cc639bf81f5d8c5395f49e7da93fcc22603018e0943",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57FB15",
+      "address": "0x0057FB15",
+      "size": 11,
+      "sha256": "3682c0a62515050101266cc639bf81f5d8c5395f49e7da93fcc22603018e0943",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57FB82",
+      "address": "0x0057FB82",
+      "size": 14,
+      "sha256": "1e875c76536c8496bed8c8760b539327f24acffbcf0a4b941877b4bfb4c44356",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57FBA5",
+      "address": "0x0057FBA5",
+      "size": 11,
+      "sha256": "3682c0a62515050101266cc639bf81f5d8c5395f49e7da93fcc22603018e0943",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57FBCD",
+      "address": "0x0057FBCD",
+      "size": 3,
+      "sha256": "e668f0a1b72560ced14c54488a25335d11336448950bb6485267ebc5eb3fecee",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57FBED",
+      "address": "0x0057FBED",
+      "size": 3,
+      "sha256": "e668f0a1b72560ced14c54488a25335d11336448950bb6485267ebc5eb3fecee",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57FC0D",
+      "address": "0x0057FC0D",
+      "size": 3,
+      "sha256": "e668f0a1b72560ced14c54488a25335d11336448950bb6485267ebc5eb3fecee",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57FC49",
+      "address": "0x0057FC49",
+      "size": 7,
+      "sha256": "f145eca66705de68ff53c6d80e34d8f9a5b535ffa157194aa98bdb68aea4368d",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57FC65",
+      "address": "0x0057FC65",
+      "size": 11,
+      "sha256": "3682c0a62515050101266cc639bf81f5d8c5395f49e7da93fcc22603018e0943",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_5800CB",
+      "address": "0x005800CB",
+      "size": 5,
+      "sha256": "992cf51486f901aa1aa7d1f63e18c150c9156166e08e0b9e59cc3faf98177329",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_58011C",
+      "address": "0x0058011C",
+      "size": 4,
+      "sha256": "8843b54d2df63ca265cf4a05d27dd2b29a74fb476d296dd44a0e171d74b441ca",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57DD67",
+      "address": "0x0057DD67",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57DD7A",
+      "address": "0x0057DD7A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cppCleanupRoutineAlignment_57DD81",
+      "address": "0x0057DD81",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
       "executable_section": true
     }
   ],

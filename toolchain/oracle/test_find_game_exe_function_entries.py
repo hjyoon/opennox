@@ -423,14 +423,15 @@ class CppExceptionCallbackTest(unittest.TestCase):
     descriptor = 0x00584000
     table = descriptor + 32
     first = base + 0x200
+    frame_chain = bytes.fromhex("64 A1 00 00 00 00 50 64 89 25 00 00 00 00")
 
-    def callbacks(self, rows=None, magic=0x19930520, writable=False, handler_target=None, compact=False):
+    def callbacks(self, rows=None, magic=0x19930520, writable=False, handler_target=None, compact=False, inline=None):
         if rows is None:
             rows = ((-1, self.first), (0, self.first + 0x10))
         if handler_target is None:
             handler_target = finder["CRT_CPP_FRAME_HANDLER"]
-        register = bytes.fromhex("55 8B EC 6A FF 68") + struct.pack("<I", self.handler)
-        register += bytes.fromhex("64 A1 00 00 00 00 50 64 89 25 00 00 00 00 C3")
+        prefix, suffix = inline if inline is not None else (bytes.fromhex("55 8B EC 6A FF 68"), self.frame_chain)
+        register = prefix + struct.pack("<I", self.handler) + suffix + bytes.fromhex("C3")
         if compact:
             register = bytes.fromhex("B8") + struct.pack("<I", self.handler)
             register += bytes.fromhex("E8") + struct.pack("<i", finder["CRT_REGISTER_EXCEPTION_FRAME"] - self.base - 10)
@@ -461,6 +462,22 @@ class CppExceptionCallbackTest(unittest.TestCase):
         entries = self.callbacks(compact=True)
         self.assertEqual(entries["0x00566100"], {"cpp_exception_handlers": ["0x00566000"]})
         self.assertEqual(entries["0x00566200"], {"cpp_unwind_callbacks": ["0x00584024"]})
+
+    def test_inline_registration_without_an_ebp_prologue(self):
+        entries = self.callbacks(inline=(bytes.fromhex("6A FF 68"), self.frame_chain))
+        self.assertEqual(entries["0x00566100"], {"cpp_exception_handlers": ["0x00566002"]})
+        self.assertEqual(entries["0x00566200"], {"cpp_unwind_callbacks": ["0x00584024"]})
+
+    def test_inline_registration_with_an_early_frame_chain_load(self):
+        prefix = bytes.fromhex("64 A1 00 00 00 00 6A FF 68")
+        suffix = bytes.fromhex("50 8B 44 24 10 64 89 25 00 00 00 00")
+        entries = self.callbacks(inline=(prefix, suffix))
+        self.assertEqual(entries["0x00566100"], {"cpp_exception_handlers": ["0x00566008"]})
+        self.assertEqual(entries["0x00566210"], {"cpp_unwind_callbacks": ["0x0058402C"]})
+
+    def test_inline_handler_push_does_not_register_an_unrelated_frame(self):
+        bad_chain = self.frame_chain[:-1] + bytes.fromhex("01")
+        self.assertEqual(self.callbacks(inline=(bytes.fromhex("6A FF 68"), bad_chain)), {})
 
     def test_uses_the_throw_destructor_and_stops_at_the_throw(self):
         destructor = self.base + 0x200

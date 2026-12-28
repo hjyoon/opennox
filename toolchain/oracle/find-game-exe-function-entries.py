@@ -1614,23 +1614,28 @@ class EntrySearch:
 
     def add_cpp_exception_callbacks(self, start, end):
         # PE32 MSVC registration of the per-function C++ frame handler.
-        if end - start < 24:
+        if end - start < 21:
             return
-        prologue = self.image.read(start, 24)
+        prologue = self.image.read(start, min(end - start, 25))
         if prologue is None:
             return
+        frame_chain = bytes.fromhex("64 A1 00 00 00 00 50 64 89 25 00 00 00 00")
         if (prologue[:6] == bytes.fromhex("55 8B EC 6A FF 68") and
-                prologue[10:] == bytes.fromhex("64 A1 00 00 00 00 50 64 89 25 00 00 00 00")):
-            handler, = struct.unpack_from("<I", prologue, 6)
-            registration = start + 5
+                prologue[10:24] == frame_chain):
+            operand_offset, registration = 6, start + 5
+        elif prologue[:3] == bytes.fromhex("6A FF 68") and prologue[7:21] == frame_chain:
+            operand_offset, registration = 3, start + 2
+        elif (prologue[:9] == bytes.fromhex("64 A1 00 00 00 00 6A FF 68") and
+              prologue[13:25] == bytes.fromhex("50 8B 44 24 10 64 89 25 00 00 00 00")):
+            operand_offset, registration = 9, start + 8
         elif prologue[0] == 0xB8 and prologue[5] == 0xE8:
             displacement, = struct.unpack_from("<i", prologue, 6)
             if ((start + 10 + displacement) & 0xFFFFFFFF) != CRT_REGISTER_EXCEPTION_FRAME:
                 return
-            handler, = struct.unpack_from("<I", prologue, 1)
-            registration = start
+            operand_offset, registration = 1, start
         else:
             return
+        handler, = struct.unpack_from("<I", prologue, operand_offset)
         handler_section = self.image.section(handler, 10)
         if handler_section is None or not handler_section.executable or self.touches_data(handler, handler + 10):
             return

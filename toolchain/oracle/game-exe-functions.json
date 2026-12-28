@@ -4817,6 +4817,14 @@
       "direct_call_site": "0x00419D4C"
     },
     {
+      "name": "setMapTransferFlags_426A20",
+      "address": "0x00426A20",
+      "size": 10,
+      "sha256": "f4843b70fd453dd5635b9de2f014e5fdbda91d0fbd9f5b25648c51d291acdbff",
+      "purpose": "Write the full transfer flags DWORD at 0068902C.",
+      "direct_call_site": "0x004D0395"
+    },
+    {
       "name": "MapTransferFlags_426A30",
       "address": "0x00426A30",
       "size": 6,
@@ -32063,7 +32071,14 @@
       "purpose": "the exact ten NOP bytes separating pending-object map fixup from the map fragment reader at 004D0250"
     },
     {
-      "name": "nox_xxx_servMapLoadPlaceObj_4F3F50_call_4D042A",
+      "name": "loadStandaloneMapgenPrefab_4D0250",
+      "address": "0x004D0250",
+      "size": 765,
+      "sha256": "0b070bc62a12186e26005a6545cadc54d32dcc849e89174c29cfd062a3964f6f",
+      "purpose": "Validate the positive starting extent and the fourth argument's header ID, read the wall origin and prefab regions, transfer sections and objects, then complete pending waypoint and object placement."
+    },
+    {
+      "name": "placeStandaloneMapgenPrefabObject_4D042A",
       "address": "0x004D042A",
       "size": 5,
       "sha256": "208e44d0c4d19bc034ce10b8b6f52ddbb4246057a45683d0f496174b9304e064",
@@ -32390,6 +32405,13 @@
       "sha256": "2b33b60917556befb151b2897ff0c5ce97ced31d26ce8c6f4a4bec5e31606e75",
       "purpose": "Clears the server session latch used during server initialization and teardown.",
       "direct_call_site": "0x004D1660"
+    },
+    {
+      "name": "readServerSessionLatch_4D15D0",
+      "address": "0x004D15D0",
+      "size": 6,
+      "sha256": "9dad535b39706e4a417ad13c181312335e1dd15ab31390ab1a90a89fd7ee74e9",
+      "purpose": "Read the shared server session latch at 0074E670."
     },
     {
       "name": "markServerMapLoadFailed_4D15F0",

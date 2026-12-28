@@ -41,7 +41,7 @@ func consoleCommandAt(c *console.Console, path string) *console.Command {
 // Restore commands registered by the console and apply the dedicated-only gates.
 func restoreConsoleCommands(c *console.Console) {
 	for path, fn := range map[string]console.CommandFunc{
-		"list spells": consoleListSpells, "bind": consoleBind,
+		"list spells": consoleListSpells, "bind": consoleBind_440A50,
 		"log file": consoleLogFile_441870, "log stop": consoleLogStop_4418F0,
 	} {
 		if cmd := consoleCommandAt(c, path); cmd != nil {
@@ -290,7 +290,7 @@ func consoleListSpells(_ context.Context, c *console.Console, _ []string) bool {
 	return true
 }
 
-func consoleBind(ctx context.Context, c *console.Console, args []string) bool {
+func consoleBind_440A50(ctx context.Context, c *console.Console, args []string) bool {
 	if len(args) < 2 {
 		return false
 	}

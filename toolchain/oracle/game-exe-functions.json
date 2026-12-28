@@ -10209,6 +10209,35 @@
       "purpose": "Passes the supplied administrator password to the existing settings function and prints the confirmation."
     },
     {
+      "name": "consoleBind_440A50",
+      "address": "0x00440A50",
+      "size": 108,
+      "sha256": "ac15e437fef7c084a9c20ae28fbb37e63df9be4f6af56381a9b0b061f41b78c5",
+      "purpose": "Resolves the key name and copies the supplied command into the original macro slot."
+    },
+    {
+      "name": "findConsoleMacroKeyIndex_440AC0",
+      "address": "0x00440AC0",
+      "size": 60,
+      "sha256": "cbfed71d052b30f7620b2e7ce755da319dbf071dfb82656b52fc71f65c05b6e7",
+      "purpose": "Finds the console macro key's row by a case-insensitive name match.",
+      "direct_call_site": "0x00440A73"
+    },
+    {
+      "name": "consoleUnbind_440B00",
+      "address": "0x00440B00",
+      "size": 74,
+      "sha256": "92097d22cd936b69a268c6b07fc54ebaeb5212e46fcd92ab02c6eed1179b4d52",
+      "purpose": "Finds the requested key and clears the stored macro text."
+    },
+    {
+      "name": "consoleSendChat_440C90",
+      "address": "0x00440C90",
+      "size": 35,
+      "sha256": "1f2d2b2195969ef566927c71e067d14a027a6a87131779addecbc383e1b5956c",
+      "purpose": "Passes the message text after the command prefix to the regular chat sender."
+    },
+    {
       "name": "consoleSetTeam_440CC0",
       "address": "0x00440CC0",
       "size": 10,
@@ -10434,6 +10463,36 @@
       "purpose": "Stops console and file diagnostic logging for the parameterless log stop command."
     },
     {
+      "name": "listConsoleCommandHelp_441B90",
+      "address": "0x00441B90",
+      "size": 93,
+      "sha256": "590aa9c1bf769544b841813741b08e784f212d458cc9c2d5c3d9e48b32c509b3",
+      "purpose": "Prints the visible help entries of the supplied command table.",
+      "direct_call_site": "0x00441D0A"
+    },
+    {
+      "name": "showConsoleHelpForCommandPath_441BF0",
+      "address": "0x00441BF0",
+      "size": 234,
+      "sha256": "4dc1d7cbc103c39d29c8a821e9206e1bbc7a89c2a8b87edcab241725ba0d73b9",
+      "purpose": "Follows the requested command names through the registered tables and displays the applicable help.",
+      "direct_call_site": "0x00441D00"
+    },
+    {
+      "name": "consoleShowHelp_441CE0",
+      "address": "0x00441CE0",
+      "size": 54,
+      "sha256": "8fc33d5711e5a9b175d44e3ef5d2d7748086d248db6b1b1c28803d0f69995302",
+      "purpose": "Lists the root commands or looks up the requested help path for both help and ques."
+    },
+    {
+      "name": "consoleAcceptAudioTest_441D20",
+      "address": "0x00441D20",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Acknowledges the legacy audtest command."
+    },
+    {
       "name": "consoleCheatResetAbilities_441D30",
       "address": "0x00441D30",
       "size": 70,
@@ -10518,11 +10577,53 @@
       "purpose": "Handle cheat re-enter, enabling the match re-entry word only when the online game flag is clear."
     },
     {
+      "name": "consoleCaptureScreenshot_442120",
+      "address": "0x00442120",
+      "size": 11,
+      "sha256": "e149192f933c0b77e09912e376321c85c98f995d3c8ba47f9ec9002330e95c55",
+      "purpose": "Requests a screenshot of the gameplay viewport."
+    },
+    {
+      "name": "consoleQuitClient_442130",
+      "address": "0x00442130",
+      "size": 11,
+      "sha256": "a8eb54f95f4d4caa4032817383a175ba1e298108e34c4280289977fd613734b3",
+      "purpose": "Posts a client quit request."
+    },
+    {
+      "name": "consoleExitGame_442140",
+      "address": "0x00442140",
+      "size": 84,
+      "sha256": "90d2e132d968b791d3c18b9984c1d246c2f13b48dacec1443769a9ec4992a567",
+      "purpose": "Restores saved Quest stats for the host when applicable and requests exit from the game loop."
+    },
+    {
       "name": "consoleSetObserver_4421A0",
       "address": "0x004421A0",
       "size": 102,
       "sha256": "cd9bad749f082fc177d2bb6150e43168c30f01cc8f2e378375cb34e7449bb99a",
       "purpose": "Reports the observer request and dispatches it on the local host or forwards it to the game host."
+    },
+    {
+      "name": "consoleSetGamma_4422D0",
+      "address": "0x004422D0",
+      "size": 109,
+      "sha256": "511e6f7dbfc432127aaf570c828cb1733e212a25afc38317c26f3ce3fb463858",
+      "purpose": "Applies an absolute or signed relative gamma adjustment through the original display handlers."
+    },
+    {
+      "name": "consoleResizeGameplayViewport_442340",
+      "address": "0x00442340",
+      "size": 90,
+      "sha256": "8f62bc3e03414b82ed09cfca1601ad4d4ae95a9cbdbe203d54b4f13bf7090960",
+      "purpose": "Applies an absolute or signed relative change to the gameplay viewport."
+    },
+    {
+      "name": "consoleStartSoloQuest_4423A0",
+      "address": "0x004423A0",
+      "size": 37,
+      "sha256": "69b4c16984cb7a2b46c1fc264c793d6adfeb87c5416de76d08b9c24d0a72bf16",
+      "purpose": "Starts the solo Quest countdown when Quest is selected and is not already running."
     },
     {
       "name": "consoleEnableSaveDebug_4423D0",
@@ -10740,6 +10841,13 @@
       "size": 260,
       "sha256": "cb4ff2e8cbfc1cfa89a077e3346efa350c2194a02dcdf35fb32a5c2ad4bd67f6",
       "purpose": "List the players connected to the game server. The original list users registration points here at 0059EA2C."
+    },
+    {
+      "name": "consoleClearScrollback_4435C0",
+      "address": "0x004435C0",
+      "size": 11,
+      "sha256": "31642b3b6e2b21a30531da68fc455a79eebe4e90a1f005343e4bf8e3fdd0af9e",
+      "purpose": "Clears the original GUI console scrollback."
     },
     {
       "name": "ConsoleOpenOptions_4435D0",
@@ -31923,6 +32031,14 @@
       "sha256": "2abe18741f6333b97c2f282f5f254ba758ca8d368aed99a064c47e8873b9a1da",
       "purpose": "Reads the configured Quest start delay.",
       "direct_call_site": "0x004DCF36"
+    },
+    {
+      "name": "startSoloQuestCountdown_4D7080",
+      "address": "0x004D7080",
+      "size": 43,
+      "sha256": "dce10cf73a2d4a7f656282f873d4cd2bd36924c29dc3f381875a7d9b8a92bd4f",
+      "purpose": "Shows the Quest startup overlay, saves the published closed state, and schedules the countdown.",
+      "direct_call_site": "0x004423BA"
     },
     {
       "name": "RestoreQuestServerAccess_4D70B0",

@@ -30,7 +30,7 @@ func init() {
 	guiCon.c.Register(&console.Command{
 		Token: "clear", HelpID: "clearhelp",
 		Flags: console.ClientServer,
-		Func:  guiCon.cmdClear,
+		Func:  guiCon.consoleClearScrollback_4435C0,
 	})
 	guiCon.c.Register(&console.Command{
 		Token: "lock", HelpID: "lockhelp",
@@ -427,7 +427,7 @@ func (c *guiConsole) submitConsoleEntry_450FD0() {
 	c.input.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventEntrySetText, resetText, 0))
 }
 
-func (c *guiConsole) cmdClear(ctx context.Context, _ *console.Console, tokens []string) bool {
+func (c *guiConsole) consoleClearScrollback_4435C0(ctx context.Context, _ *console.Console, tokens []string) bool {
 	if len(tokens) != 0 {
 		return false
 	}

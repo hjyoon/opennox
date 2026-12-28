@@ -17,11 +17,11 @@ func init() {
 		Token:  "image",
 		HelpID: "imagehelp",
 		Flags:  console.ClientServer,
-		Func:   cmdScreenshot,
+		Func:   consoleCaptureImage_442120,
 	})
 }
 
-func cmdScreenshot(ctx context.Context, c *console.Console, tokens []string) bool {
+func consoleCaptureImage_442120(ctx context.Context, c *console.Console, tokens []string) bool {
 	makeScreenshot()
 	return true
 }

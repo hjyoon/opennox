@@ -93,7 +93,7 @@ func init() {
 		Flags: console.Server | console.NoHelp,
 		Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 			if noxServer.questModeSelected_4D6F50() && !noxflags.HasGame(noxflags.GameModeQuest) {
-				noxServer.cmdStartSoloQuest()
+				noxServer.startSoloQuestCountdown_4D7080()
 			}
 			return true
 		},
@@ -339,7 +339,7 @@ func (s *Server) questStartDelay_4D6FC0() int {
 	return s.quest.questStartDelayFrames
 }
 
-func (s *Server) cmdStartSoloQuest() {
+func (s *Server) startSoloQuestCountdown_4D7080() {
 	legacy.SetQuestStartOverlayActive_750424(1)
 	noxClient.showBlackScreen_44E0B0(true)
 	*memmap.PtrUint32(0x5D4594, legacy.QuestServerWasClosedOffset_75044C) = uint32(bool2int(gameIsClosed()))

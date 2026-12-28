@@ -1192,6 +1192,33 @@ class ReviewedCallbackArgumentWindowTest(unittest.TestCase):
         self.assertIsNone(self.window_push(branch_targets=incoming, reviewed_branches=edges))
 
 
+class CRTCreateThreadCallbackTest(unittest.TestCase):
+    def test_reads_the_wrapper_from_the_verified_create_thread_import(self):
+        base = finder["CRT_BEGIN_THREAD"]
+        call = finder["CRT_CREATE_THREAD_SITE"]
+        slot = finder["CREATE_THREAD_SLOT"]
+        setup = bytes.fromhex("56 6A 04 56 68 CD 7C 56 00 FF 74 24 20 89 46 48 8B 44 24 28 57 89 46 4C")
+        prefix = b"\x90" * (call - base - len(setup)) + setup
+        for imported in (True, False):
+            with self.subTest(imported=imported):
+                code = prefix + b"\xff\x15" + struct.pack("<I", slot) + b"\xc3"
+                image = CodeImage(base, code)
+                image.sections.append(finder["Section"](".idata", slot, 4, len(image.data), False, 4))
+                image.data += struct.pack("<I", 0x1420)
+                if imported:
+                    image.iat_start, image.iat_end = slot, slot + 4
+                manifest = {"data": [], "functions": [{
+                    "name": "begin_thread",
+                    "address": finder["address"](base),
+                    "size": len(code),
+                    "sha256": hashlib.sha256(code).hexdigest(),
+                }]}
+                report = finder["EntrySearch"](image, manifest).report()
+                entries = {row["address"]: row["references"]["win32_thread_start_callbacks"]
+                           for row in report["entries"] if "win32_thread_start_callbacks" in row["references"]}
+                self.assertEqual(entries, {"0x00567CCD": ["0x00567C7A"]} if imported else {})
+
+
 class CRTFunctionRangeTest(unittest.TestCase):
     base = 0x00402000
     data = 0x00587000

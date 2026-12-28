@@ -110,6 +110,28 @@
       "direct_call_site": "0x00402000"
     },
     {
+      "name": "releaseCRTThreadRecord_402863",
+      "address": "0x00402863",
+      "size": 160,
+      "sha256": "91e80c15ac610619b6e7038e483d7b1de224f57c8617c3f5b819a95cacc6f2c3",
+      "purpose": "Free the per-thread buffers and CRT record, then clear the thread-local slot.",
+      "direct_call_site": "0x00567D8F"
+    },
+    {
+      "name": "releaseCRTThreadLocalBuffers_402887",
+      "address": "0x00402887",
+      "size": 108,
+      "sha256": "5727040c9c5642df6c13498b13c88516251973329fc608a1d19ad9d4474e4363",
+      "purpose": "Release the owned buffers in the current CRT thread record before releasing the record itself."
+    },
+    {
+      "name": "clearCRTThreadRecordSlot_4028F3",
+      "address": "0x004028F3",
+      "size": 15,
+      "sha256": "b0a04e6ddab094cc8aff426dd84be339e2a0fa7f2e8b5110a625f793cde868a0",
+      "purpose": "Clear the TLS slot for the CRT thread record."
+    },
+    {
       "name": "FlushCRTStreamByte_402903",
       "address": "0x00402903",
       "size": 280,
@@ -64306,6 +64328,42 @@
       "direct_call_site": "0x00487F4A"
     },
     {
+      "name": "runCRTThreadEntry_567CCD",
+      "address": "0x00567CCD",
+      "size": 147,
+      "sha256": "bef320aa33c4145e981b50ae31839e7e742edd04aaeb498cce212a4b23af08c1",
+      "purpose": "Install the CRT thread record, run the user routine with its context, and handle normal or exceptional termination."
+    },
+    {
+      "name": "invokeCRTThreadRoutine_567D1A",
+      "address": "0x00567D1A",
+      "size": 16,
+      "sha256": "bf552db893b10650aa38af072dfbe9036b68c6b5c50f938fdf30a0b7394fa35f",
+      "purpose": "Call the user routine with its saved context and enter CRT thread cleanup."
+    },
+    {
+      "name": "filterCRTThreadException_567D41",
+      "address": "0x00567D41",
+      "size": 20,
+      "sha256": "afa4b7b85d73ba571cddd38edf2f59a97fed3073905b7ccbe71b68fbec75c205",
+      "purpose": "Extract the exception code and call the CRT exception filter for the thread."
+    },
+    {
+      "name": "exitCRTProcessAfterThreadException_567D55",
+      "address": "0x00567D55",
+      "size": 11,
+      "sha256": "efffa4d797f979af42e31b78a5433f762179609d18eae9fb04008f82d957531f",
+      "purpose": "Restore the registered stack and exit the process through CRT quick cleanup with the exception status."
+    },
+    {
+      "name": "finishCRTThread_567D60",
+      "address": "0x00567D60",
+      "size": 63,
+      "sha256": "b5ec84e70138d92f19b70bdf4f66a06ac6c1096713e811de4b01c5245d49b383",
+      "purpose": "Run the thread finalizer, close an owned handle, release the CRT record and exit the Windows thread.",
+      "direct_call_site": "0x00567D25"
+    },
+    {
       "name": "ScanStreamWithFormat_567D9F",
       "address": "0x00567D9F",
       "size": 45,
@@ -64368,6 +64426,13 @@
       "sha256": "9537981ff6b8419b0167b1d1702be0025ae394f513e7b37c074181eebb00b9aa",
       "purpose": "Forwards the path to the CRT file removal routine.",
       "direct_call_site": "0x004AB734"
+    },
+    {
+      "name": "reverseCRTByteString_5684C0",
+      "address": "0x005684C0",
+      "size": 48,
+      "sha256": "cc801a9939ad3bb3e8eedd15c6bb6e85bc2c67116117ff95d8a9d4d3340dafb5",
+      "purpose": "Swap bytes at opposite ends of a NUL-terminated string in place and return the original pointer."
     },
     {
       "name": "CompareCaseInsensitiveWideStrings_5684F0",
@@ -66849,6 +66914,13 @@
       "size": 61,
       "sha256": "911e56f32716f340890ea3a568ac6eb79d4922a67f94cc00412a4d09f2f2eea4",
       "purpose": "Copies up to the requested count of UTF-16 code units and zero-fills the remainder after the first terminator. PE32 file offset 0x165CC8."
+    },
+    {
+      "name": "returnFromDefaultCRTThreadHook_565D1C",
+      "address": "0x00565D1C",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Returns immediately from the default CRT thread startup and shutdown hooks. PE32 file offset 0x165D1C."
     },
     {
       "name": "initializeCRTFloatFormats_565D1D",
@@ -103422,6 +103494,13 @@
       "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
       "purpose": "NOP alignment after the active vote insertion routine.",
       "executable_section": true
+    },
+    {
+      "name": "crtThreadExceptionScope_583DD0",
+      "address": "0x00583DD0",
+      "size": 12,
+      "sha256": "1f1c9d91e1af802ecc390c4bb3602be2d95686cf5524ca4cbe00dceb0ec27342",
+      "purpose": "SEH3 scope record containing the CRT thread exception filter and handler addresses."
     }
   ],
   "jump_continuations": [

@@ -274,6 +274,9 @@ DIRECTDRAW_ATTACHED_SURFACE_ENUM_SITES = {
     0x48AE34: 0x48AD40,
     0x48AEBA: 0x48AE80,
 }
+CRT_BEGIN_THREAD = 0x567C56
+CRT_CREATE_THREAD_SITE = 0x567C8E
+CREATE_THREAD_SLOT = 0x5811D8
 # Original call setups where the callback argument survives calls, string
 # stores or other operations the general argument walk cannot follow.
 # Each key identifies the routine, call site and zero-based argument. After
@@ -313,6 +316,9 @@ REVIEWED_CALLBACK_ARGUMENT_WINDOWS = {
                               (0x4A5838, 0x4A5894), (0x4A584D, 0x4A5894), (0x4A588F, 0x4A592D),
                               (0x4A58D3, 0x4A5902), (0x4A5900, 0x4A592D)),
     (0x5408D0, 0x540952, 2): (0x540930, 0x540930, "f6b9615b9ce39732851bab38ad6980d1363b482a6ebf4b6896bada7657203a22"),
+    # _beginthread fills the allocated thread record around the CreateThread
+    # arguments. The third argument is the CRT wrapper that invokes the saved user routine.
+    (CRT_BEGIN_THREAD, CRT_CREATE_THREAD_SITE, 2): (0x567C76, 0x567C7A, "28f5c06b6d17b1f1b743346e77e70025d932daebd463ef0b537b26f15049a065"),
 }
 # A saved wall spell is associated with its three duration callbacks.
 SAVED_WALL_CALLBACK_STORES = {
@@ -1081,7 +1087,10 @@ class EntrySearch:
         }
         if incoming != set(reviewed_branches):
             return None
-        code = self.image.read(begin, call + 5 - begin)
+        call_insn = self.instruction(call)
+        if call_insn is None or call_insn.mnemonic != "call":
+            return None
+        code = self.image.read(begin, call + call_insn.size - begin)
         if code is None or hashlib.sha256(code).hexdigest() != digest:
             return None
         insn = self.instruction(push)
@@ -1941,6 +1950,11 @@ class EntrySearch:
                         insn.bytes == b"\xff\x52\x24"):
                     self.add_callback_arguments("directdraw_surface_callbacks", (2,), va,
                                                 previous, branch_targets)
+                if ((start, va) == (CRT_BEGIN_THREAD, CRT_CREATE_THREAD_SITE) and
+                        absolute_memory_address(insn.operands[0]) == CREATE_THREAD_SLOT and
+                        self.is_import_slot(CREATE_THREAD_SLOT)):
+                    self.add_function_pointer_argument(start, va, "win32_thread_start_callbacks", 2,
+                                                       previous, branch_targets)
             elif insn.bytes[0] == 0xE8 and dest != va + insn.size:
                 self.add_entry(dest, "direct_calls", va)
                 if arguments := WINDOW_CALLBACK_ARGUMENTS.get(dest):
@@ -2180,6 +2194,7 @@ def main():
     print(f"CRT function range callbacks: {sum('crt_range_callbacks' in row['references'] for row in entries)}")
     print(f"CRT exit callback addresses: {sum('crt_atexit_callbacks' in row['references'] for row in entries)}")
     print(f"CRT thread callback addresses: {sum('crt_thread_callbacks' in row['references'] for row in entries)}")
+    print(f"Win32 thread entry addresses: {sum('win32_thread_start_callbacks' in row['references'] for row in entries)}")
     print(f"C++ exception handler addresses: {sum('cpp_exception_handlers' in row['references'] for row in entries)}")
     print(f"C++ unwind callback addresses: {sum('cpp_unwind_callbacks' in row['references'] for row in entries)}")
     print(f"C++ catch callback addresses: {sum('cpp_catch_callbacks' in row['references'] for row in entries)}")

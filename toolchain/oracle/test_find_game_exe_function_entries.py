@@ -146,6 +146,42 @@ class IndexedCallbackTableTest(unittest.TestCase):
                     unregistered = finder["EntrySearch"](image, {**manifest, "data": []}).report()
                     self.assertEqual(unregistered["indexed_callback_calls"], {})
 
+    def test_recognizes_shifted_index_for_direct_and_loaded_callback_fields(self):
+        base, table = 0x402000, 0x5BFEC8
+        content = struct.pack("<8I", base + 0x20, base + 0x24, 0, 0, base + 0x28, base + 0x2c, 0, 0)
+        record = {
+            "name": "actions", "address": f"0x{table:08X}", "size": len(content),
+            "sha256": hashlib.sha256(content).hexdigest(), "callback_table_stride": 16,
+            "callback_table_indexed": True, "callback_table_offsets": [0, 4],
+        }
+        direct = b"\x56\xff\x91" + struct.pack("<I", table + 4)
+        loaded = b"\x8b\x81" + struct.pack("<I", table) + b"\x56\xff\xd0"
+        for prefix, sequence, call_offset, field in (
+            (b"\xc1\xe1\x04", direct, 1, 4),
+            (b"\xc1\xe1\x04", loaded, 7, 0),
+            (b"\xc1\xe1\x03", direct, 1, None),
+            (b"\xc1\xe1\x04\x89\xd1", direct, 1, None),
+            (b"\xc1\xe1\x04", direct[:3] + struct.pack("<I", table + 8), 1, None),
+        ):
+            with self.subTest(prefix=prefix, sequence=sequence):
+                code = prefix + sequence + b"\xc3"
+                image = CodeImage(base, code)
+                image.sections.append(finder["Section"](
+                    ".data", table, len(content), len(image.data), False, len(content), True,
+                ))
+                image.data += content
+                caller = {
+                    "name": "dispatch_action", "address": f"0x{base:08X}", "size": len(code),
+                    "sha256": hashlib.sha256(code).hexdigest(),
+                }
+                report = finder["EntrySearch"](image, {"functions": [caller], "data": [record]}).report()
+                site = f"0x{base + len(prefix) + call_offset:08X}"
+                expected = {} if field is None else {
+                    site: {"table": "0x005BFEC8", "slots": 2, "stride": 16, "field_offset": field},
+                }
+                self.assertEqual(report["indexed_callback_calls"], expected)
+                self.assertEqual(report["unresolved_indirect_sites"], {site: "call"})
+
 
 class SpellAcceptCallbackTest(unittest.TestCase):
     def test_requires_verified_switch_and_code_for_both_callback_routes(self):

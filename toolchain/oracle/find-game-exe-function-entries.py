@@ -726,7 +726,7 @@ class EntrySearch:
         self.sealed_msvc_vtables = {}
         self.switches = set()
         self.indirect = {}
-        self.indexed_callback_tables = {}
+        self.indexed_callback_fields = {}
         self.indexed_callback_calls = {}
         self.westwood_com_interface_calls = {}
         self.indirect_slots = set()
@@ -794,8 +794,10 @@ class EntrySearch:
             for destination, site in callback_sites(image, start, data, record):
                 if not self.add_entry(destination, "table_callbacks", site):
                     raise ValueError(f"{record['name']} has a callback outside original code")
-            if record.get("callback_table_indexed") and record["callback_table_stride"] == 4:
-                self.indexed_callback_tables[start] = len(data) // 4
+            if record.get("callback_table_indexed"):
+                stride = record["callback_table_stride"]
+                for offset in record.get("callback_table_offsets") or (0,):
+                    self.indexed_callback_fields[start + offset] = (start, stride, len(data) // stride)
         if not self.add_entry(image.entry, "pe_entry", image.entry):
             raise ValueError("PE entry point is outside original code")
 
@@ -917,26 +919,62 @@ class EntrySearch:
             if destination:
                 self.add_entry(destination, "crt_range_callbacks", start + index * 4)
 
+    def has_callback_index_shift(self, register, stride, site, previous, branch_targets):
+        if register == X86_REG_ESP or stride & (stride - 1):
+            return False
+        for _ in range(4):
+            if site in branch_targets:
+                return False
+            insn = previous.get(site)
+            if insn is None:
+                return False
+            if insn.mnemonic == "shl":
+                dest, amount = insn.operands
+                return (dest.type == X86_OP_REG and dest.reg == register and dest.size == 4 and
+                        amount.type == X86_OP_IMM and amount.imm == stride.bit_length() - 1)
+            if insn.mnemonic not in ("push", "nop"):
+                if insn.mnemonic != "mov" or absolute_memory_address(insn.operands[0]) is None:
+                    return False
+            site = insn.address
+        return False
+
+    def record_indexed_callback_call(self, site, load, source, previous, branch_targets):
+        if source.type != X86_OP_MEM or source.size != 4 or source.mem.segment:
+            return
+        field = source.mem.disp & 0xFFFFFFFF
+        table = self.indexed_callback_fields.get(field)
+        if table is None:
+            return
+        start, stride, rows = table
+        if source.mem.base:
+            if source.mem.index or not self.has_callback_index_shift(
+                source.mem.base, stride, load.address, previous, branch_targets
+            ):
+                return
+        elif not source.mem.index or source.mem.scale != stride:
+            return
+        proof = {"table": address(start), "slots": rows}
+        if stride != 4:
+            proof.update(stride=stride, field_offset=field - start)
+        self.indexed_callback_calls[site] = proof
+
     def indirect_site(self, insn, previous, branch_targets):
         if external := westwood_com_interface_call(insn, previous, branch_targets):
             self.westwood_com_interface_calls[insn.address] = external
         operand = insn.operands[0]
-        if insn.mnemonic == "call" and operand.type == X86_OP_MEM and operand.size == 4:
-            table = operand.mem
-            if not table.base and not table.segment and table.index and table.scale == 4:
-                table_start = table.disp & 0xFFFFFFFF
-                if table_start in self.indexed_callback_tables:
-                    self.indexed_callback_calls[insn.address] = table_start
-        slot = absolute_memory_address(operand)
-        if slot is None:
-            source = register_move_source(operand, insn, previous, branch_targets)
-            if source is not None:
+        load, source = insn, operand
+        if operand.type == X86_OP_REG and operand.size == 4:
+            origin = register_move_origin(operand.reg, insn, previous, branch_targets)
+            if origin is not None:
+                load, source = origin
                 if source.type == X86_OP_IMM and self.add_entry(
                     source.imm & 0xFFFFFFFF, "register_branch_callbacks", insn.address
                 ):
                     self.resolved_register_branches.add(insn.address)
                     return
-                slot = absolute_memory_address(source)
+        if insn.mnemonic == "call":
+            self.record_indexed_callback_call(insn.address, load, source, previous, branch_targets)
+        slot = absolute_memory_address(source)
         if slot is not None:
             if self.image.iat_start <= slot < self.image.iat_end:
                 if slot == SET_WINDOW_LONG_A_SLOT and insn.mnemonic == "call":
@@ -1515,8 +1553,7 @@ class EntrySearch:
                 if site not in self.switches and site not in self.resolved_register_branches
             },
             "indexed_callback_calls": {
-                address(site): {"table": address(table), "slots": self.indexed_callback_tables[table]}
-                for site, table in sorted(self.indexed_callback_calls.items())
+                address(site): table for site, table in sorted(self.indexed_callback_calls.items())
             },
             "westwood_com_interface_calls": {
                 address(site): {"interface": interface, "object_slot": address(slot), "vtable_offset": offset}

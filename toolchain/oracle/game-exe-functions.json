@@ -77799,6 +77799,157 @@
       "sha256": "403e7e3051033cc653a9c960becffe42fffc7bc95262f4f5ced00ad1a087624e",
       "purpose": "Select a stock waypoint destination using the current match, unit and RNG.",
       "direct_call_site": "0x0053043F"
+    },
+    {
+      "name": "updateMonsterMorphIntoChest_5348D0",
+      "address": "0x005348D0",
+      "size": 58,
+      "sha256": "5df3afc747a3f8fe09a84bc57f01adfa40e584fcaf136491aec35e0e64a21f34",
+      "purpose": "Finish the mimic's chest transformation after its animation and refresh its visibility."
+    },
+    {
+      "name": "updateMonsterMorphBackToSelf_534910",
+      "address": "0x00534910",
+      "size": 58,
+      "sha256": "826ebca9fb71a8b1be5fc7ffb5ffac4522fcd05454c34e26e4706f81b5be2cb0",
+      "purpose": "Finish the mimic's return from chest form and refresh its visibility."
+    },
+    {
+      "name": "updateMonsterCastOnObject_541360",
+      "address": "0x00541360",
+      "size": 66,
+      "sha256": "4f9080e534da502ba02786905665a4497a8985e624239f73400487c9ad7f5ba1",
+      "purpose": "Cast at the action's target object and pop the action after its animation or when the target is absent."
+    },
+    {
+      "name": "updateMonsterCastOnLocation_541560",
+      "address": "0x00541560",
+      "size": 45,
+      "sha256": "95173df9c5a3a9b43f1cb34b934302f90beced34e479075dc3b6d60c4b9b21e8",
+      "purpose": "Cast at the action's target location and pop the action after its animation."
+    },
+    {
+      "name": "endMonsterDurationCast_541590",
+      "address": "0x00541590",
+      "size": 38,
+      "sha256": "51ad8e0a08438a387cd4eb992b991ceb8df47b330071ab14fe5c332cf399b6a4",
+      "purpose": "Cancel the active duration spell identified by the current action."
+    },
+    {
+      "name": "cancelMonsterDurationCast_5415C0",
+      "address": "0x005415C0",
+      "size": 46,
+      "sha256": "c6c903dd27873a642ea25cfae62745b3d98ff6deba822e1199059f529ef63d38",
+      "purpose": "Cancel the active duration spell, then pop the interrupted cast action."
+    },
+    {
+      "name": "updateMonsterDurationCast_5415F0",
+      "address": "0x005415F0",
+      "size": 55,
+      "sha256": "cda447b6688fb45a412d0b03e02a75ceb1c27d85602d57ca7eba0320cef4be43",
+      "purpose": "Continue the duration cast while a target exists, or pop the action."
+    },
+    {
+      "name": "updateMonsterFlee_544760",
+      "address": "0x00544760",
+      "size": 441,
+      "sha256": "356926bacc38380faba5fe901dd4691e4a5ca7b14b4b460ec372cbad062ee5f8",
+      "purpose": "Process the monster's flee action, including movement and escape spells."
+    },
+    {
+      "name": "updateMonsterWait_544960",
+      "address": "0x00544960",
+      "size": 45,
+      "sha256": "e6d477de5000329e7f68d740a7b0602ea14666abd1a09e688f4b92493e4a95ac",
+      "purpose": "Pop the current wait action when the unsigned game frame reaches the absolute deadline."
+    },
+    {
+      "name": "updateMonsterRelativeWait_544990",
+      "address": "0x00544990",
+      "size": 54,
+      "sha256": "831b69dd5ea77cd74025d769037d774a2e2fecc806ef39d1b20ca3a62ddb6f32",
+      "purpose": "Pop the current wait action once the frame passes the wrapped reset frame plus delay."
+    },
+    {
+      "name": "updateMonsterPickupObject_544B90",
+      "address": "0x00544B90",
+      "size": 139,
+      "sha256": "13cbef6c329f1aae6ca9edeadeeaf4adbb740a5e776539c9ccb1512deb265d0d",
+      "purpose": "Move toward or pick up the object targeted by the current action."
+    },
+    {
+      "name": "updateMonsterDropObjectNoOp_544C20",
+      "address": "0x00544C20",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Return immediately from the registered drop-object update slot."
+    },
+    {
+      "name": "updateMonsterFindObjectNoOp_544C30",
+      "address": "0x00544C30",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Return immediately from the registered find-object update slot."
+    },
+    {
+      "name": "updateMonsterReportAction_544FF0",
+      "address": "0x00544FF0",
+      "size": 39,
+      "sha256": "70c6e9c781f4c2cc71301633199fb36f98f8db6cc44777dca86b3db1034b9654",
+      "purpose": "Pop the action and send the monster's script completion event."
+    },
+    {
+      "name": "updateMonsterRoam_5457E0",
+      "address": "0x005457E0",
+      "size": 798,
+      "sha256": "69e9aeec07eb5be701ebd677fefc121fe5374e6c4f3d6ebe8e93ed96f8d33440",
+      "purpose": "Update roaming, including reactions to damage, enemies and sounds."
+    },
+    {
+      "name": "startMonsterIdle_546820",
+      "address": "0x00546820",
+      "size": 34,
+      "sha256": "f14e35381ba2ffa042ea869f093be313cbdda71a5decaef606fa900f9f353d70",
+      "purpose": "Record the current frame in the idle action's first argument."
+    },
+    {
+      "name": "updateMonsterIdle_546850",
+      "address": "0x00546850",
+      "size": 343,
+      "sha256": "0720b54e71d8be7f224362862655c93a268938d32be57abfacd2cf605836e588",
+      "purpose": "Process the idle event deadline, perceived enemies, sound, facing and support spells."
+    },
+    {
+      "name": "recordRoamWaypoint_545B00",
+      "address": "0x00545B00",
+      "size": 89,
+      "sha256": "cd61e81798571f89377997b82f87fc4154761187fee2c652ef2d44218d1cd659",
+      "purpose": "Advance the waypoint history cursor, store the selected waypoint and remove duplicates.",
+      "direct_call_site": "0x00545A0A"
+    },
+    {
+      "name": "previousRoamWaypoint_545B60",
+      "address": "0x00545B60",
+      "size": 80,
+      "sha256": "ed89005942f86dbb54b0708f2bd3ee8e88f9965b1cacd9ce13add0afb2e7e148",
+      "purpose": "Find the newest earlier waypoint that matches the roam action's mask.",
+      "direct_call_site": "0x00545A99"
+    },
+    {
+      "name": "advanceRoamFromWaypoint_545BB0",
+      "address": "0x00545BB0",
+      "size": 161,
+      "sha256": "149b2dbb857ee69534db010adb4a13977c2c01a941566d619816dd267dc4a63d",
+      "purpose": "Clear the current path, advance to a linked waypoint and record it, or pop the roam action at a dead end.",
+      "direct_call_site": "0x00545A40"
+    },
+    {
+      "name": "selectNextRoamWaypoint_545C60",
+      "address": "0x00545C60",
+      "size": 319,
+      "sha256": "f3d242b3b71db2dea52ce4d95f3a920090a27f45cbd91663ee1af18cd2b1ecd7",
+      "purpose": "Choose an enabled unvisited link using the game RNG, with a fallback to a linked path-history entry.",
+      "direct_call_site": "0x00545BF2"
     }
   ],
   "data": [
@@ -89668,6 +89819,21 @@
       "sha256": "42a28cad68b4d63fca7bb2602abb665da6820a9aa46d0e5eb931ff61e7fa6287",
       "purpose": "The nine original aim-octant branch destinations.",
       "executable_section": true
+    },
+    {
+      "name": "monsterActionCallbackTable_5BFEC8",
+      "address": "0x005BFEC8",
+      "size": 608,
+      "sha256": "ecf9cc26fffcfc7813c940aab1161328002c70364f147a58f51fca47e2b2c90f",
+      "purpose": "Thirty-eight action rows with start, update, end, and cancel pointers. The next row is the reserved invalid action.",
+      "callback_table_stride": 16,
+      "callback_table_offsets": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "callback_table_indexed": true
     }
   ],
   "jump_continuations": [

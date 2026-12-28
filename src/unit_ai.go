@@ -539,6 +539,7 @@ func (AIActionCastOnObj) Start(_ *server.Object)  {}
 func (AIActionCastOnObj) End(_ *server.Object)    {}
 func (AIActionCastOnObj) Cancel(_ *server.Object) {}
 
+// Update handles the target and cast animation as GAME.EXE 00541360 does.
 func (AIActionCastOnObj) Update(obj *server.Object) {
 	u := asObjectS(obj)
 	ud := u.UpdateDataMonster()
@@ -561,6 +562,7 @@ func (AIActionCastOnPos) Start(_ *server.Object)  {}
 func (AIActionCastOnPos) End(_ *server.Object)    {}
 func (AIActionCastOnPos) Cancel(_ *server.Object) {}
 
+// Update casts at the action's location as GAME.EXE 00541560 does.
 func (AIActionCastOnPos) Update(obj *server.Object) {
 	u := asObjectS(obj)
 	ud := u.UpdateDataMonster()
@@ -578,6 +580,7 @@ func (AIActionCastDuration) Type() ai.ActionType {
 
 func (AIActionCastDuration) Start(_ *server.Object) {}
 
+// Update maintains the duration cast as GAME.EXE 005415F0 does.
 func (AIActionCastDuration) Update(obj *server.Object) {
 	u := asObjectS(obj)
 	ud := u.UpdateDataMonster()
@@ -588,6 +591,7 @@ func (AIActionCastDuration) Update(obj *server.Object) {
 	}
 }
 
+// End cancels the active effect as GAME.EXE 00541590 does.
 func (AIActionCastDuration) End(obj *server.Object) {
 	u := asObjectS(obj)
 	s := u.getServer()
@@ -595,6 +599,7 @@ func (AIActionCastDuration) End(obj *server.Object) {
 	s.Spells.Dur.CancelFor(spell.ID(ud.AIStackHead().ArgU32(0)), u)
 }
 
+// Cancel cancels the active effect and pops the action as GAME.EXE 005415C0 does.
 func (AIActionCastDuration) Cancel(obj *server.Object) {
 	u := asObjectS(obj)
 	s := u.getServer()
@@ -613,6 +618,7 @@ func (AIActionReport) Start(_ *server.Object)  {}
 func (AIActionReport) End(_ *server.Object)    {}
 func (AIActionReport) Cancel(_ *server.Object) {}
 
+// Update reports action completion as GAME.EXE 00544FF0 does.
 func (AIActionReport) Update(obj *server.Object) {
 	u := asObjectS(obj)
 	s := u.getServer()

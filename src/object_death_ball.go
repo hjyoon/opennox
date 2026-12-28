@@ -21,21 +21,9 @@ func updateDeathBall_53D080(obj *server.Object) {
 	if s.Frame()%(s.TickRate()/3) != 0 {
 		found := false
 		cancelRange := s.Balance.Float32("DeathBallCancelRange")
-		s.Map.EachMissileInCircle(obj.WorldPosition, cancelRange, func(it *server.Object) bool {
-			if it == obj {
-				return true
-			}
-			if int(it.TypeInd) != s.Types.DeathBallID() {
-				return true
-			}
-			if !s.MapTraceVision(obj, it) {
-				return true
-			}
-			found = true
-			if !it.Flags().Has(object.FlagDestroyed) {
-				s.SendGreenBoltFX_523790(obj.WorldPosition.Point(), it.WorldPosition.Point(), 10)
-				legacy.Nox_xxx_sMakeScorch_537AF0(it.WorldPosition, 1)
-				asObjectS(it).Delete()
+		s.Map.EachMissileInCirclePtr518170(&obj.WorldPosition, cancelRange, func(candidate *server.Object) bool {
+			if s.cancelNearbyDeathBall_53D170(obj, candidate) {
+				found = true
 			}
 			return true
 		})
@@ -53,6 +41,23 @@ func updateDeathBall_53D080(obj *server.Object) {
 	if elapsed > int32(s.SecToFrames(4)) {
 		sobj.Delete()
 	}
+}
+
+// cancelNearbyDeathBall_53D170 reports a visible match even if that ball
+// already has a pending deletion. A pending deletion suppresses the effects.
+func (s *Server) cancelNearbyDeathBall_53D170(source, candidate *server.Object) bool {
+	deathBallType := s.Types.DeathBallID()
+	if source == candidate || int(candidate.TypeInd) != deathBallType || !s.MapTraceVision(source, candidate) {
+		return false
+	}
+	if !candidate.Flags().Has(object.FlagDestroyed) {
+		from := server.NetFXPointSignedDWORD419A70(source.WorldPosition)
+		to := server.NetFXPointSignedDWORD419A70(candidate.WorldPosition)
+		s.SendGreenBoltFX_523790(from, to, 10)
+		legacy.Nox_xxx_sMakeScorch_537AF0(candidate.WorldPosition, 1)
+		asObjectS(candidate).Delete()
+	}
+	return true
 }
 
 // GAME.EXE VA 0x4E9E90, PE32 file offset 0x0E9E90.

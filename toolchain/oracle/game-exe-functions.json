@@ -44471,6 +44471,13 @@
       "purpose": "calculate a sound's zero-to-one-hundred distance attenuation using binary32 deltas, x87 square root and nearest-even qword conversion, signed dword scaling, and the global inclusive mute threshold"
     },
     {
+      "name": "scaleSoundAudibilityByBaseVolume_501BB0",
+      "address": "0x00501BB0",
+      "size": 71,
+      "sha256": "5b0c617c470ec1099c32db5fded12325ebf7d0ab8fb4b4ce742c7ca15df5459d",
+      "purpose": "Evaluate positional audibility then load the sound descriptor's base volume percentage. Divide the signed low DWORD of the product by 100, truncating toward zero."
+    },
+    {
       "name": "audioEventZoneAt_501C00",
       "address": "0x00501C00",
       "size": 146,
@@ -57687,6 +57694,13 @@
       "purpose": "Original server object update callback registered as SparkUpdate in the row at 005C9068."
     },
     {
+      "name": "updateObjectIntermittentRandomDrift_53AE00",
+      "address": "0x0053AE00",
+      "size": 184,
+      "sha256": "a2e242bbee2d739e724298f2705bfb6df2545d58417bcc69573924bf232bcc15",
+      "purpose": "Apply horizontal speed 4 along the current facing during moving bursts. After four countdowns wait 5 to 60 ticks without rewriting velocity, then set the next heading to a random index from 0 to 255."
+    },
+    {
       "name": "ProjectileTrailUpdate_53AEC0",
       "address": "0x0053AEC0",
       "size": 355,
@@ -58018,6 +58032,13 @@
       "size": 230,
       "sha256": "9ef688cc658ec2f25dc7e20287cda2a1959a2c8ff83d1d9e8b0bfdd3fbe27db0",
       "purpose": "Original server object update callback registered as DeathBallUpdate in the row at 005C9218."
+    },
+    {
+      "name": "cancelNearbyDeathBall_53D170",
+      "address": "0x0053D170",
+      "size": 175,
+      "sha256": "6e4f590668636ba08fa5efe2b5169efba66788c3ab5589defd00dcbaa8611c78",
+      "purpose": "Cache the DeathBall type, reject self and blocked matches, and record a matching nearby DeathBall before inspecting its destroyed bit. A live match emits the Green Bolt and scorch before delayed deletion. The caller pushes this callback at 0053D0B2."
     },
     {
       "name": "DeathBallFragmentUpdate_53D220",
@@ -59039,6 +59060,14 @@
       "size": 5,
       "sha256": "7bac68c5b3823c5632bdfa25751c0ee6427a31c7fe2dd355c7d51e5a2cb47bf2",
       "purpose": "the exact decoded direct rel32 call that cancels the current monster spell-table entry before clearing that unit's monster state"
+    },
+    {
+      "name": "cancelMatchingMonsterDurationCast_541630",
+      "address": "0x00541630",
+      "size": 50,
+      "sha256": "f526ace85ac068045464cd10e97de16905e25a8cf4840cd9b7c192ea95d17d49",
+      "purpose": "Address the action using the signed stack head. The -1 slot reads the two sound timers immediately before the action array. Pop when the observed action is CastDurationSpell and its first operand matches the spell ID from teardown.",
+      "direct_call_site": "0x004FEE32"
     },
     {
       "name": "nox_script_merge_files_541670",
@@ -66407,11 +66436,11 @@
       "purpose": "Complete unchanged recent-move-attempt-unsigned-frame: 6831 state contexts/profile,7131 actual primary calls/profile,244instruction bytes with actual4E3AA0 WORD-ID helper. Only dictionary4E3830 is declared; frame/FPS arithmetic and cache publication execute. Two FPU profiles identical; no full dictionary or overall100% claim."
     },
     {
-      "name": "original_monster_state_predicates_native_534840",
+      "name": "isMimicType_534840",
       "address": "0x00534840",
       "size": 47,
       "sha256": "781c33a7a7b5f71c4f9c0588f0548b451f35df903fa7970c4bc1674579933efe",
-      "purpose": "Complete unchanged mimic-type-cache-and-lookup: 6831 state contexts/profile,7131 actual primary calls/profile,244instruction bytes with actual4E3AA0 WORD-ID helper. Only dictionary4E3830 is declared; frame/FPS arithmetic and cache publication execute. Two FPU profiles identical; no full dictionary or overall100% claim."
+      "purpose": "Cache the Mimic type index on first use and compare it to the object's unsigned type index at offset 0x04."
     },
     {
       "name": "original_monster_state_predicates_native_4E3AA0",
@@ -82442,6 +82471,20 @@
       "sha256": "403e7e3051033cc653a9c960becffe42fffc7bc95262f4f5ced00ad1a087624e",
       "purpose": "Select a stock waypoint destination using the current match, unit and RNG.",
       "direct_call_site": "0x0053043F"
+    },
+    {
+      "name": "queueMimicMorphIntoChest_534870",
+      "address": "0x00534870",
+      "size": 39,
+      "sha256": "39d77a1c040f0dd2173ca17b0cdaf097d7a046a7e7d44d54d3cab811db805782",
+      "purpose": "For a Mimic object, push the Uninterruptable dependency followed by the MorphIntoChest action."
+    },
+    {
+      "name": "queueMimicMorphBackToSelf_5348A0",
+      "address": "0x005348A0",
+      "size": 39,
+      "sha256": "567b3061d0d552955d517fa2dbf68592abf3fff74cc3b6cad646963413596712",
+      "purpose": "For a Mimic object, push the Uninterruptable dependency followed by the MorphBackToSelf action."
     },
     {
       "name": "updateMonsterMorphIntoChest_5348D0",
@@ -98883,6 +98926,86 @@
       "size": 84,
       "sha256": "21bc379b56a73cdb8a0130adc4a2f45dfa0accdb22b97b40077510a1e1affc78",
       "purpose": "The nine NUL-terminated labels addressed by the aggression and tactic tables."
+    },
+    {
+      "name": "monsterEffectRoutineAlignment_501BF7",
+      "address": "0x00501BF7",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment between original object, spell or effect helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterEffectRoutineAlignment_53486F",
+      "address": "0x0053486F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between original object, spell or effect helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterEffectRoutineAlignment_534897",
+      "address": "0x00534897",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment between original object, spell or effect helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterEffectRoutineAlignment_5348C7",
+      "address": "0x005348C7",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment between original object, spell or effect helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterEffectRoutineAlignment_53ADF5",
+      "address": "0x0053ADF5",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment between original object, spell or effect helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterEffectRoutineAlignment_53AEB8",
+      "address": "0x0053AEB8",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment between original object, spell or effect helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterEffectRoutineAlignment_53D166",
+      "address": "0x0053D166",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment between original object, spell or effect helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterEffectRoutineAlignment_53D21F",
+      "address": "0x0053D21F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between original object, spell or effect helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterEffectRoutineAlignment_541627",
+      "address": "0x00541627",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment between original object, spell or effect helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterEffectRoutineAlignment_541662",
+      "address": "0x00541662",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment between original object, spell or effect helpers.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [

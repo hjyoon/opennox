@@ -142,6 +142,9 @@ func (obj *Object) MonsterPopAction() int {
 func (obj *Object) monsterPopActionRecord50A160(s *Server, ud *MonsterUpdateData, endAction func(ai.ActionType) func(*Object), reset func()) int {
 	if noxflags.HasEngine(noxflags.EngineShowAI) {
 		typ := ud.AIStackHead().Type()
+		if ud.AIStackIndex == -1 {
+			typ = ai.ActionType(ud.IdleSoundFrameOrAction)
+		}
 		ai.Log.Printf("%d: PopActionStack( %s(#%d) ) = %s@%d:\n", s.Frame(), obj, obj.NetCode, typ, ud.AIStackIndex)
 	}
 	if cur := ud.AIStackHead(); cur != nil {
@@ -185,12 +188,28 @@ func (obj *Object) MonsterLookAtDamager() bool {
 	})
 }
 
-func (obj *Object) MonsterCancelDurSpell(exp spell.ID) {
-	if act := obj.UpdateDataMonster().AIStackHead(); act.Type() == ai.ACTION_CAST_DURATION_SPELL {
-		if spell.ID((*monsterCastOperands5413B0)(act).spellID()) == exp {
-			obj.MonsterPopAction()
+// CancelMatchingDurationCast_541630 removes the active casting action when
+// the duration-spell teardown at GAME.EXE 004FEE32 passes its spell ID.
+func (monster *Object) CancelMatchingDurationCast_541630(spellID spell.ID) {
+	update := monster.UpdateDataMonster()
+	if update.AIStackIndex == -1 {
+		// The original signed index reads the two timer words one slot
+		// before AIStack[0]. Use their native fields at every pointer width.
+		if ai.ActionType(update.IdleSoundFrameOrAction) == ai.ACTION_CAST_DURATION_SPELL &&
+			spell.ID(update.NextHurtSoundFrame) == spellID {
+			monster.MonsterPopAction()
 		}
+		return
 	}
+	active := update.AIStackHead()
+	if active.Type() == ai.ACTION_CAST_DURATION_SPELL && spell.ID((*monsterCastOperands5413B0)(active).spellID()) == spellID {
+		monster.MonsterPopAction()
+	}
+}
+
+// Deprecated: Use CancelMatchingDurationCast_541630.
+func (monster *Object) MonsterCancelDurSpell(spellID spell.ID) {
+	monster.CancelMatchingDurationCast_541630(spellID)
 }
 
 // FindVisibleEnemy_5335D0 uses the search radius as the initial distance score.

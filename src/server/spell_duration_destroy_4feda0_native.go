@@ -97,7 +97,7 @@ func spellDurationDestroyServerDeps4FEDA0(
 			runtime.SetPlayerState(object, PlayerState(state))
 		},
 		monsterCancel: func(object *Object, spellID int32) {
-			object.MonsterCancelDurSpell(spell.ID(spellID))
+			object.CancelMatchingDurationCast_541630(spell.ID(spellID))
 		},
 		unlink:        sp.SpellDurationUnlink4FE900,
 		freeRecursive: sp.SpellDurationFreeRecursive4FE980,

@@ -805,10 +805,17 @@ func (s *Server) SendGreenBoltFX_523790(from, to image.Point, duration int) {
 	binary.LittleEndian.PutUint16(packet[7:], uint16(to.Y))
 	binary.LittleEndian.PutUint16(packet[9:], uint16(duration))
 	midpoint := types.Pointf{
-		X: float32(from.X) + float32(to.X-from.X)*0.5,
-		Y: float32(from.Y) + float32(to.Y-from.Y)*0.5,
+		X: greenBoltMidpointAxis_523790(int32(from.X), int32(to.X)),
+		Y: greenBoltMidpointAxis_523790(int32(from.Y), int32(to.Y)),
 	}
 	s.QueuePointFXForVisiblePlayers_523030(midpoint, packet[:11])
+}
+
+func greenBoltMidpointAxis_523790(from, to int32) float32 {
+	// GAME.EXE 005237A3 wraps the difference as a signed DWORD. The FPU
+	// keeps the half-difference and sum until the final binary32 store.
+	delta := to - from
+	return legacycrt.Float32TowardZero(float64(from) + float64(delta)*0.5)
 }
 
 func VampirismFXPacket523270(fx netmsg.Op, p1, p2 image.Point, amount uint16) [11]byte {

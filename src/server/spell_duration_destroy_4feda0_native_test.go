@@ -10,10 +10,37 @@ import (
 	"github.com/opennox/libs/object"
 	playerlib "github.com/opennox/libs/player"
 	"github.com/opennox/libs/spell"
+	"github.com/opennox/libs/strman"
 
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/common/unit/ai"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
+
+func TestCancelMatchingDurationCastUsesOriginalEmptyHead(t *testing.T) {
+	world := New(nil, nil, strman.New())
+	t.Cleanup(world.Close)
+	world.SetFrame(348)
+
+	update := &MonsterUpdateData{
+		AIStackIndex:           -1,
+		IdleSoundFrameOrAction: uint32(ai.ACTION_CAST_DURATION_SPELL),
+		NextHurtSoundFrame:     48,
+		ActionResetFrame:       11,
+	}
+	monster := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update), serverHandle: world.handle}
+
+	monster.CancelMatchingDurationCast_541630(47)
+	if update.AIStackIndex != -1 || update.ActionResetFrame != 11 || world.AI.StackChanged {
+		t.Fatal("a different spell changed the empty action stack")
+	}
+	monster.CancelMatchingDurationCast_541630(48)
+	if update.AIStackIndex != 0 || update.AIStack[0].Type() != ai.ACTION_IDLE ||
+		update.ActionResetFrame != 348 || update.MoveProgressFrame != 348 || !world.AI.StackChanged {
+		t.Fatalf("original empty head should reset to Idle, got index=%d reset=%d move=%d changed=%v",
+			update.AIStackIndex, update.ActionResetFrame, update.MoveProgressFrame, world.AI.StackChanged)
+	}
+}
 
 func requireSpellDurationDestroyNativePointers4FEDA0(t *testing.T, values ...unsafe.Pointer) {
 	t.Helper()

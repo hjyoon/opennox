@@ -18,7 +18,7 @@ const (
 // damageVampirismPoint4E0B30 preserves the original signed DWORD coordinates
 // before the MSG_FX_VAMP packet retains their low 16 bits.
 func damageVampirismPoint4E0B30(pos types.Pointf) image.Point {
-	return netFXPointSignedDWORD419A70(pos)
+	return NetFXPointSignedDWORD419A70(pos)
 }
 
 // damageApplyVampirism4E0B30 restores the Vampirism side effects shared by

@@ -161,3 +161,28 @@ func TestPointAndRayEffectsUseOriginalFollowViewport(t *testing.T) {
 		t.Fatalf("ray crossing the view = %x, want %x", got, ray)
 	}
 }
+
+func TestGreenBoltEffectUsesOriginalSignedMidpoint(t *testing.T) {
+	list := netlist.New()
+	list.Init()
+	t.Cleanup(list.Free)
+	s := &Server{NetList: list}
+	s.Players.list = make([]Player, common.MaxPlayers)
+	const index = ntype.PlayerInd(0)
+	player := &s.Players.list[index]
+	player.Active = 1
+	player.ViewportHalfWidth, player.ViewportHalfHeight = 1, 1
+	update := &PlayerUpdateData{Player: player}
+	// GAME.EXE 00523802 stores this X after a wrapping signed subtraction.
+	player.PlayerUnit = &Object{
+		ObjClass:      object.ClassPlayer,
+		UpdateData:    unsafe.Pointer(update),
+		WorldPosition: types.Ptf(math.Float32frombits(0x4effffff), 105.5),
+	}
+
+	s.SendGreenBoltFX_523790(image.Pt(math.MaxInt32, 100), image.Pt(math.MinInt32, 111), 10)
+	want := []byte{0x98, 0xff, 0xff, 100, 0, 0, 0, 111, 0, 10, 0}
+	if got := list.CopyPacketsA(index, netlist.Kind1); !bytes.Equal(got, want) {
+		t.Fatalf("Green Bolt sent %x, want %x", got, want)
+	}
+}

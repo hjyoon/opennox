@@ -69985,6 +69985,167 @@
       "direct_call_site": "0x0056C1F7"
     },
     {
+      "name": "divideCRTExtendedStackArguments_56CA00",
+      "address": "0x0056CA00",
+      "size": 279,
+      "sha256": "0b2a2641c30452ed42020cb004b99cb0fa17b5611a73c026912cb38b45ab2758",
+      "purpose": "Divides the two stack-supplied extended values with the CRT operand adjustment.",
+      "direct_call_site": "0x0056CFC0"
+    },
+    {
+      "name": "dispatchCRTX87RegisterDivision_56CB17",
+      "address": "0x0056CB17",
+      "size": 1183,
+      "sha256": "f7725f3f11ddc0cb15a0c808e9274ce4a162ec85aefaa0092d9f34d092cdbacd",
+      "purpose": "Masks the selector to six bits and dispatches an x87 register or register-and-pop divide."
+    },
+    {
+      "name": "divideCRTX87AndPop_56CFB6",
+      "address": "0x0056CFB6",
+      "size": 19,
+      "sha256": "4d7b6db9e1753f93166703fd9e44b5a232a5c63ffaacf49e509c38fa1e2e58af",
+      "purpose": "Divides the next x87 value by the top value and pops the divisor.",
+      "direct_call_site": "0x0056CFFA"
+    },
+    {
+      "name": "reverseDivideCRTX87AndPop_56CFC9",
+      "address": "0x0056CFC9",
+      "size": 19,
+      "sha256": "3df0f6d0712ccdbe6a0cf87326cdc643a5d39ae50f0a367c09a900104f621358",
+      "purpose": "Divides the top x87 value by the next value and pops one entry.",
+      "direct_call_site": "0x0056D0FA"
+    },
+    {
+      "name": "divideCRTX87ByFloat32Argument_56CFDC",
+      "address": "0x0056CFDC",
+      "size": 76,
+      "sha256": "8e34c41b0f603824ba18c284cf6416e7d6902eb04fd6f62f071f452912eec5a0",
+      "purpose": "Divides ST0 by a stack-supplied binary32 value."
+    },
+    {
+      "name": "divideCRTX87ByFloat64Argument_56D028",
+      "address": "0x0056D028",
+      "size": 76,
+      "sha256": "4646412c7934f9f5124c5bdf33c4f276e4621917b2eb0983472f429d8f856a95",
+      "purpose": "Divides ST0 by a stack-supplied binary64 value."
+    },
+    {
+      "name": "divideCRTX87ByInt16Argument_56D074",
+      "address": "0x0056D074",
+      "size": 52,
+      "sha256": "a600f5751d9394d97048771ce6b4d5d9f861b66bb857d7c11ff14a2fec97d69a",
+      "purpose": "Divides ST0 by a stack-supplied signed 16-bit integer."
+    },
+    {
+      "name": "divideCRTX87ByInt32Argument_56D0A8",
+      "address": "0x0056D0A8",
+      "size": 52,
+      "sha256": "754cead3ec2faa36d2bfb8cac08ddd03d65dcab678b78a5def2c60c61971e143",
+      "purpose": "Divides ST0 by a stack-supplied signed 32-bit integer."
+    },
+    {
+      "name": "reverseDivideCRTX87WithFloat32Argument_56D0DC",
+      "address": "0x0056D0DC",
+      "size": 76,
+      "sha256": "879c0cc020aee4343f06b64e4155b7120bb160a0cff189654484e5e092a8252d",
+      "purpose": "Divides a stack-supplied binary32 value by ST0."
+    },
+    {
+      "name": "reverseDivideCRTX87WithFloat64Argument_56D128",
+      "address": "0x0056D128",
+      "size": 76,
+      "sha256": "572bfcde4606bf491b0245447818fe1c74f397e9ebb78aaf26568fb023fe26ca",
+      "purpose": "Divides a stack-supplied binary64 value by ST0."
+    },
+    {
+      "name": "reverseDivideCRTX87WithInt16Argument_56D174",
+      "address": "0x0056D174",
+      "size": 52,
+      "sha256": "92ccc8d82048a5fe7c8a4206ec7436a198c85c572fff0f17d69064f508ebe83a",
+      "purpose": "Divides a stack-supplied signed 16-bit integer by ST0."
+    },
+    {
+      "name": "reverseDivideCRTX87WithInt32Argument_56D1A8",
+      "address": "0x0056D1A8",
+      "size": 52,
+      "sha256": "33bda7724edc7da65a3f61391f09122614d3823482bba553069045a469ddab31",
+      "purpose": "Divides a stack-supplied signed 32-bit integer by ST0."
+    },
+    {
+      "name": "divideCRTX87AndPopPreservingEAX_56D1DC",
+      "address": "0x0056D1DC",
+      "size": 21,
+      "sha256": "45f779a594c2eedb14c937d7ece2fa9b980bbced7ce6fa5d7d94bdfdbed21cdd",
+      "purpose": "Divides the next x87 value by the top value, pops one value and restores EAX."
+    },
+    {
+      "name": "reverseDivideCRTX87AndPopPreservingEAX_56D1F1",
+      "address": "0x0056D1F1",
+      "size": 21,
+      "sha256": "acb142e9d122adef4a48fdcaa0ca8e61bf19ad44ad57bd83ea5ae4ff21d0df9f",
+      "purpose": "Divides the top x87 value by the next value, pops one value and restores EAX."
+    },
+    {
+      "name": "reduceCRTX87TruncatingRemainderOperands_56D206",
+      "address": "0x0056D206",
+      "size": 518,
+      "sha256": "e31d2ff41d9750dbc89fde48bab4a7e4608d374f8edb662ac253735e8376aad9",
+      "purpose": "Computes the CRT FPREM reduction from extended operands and updates the x87 condition flags.",
+      "direct_call_site": "0x0056D424"
+    },
+    {
+      "name": "computeCRTX87TruncatingRemainder_56D40C",
+      "address": "0x0056D40C",
+      "size": 178,
+      "sha256": "031348949cd92892bfae1df9486ad81fd01171c81ec69c3b94e8f300f4c97bb0",
+      "purpose": "Computes the truncating partial remainder of two live x87 operands.",
+      "direct_call_site": "0x0056D779"
+    },
+    {
+      "name": "reduceCRTX87NearestRemainderOperands_56D4BE",
+      "address": "0x0056D4BE",
+      "size": 518,
+      "sha256": "bc0a95ad6f6c8043aa4e7bb956e2697483a99965d0da0f847fb86b3d4ce4a89c",
+      "purpose": "Computes the CRT FPREM1 reduction from extended operands and updates the x87 condition flags.",
+      "direct_call_site": "0x0056D6DF"
+    },
+    {
+      "name": "computeCRTX87NearestRemainder_56D6C4",
+      "address": "0x0056D6C4",
+      "size": 181,
+      "sha256": "937ae2e57ab0fb8d32f0158e42faa07c2e0857c31a8b0a68e437af959bbf5c11",
+      "purpose": "Computes the nearest-integer partial remainder of two live x87 operands.",
+      "direct_call_site": "0x0056D77F"
+    },
+    {
+      "name": "callCRTX87TruncatingRemainder_56D779",
+      "address": "0x0056D779",
+      "size": 6,
+      "sha256": "f0d49b9df9830ccf700c7b8d7e44dbe7c23d14b80328fff3a214143095cde63f",
+      "purpose": "Calls the CRT FPREM helper and returns to the original caller."
+    },
+    {
+      "name": "callCRTX87NearestRemainder_56D77F",
+      "address": "0x0056D77F",
+      "size": 6,
+      "sha256": "7b2dfb50e571bbe217c9bd7b7f09fb0290fefe30161e5a58d5ec4329aaccc56e",
+      "purpose": "Calls the CRT FPREM1 helper and returns to the original caller."
+    },
+    {
+      "name": "computeCRTX87Arctangent_56D785",
+      "address": "0x0056D785",
+      "size": 3,
+      "sha256": "353da5229293820439cffbf07e9c69aea341434cf444e74527bacfc919e19cf7",
+      "purpose": "Executes FPATAN for the two live x87 operands."
+    },
+    {
+      "name": "computeCRTX87Tangent_56D788",
+      "address": "0x0056D788",
+      "size": 3,
+      "sha256": "263eaea8abb3fb5e28c92eb0d884f24153757bf9ecf6211ef860e7076cf909f3",
+      "purpose": "Executes FPTAN for the top x87 operand."
+    },
+    {
       "name": "MapCRTWideStringLocale_56D78B",
       "address": "0x0056D78B",
       "size": 521,
@@ -94269,6 +94430,35 @@
       "sha256": "22e52bba61da8ad6732be550205a10b89a1bb3b0ea491be07de9294f0eb6f045",
       "purpose": "INT3 alignment between the DirectInput creation thunk and keyboard descriptors.",
       "executable_section": true
+    },
+    {
+      "name": "crtX87DivisionAlignment_56C9FB",
+      "address": "0x0056C9FB",
+      "size": 5,
+      "sha256": "992cf51486f901aa1aa7d1f63e18c150c9156166e08e0b9e59cc3faf98177329",
+      "purpose": "INT3 padding before the original CRT division routines.",
+      "executable_section": true
+    },
+    {
+      "name": "crtX87DivisionNormalizationSelectors_5D2B80",
+      "address": "0x005D2B80",
+      "size": 16,
+      "sha256": "b085dd975c63f96b2891faa6581dba0e531f6520ccc923f4c5113ec7fffa40dc",
+      "purpose": "Sixteen selectors for the original extended division adjustment."
+    },
+    {
+      "name": "crtX87RemainderNormalizationSelectors_5D2B9C",
+      "address": "0x005D2B9C",
+      "size": 16,
+      "sha256": "b085dd975c63f96b2891faa6581dba0e531f6520ccc923f4c5113ec7fffa40dc",
+      "purpose": "Sixteen selectors for the original extended remainder adjustment."
+    },
+    {
+      "name": "crtX87DivisionJumpTable_5D2BDE",
+      "address": "0x005D2BDE",
+      "size": 256,
+      "sha256": "830a39666f521d1e3eb8ecd5a12e14fadf9b910917568a006fdff857f5b9320d",
+      "purpose": "The original 64-branch x87 register division table."
     }
   ],
   "jump_continuations": [

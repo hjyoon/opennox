@@ -1521,6 +1521,28 @@ class WestwoodEventSinkTableTest(unittest.TestCase):
 
 
 class SealedSwitchTest(unittest.TestCase):
+    def test_requires_the_verified_table_and_mask_for_x87_division(self):
+        site = finder["CRT_X87_DIVIDE_BRANCH"]
+        table = finder["CRT_X87_DIVIDE_TABLE"]
+        start = site - 6
+        for mask, rows, expected in ((0x3F, 64, True), (0x7F, 64, False), (0x3F, 63, False)):
+            with self.subTest(mask=mask, rows=rows):
+                code = bytes.fromhex("83 EC 2C 83 E0") + bytes([mask])
+                code += bytes.fromhex("FF 24 85") + struct.pack("<I", table) + b"\xc3" * 64
+                image = CodeImage(start, code)
+                data = b"".join(struct.pack("<I", site + 7 + i) for i in range(rows))
+                image.sections.append(finder["Section"](".data", table, len(data), len(image.data),
+                                                       False, len(data), True))
+                image.data += data
+                report = finder["EntrySearch"](image, {
+                    "functions": [{"name": "x87 dispatcher", "address": hex(start), "size": len(code),
+                                   "sha256": hashlib.sha256(code).hexdigest()}],
+                    "data": [{"name": "x87 division table", "address": hex(table), "size": len(data),
+                              "sha256": hashlib.sha256(data).hexdigest()}],
+                }).report()
+                self.assertEqual(report["resolved_switches"], [finder["address"](site)] if expected else [])
+                self.assertEqual(report["unresolved_indirect_sites"], {} if expected else {finder["address"](site): "jmp"})
+
     def test_uses_the_verified_first_index_of_copy_tables(self):
         decode = Cs(CS_ARCH_X86, CS_MODE_32)
         decode.detail = True

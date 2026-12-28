@@ -364,6 +364,8 @@ SEALED_TABLE_FIRST_INDEX = {
     0x407162: -7,
     0x40717D: 1,
 }
+CRT_X87_DIVIDE_BRANCH = 0x56CB1D
+CRT_X87_DIVIDE_TABLE = 0x5D2BDE
 
 
 def address(value):
@@ -704,6 +706,11 @@ def switch_destinations(image, jump, previous, sealed_tables, inside_code):
         return ()
     first = SEALED_TABLE_FIRST_INDEX.get(jump.address, 0)
     table_start = (table.disp + 4 * first) & 0xFFFFFFFF
+    if table_start == CRT_X87_DIVIDE_TABLE:
+        mask = previous.get(jump.address)
+        if (jump.address != CRT_X87_DIVIDE_BRANCH or jump.reg_name(table.index) != "eax" or
+                mask is None or mask.bytes != b"\x83\xe0\x3f"):
+            return ()
     destinations = sealed_tables.get(table_start, ())
     if destinations and all(inside_code(dest) for dest in destinations):
         return destinations
@@ -901,6 +908,8 @@ class EntrySearch:
                     ranges.append(span)
                     if len(data) % 4 == 0 and 8 <= len(data) <= 1024:
                         self.sealed_tables[start] = struct.unpack(f"<{len(data) // 4}I", data)
+            elif start == CRT_X87_DIVIDE_TABLE and len(data) == 64 * 4:
+                self.sealed_tables[start] = struct.unpack("<64I", data)
             section = image.section(start, len(data))
             if not executable and not section.writable and 12 <= len(data) <= 768 and len(data) % 12 == 0:
                 self.sealed_readonly_data[start] = data

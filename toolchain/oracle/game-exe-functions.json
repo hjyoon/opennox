@@ -76881,6 +76881,14 @@
       "sha256": "a1569cf842fea537722e64a864e9ff6d2f9be59753bda7695f2819fb1929a14b",
       "purpose": "Frees the linked list of Westwood service endpoints and clears its head.",
       "direct_call_site": "0x0041D557"
+    },
+    {
+      "name": "appendRegisteredWestwoodLogin_41FCA0",
+      "address": "0x0041FCA0",
+      "size": 74,
+      "sha256": "8fdbb2af0050c2a568c1366113ea26419f74a737d4be56529c18caf5480bff6d",
+      "purpose": "Selects the next profile slot after registration, stages the supplied fields and dispatches the local profile save.",
+      "direct_call_site": "0x0040DDD1"
     }
   ],
   "data": [

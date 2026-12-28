@@ -22907,7 +22907,7 @@
       "purpose": "Stores a nonnegative bottom crop in the sprite renderer word at 00973F50. PE32 file offset 0x07D370."
     },
     {
-      "name": "nox_input_mouseInit_47D8D0",
+      "name": "InitializeDirectInputMouse_47D8D0",
       "address": "0x0047D8D0",
       "size": 411,
       "sha256": "4b91b3f8978a7bb125c6ba815aee965a7dad8460820ff7cc74bc63bb8b4ffb56",
@@ -94188,6 +94188,86 @@
       "size": 5,
       "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
       "purpose": "NOP alignment next to a verified map generator routine.",
+      "executable_section": true
+    },
+    {
+      "name": "directInputMouseFormat_583FF0",
+      "address": "0x00583FF0",
+      "size": 24,
+      "sha256": "808db4ca8f23fd28d8587e02783b9aa447b355adadc0de779d6658da342d2664",
+      "purpose": "DirectInput device data format passed to the original device vtable."
+    },
+    {
+      "name": "directInputMouseObjectFormats_56E110",
+      "address": "0x0056E110",
+      "size": 112,
+      "sha256": "e7cb96db9740447f71e4935c645d39ad241de756f27c0008760fd00b29893e04",
+      "purpose": "Device object descriptors indexed by the original DirectInput data format.",
+      "executable_section": true
+    },
+    {
+      "name": "directInputKeyboardFormat_584008",
+      "address": "0x00584008",
+      "size": 24,
+      "sha256": "d497e086af8b4c92897f8259731f17d52126fbd74262643189cc415c4129ce69",
+      "purpose": "DirectInput device data format passed to the original device vtable."
+    },
+    {
+      "name": "directInputKeyboardObjectFormats_56E190",
+      "address": "0x0056E190",
+      "size": 4096,
+      "sha256": "4d35cfacfa256ccb6fd1857522557e6ced5b979b7bf6b1c7c96d1ba4c53be634",
+      "purpose": "Device object descriptors indexed by the original DirectInput data format.",
+      "executable_section": true
+    },
+    {
+      "name": "directInputSystemKeyboardGUID_584020",
+      "address": "0x00584020",
+      "size": 16,
+      "sha256": "388e7684d389ac1824c279d4d02e70e039387fee62da0a041ed41614b54897b4",
+      "purpose": "GUID for the original DirectInput system keyboard device."
+    },
+    {
+      "name": "directInputSystemMouseGUID_584030",
+      "address": "0x00584030",
+      "size": 16,
+      "sha256": "c26d2395db46e7ded4df601be1674467605bb6717800e48696cb730a640bb99f",
+      "purpose": "GUID for the original DirectInput system mouse device."
+    },
+    {
+      "name": "directInputKeyGUID_584040",
+      "address": "0x00584040",
+      "size": 16,
+      "sha256": "f95f75c90da2355eb2bb93153c7ba99cb42235b96fc06d1f4195909952476921",
+      "purpose": "GUID for the original DirectInput keyboard key object type."
+    },
+    {
+      "name": "directInputZAxisGUID_584050",
+      "address": "0x00584050",
+      "size": 16,
+      "sha256": "1642ef2d2976aca4f1abe63b804e2d6ad27782a0b3bf79594da5cd689b6c90ca",
+      "purpose": "GUID for the original DirectInput mouse Z axis."
+    },
+    {
+      "name": "directInputYAxisGUID_584060",
+      "address": "0x00584060",
+      "size": 16,
+      "sha256": "faea24cd1bd1ee77f233ed73d03065f3ecc2156ce686c10165e18ec40c60de2a",
+      "purpose": "GUID for the original DirectInput mouse Y axis."
+    },
+    {
+      "name": "directInputXAxisGUID_584070",
+      "address": "0x00584070",
+      "size": 16,
+      "sha256": "a6cfb77603eb9a1be30ad5f7bfb780d4ca9acaa90e21acc6279616df1ea85b01",
+      "purpose": "GUID for the original DirectInput mouse X axis."
+    },
+    {
+      "name": "directInputKeyboardTableAlignment_56E186",
+      "address": "0x0056E186",
+      "size": 10,
+      "sha256": "22e52bba61da8ad6732be550205a10b89a1bb3b0ea491be07de9294f0eb6f045",
+      "purpose": "INT3 alignment between the DirectInput creation thunk and keyboard descriptors.",
       "executable_section": true
     }
   ],

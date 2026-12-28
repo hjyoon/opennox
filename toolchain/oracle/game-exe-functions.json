@@ -76653,6 +76653,114 @@
       "size": 50,
       "sha256": "436cf427ea73ae7437dcc77006c5581deb1dbecaa4e87c76ad6ff8db039ca559",
       "purpose": "Releases the input settings animation and both windows, then calls the saved continuation."
+    },
+    {
+      "name": "selectAudioVoiceForKind_4878E0",
+      "address": "0x004878E0",
+      "size": 40,
+      "sha256": "a3fbb6e9d3b37278055a4f84ccdd60f339910b9586bba3c196cba37a2d92f523",
+      "purpose": "Selects an available voice and stops and marks the selected voice for the requested kind."
+    },
+    {
+      "name": "pauseAudioContextVoicesByKind_4879C0",
+      "address": "0x004879C0",
+      "size": 71,
+      "sha256": "953aec7feb378ed79575786039b3c71a7ac15cffbd44123ea5a228e228f12a9c",
+      "purpose": "Pauses playing voices in the context that match the requested kind, with minus one selecting all kinds."
+    },
+    {
+      "name": "resumeAudioContextVoicesByKind_487A10",
+      "address": "0x00487A10",
+      "size": 71,
+      "sha256": "a83f0a200fb050399548d094f7af189def102ad072717a74a279834203821aa1",
+      "purpose": "Resumes paused voices in the context that match the requested kind, with minus one selecting all kinds."
+    },
+    {
+      "name": "drawFadingMovingSpark_4B71A0",
+      "address": "0x004B71A0",
+      "size": 357,
+      "sha256": "78010e31d58602411b01c894ee5537d15e6e32ddad6e3b3cee776894cc97f5b7",
+      "purpose": "Advances a spark, removes an expired one and draws a glow and rectangle scaled by remaining lifetime within the viewport margin."
+    },
+    {
+      "name": "CountAvailableAudioPoolRecords_4BD320",
+      "address": "0x004BD320",
+      "size": 20,
+      "sha256": "d3b3d9342ad83c9b71e3199f840a920a1b0b1affc89145fe1b6cabdd863d80ff",
+      "purpose": "Counts the free records in the audio pool without changing the list."
+    },
+    {
+      "name": "clearAudioCacheSampleLoadedFlags_4BD450",
+      "address": "0x004BD450",
+      "size": 26,
+      "sha256": "b5eb3c10c18ba34ba709e0857939b32fc80c89d0c65a4d82787e8af5336adaa0",
+      "purpose": "Clears the loaded marker on every cached sample while leaving the list and reference counts intact."
+    },
+    {
+      "name": "refillAudioVoice_4BD8C0",
+      "address": "0x004BD8C0",
+      "size": 118,
+      "sha256": "d3821f3a48ea5a9ab9428b2f9738e558bbcaa3b6604853232bdb8ca1a524e571",
+      "purpose": "Dispatches the voice refill callback or advances to the next linked sample chunk."
+    },
+    {
+      "name": "restartAudioVoice_4BD940",
+      "address": "0x004BD940",
+      "size": 102,
+      "sha256": "4409fa6907d4f23b225997b9482a4c1b5e2200752f5107e601b65437d6df3ddf",
+      "purpose": "Updates the repeat count, selects the buffer and calls the restart notification and device procedure when applicable."
+    },
+    {
+      "name": "finishAudioVoice_4BD9B0",
+      "address": "0x004BD9B0",
+      "size": 67,
+      "sha256": "274d17888cf9b9774927bb11c5c01d25f4f00bb49224b6e8600ae8cfb3b6c1c9",
+      "purpose": "Clears the buffer, active flags and repeat count, resets the mix timers and forwards the finish callback result."
+    },
+    {
+      "name": "getAudioVoiceKindOverrideFlag_4BDA00",
+      "address": "0x004BDA00",
+      "size": 11,
+      "sha256": "471bdf31e8261ecd813c8e262404676325f8d60d5ef43c760e5487454a79ddbe",
+      "purpose": "Returns the voice's kind override flag as its original bit mask."
+    },
+    {
+      "name": "stopAudioVoiceAndSetKind_4BDA10",
+      "address": "0x004BDA10",
+      "size": 28,
+      "sha256": "a8e2cc0780ef2ecf5fa3ec4e668324390835e00b73c8c364cc968c6534b951a3",
+      "purpose": "Stores the requested voice kind, sets the override flag and stops the current playback.",
+      "direct_call_site": "0x004878FC"
+    },
+    {
+      "name": "resetAudioVoiceKindOverride_4BDA30",
+      "address": "0x004BDA30",
+      "size": 34,
+      "sha256": "da6f93be3bb9030eff0de0660c16912ebdf72288783e1e450c0145897cb9c85c",
+      "purpose": "Clears the override flag and resets a voice to the default kind when an override is present."
+    },
+    {
+      "name": "pauseAudioVoice_4BDAC0",
+      "address": "0x004BDAC0",
+      "size": 43,
+      "sha256": "1a24967db75e752f1d774bb22dba46b931fef108d54a0e1fbe2cc39ca5839c98",
+      "purpose": "Calls the device pause procedure for a playing voice and changes its playing flag to paused.",
+      "direct_call_site": "0x004879EC"
+    },
+    {
+      "name": "resumeAudioVoice_4BDAF0",
+      "address": "0x004BDAF0",
+      "size": 44,
+      "sha256": "fa72dc0f92b167ab31a8fcaa0dfa7cd62a483c056c78b589d29be561ee8bc8e3",
+      "purpose": "Calls the device resume procedure for a paused voice and changes its paused flag to playing.",
+      "direct_call_site": "0x00487A3C"
+    },
+    {
+      "name": "findNewestMonsterEscortTarget_50AA90",
+      "address": "0x0050AA90",
+      "size": 80,
+      "sha256": "8d2ffd97165878bedca9cd3c3025c2836b4c1d5e927cbfd75438931c601f5a4f",
+      "purpose": "Finds the newest escort action and returns its target after clearing a destroyed target reference."
     }
   ],
   "data": [

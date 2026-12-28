@@ -443,6 +443,33 @@ class MenuAnimationCallbackTest(unittest.TestCase):
         })
 
 
+class AudioVoiceCallbackTest(unittest.TestCase):
+    def test_voice_reset_follows_the_three_verified_procedure_fields(self):
+        base = 0x00404000
+        stores = [(base + 10 * i, offset) for i, offset in enumerate((0x114, 0x118, 0x11C))]
+        code = b"".join(
+            b"\xc7\x86" + struct.pack("<II", offset, base + 0x100 + 0x10 * i)
+            for i, offset in enumerate((0x114, 0x118, 0x11C, 0x120))
+        ) + b"\xc3"
+        digest = hashlib.sha256(code).hexdigest()
+        manifest = {"data": [], "functions": [{
+            "name": "reset_voice",
+            "address": f"0x{base:08X}",
+            "size": len(code),
+            "sha256": digest,
+        }]}
+        proof = (base + len(code), digest, stores)
+        with patch.dict(finder["AUDIO_VOICE_CALLBACK_WINDOWS"], {base: proof}, clear=True):
+            report = finder["EntrySearch"](CodeImage(base, code), manifest).report()
+        entries = {row["address"]: row["references"]["audio_voice_callbacks"]
+                   for row in report["entries"] if "audio_voice_callbacks" in row["references"]}
+        self.assertEqual(entries, {
+            "0x00404100": ["0x00404000"],
+            "0x00404110": ["0x0040400A"],
+            "0x00404120": ["0x00404014"],
+        })
+
+
 class StackExceptionFrameTest(unittest.TestCase):
     base = 0x00402000
 

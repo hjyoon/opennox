@@ -44,6 +44,11 @@ MENU_ANIMATION_CALLBACK_WINDOWS = {
     0x4AA715: (0x4AA74C, "781a29e6a76c6f702fa451b8a9f8106c29a9ed89279ea7832090deaf91c04fed", (0x4AA739, 0x4AA745)),
     0x4CB8CA: (0x4CB901, "5c0021fed8b8217a51e5e00427d544faf64dae7d1ef6fb625231ce6343c62874", (0x4CB8ED, 0x4CB8FA)),
 }
+# The voice reset installs refill, restart and completion procedures.
+AUDIO_VOICE_CALLBACK_WINDOWS = {
+    0x4BD7C0: (0x4BD7EB, "190c4453acb66acf323d26e4108af5a37d079be26a832d602f2035cba874ef55",
+               ((0x4BD7CC, 0x114), (0x4BD7D7, 0x118), (0x4BD7E1, 0x11C))),
+}
 VQA_DECODER_OPEN = 0x55A7B0
 VQA_DECODER_SETUP = 0x55FC50
 VQA_MOVIE_INITIALIZE = 0x557C70
@@ -1004,22 +1009,18 @@ class EntrySearch:
                 if self.add_entry(target, kind, site):
                     self.vqa_callback_installations[kind][site] = (offset, target)
 
-    def add_menu_animation_callbacks(self, call, reached):
-        proof = MENU_ANIMATION_CALLBACK_WINDOWS.get(call)
-        if proof is None:
-            return
-        end, digest, stores = proof
-        code = self.image.read(call, end - call)
+    def add_verified_callback_stores(self, kind, start, end, digest, stores, reached):
+        code = self.image.read(start, end - start)
         if code is None or hashlib.sha256(code).hexdigest() != digest:
             return
-        for site, offset in zip(stores, (0x30, 0x38)):
+        for site, offset in stores:
             insn = reached.get(site)
             if insn is None or insn.mnemonic != "mov":
                 continue
             dest, source = insn.operands
             if (dest.type == X86_OP_MEM and dest.size == 4 and dest.mem.base and not dest.mem.index and
                     not dest.mem.segment and dest.mem.disp == offset and source.type == X86_OP_IMM):
-                self.add_entry(source.imm & 0xFFFFFFFF, "menu_animation_callbacks", site)
+                self.add_entry(source.imm & 0xFFFFFFFF, kind, site)
 
     def vqa_installation_report(self, kind):
         return {
@@ -1254,6 +1255,8 @@ class EntrySearch:
                     self.indirect_slots.update(sources)
 
         self.record_vqa_buffer_allocator_calls(start, end, reached)
+        if audio_installation := AUDIO_VOICE_CALLBACK_WINDOWS.get(start):
+            self.add_verified_callback_stores("audio_voice_callbacks", start, *audio_installation, reached)
         vqa_installation = VQA_CALLBACK_INSTALLATIONS.get(start)
         westwood_event_table = WESTWOOD_EVENT_SINK_TABLES.get(start)
         if proof := VQA_CALLBACK_INSTALLATION_WINDOWS.get(start):
@@ -1285,8 +1288,10 @@ class EntrySearch:
                 self.add_entry(dest, "direct_calls", va)
                 if arguments := WINDOW_CALLBACK_ARGUMENTS.get(dest):
                     self.add_callback_arguments("window_callbacks", arguments, va, previous, branch_targets)
-                if dest == MENU_SLIDE_ANIMATION:
-                    self.add_menu_animation_callbacks(va, reached)
+                if dest == MENU_SLIDE_ANIMATION and (animation := MENU_ANIMATION_CALLBACK_WINDOWS.get(va)):
+                    limit, digest, sites = animation
+                    self.add_verified_callback_stores("menu_animation_callbacks", va, limit, digest,
+                                                      zip(sites, (0x30, 0x38)), reached)
                 if dest == VQA_MOVIE_INITIALIZE:
                     self.add_callback_arguments("vqa_surface_callbacks", VQA_SURFACE_CALLBACK_ARGUMENTS,
                                                 va, previous, branch_targets)
@@ -1406,6 +1411,7 @@ def main():
     print(f"Comparator callback addresses: {sum('comparison_callbacks' in row['references'] for row in entries)}")
     print(f"Plasma segment callback addresses: {sum('plasma_segment_callbacks' in row['references'] for row in entries)}")
     print(f"Menu animation callback addresses: {sum('menu_animation_callbacks' in row['references'] for row in entries)}")
+    print(f"Audio voice callback addresses: {sum('audio_voice_callbacks' in row['references'] for row in entries)}")
     print(f"Global callback addresses: {sum('global_callbacks' in row['references'] for row in entries)}")
     print(f"Initialized global callback addresses: {sum('initial_global_callbacks' in row['references'] for row in entries)}")
     print(f"Register-loaded global callback addresses: {sum('register_global_callbacks' in row['references'] for row in entries)}")

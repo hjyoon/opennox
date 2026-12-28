@@ -827,6 +827,14 @@ class WestwoodCOMInterfaceCallTest(unittest.TestCase):
             "0x0040500C": {"interface": "IChat", "object_slot": "0x005D57D0", "vtable_offset": 0x14},
         })
 
+    def test_vtable_load_can_follow_the_verified_receiver_push(self):
+        code = self.load_chat + bytes.fromhex("50 8B 08 FF 51 10 C3")
+        self.assertEqual(self.scan(code)["westwood_com_interface_calls"], {
+            "0x00405008": {"interface": "IChat", "object_slot": "0x005D57D0", "vtable_offset": 0x10},
+        })
+        bypass_push = self.load_chat + bytes.fromhex("74 01 50 8B 08 FF 51 10 C3")
+        self.assertEqual(self.scan(bypass_push)["westwood_com_interface_calls"], {})
+
     def test_ambiguous_or_untyped_dispatch_remains_unclassified(self):
         tails = (
             "8B 08 52 FF 51 10 C3",  # A different receiver.

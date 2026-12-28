@@ -639,6 +639,8 @@ def westwood_com_interface_call(insn, previous, branch_targets):
     if interface is None or method.disp > interface[1]:
         return None
     push = previous.get(insn.address)
+    if push is not None and push.address == load_insn.address:
+        push = previous.get(load_insn.address)
     if push is None or push.mnemonic != "push" or push.operands[0].type != X86_OP_REG or push.operands[0].size != 4:
         return None
     receiver = register_move_origin(push.operands[0].reg, push, previous, branch_targets)

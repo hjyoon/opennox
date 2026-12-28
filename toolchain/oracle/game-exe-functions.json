@@ -81990,12 +81990,54 @@
       }
     },
     {
+      "name": "westwoodRequestUserKick_40D5E0",
+      "address": "0x0040D5E0",
+      "size": 38,
+      "sha256": "da91158aa6c8454379b17b492f28b2e30ecf2e021ad64d91b34a18d516b20d09",
+      "purpose": "Forwards IChat::RequestUserKick when Westwood service calls are enabled and reports whether the HRESULT is successful."
+    },
+    {
+      "name": "westwoodRequestUserIP_40D610",
+      "address": "0x0040D610",
+      "size": 38,
+      "sha256": "2cbe59f080b55da4e1c8ff152aa2582984a0faaffbdd4d786352c339de528227",
+      "purpose": "Forwards IChat::RequestUserIP when Westwood service calls are enabled and reports whether the HRESULT is successful."
+    },
+    {
+      "name": "westwoodRequestUserLocale_40D640",
+      "address": "0x0040D640",
+      "size": 41,
+      "sha256": "b4b838de26c0e35ab81df83200da53bdcfe2352ae3acfc949eb26165f40247f3",
+      "purpose": "Forwards IChat::RequestUserLocale when Westwood service calls are enabled and reports whether the HRESULT is successful."
+    },
+    {
       "name": "sendWestwoodChatLocale_40D670",
       "address": "0x0040D670",
       "size": 41,
       "sha256": "8dbedd8a67259873b2589e73f430648269c3381cef8458d7b588bd25e28826c7",
       "purpose": "Sends the chosen locale ID through the enabled Westwood chat service.",
       "direct_call_site": "0x00449471"
+    },
+    {
+      "name": "westwoodRequestUserTeam_40D6A0",
+      "address": "0x0040D6A0",
+      "size": 41,
+      "sha256": "6014c190a718d7663eef622e7467a86f3b551b934687ed5dc1e3314ca040c99b",
+      "purpose": "Forwards IChat::RequestUserTeam when Westwood service calls are enabled and reports whether the HRESULT is successful."
+    },
+    {
+      "name": "westwoodRequestTeamAssignment_40D6D0",
+      "address": "0x0040D6D0",
+      "size": 41,
+      "sha256": "57856cddfa212e05aab6be8d5e11be06b75bddfb7c8bf524ddcb57a489babcd0",
+      "purpose": "Forwards IChat::RequestSetTeam when Westwood service calls are enabled and reports whether the HRESULT is successful."
+    },
+    {
+      "name": "westwoodGetGameTypeInfo_40D700",
+      "address": "0x0040D700",
+      "size": 63,
+      "sha256": "0640e33903c8c667132ceb06470d5d30109279dc6c3ac70069249595d830d3a2",
+      "purpose": "Forwards IChat::GetGametypeInfo when Westwood service calls are enabled and reports whether the HRESULT is successful."
     },
     {
       "name": "requestWestwoodFindUser_40D740",
@@ -82020,6 +82062,27 @@
       "sha256": "2eaeb8007ca89775f583cf0565a38be61e0e0fa2ff775e04c1b91c39d1286baf",
       "purpose": "Sends the stored Find and Page permission flags together.",
       "direct_call_site": "0x0041FFB1"
+    },
+    {
+      "name": "westwoodGetSquelch_40D800",
+      "address": "0x0040D800",
+      "size": 38,
+      "sha256": "632c6c62b53f112fd1585325c8abc6c315aa4372af12f989fa85cddf3ca5d40d",
+      "purpose": "Forwards IChat::GetSquelch when Westwood service calls are enabled and reports whether the HRESULT is successful."
+    },
+    {
+      "name": "westwoodSetChannelFilter_40D830",
+      "address": "0x0040D830",
+      "size": 38,
+      "sha256": "3c395502903442a4887488f53e8d41869e263c41c0c34061007c2acb6d4d1084",
+      "purpose": "Forwards IChat::SetChannelFilter when Westwood service calls are enabled and reports whether the HRESULT is successful."
+    },
+    {
+      "name": "westwoodRequestGameEnd_40D860",
+      "address": "0x0040D860",
+      "size": 33,
+      "sha256": "0b3175fac7b7dd4a5b7ef795a177a10df50eb4c6637d0b78171462674cf9b436",
+      "purpose": "Forwards IChat::RequestGameEnd when Westwood service calls are enabled and reports whether the HRESULT is successful."
     },
     {
       "name": "sendWestwoodChatFilter_40D890",
@@ -82433,6 +82496,20 @@
       "sha256": "952ff8c441f69e048f9d991af31163e9bc595a734468959f93d31a106051ffb6",
       "purpose": "Forwards a user record and text to the active Westwood private message method.",
       "direct_call_site": "0x0041F8D8"
+    },
+    {
+      "name": "westwoodRequestPrivateGameOptions_40D470",
+      "address": "0x0040D470",
+      "size": 43,
+      "sha256": "f330d09a42c14256d47716323eab356cf695f11de9883de88d2bccd59a861df3",
+      "purpose": "Forwards IChat::RequestPrivateGameOptions when Westwood service calls are enabled and reports whether the HRESULT is successful."
+    },
+    {
+      "name": "westwoodRequestPublicGameOptions_40D4A0",
+      "address": "0x0040D4A0",
+      "size": 38,
+      "sha256": "66a6810ac168382297937dfccf3c5c74f2ee1c7a029da4f397c316fec15eddc2",
+      "purpose": "Forwards IChat::RequestPublicGameOptions when Westwood service calls are enabled and reports whether the HRESULT is successful."
     },
     {
       "name": "sendWestwoodPublicAction_40D4D0",
@@ -83260,12 +83337,54 @@
       "direct_call_site": "0x0041D4D4"
     },
     {
+      "name": "westwoodRequestChannelBan_40D8C0",
+      "address": "0x0040D8C0",
+      "size": 46,
+      "sha256": "79f27dd29b41a27ffb45bf4e402d73152673697ba6710376514291e80f80c707",
+      "purpose": "Forwards IChat::RequestChannelBan when Westwood service calls are enabled and reports whether the HRESULT is successful."
+    },
+    {
+      "name": "westwoodGetGameTypeList_40D8F0",
+      "address": "0x0040D8F0",
+      "size": 41,
+      "sha256": "6e39c1265d47c6cb28392f403fe41dd8af1050daf42922dfb80e6a761696b700",
+      "purpose": "Forwards IChat::GetGametypeList when Westwood service calls are enabled and reports whether the HRESULT is successful."
+    },
+    {
+      "name": "westwoodGetHelpURL_40D920",
+      "address": "0x0040D920",
+      "size": 41,
+      "sha256": "1e2ba5a19b1065e6a82bd86ed1fdf9cc23f85026d86f1bab6428c52696891c02",
+      "purpose": "Forwards IChat::GetHelpURL when Westwood service calls are enabled and reports whether the HRESULT is successful."
+    },
+    {
       "name": "setWestwoodChatProductSKU_40D950",
       "address": "0x0040D950",
       "size": 41,
       "sha256": "57bb7ac47bf1b2e9dca2e452838a55b1bb55699e4e7d472fdd31de250119bedc",
       "purpose": "Passes the product SKU to the active chat service and converts its signed result to a boolean.",
       "direct_call_site": "0x0041D49B"
+    },
+    {
+      "name": "westwoodGetLobbyCount_40DA00",
+      "address": "0x0040DA00",
+      "size": 41,
+      "sha256": "f8f20de0177c49ddc42bb6397478f334e58879b2f38c47a6287e2ad9ad7d5e0f",
+      "purpose": "Forwards IChat::GetLobbyCount when Westwood service calls are enabled and reports whether the HRESULT is successful."
+    },
+    {
+      "name": "westwoodRequestRawMessage_40DA30",
+      "address": "0x0040DA30",
+      "size": 41,
+      "sha256": "fa3a48f3a850c432d9f37ed2e5b31ec9e173a5b45b2f707c83ad2924e1d06ada",
+      "purpose": "Forwards IChat::RequestRawMessage when Westwood service calls are enabled and reports whether the HRESULT is successful."
+    },
+    {
+      "name": "westwoodGetAttributeValue_40DA60",
+      "address": "0x0040DA60",
+      "size": 46,
+      "sha256": "37677e83d0c554fa3175d55cf18e51c7aadd1d4b1944311aeccd014204017630",
+      "purpose": "Forwards IChat::GetAttributeValue when Westwood service calls are enabled and reports whether the HRESULT is successful."
     },
     {
       "name": "setWestwoodChatServiceProperty_40DA90",
@@ -83814,6 +83933,20 @@
       "sha256": "d2a48f21c53fb728c3f6391c4e5997f2752d50d9bd4e8c5d96fd82f5720b74c6",
       "purpose": "Appends the localized leave notice when the active channel name is available.",
       "direct_call_site": "0x0040CA05"
+    },
+    {
+      "name": "westwoodSetExtendedChannelInfo_40DAC0",
+      "address": "0x0040DAC0",
+      "size": 41,
+      "sha256": "f745b9e2a7086291789d746b39b3a9dd5fb19c4aaf357bdd7adb23f4345a4ee5",
+      "purpose": "Forwards IChat::SetChannelExInfo when Westwood service calls are enabled and reports whether the HRESULT is successful."
+    },
+    {
+      "name": "westwoodStopAutomaticPing_40DAF0",
+      "address": "0x0040DAF0",
+      "size": 36,
+      "sha256": "fed5a5c6bbcfba65e27c76c424e267ef66f4e7592f1bbf8294910256384b524b",
+      "purpose": "Forwards IChat::StopAutoping when Westwood service calls are enabled and reports whether the HRESULT is successful."
     },
     {
       "name": "requestWestwoodPrivateTeamDetails_40DB20",

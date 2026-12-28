@@ -46114,6 +46114,14 @@
       "purpose": "Tail-jump to the collision hit pool reset during map cleanup."
     },
     {
+      "name": "resolveQueuedObjectCollisions_511850",
+      "address": "0x00511850",
+      "size": 76,
+      "sha256": "a7edb9218c7d9474e118dfbb46e97800ec19281f160a2abfff6ef84c5409c1dd",
+      "purpose": "Resets collision hits, performs five velocity and door substeps, drains the queue into the updatable list except for doors, and tail-dispatches the hits.",
+      "direct_call_site": "0x0051B43A"
+    },
+    {
       "name": "nox_xxx_updateObjectsVelocity_5118A0",
       "address": "0x005118A0",
       "size": 944,
@@ -54541,6 +54549,14 @@
       "direct_call_site": "0x0051181C"
     },
     {
+      "name": "isPendingCollisionQueueEmpty_537590",
+      "address": "0x00537590",
+      "size": 14,
+      "sha256": "f89b0837a7152af46493c1ea6e2c631284b31145d0eeb68e3c35ec503961d3d2",
+      "purpose": "Returns one when the pending collision head is null and zero otherwise.",
+      "direct_call_site": "0x00511870"
+    },
+    {
       "name": "RemovePendingCollisionEntry_5375A0",
       "address": "0x005375A0",
       "size": 107,
@@ -54555,6 +54571,14 @@
       "sha256": "a910cd17f03568cf0d9f65bffd78ddec769c92bfc9829b48baa26a60ef0e5f43",
       "purpose": "Checks object type and state, then links an eligible object into the pending collision queue.",
       "direct_call_site": "0x004E709C"
+    },
+    {
+      "name": "popPendingCollision_537700",
+      "address": "0x00537700",
+      "size": 55,
+      "sha256": "ba08fc13683a77f5808c083aeac1065b804aaa0384de527c568d36141f2d20e6",
+      "purpose": "Removes the first collision object, clears the tail on the last element, and clears its queued bit and link.",
+      "direct_call_site": "0x0051187A"
     },
     {
       "name": "FirstPendingCollisionObject_537740",
@@ -57214,11 +57238,12 @@
       "purpose": "Allocate 1,024 records on first use and reset the original collision buckets, record pool and head."
     },
     {
-      "name": "nox_xxx_collide_548740",
+      "name": "resolveCollisionHits_548740",
       "address": "0x00548740",
       "size": 240,
       "sha256": "332fd1641b07709dcab7582d49b68f2d14ba3852db45f3418bb69ad4545d2421",
-      "purpose": "dispatch collision hits and treat second value 6 as lava by calling the first object's damage callback with null source, null weapon, damage 2, type 12 before requeueing that object, through the next function boundary"
+      "purpose": "Dispatches wall, lava, and object collision records using the live callbacks and any requeue bookkeeping.",
+      "tail_jump_site": "0x00511897"
     },
     {
       "name": "queueDoorUpdate_548830",
@@ -90322,6 +90347,38 @@
       "size": 4,
       "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
       "purpose": "NOP alignment between verified original wall code and its adjacent entries.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_51189C",
+      "address": "0x0051189C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment between adjacent original collision routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_53758E",
+      "address": "0x0053758E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "NOP alignment between adjacent original collision routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_53759E",
+      "address": "0x0053759E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "NOP alignment between adjacent original collision routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_537737",
+      "address": "0x00537737",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment between adjacent original collision routines.",
       "executable_section": true
     }
   ],

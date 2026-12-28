@@ -95,9 +95,7 @@ func (runs *auxPCXRuns) fill_4C5B80(row []byte) error {
 			runs.value, runs.remaining = code, 1
 			if code&0xC0 == 0xC0 {
 				runs.remaining = int(code & 0x3F)
-				if runs.remaining == 0 {
-					return fmt.Errorf("empty auxiliary PCX run")
-				}
+				// GAME.EXE consumes the color byte even when the run is empty.
 				runs.value, err = runs.reader.ReadByte()
 				if err != nil {
 					return err

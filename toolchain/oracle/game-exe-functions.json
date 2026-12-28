@@ -30533,9 +30533,24 @@
     {
       "name": "decodeAuxPCXRun_4C5B80",
       "address": "0x004C5B80",
-      "size": 182,
-      "sha256": "3ad7e8a676dd872caf1ab766f773baa43a8d6e027cdd09aa0f5807728d1e5d42",
-      "purpose": "Decodes a PCX literal or run and preserves the unconsumed bytes when a run meets a plane boundary. PE32 file offset 0x0C5B80."
+      "size": 296,
+      "sha256": "8ec7562f95587fef11b15c7db3fe3ef305c087501693094dc079cd8cc2cf4089",
+      "purpose": "Return the next literal, bounded repeat or saved remainder for the current PCX row. When the repeat count is zero, still read its color and return success with no pixels.",
+      "direct_call_site": "0x004C5AC0"
+    },
+    {
+      "name": "splitAuxPCXRunAtRowBoundary_4C5C36",
+      "address": "0x004C5C36",
+      "size": 93,
+      "sha256": "03f4b78fe375aad863e0c950645f3be48213124e60686c365767f13166255528",
+      "purpose": "Return the repeat up to the current row's remaining width. Keep any excess count and the repeated color for the following row."
+    },
+    {
+      "name": "returnLiteralAuxPCXByte_4C5C93",
+      "address": "0x004C5C93",
+      "size": 21,
+      "sha256": "0d9b30e25bfbf4fba57a3f35bee4e79bd01cb9ff9b35777c9a90e27b30ed16df",
+      "purpose": "Write a run length of one and the literal byte, then return success."
     },
     {
       "name": "readAuxPCXPalette_4C5CB0",
@@ -68931,6 +68946,13 @@
       "direct_call_site": "0x00446DDF"
     },
     {
+      "name": "setSpriteFixedParameters_47D420",
+      "address": "0x0047D420",
+      "size": 87,
+      "sha256": "391ed6a70222f3829b57aa8d59473027ead620295b7d830a994463eaa12f5c2b",
+      "purpose": "Set the six supplied sprite parameter words in the original order after shifting them left by 16, then leave the parameter state pending for the next draw."
+    },
+    {
       "name": "PrepareVideoBagImageByEncoding_47D480",
       "address": "0x0047D480",
       "size": 63,
@@ -78303,6 +78325,13 @@
       "direct_call_site": "0x00401591"
     },
     {
+      "name": "writeFloorDiagnosticPPM_430F00",
+      "address": "0x00430F00",
+      "size": 310,
+      "sha256": "e8469205283321f0ec92917ddcfb47d8340264bdec8e45793dd94018b38669ad",
+      "purpose": "Name an indexed floor dump from the screenshot counter, increment the counter and emit the original P3 header and palette-expanded pixels. Report success or the file-open failure."
+    },
+    {
       "name": "initializeClientVideoAndFloor_431040",
       "address": "0x00431040",
       "size": 107,
@@ -81750,6 +81779,13 @@
       "size": 3,
       "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
       "purpose": "Returns zero from the registered restart slot without changing the sample."
+    },
+    {
+      "name": "readCalibratedWinMMJoystick_47D7A0",
+      "address": "0x0047D7A0",
+      "size": 232,
+      "sha256": "c7098eec2e79e5fd4fea2e2afdbd6de174ca5555f64657fda19bdbee8e398711",
+      "purpose": "Poll joyGetPosEx through the WINMM import at 0058131C, clear the coordinates and buttons for JOYERR_UNPLUGGED, or scale and invert the sampled axes using per-device calibration."
     },
     {
       "name": "UnacquireDirectInputMouseOnFocusLoss_47D890",
@@ -99523,6 +99559,54 @@
       "size": 15,
       "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
       "purpose": "NOP alignment between original dialog and window helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "displayRoutineAlignment_430EFB",
+      "address": "0x00430EFB",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment between original display and input helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "displayRoutineAlignment_431036",
+      "address": "0x00431036",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment between original display and input helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "displayRoutineAlignment_47D417",
+      "address": "0x0047D417",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment between original display and input helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "displayRoutineAlignment_47D477",
+      "address": "0x0047D477",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment between original display and input helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "displayRoutineAlignment_47D888",
+      "address": "0x0047D888",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment between original display and input helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "displayRoutineAlignment_4C5CA8",
+      "address": "0x004C5CA8",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment between original display and input helpers.",
       "executable_section": true
     }
   ],

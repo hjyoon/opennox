@@ -1,6 +1,7 @@
 package noxrender
 
 import (
+	"bytes"
 	"encoding/binary"
 	"encoding/json"
 	"image"
@@ -12,6 +13,30 @@ import (
 	"github.com/opennox/libs/noximage"
 	"github.com/opennox/libs/things"
 )
+
+func TestAuxPCXEmptyRunBeforeSplitRun(t *testing.T) {
+	data := make([]byte, auxPCXHeaderSize)
+	copy(data, []byte{10, 5, 1, 8})
+	binary.LittleEndian.PutUint16(data[8:], 1)
+	binary.LittleEndian.PutUint16(data[10:], 1)
+	data[65] = 3
+	binary.LittleEndian.PutUint16(data[66:], 2)
+	// GAME.EXE consumes the color of the empty run, then carries the
+	// next run across the RGB planes and into the second row.
+	data = append(data, 0xC0, 0xA5, 0xC8, 0x11, 0x22, 0x33, 0x44, 0x55)
+
+	got, err := decodeAuxPCX_4C57C0(bytes.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []byte{
+		0x11, 0x11, 0x11, 0xFF, 0x11, 0x11, 0x11, 0xFF,
+		0x11, 0x22, 0x44, 0xFF, 0x11, 0x33, 0x55, 0xFF,
+	}
+	if got.Bounds() != image.Rect(0, 0, 2, 2) || !bytes.Equal(got.Pix, want) {
+		t.Fatalf("auxiliary PCX returned %v pixels % x, want bounds (0,0)-(2,2) and % x", got.Bounds(), got.Pix, want)
+	}
+}
 
 func TestAuxPCXPaletteAndImageLifetime(t *testing.T) {
 	const width, height = 4, 3

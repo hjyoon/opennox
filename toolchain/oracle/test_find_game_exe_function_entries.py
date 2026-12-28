@@ -854,6 +854,46 @@ class RasterRegisterCallsTest(unittest.TestCase):
         self.assertEqual(self.analyze(bytes.fromhex("FF D0")), {})
 
 
+class RasterStackCallsTest(unittest.TestCase):
+    base = 0x00482000
+
+    def scan(self, call_slot=0x18, stale_digest=False):
+        start = self.base
+        store = b"\xc7\x44\x24\x18"
+        code = store + struct.pack("<I", start + 0x60)
+        code += b"\x75\x08" + store + struct.pack("<I", start + 0x80)
+        code += b"\xff\x54\x24\x18\xc3"
+        digest = hashlib.sha256(code).hexdigest()
+        manifest = {"functions": [{
+            "name": "gradient_caller", "address": f"0x{start:08X}",
+            "size": len(code), "sha256": digest,
+        }], "data": []}
+        if stale_digest:
+            digest = hashlib.sha256(code + b"\x90").hexdigest()
+        proof = (start + len(code), digest, ((start, 0x18), (start + 10, 0x18)),
+                 ((start + 18, call_slot),))
+        with patch.dict(finder["RASTER_STACK_CALLBACKS"], {start: proof}, clear=True):
+            return finder["EntrySearch"](CodeImage(start, code), manifest).report()
+
+    def test_reports_both_reviewed_wall_span_targets(self):
+        report = self.scan()
+        self.assertEqual(report["raster_stack_call_targets"],
+                         {"0x00482012": ["0x00482060", "0x00482080"]})
+        self.assertEqual(report["unresolved_indirect_sites"], {"0x00482012": "call"})
+        self.assertEqual(
+            {row["address"]: row["references"]["raster_stack_callbacks"] for row in report["entries"]
+             if "raster_stack_callbacks" in row["references"]},
+            {"0x00482060": ["0x00482000"], "0x00482080": ["0x0048200A"]},
+        )
+
+    def test_rejects_a_mismatched_call_slot_or_unreviewed_body(self):
+        for options in ({"call_slot": 0x2C}, {"stale_digest": True}):
+            with self.subTest(options=options):
+                report = self.scan(**options)
+                self.assertEqual(report["raster_stack_call_targets"], {})
+                self.assertFalse(any("raster_stack_callbacks" in row["references"] for row in report["entries"]))
+
+
 class WindowCallbackSetupTest(unittest.TestCase):
     def window_callbacks(self, store, *, declared=False):
         base = 0x00470000

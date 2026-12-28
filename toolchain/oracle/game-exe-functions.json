@@ -5324,11 +5324,11 @@
       "tail_jump_site": "0x00430BA5"
     },
     {
-      "name": "FloorLightCoefficientMask_430D40",
+      "name": "canUseFloorMMX_430D40",
       "address": "0x00430D40",
       "size": 17,
       "sha256": "dd07c7a66056a4e3c1274306e12c98ccba60507cfe5b327e7e10b99ba621a234",
-      "purpose": "Returns the light coefficient selection used by the floor renderer.",
+      "purpose": "Rejects MMX when the floor renderer disable flag is set. Otherwise tail-calls the processor capability test.",
       "direct_call_site": "0x00430CF2"
     },
     {
@@ -10491,7 +10491,8 @@
       "address": "0x00444D90",
       "size": 57,
       "sha256": "c6b608ebba1e21d27d0a3f28045e89e067f9fc74263ea633c147d9c418a24606",
-      "purpose": "Checks for CPU identification and the MMX feature used by the Auto Config probe."
+      "purpose": "Checks for CPU identification and the MMX feature used by the Auto Config probe.",
+      "tail_jump_site": "0x00430D4C"
     },
     {
       "name": "measureVideoProcessorMHz_444DD0",
@@ -22283,9 +22284,9 @@
     {
       "name": "drawTexturedFloorSpanScalar_480BE0",
       "address": "0x00480BE0",
-      "size": 774,
-      "sha256": "fdfab40c39ea98abb96bd7f3ef90280c72d473a4ce288a11914df10b2b6590e8",
-      "purpose": "Maps the source onto the terrain ring and copies the span or shades it using the full light coefficients. PE32 file offset 0x080BE0. The adjacent RGB555-to-RGB565 conversion callback begins at 00480EB0."
+      "size": 711,
+      "sha256": "6e6f5f6dce1835e6d1e2557f8d84a8fd4b11248c6be2a3c1e6afb167e15e8e6b",
+      "purpose": "Wraps the source in the terrain ring, copies unlit pixels, or shades with the full light coefficients. Ends before the alignment and packed-color span conversion callback."
     },
     {
       "name": "resetFloorStampPass_481410",
@@ -78070,6 +78071,20 @@
       "size": 13,
       "sha256": "9e5acc9aa9da0292749a26169189e188ca7a1324f26c1d33e19b946ba3336193",
       "purpose": "Inline AutoSave button branch from the escape menu switch. Tests the dead flag on the local player drawable and branches to the save request if alive."
+    },
+    {
+      "name": "toggleFloorSpanMMX_430E70",
+      "address": "0x00430E70",
+      "size": 80,
+      "sha256": "caa0d54a6e74828af2a09ecadcafa9c2b8654334accf9ecddaeef177574d57b4",
+      "purpose": "Switches the floor span and packed-color span pointers between the scalar and MMX implementations when the configured renderer supports MMX."
+    },
+    {
+      "name": "shadePackedColorSpanMMX_4805A0",
+      "address": "0x004805A0",
+      "size": 341,
+      "sha256": "80c16ef31810c505418433e71569aca8eb0bb6e7c59221e4498e765d12605a44",
+      "purpose": "Applies the three per-pixel channel ramps to RGB555 input with the current packed output format's masks and shifts. Installed in slot 009756C8 by the MMX renderer setup."
     }
   ],
   "data": [
@@ -90177,6 +90192,38 @@
       "size": 14,
       "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
       "purpose": "Original NOP alignment adjoining a verified body.",
+      "executable_section": true
+    },
+    {
+      "name": "floorRasterAlignment_430E6D",
+      "address": "0x00430E6D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "Original NOP alignment adjoining a raster routine.",
+      "executable_section": true
+    },
+    {
+      "name": "floorRasterAlignment_48059D",
+      "address": "0x0048059D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "Original NOP alignment adjoining a raster routine.",
+      "executable_section": true
+    },
+    {
+      "name": "floorRasterAlignment_4806F5",
+      "address": "0x004806F5",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "Original NOP alignment adjoining a raster routine.",
+      "executable_section": true
+    },
+    {
+      "name": "floorRasterAlignment_480EA7",
+      "address": "0x00480EA7",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "Original NOP alignment adjoining a raster routine.",
       "executable_section": true
     }
   ],

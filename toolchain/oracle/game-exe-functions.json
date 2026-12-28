@@ -61189,6 +61189,13 @@
       "purpose": "Resets the ending index DWORD at 005D304C to minus one. PE32 file offset 0x178E00."
     },
     {
+      "name": "getTelnetConsoleRunningState_5797E0",
+      "address": "0x005797E0",
+      "size": 6,
+      "sha256": "cba67ed85217e126ee9b13ef81726e4daf74613c8d4719b2d31018358cf6bd28",
+      "purpose": "Returns the running state recorded by the Telnet listener lifecycle."
+    },
+    {
       "name": "startTelnetConsole_5797F0",
       "address": "0x005797F0",
       "size": 56,
@@ -71095,6 +71102,54 @@
       "sha256": "7bf3ade8533805b0bc9354b09c0c6a6f4cec15fd805f742fea216a8ed6014594",
       "purpose": "Releases the connected and listener sockets owned by the Telnet console.",
       "direct_call_site": "0x00579839"
+    },
+    {
+      "name": "pollTelnetConsoleOnServerTick_578FC0",
+      "address": "0x00578FC0",
+      "size": 39,
+      "sha256": "73628247925a0f2136844ae26c6efe945df369922a37d6680a6196a939e8d8ab",
+      "purpose": "Checks the console listener and services the connected sessions from the server tick.",
+      "direct_call_site": "0x004D2659"
+    },
+    {
+      "name": "acceptPendingTelnetConnection_578FF0",
+      "address": "0x00578FF0",
+      "size": 401,
+      "sha256": "1d61b319b40976c274e24aec9eb6bec456887560054c80ea918b8cb747fc0efd",
+      "purpose": "Accepts an inbound socket when a console slot is free and initializes that connection.",
+      "direct_call_site": "0x00578FC9"
+    },
+    {
+      "name": "processTelnetClientLines_579190",
+      "address": "0x00579190",
+      "size": 447,
+      "sha256": "c8575934136b0a040d9713ba12fbfceeafaf28bf7bed8954f7cbde9952da6910",
+      "purpose": "Services complete console lines and the session state for each connected Telnet client.",
+      "tail_jump_site": "0x00578FE1"
+    },
+    {
+      "name": "closeTelnetClientSlot_579350",
+      "address": "0x00579350",
+      "size": 90,
+      "sha256": "bdb82ba1be3533ef5e1428ec5788325109f4635df585d7a1dd2a3906bdb44eb3",
+      "purpose": "Closes the socket for one occupied slot and clears the connection state.",
+      "direct_call_site": "0x00579290"
+    },
+    {
+      "name": "readTelnetClientLine_5793B0",
+      "address": "0x005793B0",
+      "size": 704,
+      "sha256": "8ec0c509c5ee44d031efa1d19b720466d33d3554e588f648cd7813abb74efa43",
+      "purpose": "Receives pending bytes for one console session, updates its input buffer and returns a complete line when present.",
+      "direct_call_site": "0x005791C8"
+    },
+    {
+      "name": "hasBufferedTelnetLine_579700",
+      "address": "0x00579700",
+      "size": 56,
+      "sha256": "0334057f8ff34104533731cbe326e6f76338a5d8b48f9d42c33fcdaa6ad421a0",
+      "purpose": "Searches the used input buffer for a line terminator starting at its current read cursor.",
+      "direct_call_site": "0x0057956D"
     },
     {
       "name": "HasLegacyTelnetConsoleClients_579740",
@@ -94016,6 +94071,22 @@
       "size": 5,
       "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
       "purpose": "Original NOP instructions in the executable section.",
+      "executable_section": true
+    },
+    {
+      "name": "telnetLineInputJumpTable_579670",
+      "address": "0x00579670",
+      "size": 16,
+      "sha256": "b51fef95e64214b95d01fef0f52701f75e212a1c6a98f6011009482107b5e678",
+      "purpose": "Four branches for the original console input states.",
+      "executable_section": true
+    },
+    {
+      "name": "telnetLineInputSelectorTable_579680",
+      "address": "0x00579680",
+      "size": 120,
+      "sha256": "8c2d9280ebf1cab7a4e89a7d67d247e26e1e1124b3c3b86d1688c5cd342c00b1",
+      "purpose": "Byte indices used by the console input branch.",
       "executable_section": true
     }
   ],

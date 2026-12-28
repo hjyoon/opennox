@@ -228,7 +228,7 @@ func createAudioDeviceContext_4871C0(devicePtr unsafe.Pointer, deviceSlot int32,
 	device.Contexts[deviceSlot] = audioContext
 	audioContext.Methods = device.Class.Methods
 	audioContext.Voices.init()
-	audioContext.Group.Init()
+	audioContext.MixTimers.Init()
 	audioContext.RefreshIntervalMillis = audioContextDefaultRefreshMillis
 	audioContext.RefreshCallback = audioCallbackIdentities[3]
 	if format != nil {
@@ -298,11 +298,11 @@ func refreshAudioContext_4873C0(contextPtr unsafe.Pointer) int32 {
 	if elapsedMillis > audioContext.PeakRefreshDeltaMillis {
 		audioContext.PeakRefreshDeltaMillis = elapsedMillis
 	}
-	audioContext.Group.Update()
+	audioContext.MixTimers.Update()
 	if audioContext.Master != nil {
 		audioContext.Master.Update()
 	}
-	mixTimersUpdated := audioContext.Master != nil && audioContext.Master.IsUpdated() || audioContext.Group.IsUpdated()
+	mixTimersUpdated := audioContext.Master != nil && audioContext.Master.IsUpdated() || audioContext.MixTimers.IsUpdated()
 	audioContext.LastRefreshMillis = nowMillis
 	for node := audioContext.Voices.first(); node != nil; {
 		next := node.next()
@@ -319,7 +319,7 @@ func refreshAudioContext_4873C0(contextPtr unsafe.Pointer) int32 {
 	if audioContext.Master != nil {
 		audioContext.Master.ClearUpdated()
 	}
-	audioContext.Group.ClearUpdated()
+	audioContext.MixTimers.ClearUpdated()
 	return 0
 }
 

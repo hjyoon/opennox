@@ -17960,12 +17960,33 @@
       "direct_call_site": "0x00486999"
     },
     {
+      "name": "readAudioBankSampleName_486A50",
+      "address": "0x00486A50",
+      "size": 34,
+      "sha256": "abc5d7136ddf3c62628b006c98dd88c5a330a7cff40b683dd234c8cc6cceccf2",
+      "purpose": "Return a pointer to the entry's sample-name field for an in-range signed index, or the static Invalid string."
+    },
+    {
+      "name": "readAudioBankPayloadSize_486A80",
+      "address": "0x00486A80",
+      "size": 30,
+      "sha256": "b71cceab4c44e5d193c48b818a32f826c8ccd4ab52a564b840f6875709b4f683",
+      "purpose": "Read the bank entry's payload byte count for an in-range signed index. Return zero for all other indices."
+    },
+    {
       "name": "ReadAudioBankPlaybackFormat_486AA0",
       "address": "0x00486AA0",
       "size": 99,
       "sha256": "8e4dd23416b8ee909a7eedc7523c90a4d9f8f9cac6dc72e6f4b6e571aacfb73b",
       "purpose": "Populate a playback format record from the selected audio bank entry's format, sample rate, and channels.",
       "direct_call_site": "0x004BD5C0"
+    },
+    {
+      "name": "storeAudioBankPCMFormat_486B10",
+      "address": "0x00486B10",
+      "size": 68,
+      "sha256": "41a1dabf7c138b28c7b72d7aa8fcdcbbd7a8b624076c0fa231e8ac4e99552785",
+      "purpose": "Copy the sample rate and replace the bank entry's format flags. Set the stereo and 16-bit PCM flags only for exactly two channels or two bytes per sample, respectively."
     },
     {
       "name": "SelectAudioBankSampleRead_486B60",
@@ -18096,6 +18117,13 @@
       "direct_call_site": "0x004870BB"
     },
     {
+      "name": "sumAudioDeviceContextLimits_487120",
+      "address": "0x00487120",
+      "size": 48,
+      "sha256": "2de211b017c8b9e0444ae8be2a54587c0b703501f3a7da935682872f5818cf18",
+      "purpose": "Enumerate the registered audio devices and add each context limit at device offset 0x14 using a 32-bit accumulator."
+    },
+    {
       "name": "AcquireAudioContext_487150",
       "address": "0x00487150",
       "size": 108,
@@ -18189,6 +18217,41 @@
       "sha256": "9e402c27aba80573495a9adda6555f82a365f4a8ae8afb546409e7c53b89b157",
       "purpose": "Remove the audio context node and finish the pending edit of the context list.",
       "direct_call_site": "0x00487686"
+    },
+    {
+      "name": "returnUnavailableAudioContextStatus_4876E0",
+      "address": "0x004876E0",
+      "size": 6,
+      "sha256": "b2b7978d5d548f0933fc054ba2e7657de5e245a5b800da344066a18f5387ad08",
+      "purpose": "Return the constant audio status 0x80040000 without reading or changing the context."
+    },
+    {
+      "name": "setRawAudioContextGainTarget_4876F0",
+      "address": "0x004876F0",
+      "size": 22,
+      "sha256": "b0a3be899cf5b27ad28207750157dd5fb82091c58725344c515860b0553d25ad",
+      "purpose": "Select raw mode and set the context gain timer's fixed-point target at context offset 0x58."
+    },
+    {
+      "name": "setInterpolatedAudioContextGainTarget_487710",
+      "address": "0x00487710",
+      "size": 22,
+      "sha256": "b44be981ed775ce52ebb4c4ead3d21d571cc074073283cdd7d81d498df9ead97",
+      "purpose": "Select interpolation and set the context gain target. Record the current clock when the timer begins from a settled value."
+    },
+    {
+      "name": "readAudioContextVoiceLimit_487730",
+      "address": "0x00487730",
+      "size": 11,
+      "sha256": "5b33c05d8c5b085fb9c09964fb65471816d0aba95e0b7c68e3b658071a02ba59",
+      "purpose": "Return the context's voice limit from offset 0xC4."
+    },
+    {
+      "name": "readAudioContextVoiceCount_487740",
+      "address": "0x00487740",
+      "size": 11,
+      "sha256": "fb0317481a461ee37b308625a3f6ddf10eaf98813ea5637203d108c754145da5",
+      "purpose": "Return the context's current voice count from offset 0xC0."
     },
     {
       "name": "CreateAudioContextVoice_487750",
@@ -99608,6 +99671,77 @@
       "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
       "purpose": "NOP alignment between original display and input helpers.",
       "executable_section": true
+    },
+    {
+      "name": "audioHelperAlignment_486A72",
+      "address": "0x00486A72",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment after an original audio helper.",
+      "executable_section": true
+    },
+    {
+      "name": "audioHelperAlignment_486A9E",
+      "address": "0x00486A9E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "NOP alignment after an original audio helper.",
+      "executable_section": true
+    },
+    {
+      "name": "audioHelperAlignment_486B54",
+      "address": "0x00486B54",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment after an original audio helper.",
+      "executable_section": true
+    },
+    {
+      "name": "audioHelperAlignment_4876E6",
+      "address": "0x004876E6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment after an original audio helper.",
+      "executable_section": true
+    },
+    {
+      "name": "audioHelperAlignment_487706",
+      "address": "0x00487706",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment after an original audio helper.",
+      "executable_section": true
+    },
+    {
+      "name": "audioHelperAlignment_487726",
+      "address": "0x00487726",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment after an original audio helper.",
+      "executable_section": true
+    },
+    {
+      "name": "audioHelperAlignment_48773B",
+      "address": "0x0048773B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment after an original audio helper.",
+      "executable_section": true
+    },
+    {
+      "name": "audioHelperAlignment_48774B",
+      "address": "0x0048774B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment after an original audio helper.",
+      "executable_section": true
+    },
+    {
+      "name": "invalidAudioBankSampleName_5ACDD0",
+      "address": "0x005ACDD0",
+      "size": 8,
+      "sha256": "4bb80964c486dda104bf298294467ed9250c54974cf898fa55d34d2e6538616a",
+      "purpose": "Invalid sample name string returned for an index outside the original audio bank."
     }
   ],
   "jump_continuations": [

@@ -115,7 +115,7 @@ type AudioContextNative struct {
 	DeviceSlot                          int32              // PE32 +0x18, index within the owning device.
 	Reserved1C                          uint32             // PE32 +0x1C.
 	ReservedFormat20, PlaybackFormat    [7]uint32          // PE32 +0x20 and +0x3C.
-	Group                               timer.TimerGroup   // PE32 +0x58, context mix timers.
+	MixTimers                           timer.TimerGroup   // PE32 +0x58, gain, playback rate and pan. 004876F0 and 00487710 set the gain target.
 	Master                              *timer.TimerGroup  // PE32 +0xB8.
 	GlobalIndex, VoiceCount, VoiceLimit int32              // PE32 +0xBC, +0xC0 and +0xC4.
 	Voices                              audioNativeLink    // PE32 +0xC8.

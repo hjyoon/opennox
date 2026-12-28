@@ -174,7 +174,7 @@ func mixAudioVoiceTimers_4BD840(voicePtr unsafe.Pointer) {
 	if voice.Master != nil {
 		voice.Mixed.Mix(voice.Master)
 	}
-	voice.Mixed.Mix(&voice.Context.Group)
+	voice.Mixed.Mix(&voice.Context.MixTimers)
 	if voice.Context.Master != nil {
 		voice.Mixed.Mix(voice.Context.Master)
 	}

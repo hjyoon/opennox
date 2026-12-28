@@ -9811,6 +9811,14 @@
       "direct_call_site": "0x0040B040"
     },
     {
+      "name": "MenuOrHostLoopDisabled_43DEA0",
+      "address": "0x0043DEA0",
+      "size": 14,
+      "sha256": "f3fe234bc9063bb932ac8901deb3e0a901bf7bac5df5f2ad3d3fe32f8f7fffe4",
+      "purpose": "Report whether the original shared menu or host loop enable word is zero.",
+      "direct_call_site": "0x004D2A57"
+    },
+    {
       "name": "ChangeClientMap_43DEB0",
       "address": "0x0043DEB0",
       "size": 750,
@@ -31566,6 +31574,90 @@
       "size": 5,
       "sha256": "277a7e3b53d0c0585e03f925d1a5d1eec629640f57b95ff153f5c9aa75998a7d",
       "purpose": "the exact decoded direct rel32 call instruction targeting the player flag-class inventory drop at 004EDD70"
+    },
+    {
+      "name": "ResetPlayerReadinessAndTeamRequestsBeforeMapLoad_4D287C",
+      "address": "0x004D287C",
+      "size": 10,
+      "sha256": "40d44aa420e5b0350e462349b4b014e528ed1ee22dcc882212e8b27fdd16f1fe",
+      "purpose": "Clear map readiness and pending team join requests before changing the server map."
+    },
+    {
+      "name": "ReassignEligibleTeamsBeforeMapLoad_4D2886",
+      "address": "0x004D2886",
+      "size": 74,
+      "sha256": "d0dd627efbeb118cdf2fa0b61ecf53ddf807053230c3aa8e28ba1c01691e2f7f",
+      "purpose": "Apply automatic team assignment when the gameplay and match flags allow it."
+    },
+    {
+      "name": "FinishOutgoingWOLQuestMapStats_4D28D0",
+      "address": "0x004D28D0",
+      "size": 49,
+      "sha256": "1dc8b7fedd3277e264ab0187c5b85875b2e4dc51f79d76668d562df3f3918d35",
+      "purpose": "Finish the current Quest map's statistics in the eligible Westwood connection mode."
+    },
+    {
+      "name": "LoadNextServerMapWhileServicingAudio_4D2901",
+      "address": "0x004D2901",
+      "size": 49,
+      "sha256": "06dd2d38656e89e9c139d3ee0bffa87aad17eb0f3e9fdadbd1cd1c1754fbfb6f",
+      "purpose": "Set map I/O state, service the audio device, load the next map and clear map I/O state."
+    },
+    {
+      "name": "ReportFailedServerMapTransition_4D2932",
+      "address": "0x004D2932",
+      "size": 117,
+      "sha256": "30ab1c03f3af52e68bd19817477f30804855ce9f058ab47d84c44a250254e099",
+      "purpose": "Broadcast the localized map access failure, report it through the platform callback and stop the menu or host loop."
+    },
+    {
+      "name": "AnnounceLoadedServerMapNameAndCRC_4D29A7",
+      "address": "0x004D29A7",
+      "size": 40,
+      "sha256": "04b61dc47534933864dea1800ad63407904ec36b7820513760b21c06f4d8c734",
+      "purpose": "Format the loaded map filename and announce it with its checksum."
+    },
+    {
+      "name": "PublishWOLRulesAndClearChatLadderState_4D29CF",
+      "address": "0x004D29CF",
+      "size": 84,
+      "sha256": "80663c89a155c4339af2194822df76ff084b537226530ddf67e219b4d9850083",
+      "purpose": "Publish the rules and clear applicable ladder state for the Westwood chat map."
+    },
+    {
+      "name": "StartWOLMapStatsAndRequestLadders_4D2A23",
+      "address": "0x004D2A23",
+      "size": 20,
+      "sha256": "8993d642e6f06732c3a5dd1cf4434b3512e76124e6de0b195db0955a3be3fe1d",
+      "purpose": "Start the new Westwood match statistics, request its ladders and record the report frame."
+    },
+    {
+      "name": "CloseServerOptionsAfterMapAnnouncement_4D2A37",
+      "address": "0x004D2A37",
+      "size": 12,
+      "sha256": "1cf80486331e82fc0a77a20b7761a08e4b62b1160bcc2b05bd5dcb4dc80ffcd6",
+      "purpose": "Close the server options and finish the current tick through the map argument cleanup."
+    },
+    {
+      "name": "TickRunningMatchAndReceiveClientPackets_4D2A43",
+      "address": "0x004D2A43",
+      "size": 33,
+      "sha256": "36d241017f40ec6876c45914402a7854785a8b5d835b758bb9b784f0d9903c35",
+      "purpose": "Update match state, receive remote and host client messages and check whether the server loop has stopped."
+    },
+    {
+      "name": "ServiceServerMapAndTransferQueues_4D2A64",
+      "address": "0x004D2A64",
+      "size": 33,
+      "sha256": "3e73c1888549133ba64b193af8231a2b0976b890919af304cd8014d0bab3ba01",
+      "purpose": "Process permitted map transfers and transfer timeouts before checking the pause state."
+    },
+    {
+      "name": "UpdateWorldRespawnsAndQuestSpawns_4D2A85",
+      "address": "0x004D2A85",
+      "size": 37,
+      "sha256": "8ab9da17bffe59aa54ed18b2b11844e2f2a9d6f13f74588c713820acac83132d",
+      "purpose": "Update world objects and item respawns and service the Quest spawn registry and difficulty."
     },
     {
       "name": "nox_xxx_spellBookReact_4FCB70_call_4D2AAA",
@@ -76131,6 +76223,27 @@
       "purpose": "Plays the original checkbox action sound and returns the handled event result."
     },
     {
+      "name": "RunMatchTimersVotesAndObjectDeletion_4D2AB4",
+      "address": "0x004D2AB4",
+      "size": 15,
+      "sha256": "2e0bd48dd9097127700baa27bd55bef473b95fef6e68918481646779a9e31d32",
+      "purpose": "Run due script timers, update votes and retire deleted world objects."
+    },
+    {
+      "name": "ServiceConnectionsAndPublishPendingWorldObjects_4D2AC3",
+      "address": "0x004D2AC3",
+      "size": 50,
+      "sha256": "3634635d3633cfefb9fe81caee2f0a57de164a1a704b6251ec86c6d653ffff2b",
+      "purpose": "Update player connections, publish pending objects and run periodic object catalog validation."
+    },
+    {
+      "name": "FlushPeriodicWOLGameStats_4D2AF5",
+      "address": "0x004D2AF5",
+      "size": 85,
+      "sha256": "1d473ab67c8a0438b33568244ca70a21859b027a8a5474e9666dbb587e386651",
+      "purpose": "Flush the original periodic online report in the eligible connection mode and update its frame slot."
+    },
+    {
       "name": "FinishServerTickAfterMapArgumentCleanup_4D2B4A",
       "address": "0x004D2B4A",
       "size": 3,
@@ -96672,6 +96785,14 @@
       "sha256": "2d061d068dd9d62b9cbfc1ae76f85d9f847ad7c321208902bb96799491f7dabf",
       "purpose": "Select the internal destination for Win32 message numbers 0x02 through 0x100.",
       "executable_section": true
+    },
+    {
+      "name": "menuOrHostLoopRoutineAlignment_43DEAE",
+      "address": "0x0043DEAE",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "NOP alignment after the original loop state query.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [
@@ -96939,6 +97060,15 @@
         "0x004451EB"
       ],
       "purpose": "Consume the movie mouse handler's argument and forward the message inside the existing window procedure."
+    },
+    {
+      "name": "ResumeServerTickAfterMapOptionsClose_4D2B4A",
+      "address": "0x004D2B4A",
+      "sites": [
+        "0x004D2A1E",
+        "0x004D2A3E"
+      ],
+      "purpose": "Discard the server options argument and continue shared server tick completion."
     }
   ],
   "allow_overlapping_ranges": true

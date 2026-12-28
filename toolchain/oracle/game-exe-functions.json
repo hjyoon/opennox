@@ -75124,6 +75124,245 @@
       "size": 198,
       "sha256": "717f81b80df555a6da9ce7417f17dae15f0a136da4f4bf8e86bed3099ab93b25",
       "purpose": "Joins separate low and high index bytes and draws codebook blocks or solid colors into alternating rows for mode 1."
+    },
+    {
+      "name": "enqueueWestwoodPatchDownloadComplete_40DBB0",
+      "address": "0x0040DBB0",
+      "size": 37,
+      "sha256": "f8579282df9259df500a7f50a94175471ceba04f80283ea6807470c35b95b4bb",
+      "purpose": "Clears the four transfer progress values and appends completion event 16 to the current state queue."
+    },
+    {
+      "name": "enqueueWestwoodPatchDownloadError_40DBE0",
+      "address": "0x0040DBE0",
+      "size": 47,
+      "sha256": "a0ec27d3321bfba9c287a0216b32c72108531fe3231edb4a59a9dc7e727186b1",
+      "purpose": "Clears transfer progress, stores the download error and appends event 17 to the current state queue."
+    },
+    {
+      "name": "enqueueWestwoodPatchDownloadProgress_40DC10",
+      "address": "0x0040DC10",
+      "size": 58,
+      "sha256": "964f30e3007c529c2bef9083ca2b95f1248e34dbc3260e1666474d51f4b8cad3",
+      "purpose": "While service calls are enabled, stores four progress values and appends transfer event 18."
+    },
+    {
+      "name": "finishWestwoodPatchDownloadService_40DC70",
+      "address": "0x0040DC70",
+      "size": 21,
+      "sha256": "cf1a6727596f8b6fe5d25ca32c9cd384226b3c433d74ea23245772a117e238cf",
+      "purpose": "Calls the transfer service's finish method after the pending list is empty and reports a nonnegative service result.",
+      "direct_call_site": "0x0041DC75"
+    },
+    {
+      "name": "startWestwoodPatchDownloadService_40DC90",
+      "address": "0x0040DC90",
+      "size": 51,
+      "sha256": "b8f3ead89091af712fa4bc8209d7539731cef21f7b14f17b5b6dca615e9ee7a3",
+      "purpose": "Forwards the pending transfer parameters to the transfer service's start method and reports a nonnegative service result.",
+      "direct_call_site": "0x0041DC58"
+    },
+    {
+      "name": "pumpWestwoodPatchDownloadService_40DCD0",
+      "address": "0x0040DCD0",
+      "size": 33,
+      "sha256": "893a66c6f6ccf143c4731867838f6c84a13b9f953498dcf462207024013f9626",
+      "purpose": "Pumps the transfer service when service calls are enabled and reports a nonnegative service result.",
+      "direct_call_site": "0x0041DDA0"
+    },
+    {
+      "name": "requestWestwoodAccountRegistration_40DFE0",
+      "address": "0x0040DFE0",
+      "size": 51,
+      "sha256": "8014c7211e2a98ae49ac7ebda684c2daabbdf2c54ecc576c99c5da0da818c916",
+      "purpose": "Forwards the registration form request to the external service and reports a nonnegative service result.",
+      "direct_call_site": "0x00468750"
+    },
+    {
+      "name": "requestWestwoodRegistrationAgeCheck_40E020",
+      "address": "0x0040E020",
+      "size": 41,
+      "sha256": "bae7c71be6719bb351b63f262ee18841a2eb7da492f0fc795b303338a80d2259",
+      "purpose": "Forwards the registration age-check request to the external service and reports a nonnegative service result.",
+      "direct_call_site": "0x0046869F"
+    },
+    {
+      "name": "showWestwoodServiceError_41D1D0",
+      "address": "0x0041D1D0",
+      "size": 545,
+      "sha256": "a0459e54e69e651fc7e191ba1ba653f42bb58c5635e51a7ba7bc5c7fe7906fb1",
+      "purpose": "Looks up the service error heading and body, closes the progress dialog and routes to the login or standalone error presentation.",
+      "direct_call_site": "0x0041E2B7"
+    },
+    {
+      "name": "appendWestwoodLobbyServiceError_41DAC0",
+      "address": "0x0041DAC0",
+      "size": 165,
+      "sha256": "20a7ae70c0b2a5f0f753e36e00608b24796ef1419a04c8149d768aec79f192f4",
+      "purpose": "Resolves a service result into localized lobby text and appends it when present.",
+      "direct_call_site": "0x0041E028"
+    },
+    {
+      "name": "processWestwoodDirectoryEvents_41DB90",
+      "address": "0x0041DB90",
+      "size": 286,
+      "sha256": "a10a82e6fefd5f58861a51af76ff0f0cdb74caf887abe4504a18678e70af73f5",
+      "purpose": "Drains directory events to request listings, show server selection, advance patch transfers or resume sign-in, then pumps the chat service."
+    },
+    {
+      "name": "dequeueWestwoodStateEvent_41DCC0",
+      "address": "0x0041DCC0",
+      "size": 70,
+      "sha256": "48899ecf57d2c45f2e7328068cd15319db8b74ef4cf8f183f98fbd186e79ef6a",
+      "purpose": "Returns the oldest WORD event and shifts remaining events toward the queue head. For an absent or empty queue, returns the state argument.",
+      "direct_call_site": "0x0041DBC0"
+    },
+    {
+      "name": "drainWestwoodSignInEvents_41DD10",
+      "address": "0x0041DD10",
+      "size": 35,
+      "sha256": "3f3f0f238dbb11aa9ca547812b5d09ec8d431c071fc1c304e218d541b406a5b5",
+      "purpose": "Consumes the queued sign-in state events without dispatching them."
+    },
+    {
+      "name": "processWestwoodPatchTransferEvents_41DD40",
+      "address": "0x0041DD40",
+      "size": 107,
+      "sha256": "4d2f39730c1be1985f58c473c88979a0fa3109f733072b2627bb8c097f078604",
+      "purpose": "Handles complete, error and progress events, advances the Westwood state and pumps the download service."
+    },
+    {
+      "name": "processWestwoodRegistrationEvents_41DDB0",
+      "address": "0x0041DDB0",
+      "size": 308,
+      "sha256": "307e8aaae2618e6a04c4e87d47bd384db29a0a94f578fa5361d155adfcdeafbb",
+      "purpose": "Drains registration reply and service events into the age-check, consent and account registration panels, then pumps the chat service."
+    },
+    {
+      "name": "processWestwoodChatLobbyEvents_41DFC0",
+      "address": "0x0041DFC0",
+      "size": 134,
+      "sha256": "53b8eb65bb8d1ffd66bfd27ce557fcd07bba41bfb3151b63e5fbb79898b7db9a",
+      "purpose": "Dispatches queued lobby text, channel list and roster changes, service notices and channel departures before pumping the chat service."
+    },
+    {
+      "name": "processWestwoodChatConnectionEvents_41E080",
+      "address": "0x0041E080",
+      "size": 74,
+      "sha256": "8bf63b961ffc6d96c99c4ea0354ada67a9ff2de42e87e17e999aa5ad0e767fc8",
+      "purpose": "Handles lobby connection notices and changes to the chat state when the connection is ready, then pumps the chat service."
+    },
+    {
+      "name": "processWestwoodGameLobbyEvents_41E0D0",
+      "address": "0x0041E0D0",
+      "size": 118,
+      "sha256": "bffe2115d794c5e23adef490cc8cb3a54ae670da0c4c250962fe3608bb871dac",
+      "purpose": "Dispatches the game lobby's list request and list update, join continuation and handled failure events."
+    },
+    {
+      "name": "processWestwoodChatDisconnectEvents_41E170",
+      "address": "0x0041E170",
+      "size": 51,
+      "sha256": "ad65e22bb682ea5ea6ebeabcef21305d9c2bc4773e9134b13b988323307111ac",
+      "purpose": "Dispatches the disconnect-complete notice and continues pumping the chat service."
+    },
+    {
+      "name": "processWestwoodServiceErrorEvents_41E1B0",
+      "address": "0x0041E1B0",
+      "size": 86,
+      "sha256": "cd03465201c45c35661adaa0b7060953ef2c0862ef9083ff5ef591117e079a1b",
+      "purpose": "Routes queued service failures to standalone or login error display and handles the return to the login screen."
+    },
+    {
+      "name": "copyWestwoodPendingPatchRecords_41E4D0",
+      "address": "0x0041E4D0",
+      "size": 77,
+      "sha256": "a7103d14938fc69ba864924de0a379ec5486bc74ff62b34430b4df86bc3a7be2",
+      "purpose": "Copies the 0x2D4-byte patch descriptors into an owned list in source order, skipping unsuccessful allocations.",
+      "direct_call_site": "0x0040C156"
+    },
+    {
+      "name": "takeWestwoodNextPatchRecord_41E520",
+      "address": "0x0041E520",
+      "size": 19,
+      "sha256": "9f31b8c05a55ad6f8ee62a0a645ea6b7f666c5911c405a2a2d2a45986f637475",
+      "purpose": "Returns the head of the pending patch list and advances the head through the descriptor link.",
+      "direct_call_site": "0x0041DBEE"
+    },
+    {
+      "name": "hasWestwoodPendingPatches_41E540",
+      "address": "0x0041E540",
+      "size": 14,
+      "sha256": "70138ad393b42cec430e424f708c36f79aad36f8851b5f9c5a9cacf4e78ce922",
+      "purpose": "Reports whether another patch descriptor remains.",
+      "direct_call_site": "0x004682F5"
+    },
+    {
+      "name": "storeWestwoodPatchTransferProgress_41E560",
+      "address": "0x0041E560",
+      "size": 39,
+      "sha256": "9bac5b5d3d3ead1804333485d9979f379360eb54f87c05ed919dd7e2a08489a4",
+      "purpose": "Stores the four DWORD progress arguments in the shared transfer status.",
+      "direct_call_site": "0x0040DC2D"
+    },
+    {
+      "name": "readWestwoodPatchTransferProgress_41E590",
+      "address": "0x0041E590",
+      "size": 48,
+      "sha256": "4aaef8253e02a1302da3f0e661c0ae38dd9f7be199a6ce2cfc77503b9e3f7bd1",
+      "purpose": "Copies four DWORD transfer progress values into the caller's output locations.",
+      "direct_call_site": "0x004681B6"
+    },
+    {
+      "name": "setWestwoodPatchTransferError_41E5C0",
+      "address": "0x0041E5C0",
+      "size": 10,
+      "sha256": "9f5d41f54be6eff97abc2eb28ca57d183f12cbafe87cfdcf9ea2dacaaf286f61",
+      "purpose": "Stores the transfer error used by the patch error text lookup.",
+      "direct_call_site": "0x0040DBF2"
+    },
+    {
+      "name": "westwoodPatchTransferErrorText_41E5D0",
+      "address": "0x0041E5D0",
+      "size": 209,
+      "sha256": "ca90152258f6a418c771899564b3f4148ff0c9331c8e47fde7202b65fc396917",
+      "purpose": "Selects the localized transfer error text from the last download error, with a fallback for unknown values.",
+      "direct_call_site": "0x0046835A"
+    },
+    {
+      "name": "westwoodLoginErrorHelpURL_44A520",
+      "address": "0x0044A520",
+      "size": 52,
+      "sha256": "1fc0327388591fb81ba2324a10014c1b7392c98fcc1d8c5148b2c40b5060d49a",
+      "purpose": "Returns the help URL pointer for a known login error code or the default pointer.",
+      "direct_call_site": "0x0044AEC2"
+    },
+    {
+      "name": "handleWestwoodSavedPasswordEditEvent_44AAD0",
+      "address": "0x0044AAD0",
+      "size": 88,
+      "sha256": "2843025ad9e595414b5e172b734285c8f397239cfd88969cd5502537f95a97df",
+      "purpose": "Clears the saved-entry marker on a key event, updates the field when the marker was active and forwards the event to the normal editor.",
+      "window_callback_registration": {
+        "push_site": "0x0044A774",
+        "call_site": "0x0044A77F"
+      }
+    },
+    {
+      "name": "showWestwoodLoginServiceError_44AFB0",
+      "address": "0x0044AFB0",
+      "size": 71,
+      "sha256": "ed1787238a8a0f8806b49d1a3eab6c702896d64e8d6b07b6c51a12b60f40fc3a",
+      "purpose": "Shows the login service error dialog, enabling the help button for supported errors and retaining the numeric error code.",
+      "direct_call_site": "0x0041D3D1"
+    },
+    {
+      "name": "westwoodLauncherServerName_4A7F10",
+      "address": "0x004A7F10",
+      "size": 6,
+      "sha256": "15001dcd8da4a6d0e90334f980fb28d2d0204fcaf7e0f3f5030d99bd6fa1471c",
+      "purpose": "Returns the launcher-supplied server name buffer used to match a row in the Westwood server picker.",
+      "direct_call_site": "0x004495B7"
     }
   ],
   "data": [
@@ -86575,6 +86814,138 @@
       "sha256": "9d4e253e8055694261f51fdbdac81ccea9cef3b297b86ca64bfc99c3c5db1332",
       "purpose": "Six original OK control targets ordered by registration stage.",
       "executable_section": true
+    },
+    {
+      "name": "westwoodServiceErrorBranches_41D3F4",
+      "address": "0x0041D3F4",
+      "size": 48,
+      "sha256": "7e86308cef7dd47c8d71d4156746022cb48c7872e457111f1dfe2cbbbff15a9c",
+      "purpose": "Twelve localized service-error branches, indexed by the corresponding selector bytes.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodServiceErrorSelectors_41D424",
+      "address": "0x0041D424",
+      "size": 19,
+      "sha256": "e45ff40d2fcc542f2eca6761f23a54f5ab0cd2e48e0610ebe49315072b258bb0",
+      "purpose": "Selector for each of the nineteen contiguous service status codes accepted by the main display switch.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodLobbyServiceErrorBranches_41DB68",
+      "address": "0x0041DB68",
+      "size": 24,
+      "sha256": "f2c70338d8c4e29831158d596fe179cb9c428cfcb18a642e0028001e379e76c9",
+      "purpose": "Six message selections for original lobby service failures.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodLobbyServiceErrorSelectors_41DB80",
+      "address": "0x0041DB80",
+      "size": 13,
+      "sha256": "c2ff7996d406615e5b64897f43aef4e617dd0a0e82921618d17a45982fd91705",
+      "purpose": "Selector for each of the thirteen service codes tested by the lobby error switch.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodDirectoryEventBranches_41DCB0",
+      "address": "0x0041DCB0",
+      "size": 16,
+      "sha256": "75992836a320e59ad9fac1e07be01824f926e7555781df6828429e53c1996a19",
+      "purpose": "Four event targets for the request, list, pending patch and sign-in branches.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodRegistrationEventBranches_41DEE4",
+      "address": "0x0041DEE4",
+      "size": 16,
+      "sha256": "1b8f6c045d20075f38b854f0337382a5ba78338ee7529b243e7641df71101a66",
+      "purpose": "Four targets for the registration service's reply and status event switch.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodRegistrationEventSelectors_41DEF4",
+      "address": "0x0041DEF4",
+      "size": 18,
+      "sha256": "ac2aa790b328f38402241822af84c977b3f0bb58206123b42bfe25d147a8b236",
+      "purpose": "Eighteen event selectors for registration events 3 through 20.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodRegistrationErrorBranches_41DF08",
+      "address": "0x0041DF08",
+      "size": 20,
+      "sha256": "549e4a1504e43123d8769365277740eaf6dff95f8461a63b5ed51d75efa93d14",
+      "purpose": "Five branches for formatting registration results.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodRegistrationErrorSelectors_41DF1C",
+      "address": "0x0041DF1C",
+      "size": 157,
+      "sha256": "cb7499122de59da377fb5ddde85bfdb646b5f5569faece3a799531e579ab1fcd",
+      "purpose": "The registration result dispatch selects an error formatting branch for each of 157 numeric results.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodChatLobbyEventBranches_41E048",
+      "address": "0x0041E048",
+      "size": 52,
+      "sha256": "5dd6151847ead2ebf11cb0e2fcf112194ba090fc5727ce23a052f09a31fe1c65",
+      "purpose": "Thirteen indexed targets for chat lobby events 3 through 15.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodGameLobbyEventBranches_41E148",
+      "address": "0x0041E148",
+      "size": 20,
+      "sha256": "5a974a6af5731bcfdd5b3552c32181e3df17e6678a0436f2f20926b533a8988a",
+      "purpose": "Five branches for queued game lobby events.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodGameLobbyEventSelectors_41E15C",
+      "address": "0x0041E15C",
+      "size": 15,
+      "sha256": "e6a47dc3ae84b1e5648b4c281be51761507a41bac46a5ec9723cbf629f5e50dd",
+      "purpose": "Fifteen selectors for game lobby events 5 through 19.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodPatchTransferErrorBranches_41E6A4",
+      "address": "0x0041E6A4",
+      "size": 28,
+      "sha256": "a9e150a4decf7bfc27c1a3ebab23aa240adf77ab52d3065d140653a0a0521af7",
+      "purpose": "Seven targets for patch transfer error codes 1 through 7.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodPatchTransferEventCallbacks_582C20",
+      "address": "0x00582C20",
+      "size": 12,
+      "sha256": "5a75724f94f3ec3da416c21736712d6a1d094a665404c1add042682240032ec9",
+      "purpose": "Three consecutive transfer event slots for patch completion, error and progress.",
+      "callback_table_stride": 4,
+      "callback_table_indexed": true
+    },
+    {
+      "name": "westwoodServiceStateEventCallbacks_595314",
+      "address": "0x00595314",
+      "size": 208,
+      "sha256": "367f6abdd4614a0d61ccf558808478dbadd3c09f9a06b86d9d8374353741bfbb",
+      "purpose": "Thirteen indexed service state rows, with the event-processor address at byte offset 8 in each 16-byte stride.",
+      "callback_table_stride": 16,
+      "callback_table_offsets": [
+        8
+      ],
+      "callback_table_indexed": true
+    },
+    {
+      "name": "westwoodLoginServiceHelpLocations_5A29F0",
+      "address": "0x005A29F0",
+      "size": 40,
+      "sha256": "fcb621df1cd909988a050d9b685f6c390864a1b18e5751a4497201708208c024",
+      "purpose": "Four service error and help URL pairs followed by a zero-code terminator."
     }
   ],
   "allow_overlapping_ranges": true

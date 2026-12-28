@@ -582,6 +582,46 @@
       "tail_jump_site": "0x004093D0"
     },
     {
+      "name": "configureBinfileBlockCipher_409580",
+      "address": "0x00409580",
+      "size": 346,
+      "sha256": "23cee811075bc59e96c03aee0553a515d95ac03ebc31b7f1ffc4d13e21daf84e",
+      "purpose": "Initializes the original binfile block transformation for the selected file configuration.",
+      "direct_call_site": "0x00408D56"
+    },
+    {
+      "name": "transformBinfileCipherSetupBlock_4096E0",
+      "address": "0x004096E0",
+      "size": 221,
+      "sha256": "3aad8a42a15dddd82f94e2c2cef72327570e33933c174abfadc233dbafd9833e",
+      "purpose": "Transforms a pair of words while configuring the original binfile cipher.",
+      "direct_call_site": "0x00409662"
+    },
+    {
+      "name": "encryptBinfileWriteBlocks_4097C0",
+      "address": "0x004097C0",
+      "size": 150,
+      "sha256": "5cd9d962686bb1a31319ed6ba29ed316ca636dbda52c5a82227c3292caeb02f2",
+      "purpose": "Transforms complete output blocks and copies any remaining bytes at the end of the buffer.",
+      "direct_call_site": "0x00408DC5"
+    },
+    {
+      "name": "transformBinfileDataBlock_409860",
+      "address": "0x00409860",
+      "size": 347,
+      "sha256": "e4bae0443ced1e1de322d59c951e3053cd5a0f49f2a5c56e063ed56d9a3ed4bf",
+      "purpose": "Transforms one complete data block for the selected binfile direction.",
+      "direct_call_site": "0x00409807"
+    },
+    {
+      "name": "decryptBinfileReadBlocks_4099C0",
+      "address": "0x004099C0",
+      "size": 150,
+      "sha256": "371745fb8266665ce720f904f5665b8b4ea89daf6d1e4135e63da7ab0ec76698",
+      "purpose": "Transforms complete input blocks and copies any remaining bytes at the end of the buffer.",
+      "direct_call_site": "0x00408E8E"
+    },
+    {
       "name": "readBinfileCipherActiveWord_409A60",
       "address": "0x00409A60",
       "size": 6,
@@ -94459,6 +94499,54 @@
       "size": 256,
       "sha256": "830a39666f521d1e3eb8ecd5a12e14fadf9b910917568a006fdff857f5b9320d",
       "purpose": "The original 64-branch x87 register division table."
+    },
+    {
+      "name": "binfileBlockAlignment_409576",
+      "address": "0x00409576",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment between original binfile block routines.",
+      "executable_section": true
+    },
+    {
+      "name": "binfileBlockAlignment_4096DA",
+      "address": "0x004096DA",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment between original binfile block routines.",
+      "executable_section": true
+    },
+    {
+      "name": "binfileBlockAlignment_4097BD",
+      "address": "0x004097BD",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between original binfile block routines.",
+      "executable_section": true
+    },
+    {
+      "name": "binfileBlockAlignment_409856",
+      "address": "0x00409856",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment between original binfile block routines.",
+      "executable_section": true
+    },
+    {
+      "name": "binfileBlockAlignment_4099BB",
+      "address": "0x004099BB",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment between original binfile block routines.",
+      "executable_section": true
+    },
+    {
+      "name": "binfileBlockAlignment_409A56",
+      "address": "0x00409A56",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment between original binfile block routines.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [

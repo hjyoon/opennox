@@ -63784,6 +63784,62 @@
       "direct_call_site": "0x0055359E"
     },
     {
+      "name": "totalLegacyReceivedDatagramBytes_553D80",
+      "address": "0x00553D80",
+      "size": 6,
+      "sha256": "f49841f79a9a9da8d3c08d4d6ccfa87e89732b39ef9cc140037905a7740def23",
+      "purpose": "Read the global total of received game datagram bytes."
+    },
+    {
+      "name": "totalLegacySentDatagramBytes_553D90",
+      "address": "0x00553D90",
+      "size": 6,
+      "sha256": "69f93fa2c122dc3d28d017578e73a5ae1323db806455c029bcc58cb413401d78",
+      "purpose": "Read the global total of sent game datagram bytes."
+    },
+    {
+      "name": "totalLegacyReceivedDatagrams_553DA0",
+      "address": "0x00553DA0",
+      "size": 6,
+      "sha256": "f193e8c2b37543fefc96383b5c1934b1f8335a4a956d234651b4ab6838a6e1a2",
+      "purpose": "Read the global total of received game datagrams."
+    },
+    {
+      "name": "totalLegacySentDatagrams_553DB0",
+      "address": "0x00553DB0",
+      "size": 6,
+      "sha256": "e320c1ebf1449589addcfbdccad8d9c1f3032c95b6447feef6946546ed2d9cf0",
+      "purpose": "Read the global total of sent game datagrams."
+    },
+    {
+      "name": "scaleLegacyReceivedByteHistory_553DC0",
+      "address": "0x00553DC0",
+      "size": 79,
+      "sha256": "01f8c65e936cf98a8b16051495efbf70598ce252e124af105aeacab60efbca70",
+      "purpose": "Sum 127 entries from the receive byte history and apply the original floating-point scale."
+    },
+    {
+      "name": "scaleLegacySentByteHistory_553E10",
+      "address": "0x00553E10",
+      "size": 58,
+      "sha256": "264536f83ef60c9f7033ebfbea84c44f885ad319b24e1408167b4eb67994f2ec",
+      "purpose": "Sum 127 entries from the send byte history and divide by the scaled sample interval."
+    },
+    {
+      "name": "scaleLegacyReceivedDatagramHistory_553E50",
+      "address": "0x00553E50",
+      "size": 58,
+      "sha256": "52e39dca2ce3f755714a217bc8972c90826da98fee32fa24d2a49c7b046c3650",
+      "purpose": "Sum 127 entries from the receive datagram count history and divide by the scaled sample interval."
+    },
+    {
+      "name": "scaleLegacySentDatagramHistory_553E90",
+      "address": "0x00553E90",
+      "size": 58,
+      "sha256": "1273ee2a0deccff99867f6eb7681314116018894e82104397d423ab476d2b88c",
+      "purpose": "Sum 127 entries from the send datagram count history and divide by the scaled sample interval."
+    },
+    {
       "name": "SamplePeerTransferBytes_553ED0",
       "address": "0x00553ED0",
       "size": 100,
@@ -66570,6 +66626,27 @@
       "size": 170,
       "sha256": "8964dcf0d769cb61dd4354feac00491ae8c1b34eb9627a4c5ec2d4350243d395",
       "purpose": "signed 64-bit division helper used by the high-resolution clock and its calibration"
+    },
+    {
+      "name": "legacyStreamSendPayloadStart_552510",
+      "address": "0x00552510",
+      "size": 35,
+      "sha256": "23d6a7951545d75f917651ee256ba371e31c88176ffcfe6883068cc620f86d70",
+      "purpose": "Return the staged send payload pointer after its two-byte header for an existing stream slot."
+    },
+    {
+      "name": "legacyStreamReceivePayloadStart_552540",
+      "address": "0x00552540",
+      "size": 35,
+      "sha256": "9aafeedf8b8cbdff25ae1b171af72879c85979585e107d983352fe9e1a60db03",
+      "purpose": "Return the receive payload pointer after its two-byte header for an existing stream slot."
+    },
+    {
+      "name": "advanceLegacyStreamSendLength_552570",
+      "address": "0x00552570",
+      "size": 50,
+      "sha256": "97045125b2e9e15895bad81ea40e4d9dfaae4a9115752777f987224e5e047da9",
+      "purpose": "Add the byte count to the staged send length for the stream slot."
     },
     {
       "name": "waitForClientStreamResponse_5525B0",

@@ -76561,6 +76561,98 @@
       "size": 643,
       "sha256": "b767743a375dbe78b7952a5c0cf7882403ff64880f5da9c9caf3c99db3beccf6",
       "purpose": "Uses the spline basis and forward differences to render connected line segments and an optional halo."
+    },
+    {
+      "name": "recordQuitStartFrame_446050",
+      "address": "0x00446050",
+      "size": 11,
+      "sha256": "27703c012f1882209ec14bbf0318fdaa059bb82aa2aa13ae95fcff2de3ea56d8",
+      "purpose": "Copies the current game frame to the quit start stamp."
+    },
+    {
+      "name": "finishWestwoodLobbySlideOut_447BD0",
+      "address": "0x00447BD0",
+      "size": 32,
+      "sha256": "0b660f938f1dddbc9782aaadbabe4f9b83af63ae28a083d5db0ea259677e83d7",
+      "purpose": "Frees the finished Westwood chat animation and lobby window, then runs the stored continuation."
+    },
+    {
+      "name": "destroyWestwoodChatLobbyWindow_448490",
+      "address": "0x00448490",
+      "size": 53,
+      "sha256": "06e9287feb4006fc578365d25f299a90e326af1825d2ee903b4fbd23bda926ce",
+      "purpose": "Destroys the Westwood lobby window tree and clears its stored control pointers when a root is present.",
+      "direct_call_site": "0x00447BE2"
+    },
+    {
+      "name": "showModalDialogControlsByMask_44A0B0",
+      "address": "0x0044A0B0",
+      "size": 336,
+      "sha256": "579a67d53bb1815b45989183331c91fa4a5d8dc313025d4a5d53ae29c6ffa745",
+      "purpose": "Shows the indicated controls, sets the mouse bounds from the requested mask and adds the mask to the active dialog flags."
+    },
+    {
+      "name": "startWestwoodOnlineSlideOut_44AA40",
+      "address": "0x0044AA40",
+      "size": 44,
+      "sha256": "80ba69bb198a5e946947356840fb56bad68d9fc05582efbc48c92397ec2bebd7",
+      "purpose": "Starts the login slide out, requests the menu sound and updates the client lifecycle state."
+    },
+    {
+      "name": "finishWestwoodOnlineSlideOut_44AA70",
+      "address": "0x0044AA70",
+      "size": 65,
+      "sha256": "af2560b40285dcaeae6c3cfaf1b2450dc01122ea37e499a2699f8eb648f8806f",
+      "purpose": "Frees the login animation, destroys an existing window, restores the menu animation state and calls the continuation."
+    },
+    {
+      "name": "finishMainMenuSlideOut_4A1D80",
+      "address": "0x004A1D80",
+      "size": 50,
+      "sha256": "5db76a807a5a4b7ede44fe292e644a818203e07d8275d73ea045bf644b8998e3",
+      "purpose": "Releases the two main-menu animations and root window before calling the saved continuation."
+    },
+    {
+      "name": "finishClassSelectionSlideOut_4A49A0",
+      "address": "0x004A49A0",
+      "size": 38,
+      "sha256": "c29554e4ee1e8fb53b6cf2e0b93c7fb09f61574beca394e500bc8f61646c1d24",
+      "purpose": "Releases the class-selection animation and window before calling the saved continuation."
+    },
+    {
+      "name": "finishCharacterSelectionSlideOut_4A50D0",
+      "address": "0x004A50D0",
+      "size": 124,
+      "sha256": "836a31782167bbf0bdafb3d0b25c011523ecae47556c2704f462a704ad023d86",
+      "purpose": "Releases the character picker and resumes its continuation or dispatches the waiting game route."
+    },
+    {
+      "name": "finishColorSelectionSlideOut_4A6C90",
+      "address": "0x004A6C90",
+      "size": 136,
+      "sha256": "7586a9513420b47b83325bf00ad13de80f7b88c12573961c7a5ab242439ec183",
+      "purpose": "Releases character color selection windows and resumes the continuation or dispatches the waiting game route."
+    },
+    {
+      "name": "finishConnectionMenuSlideOut_4AA490",
+      "address": "0x004AA490",
+      "size": 50,
+      "sha256": "96cab249623c771d7f6a0ed7282c11b8a35875e211b2119d4fbb45bb94457fd7",
+      "purpose": "Frees the connection menu animations and window before calling the saved continuation."
+    },
+    {
+      "name": "finishOptionsMenuSlideOut_4AAA10",
+      "address": "0x004AAA10",
+      "size": 82,
+      "sha256": "7afcf38e5e9fb7e15975b1ce820bc094c5d2e00e8db56debf20d54f5b0dc14d0",
+      "purpose": "Closes the Options animation and window, re-enables Options and calls the continuation unless a display depth change is pending."
+    },
+    {
+      "name": "finishShellInputSlideOut_4CBBB0",
+      "address": "0x004CBBB0",
+      "size": 50,
+      "sha256": "436cf427ea73ae7437dcc77006c5581deb1dbecaa4e87c76ad6ff8db039ca559",
+      "purpose": "Releases the input settings animation and both windows, then calls the saved continuation."
     }
   ],
   "data": [

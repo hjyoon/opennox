@@ -403,6 +403,46 @@ class OverlappingJumpRangesTest(unittest.TestCase):
         self.assertEqual(report["possible_tail_entries"], {"0x00404008": ["0x00404002", "0x0040400A"]})
 
 
+class MenuAnimationCallbackTest(unittest.TestCase):
+    base = 0x00403000
+    start_out, done_out = 0x00403210, 0x00403220
+
+    def callbacks(self, code, stores, *, digest=None):
+        manifest = {"data": [], "functions": [{
+            "name": "menu",
+            "address": f"0x{self.base:08X}",
+            "size": len(code),
+            "sha256": hashlib.sha256(code).hexdigest(),
+        }]}
+        proof = (self.base + len(code), digest or manifest["functions"][0]["sha256"], stores)
+        with patch.dict(finder["MENU_ANIMATION_CALLBACK_WINDOWS"], {self.base: proof}, clear=True):
+            entries = finder["EntrySearch"](CodeImage(self.base, code), manifest).report()["entries"]
+        return {row["address"]: row["references"]["menu_animation_callbacks"]
+                for row in entries if "menu_animation_callbacks" in row["references"]}
+
+    def test_reviewed_callback_stores_require_the_verified_bytes(self):
+        call = b"\xe8" + struct.pack("<i", finder["MENU_SLIDE_ANIMATION"] - self.base - 5)
+        stores = bytes.fromhex("C7 40 30") + struct.pack("<I", self.start_out)
+        stores += bytes.fromhex("C7 40 38") + struct.pack("<I", self.done_out)
+        code = call + stores + b"\xc3"
+        sites = (self.base + 5, self.base + 12)
+        self.assertEqual(self.callbacks(code, sites), {
+            "0x00403210": ["0x00403005"],
+            "0x00403220": ["0x0040300C"],
+        })
+        modified = code.replace(bytes.fromhex("C7 40 30"), bytes.fromhex("C7 40 34"))
+        self.assertEqual(self.callbacks(modified, sites, digest=hashlib.sha256(code).hexdigest()), {})
+
+    def test_an_unreachable_store_does_not_install_a_callback(self):
+        call = b"\xe8" + struct.pack("<i", finder["MENU_SLIDE_ANIMATION"] - self.base - 5)
+        stores = bytes.fromhex("C7 40 30") + struct.pack("<I", self.start_out)
+        stores += bytes.fromhex("C7 40 38") + struct.pack("<I", self.done_out)
+        code = call + b"\xeb\x07" + stores + b"\xc3"
+        self.assertEqual(self.callbacks(code, (self.base + 7, self.base + 14)), {
+            "0x00403220": ["0x0040300E"],
+        })
+
+
 class StackExceptionFrameTest(unittest.TestCase):
     base = 0x00402000
 

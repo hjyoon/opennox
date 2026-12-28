@@ -13278,11 +13278,12 @@
       "purpose": "Sends the unsigned score word at PE32 settings offset 0x36 and time byte at 0x38 as decimal UTF-16 to entries 006D3D88 and 006D3D8C. PE32 file offset 0x57460."
     },
     {
-      "name": "serverOptionWindowCallbackSetup_457500",
+      "name": "openServerOptionsWindow_457500",
       "address": "0x00457500",
-      "size": 689,
-      "sha256": "eef2280a31874496e86db2f3058744b2d4da50f4777ff0afb97121fdfea7dbe6",
-      "purpose": "Opens and positions Gameplay Controls, then binds the root input and draw handlers, the two team tooltips and the panel message handlers before loading the tab images."
+      "size": 1281,
+      "sha256": "cdf4c774711f1949719bfb9563c1570044e734340abdceb97c5b92840b6f2ead",
+      "purpose": "Loads and positions Gameplay Controls, installs its callbacks, configures the lists, and initializes the host or guest controls and starting rules.",
+      "direct_call_site": "0x00445935"
     },
     {
       "name": "selectGameplayControlsWindowFile_457564",
@@ -25539,18 +25540,19 @@
       "purpose": "Scan the transient list by identity up to its live count at 00712C88. PE32 file offset 0x09C538."
     },
     {
-      "name": "selectChatHelpWindowFile_49C560",
+      "name": "showClientGameHelp_49C560",
       "address": "0x0049C560",
-      "size": 45,
-      "sha256": "369d8248876a982bc7cbda3c174e35ab0a742c441a4edae07d2eba4ce5800f36",
-      "purpose": "Selects the Chat Help window file by language and the default font height before calling the WND loader."
+      "size": 497,
+      "sha256": "60218b5c00ceb8d1d9cdddf7786e180e241fcedbd36644d43d411f8dd6e0cc36",
+      "purpose": "Selects and centers the Chat Help window, formats the live key bindings, and opens or hides Gameplay Controls for the host as needed.",
+      "direct_call_site": "0x0049CAC9"
     },
     {
-      "name": "showChatHelp_49C58D",
+      "name": "populateChatHelp_49C58D",
       "address": "0x0049C58D",
       "size": 452,
       "sha256": "00dfd591cc7a888c4794fbddd6d18de834c485328b075c57d1a9165d170eb6f7",
-      "purpose": "Opens and centers Chat Help, formats the current control bindings, checks the host state again after displaying text, and closes automatically in Quest."
+      "purpose": "In the opener's existing frame, shows and centers the help and formats live controls before the host and Quest checks."
     },
     {
       "name": "chatHelpWindowProc_49C760",
@@ -26918,11 +26920,12 @@
       "purpose": "Advances the original copy counter after the direct software path finishes. PE32 file offset 0x0AD30F."
     },
     {
-      "name": "gui_server_general_4AD320_4AD9AF",
+      "name": "openServerGeneral_4AD320",
       "address": "0x004AD320",
-      "size": 1680,
-      "sha256": "a24583bd9bd7d4f7814d801b6c5aee1969b3ce3f6dee4aae9673ef4e8ca650e1",
-      "purpose": "the contiguous PE32 general server-options GUI cluster covering window construction, localized connection-list geometry, draw-time popup dismissal, event dispatch and jump tables, destruction, control-state refresh, and trailing NOPs through 004AD9AF"
+      "size": 398,
+      "sha256": "853f2f9ea6b9f602a031b36236dd32eeabc68866132899be71bff13b50f19e96",
+      "purpose": "Creates the General tab, selects the connection-specific layout, attaches the controls and draw callback, and builds the connection type list.",
+      "direct_call_site": "0x00459542"
     },
     {
       "name": "sizeServerGeneralConnectionList_4AD4B0",
@@ -27832,18 +27835,19 @@
       "purpose": "Plays the activation sound before dispatching by control ID. Destroys the previous tab before opening another and copies the filter masks when accepting the dialog."
     },
     {
-      "name": "selectServerPerformanceWindowFile_4BDFD0",
+      "name": "openServerPerformanceOptions_4BDFD0",
       "address": "0x004BDFD0",
-      "size": 76,
-      "sha256": "d3a40934559d3748f7306bab9b50594ee3b1f05431db8e9b40c9cc732a1776d1",
-      "purpose": "Selects the LAN or Internet performance window table and passes its language slot to the window loader."
+      "size": 324,
+      "sha256": "4e0214207dcc503cc21b6a5cb0ab2f9c18232e5840b452f5e5772ff317e4d05c",
+      "purpose": "Opens the connection-specific Advanced Server window, installs its input handler, positions it after showing the modal, and refreshes its controls.",
+      "direct_call_site": "0x004AD7E0"
     },
     {
-      "name": "positionServerPerformanceWindow_4BE01C",
+      "name": "initServerPerformanceWindow_4BE01C",
       "address": "0x004BE01C",
       "size": 248,
       "sha256": "0c928e6f2ee408f6cdddc121a4a7cbfbbe97f8d389c948178c4f2fece6cafc96",
-      "purpose": "Publishes the root, sets up the modal, reads the connection mode to position it, and attaches the latency panel and Internet audio slider."
+      "purpose": "In the opener's existing frame, sets the modal position and configures the visible latency controls and Internet slider."
     },
     {
       "name": "refreshServerPerformance_4BE120",
@@ -91539,6 +91543,62 @@
       "size": 8,
       "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
       "purpose": "Alignment next to a verified menu routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4AD4AE",
+      "address": "0x004AD4AE",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Alignment in the original General tab code.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4AD562",
+      "address": "0x004AD562",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "Alignment in the original General tab code.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4AD5CF",
+      "address": "0x004AD5CF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Alignment in the original General tab code.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4AD7EB",
+      "address": "0x004AD7EB",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Alignment in the original General tab code.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4AD81F",
+      "address": "0x004AD81F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Alignment in the original General tab code.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4AD83D",
+      "address": "0x004AD83D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "Alignment in the original General tab code.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4AD9AE",
+      "address": "0x004AD9AE",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Alignment in the original General tab code.",
       "executable_section": true
     }
   ],

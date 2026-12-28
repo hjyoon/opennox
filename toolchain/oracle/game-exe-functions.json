@@ -75478,6 +75478,34 @@
       "sha256": "397e41c1b23433563a24a65f182a29680dd536e499e52c5a715d9405619cc8b8",
       "purpose": "Sends the list-clear message to the lobby user list.",
       "direct_call_site": "0x0041E01B"
+    },
+    {
+      "name": "SubmitVQAAudioBuffer_561760",
+      "address": "0x00561760",
+      "size": 330,
+      "sha256": "06ef722ad5721af12214bc040db6f2ad35812b6b0a5c9aa4072585b51979dcc8",
+      "purpose": "Submits the next prepared audio block through the decoder audio callback, or submits silence while waiting. Updates producer positions and repeated-buffer bookkeeping."
+    },
+    {
+      "name": "ReturnVQAAudioBuffer_5618B0",
+      "address": "0x005618B0",
+      "size": 197,
+      "sha256": "bce6c04c49e0d19b027d7a11868eb8cb5494416c08b6e151119d13bf8379d5d6",
+      "purpose": "Checks the returned audio buffer, counts down repeats and advances the oldest outstanding slot after its last completion."
+    },
+    {
+      "name": "VQAFrameCacheIO_562A90",
+      "address": "0x00562A90",
+      "size": 169,
+      "sha256": "31f60138c8122b3aad1007c42b2839739a0d727458f1f1485328d365d5e0788b",
+      "purpose": "Handles the decoder's reads and seeks against the cached frame window during a temporary input callback substitution."
+    },
+    {
+      "name": "ExpandVQAFormat80AbsoluteOffsets_562BD0",
+      "address": "0x00562BD0",
+      "size": 203,
+      "sha256": "0438e659a4997b9f212f6d3441ddf68462b0dc347fb5a8f2fc0452632e808f8d",
+      "purpose": "Expands classic Format80 commands with absolute long-copy offsets and stops at the output size or the end marker. Independent routine adjacent to the active variant dispatcher."
     }
   ],
   "data": [
@@ -87075,6 +87103,30 @@
       "size": 5,
       "sha256": "3d079191692e489e21eb5c4846d4ec6c4dc02cb934b532783c84f41dfd6d4fc0",
       "purpose": "Narrow string format for the operator prefix and username."
+    },
+    {
+      "name": "vqaFrameCacheOperationBranches_562B3C",
+      "address": "0x00562B3C",
+      "size": 36,
+      "sha256": "09c8466b43cb0a27ce2a0d77556812e157015ff04c7145fa088369f0be9b173d",
+      "purpose": "Nine original input operation targets for the cached frame reader.",
+      "executable_section": true
+    },
+    {
+      "name": "vqaWestwoodAudioTwoBitDeltas_563002",
+      "address": "0x00563002",
+      "size": 4,
+      "sha256": "85e79f470a97a11b2ae7640b20f3229cdf00276458c3548cba3be67412206fbd",
+      "purpose": "Four signed sample deltas used by the two-bit Westwood audio decoder.",
+      "executable_section": true
+    },
+    {
+      "name": "vqaWestwoodAudioFourBitDeltas_563006",
+      "address": "0x00563006",
+      "size": 16,
+      "sha256": "044424b273d8f29b10e6fe6bcef827b59b6f48271d2faae1d58be81d4a14db92",
+      "purpose": "Sixteen signed sample deltas used by the four-bit Westwood audio decoder.",
+      "executable_section": true
     }
   ],
   "allow_overlapping_ranges": true

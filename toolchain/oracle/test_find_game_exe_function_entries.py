@@ -928,6 +928,55 @@ class VQACallbackTest(unittest.TestCase):
         row = next(row for row in report["entries"] if row["address"] == "0x0055A740")
         self.assertEqual(row["references"]["vqa_movie_callbacks"], ["0x00559DCC"])
 
+    def test_records_the_reached_frame_cache_store_to_the_live_input_slot(self):
+        start, site, target = 0x55CB20, 0x55CD5F, 0x562A90
+        store = bytes.fromhex("C7 46 40") + struct.pack("<I", target)
+        code = b"\x90" * (site - start) + store + b"\xc3"
+        report = self.report(start, code, code.ljust(target - start + 1, b"\xcc"))
+        self.assertEqual(report["vqa_frame_cache_callback_installations"], {
+            "0x0055CD5F": {"offset": 0x40, "target": "0x00562A90"},
+        })
+        row = next(row for row in report["entries"] if row["address"] == "0x00562A90")
+        self.assertEqual(row["references"]["vqa_frame_cache_callbacks"], ["0x0055CD5F"])
+        wrong_field = code.replace(store, store[:2] + b"\x44" + store[3:])
+        bypass_store = struct.pack("<Bi", 0xE9, site + len(store) - start - 5) + code[5:]
+        for changed in (wrong_field, bypass_store):
+            with self.subTest(prefix=changed[:5], store=changed[site-start:site-start+len(store)]):
+                report = self.report(start, changed, changed.ljust(target - start + 1, b"\xcc"))
+                self.assertEqual(report["vqa_frame_cache_callback_installations"], {})
+
+    def test_audio_buffer_pair_requires_a_reached_unmodified_descriptor_and_call(self):
+        start = finder["VQA_OPEN_AUDIO_OUTPUT"]
+        first, submit, release, call = 0x561474, 0x561492, 0x56149A, 0x5614A2
+        limit, submit_target, release_target = call + 3, 0x561760, 0x5618B0
+        arguments = bytes.fromhex("8D 44 24 04 6A 10 50 6A 02 56")
+        window = arguments.ljust(submit - first, b"\x90")
+        window += bytes.fromhex("C7 44 24 1C") + struct.pack("<I", submit_target)
+        window += bytes.fromhex("C7 44 24 20") + struct.pack("<I", release_target)
+        window += bytes.fromhex("FF 56 58")
+        self.assertEqual(len(window), limit - first)
+        code = b"\x90" * (first - start) + window + b"\xc3"
+        image = code.ljust(release_target - start + 1, b"\xcc")
+        proof = (first, call, limit, hashlib.sha256(window).hexdigest())
+        expected = {
+            "0x00561492": {"offset": 8, "target": "0x00561760"},
+            "0x0056149A": {"offset": 12, "target": "0x005618B0"},
+        }
+        with patch.dict(finder["VQA_CALLBACK_INSTALLATION_WINDOWS"], {start: proof}):
+            report = self.report(start, code, image)
+            self.assertEqual(report["vqa_audio_buffer_callback_installations"], expected)
+            refs = {row["address"]: row["references"]["vqa_audio_buffer_callbacks"]
+                    for row in report["entries"] if "vqa_audio_buffer_callbacks" in row["references"]}
+            self.assertEqual(refs, {item["target"]: [site] for site, item in expected.items()})
+
+            changed_argument = code.replace(arguments, arguments[:3] + b"\x08" + arguments[4:])
+            short_scope = code[:call-start]
+            branch_into_setup = bytes((0x75, release - start - 2)) + code[2:]
+            for changed in (changed_argument, short_scope, branch_into_setup):
+                with self.subTest(length=len(changed), prefix=changed[:2]):
+                    report = self.report(start, changed, changed.ljust(len(image), b"\xcc"))
+                    self.assertEqual(report["vqa_audio_buffer_callback_installations"], {})
+
     def test_records_only_verified_calls_through_the_decoder_allocator_slot(self):
         start = 0x00560000
         # call [esi+0x44]; call [edi+0x44]; call [esi+0x40]; ret

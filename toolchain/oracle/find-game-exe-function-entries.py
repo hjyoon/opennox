@@ -33,6 +33,7 @@ VQA_DECODER_OPEN = 0x55A7B0
 VQA_DECODER_SETUP = 0x55FC50
 VQA_MOVIE_INITIALIZE = 0x557C70
 VQA_SET_FRAME_CALLBACKS = 0x55B430
+VQA_OPEN_AUDIO_OUTPUT = 0x561430
 SET_WINDOW_LONG_A_SLOT = 0x5812A4
 TIME_SET_EVENT_SLOT = 0x581314
 GWL_WNDPROC = 0xFFFFFFFC
@@ -61,6 +62,21 @@ VQA_CALLBACK_INSTALLATIONS = {
     0x559DB0: ("vqa_movie_callbacks", {
         0x559DCC: ("ecx", 0x50, 0x50, 0x55A740),
     }),
+    # The live decoder temporarily reads from its frame cache.
+    0x55CB20: ("vqa_frame_cache_callbacks", {
+        0x55CD5F: ("esi", 0x40, 0x40, 0x562A90),
+    }),
+    # Audio operation 2 receives a 16-byte descriptor. The offsets in the
+    # report are within that descriptor, before the four call arguments.
+    VQA_OPEN_AUDIO_OUTPUT: ("vqa_audio_buffer_callbacks", {
+        0x561492: ("esp", 0x1C, 8, 0x561760),
+        0x56149A: ("esp", 0x20, 12, 0x5618B0),
+    }),
+}
+# Start of descriptor setup, indirect call, end of call, and hash. The
+# audio proof covers the outgoing pointer as well as both callback stores.
+VQA_CALLBACK_INSTALLATION_WINDOWS = {
+    VQA_OPEN_AUDIO_OUTPUT: (0x561474, 0x5614A2, 0x5614A5, "10458f0fc13ce29f789fb23b518cf8923624c09432d543563158487181287452"),
 }
 # The three movie output paths converge at one call. The reviewed instruction
 # window covers both arguments on every path that reaches the setter.
@@ -1162,6 +1178,12 @@ class EntrySearch:
 
         self.record_vqa_buffer_allocator_calls(start, end, reached)
         vqa_installation = VQA_CALLBACK_INSTALLATIONS.get(start)
+        if proof := VQA_CALLBACK_INSTALLATION_WINDOWS.get(start):
+            first, call, limit, digest = proof
+            window = self.image.read(first, limit - first)
+            if (first not in reached or call not in reached or any(first < target <= call for target in branch_targets) or
+                    window is None or hashlib.sha256(window).hexdigest() != digest):
+                vqa_installation = None
         for va, insn in reached.items():
             if insn.mnemonic == "mov":
                 self.record_callback_store(insn, previous, branch_targets)
@@ -1253,6 +1275,8 @@ class EntrySearch:
             "vqa_default_callback_installations": self.vqa_installation_report("vqa_default_callbacks"),
             "vqa_movie_callback_installations": self.vqa_installation_report("vqa_movie_callbacks"),
             "vqa_playback_callback_installations": self.vqa_installation_report("vqa_playback_callbacks"),
+            "vqa_frame_cache_callback_installations": self.vqa_installation_report("vqa_frame_cache_callbacks"),
+            "vqa_audio_buffer_callback_installations": self.vqa_installation_report("vqa_audio_buffer_callbacks"),
             "vqa_buffer_allocator_calls": [address(site) for site in sorted(self.vqa_buffer_allocator_calls)],
         }
 
@@ -1309,6 +1333,8 @@ def main():
     print(f"VQA default callback installations: {len(report['vqa_default_callback_installations'])}")
     print(f"VQA movie callback installations: {len(report['vqa_movie_callback_installations'])}")
     print(f"VQA playback callback installations: {len(report['vqa_playback_callback_installations'])}")
+    print(f"VQA frame cache callback installations: {len(report['vqa_frame_cache_callback_installations'])}")
+    print(f"VQA audio buffer callback installations: {len(report['vqa_audio_buffer_callback_installations'])}")
     print(f"VQA decoder buffer allocator calls: {len(report['vqa_buffer_allocator_calls'])}")
     print(f"Unregistered addresses within other verified ranges: {sum(r['in_registered_range'] for r in unregistered)}")
     print(f"Other jump destinations requiring entry review: {len(report['possible_tail_entries'])}")

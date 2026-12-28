@@ -74429,6 +74429,13 @@
       "purpose": "Destroys the process-wide native IME window registry through the registered CRT exit callback. The original immediate callback is passed to CRT atexit at 0x00571934."
     },
     {
+      "name": "findRegisteredWindowsIMEWindowTag_5719DA",
+      "address": "0x005719DA",
+      "size": 122,
+      "sha256": "a10a258f3e99efd2317418c59021a8d343868041f220c6d0cdea8e57d30f5965",
+      "purpose": "Looks up the window in the IME registry and returns the paired tag, or zero if the window is unregistered."
+    },
+    {
       "name": "RegisterWindowsIMEWindowState_571A54",
       "address": "0x00571A54",
       "size": 150,
@@ -78651,6 +78658,13 @@
       "purpose": "Clear composition and candidates, acquire the window input context, close and immediately reopen it if already open, then release the context."
     },
     {
+      "name": "returnZeroFromWindowsIMEMethod_572796",
+      "address": "0x00572796",
+      "size": 22,
+      "sha256": "552f718890c4b1cd6e886489c706d45195ecf684436371ac492e68032d5b9a9d",
+      "purpose": "Returns zero and removes the single stack argument in the original Windows IME method."
+    },
+    {
       "name": "ForwardWindowsIMECharacterAsWideText_5727AC",
       "address": "0x005727AC",
       "size": 277,
@@ -78964,6 +78978,13 @@
       "sha256": "1eadc2c276ddb2ea320ba66f39a158ef1282a2106e0a32e73625fabd83fb65c7",
       "purpose": "Rebuilds the cached list for a candidate-change notification and updates the selected entry.",
       "direct_call_site": "0x00572B91"
+    },
+    {
+      "name": "deleteWindowsIMECompositionState_573D10",
+      "address": "0x00573D10",
+      "size": 63,
+      "sha256": "48669c30d7190824a1fab83ed6b3f17653bff3f7cdbb7e3d4023076f82c63801",
+      "purpose": "Calls the Windows IME composition state destructor and releases the object storage when the deletion flag is set."
     },
     {
       "name": "ConstructEmptyCRTSharedNarrowString_573D50",
@@ -103501,6 +103522,15 @@
       "size": 12,
       "sha256": "1f1c9d91e1af802ecc390c4bb3602be2d95686cf5524ca4cbe00dceb0ec27342",
       "purpose": "SEH3 scope record containing the CRT thread exception filter and handler addresses."
+    },
+    {
+      "name": "windowsIMECompositionStateVtable_5840EC",
+      "address": "0x005840EC",
+      "size": 4,
+      "sha256": "2d9506fa37277187087b209f74cbef753e7cbfdf396ab3f7d4866db3f4c3f6ef",
+      "purpose": "Deleting destructor installed by the original Windows IME composition state constructor and destructor.",
+      "callback_table_stride": 4,
+      "callback_table_indexed": true
     }
   ],
   "jump_continuations": [

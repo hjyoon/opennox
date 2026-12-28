@@ -112,7 +112,7 @@ func (layout *mapgenLayout) finishPopulation(theme *mapgenThemeRecord, world *se
 			fillMapgenTileRectangle_5245A0(&rect.bounds.min, cols, rows, mapgenRoomFloorEditor(world).placeFillTile)
 		},
 		playerStart: func(position mapgenWorldPoint) {
-			selectMapgenObjectType("PlayerStart", world)
+			selectMapgenObjectTypeByName_527940("PlayerStart", world)
 			spawnMapgenObject(&position, world)
 		},
 		setAmbientColor: func(source *[3]uint32) {

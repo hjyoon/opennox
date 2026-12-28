@@ -25,7 +25,7 @@ func mapgenSelectObjectType(name string, selected *uint32, resolve func() int32)
 	*selected = uint32(resolve())
 }
 
-func mapgenPlaceObject(position *mapgenWorldPoint, selected uint32, extent *uint32, access mapgenObjectPlacementAccess) *server.Object {
+func placeSelectedMapgenObject_5279B0(position *mapgenWorldPoint, selected uint32, extent *uint32, access mapgenObjectPlacementAccess) *server.Object {
 	if selected == 0 || !access.fix(position, &mapgenWorldPoint{}) {
 		return nil
 	}
@@ -33,10 +33,10 @@ func mapgenPlaceObject(position *mapgenWorldPoint, selected uint32, extent *uint
 	if obj == nil {
 		return nil
 	}
-	return mapgenMoveObject(obj, position, extent, access)
+	return moveMapgenObjectToPosition_527A10(obj, position, extent, access)
 }
 
-func mapgenMoveObject(obj *server.Object, position *mapgenWorldPoint, extent *uint32, access mapgenObjectPlacementAccess) *server.Object {
+func moveMapgenObjectToPosition_527A10(obj *server.Object, position *mapgenWorldPoint, extent *uint32, access mapgenObjectPlacementAccess) *server.Object {
 	var fixed mapgenWorldPoint
 	if !access.fix(position, &fixed) || obj == nil {
 		return obj
@@ -93,7 +93,7 @@ func mapgenObjectPlacementWords(world *server.Server) (selected, nextExtent *uin
 	return &state.selectedObjectType, &state.nextObjectExtent
 }
 
-func selectMapgenObjectType(name string, world *server.Server) {
+func selectMapgenObjectTypeByName_527940(name string, world *server.Server) {
 	selected, _ := mapgenObjectPlacementWords(world)
 	mapgenSelectObjectType(name, selected, func() int32 {
 		return int32(mapgenServerInWorld(world).Types.IndByID(name))
@@ -102,10 +102,10 @@ func selectMapgenObjectType(name string, world *server.Server) {
 
 func spawnMapgenObject(point *mapgenWorldPoint, world *server.Server) *server.Object {
 	selected, extent := mapgenObjectPlacementWords(world)
-	return mapgenPlaceObject(point, *selected, extent, mapgenObjectPlacementProductionAccess(world))
+	return placeSelectedMapgenObject_5279B0(point, *selected, extent, mapgenObjectPlacementProductionAccess(world))
 }
 
 func moveMapgenObject(object *server.Object, point *mapgenWorldPoint, world *server.Server) *server.Object {
 	_, extent := mapgenObjectPlacementWords(world)
-	return mapgenMoveObject(object, point, extent, mapgenObjectPlacementProductionAccess(world))
+	return moveMapgenObjectToPosition_527A10(object, point, extent, mapgenObjectPlacementProductionAccess(world))
 }

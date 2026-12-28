@@ -147,7 +147,7 @@ func spawnMapgenRoomMonster(room *mapgenRoomRecord, name string, world *server.S
 		find: func(scale float32, point *types.Pointf) bool {
 			return mapgenFindRoomPoint(room, scale, point)
 		},
-		selectType: func() { selectMapgenObjectType(name, world) },
+		selectType: func() { selectMapgenObjectTypeByName_527940(name, world) },
 		place: func(point *types.Pointf) *server.Object {
 			return spawnMapgenObject((*mapgenWorldPoint)(unsafe.Pointer(point)), world)
 		},

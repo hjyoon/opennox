@@ -102,8 +102,8 @@ func TestMapgenPendingObjectExtentsAdvanceOnlyTheirWorld(t *testing.T) {
 	}
 	first, firstType := newWorld("FirstProp")
 	second, secondType := newWorld("OtherProp", "SecondProp")
-	selectMapgenObjectType("FirstProp", first)
-	selectMapgenObjectType("SecondProp", second)
+	selectMapgenObjectTypeByName_527940("FirstProp", first)
+	selectMapgenObjectTypeByName_527940("SecondProp", second)
 	for _, item := range []struct {
 		world     *server.Server
 		typeIndex uint16

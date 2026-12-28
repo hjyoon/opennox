@@ -130,7 +130,7 @@ func mapgenMakeExit(theme *mapgenExitTheme, access mapgenMakeExitAccess) bool {
 func mapgenPlaceExitProduction(room *mapgenRoomRecord, definition *mapgenExitDefinition, world *server.Server) *server.Object {
 	return mapgenPlaceExit(room, definition, mapgenExitPlacementAccess{
 		selectType: func(name *byte) {
-			selectMapgenObjectType(alloc.GoString(name), world)
+			selectMapgenObjectTypeByName_527940(alloc.GoString(name), world)
 		},
 		spawn: func(position *mapgenWorldPoint) *server.Object { return spawnMapgenObject(position, world) },
 		round: func(position *mapgenWorldPoint) (int32, int32) {

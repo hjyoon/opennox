@@ -14,7 +14,7 @@ func nox_xxx_mapGenGetObjID_527940(name *C.char) C.int {
 	if name == nil {
 		return 0
 	}
-	selectMapgenObjectType(GoString(name), nil)
+	selectMapgenObjectTypeByName_527940(GoString(name), nil)
 	return 1
 }
 

@@ -72,7 +72,7 @@ func testMapgenMoveNativeR311(t *testing.T) {
 					},
 					clearPending: func() { observed.pending++ },
 				}
-				after := mapgenMoveObject(&obj, &input, &extent, access)
+				after := moveMapgenObjectToPosition_527A10(&obj, &input, &extent, access)
 				if after != &obj || !reflect.DeepEqual(obj, want) || input != (mapgenWorldPoint{123, 456}) ||
 					extent != expectedExtent || observed != expected {
 					t.Fatalf("move changed the original contract for vector %d, door=%t, valid=%t", index, door, valid)
@@ -89,7 +89,7 @@ func testMapgenMoveNativeR311(t *testing.T) {
 			*out = mapgenWorldPoint{24, 47}
 			return valid
 		}}
-		if obj := mapgenMoveObject(nil, &input, &extent, access); obj != nil || seen != (calls{fix: 1}) || extent != 89 {
+		if obj := moveMapgenObjectToPosition_527A10(nil, &input, &extent, access); obj != nil || seen != (calls{fix: 1}) || extent != 89 {
 			t.Fatalf("nil object changed state for valid=%t", valid)
 		}
 		count++

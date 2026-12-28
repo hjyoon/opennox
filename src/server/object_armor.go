@@ -15,7 +15,7 @@ type armorRecord struct {
 	TypeInd          int       // PE32 +0x08. Resolved by 00415AE2 or 00415AF8.
 	EquipBit         uint32    // PE32 +0x0C. Equipment bit returned by 00415D3D.
 	DestroyedThingID string    // PE32 +0x10. Thing identifier of the broken item.
-	DestroyedTypeInd int       // PE32 +0x14. Resolved by 00415B03.
+	DestroyedTypeInd int       // PE32 +0x14. Resolved by 00415B03 and read by 00415B4D.
 }
 
 type serverArmor struct {

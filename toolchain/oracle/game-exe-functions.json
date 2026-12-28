@@ -2153,6 +2153,13 @@
       "direct_call_site": "0x004176FD"
     },
     {
+      "name": "modifierEffectNameByIndex_413300",
+      "address": "0x00413300",
+      "size": 47,
+      "sha256": "ab26f501b751b06f5e9c9d9fc2dcd0a82ef3ad33fe918217e680727c74d2803b",
+      "purpose": "Look for the supplied effect number across the three modifier lists and return its name."
+    },
+    {
       "name": "ModifierEffectByIndex_413330",
       "address": "0x00413330",
       "size": 52,
@@ -2614,6 +2621,13 @@
       "direct_call_site": "0x0044CC78"
     },
     {
+      "name": "destroyedArmorTypeIndexForType_415B20",
+      "address": "0x00415B20",
+      "size": 53,
+      "sha256": "c216223b10693f90be5f52a28656e93cb4d609d69470350bfadd2d6e8bea5a8b",
+      "purpose": "Find the armor type index and return the corresponding destroyed item's type index."
+    },
+    {
       "name": "ArmorDisplayName_415B60",
       "address": "0x00415B60",
       "size": 103,
@@ -2825,6 +2839,13 @@
       "sha256": "f4f2e830f87d522227e49dde597204182bd3c4472ec2bbfb5ef03fd5c99f86e8",
       "purpose": "Clears the stored frame values for all legacy input slots.",
       "direct_call_site": "0x0040153C"
+    },
+    {
+      "name": "legacyInputSlotFrameIsClear_4161B0",
+      "address": "0x004161B0",
+      "size": 33,
+      "sha256": "452a7b1e3152f678176b8eb89f7802239f2948b0d26dfb750aa13711ad3a7383",
+      "purpose": "Test whether the low byte of the input slot selects a zero frame in the 24-slot array."
     },
     {
       "name": "refreshGameSettings_4161E0",
@@ -4729,6 +4750,20 @@
       "direct_call_site": "0x004BD609"
     },
     {
+      "name": "nextIntrusiveListNodeWrapping_425980",
+      "address": "0x00425980",
+      "size": 21,
+      "sha256": "e424af287134a0f7963b0b585eef88f0feebfafa11f2d7c8e2173a0d1d09d9e5",
+      "purpose": "Advance to the next list node, wrap past the sentinel and return null for an empty list."
+    },
+    {
+      "name": "previousIntrusiveListNodeWrapping_4259A0",
+      "address": "0x004259A0",
+      "size": 23,
+      "sha256": "eb25afaac6edcac66db5290bbb01a19a18283589410d2c50c7be3616dd41caec",
+      "purpose": "Advance to the previous list node, wrap past the sentinel and return null for an empty list."
+    },
+    {
       "name": "InitPrivateTeamRecords_4259C0",
       "address": "0x004259C0",
       "size": 33,
@@ -5404,6 +5439,13 @@
       "direct_call_site": "0x00450F4F"
     },
     {
+      "name": "setConsoleControlBindingList_42CD80",
+      "address": "0x0042CD80",
+      "size": 10,
+      "sha256": "2a4c98bdc7cb70e7d8ac1d7927e95b579431c774fb3317cdfba920333b08bcbe",
+      "purpose": "Replace the pointer to the first parsed control binding."
+    },
+    {
       "name": "ResetControlBindingsAndQueues_42CD90",
       "address": "0x0042CD90",
       "size": 96,
@@ -5498,6 +5540,13 @@
       "sha256": "fa745f4908d093d7529d03e223a6e3c43590aa3dcd3aad46bf5a9ab62e82a8c2",
       "purpose": "Looks up a key code using its localized title.",
       "direct_call_site": "0x004C3674"
+    },
+    {
+      "name": "keyCaptionByConfigName_42E9B0",
+      "address": "0x0042E9B0",
+      "size": 76,
+      "sha256": "a5145099a0524969abb8df9e9cdc3e6568905e3b27ddcd2357e83c524ecf83c5",
+      "purpose": "Compare configuration key names case-insensitively and return the cached localized caption or the default caption buffer."
     },
     {
       "name": "KeyTitleByCode_42EA00",
@@ -5890,6 +5939,13 @@
       "direct_call_site": "0x0040AE20"
     },
     {
+      "name": "clientPlaybackContextInitialized_431330",
+      "address": "0x00431330",
+      "size": 14,
+      "sha256": "2805cd1ab67e16f789103e2c485bc9b7c1f7ed113e5d7595c752df06631be6d7",
+      "purpose": "Report whether the playback audio context exists."
+    },
+    {
       "name": "InitTextInputHelper_431370",
       "address": "0x00431370",
       "size": 12,
@@ -5936,6 +5992,13 @@
       "sha256": "244b53366ffc3d7080b8ba3f4139b5321896a19b03d6668a813918d1b8ccd8aa",
       "purpose": "Resets the screen particle list state.",
       "direct_call_site": "0x0044F313"
+    },
+    {
+      "name": "clientServerEndpointBuffer_431780",
+      "address": "0x00431780",
+      "size": 6,
+      "sha256": "bedcffc9a4a24c274bdab5cb00b907ee25c8513381e240e77e1f45c236615cf9",
+      "purpose": "Return the client endpoint buffer used by LastServer and the active session."
     },
     {
       "name": "StoreClientServerEndpoint_431790",
@@ -8804,6 +8867,13 @@
       "size": 121,
       "sha256": "f7ffc0d57b703a673bbe5c3b0790eefb9c3738dd76d46c8ae28320c0fe924dbc",
       "purpose": "Counts matching bindings with a signed DWORD and returns the localized title of the first key in the selected binding."
+    },
+    {
+      "name": "bindingCaptionByConfigName_42EA90",
+      "address": "0x0042EA90",
+      "size": 77,
+      "sha256": "00d6e6092844fbb1912ddbe4bd8bc0a14429a4952b807d62928b8bfcfd8c9ec0",
+      "purpose": "Compare action names case-insensitively and return the cached localized caption or the default caption buffer."
     },
     {
       "name": "loadKeyAndBindingCaptions_42EAE0",
@@ -15474,6 +15544,13 @@
       }
     },
     {
+      "name": "currentSpellbookListEntry_45CFA0",
+      "address": "0x0045CFA0",
+      "size": 25,
+      "sha256": "2c4da26c2347f0d00fb607d687aa52a0a01fbf20ed6e1edd71e05c5e2427dfc5",
+      "purpose": "Return the book entry at the current list index if the spellbook mode permits it."
+    },
+    {
       "name": "SpellbookVisible_45CFC0",
       "address": "0x0045CFC0",
       "size": 28,
@@ -21311,6 +21388,13 @@
       "size": 47,
       "sha256": "efcb65b1db2e4725cca4e1d3dc0dbca26c48821c8dd3cc1355eea18e74fd2a56",
       "purpose": "Original client drawable rendering callback registered as ParticleDraw in the row at 005A3728."
+    },
+    {
+      "name": "releaseDefaultParticle_4B01A0",
+      "address": "0x004B01A0",
+      "size": 12,
+      "sha256": "34333023e54c8fc674a47fe5784162e70a80ab5d60c49cc50381b5ec5fb64e5d",
+      "purpose": "Release the particle effect slot through the default expiration callback installed at 004AFA27."
     },
     {
       "name": "AllocateParticleSlot_4B01B0",
@@ -31591,6 +31675,13 @@
       "size": 148,
       "sha256": "8d68839def717816684bf1f8508edefef03c95c773a28ee5b4963d5725dfa763",
       "purpose": "Advances the encoded stream by complete rows using each run's count and payload width. Includes the inline run-command jump table. PE32 file offset 0x0C8040."
+    },
+    {
+      "name": "setAuxiliarySpriteDrawParameter_47D3F0",
+      "address": "0x0047D3F0",
+      "size": 10,
+      "sha256": "8e29850ee9f3962bf65d15a0509ded4f5a8a1ae43220655654dc1ffd06f7c7f5",
+      "purpose": "Store the auxiliary sprite drawing parameter next to the horizontal clipping settings."
     },
     {
       "name": "setSpriteInterlacing_47D400",
@@ -45665,6 +45756,13 @@
       "sha256": "46636b5881b3c524a619c8812b0455e6eae7377dc7872125db26edc51d8b7608",
       "purpose": "Returns the flag word for the selected sound used by the monster hearing checks.",
       "direct_call_site": "0x0050CD47"
+    },
+    {
+      "name": "soundMaxDistanceForID_501920",
+      "address": "0x00501920",
+      "size": 21,
+      "sha256": "7387268e2c7a1f203d77e524d5d28ae416999c0d46c7258150ddbbae8fc759a2",
+      "purpose": "Return the maximum audible distance in the selected 28-byte sound definition."
     },
     {
       "name": "readSoundSampleReferenceCount_501940",
@@ -80233,6 +80331,13 @@
       "size": 389,
       "sha256": "2078ec7a25ec59acd8e15ac9da7edf7b1c5a555178bc3ffcd1b79272086daf73",
       "purpose": "Dispatch palette controls, select appearance colors and handle acceptance from the character color window."
+    },
+    {
+      "name": "currentSummonCommand_4C1D70",
+      "address": "0x004C1D70",
+      "size": 6,
+      "sha256": "3bac3dd26465e961049db4c2c53af6edf1f109fee149c06db98736b5537bbcde",
+      "purpose": "Return the currently selected summon cage command."
     },
     {
       "name": "CreateSummonControlWindows_4C1D80",

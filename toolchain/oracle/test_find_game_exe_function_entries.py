@@ -736,6 +736,34 @@ class AudioVoiceCallbackTest(unittest.TestCase):
         })
 
 
+class ParticleDefaultCallbackTest(unittest.TestCase):
+    def test_reads_only_the_three_proven_particle_callback_fields(self):
+        base = 0x00405000
+        fields = (0x80, 0x7C, 0x84, 0x88)
+        targets = tuple(base + 0x100 + 0x10 * i for i in range(len(fields)))
+        code = b"".join(
+            b"\xc7\x80" + struct.pack("<II", field, target)
+            for field, target in zip(fields, targets)
+        ) + b"\xc3"
+        stores = tuple(zip(range(base, base + 30, 10), fields[:3]))
+        proof = (base + len(code), hashlib.sha256(code).hexdigest(), stores)
+        expected = {finder["address"](target): [finder["address"](store)]
+                    for target, (store, _) in zip(targets, stores)}
+        for actual, wanted in ((code, expected), (code[:-1] + b"\xcc", {})):
+            with self.subTest(verified=actual == code):
+                manifest = {"data": [], "functions": [{
+                    "name": "create_particle",
+                    "address": finder["address"](base),
+                    "size": len(actual),
+                    "sha256": hashlib.sha256(actual).hexdigest(),
+                }]}
+                with patch.dict(finder["PARTICLE_DEFAULT_CALLBACK_WINDOWS"], {base: proof}, clear=True):
+                    report = finder["EntrySearch"](CodeImage(base, actual), manifest).report()
+                entries = {row["address"]: row["references"]["particle_default_callbacks"]
+                           for row in report["entries"] if "particle_default_callbacks" in row["references"]}
+                self.assertEqual(entries, wanted)
+
+
 class WestwoodCOMInterfaceCallTest(unittest.TestCase):
     base = 0x00405000
     load_chat = bytes.fromhex("A1 D0 57 5D 00")

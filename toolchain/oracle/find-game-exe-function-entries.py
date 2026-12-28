@@ -120,6 +120,12 @@ AUDIO_CONTEXT_CALLBACK_WINDOWS = {
     0x4871C0: (0x487250, "43ae520c55c13ae8afac718d2222e52c97e89e779e6c47282f200a0f1efa1b17",
                ((0x487246, 0xD8),)),
 }
+# The default particle constructor installs draw, update, and expiration
+# procedures in a newly allocated slot. The body also covers the failure exit.
+PARTICLE_DEFAULT_CALLBACK_WINDOWS = {
+    0x4AF990: (0x4AFA33, "a5a11109c3ba1553905b9825ab0b0fe9d9a7796d6df6ba8aa6b2e6d5ffd0b110",
+               ((0x4AFA16, 0x80), (0x4AFA20, 0x7C), (0x4AFA27, 0x84))),
+}
 VQA_DECODER_OPEN = 0x55A7B0
 VQA_DECODER_SETUP = 0x55FC50
 VQA_MOVIE_INITIALIZE = 0x557C70
@@ -1887,6 +1893,8 @@ class EntrySearch:
             self.add_verified_callback_stores("audio_voice_callbacks", start, *audio_installation, reached)
         if context_installation := AUDIO_CONTEXT_CALLBACK_WINDOWS.get(start):
             self.add_verified_callback_stores("audio_context_callbacks", start, *context_installation, reached)
+        if particle_installation := PARTICLE_DEFAULT_CALLBACK_WINDOWS.get(start):
+            self.add_verified_callback_stores("particle_default_callbacks", start, *particle_installation, reached)
         if stream_installation := CLIENT_STREAM_CALLBACK_STORES.get(start):
             self.add_verified_callback_stores("client_stream_callbacks", *stream_installation, reached)
         if ui_installation := UI_ANIMATION_CALLBACK_STORES.get(start):
@@ -2118,6 +2126,7 @@ def main():
     print(f"Cursor rendering callback addresses: {sum('cursor_render_callbacks' in row['references'] for row in entries)}")
     print(f"Audio voice callback addresses: {sum('audio_voice_callbacks' in row['references'] for row in entries)}")
     print(f"Audio context callback addresses: {sum('audio_context_callbacks' in row['references'] for row in entries)}")
+    print(f"Default particle callback addresses: {sum('particle_default_callbacks' in row['references'] for row in entries)}")
     print(f"Miles audio callback addresses: {sum('miles_audio_callbacks' in row['references'] for row in entries)}")
     print(f"Focus callback addresses: {sum('focus_callbacks' in row['references'] for row in entries)}")
     print(f"Global callback addresses: {sum('global_callbacks' in row['references'] for row in entries)}")

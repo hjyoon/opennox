@@ -70014,6 +70014,34 @@
       "purpose": "Replaces each palette index with entry zero in its corresponding palette blend row."
     },
     {
+      "name": "remapIndexedRectangleBrightness_49D880",
+      "address": "0x0049D880",
+      "size": 86,
+      "sha256": "fccc0f604cfd99d694c8d0f218a391c2bd819861bcf8f1427dd365cec57ce6fc",
+      "purpose": "Remaps palette indices in a rectangle through a brightness table, using the existing brightness value to select a column."
+    },
+    {
+      "name": "addColorToPackedRectangleScalar_49D8E0",
+      "address": "0x0049D8E0",
+      "size": 177,
+      "sha256": "bff57296b23e067d8120c6494f6038b2d858e5c70fe2260dcad106ab0db8010d",
+      "purpose": "Adds and saturates three color channels one packed pixel at a time, then combines the converted channel values."
+    },
+    {
+      "name": "addColorToPackedRectangleMMX_49D9A0",
+      "address": "0x0049D9A0",
+      "size": 234,
+      "sha256": "ef7ed7095f9d796e90a66ffe9fa3ad927699fa33866c223bb746a136007291f7",
+      "purpose": "Adds and saturates the three color channels for four packed pixels at a time, with a partial group at the end of each row."
+    },
+    {
+      "name": "addColorToIndexedRectangle_49DA90",
+      "address": "0x0049DA90",
+      "size": 132,
+      "sha256": "32bae3794fdfcefa8a0d26d7294386d24a5eb490f46eaa724129986ad93542db",
+      "purpose": "Reads a palette color, adds and saturates its channels, and replaces the pixel with the palette index for the resulting color."
+    },
+    {
       "name": "SubtractColorFromIndexedRectangle_49DB20",
       "address": "0x0049DB20",
       "size": 138,
@@ -91885,6 +91913,46 @@
       "size": 8,
       "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
       "purpose": "Alignment next to a verified video or light routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_49D875",
+      "address": "0x0049D875",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "Alignment between original drawing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_49D8D6",
+      "address": "0x0049D8D6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Alignment between original drawing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_49D991",
+      "address": "0x0049D991",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "Alignment between original drawing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_49DA8A",
+      "address": "0x0049DA8A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "Alignment between original drawing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_49DB14",
+      "address": "0x0049DB14",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "Alignment between original drawing routines.",
       "executable_section": true
     }
   ],

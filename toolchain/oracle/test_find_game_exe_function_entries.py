@@ -1100,6 +1100,23 @@ class GlobalCallbackTest(unittest.TestCase):
             self.assertEqual(self.scan(code, reference="pixel_conversion_callbacks"),
                              ({"0x00402100": ["0x00402000"]}, {}))
 
+    def test_collects_reviewed_rectangle_callbacks_with_shared_register_load(self):
+        code = b"\xb8" + struct.pack("<I", self.base + 0x100)
+        code += b"\xa3" + struct.pack("<I", self.data)
+        code += b"\xa3" + struct.pack("<I", self.data + 4)
+        code += self.store(self.data + 8, self.base + 0x200)
+        code += self.store(self.data + 12, self.base + 0x300) + b"\xc3"
+        with patch.dict(finder["RECTANGLE_CALLBACK_STORES"], {
+            self.base + 5: self.data,
+            self.base + 10: self.data + 4,
+            self.base + 15: self.data + 8,
+            self.base + 25: self.data + 8,
+        }):
+            self.assertEqual(self.scan(code, reference="rectangle_drawing_callbacks"), ({
+                "0x00402100": ["0x00402005", "0x0040200A"],
+                "0x00402200": ["0x0040200F"],
+            }, {}))
+
     def test_omits_imports_and_read_only_data(self):
         code = self.store(self.data, self.base + 0x100)
         code += b"\xff\x25" + struct.pack("<I", self.data)

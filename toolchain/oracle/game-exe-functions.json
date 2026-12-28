@@ -13255,6 +13255,90 @@
       "direct_call_site": "0x004525B0"
     },
     {
+      "name": "ReadClientAVNTPriorityClass_452989",
+      "address": "0x00452989",
+      "size": 27,
+      "sha256": "f48b900f47d12b727c32128dba9979e48e81c8c604cabfca90dd9caaea14fec1",
+      "purpose": "Read the AVNT voice priority class."
+    },
+    {
+      "name": "ReadClientAVNTSampleDelayRange_4529A4",
+      "address": "0x004529A4",
+      "size": 30,
+      "sha256": "47ff66eec5ffe234217cfd09bad3e87d1f17ade0a41c6ba6169502ff07a93cd9",
+      "purpose": "Read both sample delay limits from the AVNT property."
+    },
+    {
+      "name": "ReadClientAVNTConcurrentEventLimit_4529C2",
+      "address": "0x004529C2",
+      "size": 28,
+      "sha256": "cd97fc4b4279883a2e196c2f9d598e1a7201db7168d99bece07afcd01becbce4",
+      "purpose": "Read the limit for concurrent instances of this sound."
+    },
+    {
+      "name": "ReadClientAVNTLoopCycleLimit_4529DE",
+      "address": "0x004529DE",
+      "size": 28,
+      "sha256": "a5a80d9604529d24665a105d70ce6dccbf8fdf15fdfb8ace8bd47269e4284be8",
+      "purpose": "Read the limit for completed sound sequence cycles."
+    },
+    {
+      "name": "ReadClientAVNTPlaybackFlags_4529FA",
+      "address": "0x004529FA",
+      "size": 28,
+      "sha256": "13b9b3100b5413dd37a98399752c5b619894ef12b3c5acb076875a228587b6ed",
+      "purpose": "Read the playback mode bit flags."
+    },
+    {
+      "name": "ReadClientAVNTAudibleDistance_452A16",
+      "address": "0x00452A16",
+      "size": 35,
+      "sha256": "d51b5898068c317c081a2c96d8079cb1ec75b76c940ce501d81e6ae8e7c89dce",
+      "purpose": "Scale a positive distance by 15 and retain the existing distance otherwise."
+    },
+    {
+      "name": "ReadClientAVNTHearingFlags_452A39",
+      "address": "0x00452A39",
+      "size": 20,
+      "sha256": "f964dfcee03fdcc7fe6a99656b27c2c812168338f52d7c8e24bbe01bc12086bc",
+      "purpose": "Store the sign-extended hearing word."
+    },
+    {
+      "name": "ReadClientAVNTPitchRange_452A4D",
+      "address": "0x00452A4D",
+      "size": 32,
+      "sha256": "88cb0958d0bf3fc251b5ef83cdeff4805594abf229649ec5b2dcd60b99c9456f",
+      "purpose": "Read the lower and upper signed pitch adjustments."
+    },
+    {
+      "name": "ReadClientAVNTVolumePercent_452A6D",
+      "address": "0x00452A6D",
+      "size": 46,
+      "sha256": "8ee94058e06d34b9c726a584523b15fcb6caccf1d17c85040b1997a7e603e9b5",
+      "purpose": "Initialize the volume timer from the volume byte multiplied by 163."
+    },
+    {
+      "name": "RejectUnknownClientAVNTProperty_452A9B",
+      "address": "0x00452A9B",
+      "size": 10,
+      "sha256": "e5198319a2a7de6a75bb4dd6b6d4e0a587f78f4d4b9790d1682f47bc65b46d9d",
+      "purpose": "Return failure for an unsupported property type."
+    },
+    {
+      "name": "EnableClientAVNTDefinition_452AA5",
+      "address": "0x00452AA5",
+      "size": 21,
+      "sha256": "f952b45ae1468e6d1ddcd64c57cea6b755ee15a6483d52f9ed46ffc1bde88489",
+      "purpose": "Enable the definition after the normal record terminator."
+    },
+    {
+      "name": "SkipUnresolvedClientAVNTDefinition_452ABA",
+      "address": "0x00452ABA",
+      "size": 23,
+      "sha256": "404c988bb302a26dd0b181298eaf50f0b8fbe4020b0129e565fe9d7068ee3d1f",
+      "purpose": "Consume the properties without changing a definition when the sound name or definition is unavailable."
+    },
+    {
       "name": "SkipAudioEventThingSection_452B00",
       "address": "0x00452B00",
       "size": 45,
@@ -13269,6 +13353,13 @@
       "sha256": "2bddce052ca91d56de7a9a117044cb99cf8b708a335cf738ad8b87e75c45701a",
       "purpose": "Advances the thing-definition input past the audio event records.",
       "direct_call_site": "0x00452B24"
+    },
+    {
+      "name": "SkipUnresolvedClientAUDDefinition_452D52",
+      "address": "0x00452D52",
+      "size": 36,
+      "sha256": "f113745cfba355723a160063e017d9229c099b7bf5ce72f9f785675e9dab1ba6",
+      "purpose": "Skip the fixed fields and sample list when the sound definition is unavailable."
     },
     {
       "name": "PlaySoundEffectAtVolume_452D80",
@@ -65389,7 +65480,7 @@
       "purpose": "Selects the next buffer and records a pending refill at a delay of 33 ms or more. PE32 file offset 0x052770."
     },
     {
-      "name": "readClientAVNTEventName_452890",
+      "name": "ReadClientAVNTDefinition_452890",
       "address": "0x00452890",
       "size": 58,
       "sha256": "280df690aabea18b0e89d9a2e4580bdcf80f1dc28d8faf9ee4c278759258540a",
@@ -65403,11 +65494,60 @@
       "purpose": "Reads counted sample names until a zero length, retaining up to 32 successful bank lookups. PE32 file offset 0x05290F."
     },
     {
-      "name": "readClientAUDEventName_452BD0",
+      "name": "ReadClientAUDDefinition_452BD0",
       "address": "0x00452BD0",
       "size": 43,
       "sha256": "bdfc3d0ecd99b36b92ebff0e872e9a50d5ed8fbf53bfd6ea04403db5ca10f698",
       "purpose": "Reads the counted AUD event name and calls the ASCII sound lookup at 0040AF50. PE32 file offset 0x052BD0."
+    },
+    {
+      "name": "ResolveClientAUDEventDefinition_452BFB",
+      "address": "0x00452BFB",
+      "size": 30,
+      "sha256": "0ddbf108a0a3ca4d92528fe0f37c7bfaf3e29208ffddf0ccad17c124c410e3f6",
+      "purpose": "Look up the initialized sound definition, or continue with the skipped-record path."
+    },
+    {
+      "name": "ReadClientAUDHearingFlags_452C19",
+      "address": "0x00452C19",
+      "size": 25,
+      "sha256": "7471dd8748ab4a0b4b78c7b8d35738633de4bdd2a5c4560a269ba8a7308d3ad5",
+      "purpose": "Set default random sample order and store the sign-extended hearing word."
+    },
+    {
+      "name": "ReadClientAUDVolumePercent_452C32",
+      "address": "0x00452C32",
+      "size": 47,
+      "sha256": "49d5f41dea9577d7e65e8d18ad540618213198a916f2e5f99748fe22204285e2",
+      "purpose": "Initialize the volume timer from the volume byte multiplied by 163."
+    },
+    {
+      "name": "ReadClientAUDAudibleDistance_452C61",
+      "address": "0x00452C61",
+      "size": 26,
+      "sha256": "6c63cafdd8a5fd568aebaa971271886af37e8104662f3519cb4eea37b1ade9a6",
+      "purpose": "Replace the audible radius only when the incoming signed distance is positive."
+    },
+    {
+      "name": "ReadClientAUDConcurrencyAndPitch_452C7B",
+      "address": "0x00452C7B",
+      "size": 45,
+      "sha256": "9f90fc3cd77e17735d2d1aec923c04b0975118e944ba9f60f21326130e89efc0",
+      "purpose": "Read the signed concurrent event limit and both signed pitch adjustments."
+    },
+    {
+      "name": "ValidateClientAUDPriorityClass_452CA8",
+      "address": "0x00452CA8",
+      "size": 26,
+      "sha256": "6f96da2a8da14cf7149bed41becb3fbea3d9c2c840372677726a682c55837cfa",
+      "purpose": "Store the signed class and reject unsupported classes before reading samples."
+    },
+    {
+      "name": "PrepareClientAUDSampleList_452CC2",
+      "address": "0x00452CC2",
+      "size": 19,
+      "sha256": "16345002d86d58fcdb5d53cd5040a9835265a5c7084b1f8595ddd684233e8c9e",
+      "purpose": "Start the sample loop at slot zero in the current sound definition."
     },
     {
       "name": "readClientAUDSampleList_452CD5",
@@ -97600,9 +97740,42 @@
       "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
       "purpose": "NOP alignment after the original map generator object type index selector.",
       "executable_section": true
+    },
+    {
+      "name": "clientAvntJumpTableAlignment_452AD1",
+      "address": "0x00452AD1",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "No-op address calculation immediately before the AVNT dispatch table.",
+      "executable_section": true
+    },
+    {
+      "name": "clientAudDefinitionAlignment_452D76",
+      "address": "0x00452D76",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment after the original AUD definition parser.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [
+    {
+      "name": "ResumeClientAVNTPropertyDispatch_4528E8",
+      "address": "0x004528E8",
+      "sites": [
+        "0x00452984",
+        "0x0045299F",
+        "0x004529BD",
+        "0x004529D9",
+        "0x004529F5",
+        "0x00452A11",
+        "0x00452A34",
+        "0x00452A48",
+        "0x00452A68",
+        "0x00452A96"
+      ],
+      "purpose": "Resume the AVNT property loop with the original input and sound definition registers."
+    },
     {
       "name": "resumeFixedBankClientNPCLookup_49A34B",
       "address": "0x0049A34B",

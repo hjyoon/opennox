@@ -151,6 +151,54 @@ func TestParseNativeAUDAndAVNT(t *testing.T) {
 	}
 }
 
+func TestNativeAUDPreservesUnspecifiedEventFields(t *testing.T) {
+	for _, test := range []struct {
+		name     string
+		distance int16
+		radius   int
+	}{
+		{name: "zero keeps the radius", distance: 0, radius: 375},
+		{name: "negative keeps the radius", distance: -1, radius: 375},
+		{name: "positive replaces the radius", distance: 18, radius: 270},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			var state nativeAudioEffectsState
+			state.resetDefsLocked()
+			avnt := appendAudioString8(nil, "ShellClick")
+			avnt = append(avnt, sound.AVNTLoopCycleLimit, 7, sound.AVNTSampleDelayRange)
+			avnt = appendAudioU32(avnt, 21)
+			avnt = appendAudioU32(avnt, 55)
+			avnt = appendAudioI16(append(avnt, sound.AVNTAudibleDistance), 25)
+			avnt = appendAudioString8(append(avnt, sound.AVNTSampleList), "old")
+			avnt = append(avnt, 0, sound.AVNTEnd)
+			if consumed, err := state.parseAVNTLocked(avnt); err != nil || consumed != len(avnt) {
+				t.Fatalf("AVNT consumed %d/%d bytes, err=%v", consumed, len(avnt), err)
+			}
+
+			aud := appendAudioU32(nil, 1)
+			aud = appendAudioString8(aud, "ShellClick")
+			aud = appendAudioI16(aud, -7)
+			aud = appendAudioI16(append(aud, 80), test.distance)
+			aud = append(aud, 4, 0xfe, 3, 1)
+			aud = appendAudioString8(aud, "first.WAV")
+			aud = append(aud, 0)
+			if consumed, count, err := state.parseAUDLocked(aud); err != nil || consumed != len(aud) || count != 1 {
+				t.Fatalf("AUD consumed %d/%d bytes, count=%d, err=%v", consumed, len(aud), count, err)
+			}
+
+			def := state.defs[sound.SoundShellClick]
+			if def.maxLoopCycles != 7 || def.delayMin != 21 || def.delayMax != 55 || def.audibleRadius != test.radius {
+				t.Errorf("AUD retained fields = loops %d, delays %d–%d, radius %d", def.maxLoopCycles, def.delayMin, def.delayMax, def.audibleRadius)
+			}
+			if !def.enabled || def.playbackFlags != sound.EventRandomSampleOrder || def.hearingFlags != -7 ||
+				def.volume != 80*163 || def.maxConcurrentEvents != 4 || def.pitchMin != -2 || def.pitchMax != 3 ||
+				def.voicePriorityClass != 1 || !slices.Equal(def.sampleIDs, []string{"first"}) {
+				t.Errorf("AUD replacement fields = %+v", def)
+			}
+		})
+	}
+}
+
 func TestNativeAudioArchiveSoundLookup_40AF50(t *testing.T) {
 	for _, test := range []struct {
 		name string

@@ -336,7 +336,13 @@ func (s *nativeAudioEffectsState) parseAUDLocked(data []byte) (int, int, error) 
 		if err != nil {
 			return r.off, i, fmt.Errorf("AUD record %d name: %w", i, err)
 		}
+		id, known := resolveAudioEventName_40AF50(name)
 		def := defaultNativeSoundDef()
+		if known && s.defs[id].enabled {
+			// The original retains fields outside the AUD record. At 00452C61
+			// a non-positive distance also leaves the existing radius intact.
+			def = s.defs[id]
+		}
 		def.playbackFlags = sound.EventRandomSampleOrder
 		if def.hearingFlags, err = r.i16(); err != nil {
 			return r.off, i, fmt.Errorf("AUD record %q priority: %w", name, err)
@@ -375,7 +381,7 @@ func (s *nativeAudioEffectsState) parseAUDLocked(data []byte) (int, int, error) 
 			return r.off, i, fmt.Errorf("AUD record %q sample: %w", name, err)
 		}
 		def.enabled = true
-		if id, ok := resolveAudioEventName_40AF50(name); ok {
+		if known {
 			s.defs[id] = def
 		}
 	}

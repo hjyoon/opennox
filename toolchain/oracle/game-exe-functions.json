@@ -31423,6 +31423,62 @@
       "direct_call_site": "0x00421DC3"
     },
     {
+      "name": "addQuestBonusPoints_4D6240",
+      "address": "0x004D6240",
+      "size": 65,
+      "sha256": "42f3afa85da2d07209e1d87aaf98896d984f7d82b0f3312c921cc1329532e4a8",
+      "purpose": "Adds the caller's delta to Quest bonus points for a live credited unit and marks the corresponding dirty bit."
+    },
+    {
+      "name": "sendQuestStatSummary_4D6290",
+      "address": "0x004D6290",
+      "size": 195,
+      "sha256": "2e84523d180eb0ebe44f43edaec272403bd50cd32c1bc1c240be91a168513d4a",
+      "purpose": "Sends the seven Quest stat words, including the reserved word, to the player as subtype 11."
+    },
+    {
+      "name": "sendQuestStagesCleared_4D6360",
+      "address": "0x004D6360",
+      "size": 77,
+      "sha256": "d2fb6f089758f232f4ee4f1570d816bfe5a9b26393c88f8c09b12c0ebc4ec137",
+      "purpose": "Sends the Quest stages-cleared word as subtype 5."
+    },
+    {
+      "name": "sendQuestAnkhsUsed_4D63B0",
+      "address": "0x004D63B0",
+      "size": 77,
+      "sha256": "5ef1da022cffd1782121c48973145f2fad3d5cde5b6f4ddd43ec4ca8fc2cf560",
+      "purpose": "Sends the Quest ankhs-used word as subtype 6."
+    },
+    {
+      "name": "sendQuestMonsterKills_4D6400",
+      "address": "0x004D6400",
+      "size": 77,
+      "sha256": "46d10e9b980783a9b2aac30ed934a7810a5a2caccd8218acf56d2534aa1b5eb2",
+      "purpose": "Sends the Quest monster-kill word as subtype 7."
+    },
+    {
+      "name": "sendQuestGeneratorsDestroyed_4D6450",
+      "address": "0x004D6450",
+      "size": 77,
+      "sha256": "93784bb27a3959584f312053f095f793a622ecf4b3cb31c2e89fc6ce259f7d3a",
+      "purpose": "Sends the Quest destroyed-generator word as subtype 8."
+    },
+    {
+      "name": "sendQuestSecretsFound_4D64A0",
+      "address": "0x004D64A0",
+      "size": 77,
+      "sha256": "f43b8a321a63d051a88e6a744dbc0f14aef26a427edf06843eb4efa0a3f70b73",
+      "purpose": "Sends the Quest secrets-found word as subtype 9."
+    },
+    {
+      "name": "sendQuestBonusPoints_4D64F0",
+      "address": "0x004D64F0",
+      "size": 77,
+      "sha256": "6ee68f6abcd62dc57d940dfdb0867136eb8a3a844a7ad334de45c5efa446a36c",
+      "purpose": "Sends the Quest bonus-points word as subtype 10."
+    },
+    {
       "name": "questPlayerScore_4D6540",
       "address": "0x004D6540",
       "size": 402,
@@ -65276,7 +65332,8 @@
       "address": "0x004D61B0",
       "size": 58,
       "sha256": "d2cd4243d76370abbb0e7498bb59b9e4aee8617dc183598f2b31ede0847ca717",
-      "purpose": "Complete original generator-destruction credit helper independently executed for 286 inputs in both PC53 profiles, without service substitutions, before native entry changes; full heap/image/helper/caller/register/FPU guards and exact fault sites. Includes live player reload after counter write and declared PE32 alias cases; no general native alias or implementation credit."
+      "purpose": "Complete original generator-destruction credit helper independently executed for 286 inputs in both PC53 profiles, without service substitutions, before native entry changes; full heap/image/helper/caller/register/FPU guards and exact fault sites. Includes live player reload after counter write and declared PE32 alias cases; no general native alias or implementation credit.",
+      "direct_call_site": "0x0054E6A9"
     },
     {
       "name": "TraceRayAgainstWallCell_57C9A0",
@@ -93009,6 +93066,78 @@
       "size": 14,
       "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
       "purpose": "NOP alignment after a verified player stat update routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4D623D",
+      "address": "0x004D623D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between verified Quest statistic routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4D6281",
+      "address": "0x004D6281",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment between verified Quest statistic routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4D6353",
+      "address": "0x004D6353",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment between verified Quest statistic routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4D63AD",
+      "address": "0x004D63AD",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between verified Quest statistic routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4D63FD",
+      "address": "0x004D63FD",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between verified Quest statistic routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4D644D",
+      "address": "0x004D644D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between verified Quest statistic routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4D649D",
+      "address": "0x004D649D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between verified Quest statistic routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4D64ED",
+      "address": "0x004D64ED",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between verified Quest statistic routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4D653D",
+      "address": "0x004D653D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between verified Quest statistic routines.",
       "executable_section": true
     }
   ],

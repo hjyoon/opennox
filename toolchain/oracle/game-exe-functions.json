@@ -10379,6 +10379,13 @@
       "direct_call_site": "0x0040A014"
     },
     {
+      "name": "consoleEnableCheats_440D70",
+      "address": "0x00440D70",
+      "size": 16,
+      "sha256": "75d5b3b983caed8c826d7ac87213b3da9e0f02b2e585d63f4dbfba8f8ab3c483",
+      "purpose": "Clear the gameplay console's cheats-disabled word and return command success. The original root command table's callback field at 0059EC6C points here."
+    },
+    {
       "name": "consoleLock_440D80",
       "address": "0x00440D80",
       "size": 67,
@@ -98444,6 +98451,14 @@
       "size": 1,
       "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
       "purpose": "NOP alignment within the original audio routines.",
+      "executable_section": true
+    },
+    {
+      "name": "consoleCheatCommandAlignment_440D6F",
+      "address": "0x00440D6F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment before the original gameplay console callback.",
       "executable_section": true
     }
   ],

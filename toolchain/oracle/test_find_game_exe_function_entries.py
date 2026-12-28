@@ -898,16 +898,16 @@ class ReviewedCallbackArgumentWindowTest(unittest.TestCase):
     base = 0x00566000
     target = 0x00566040
 
-    def window_push(self, mutate=False, branch_targets=(), argument=1):
+    def window_push(self, mutate=False, branch_targets=None, argument=1, reviewed_branches=()):
         prefix = b"\x56\x68" + struct.pack("<I", self.target) + b"\xf3\xab\xaa\x50"
         call = self.base + len(prefix)
         code = prefix + b"\xe8" + struct.pack("<i", 0x49AB00 - (call + 5))
-        proof = (self.base, self.base + 1, hashlib.sha256(code).hexdigest())
+        proof = (self.base, self.base + 1, hashlib.sha256(code).hexdigest(), *reviewed_branches)
         if mutate:
             code = code[:8] + b"\xab" + code[9:]
         search = finder["EntrySearch"](CodeImage(self.base, code), {"functions": [], "data": []})
         with patch.dict(finder["REVIEWED_CALLBACK_ARGUMENT_WINDOWS"], {(self.base, call, 1): proof}):
-            return search.reviewed_callback_window_push(self.base, call, argument, branch_targets)
+            return search.reviewed_callback_window_push(self.base, call, argument, branch_targets or {})
 
     def test_uses_only_a_push_in_the_reviewed_window(self):
         self.assertEqual(self.window_push().address, self.base + 1)
@@ -915,7 +915,16 @@ class ReviewedCallbackArgumentWindowTest(unittest.TestCase):
         self.assertIsNone(self.window_push(argument=2))
 
     def test_does_not_use_a_window_that_can_be_entered_mid_setup(self):
-        self.assertIsNone(self.window_push(branch_targets=(self.base + 6,)))
+        self.assertIsNone(self.window_push(branch_targets={self.base + 6: {self.base}}))
+
+    def test_requires_the_exact_set_of_reviewed_branch_edges(self):
+        first, second = self.base + 6, self.base + 8
+        edges = ((self.base + 2, first), (first, second))
+        incoming = {first: {self.base + 2}, second: {first}}
+        self.assertEqual(self.window_push(branch_targets=incoming, reviewed_branches=edges).address, self.base + 1)
+        self.assertIsNone(self.window_push(branch_targets={first: {self.base + 2}}, reviewed_branches=edges))
+        incoming[second].add(self.base - 1)
+        self.assertIsNone(self.window_push(branch_targets=incoming, reviewed_branches=edges))
 
 
 class CRTFunctionRangeTest(unittest.TestCase):

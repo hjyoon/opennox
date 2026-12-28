@@ -210,7 +210,8 @@ FUNCTION_POINTER_ARGUMENTS = {
 }
 # Original call setups where the callback argument survives calls, string
 # stores or other operations the general argument walk cannot follow.
-# Each key identifies the routine, call site and zero-based argument.
+# Each key identifies the routine, call site and zero-based argument. After
+# the digest, a window can list its reviewed internal (source, target) edges.
 REVIEWED_CALLBACK_ARGUMENT_WINDOWS = {
     (0x484E60, 0x484F80, 1): (0x484F2F, 0x484F43, "eb45d2ed7dffdef3ab2b56b662cf8b3e60a29dbb6bd244fd86015003b516b348"),
     (0x44E320, 0x44E388, 2): (0x44E37B, 0x44E37B, "63aaa05d485e41dbc9276bc535b381053767a1e288cf996307424740abe1c513"),
@@ -225,7 +226,17 @@ REVIEWED_CALLBACK_ARGUMENT_WINDOWS = {
     (0x445840, 0x4459DE, 5): (0x445997, 0x445997, "811d36d1f14d0a335064ea90e973f879218e16235d6109b09685bdfc3a6ea864"),
     (0x4A18E0, 0x4A1984, 4): (0x4A1947, 0x4A1949, "c27ec35e76b6885a0a6888cf1ffd3b08df3891fa3bb783b0566a5da087739496"),
     (0x4A1AA0, 0x4A1B76, 4): (0x4A1B32, 0x4A1B34, "dc22df7ea14c4bc955c69a01ac6c8abefa32378f6f155d82b6f64a0260b7053c"),
+    # Both confirmation branches pass the same callback. The autosave notice
+    # reaches the same dialog call with a null confirmation argument.
+    (0x4A5710, 0x4A5938, 4): (0x4A57F2, 0x4A58CC, "4249353c31e454757b08a344e335ff93213b25f0189114e9368d55dce384faa7",
+                              (0x4A5838, 0x4A5894), (0x4A584D, 0x4A5894), (0x4A588F, 0x4A592D),
+                              (0x4A58D3, 0x4A5902), (0x4A5900, 0x4A592D)),
     (0x5408D0, 0x540952, 2): (0x540930, 0x540930, "f6b9615b9ce39732851bab38ad6980d1363b482a6ebf4b6896bada7657203a22"),
+}
+# A saved wall spell is associated with its three duration callbacks.
+SAVED_WALL_CALLBACK_STORES = {
+    0x5003B0: (0x5003FD, 0x500412, "3898c20a5da3c33b9f7865c8ac662ba1e3f97dd8ae783a9c76b57eeb89c57310",
+               ((0x5003FD, 0x5C), (0x500404, 0x60), (0x50040B, 0x64))),
 }
 # The exact original sector and disc bodies keep their selected raster
 # callback in a callee-saved register across calls to the span routines.
@@ -839,8 +850,13 @@ class EntrySearch:
         proof = REVIEWED_CALLBACK_ARGUMENT_WINDOWS.get((start, call, argument))
         if proof is None:
             return None
-        begin, push, digest = proof
-        if any(begin < target <= call for target in branch_targets):
+        begin, push, digest, *reviewed_branches = proof
+        incoming = {
+            (source, target)
+            for target, sources in branch_targets.items() if begin < target <= call
+            for source in sources
+        }
+        if incoming != set(reviewed_branches):
             return None
         code = self.image.read(begin, call + 5 - begin)
         if code is None or hashlib.sha256(code).hexdigest() != digest:
@@ -1409,7 +1425,7 @@ class EntrySearch:
             return start <= va < end and not self.touches_data(va, va + 1)
 
         pending, reached, previous = [start, *catch_entries], {}, {}
-        branch_targets = set(catch_entries)
+        branch_targets = defaultdict(set, {target: {None} for target in catch_entries})
         local_jumps = {}
         fallthroughs = set()
         while pending:
@@ -1433,7 +1449,7 @@ class EntrySearch:
                 if dest is not None:
                     if inside_code(dest):
                         pending.append(dest)
-                        branch_targets.add(dest)
+                        branch_targets[dest].add(va)
                         if insn.mnemonic == "jmp":
                             local_jumps[va] = dest
                     elif insn.mnemonic == "jmp":
@@ -1450,7 +1466,8 @@ class EntrySearch:
                     if destinations:
                         self.switches.add(va)
                         pending.extend(destinations)
-                        branch_targets.update(destinations)
+                        for target in destinations:
+                            branch_targets[target].add(va)
                 if insn.mnemonic == "jmp":
                     continue
             pending.append(following)
@@ -1477,6 +1494,8 @@ class EntrySearch:
             self.add_verified_callback_stores("audio_voice_callbacks", start, *audio_installation, reached)
         if ui_installation := UI_ANIMATION_CALLBACK_STORES.get(start):
             self.add_verified_callback_stores("ui_animation_callbacks", *ui_installation, reached)
+        if wall_installation := SAVED_WALL_CALLBACK_STORES.get(start):
+            self.add_verified_callback_stores("restored_wall_spell_callbacks", *wall_installation, reached)
         vqa_installation = VQA_CALLBACK_INSTALLATIONS.get(start)
         westwood_event_table = WESTWOOD_EVENT_SINK_TABLES.get(start)
         if proof := VQA_CALLBACK_INSTALLATION_WINDOWS.get(start):

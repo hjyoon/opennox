@@ -368,6 +368,8 @@ func saveMatchesSelectedMode_4A5690(sv *server.SaveGameInfo) int {
 	return 0
 }
 
+// deleteSelectedSave_4A5C70 is the confirmation callback passed to the dialog
+// at GAME.EXE 004A58CC for a campaign slot or multiplayer character.
 func deleteSelectedSave_4A5C70() {
 	if noxflags.HasGame(noxflags.GameModeCoop) {
 		_ = deleteCoopSaveSlot_4DBE10(saveNamePendingDeletion_7139FC, true)

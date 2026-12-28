@@ -277,6 +277,8 @@ func (sp *spellWall) transferMagicWallSave_5000B0(file *cryptfile.CryptFile, pla
 
 var _ = [1]struct{}{}[16-unsafe.Sizeof(server.MagicWallSave{})]
 
+// associateSavedWalls_5003B0 binds loaded wall tiles to the caster's active
+// wall spell. The original server tick calls it for the host at 004D2D59.
 func (sp *spellWall) associateSavedWalls_5003B0(caster *server.Object) int32 {
 	if len(sp.savedMagicWalls_753978) == 0 {
 		return 1

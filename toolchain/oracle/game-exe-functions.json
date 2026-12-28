@@ -18468,7 +18468,8 @@
       "size": 1337,
       "sha256": "2c55aa264fe74189a1b1e321ac35b22764625f7c0d0eb6577d02b0d8d224ea94",
       "purpose": "Enumerates the saved player entries and populates the character chooser.",
-      "direct_call_site": "0x004A501F"
+      "direct_call_site": "0x004A501F",
+      "tail_jump_site": "0x004A5CF1"
     },
     {
       "name": "SaveMatchesSelectedMode_4A5690",
@@ -78040,6 +78041,28 @@
       "size": 16,
       "sha256": "5d9c1d3fdb33839bc428e3dd222d66598f6c699b6a55046fe7f9dd8eb44dd8ee",
       "purpose": "Trigger the updated glyph with a null explicit target. The glyph chain assigns this handler to object offset 0x2E8 at 00537E41."
+    },
+    {
+      "name": "deleteSelectedSave_4A5C70",
+      "address": "0x004A5C70",
+      "size": 134,
+      "sha256": "d8fc285b439bf9376b192ba448041c58f699696d31d70af92ba8169c91004446",
+      "purpose": "Delete the confirmed cooperative save or multiplayer character file, clear the three character list columns, and refresh the character chooser."
+    },
+    {
+      "name": "associateSavedWalls_5003B0",
+      "address": "0x005003B0",
+      "size": 274,
+      "sha256": "1706fb0ce70051dbcb85ff7a35c2d9192f84ba2d8db2dd2667cc2272e72931be",
+      "purpose": "Associate loaded magic wall records with the caster's active wall spell, reinstall its lifecycle callbacks, and restore existing or new wall tiles.",
+      "direct_call_site": "0x004D2D59"
+    },
+    {
+      "name": "restoreHostSavedMagicWallsCall_4D2D40",
+      "address": "0x004D2D40",
+      "size": 33,
+      "sha256": "737ec6fab80ab03d6d17a02d75fc94e61a83f3f16bfdc673624cb4758ec70c77",
+      "purpose": "Server tick block that looks up host slot 31 and calls the loaded-wall association when its player unit exists."
     }
   ],
   "data": [
@@ -90123,6 +90146,30 @@
       "size": 4,
       "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
       "purpose": "Original NOP alignment adjoining a verified callback body.",
+      "executable_section": true
+    },
+    {
+      "name": "saveWorldCallbackAlignment_4A5CF6",
+      "address": "0x004A5CF6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Original NOP alignment adjoining a verified body.",
+      "executable_section": true
+    },
+    {
+      "name": "saveWorldCallbackAlignment_5003AC",
+      "address": "0x005003AC",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "Original NOP alignment adjoining a verified body.",
+      "executable_section": true
+    },
+    {
+      "name": "saveWorldCallbackAlignment_5004C2",
+      "address": "0x005004C2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "Original NOP alignment adjoining a verified body.",
       "executable_section": true
     }
   ],

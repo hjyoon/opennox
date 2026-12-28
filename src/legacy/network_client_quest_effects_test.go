@@ -99,6 +99,30 @@ func TestQuestParticipationAndKeyWindowRequireConnectionWordOne(t *testing.T) {
 	}
 }
 
+func TestQuestPlayerDetails4D9DB0OriginalPacket(t *testing.T) {
+	world := server.New(nil, nil, strman.New())
+	t.Cleanup(world.Close)
+	oldServer, oldConnected := GetServer, Nox_client_isConnected
+	t.Cleanup(func() {
+		GetServer, Nox_client_isConnected = oldServer, oldConnected
+	})
+	GetServer = func() Server { return clientInformTestServer{core: world} }
+	Nox_client_isConnected = func() bool { return true }
+	player, other := world.Players.ByIndRaw(1), world.Players.ByIndRaw(2)
+	player.Active, player.NetCodeVal = 1, 0x7654
+	other.Active, other.NetCodeVal = 1, 0x7655
+	other.QuestClientDetails = 7
+
+	// GAME.EXE 004D9DB0 places the details DWORD before the unit netcode.
+	packet := [...]byte{0xf0, 0x15, 0x01, 0xef, 0xcd, 0xab, 0x54, 0x76}
+	if consumed := clientQuestPacket(packet[:]); consumed != len(packet) {
+		t.Fatalf("Quest player details consumed %d bytes, want %d", consumed, len(packet))
+	}
+	if player.QuestClientDetails != 0xabcdef01 || other.QuestClientDetails != 7 {
+		t.Fatalf("Quest details = %#x for target and %#x for other player", player.QuestClientDetails, other.QuestClientDetails)
+	}
+}
+
 func TestQuestGreenZap493D68ReadsTypeAfterConnectionCheck(t *testing.T) {
 	world := server.NewHigh(nil, nil, strman.New())
 	t.Cleanup(world.Close)

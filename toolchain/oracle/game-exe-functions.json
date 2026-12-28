@@ -31783,6 +31783,13 @@
       "purpose": "Advances via the safe native list iterator and stops at the sentinel. PE32 file offset 0xD09C0."
     },
     {
+      "name": "findAvailableMapListEntryByName_4D09D0",
+      "address": "0x004D09D0",
+      "size": 66,
+      "sha256": "62ff1a30c1b0903fa3a0e67e076d5ff332f110157ad50ba4b090759cdc651bf2",
+      "purpose": "Find the first available map catalog record whose name matches case-insensitively. Skip matching unavailable records and return null after an exhausted list."
+    },
+    {
       "name": "LoadMapCycle_4D0A30",
       "address": "0x004D0A30",
       "size": 574,
@@ -33392,6 +33399,13 @@
       "direct_call_site": "0x004291DE"
     },
     {
+      "name": "readQuestPolygonCount_4D72F0",
+      "address": "0x004D72F0",
+      "size": 6,
+      "sha256": "418be959dd68fa4f033af910643268b3e6dafd30d91b214d750aa02ac960481e",
+      "purpose": "Return the current Quest region count from 00750434."
+    },
+    {
       "name": "PreviousQuestPolygonCount_4D7300",
       "address": "0x004D7300",
       "size": 6,
@@ -34285,6 +34299,13 @@
       "purpose": "the exact thirteen NOP bytes after the Quest extra-life report and before the next original report helper at 004D9DB0"
     },
     {
+      "name": "sendQuestPlayerDetails_4D9DB0",
+      "address": "0x004D9DB0",
+      "size": 59,
+      "sha256": "8f4b1f8270c5021522b5b95eb3eca8c3a3ff5518115e27eb82f09356fd31438e",
+      "purpose": "Send a reliable Gauntlet details report to the supplied recipient. The report carries a DWORD of Quest details and the player unit's WORD netcode."
+    },
+    {
       "name": "questSilverKeyReport_4D9DF0",
       "address": "0x004D9DF0",
       "size": 59,
@@ -34848,6 +34869,13 @@
       "direct_call_site": "0x004DB1A9"
     },
     {
+      "name": "readCoopSaveHeaderBit8_4DCBE0",
+      "address": "0x004DCBE0",
+      "size": 6,
+      "sha256": "0e869c2573eaedd17b16eec919ac6f8167797cc76cfc4ca1d1e591281c941718",
+      "purpose": "Return the full word at 00751F58 that supplies the cooperative save header's 0x08 flag."
+    },
+    {
       "name": "SetCoopExitMigrationPending_4DCBF0",
       "address": "0x004DCBF0",
       "size": 10,
@@ -34932,6 +34960,13 @@
       "direct_call_site": "0x004A5B4D"
     },
     {
+      "name": "readSoloQuestSavedStage_4DCE70",
+      "address": "0x004DCE70",
+      "size": 6,
+      "sha256": "e3a43c39a7be05534e46e98193d3adc702083f75a0799e57857341c54dea6fe5",
+      "purpose": "Return the saved Solo Quest stage from 00751F70."
+    },
+    {
       "name": "SetPendingQuestMapName_4DCE80",
       "address": "0x004DCE80",
       "size": 74,
@@ -35011,6 +35046,13 @@
       "size": 42,
       "sha256": "a431e5a96246209dc684c1ce0f6bb4ac0f3eb2c944733dd35c50553542394715",
       "purpose": "Send the map's wall and door state, then check Quest mode and the live countdown override before sending the rank reset."
+    },
+    {
+      "name": "enableBaseMalePlayerType_4DD310",
+      "address": "0x004DD310",
+      "size": 11,
+      "sha256": "090703e5dd01b61bcbe45f95835089939e4370969de1e9b9e66090d5ffd9c86d",
+      "purpose": "Set the player type latch at 00752024 so male player creation selects Player instead of NewPlayer."
     },
     {
       "name": "CreatePlayerFromClientOptions_4DD320",
@@ -51606,6 +51648,27 @@
       "sha256": "80c20f0aaf6cd9880a09bf7faa55e895bb7a486d4c5bfbfed0b576288f8bd2e8",
       "purpose": "Returns the flag indicating whether the current map payload is cached for transfer.",
       "direct_call_site": "0x004D2551"
+    },
+    {
+      "name": "isPlayerMapTransferActive_51A140",
+      "address": "0x0051A140",
+      "size": 38,
+      "sha256": "e4adcbc5f700f64fe2db3aaf527435283fa9c8507d20f1356bdd2b627706dafb",
+      "purpose": "Read the remote player's active map-transfer word at offset 0x02 of its 48-byte transfer record. Return true when the word equals one."
+    },
+    {
+      "name": "findGauntletThemeIndexByName_51A170",
+      "address": "0x0051A170",
+      "size": 95,
+      "sha256": "1e24248c17da5aac1b95a97e7dac4d98aa4f06184a9accf5bae66c8aa1bc4de4",
+      "purpose": "Compare a name byte for byte against the three built-in Gauntlet theme names and return the matching index or minus one."
+    },
+    {
+      "name": "readGauntletThemeName_51A1D0",
+      "address": "0x0051A1D0",
+      "size": 25,
+      "sha256": "143c2a2dcbf68ee2797e4642124ac6353c8706ee586b05a2484196662d70478a",
+      "purpose": "Read the built-in Gauntlet theme name for index zero through two. Return null for other indices."
     },
     {
       "name": "applyQuestTheme_51A1F0",
@@ -82461,6 +82524,13 @@
       "purpose": "Immediate effect selected by original spell acceptance for SPELL_DETECT_MAGIC."
     },
     {
+      "name": "setDeathEnchantmentDurationSeconds_52C910",
+      "address": "0x0052C910",
+      "size": 16,
+      "sha256": "51a246d8ce1093ec38ceb817416b26b7d855ab1a21e931af72d367f1ed2736d2",
+      "purpose": "Multiply the supplied seconds by the active game frame rate and store the low 32 bits as the Death enchantment duration."
+    },
+    {
       "name": "castDeath_52C920",
       "address": "0x0052C920",
       "size": 84,
@@ -100162,6 +100232,113 @@
       "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
       "purpose": "Original no-operation alignment between map generation code and tables.",
       "executable_section": true
+    },
+    {
+      "name": "questSessionHelperAlignment_4D0A12",
+      "address": "0x004D0A12",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment after an original Quest, session or spell helper.",
+      "executable_section": true
+    },
+    {
+      "name": "questSessionHelperAlignment_4D72F6",
+      "address": "0x004D72F6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment after an original Quest, session or spell helper.",
+      "executable_section": true
+    },
+    {
+      "name": "questSessionHelperAlignment_4D9DEB",
+      "address": "0x004D9DEB",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment after an original Quest, session or spell helper.",
+      "executable_section": true
+    },
+    {
+      "name": "questSessionHelperAlignment_4DCBE6",
+      "address": "0x004DCBE6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment after an original Quest, session or spell helper.",
+      "executable_section": true
+    },
+    {
+      "name": "questSessionHelperAlignment_4DCE76",
+      "address": "0x004DCE76",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment after an original Quest, session or spell helper.",
+      "executable_section": true
+    },
+    {
+      "name": "questSessionHelperAlignment_4DD31B",
+      "address": "0x004DD31B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment after an original Quest, session or spell helper.",
+      "executable_section": true
+    },
+    {
+      "name": "questSessionHelperAlignment_51A166",
+      "address": "0x0051A166",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment after an original Quest, session or spell helper.",
+      "executable_section": true
+    },
+    {
+      "name": "questSessionHelperAlignment_51A1CF",
+      "address": "0x0051A1CF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment after an original Quest, session or spell helper.",
+      "executable_section": true
+    },
+    {
+      "name": "questSessionHelperAlignment_51A1E9",
+      "address": "0x0051A1E9",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment after an original Quest, session or spell helper.",
+      "executable_section": true
+    },
+    {
+      "name": "gauntletThemeNameTable_5C4018",
+      "address": "0x005C4018",
+      "size": 12,
+      "sha256": "e24479551f545721a2c81848ce6358719b738837e6f36b04d78f15c176ed62f7",
+      "purpose": "Three original pointers to the built-in Gauntlet theme names."
+    },
+    {
+      "name": "gauntletTheme1Name_5C4388",
+      "address": "0x005C4388",
+      "size": 17,
+      "sha256": "c02f8a5dc6802615608b01de0d7beea38b7175914b1adbe8de549ee5a508cac7",
+      "purpose": "Name of the original built-in Gauntlet theme 1."
+    },
+    {
+      "name": "gauntletTheme2Name_5C439C",
+      "address": "0x005C439C",
+      "size": 17,
+      "sha256": "fa3995eb82f47ce57c805deaf02fc5ca9efbf6180931dbe3d4acaf78ecd511cb",
+      "purpose": "Name of the original built-in Gauntlet theme 2."
+    },
+    {
+      "name": "gauntletTheme3Name_5C43B0",
+      "address": "0x005C43B0",
+      "size": 17,
+      "sha256": "981ebe7ff6733539767ad25fa85ed6fcce7fc7ac1bc78fdbf37da4bbefd52e45",
+      "purpose": "Name of the original built-in Gauntlet theme 3."
+    },
+    {
+      "name": "deathEnchantmentDefaultFrameCount_5C6164",
+      "address": "0x005C6164",
+      "size": 4,
+      "sha256": "00e0455ae7de6eedd14ba6a36ef76bac8d9f5079a643b4815a37f75489ae8dae",
+      "purpose": "Initial Death enchantment duration in frames, before the original setter updates it."
     }
   ],
   "jump_continuations": [

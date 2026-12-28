@@ -269,6 +269,9 @@ func (s *Server) newPlayerFromPacket(ind ntype.PlayerInd, data []byte, layout no
 	return s.createPlayerFromClientOptions_4DD320(ind, &opts)
 }
 
+// GAME.EXE 004DD310 sets this flag to select Player in place of NewPlayer.
+const baseMalePlayerTypeFlagOffset_752024 = 0x752024 - 0x5D4594
+
 func (s *Server) createPlayerFromClientOptions_4DD320(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	joinFlags := opts.JoinFlags
 	opts.JoinFlags &= 0x7F
@@ -290,7 +293,7 @@ func (s *Server) createPlayerFromClientOptions_4DD320(playerIndex ntype.PlayerIn
 	var playerType string
 	if opts.Info.IsFemale() {
 		playerType = "PlayerFemale"
-	} else if memmap.Uint32(0x5D4594, 1563280) != 0 {
+	} else if memmap.Uint32(0x5D4594, baseMalePlayerTypeFlagOffset_752024) != 0 {
 		playerType = "Player"
 	} else {
 		playerType = "NewPlayer"

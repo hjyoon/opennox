@@ -74,18 +74,23 @@ func updateMapgenRoomBounds_521850(room *mapgenRoomGeometry) *mapgenRoomGeometry
 }
 
 type mapgenGridCell struct {
-	_    uint32
-	x    int32
-	y    int32
-	_    uint32
-	room uint32
+	pathDistance  uint16 // PE32 +0x00. GAME.EXE 0052106F stores the grid-path distance.
+	pathVisit     uint8  // PE32 +0x02. GAME.EXE 0052106C stores the current search's visit marker.
+	_             uint8
+	x             int32
+	y             int32
+	pathQueueNext uint32 // PE32 +0x0C. GAME.EXE 0052158A links the search queue.
+	room          uint32
 }
 
 // Remaining C callers use the original 20-byte cell and its PE32 room token.
 var (
 	_ [20]byte = [unsafe.Sizeof(mapgenGridCell{})]byte{}
+	_ [0]byte  = [unsafe.Offsetof(mapgenGridCell{}.pathDistance)]byte{}
+	_ [2]byte  = [unsafe.Offsetof(mapgenGridCell{}.pathVisit)]byte{}
 	_ [4]byte  = [unsafe.Offsetof(mapgenGridCell{}.x)]byte{}
 	_ [8]byte  = [unsafe.Offsetof(mapgenGridCell{}.y)]byte{}
+	_ [12]byte = [unsafe.Offsetof(mapgenGridCell{}.pathQueueNext)]byte{}
 	_ [16]byte = [unsafe.Offsetof(mapgenGridCell{}.room)]byte{}
 )
 

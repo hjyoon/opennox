@@ -51024,6 +51024,54 @@
       "direct_call_site": "0x004D4777"
     },
     {
+      "name": "advanceMapgenPathVisitMarker_520FC0",
+      "address": "0x00520FC0",
+      "size": 7,
+      "sha256": "4ee2ef595c01b967b5f5fe27d5cda90459742318221c6e4911c340bc4936844f",
+      "purpose": "Increments the byte reused as the placement-grid visit marker for each path search.",
+      "direct_call_site": "0x00521412"
+    },
+    {
+      "name": "mapgenPathDistanceAtGridPoint_520FD0",
+      "address": "0x00520FD0",
+      "size": 29,
+      "sha256": "e12e527a5ccd6f80a5dc6a34538f9a1962c31ea5c2c6b55cda764b16235c639b",
+      "purpose": "Reads the grid cell path distance, or returns minus one outside the grid.",
+      "direct_call_site": "0x0052162F"
+    },
+    {
+      "name": "isMapgenPathCellUnoccupied_520FF0",
+      "address": "0x00520FF0",
+      "size": 33,
+      "sha256": "5b32ea0c039a433de357fb482f26e7a590b11ee27b78f9be4b4c1b6cf7ce1a3f",
+      "purpose": "Checks that the requested placement-grid cell exists and has no room occupant.",
+      "direct_call_site": "0x005210BA"
+    },
+    {
+      "name": "isMapgenPathCellVisited_521020",
+      "address": "0x00521020",
+      "size": 41,
+      "sha256": "9dbc78299525eac6049ffdf3825a448c2cc403b8efec4456ca968360cd734fe3",
+      "purpose": "Compares the cell visit marker with the current path search and treats points outside the grid as visited.",
+      "direct_call_site": "0x00521573"
+    },
+    {
+      "name": "setMapgenPathCellDistance_521050",
+      "address": "0x00521050",
+      "size": 35,
+      "sha256": "b00ff3b056f764d0fb48790eff056d2453bb23244da04158eb2544f52f804c3e",
+      "purpose": "Writes the current path visit marker and the given word-sized distance into the requested grid cell.",
+      "direct_call_site": "0x00521517"
+    },
+    {
+      "name": "isMapgenPathWidthUnoccupied_521080",
+      "address": "0x00521080",
+      "size": 121,
+      "sha256": "0af68f679c6dfeb73031f14a1c77cc3cf750133a7922c36e5ef6b76381cb8dcd",
+      "purpose": "Checks the square footprint around a candidate path point for rooms and grid boundaries.",
+      "direct_call_site": "0x00521561"
+    },
+    {
       "name": "OccupyMapgenRoomCells_521100",
       "address": "0x00521100",
       "size": 122,
@@ -51078,6 +51126,30 @@
       "sha256": "b8badf6f81b1e8eb11e9202972ba19c87697cfebe64d0882bd262056b8bc9388",
       "purpose": "Release the generation work buffer.",
       "direct_call_site": "0x004D4772"
+    },
+    {
+      "name": "buildMapgenCorridorRoute_521410",
+      "address": "0x00521410",
+      "size": 238,
+      "sha256": "b421c0dc7bd55a60b5ae271f2d969f5af7018b1aa7ab6fbb7ac14a928a0d5ac2",
+      "purpose": "Searches the placement grid, collects the route, and returns its endpoints and turns through the shared work buffer.",
+      "direct_call_site": "0x00523F0C"
+    },
+    {
+      "name": "searchMapgenCorridorGrid_521500",
+      "address": "0x00521500",
+      "size": 242,
+      "sha256": "109bf4ec07e2b1e353eb77b82c40c68b14ac29b3f1651237bae2c771286eb7e7",
+      "purpose": "Expands the path search through four cardinal neighbors, storing cell distances and successive search queues.",
+      "direct_call_site": "0x00521426"
+    },
+    {
+      "name": "collectMapgenCorridorGridPoints_521600",
+      "address": "0x00521600",
+      "size": 271,
+      "sha256": "cc671307f006a9cc915f86a8533ddbdd49ac00e5433a1f7236f7aae3932066af",
+      "purpose": "Follows decreasing path distances, preferring the current direction, and writes successive grid points to the work buffer.",
+      "direct_call_site": "0x00521437"
     },
     {
       "name": "FirstMapgenRoom_521710",
@@ -51666,6 +51738,21 @@
       "sha256": "b7ee595dbb05b8da10aaecbcfbca8f302dbfa9f8e442fb0e6252fdd1e18be3c3",
       "purpose": "Choose the hall dimensions from the theme and allocate the record.",
       "direct_call_site": "0x004D5484"
+    },
+    {
+      "name": "buildMapgenHallChainFromRoute_523EF0",
+      "address": "0x00523EF0",
+      "size": 114,
+      "sha256": "a1811e5fb89ad77a0bb9b7cd9c72e20f8ec44706046dcbe53933e1886310cd4d",
+      "purpose": "Builds a compressed grid route and links a hall segment between each adjacent pair of retained points."
+    },
+    {
+      "name": "placeMapgenHallBetweenGridPoints_523F70",
+      "address": "0x00523F70",
+      "size": 252,
+      "sha256": "438d7f3ebda72bc9386988c7fc335f57db896bf19bd634e1478c4bc0cde416ab",
+      "purpose": "Selects the hall direction and length from two grid points, allocates a hall, links it to its predecessor and registers it at its world position.",
+      "direct_call_site": "0x00523F3D"
     },
     {
       "name": "SelectMapgenRoomBackdrop_524070",
@@ -92082,6 +92169,132 @@
       "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
       "purpose": "Alignment between original wall editor routines.",
       "executable_section": true
+    },
+    {
+      "name": "nopAlignment_520FB8",
+      "address": "0x00520FB8",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Alignment between original corridor search routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_520FC7",
+      "address": "0x00520FC7",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "Alignment between original corridor search routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_520FED",
+      "address": "0x00520FED",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "Alignment between original corridor search routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_521011",
+      "address": "0x00521011",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "Alignment between original corridor search routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_521049",
+      "address": "0x00521049",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "Alignment between original corridor search routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_521073",
+      "address": "0x00521073",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "Alignment between original corridor search routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_5210F9",
+      "address": "0x005210F9",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "Alignment between original corridor search routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_52140D",
+      "address": "0x0052140D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "Alignment between original corridor search routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_5214FE",
+      "address": "0x005214FE",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Alignment between original corridor search routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_5215F2",
+      "address": "0x005215F2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "Alignment between original corridor search routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_52170F",
+      "address": "0x0052170F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Alignment between original corridor search routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_523EE5",
+      "address": "0x00523EE5",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "Alignment between original corridor search routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_523F62",
+      "address": "0x00523F62",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "Alignment between original corridor search routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_52406C",
+      "address": "0x0052406C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "Alignment between original corridor search routines.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenCorridorSearchNeighborOffsets_5C52A0",
+      "address": "0x005C52A0",
+      "size": 32,
+      "sha256": "22c3b58da33791837ff7e9c005cb3d28765dda4603cea55360391356fdecc456",
+      "purpose": "Four cardinal neighbor offsets in original iteration order."
+    },
+    {
+      "name": "mapgenCorridorTraceNeighborOffsets_5C52C0",
+      "address": "0x005C52C0",
+      "size": 32,
+      "sha256": "22c3b58da33791837ff7e9c005cb3d28765dda4603cea55360391356fdecc456",
+      "purpose": "Four cardinal neighbor offsets in original iteration order."
     }
   ],
   "jump_continuations": [

@@ -228,6 +228,9 @@ VQA_INDEXED_ROW_DISPATCHES = {
         0x55983B: (0x559A5E, 17),
     }),
 }
+MOVIE_COMPLETION_SETTER = 0x4B0640
+MOVIE_COMPLETION_DISPATCH = 0x4B0605
+MOVIE_COMPLETION_SLOT = 0x714A48
 # Each index is zero-based in the original stack arguments.
 FUNCTION_POINTER_ARGUMENTS = {
     0x40F0F0: ("world_update_packet_callbacks", 1),
@@ -247,7 +250,7 @@ FUNCTION_POINTER_ARGUMENTS = {
     0x4AFB60: ("particle_update_callbacks", 1),
     0x4AFB70: ("particle_draw_callbacks", 1),
     0x4AFCF0: ("particle_emitter_callbacks", 0),
-    0x4B0640: ("movie_completion_callbacks", 0),
+    MOVIE_COMPLETION_SETTER: ("movie_completion_callbacks", 0),
     0x4BEDE0: ("plasma_segment_callbacks", 6),
     0x517B70: ("spatial_callbacks", 1),  # Single grid cell
     0x517C10: ("spatial_callbacks", 1),  # Objects in a rectangle
@@ -397,6 +400,8 @@ PIXEL_CONVERSION_CALLBACK_STORES = {
 # temporarily installed at 00434CD1 is restored from a saved value at
 # 00434D87, so the restore does not introduce another target.
 REVIEWED_RENDERER_SLOT_STORES = {
+    # DirectDraw blit and software back-buffer copy modes.
+    0x714204: {0x4AD109: 0x4AD180, 0x4AD155: 0x4AD2A0, 0x4AD163: 0x4AD1E0},
     # Palette and pixel packing modes.
     0x69A014: {0x4338EA: 0x435200, 0x433914: 0x4351C0, 0x43392A: 0x435180, 0x434CD1: 0x4351C0},
     0x975240: {0x4338F4: 0x435280, 0x43391E: 0x435280, 0x433934: 0x435240},
@@ -1255,6 +1260,8 @@ class EntrySearch:
                 self.renderer_call_slot_observations[insn.address].add(None)
             else:
                 self.renderer_call_slot_observations[insn.address].add(slot)
+        elif operand.type == X86_OP_MEM and operand.size == 4 and slot in REVIEWED_RENDERER_SLOT_STORES:
+            self.renderer_call_slot_observations[insn.address].add(slot)
         if slot is not None:
             if self.image.iat_start <= slot < self.image.iat_end:
                 if slot == SET_WINDOW_LONG_A_SLOT and insn.mnemonic == "call":
@@ -1998,6 +2005,39 @@ class EntrySearch:
             }
         return installations, calls
 
+    def report_movie_completion_dispatch(self):
+        site = MOVIE_COMPLETION_DISPATCH
+        slot = MOVIE_COMPLETION_SLOT
+        if self.indirect.get(site) != "jmp":
+            return {}
+        branch = self.instruction(site)
+        operand = branch.operands[0]
+        if operand.size != 4 or absolute_memory_address(operand) != slot:
+            return {}
+
+        # The setter must copy exactly its first argument into the slot.
+        setter = MOVIE_COMPLETION_SETTER
+        body = b"\x8b\x44\x24\x04\xa3" + struct.pack("<I", slot) + b"\xc3"
+        if (setter, setter + len(body)) not in self.code or self.image.read(setter, len(body)) != body:
+            return {}
+        callers = self.entries.get(setter, {}).get("direct_calls", set())
+        # In the reviewed call sites the immediate push is the instruction
+        # before the call. Keep the tail separate from the individual callback
+        # entries if any decoded caller's argument could not be recovered.
+        targets = {
+            push + 5: target
+            for target, proofs in self.entries.items()
+            for push in proofs.get("movie_completion_callbacks", ())
+        }
+        if not callers or targets.keys() != callers:
+            return {}
+        return {address(site): {
+            "slot": address(slot),
+            "setter": address(setter),
+            "installing_calls": {address(call): address(target) for call, target in sorted(targets.items())},
+            "installed_targets": [address(target) for target in sorted(set(targets.values()))],
+        }}
+
     def report(self):
         for start, end in self.code:
             self.walk(start, end)
@@ -2066,6 +2106,7 @@ class EntrySearch:
             },
             "renderer_callback_installations": renderer_installations,
             "renderer_indirect_calls": renderer_calls,
+            "movie_completion_tail_dispatches": self.report_movie_completion_dispatch(),
             **{
                 f"{kind}_call_targets": {
                     address(site): [address(target) for target in targets]
@@ -2154,7 +2195,8 @@ def main():
     print(f"Westwood event sink methods: {sum('westwood_event_sink_methods' in row['references'] for row in entries)}")
     print(f"Indirect Westwood COM calls with a known interface: {len(report['westwood_com_interface_calls'])}")
     print(f"Indirect calls with a verified indexed callback table: {len(report['indexed_callback_calls'])}")
-    print(f"Indirect renderer calls with verified installed choices: {len(report['renderer_indirect_calls'])}")
+    print(f"Indirect renderer branches with verified installed choices: {len(report['renderer_indirect_calls'])}")
+    print(f"Movie completion tails with verified installed choices: {len(report['movie_completion_tail_dispatches'])}")
     print(f"Raster calls with verified stack targets: {len(report['raster_stack_call_targets'])}")
     print(f"Important sends with verified stack targets: {len(report['important_send_stack_call_targets'])}")
     print(f"Floor stamp dispatches with verified targets: {len(report['floor_draw_register_call_targets']) + len(report['floor_copy_stack_call_targets'])}")

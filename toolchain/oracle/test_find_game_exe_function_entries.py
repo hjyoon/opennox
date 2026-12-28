@@ -1306,6 +1306,23 @@ class GlobalCallbackTest(unittest.TestCase):
         self.assertEqual(report["renderer_indirect_calls"], {})
         self.assertEqual(report["unresolved_indirect_sites"], {"0x00402012": "call"})
 
+    def test_reports_reviewed_render_targets_for_a_tail_dispatch(self):
+        targets = (self.base + 0x100, self.base + 0x200)
+        installed = {self.base: targets[0], self.base + 10: targets[1]}
+        stores = b"".join(self.store(self.data, target) for target in targets)
+        for slot, expected in ((self.data, [finder["address"](target) for target in targets]), (self.data + 4, [])):
+            with self.subTest(slot=slot):
+                code = stores + b"\xff\x25" + struct.pack("<I", slot)
+                with patch.dict(finder["REVIEWED_RENDERER_SLOT_STORES"], {self.data: installed}):
+                    report = self.report(code)
+                tails = report["renderer_indirect_calls"]
+                if expected:
+                    self.assertEqual(tails, {"0x00402014": {
+                        "slots": [finder["address"](slot)], "installed_targets": expected,
+                    }})
+                else:
+                    self.assertEqual(tails, {})
+
     def test_collects_alternatives_for_an_indirect_branch_slot(self):
         code = self.store(self.data, self.base + 0x100)
         code += self.store(self.data, self.base + 0x200)
@@ -1314,6 +1331,7 @@ class GlobalCallbackTest(unittest.TestCase):
         callbacks, unresolved = self.scan(code)
         self.assertEqual(callbacks, {"0x00402100": ["0x00402000"], "0x00402200": ["0x0040200A"]})
         self.assertEqual(unresolved, {"0x0040201E": "call"})
+
 
     def test_collects_reviewed_pixel_conversion_stores_without_a_decoded_call_site(self):
         code = self.store(self.data, self.base + 0x100)
@@ -1465,6 +1483,41 @@ class GlobalCallbackTest(unittest.TestCase):
         self.assertEqual(self.scan(code, **kwargs), ({"0x00402100": ["0x00713000"]}, {"0x00402000": "call"}))
         self.assertEqual(self.scan(code, imported=True, **kwargs), ({}, {}))
 
+
+class MovieCompletionDispatchTest(unittest.TestCase):
+    def test_requires_the_reviewed_setter_and_an_immediate_for_every_caller(self):
+        setter = finder["MOVIE_COMPLETION_SETTER"]
+        site = finder["MOVIE_COMPLETION_DISPATCH"]
+        slot = finder["MOVIE_COMPLETION_SLOT"]
+        caller = setter + 0x20
+        target = setter + 0x80
+        case_setter = b"\x8b\x44\x24\x04\xa3" + struct.pack("<I", slot) + b"\xc3"
+        good_call = b"\x68" + struct.pack("<I", target) + struct.pack("<Bi", 0xE8, setter - (caller + 10)) + b"\xc3"
+        extra = caller + 0x20
+        dynamic_call = b"\x50" + struct.pack("<Bi", 0xE8, setter - (extra + 6)) + b"\xc3"
+        expected = {finder["address"](site): {
+            "slot": finder["address"](slot), "setter": finder["address"](setter),
+            "installing_calls": {finder["address"](caller + 5): finder["address"](target)},
+            "installed_targets": [finder["address"](target)],
+        }}
+        for valid_setter, has_extra, wanted in ((True, False, expected), (False, False, {}), (True, True, {})):
+            with self.subTest(valid_setter=valid_setter, has_extra=has_extra):
+                bodies = {
+                    site: b"\xff\x25" + struct.pack("<I", slot),
+                    setter: case_setter if valid_setter else case_setter[:3] + b"\x08" + case_setter[4:],
+                    caller: good_call,
+                    target: b"\xc3",
+                }
+                if has_extra:
+                    bodies[extra] = dynamic_call
+                code = bytearray(b"\xcc" * (target + 1 - site))
+                entries = []
+                for entry, body in bodies.items():
+                    code[entry - site:entry - site + len(body)] = body
+                    entries.append({"name": finder["address"](entry), "address": finder["address"](entry),
+                                    "size": len(body), "sha256": hashlib.sha256(body).hexdigest()})
+                report = finder["EntrySearch"](CodeImage(site, bytes(code)), {"functions": entries, "data": []}).report()
+                self.assertEqual(report["movie_completion_tail_dispatches"], wanted)
 
 class RegisterImportCallTest(unittest.TestCase):
     base = 0x00402000

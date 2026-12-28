@@ -21120,6 +21120,20 @@
       "direct_call_site": "0x00444C80"
     },
     {
+      "name": "installDirectPixelBackBufferCopy_4AD155",
+      "address": "0x004AD155",
+      "size": 10,
+      "sha256": "35bf9f9be56035f0e654b26b2827abab8c1eaf3484e509c1800d867113dcedbf",
+      "purpose": "Install the direct software back-buffer copy routine."
+    },
+    {
+      "name": "installLockedBackBufferCopy_4AD163",
+      "address": "0x004AD163",
+      "size": 10,
+      "sha256": "64853553a07e10a88d7736f692c67b5ec3e24726ee2685fbeddcaa7bed9a17d8",
+      "purpose": "Use the locked and converted software back-buffer copy when direct copying is unavailable."
+    },
+    {
       "name": "CopyClientBackBuffer_4AD170",
       "address": "0x004AD170",
       "size": 6,
@@ -21495,6 +21509,13 @@
       "sha256": "51d0f4edd40120d960f381a70a968559c34a6d6276932acf931bc11f8329b17b",
       "purpose": "Resizes the particle records and their active-slot storage, zeroes the new space, and publishes the new capacity.",
       "direct_call_site": "0x004B01D8"
+    },
+    {
+      "name": "clearMovieCompletionCallback_4B02D7",
+      "address": "0x004B02D7",
+      "size": 5,
+      "sha256": "925fabb37ec88bd5d04358d625aab0aff83e69b87f5f7eca576ea2d656d435a3",
+      "purpose": "Clear the saved movie completion procedure during initialization."
     },
     {
       "name": "BeforeParticleEffectCleanupHook_4B02F0",
@@ -29367,6 +29388,13 @@
       "purpose": "Activates the pressure plate, reads both dimensions through the same DWORD, initializes the two RGB outlines, and transfers each outline channel into its initialized byte from version 41. PE32 file offset 0xACEF0."
     },
     {
+      "name": "installDirectDrawBackBufferBlit_4AD109",
+      "address": "0x004AD109",
+      "size": 10,
+      "sha256": "46689a33dc40e5835ae256a589ac861aa845497de1a1210221c897cf29db65fe",
+      "purpose": "Select the DirectDraw blit routine for a hardware back buffer."
+    },
+    {
       "name": "clearBlitBackBufferCopyCounter_4AD113",
       "address": "0x004AD113",
       "size": 10,
@@ -29629,6 +29657,27 @@
       "size": 60,
       "sha256": "67f99dc442397dbe725e47b12e8aa36798edfc28c8534d9ed28aed272ad86d01",
       "purpose": "Stops the decoder, clears movie-active and queue count, and clears the screen before calling the pending completion callback. PE32 file offset 0x0B05D0."
+    },
+    {
+      "name": "stopActiveMovieDecoderOnFinish_4B05D9",
+      "address": "0x004B05D9",
+      "size": 7,
+      "sha256": "c10537eddbed7f6350dece3b0f65a375cbd9b114b4cc4cee409e32ff12cf8568",
+      "purpose": "Request that the active movie decoder stop before clearing playback state."
+    },
+    {
+      "name": "clearFinishedMovieQueue_4B05EA",
+      "address": "0x004B05EA",
+      "size": 20,
+      "sha256": "45fba98220b89866bbc63ecfcbb4d40094f11b90595754a3309fcff7b433f463",
+      "purpose": "Clear the active playback flag and the pending movie count."
+    },
+    {
+      "name": "invokeMovieCompletionAfterClear_4B0600",
+      "address": "0x004B0600",
+      "size": 11,
+      "sha256": "5ddcdb12e141aa7427b5bbd2b1f6f273761afa189e6b3aa066b2d05c7d0a3f09",
+      "purpose": "Clear the screen before tail-dispatching to the installed movie completion procedure."
     },
     {
       "name": "movieSkipPermitted_4B0610",

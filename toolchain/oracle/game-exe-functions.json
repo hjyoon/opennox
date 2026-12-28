@@ -29393,6 +29393,13 @@
       "direct_call_site": "0x004C1374"
     },
     {
+      "name": "IsPointInLocalTradeOfferGrid_4C12F0",
+      "address": "0x004C12F0",
+      "size": 37,
+      "sha256": "29d0696feaa4585d2cbfdd817bbeada16540d88679807d0e82d281a05de876fd",
+      "purpose": "Find the local offer grid and pass the supplied point to its screen bounds check."
+    },
+    {
       "name": "StartClientTrade_4C1320",
       "address": "0x004C1320",
       "size": 225,
@@ -29468,6 +29475,13 @@
       "sha256": "0decc163096efa7df72468033eebf5bd2c9587f8c225b45cff6801256be650c9",
       "purpose": "Finds a compatible stack or an empty slot in the trading partner's offer.",
       "direct_call_site": "0x004C1820"
+    },
+    {
+      "name": "RequestTradeItemOffer_4C1A70",
+      "address": "0x004C1A70",
+      "size": 217,
+      "sha256": "fa0f9407131eb5f6f984f638521e09969bc67e5a7874bc7590286640a10a0b34",
+      "purpose": "Choose an offer slot at the cursor or default grid origin, prefer an existing matching stack and send the item offer request."
     },
     {
       "name": "updateTradeGoldLabels_4C1B50",
@@ -98158,6 +98172,38 @@
       "size": 12,
       "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
       "purpose": "NOP alignment around the original ability-table and intrusive-list routines.",
+      "executable_section": true
+    },
+    {
+      "name": "clientTradeOfferAlignment_4C12E6",
+      "address": "0x004C12E6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment between the original trade window routines.",
+      "executable_section": true
+    },
+    {
+      "name": "clientTradeOfferAlignment_4C1315",
+      "address": "0x004C1315",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment between the original trade window routines.",
+      "executable_section": true
+    },
+    {
+      "name": "clientTradeOfferAlignment_4C1A6B",
+      "address": "0x004C1A6B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment between the original trade window routines.",
+      "executable_section": true
+    },
+    {
+      "name": "clientTradeOfferAlignment_4C1B49",
+      "address": "0x004C1B49",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment between the original trade window routines.",
       "executable_section": true
     }
   ],

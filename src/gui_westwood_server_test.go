@@ -25,6 +25,9 @@ import (
 )
 
 func TestWestwoodServerPickerMatchesOriginal449530(t *testing.T) {
+	if isDedicatedServer {
+		t.Skip("requires the client window loader")
+	}
 	var original struct {
 		GameExeSHA256 string
 		Cases         []struct {

@@ -83,6 +83,9 @@ func TestWestwoodDirectShutdownOverridesConnectionSlide(t *testing.T) {
 }
 
 func TestWestwoodBrowserPhasesMatchOriginal(t *testing.T) {
+	if isDedicatedServer {
+		t.Skip("requires the client window loader")
+	}
 	const child = "OPENNOX_TEST_WESTWOOD_BROWSER_PHASES"
 	if os.Getenv(child) == "" {
 		cmd := exec.Command(os.Args[0], "-test.run=^TestWestwoodBrowserPhasesMatchOriginal$")

@@ -279,6 +279,7 @@ func TestRoundIntermissionUsesTheFullClockAndListingGate4D2670(t *testing.T) {
 	oldPlatform, oldServer := platform.Get(), noxServer
 	oldGame, oldEngine, oldMode := noxflags.GetGame(), noxflags.GetEngine(), legacy.ConnectionMode_43AF70()
 	oldInternet, oldInput := legacy.InternetGameFlag_85B7B0(), legacyInputSlotFrames_62EFD8[12]
+	oldReplay := replay
 	t.Cleanup(func() {
 		platform.Set(oldPlatform)
 		noxServer = oldServer
@@ -289,6 +290,7 @@ func TestRoundIntermissionUsesTheFullClockAndListingGate4D2670(t *testing.T) {
 		legacy.SetConnectionMode_43AF50(int(oldMode))
 		legacy.SetInternetGameFlag_85B7B0(oldInternet)
 		legacyInputSlotFrames_62EFD8[12] = oldInput
+		replay = oldReplay
 	})
 	s := &Server{Server: server.New(nil, nil, strman.New())}
 	noxServer = s
@@ -297,6 +299,12 @@ func TestRoundIntermissionUsesTheFullClockAndListingGate4D2670(t *testing.T) {
 	t.Cleanup(s.NetList.Free)
 	noxflags.ResetGame()
 	noxflags.SetGame(noxflags.GameRoundEnded | noxflags.GameModeCoopTeam)
+	// The dedicated server reads the next replay header during intermission.
+	record := binary.LittleEndian.AppendUint32(nil, s.Frame()+1)
+	replay.playbackReader = bytes.NewReader(append(record, replayOpSessionEnd))
+	replay.playbackHandle_5B7334 = nil
+	replay.playbackError = nil
+	replay.playbackHeaderReady = false
 	noxflags.SetEngine(noxflags.EngineReplayRead)
 	legacy.SetConnectionMode_43AF50(2)
 	legacyInputSlotFrames_62EFD8[12] = 9

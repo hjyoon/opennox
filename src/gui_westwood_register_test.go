@@ -54,6 +54,9 @@ func TestWestwoodRegistrationBirthdate(t *testing.T) {
 }
 
 func TestWestwoodRegistrationMatchesOriginal4685D0(t *testing.T) {
+	if isDedicatedServer {
+		t.Skip("requires the client window loader")
+	}
 	const child = "OPENNOX_TEST_WESTWOOD_REGISTRATION"
 	if os.Getenv(child) == "" {
 		cmd := exec.Command(os.Args[0], "-test.run=^TestWestwoodRegistrationMatchesOriginal4685D0$")

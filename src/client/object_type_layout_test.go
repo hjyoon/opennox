@@ -25,7 +25,7 @@ func TestObjectTypeNativeLayout(t *testing.T) {
 		unsafe.Offsetof(typ.DrawData),
 		unsafe.Offsetof(typ.ClientUpdate),
 		unsafe.Offsetof(typ.AmbientLoopSoundID),
-		unsafe.Offsetof(typ.ObjNext),
+		unsafe.Offsetof(typ.NextDefinition),
 		unsafe.Offsetof(typ.LifetimeFrames),
 		unsafe.Offsetof(typ.Health),
 		unsafe.Offsetof(typ.HealthPadding),

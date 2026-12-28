@@ -29,13 +29,13 @@ var (
 type ThingFieldFunc func(typ *ObjectType, file *binfile.MemFile, value string, scratch []byte) error
 
 type clientObjTypes struct {
-	highAddresses  bool
-	sm             *strman.StringManager
-	first          *ObjectType
-	byInd          []*ObjectType
-	byName         map[string]*ObjectType
-	duplicateNames thingbin.DuplicateTypeNames[ObjectType]
-	localized      map[*ObjectType]objectTypeTextIDs
+	highAddresses         bool
+	sm                    *strman.StringManager
+	definitionHead_69F220 *ObjectType // GAME.EXE 0044D310 reads the current type list head.
+	byInd                 []*ObjectType
+	byName                map[string]*ObjectType
+	duplicateNames        thingbin.DuplicateTypeNames[ObjectType]
+	localized             map[*ObjectType]objectTypeTextIDs
 
 	MapDrawableTypes MapDrawableTypeIndices
 }
@@ -174,8 +174,8 @@ func (c *clientObjTypes) ReadType(file *binfile.MemFile, scratch []byte) error {
 	typ.ZSizeMin = 0
 	typ.ZSizeMax = 30.0
 	parseThingAttributes_44CE00(typ, file, scratch)
-	typ.ObjNext = c.first
-	c.first = typ
+	typ.NextDefinition = c.definitionHead_69F220
+	c.definitionHead_69F220 = typ
 	c.indexTypeName(typ, id)
 	// GAME.EXE 0044CB00 applies these fallback keys only to weighted types.
 	if typ.Weight != 0 {
@@ -191,9 +191,9 @@ func (c *clientObjTypes) ReadType(file *binfile.MemFile, scratch []byte) error {
 
 func (c *clientObjTypes) Each(fnc func(it *ObjectType)) {
 	var next *ObjectType
-	for it := c.first; it != nil; it = next {
-		next = it.ObjNext
-		fnc(it)
+	for definition := c.definitionHead_69F220; definition != nil; definition = next {
+		next = definition.NextDefinition
+		fnc(definition)
 	}
 }
 
@@ -203,7 +203,7 @@ func (c *clientObjTypes) Nox_things_free_44C580_B() {
 		highThingOwners.Delete(it)
 		alloc.Free(it)
 	})
-	c.first = nil
+	c.definitionHead_69F220 = nil
 	c.byInd = []*ObjectType{nil}
 	c.byName = make(map[string]*ObjectType)
 	c.duplicateNames.Reset()
@@ -241,7 +241,7 @@ type ObjectType struct {
 	InitialAnimationFrame uint32          // PE32 +0x60. 0044D151 copies it to the drawable frame at +0x134.
 	ClientUpdate          unsafe.Pointer  // PE32 +0x64. Client-side update callback stored at 004B5CC1.
 	AmbientLoopSoundID    uint32          // PE32 +0x68. AUDIOLOOP parser 0044C401 stores the sound ID returned by 0040AF50.
-	ObjNext               *ObjectType     // PE32 +0x6C. Link to the previous definition set at 0044CA38.
+	NextDefinition        *ObjectType     // PE32 +0x6C. GAME.EXE 0044D328 follows this link.
 	PrettyImage           uint32          // PE32 +0x70. Image handle key stored at 0044C563.
 	MenuIcon              int32           // PE32 +0x74. Menu icon bag index or -1, stored at 0044C3C6.
 	LifetimeFrames        int32           // PE32 +0x78. LIFETIME parsed at 0044C410 and passed to the expiry scheduler at 0044D2A5.

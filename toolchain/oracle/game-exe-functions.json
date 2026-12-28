@@ -12454,6 +12454,62 @@
       "direct_call_site": "0x0045A268"
     },
     {
+      "name": "calculateScratchBoxesForClientTypeList_44D2C0",
+      "address": "0x0044D2C0",
+      "size": 75,
+      "sha256": "e2a47b64bcde76302d434a60f2184ed3e5407e4d2f24c972167ec9694598e400",
+      "purpose": "Walk the client type list and copy box-type entries into a stack-local shape for the corner calculator. The temporary corners are not stored on the list entries."
+    },
+    {
+      "name": "firstClientObjectType_44D310",
+      "address": "0x0044D310",
+      "size": 6,
+      "sha256": "f69bf01cb10d4416cc95bf4a9e887291a41f06eb3b4dd54243b1f512146dc3b2",
+      "purpose": "Return the current head of the client type list at 0069F220."
+    },
+    {
+      "name": "nextClientObjectType_44D320",
+      "address": "0x0044D320",
+      "size": 15,
+      "sha256": "2938d8afd34a580bc07ac0764a936a536e29ee7b15292814da7ea93f23ba0712",
+      "purpose": "Return the next definition from the type record's +0x6C field; a null input returns null."
+    },
+    {
+      "name": "copyDrawableTypeExtent_44D1A4",
+      "address": "0x0044D1A4",
+      "size": 68,
+      "sha256": "3a44402ebdccd0dbefd7443d22537c9fce5a5ba4e3fd2701a136bf1cb216a404",
+      "purpose": "Zero-extend the one-byte shape kind, store the radius square and dimensions, and calculate the corners for a box."
+    },
+    {
+      "name": "chooseDrawableLightSubtraction_44D1E8",
+      "address": "0x0044D1E8",
+      "size": 56,
+      "sha256": "c67e5a722a8b194e7e56d26bada06056c805ad7d40bb1d16246b749a7e756b8a",
+      "purpose": "Test the original x87 less-than-or-unordered bit, reverse the intensity's sign and select subtraction on that branch."
+    },
+    {
+      "name": "initializeDrawableTypeLight_44D220",
+      "address": "0x0044D220",
+      "size": 71,
+      "sha256": "08465e510596f116e27c104f0449a9d5a898cbe9d8e0f0014576be601dfe82c6",
+      "purpose": "Store the adjusted intensity, skip radius and color initialization for zero and unordered values, and default to white when an active light lacks a color source."
+    },
+    {
+      "name": "initializeDrawableItemModifierSlots_44D267",
+      "address": "0x0044D267",
+      "size": 41,
+      "sha256": "169a64d9ec1b34b062771b28aa55cc575911e7acbda9caa3f2251f9a2925a972",
+      "purpose": "Initialize the four modifier pointers and both charge words for flag, armor, weapon and wand drawables."
+    },
+    {
+      "name": "scheduleDrawableTypeLifetime_44D290",
+      "address": "0x0044D290",
+      "size": 39,
+      "sha256": "c2b4ea0ea7e7aa08951b60a50f10049c1df517459916b173adb8beac56993733",
+      "purpose": "Read the definition again by index and schedule expiry only when the lifetime field is nonzero."
+    },
+    {
       "name": "LookupClientObjectTypeByName_44D330",
       "address": "0x0044D330",
       "size": 14,
@@ -65648,6 +65704,20 @@
       "purpose": "Read the player-list forward link at drawable +0x1A0. PE32 file offset 0x05A010."
     },
     {
+      "name": "firstArmorDrawable_45A0C0",
+      "address": "0x0045A0C0",
+      "size": 32,
+      "sha256": "c337934ba2d46532823b6e6e7ba43b7c4a84da225417b505a0a87b7216638de1",
+      "purpose": "Walk the global drawable list from 006D3DC0 and return the first entry with the Armor class bit."
+    },
+    {
+      "name": "nextArmorDrawable_45A0E0",
+      "address": "0x0045A0E0",
+      "size": 37,
+      "sha256": "a1d18c6af74c64b0253308703a1ab599d7e4728279e306ed64b387617198624b",
+      "purpose": "Follow the live drawable's +0x170 link and skip entries without the Armor class bit."
+    },
+    {
       "name": "linkEvictableDrawable_45A110",
       "address": "0x0045A110",
       "size": 73,
@@ -98459,6 +98529,54 @@
       "size": 1,
       "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
       "purpose": "NOP alignment before the original gameplay console callback.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDrawableRoutineAlignment_44D2BA",
+      "address": "0x0044D2BA",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment between original client type and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDrawableRoutineAlignment_44D30B",
+      "address": "0x0044D30B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment between original client type and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDrawableRoutineAlignment_44D316",
+      "address": "0x0044D316",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment between original client type and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDrawableRoutineAlignment_44D32F",
+      "address": "0x0044D32F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between original client type and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDrawableRoutineAlignment_45A0B2",
+      "address": "0x0045A0B2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment between original client type and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDrawableRoutineAlignment_45A105",
+      "address": "0x0045A105",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment between original client type and drawable routines.",
       "executable_section": true
     }
   ],

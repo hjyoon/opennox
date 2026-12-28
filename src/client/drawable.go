@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"image"
+	"math"
 	"unsafe"
 
 	"github.com/opennox/libs/object"
@@ -1234,7 +1235,7 @@ func (s *Drawable) LinkType(typeID int, typ *ObjectType) {
 	s.LightPenumbra = typ.LightPenumbra
 
 	// GAME.EXE PE32 file offsets 0x04D1AC–0x04D1BB copy the kind and radius, then store its square.
-	s.Shape.Kind = server.ShapeKind(typ.ShapeKind)
+	s.Shape.Kind = server.ShapeKind(uint8(typ.ShapeKind))
 	s.Shape.SetCircleRadius(typ.ShapeRadius)
 	s.Shape.Box.Width = typ.ShapeBoxWidth
 	s.Shape.Box.Height = typ.ShapeBoxHeight
@@ -1244,15 +1245,22 @@ func (s *Drawable) LinkType(typeID int, typ *ObjectType) {
 
 	s.ZSizeMin = typ.ZSizeMin
 	s.ZSizeMax = typ.ZSizeMax
-	// GAME.EXE 0044D1E8–0044D220 uses the sign of the type intensity to select subtraction.
+	// GAME.EXE 0044D1E8 takes the subtractive branch when x87 sets C0
+	// for a negative or unordered intensity.
 	intensity := typ.LightIntensity
 	s.SubtractLight = 0
-	if intensity < 0 {
-		intensity = -intensity
+	if !(intensity >= 0) {
+		bits := math.Float32bits(intensity) ^ 0x80000000
+		if intensity != intensity {
+			// FLD/FSTP at 0044D200 quiets a signaling NaN while retaining its payload.
+			bits |= 0x00400000
+		}
+		intensity = math.Float32frombits(bits)
 		s.SubtractLight = 1
 	}
 	s.LightIntensity = intensity
-	if intensity != 0.0 {
+	// GAME.EXE 0044D239 skips the radius and color setup for zero and NaN.
+	if intensity > 0 {
 		s.SetLightIntensity(intensity)
 		if s.LightFlags == lightColorSourceUnset {
 			s.LightFlags = lightColorSourceDefaultWhite

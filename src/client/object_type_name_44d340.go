@@ -19,8 +19,8 @@ func (c *clientObjTypes) indexTypeName(typ *ObjectType, id string) {
 }
 
 func (c *clientObjTypes) eachTypeName(yield func(name string, typ *ObjectType)) {
-	// GAME.EXE 0044CAF5 links the most recently loaded type first.
-	for typ := c.first; typ != nil; typ = typ.ObjNext {
-		yield(typ.ID(), typ)
+	// GAME.EXE 0044D310 starts at the most recently loaded type.
+	for definition := c.definitionHead_69F220; definition != nil; definition = definition.NextDefinition {
+		yield(definition.ID(), definition)
 	}
 }

@@ -990,6 +990,51 @@ class VQACallbackTest(unittest.TestCase):
             self.assertEqual(self.report(start + 0x10, code)["vqa_buffer_allocator_calls"], [])
 
 
+class WestwoodEventSinkTableTest(unittest.TestCase):
+    start = 0x402000
+    table = 0x584000
+    methods = (0x402100, 0x402110)
+
+    def scan(self, code, content, proof, *, writable=False):
+        image = CodeImage(self.start, code)
+        image.sections.append(finder["Section"](
+            ".rdata", self.table, len(content), len(image.data), False, len(content), writable,
+        ))
+        image.data += content
+        manifest = {"functions": [{
+            "name": "initialize_event_sink",
+            "address": f"0x{self.start:08X}",
+            "size": len(code),
+            "sha256": hashlib.sha256(code).hexdigest(),
+        }], "data": []}
+        with patch.dict(finder["WESTWOOD_EVENT_SINK_TABLES"], {self.start: proof}):
+            report = finder["EntrySearch"](image, manifest).report()
+        return {row["address"]: row["references"]["westwood_event_sink_methods"]
+                for row in report["entries"] if "westwood_event_sink_methods" in row["references"]}
+
+    def test_discovers_unregistered_methods_from_a_reviewed_constructor_store(self):
+        content = struct.pack("<II", *self.methods)
+        code = b"\xc7\x06" + struct.pack("<I", self.table) + b"\xc3"
+        proof = (self.start, self.table, len(self.methods), hashlib.sha256(content).hexdigest())
+        self.assertEqual(self.scan(code, content, proof), {
+            "0x00402100": ["0x00584000"],
+            "0x00402110": ["0x00584004"],
+        })
+
+    def test_rejects_unrelated_stores_and_unverified_vtable_bytes(self):
+        content = struct.pack("<II", *self.methods)
+        store = b"\xc7\x06" + struct.pack("<I", self.table)
+        code = b"\x90\x90" + store + b"\xc3"
+        proof = (self.start + 2, self.table, len(self.methods), hashlib.sha256(content).hexdigest())
+        self.assertEqual(self.scan(b"\xeb\x06" + code[2:], content, proof), {})
+        self.assertEqual(self.scan(code.replace(store[:2], b"\xc7\x07"), content, proof), {})
+        self.assertEqual(self.scan(code, content, proof, writable=True), {})
+        altered = struct.pack("<II", self.methods[0], self.table)
+        self.assertEqual(self.scan(code, altered, proof), {})
+        invalid_target = (*proof[:3], hashlib.sha256(altered).hexdigest())
+        self.assertEqual(self.scan(code, altered, invalid_target), {})
+
+
 class SealedSwitchTest(unittest.TestCase):
     def test_uses_the_verified_first_index_of_copy_tables(self):
         decode = Cs(CS_ARCH_X86, CS_MODE_32)

@@ -78,6 +78,14 @@ VQA_CALLBACK_INSTALLATIONS = {
 VQA_CALLBACK_INSTALLATION_WINDOWS = {
     VQA_OPEN_AUDIO_OUTPUT: (0x561474, 0x5614A2, 0x5614A5, "10458f0fc13ce29f789fb23b518cf8923624c09432d543563158487181287452"),
 }
+# The three COM sink constructors install these read-only vtables at
+# offset zero. Some slots still need names, so discover their references
+# independently of the manifest's named-callback table verification.
+WESTWOOD_EVENT_SINK_TABLES = {
+    0x40E3E0: (0x40E426, 0x582B70, 41, "d0abb8eadc46718b799adf2ce84fcb728a30f2e9905a236bb32f0f888296a34b"),
+    0x40E630: (0x40E654, 0x582C14, 8, "67d03fc71d6028e10317fd2b05c8ff2ca442a14e7be609cdfad91877814cfcb6"),
+    0x40E800: (0x40E824, 0x582C34, 9, "dee042570d11aa476a3ef57acd46fa2c83afd827599603d22fc0754e06a55a81"),
+}
 # The three movie output paths converge at one call. The reviewed instruction
 # window covers both arguments on every path that reaches the setter.
 VQA_PLAYBACK_CALLBACK_WINDOWS = {
@@ -926,6 +934,30 @@ class EntrySearch:
                 slot.disp in VQA_FRAME_CALLBACK_OFFSETS):
             self.add_entry(value.imm & 0xFFFFFFFF, "vqa_frame_callbacks", insn.address)
 
+    def add_westwood_event_sink_methods(self, insn, proof):
+        site, base, count, digest = proof
+        if insn.address != site:
+            return
+        dest, source = insn.operands
+        if (dest.type != X86_OP_MEM or dest.size != 4 or insn.reg_name(dest.mem.base) != "esi" or
+                dest.mem.index or dest.mem.segment or dest.mem.disp or
+                source.type != X86_OP_IMM or source.imm != base):
+            return
+        size = count * 4
+        section = self.image.section(base, size)
+        if section is None or section.executable or section.writable:
+            return
+        data = self.image.read(base, size)
+        if hashlib.sha256(data).hexdigest() != digest:
+            return
+        methods = struct.unpack(f"<{count}I", data)
+        for target in methods:
+            target_section = self.image.section(target)
+            if target_section is None or not target_section.executable or self.touches_data(target, target + 1):
+                return
+        for index, target in enumerate(methods):
+            self.add_entry(target, "westwood_event_sink_methods", base + index * 4)
+
     def record_vqa_callback_installation(self, insn, kind, stores):
         proof = stores.get(insn.address)
         if proof is None:
@@ -1178,6 +1210,7 @@ class EntrySearch:
 
         self.record_vqa_buffer_allocator_calls(start, end, reached)
         vqa_installation = VQA_CALLBACK_INSTALLATIONS.get(start)
+        westwood_event_table = WESTWOOD_EVENT_SINK_TABLES.get(start)
         if proof := VQA_CALLBACK_INSTALLATION_WINDOWS.get(start):
             first, call, limit, digest = proof
             window = self.image.read(first, limit - first)
@@ -1190,6 +1223,8 @@ class EntrySearch:
                 self.record_drawable_update_store(insn)
                 self.add_msvc_vtable_callbacks(insn)
                 self.add_manual_exception_frame_callback(insn, previous, branch_targets)
+                if westwood_event_table is not None:
+                    self.add_westwood_event_sink_methods(insn, westwood_event_table)
                 if start == VQA_DECODER_SETUP:
                     self.add_vqa_frame_callback(insn)
                 elif vqa_installation is not None:
@@ -1336,6 +1371,7 @@ def main():
     print(f"VQA frame cache callback installations: {len(report['vqa_frame_cache_callback_installations'])}")
     print(f"VQA audio buffer callback installations: {len(report['vqa_audio_buffer_callback_installations'])}")
     print(f"VQA decoder buffer allocator calls: {len(report['vqa_buffer_allocator_calls'])}")
+    print(f"Westwood event sink methods: {sum('westwood_event_sink_methods' in row['references'] for row in entries)}")
     print(f"Unregistered addresses within other verified ranges: {sum(r['in_registered_range'] for r in unregistered)}")
     print(f"Other jump destinations requiring entry review: {len(report['possible_tail_entries'])}")
     print(f"Resolved switches: {len(report['resolved_switches'])}")

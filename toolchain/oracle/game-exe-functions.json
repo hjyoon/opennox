@@ -75534,6 +75534,189 @@
       "size": 228,
       "sha256": "c594d8eab08eabde3b9dca84df21b219fd688c40d801ea32f1562643e58964f5",
       "purpose": "Draws four four-pixel rows of WORD pixels from a 32-byte codebook entry, with the high-byte 0xFF solid variant."
+    },
+    {
+      "name": "initializeWestwoodCOMServices_40CE60",
+      "address": "0x0040CE60",
+      "size": 651,
+      "sha256": "e60cd95287bc773e0553132a721ce5cce48351e2ff10abe124537f10fc8b810f",
+      "purpose": "Initializes COM, constructs the chat, download and registration services, attaches their event sinks and prepares chat properties.",
+      "direct_call_site": "0x0041D455"
+    },
+    {
+      "name": "shutdownWestwoodCOMServices_40D0F0",
+      "address": "0x0040D0F0",
+      "size": 347,
+      "sha256": "e17dbe3bdc6803deb97ba2e9491b3faa112e702740a085a0db79391521b9f0fb",
+      "purpose": "Detaches and releases the registration, transfer and chat services, then destroys the auxiliary resources and clears the service-ready word.",
+      "direct_call_site": "0x0041D4D4"
+    },
+    {
+      "name": "setWestwoodChatProductSKU_40D950",
+      "address": "0x0040D950",
+      "size": 41,
+      "sha256": "57bb7ac47bf1b2e9dca2e452838a55b1bb55699e4e7d472fdd31de250119bedc",
+      "purpose": "Passes the product SKU to the active chat service and converts its signed result to a boolean.",
+      "direct_call_site": "0x0041D49B"
+    },
+    {
+      "name": "setWestwoodChatServiceProperty_40DA90",
+      "address": "0x0040DA90",
+      "size": 46,
+      "sha256": "c575fca6ce5924b8fcdf9cd207513aac5c13ee27522205b341ae8d04885a6322",
+      "purpose": "Forwards a property name and value to the chat service when it is ready.",
+      "direct_call_site": "0x0041D490"
+    },
+    {
+      "name": "uninitializeWestwoodCOM_40E070",
+      "address": "0x0040E070",
+      "size": 26,
+      "sha256": "d27c58bbd41c2f67b1be2a388d254846d22bb61509d8895a44de60b16b263bf4",
+      "purpose": "Calls the OS COM uninitializer if the application owns a COM initialization and clears its ownership word.",
+      "direct_call_site": "0x00401AC1"
+    },
+    {
+      "name": "subscribeWestwoodCOMEvents_40E260",
+      "address": "0x0040E260",
+      "size": 179,
+      "sha256": "97a4ce08efe6e257bfbf5be22ddb475458a4e5eecde67ae62f6897eeb3c610cd",
+      "purpose": "Obtains the connection-point container, finds the requested event interface, subscribes the event sink and releases the temporary interfaces.",
+      "direct_call_site": "0x0040CFBB"
+    },
+    {
+      "name": "unsubscribeWestwoodCOMEvents_40E320",
+      "address": "0x0040E320",
+      "size": 174,
+      "sha256": "9360756a726ed1b7c4663d2019af6f669d6034629b61951d083d6684f69d8dfc",
+      "purpose": "Looks up the connection point, unsubscribes the saved cookie and releases the temporary COM interfaces.",
+      "direct_call_site": "0x0040D113"
+    },
+    {
+      "name": "releaseWestwoodTemporaryCOMInterface_40E3D0",
+      "address": "0x0040E3D0",
+      "size": 13,
+      "sha256": "75d77bd0a3a4afb5d4a2bf6084d52171f3e5b72dcc4a78108c73cb70fde0c354",
+      "purpose": "Releases the non-null COM interface in a temporary slot during exception unwinding.",
+      "tail_jump_site": "0x0057FA23"
+    },
+    {
+      "name": "createWestwoodChatEventSink_40E3E0",
+      "address": "0x0040E3E0",
+      "size": 138,
+      "sha256": "82bcd00bc8c21352cf446e6109722b6c00da5f9cfc03a5e0c6298c69f629ec91",
+      "purpose": "Allocates the COM sink for chat events, installs its vtable and increments the shared instance count.",
+      "direct_call_site": "0x0040CF98"
+    },
+    {
+      "name": "initializeWestwoodEventSinkReferenceState_40E470",
+      "address": "0x0040E470",
+      "size": 23,
+      "sha256": "144ee3d033892dfa016436fecea7e2441cdaa24e987d0d6e44894339bac50be3",
+      "purpose": "Initializes the reference count and critical section embedded in a new Westwood COM event sink.",
+      "direct_call_site": "0x0040E41C"
+    },
+    {
+      "name": "retainWestwoodCOMEventSink_40E490",
+      "address": "0x0040E490",
+      "size": 17,
+      "sha256": "b3c16dcab9d0e0c577839a3829a0dfb4c9c35612f6f129a6ceaf538f6cede80e",
+      "purpose": "Atomically increments and returns the reference count of a Westwood COM event sink."
+    },
+    {
+      "name": "releaseWestwoodChatEventSink_40E4B0",
+      "address": "0x0040E4B0",
+      "size": 49,
+      "sha256": "f214004d02ac3ce52bf46d9c3d8259ccdf3e0a79012b623ca5705205b90445a9",
+      "purpose": "Drops a reference to the chat event sink and destroys it when the count reaches zero."
+    },
+    {
+      "name": "queryWestwoodChatEventSinkInterface_40E4F0",
+      "address": "0x0040E4F0",
+      "size": 243,
+      "sha256": "2b5f8d855d5f49cdfa797c92d23f2485da962d739f3a6e051ab2cdc45d6671c4",
+      "purpose": "Returns and retains the chat event sink for a supported COM interface ID."
+    },
+    {
+      "name": "destroyWestwoodChatEventSink_40E5F0",
+      "address": "0x0040E5F0",
+      "size": 49,
+      "sha256": "855a87354ef8308b461357ec1007eeefbf7d534e816b6f20c05eeb69666bf2ee",
+      "purpose": "Drops the shared instance count and deletes the critical section of the chat event sink.",
+      "direct_call_site": "0x0040E4CC"
+    },
+    {
+      "name": "createWestwoodTransferEventSink_40E630",
+      "address": "0x0040E630",
+      "size": 76,
+      "sha256": "146c1b4ce4d0840964d35c4b32da6c6cd8499318170bdb6288b49aacc0977442",
+      "purpose": "Allocates the COM sink for file transfer events and installs its vtable.",
+      "direct_call_site": "0x0040CFE0"
+    },
+    {
+      "name": "releaseWestwoodTransferEventSink_40E680",
+      "address": "0x0040E680",
+      "size": 49,
+      "sha256": "9811a79a6a532d63b4dbaea67af6e0ab611a0e087b9cc62a662609948546760c",
+      "purpose": "Drops a reference to the file transfer event sink and destroys it when the count reaches zero."
+    },
+    {
+      "name": "queryWestwoodTransferEventSinkInterface_40E6C0",
+      "address": "0x0040E6C0",
+      "size": 243,
+      "sha256": "a96ac860e7da2e236df62bfcf49703d0c2b50e60d6831649cb47e2b90ed6a77d",
+      "purpose": "Returns and retains the file transfer event sink for a supported COM interface ID."
+    },
+    {
+      "name": "destroyWestwoodTransferEventSink_40E7C0",
+      "address": "0x0040E7C0",
+      "size": 49,
+      "sha256": "c5989d031221f0e1055db56a711b3854a6ad25c7454bd9ebeb01f24e12d6f423",
+      "purpose": "Drops the shared instance count and deletes the critical section of the file transfer event sink.",
+      "direct_call_site": "0x0040E69C"
+    },
+    {
+      "name": "createWestwoodRegistrationEventSink_40E800",
+      "address": "0x0040E800",
+      "size": 76,
+      "sha256": "ee97edde68463a69b4d62bc5bac48512c015e91377cf7e2b721b60205f693e96",
+      "purpose": "Allocates the COM sink for registration and results events and installs its vtable.",
+      "direct_call_site": "0x0040D02B"
+    },
+    {
+      "name": "releaseWestwoodRegistrationEventSink_40E850",
+      "address": "0x0040E850",
+      "size": 49,
+      "sha256": "50f25fe0f7f2afbf9379b5b73c438027281acdb1b323ef4244e44b0244387f90",
+      "purpose": "Drops a reference to the registration event sink and destroys it when the count reaches zero."
+    },
+    {
+      "name": "queryWestwoodRegistrationEventSinkInterface_40E890",
+      "address": "0x0040E890",
+      "size": 243,
+      "sha256": "3f0a40c7856d0add4a5ffb93eaa6c5dc7d8b5a5977f35ee59978b0cb91e32c54",
+      "purpose": "Returns and retains the registration event sink for a supported COM interface ID."
+    },
+    {
+      "name": "destroyWestwoodRegistrationEventSink_40E990",
+      "address": "0x0040E990",
+      "size": 49,
+      "sha256": "7a0cd6f5a9ac50edf5f4e42064bf53748ddf19856a80c416a21c02a586151775",
+      "purpose": "Drops the shared instance count and deletes the critical section of the registration event sink.",
+      "direct_call_site": "0x0040E86C"
+    },
+    {
+      "name": "acknowledgeWestwoodTransferServiceNotification_40DC50",
+      "address": "0x0040DC50",
+      "size": 10,
+      "sha256": "217c94057e54d6a6100927c611e45a116922bcb5016bcce638823787e438775b",
+      "purpose": "Samples the service-call gate and acknowledges the transfer service notification with success."
+    },
+    {
+      "name": "ignoreWestwoodTransferServiceNotification_40DC60",
+      "address": "0x0040DC60",
+      "size": 5,
+      "sha256": "5fed5afb29946811bf02359627a94bc01d08d31b779528feaadde3866af9c855",
+      "purpose": "Acknowledges the no-argument transfer event without additional work."
     }
   ],
   "data": [
@@ -87091,15 +87274,6 @@
       "executable_section": true
     },
     {
-      "name": "westwoodPatchTransferEventCallbacks_582C20",
-      "address": "0x00582C20",
-      "size": 12,
-      "sha256": "5a75724f94f3ec3da416c21736712d6a1d094a665404c1add042682240032ec9",
-      "purpose": "Three consecutive transfer event slots for patch completion, error and progress.",
-      "callback_table_stride": 4,
-      "callback_table_indexed": true
-    },
-    {
       "name": "westwoodServiceStateEventCallbacks_595314",
       "address": "0x00595314",
       "size": 208,
@@ -87155,6 +87329,29 @@
       "sha256": "044424b273d8f29b10e6fe6bcef827b59b6f48271d2faae1d58be81d4a14db92",
       "purpose": "Sixteen signed sample deltas used by the four-bit Westwood audio decoder.",
       "executable_section": true
+    },
+    {
+      "name": "westwoodChatEventSinkMethods_582B70",
+      "address": "0x00582B70",
+      "size": 164,
+      "sha256": "d0abb8eadc46718b799adf2ce84fcb728a30f2e9905a236bb32f0f888296a34b",
+      "purpose": "The original 41-slot Westwood chat event sink vtable including the three IUnknown methods."
+    },
+    {
+      "name": "westwoodTransferEventSinkMethods_582C14",
+      "address": "0x00582C14",
+      "size": 32,
+      "sha256": "67d03fc71d6028e10317fd2b05c8ff2ca442a14e7be609cdfad91877814cfcb6",
+      "purpose": "The original eight-slot Westwood patch transfer event sink vtable including the three IUnknown methods.",
+      "callback_table_stride": 4,
+      "callback_table_indexed": true
+    },
+    {
+      "name": "westwoodRegistrationEventSinkMethods_582C34",
+      "address": "0x00582C34",
+      "size": 36,
+      "sha256": "dee042570d11aa476a3ef57acd46fa2c83afd827599603d22fc0754e06a55a81",
+      "purpose": "The original nine-slot Westwood registration event sink vtable including the three IUnknown methods."
     }
   ],
   "allow_overlapping_ranges": true

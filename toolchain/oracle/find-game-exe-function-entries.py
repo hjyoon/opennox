@@ -385,6 +385,31 @@ PIXEL_CONVERSION_CALLBACK_STORES = {
     0x48000B: 0x975398,
     0x4800D3: 0x975D4C,
 }
+# Constant installations in the original mode selectors. The RGB packer
+# temporarily installed at 00434CD1 is restored from a saved value at
+# 00434D87, so the restore does not introduce another target.
+REVIEWED_RENDERER_SLOT_STORES = {
+    # Palette and pixel packing modes.
+    0x69A014: {0x4338EA: 0x435200, 0x433914: 0x4351C0, 0x43392A: 0x435180, 0x434CD1: 0x4351C0},
+    0x975240: {0x4338F4: 0x435280, 0x43391E: 0x435280, 0x433934: 0x435240},
+    0x975380: {0x4338FE: 0x434EC0, 0x43393E: 0x434E80},
+    # Indexed and packed line rasterizers.
+    0x973C40: {0x49E438: 0x49F010, 0x49E45C: 0x49EFC0},
+    0x973C44: {0x49E442: 0x49ED80, 0x49E466: 0x49ED80},
+    0x973C48: {0x49E413: 0x49F210, 0x49E41F: 0x49F180, 0x49E47A: 0x49F0F0},
+    0x973C4C: {0x49E424: 0x49F420, 0x49E484: 0x49F3A0},
+    0x973C50: {0x49E42E: 0x49E930, 0x49E452: 0x49E540},
+    0x973C54: {0x49E40E: 0x49F180, 0x49E470: 0x49F060},
+    # Span drawing and packed pixel conversion.
+    0x9756C0: {
+        0x430D0A: 0x480950, 0x430D29: 0x480BE0, 0x430D62: 0x485880,
+        0x430E8C: 0x480BE0, 0x430EAB: 0x480950,
+    },
+    0x9756C8: {0x430D14: 0x4805A0, 0x430D33: 0x480860, 0x430E96: 0x480860, 0x430EB5: 0x4805A0},
+    0x975398: {0x47FF0F: 0x480220, 0x48000B: 0x4801B0},
+    0x975D3C: {0x47FF05: 0x480250, 0x480001: 0x4801E0},
+    0x975D4C: {0x47FFE7: 0x480EB0, 0x4800D3: 0x4052E0},
+}
 REGISTER_OPERATIONS = {"add", "and", "dec", "inc", "lea", "mov", "movsx", "movzx", "or", "sub", "xor"}
 NO_STACK_WRITES = {"fadd", "fdiv", "fild", "fld", "fmul", "fsub", "fsubr", "nop"}
 LOW_BYTE_REGISTERS = {"eax": "al", "ebx": "bl", "ecx": "cl", "edx": "dl"}
@@ -932,6 +957,7 @@ class EntrySearch:
         self.register_import_observations = defaultdict(lambda: defaultdict(set))
         self.resolved_register_branches = set()
         self.raster_register_call_slots = {}
+        self.renderer_call_slot_observations = defaultdict(set)
         self.reviewed_call_targets = {kind: {} for kind, *_ in REVIEWED_CALLBACK_CHOICES.values()}
         self.drawable_update_installations = {}
         self.vqa_callback_installations = defaultdict(dict)
@@ -1200,6 +1226,7 @@ class EntrySearch:
             self.westwood_com_interface_calls[insn.address] = external
         operand = insn.operands[0]
         load, source = insn, operand
+        is_call = insn.mnemonic == "call"
         if operand.type == X86_OP_REG and operand.size == 4:
             origin = register_move_origin(operand.reg, insn, previous, branch_targets)
             if origin is not None:
@@ -1208,10 +1235,18 @@ class EntrySearch:
                     source.imm & 0xFFFFFFFF, "register_branch_callbacks", insn.address
                 ):
                     self.resolved_register_branches.add(insn.address)
+                    if is_call:
+                        self.renderer_call_slot_observations[insn.address].add(None)
                     return
-        if insn.mnemonic == "call":
-            self.record_indexed_callback_call(insn.address, load, source, previous, branch_targets)
         slot = absolute_memory_address(source)
+        if is_call:
+            self.record_indexed_callback_call(insn.address, load, source, previous, branch_targets)
+            # A failed provenance check in an overlapping range must not
+            # silently turn into a single-slot observation.
+            if operand.size != 4 or source.size != 4 or slot not in REVIEWED_RENDERER_SLOT_STORES:
+                self.renderer_call_slot_observations[insn.address].add(None)
+            else:
+                self.renderer_call_slot_observations[insn.address].add(slot)
         if slot is not None:
             if self.image.iat_start <= slot < self.image.iat_end:
                 if slot == SET_WINDOW_LONG_A_SLOT and insn.mnemonic == "call":
@@ -1917,6 +1952,42 @@ class EntrySearch:
                     self.add_function_pointer_argument(start, va, source, argument, previous, branch_targets)
         self.record_register_import_calls(start, reached, branch_targets)
 
+    def report_renderer_callbacks(self):
+        stores_by_slot = defaultdict(dict)
+        for site, (slot, target, _) in self.callback_stores.items():
+            if slot in REVIEWED_RENDERER_SLOT_STORES:
+                stores_by_slot[slot][site] = target
+
+        installations, installed = {}, {}
+        for slot, expected in sorted(REVIEWED_RENDERER_SLOT_STORES.items()):
+            if stores_by_slot.get(slot) != expected:
+                continue
+            targets = set(expected.values())
+            if not all(self.instruction(target) is not None and not self.touches_data(target, target + 1)
+                       for target in targets):
+                continue
+            for site, target in expected.items():
+                self.add_entry(target, "renderer_slot_callbacks", site)
+            installed[slot] = targets
+            installations[address(slot)] = {
+                "stores": {address(site): address(target) for site, target in sorted(expected.items())},
+                "installed_targets": [address(target) for target in sorted(targets)],
+            }
+
+        # The sealed sector/disc bodies prove the slot across the whole
+        # control flow, including sites where a local backwards walk stops.
+        observations = self.renderer_call_slot_observations | self.raster_register_call_slots
+        calls = {}
+        for site, slots in sorted(observations.items()):
+            if not slots <= installed.keys():
+                continue
+            targets = set().union(*(installed[slot] for slot in slots))
+            calls[address(site)] = {
+                "slots": [address(slot) for slot in sorted(slots)],
+                "installed_targets": [address(target) for target in sorted(targets)],
+            }
+        return installations, calls
+
     def report(self):
         for start, end in self.code:
             self.walk(start, end)
@@ -1928,6 +1999,7 @@ class EntrySearch:
         for site, (slot, target, kind) in self.callback_stores.items():
             if slot in self.indirect_slots:
                 self.add_entry(target, kind, site)
+        renderer_installations, renderer_calls = self.report_renderer_callbacks()
         code_and_data = merge_intervals(self.code + self.data_ranges)
         starts = [start for start, _ in code_and_data]
         entries = []
@@ -1982,6 +2054,8 @@ class EntrySearch:
                 address(site): [address(slot) for slot in sorted(slots)]
                 for site, slots in sorted(self.raster_register_call_slots.items())
             },
+            "renderer_callback_installations": renderer_installations,
+            "renderer_indirect_calls": renderer_calls,
             **{
                 f"{kind}_call_targets": {
                     address(site): [address(target) for target in targets]
@@ -2067,6 +2141,7 @@ def main():
     print(f"Westwood event sink methods: {sum('westwood_event_sink_methods' in row['references'] for row in entries)}")
     print(f"Indirect Westwood COM calls with a known interface: {len(report['westwood_com_interface_calls'])}")
     print(f"Indirect calls with a verified indexed callback table: {len(report['indexed_callback_calls'])}")
+    print(f"Indirect renderer calls with verified installed choices: {len(report['renderer_indirect_calls'])}")
     print(f"Raster calls with verified stack targets: {len(report['raster_stack_call_targets'])}")
     print(f"Important sends with verified stack targets: {len(report['important_send_stack_call_targets'])}")
     print(f"Floor stamp dispatches with verified targets: {len(report['floor_draw_register_call_targets']) + len(report['floor_copy_stack_call_targets'])}")

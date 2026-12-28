@@ -1179,7 +1179,7 @@ class GlobalCallbackTest(unittest.TestCase):
     def store(self, slot, target):
         return b"\xc7\x05" + struct.pack("<II", slot, target)
 
-    def scan(self, code, writable=True, imported=False, initialized=None, reference="global_callbacks"):
+    def report(self, code, writable=True, imported=False, initialized=None):
         image = CodeImage(self.base, code)
         raw = b"" if initialized is None else struct.pack("<I", initialized)
         image.sections.append(finder["Section"](".data", self.data, len(raw), len(image.data), False, 0x100, writable))
@@ -1195,12 +1195,64 @@ class GlobalCallbackTest(unittest.TestCase):
                 "sha256": hashlib.sha256(code).hexdigest(),
             }],
         }
-        report = finder["EntrySearch"](image, manifest).report()
+        return finder["EntrySearch"](image, manifest).report()
+
+    def scan(self, code, reference="global_callbacks", **options):
+        report = self.report(code, **options)
         callbacks = {
             row["address"]: row["references"][reference]
             for row in report["entries"] if reference in row["references"]
         }
         return callbacks, report["unresolved_indirect_sites"]
+
+    def test_reports_installed_render_targets_for_memory_and_register_calls(self):
+        stores = {self.base: self.base + 0x100, self.base + 10: self.base + 0x200}
+        slot = struct.pack("<I", self.data)
+        code = b"".join(self.store(self.data, target) for target in stores.values())
+        code += b"\xff\x15" + slot + b"\x8b\x0d" + slot + b"\x89\xca\xff\xd2\xc3"
+        with patch.dict(finder["REVIEWED_RENDERER_SLOT_STORES"], {self.data: stores}):
+            report = self.report(code)
+        targets = ["0x00402100", "0x00402200"]
+        self.assertEqual(report["renderer_callback_installations"], {
+            "0x00713000": {
+                "stores": {"0x00402000": targets[0], "0x0040200A": targets[1]}, "installed_targets": targets,
+            },
+        })
+        self.assertEqual(report["renderer_indirect_calls"], {
+            site: {"slots": ["0x00713000"], "installed_targets": targets}
+            for site in ("0x00402014", "0x00402022")
+        })
+        self.assertEqual(report["unresolved_indirect_sites"], {
+            site: "call" for site in report["renderer_indirect_calls"]
+        })
+
+    def test_omits_render_slots_with_unreviewed_or_unverified_constant_writes(self):
+        first, second = self.base + 0x100, self.base + 0x200
+        install = self.store(self.data, first)
+        call = b"\xff\x15" + struct.pack("<I", self.data) + b"\xc3"
+        cases = (
+            ({self.base: first, self.base + 10: second}, install + call, True),
+            ({self.base: first}, install + self.store(self.data, second) + call, True),
+            ({self.base: second}, install + call, True),
+            ({self.base: self.data}, self.store(self.data, self.data) + call, True),
+            ({self.base: first}, install + call, False),
+        )
+        for stores, code, writable in cases:
+            with self.subTest(stores=stores, code=code, writable=writable):
+                with patch.dict(finder["REVIEWED_RENDERER_SLOT_STORES"], {self.data: stores}):
+                    report = self.report(code, writable=writable)
+                self.assertEqual(report["renderer_callback_installations"], {})
+                self.assertEqual(report["renderer_indirect_calls"], {})
+                self.assertFalse(any("renderer_slot_callbacks" in row["references"] for row in report["entries"]))
+
+    def test_omits_a_render_call_when_a_branch_can_bypass_the_slot_load(self):
+        target = self.base + 0x100
+        code = self.store(self.data, target) + b"\x75\x06\x8b\x0d" + struct.pack("<I", self.data)
+        with patch.dict(finder["REVIEWED_RENDERER_SLOT_STORES"], {self.data: {self.base: target}}):
+            report = self.report(code + b"\xff\xd1\xc3")
+        self.assertIn("0x00713000", report["renderer_callback_installations"])
+        self.assertEqual(report["renderer_indirect_calls"], {})
+        self.assertEqual(report["unresolved_indirect_sites"], {"0x00402012": "call"})
 
     def test_collects_alternatives_for_an_indirect_branch_slot(self):
         code = self.store(self.data, self.base + 0x100)

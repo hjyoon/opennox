@@ -39785,27 +39785,6 @@
       "purpose": "the exact one NOP byte separating the executable player-update body from its state dispatch table"
     },
     {
-      "name": "nox_xxx_playerUpdateInner_4F8460_state_jump_table",
-      "address": "0x004F998C",
-      "size": 136,
-      "sha256": "fb2658a8f1d1b234aa439b73a3ce97e3a03f810da66ed1ad67d2c76ee7e413a2",
-      "purpose": "the exact thirty-four PE32 absolute targets used to dispatch the live zero-extended player state byte"
-    },
-    {
-      "name": "nox_xxx_playerUpdateInner_4F8460_action_jump_table",
-      "address": "0x004F9A14",
-      "size": 64,
-      "sha256": "7ae25b7edc5e670869a5ed746816450203a781780ef290f9acfbe3250c478821",
-      "purpose": "the exact sixteen PE32 absolute targets used after control-action classification"
-    },
-    {
-      "name": "nox_xxx_playerUpdateInner_4F8460_action_selector_table",
-      "address": "0x004F9A54",
-      "size": 30,
-      "sha256": "aaa990f58e700c5c34c0e42b0e4e2c5c0e4a7eb550ff3b980b560fad19d7117a",
-      "purpose": "the exact thirty-byte mapping from control codes one through thirty to the sixteen action dispatch cases"
-    },
-    {
       "name": "nox_xxx_playerUpdateInner_4F8460_jump_table_alignment",
       "address": "0x004F9A72",
       "size": 14,
@@ -40306,11 +40285,12 @@
       "purpose": "the exact twelve NOP bytes separating spell-result reporting at 004FB0B0 from FIFO scheduled-spell consumption at 004FB0E0"
     },
     {
-      "name": "nox_xxx_playerDoSchedSpell_4FB0E0",
+      "name": "CastOldestPreparedSpell_4FB0E0",
       "address": "0x004FB0E0",
       "size": 233,
       "sha256": "3e97df10fad600986eb862aaafff4d5b25e3137fb7cdb307da63decd73104b84",
-      "purpose": "consume the oldest scheduled Player spell, report rejection or cast with saved coordinates, shift the remaining queue left, clear the used tail slot, and decrement the low count byte"
+      "purpose": "consume the oldest scheduled Player spell, report rejection or cast with saved coordinates, shift the remaining queue left, clear the used tail slot, and decrement the low count byte",
+      "direct_call_site": "0x004F9825"
     },
     {
       "name": "nox_xxx_playerDoSchedSpell_4FB0E0_padding",
@@ -40320,11 +40300,12 @@
       "purpose": "the exact seven NOP bytes after FIFO scheduled-spell consumption before the LIFO variant at 004FB1D0"
     },
     {
-      "name": "nox_xxx_playerDoSchedSpellQueue_4FB1D0",
+      "name": "CastNewestPreparedSpell_4FB1D0",
       "address": "0x004FB1D0",
       "size": 193,
       "sha256": "5eb005ca7ef69be226a9e4da837e9e0debce2b40800909ca8f7a29c0b0115b62",
-      "purpose": "consume the newest scheduled Player spell, preserve callback-sensitive count and spell reloads, report rejection or cast with saved coordinates, and decrement the low count byte"
+      "purpose": "consume the newest scheduled Player spell, preserve callback-sensitive count and spell reloads, report rejection or cast with saved coordinates, and decrement the low count byte",
+      "direct_call_site": "0x004F98E4"
     },
     {
       "name": "nox_xxx_playerDoSchedSpellQueue_4FB1D0_padding",
@@ -44199,13 +44180,6 @@
       "purpose": "Restores the active count and supplies zero when a returning function ended with an empty stack. PE32 file offset 0x108A14."
     },
     {
-      "name": "classicScriptOpcodeJumpTable_508A44",
-      "address": "0x00508A44",
-      "size": 296,
-      "sha256": "a194f2c446c6db787a391f154452b243d0539c12d8fd1d01f910cbb1108b0492",
-      "purpose": "Executable-section switch table of 74 DWORD destinations including the shared return entry and separate script and builtin invoke entries. PE32 file offset 0x108A44."
-    },
-    {
       "name": "nox_script_callBuiltinQualified_508B70",
       "address": "0x00508B70",
       "size": 179,
@@ -45006,13 +44980,6 @@
       "purpose": "complete diagonal admission, allocate and filter breadth frontiers, enforce search depth, and reconstruct success or best-effort failure paths"
     },
     {
-      "name": "nox_xxx_pathFind_50BA00_dispatch",
-      "address": "0x0050C306",
-      "size": 18,
-      "sha256": "82d765a22a06e04c88769931c10a725808e95aa6a85a0ee66f88f1a397332084",
-      "purpose": "the alignment instruction and exact four-entry diagonal-direction jump table following the AI point-path search"
-    },
-    {
       "name": "nox_xxx_pathFind_50BA00_padding",
       "address": "0x0050C318",
       "size": 8,
@@ -45024,7 +44991,8 @@
       "address": "0x0050C320",
       "size": 1289,
       "sha256": "c81cbcf2f5d7b1152bcdbbd66a1db3ebafcf104dfa709fddaf08e7df7089b45a",
-      "purpose": "reconstruct an AI visit-node chain into reversed world points using the executable's binary32 cell inset and preserve every visited-node output slot"
+      "purpose": "reconstruct an AI visit-node chain into reversed world points using the executable's binary32 cell inset and preserve every visited-node output slot",
+      "direct_call_site": "0x0050C23A"
     },
     {
       "name": "reconstructDetailedPath_50C320_padding_50C829",
@@ -77094,6 +77062,122 @@
       "sha256": "31fd1353fea88a106d375d53477a0240a5341f538230f8fac1a8747d81c4fa82",
       "purpose": "Looks up the field name case insensitively, consumes its separator token and dispatches the remaining value to the configured parser.",
       "direct_call_site": "0x004A7DB2"
+    },
+    {
+      "name": "GenerateQuestFieldGuideReward_4F0D20",
+      "address": "0x004F0D20",
+      "size": 349,
+      "sha256": "4fd5b7eae2d3d654375f7150508647bc69fd0b0063e30e9ed55781dc70a25bc1",
+      "purpose": "Chooses a Field Guide reward, processes its guide entry and places or grants the resulting reward."
+    },
+    {
+      "name": "PrepareQuestRewardContainers_4F1F20",
+      "address": "0x004F1F20",
+      "size": 484,
+      "sha256": "ed2457aeda321dd441bb93b70c56a4be6c9c2d0db701296ba9b1ee19fc1d1aad",
+      "purpose": "Fills reward containers and chooses their nearby placement."
+    },
+    {
+      "name": "RespawnPlayer_4F7EF0",
+      "address": "0x004F7EF0",
+      "size": 449,
+      "sha256": "20cd70558497b299b9e7f817f6ceff699758c7aee6fc5c6f1251cd5d81d75f7d",
+      "purpose": "Restores player state, default items and the selected player start before resuming play."
+    },
+    {
+      "name": "UpdatePlayerInputAndMovement_4F8460",
+      "address": "0x004F8460",
+      "size": 5419,
+      "sha256": "2edbf8b54edfa8576d8f504167492e30e08c00d52519aee07beeba43b0def3cc",
+      "purpose": "Processes player input, attack and ability state, stamina, direction and movement during a server tick."
+    },
+    {
+      "name": "ExecutePlayerAbility_4FBB70",
+      "address": "0x004FBB70",
+      "size": 742,
+      "sha256": "b677250405968c9f326493ff43f37af0c12911004c74486e4cbf7aca8d47da2b",
+      "purpose": "Checks the requested warrior ability, invokes it and updates the player ability state."
+    },
+    {
+      "name": "QueueSpellFromBook_4FE340",
+      "address": "0x004FE340",
+      "size": 817,
+      "sha256": "974c23dfbaafedcb8cb428b6dbc83e695909a33ec5f4030cbcbee90d3b96b3ef",
+      "purpose": "Checks spell and glyph gates, prepares the spell sequence and links the queued spell record."
+    },
+    {
+      "name": "LoadQuestPrefabSection_503830",
+      "address": "0x00503830",
+      "size": 754,
+      "sha256": "3e7c2ec11d290245a78fbe622506383c78a234721e54c5079157c42b3b19b3fa",
+      "purpose": "Selects and reads an AreaMap record, dispatches known sections and places its decoded objects."
+    },
+    {
+      "name": "RunClassicScriptFunction_507310",
+      "address": "0x00507310",
+      "size": 5937,
+      "sha256": "2d7ca4466193685cc054a05e8003dea2cd871637558fc59b13fb62381a7cf879",
+      "purpose": "Creates the interpreter frame, dispatches classic script opcodes inside that frame and restores the caller when the interpreter exits."
+    },
+    {
+      "name": "FindUnitPath_50BA00",
+      "address": "0x0050BA00",
+      "size": 2310,
+      "sha256": "f63f49844105e6946e8263443779acdfb1345e18e8b74f8f77cfe694d29439e1",
+      "purpose": "Searches neighboring tiles, applies map and door conditions and writes the selected path."
+    },
+    {
+      "name": "BuyShopItem_5100C0",
+      "address": "0x005100C0",
+      "size": 601,
+      "sha256": "045c8421ab9a5c8a42b5166558d80937c53d53e58fa3093858e119d0c863088a",
+      "purpose": "Checks the purchase, transfers the item, charges the buyer and refreshes the shop."
+    },
+    {
+      "name": "CastFumble_52C060",
+      "address": "0x0052C060",
+      "size": 292,
+      "sha256": "d4dd00932272866467e55df56643698150490a055c85e02031e3d42127b38dc6",
+      "purpose": "Checks eligible equipped items and tries to force the target to drop them."
+    },
+    {
+      "name": "QualifyObjectScriptCallbacks_542BF0",
+      "address": "0x00542BF0",
+      "size": 1306,
+      "sha256": "175ad0549b453697251f26ab9dc5c40f61db7b198c0ad4f9efb8d2eb29568fc4",
+      "purpose": "Attaches qualified map script callback names to object and generator records."
+    },
+    {
+      "name": "ResetPlayerSpellGesture_4F9B90",
+      "address": "0x004F9B90",
+      "size": 36,
+      "sha256": "e4cdd7dc657a402c62a7b542bd0592158b988d35a4f527e996385257a69c6b9a",
+      "purpose": "Resets the current gesture to the phoneme-tree root and records the current cast start frame.",
+      "direct_call_site": "0x004F9550"
+    },
+    {
+      "name": "PlayerCanMove_4F9BC0",
+      "address": "0x004F9BC0",
+      "size": 125,
+      "sha256": "117a8ce24ab6ae9b0858e57dfcf0ef678298de77b96c1b9d8dd73358500eec3b",
+      "purpose": "Rejects frozen, held or trading Quest players, plus the active crossbow attack state.",
+      "direct_call_site": "0x004F8BC7"
+    },
+    {
+      "name": "PlayerCanAttack_4F9C40",
+      "address": "0x004F9C40",
+      "size": 43,
+      "sha256": "904a6a81ac3c210cf27e83ae5f02029e983fa5de46a5739447a8804e85472ffa",
+      "purpose": "Permits an attack unless the player is frozen or in the electric-zap state.",
+      "direct_call_site": "0x004F942A"
+    },
+    {
+      "name": "FindNarrowStringCharacterInEAX_408BF6",
+      "address": "0x00408BF6",
+      "size": 182,
+      "sha256": "8d9f4eaa486c9830f9d36d8bdde251c7d110303ac085796f058dea1a43e8b897",
+      "purpose": "Alternate character-search entry with the search byte zero-extended in EAX, used for a one-byte substring.",
+      "tail_jump_site": "0x0056767E"
     }
   ],
   "data": [
@@ -88826,6 +88910,54 @@
       "callback_table_offsets": [
         16
       ]
+    },
+    {
+      "name": "nox_xxx_playerUpdateInner_4F8460_state_jump_table",
+      "address": "0x004F998C",
+      "size": 136,
+      "sha256": "fb2658a8f1d1b234aa439b73a3ce97e3a03f810da66ed1ad67d2c76ee7e413a2",
+      "purpose": "the exact thirty-four PE32 absolute targets used to dispatch the live zero-extended player state byte",
+      "executable_section": true
+    },
+    {
+      "name": "nox_xxx_playerUpdateInner_4F8460_action_jump_table",
+      "address": "0x004F9A14",
+      "size": 64,
+      "sha256": "7ae25b7edc5e670869a5ed746816450203a781780ef290f9acfbe3250c478821",
+      "purpose": "the exact sixteen PE32 absolute targets used after control-action classification",
+      "executable_section": true
+    },
+    {
+      "name": "nox_xxx_playerUpdateInner_4F8460_action_selector_table",
+      "address": "0x004F9A54",
+      "size": 30,
+      "sha256": "aaa990f58e700c5c34c0e42b0e4e2c5c0e4a7eb550ff3b980b560fad19d7117a",
+      "purpose": "the exact thirty-byte mapping from control codes one through thirty to the sixteen action dispatch cases",
+      "executable_section": true
+    },
+    {
+      "name": "classicScriptOpcodeJumpTable_508A44",
+      "address": "0x00508A44",
+      "size": 296,
+      "sha256": "a194f2c446c6db787a391f154452b243d0539c12d8fd1d01f910cbb1108b0492",
+      "purpose": "Executable-section switch table of 74 DWORD destinations including the shared return entry and separate script and builtin invoke entries. PE32 file offset 0x108A44.",
+      "executable_section": true
+    },
+    {
+      "name": "FindUnitPathDispatchAlignment_50C306",
+      "address": "0x0050C306",
+      "size": 2,
+      "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
+      "purpose": "Two alignment bytes preceding the diagonal dispatch table.",
+      "executable_section": true
+    },
+    {
+      "name": "FindUnitPathDiagonalJumpTable_50C308",
+      "address": "0x0050C308",
+      "size": 16,
+      "sha256": "7b94d2680633a47ef6715ace496d7d30eb653861aa3ce177c23904f619558619",
+      "purpose": "Four diagonal direction cases of the point-path search.",
+      "executable_section": true
     }
   ],
   "allow_overlapping_ranges": true

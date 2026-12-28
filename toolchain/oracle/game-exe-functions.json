@@ -30455,11 +30455,32 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting random reachable-point selection at 004ED970"
     },
     {
+      "name": "resetMigratingMonsterTargetState_4D1EE9",
+      "address": "0x004D1EE9",
+      "size": 29,
+      "sha256": "407c202ca23c4c4aca2adbc5dbc884aa4fddd1320a7d097920bbf7c9567be48e",
+      "purpose": "Clears the migrating monster's damage source, current enemy, preferred enemy and sight count in the existing map-load frame."
+    },
+    {
+      "name": "assignMigratingMonsterEscort_4D1F06",
+      "address": "0x004D1F06",
+      "size": 33,
+      "sha256": "3fe7c04bbc5e2c061e27b83f470d7662249932989404f683afd599af1a33a9b1",
+      "purpose": "Forces a fresh polygon lookup, pushes the escort action, and stores the owner and its position when the push returns an action."
+    },
+    {
       "name": "prepareQuestRewardContainers_4F1F20_call_4D2045",
       "address": "0x004D2045",
       "size": 5,
       "sha256": "5ae9bc3b7e6a95b036c3e4ec80fd2170766453cfb3db4547622a4228196173cd",
       "purpose": "the sole decoded direct rel32 call from quest next-map processing to reward-container generation"
+    },
+    {
+      "name": "disableQuestWarpAtCutoff_4D2069",
+      "address": "0x004D2069",
+      "size": 25,
+      "sha256": "b9416947d6de9c27200beab34b3c0a1ef0e1dd0c4435e7c4aa2525e87a95fae9",
+      "purpose": "Truncates the floating cutoff using the original signed QWORD converter and compares its low DWORD against the current Quest stage as unsigned."
     },
     {
       "name": "scheduleQuestObserverRecovery_4D20D6",

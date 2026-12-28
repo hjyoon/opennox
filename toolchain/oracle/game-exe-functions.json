@@ -17321,6 +17321,14 @@
       "direct_call_site": "0x004BE6F8"
     },
     {
+      "name": "getSoftwareCursorDrawState_48B590",
+      "address": "0x0048B590",
+      "size": 49,
+      "sha256": "e5636323f91984c67960909a0ed966e47f6b49b2a05cb6b6a54f7f1650a9183a",
+      "purpose": "Copies the current software cursor sprite and its two drawing coordinates to the non-null output arguments before display recreation.",
+      "direct_call_site": "0x004B03FF"
+    },
+    {
       "name": "SetCursorColorMultiplication_48B680",
       "address": "0x0048B680",
       "size": 48,
@@ -26551,14 +26559,39 @@
       "address": "0x004B0300",
       "size": 55,
       "sha256": "acb73d0f659f88b2c45be9314f2a8d2a3953c954ebf494a05281ec7d5384e667",
-      "purpose": "Appends an original path to one of two 260-byte queue slots at 00714A58 and increments the live count. PE32 file offset 0x0B0300."
+      "purpose": "Appends an original path to one of two 260-byte queue slots at 00714A58 and increments the live count. PE32 file offset 0x0B0300.",
+      "direct_call_site": "0x00578D48"
+    },
+    {
+      "name": "unacquireDirectInputMouse_47D8B0",
+      "address": "0x0047D8B0",
+      "size": 12,
+      "sha256": "af41697d4465c44b84be1900d3dad08878925d09db0075f996cec9a01fcf22f6",
+      "purpose": "Calls the initialized DirectInput mouse device's Unacquire method and returns its result before movie playback.",
+      "direct_call_site": "0x004B03D8"
+    },
+    {
+      "name": "acquireDirectInputMouse_47D8C0",
+      "address": "0x0047D8C0",
+      "size": 12,
+      "sha256": "7593ee90d3595dd056cc3b4d1d7aecc34e1b74c246a35f8ba8766cb194e59254",
+      "purpose": "Calls the initialized DirectInput mouse device's Acquire method and returns its result after movie playback.",
+      "direct_call_site": "0x004B05A0"
+    },
+    {
+      "name": "runQueuedMoviePlayback_4B0340",
+      "address": "0x004B0340",
+      "size": 644,
+      "sha256": "bf2701a8222436d157486b648445e809b8bc2f8e1ed2a5cdc2846dcd29c2b89b",
+      "purpose": "Marks playback active, checks admission, prepares audio and video for the movie queue, restores their state after playback, and completes the normal and skipped paths. PE32 file offset 0x0B0340.",
+      "direct_call_site": "0x00578D59"
     },
     {
       "name": "skipMoviePlaybackAtStart_4B035E",
-      "address": "0x004B0340",
-      "size": 91,
-      "sha256": "1c856e14975282387e56d776da61a2a224cec503df4376a1130c7cf33c386c3e",
-      "purpose": "Marks playback active, samples the high bit of GetAsyncKeyState for Shift, and checks the engine 0x200 and render target 0x10 words before playback. PE32 file offset 0x0B0340."
+      "address": "0x004B035E",
+      "size": 61,
+      "sha256": "9726135bd0aae944d758b9b119c0b4b5d74816fb0b027bfe22cd48f750d7b1f4",
+      "purpose": "Samples the high bit of GetAsyncKeyState for Shift and checks the engine 0x200 and render target 0x10 words within the movie playback entry. PE32 file offset 0x0B035E."
     },
     {
       "name": "playQueuedMovies_4B04C6",
@@ -59170,7 +59203,8 @@
       "address": "0x00578C60",
       "size": 37,
       "sha256": "98b443c4e9d3921232d5b75857867cfd1990bb2c91ab734718860ff839a73372",
-      "purpose": "Creates the briefing window, opens briefing 255 and hides the main menu when creation succeeds. PE32 file offset 0x178C60."
+      "purpose": "Creates the briefing window, opens briefing 255 and hides the main menu when creation succeeds. PE32 file offset 0x178C60.",
+      "direct_call_site": "0x00578D68"
     },
     {
       "name": "endCampaign_578C90",

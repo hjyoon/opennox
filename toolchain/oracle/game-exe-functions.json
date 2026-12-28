@@ -9716,6 +9716,13 @@
       "purpose": "Decrements a positive signed depth once and queues the selected request record, clearing only empty or invalid negative depths. PE32 file offset 0x03DAD0."
     },
     {
+      "name": "stopMusicAndClearScriptTrackStack_43DB10",
+      "address": "0x0043DB10",
+      "size": 16,
+      "sha256": "0b868c3e8d5b48f42cadb67d61066f63aa7222320896b0fd8c56d44f13f475dc",
+      "purpose": "Queue the normal music stop request, then reset the current script track stack depth to zero."
+    },
+    {
       "name": "ScriptMusicStackDepth_43DB20",
       "address": "0x0043DB20",
       "size": 6,
@@ -9802,6 +9809,13 @@
       "sha256": "3c25d07e5277b309909bc024e2200ef552afd9502e39749f50d8b08da7db1866",
       "purpose": "Tests whether the music stream is active.",
       "direct_call_site": "0x0044D49E"
+    },
+    {
+      "name": "waitForQueuedMusicTrackStart_43DC80",
+      "address": "0x0043DC80",
+      "size": 58,
+      "sha256": "3c14f16d3f1cfe724c4c9b24326e8868776970dc6cc8fb4689a9b4056d4df771",
+      "purpose": "If playback is available, service the audio loop until the current slot contains a nonzero track and its started word is nonzero. Reload the selected queue slot after every update."
     },
     {
       "name": "DrainMusicPlayback_43DCC0",
@@ -13312,6 +13326,48 @@
       "direct_call_site": "0x0045AA23"
     },
     {
+      "name": "readSoundDefinitionHearingFlags_4522C0",
+      "address": "0x004522C0",
+      "size": 20,
+      "sha256": "93ca962927c8bd3f343c3f82120ed4244e95a05083aa2031c6f2c7f02e598bf1",
+      "purpose": "Return the sound definition's hearing flags at +0x08 when the effect service is initialized, and zero otherwise."
+    },
+    {
+      "name": "readSoundDefinitionName_4522E0",
+      "address": "0x004522E0",
+      "size": 23,
+      "sha256": "f36f15f4a534758b969eb69e656664f409091c21a0494e320aa9ebae268eac2a",
+      "purpose": "Return the name at definition +0x54 when the effect service is initialized, and the shared no-events text otherwise."
+    },
+    {
+      "name": "checkAudioDefinitionEnabled_45231E",
+      "address": "0x0045231E",
+      "size": 13,
+      "sha256": "2594756adce82a4ef27e03694070f9225f235bc539d22c95cb02120d4e93f71f",
+      "purpose": "Reject the event when the sound definition's enabled word is zero."
+    },
+    {
+      "name": "acquireOrReclaimAudioEventSlot_45232B",
+      "address": "0x0045232B",
+      "size": 46,
+      "sha256": "6dfeae291e3b610614a67914230621c95dd32b5ce7670dc97f3bdcbda54b87a5",
+      "purpose": "Try the free list; on exhaustion reclaim stopped events and try once more."
+    },
+    {
+      "name": "initializeAndLinkAudioEvent_452359",
+      "address": "0x00452359",
+      "size": 103,
+      "sha256": "579f7d49ea709504ed1747f20740124121681f9f09051fd097bb48c36a603e65",
+      "purpose": "Zero the 0x240-byte event, assign its definition, initialize list links and timers, link the event, and use the next serial number."
+    },
+    {
+      "name": "rejectAudioEventAllocation_4523C0",
+      "address": "0x004523C0",
+      "size": 6,
+      "sha256": "5ca1f3614c08273ee6c94d6a6ee051de6c361d70be891ad3aa2ed643302bc9eb",
+      "purpose": "Restore the saved registers and return null on a failed allocation or admission check."
+    },
+    {
       "name": "StopAudioEvent_4523D0",
       "address": "0x004523D0",
       "size": 53,
@@ -13499,6 +13555,13 @@
       "direct_call_site": "0x0045A383"
     },
     {
+      "name": "clearAudioEventPointer_452E80",
+      "address": "0x00452E80",
+      "size": 11,
+      "sha256": "3fc3ae30595d511ac32153b2fecd63d1e7e0ff5f7db909e501fd62d8f739e485",
+      "purpose": "Clear the handle's event pointer while preserving its serial and definition fields."
+    },
+    {
       "name": "SetImmediateAudioEventGain_452EE0",
       "address": "0x00452EE0",
       "size": 40,
@@ -13545,6 +13608,13 @@
       "sha256": "6959f7148014a34f63d97e794f9f42adfc8fccbb62366593051bfa336a0f8662",
       "purpose": "Convert pan to the fixed-point timer scale and apply it through the interpolation path.",
       "direct_call_site": "0x0045AB1D"
+    },
+    {
+      "name": "setAudioEventTimerInterpolationLimit_453000",
+      "address": "0x00453000",
+      "size": 79,
+      "sha256": "5a5ac8bd03ee22fd61b6832527778bb0a98cd4fa8660aa8b28bdd2c126ff2ccd",
+      "purpose": "Apply the supplied 64-bit elapsed-tick limit and the 0x4000 interpolation range to event gain, playback rate and pan, in that order."
     },
     {
       "name": "DisableEffectsAudio_453050",
@@ -98279,6 +98349,101 @@
       "size": 15,
       "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
       "purpose": "NOP alignment between the original screen fade routines.",
+      "executable_section": true
+    },
+    {
+      "name": "unavailableSoundDefinitionName_5A6098",
+      "address": "0x005A6098",
+      "size": 10,
+      "sha256": "8eee7e8826c2a04f1fb5888686fcbc1258db7eef471a0014c7e893d57cc57d20",
+      "purpose": "Default name returned while the audio event service is unavailable."
+    },
+    {
+      "name": "audioEventRoutineAlignment_43DB0B",
+      "address": "0x0043DB0B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment within the original audio routines.",
+      "executable_section": true
+    },
+    {
+      "name": "audioEventRoutineAlignment_43DC71",
+      "address": "0x0043DC71",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment within the original audio routines.",
+      "executable_section": true
+    },
+    {
+      "name": "audioEventRoutineAlignment_43DCBA",
+      "address": "0x0043DCBA",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment within the original audio routines.",
+      "executable_section": true
+    },
+    {
+      "name": "audioEventRoutineAlignment_4522B4",
+      "address": "0x004522B4",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment within the original audio routines.",
+      "executable_section": true
+    },
+    {
+      "name": "audioEventRoutineAlignment_4522D4",
+      "address": "0x004522D4",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment within the original audio routines.",
+      "executable_section": true
+    },
+    {
+      "name": "audioEventRoutineAlignment_4522F7",
+      "address": "0x004522F7",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment within the original audio routines.",
+      "executable_section": true
+    },
+    {
+      "name": "audioEventRoutineAlignment_4523C6",
+      "address": "0x004523C6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment within the original audio routines.",
+      "executable_section": true
+    },
+    {
+      "name": "audioEventRoutineAlignment_452E72",
+      "address": "0x00452E72",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment within the original audio routines.",
+      "executable_section": true
+    },
+    {
+      "name": "audioEventRoutineAlignment_452E8B",
+      "address": "0x00452E8B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment within the original audio routines.",
+      "executable_section": true
+    },
+    {
+      "name": "audioEventRoutineAlignment_452FFF",
+      "address": "0x00452FFF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment within the original audio routines.",
+      "executable_section": true
+    },
+    {
+      "name": "audioEventRoutineAlignment_45304F",
+      "address": "0x0045304F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment within the original audio routines.",
       "executable_section": true
     }
   ],

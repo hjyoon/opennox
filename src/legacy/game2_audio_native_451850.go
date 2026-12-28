@@ -194,7 +194,7 @@ func game2AudioShutdown451970() {
 	s := &game2Audio
 	if s.Initialized {
 		game2AudioClear4521F0()
-		game2AudioPurge452230()
+		purgeStoppedAudioEvents_452230()
 	}
 	for _, e := range s.Pool {
 		game2AudioFree(unsafe.Pointer(e))
@@ -264,27 +264,27 @@ func game2AudioUnrank(d *game2AudioDefinition, e *game2AudioEvent) {
 	e.RankNext = nil
 	e.RankPrev = nil
 }
-func game2AudioAllocate452300(p unsafe.Pointer) *game2AudioEvent {
-	s := &game2Audio
-	d := game2AudioDef(p)
-	if !s.Initialized || !game2AudioEnabled() || d == nil || d.word(audioDefEnabledWord) == 0 {
+func allocateLegacyAudioEvent_452300(definitionPtr unsafe.Pointer) *game2AudioEvent {
+	state := &game2Audio
+	definition := game2AudioDef(definitionPtr)
+	if !state.Initialized || !game2AudioEnabled() || definition == nil || definition.word(audioDefEnabledWord) == 0 {
 		return nil
 	}
-	if len(s.Free) == 0 {
-		game2AudioPurge452230()
+	if len(state.Free) == 0 {
+		purgeStoppedAudioEvents_452230()
 	}
-	if len(s.Free) == 0 {
+	if len(state.Free) == 0 {
 		return nil
 	}
-	i := len(s.Free) - 1
-	e := s.Free[i]
-	s.Free = s.Free[:i]
-	*e = game2AudioEvent{Definition: p}
-	e.Group.Init()
-	e.Serial = game2AudioNextSerial()
-	s.Live[e] = true
-	game2AudioAppend(e)
-	return e
+	lastFreeIndex := len(state.Free) - 1
+	event := state.Free[lastFreeIndex]
+	state.Free = state.Free[:lastFreeIndex]
+	*event = game2AudioEvent{Definition: definitionPtr}
+	event.Group.Init()
+	event.Serial = game2AudioNextSerial()
+	state.Live[event] = true
+	game2AudioAppend(event)
+	return event
 }
 func game2AudioLookup452270(i int32) unsafe.Pointer {
 	if !game2Audio.Initialized || i < 0 || i >= game2AudioDefinitionCount {
@@ -313,7 +313,7 @@ func game2AudioClear4521F0() uintptr {
 	}
 	return result // scalar flag or opaque native slot bits; never a Go pointer.
 }
-func game2AudioPurge452230() unsafe.Pointer {
+func purgeStoppedAudioEvents_452230() unsafe.Pointer {
 	// The original initialized-flag-as-pointer return was an accidental PE32
 	// scalar alias. Native policy returns the actual terminal list pointer
 	// (nil for the native empty sentinel), never unsafe.Pointer(uintptr(1)).
@@ -609,7 +609,7 @@ func game2AudioGetHandle452EB0(h *game2AudioHandle) *game2AudioEvent {
 	return e
 }
 func game2AudioPlayAt452DC0(id, volume, pan, category int32) {
-	e := game2AudioAllocate452300(game2AudioLookup452270(id))
+	e := allocateLegacyAudioEvent_452300(game2AudioLookup452270(id))
 	if e == nil {
 		return
 	}

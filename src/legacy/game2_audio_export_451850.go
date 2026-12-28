@@ -116,7 +116,7 @@ func sub_4521F0() C.uintptr_t {
 func sub_452230() unsafe.Pointer {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return game2AudioPurge452230()
+	return purgeStoppedAudioEvents_452230()
 }
 
 //export nox_xxx_draw_452270
@@ -134,10 +134,10 @@ func sub_4522A0(p unsafe.Pointer) C.int {
 }
 
 //export nox_xxx_draw_452300
-func nox_xxx_draw_452300(p unsafe.Pointer) unsafe.Pointer {
+func nox_xxx_draw_452300(definitionPtr unsafe.Pointer) unsafe.Pointer {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return unsafe.Pointer(game2AudioAllocate452300(p))
+	return unsafe.Pointer(allocateLegacyAudioEvent_452300(definitionPtr))
 }
 
 //export sub_4523D0

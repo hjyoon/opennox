@@ -154,7 +154,7 @@ func (s *nativeAudioEffectsState) updateDrawableLoopLocked(source, listener *cli
 		event = nil
 	}
 	if event == nil {
-		if event = s.allocateAudioEventLocked(id, def, int(volume), int(pan), 0); event != nil {
+		if event = s.allocateAudioEventLocked_452300(id, def, int(volume), int(pan), 0); event != nil {
 			if s.ambient == nil {
 				s.ambient = make(map[*client.Drawable]*nativeAudioEffectEvent)
 			}

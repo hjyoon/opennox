@@ -28,14 +28,14 @@ func (s *nativeAudioEffectsState) playPanned(id sound.ID, requestedVolume, pan, 
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.pruneAudioEventsLocked()
-	event := s.allocateAudioEventLocked(id, &s.defs[ind], requestedVolume, pan, priorityBonus)
+	event := s.allocateAudioEventLocked_452300(id, &s.defs[ind], requestedVolume, pan, priorityBonus)
 	if event == nil || !s.prepareAudioEventVoiceLocked(event, timer.PlatformTicks()) {
 		return 0
 	}
 	return event.voices[0]
 }
 
-func (s *nativeAudioEffectsState) allocateAudioEventLocked(id sound.ID, def *nativeSoundDef, requestedVolume, pan, priorityBonus int) *nativeAudioEffectEvent {
+func (s *nativeAudioEffectsState) allocateAudioEventLocked_452300(id sound.ID, def *nativeSoundDef, requestedVolume, pan, priorityBonus int) *nativeAudioEffectEvent {
 	const eventPoolSize = 200 // GAME.EXE 004518AF allocates 200 events.
 	if !def.enabled || s.bank == nil || len(s.voices) == 0 || len(s.events) >= eventPoolSize ||
 		!s.hasPlayableEventSamplesLocked(def.sampleIDs) {

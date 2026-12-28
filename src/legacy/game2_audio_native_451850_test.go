@@ -215,7 +215,7 @@ func TestGame2AudioNativeLayoutsAndLifetime451850(t *testing.T) {
 			t.Fatalf("C/Go native layout %d=%d want%d", i, c[i], want[i])
 		}
 	}
-	a, b := (*game2AudioEvent)(cfixture.Game2AudioAllocate(d.Pointer)), game2AudioAllocate452300(d.Pointer)
+	a, b := (*game2AudioEvent)(cfixture.Game2AudioAllocate(d.Pointer)), allocateLegacyAudioEvent_452300(d.Pointer)
 	if a == nil || b == nil || a.Next != b || b.Prev != a {
 		t.Fatal("actual full-pointer C-owned linked list")
 	}
@@ -274,7 +274,7 @@ func TestGame2AudioNativeSchedulingAndSelection451850(t *testing.T) {
 	d.set(48, 2)
 	d.setSample(0, 0)
 	d.setSample(1, 1)
-	e := game2AudioAllocate452300(d.Pointer)
+	e := allocateLegacyAudioEvent_452300(d.Pointer)
 	if game2AudioLoadSample451F30(e, 0) != 1 || game2AudioLoadSample451F30(e, 1) != 2 {
 		t.Fatal("native sample handle count")
 	}
@@ -324,7 +324,7 @@ func TestGame2AudioNativeRankingBucketsAndCallbacks451850(t *testing.T) {
 	d := game2AudioTestSetup(t)
 	d.set(0, 1)
 	d.set(14, 1)
-	a, b := game2AudioAllocate452300(d.Pointer), game2AudioAllocate452300(d.Pointer)
+	a, b := allocateLegacyAudioEvent_452300(d.Pointer), allocateLegacyAudioEvent_452300(d.Pointer)
 	a.Group.Timers[0].Current = 0x10000000
 	b.Group.Timers[0].Current = 0x20000000
 	game2AudioRank451BE0(a)
@@ -565,7 +565,7 @@ func game2AudioTestGroup(g *timer.TimerGroup, values [3]uint32) {
 func TestGame2AudioNativeFiveStageMix4BD840(t *testing.T) {
 	d := game2AudioTestSetup(t)
 	d.set(0, 1)
-	e := game2AudioAllocate452300(d.Pointer)
+	e := allocateLegacyAudioEvent_452300(d.Pointer)
 	p := game2AudioAlloc(unsafe.Sizeof(game2AudioVoice{}))
 	if p == nil {
 		t.Fatal("native voice")
@@ -657,7 +657,7 @@ func TestGame2AudioNativeFiveStageMix4BD840(t *testing.T) {
 func TestGame2AudioNativeAudibleGainStealing487810(t *testing.T) {
 	d := game2AudioTestSetup(t)
 	d.set(0, 1)
-	a, b := game2AudioAllocate452300(d.Pointer), game2AudioAllocate452300(d.Pointer)
+	a, b := allocateLegacyAudioEvent_452300(d.Pointer), allocateLegacyAudioEvent_452300(d.Pointer)
 	p := game2AudioAlloc(2 * unsafe.Sizeof(game2AudioVoice{}))
 	if p == nil {
 		t.Fatal("voice owners")

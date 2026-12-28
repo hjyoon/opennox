@@ -52121,6 +52121,62 @@
       "direct_call_site": "0x004D48BD"
     },
     {
+      "name": "deleteMapgenWallFromHandle_5270E0",
+      "address": "0x005270E0",
+      "size": 110,
+      "sha256": "c01a64eb7095d6f737921bf96c3ae0a8571477cb5f73a2aa2143d24752466a9f",
+      "purpose": "Resolves a wall handle in the live wall grid, detaches its secret-wall record, deletes the wall, and clears the handle."
+    },
+    {
+      "name": "setMapgenWallHandleSecret_527150",
+      "address": "0x00527150",
+      "size": 121,
+      "sha256": "e4787144026bac4d6317283ef17375af8850cef0a87527f07e69be09dc428bd3",
+      "purpose": "Creates and links a secret-wall record if needed, sets its dwell interval and flags, and marks the live wall as secret."
+    },
+    {
+      "name": "markMapgenWallHandleBreakable_5271D0",
+      "address": "0x005271D0",
+      "size": 56,
+      "sha256": "bf63d016947979375697998cf1f8f75912818c82f2d743b8a36aec3fe0ae3402",
+      "purpose": "Resolves the wall handle and marks its live wall as breakable."
+    },
+    {
+      "name": "markMapgenWallHandleWindow_527210",
+      "address": "0x00527210",
+      "size": 159,
+      "sha256": "d0e7d061e83fe6c4eb0b3ce6eb252f3d8b258ee29d26174546ad50cb7f627ffa",
+      "purpose": "Marks a straight wall as a window and clears its variation when the matching window direction has fewer variants."
+    },
+    {
+      "name": "mapgenWallHandleTileIndex_5272B0",
+      "address": "0x005272B0",
+      "size": 55,
+      "sha256": "ea7e1a65667066fb6107df948baba36474e5d7c39cfb6938553d23ff2a753089",
+      "purpose": "Reads the live wall tile index, with distinct results for an empty handle and an empty wall cell."
+    },
+    {
+      "name": "mapgenWallHandleDirection_5272F0",
+      "address": "0x005272F0",
+      "size": 54,
+      "sha256": "71969ba1709765da75021771138a4ce0e8ff7d9523983f1722146d17bdc43dfb",
+      "purpose": "Reads the live wall direction, with distinct results for an empty handle and an empty wall cell."
+    },
+    {
+      "name": "mapgenWallHandleCachedVariation_527330",
+      "address": "0x00527330",
+      "size": 30,
+      "sha256": "984c5f1012271676a487d26d870b94428fed6d8b060c2425c24a4db076cebf4b",
+      "purpose": "Reads the variation byte from the wall already held by the handle."
+    },
+    {
+      "name": "snapPointAndRebuildMapgenWalls_527350",
+      "address": "0x00527350",
+      "size": 46,
+      "sha256": "3323e589dbd76978153efc5d705883a911e4ff7173a36dd47c13d6534d6c1729",
+      "purpose": "Snaps the input coordinates to the map grid and rebuilds walls around the snapped point when conversion succeeds."
+    },
+    {
       "name": "RebuildMapgenWallsAt_527380",
       "address": "0x00527380",
       "size": 196,
@@ -91953,6 +92009,78 @@
       "size": 12,
       "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
       "purpose": "Alignment between original drawing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_5270D4",
+      "address": "0x005270D4",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "Alignment between original wall editor routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_52714E",
+      "address": "0x0052714E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Alignment between original wall editor routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_5271C9",
+      "address": "0x005271C9",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "Alignment between original wall editor routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_527208",
+      "address": "0x00527208",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Alignment between original wall editor routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_5272AF",
+      "address": "0x005272AF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Alignment between original wall editor routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_5272E7",
+      "address": "0x005272E7",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "Alignment between original wall editor routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_527326",
+      "address": "0x00527326",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Alignment between original wall editor routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_52734E",
+      "address": "0x0052734E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Alignment between original wall editor routines.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_52737E",
+      "address": "0x0052737E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Alignment between original wall editor routines.",
       "executable_section": true
     }
   ],

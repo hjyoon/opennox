@@ -42,7 +42,7 @@ func consoleCommandAt(c *console.Console, path string) *console.Command {
 func restoreConsoleCommands(c *console.Console) {
 	for path, fn := range map[string]console.CommandFunc{
 		"list spells": consoleListSpells, "bind": consoleBind,
-		"log file": consoleLogFile, "log stop": consoleLogStop,
+		"log file": consoleLogFile_441870, "log stop": consoleLogStop_4418F0,
 	} {
 		if cmd := consoleCommandAt(c, path); cmd != nil {
 			cmd.Func, cmd.LegacyFunc = fn, nil
@@ -303,7 +303,7 @@ func consoleBind(ctx context.Context, c *console.Console, args []string) bool {
 	return c.BindKeyByName(args[0], strings.TrimSpace(input[tokens[1].end:]))
 }
 
-func consoleLogFile(_ context.Context, c *console.Console, args []string) bool {
+func consoleLogFile_441870(_ context.Context, c *console.Console, args []string) bool {
 	if len(args) != 1 || args[0] == "" {
 		return false
 	}
@@ -318,7 +318,7 @@ func consoleLogFile(_ context.Context, c *console.Console, args []string) bool {
 	return true
 }
 
-func consoleLogStop(_ context.Context, _ *console.Console, args []string) bool {
+func consoleLogStop_4418F0(_ context.Context, _ *console.Console, args []string) bool {
 	if len(args) != 0 {
 		return false
 	}

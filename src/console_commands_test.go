@@ -343,7 +343,7 @@ func TestConsoleLogFileStopAndMMX(t *testing.T) {
 	if got, err := os.ReadFile(path); err != nil || string(got) != "old log\nnew log\n" {
 		t.Fatalf("log lost content: %q %v", got, err)
 	}
-	if consoleLogFile(context.Background(), c, nil) || consoleLogStop(context.Background(), c, []string{"invalid"}) {
+	if consoleLogFile_441870(context.Background(), c, nil) || consoleLogStop_4418F0(context.Background(), c, []string{"invalid"}) {
 		t.Fatal("log arity")
 	}
 	mmx := &mmxRenderingEnabled_699160

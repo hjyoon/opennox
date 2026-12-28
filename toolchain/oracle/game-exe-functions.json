@@ -10364,6 +10364,27 @@
       "direct_call_site": "0x00441769"
     },
     {
+      "name": "consoleLogFile_441870",
+      "address": "0x00441870",
+      "size": 95,
+      "sha256": "6012733ae75093f913ed16d95f66e671177c7e6b3853f01034e7b2060dea3f95",
+      "purpose": "Enables file logging for the supplied destination and requests the diagnostic log stream."
+    },
+    {
+      "name": "enableConsoleDiagnosticLogging_4418D0",
+      "address": "0x004418D0",
+      "size": 31,
+      "sha256": "12bb6d28621fc66073f882d9c5d07717232c32369bdf2ba7787254470bb4bf6e",
+      "purpose": "Enables diagnostic output in the console for the parameterless log console command."
+    },
+    {
+      "name": "consoleLogStop_4418F0",
+      "address": "0x004418F0",
+      "size": 21,
+      "sha256": "3bb1cd98b106ab95366e62de2a012e5474573d031cd1638afa5e4239432b37a6",
+      "purpose": "Stops console and file diagnostic logging for the parameterless log stop command."
+    },
+    {
       "name": "nox_xxx_playerCancelAbils_4FC180_call_441D58",
       "address": "0x00441D58",
       "size": 5,
@@ -10495,6 +10516,20 @@
       "size": 238,
       "sha256": "e1b67adfa046d3f9b699761b87089d4fae150ff00eea890f089f8b7bbfc170cc",
       "purpose": "Run the player ban command, update the access list and announce the result. The original console command table points here from 0059ECB4."
+    },
+    {
+      "name": "consoleAllowUserUnavailable_443250",
+      "address": "0x00443250",
+      "size": 39,
+      "sha256": "945dc89369240646263ee7c933b44fab57eb0894fb94e7bc3994835a8ce611de",
+      "purpose": "Prints the unavailable command notice for allow user."
+    },
+    {
+      "name": "consoleAllowIPUnavailable_443280",
+      "address": "0x00443280",
+      "size": 39,
+      "sha256": "bf5e4318f6ace5e732638e254eddaf20ae3d5de2da380fbe275c11f1b64ae1d5",
+      "purpose": "Prints the unavailable command notice for allow IP."
     },
     {
       "name": "ConsoleListPlayers_4434B0",
@@ -75110,6 +75145,14 @@
       "direct_call_site": "0x00401AD0"
     },
     {
+      "name": "replaceDiagnosticLogDestination_413A80",
+      "address": "0x00413A80",
+      "size": 66,
+      "sha256": "40eaa035b08ebc35bec756356043ce907ecbf1c30e0912930d86a7c182f04a24",
+      "purpose": "Closes the previous diagnostic stream and attempts to open the requested file when file logging is enabled.",
+      "direct_call_site": "0x004418C0"
+    },
+    {
       "name": "finishDiagnosticLogStream_413AD0",
       "address": "0x00413AD0",
       "size": 43,
@@ -93138,6 +93181,78 @@
       "size": 3,
       "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
       "purpose": "NOP alignment between verified Quest statistic routines.",
+      "executable_section": true
+    },
+    {
+      "name": "allowConsoleCommands_59E958",
+      "address": "0x0059E958",
+      "size": 72,
+      "sha256": "fd92456c124eee1b19f25a15cd29f832bb051ef2820288f51d0c9e0891284f1e",
+      "purpose": "Original allow subcommand rows and the null-name terminator reached from the console root table.",
+      "callback_table_stride": 24,
+      "callback_table_offsets": [
+        20
+      ],
+      "callback_table_name_terminated": true
+    },
+    {
+      "name": "logConsoleCommands_59EA90",
+      "address": "0x0059EA90",
+      "size": 96,
+      "sha256": "d90c82f87f449657d0d1980d4c005e8879cf81e15e2ca355a1448cbd99c652b7",
+      "purpose": "Original log subcommand rows and the null-name terminator reached from the console root table.",
+      "callback_table_stride": 24,
+      "callback_table_offsets": [
+        20
+      ],
+      "callback_table_name_terminated": true
+    },
+    {
+      "name": "nopAlignment_413AC2",
+      "address": "0x00413AC2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment after a verified console command routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4418CF",
+      "address": "0x004418CF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment after a verified console command routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4418EF",
+      "address": "0x004418EF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment after a verified console command routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_441905",
+      "address": "0x00441905",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment after a verified console command routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_443277",
+      "address": "0x00443277",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment after a verified console command routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4432A7",
+      "address": "0x004432A7",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment after a verified console command routine.",
       "executable_section": true
     }
   ],

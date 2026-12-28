@@ -312,13 +312,13 @@ func (c *guiConsole) ReloadColors() { // GAME.EXE 00451100.
 	}
 }
 
-func (c *guiConsole) SetPass(pass string) {
-	if pass != "" {
-		c.password = pass
+func (c *guiConsole) setConsoleLockPassword_450B20(password string) {
+	if password != "" {
+		c.password = password
 	}
 }
 
-func (c *guiConsole) ResetPass() {
+func (c *guiConsole) clearConsoleLockPassword_450B50() {
 	c.password = ""
 	c.wantsPass = false
 }
@@ -439,7 +439,7 @@ func (c *guiConsole) cmdLock(ctx context.Context, _ *console.Console, tokens []s
 	if len(tokens) != 1 {
 		return false
 	}
-	c.SetPass(tokens[0])
+	c.setConsoleLockPassword_450B20(tokens[0])
 	c.Clear()
 	s := c.c.Strings().GetStringInFile("consolelocked", "C:\\NoxPost\\src\\Client\\System\\parsecmd.c")
 	c.Print(console.ColorWhite, s)
@@ -450,7 +450,7 @@ func (c *guiConsole) cmdUnlock(ctx context.Context, _ *console.Console, tokens [
 	if len(tokens) != 0 {
 		return false
 	}
-	c.ResetPass()
+	c.clearConsoleLockPassword_450B50()
 	s := c.c.Strings().GetStringInFile("consoleunlocked", "C:\\NoxPost\\src\\Client\\System\\parsecmd.c")
 	c.Print(console.ColorWhite, s)
 	return true

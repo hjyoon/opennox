@@ -89,7 +89,7 @@ func TestConsoleEnterAfterCommittedTextInput(t *testing.T) {
 		t.Fatal("completed IME composition did not permit the next Enter")
 	}
 
-	con.SetPass("FiXtUrEÄ한")
+	con.setConsoleLockPassword_450B20("FiXtUrEÄ한")
 	con.wantsPass = true
 	for _, test := range []struct {
 		text   string

@@ -17,11 +17,11 @@ var scriptLog = log.New("script")
 func Nox_xxx_serverHandleClientConsole_443E90(player *server.Player, action byte, input string) {
 	text, free := alloc.CString16(input)
 	defer free()
-	handleClientConsole(player, action, text)
+	handlePlayerConsoleAction_443E90(player, action, text)
 }
 
-func handleClientConsole(pl *server.Player, action byte, text *uint16) int32 {
-	if pl == nil || pl.PlayerUnit == nil {
+func handlePlayerConsoleAction_443E90(player *server.Player, action byte, text *uint16) int32 {
+	if player == nil || player.PlayerUnit == nil {
 		return 0
 	}
 	if action != 0 && action != 4 && action != 5 && noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
@@ -29,15 +29,15 @@ func handleClientConsole(pl *server.Player, action byte, text *uint16) int32 {
 	}
 	switch action {
 	case 0:
-		consolePlayerObserve(pl, alloc.GoString16(text))
+		consolePlayerObserve(player, alloc.GoString16(text))
 	case 1:
-		if consoleRemoteAuthorized(pl) {
-			consoleRunScript(pl, alloc.GoString16(text))
+		if consoleRemoteAuthorized(player) {
+			consoleRunScript(player, alloc.GoString16(text))
 		}
 	case 2:
-		if consoleRemoteAuthorized(pl) {
+		if consoleRemoteAuthorized(player) {
 			printConsoleCommand(consoleCommandString("RemoteSysop"),
-				formatValue{text: unsafe.Pointer(&pl.NameFinal[0])}, formatValue{text: unsafe.Pointer(text)})
+				formatValue{text: unsafe.Pointer(&player.NameFinal[0])}, formatValue{text: unsafe.Pointer(text)})
 			if cmd := alloc.GoString16(text); cmd != "" {
 				ExecConsoleCmd(context.Background(), cmd)
 			}
@@ -45,7 +45,7 @@ func handleClientConsole(pl *server.Player, action byte, text *uint16) int32 {
 	case 3:
 		consoleBroadcastText(0, text)
 	case 4:
-		consoleCameraFollow(pl, text)
+		consoleCameraFollow(player, text)
 	case 5:
 		consoleBroadcastText(16, text)
 		players := &GetServer().S().Players
@@ -56,7 +56,7 @@ func handleClientConsole(pl *server.Player, action byte, text *uint16) int32 {
 		}
 	default:
 		printConsoleCommand(consoleCommandString("invalidattempt"),
-			formatValue{text: unsafe.Pointer(&pl.NameFinal[0])}, formatValue{text: unsafe.Pointer(text)})
+			formatValue{text: unsafe.Pointer(&player.NameFinal[0])}, formatValue{text: unsafe.Pointer(text)})
 	}
 	return 1
 }

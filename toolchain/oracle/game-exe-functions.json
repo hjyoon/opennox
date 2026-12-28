@@ -10995,6 +10995,14 @@
       "direct_call_site": "0x00443D68"
     },
     {
+      "name": "handlePlayerConsoleAction_443E90",
+      "address": "0x00443E90",
+      "size": 1275,
+      "sha256": "cab96edcc7beaae8c2c1f11974bd6d7c66ab35c7f70062af82c5cfc134244cc9",
+      "purpose": "Dispatches a local or remote player console action after checking the player and match state.",
+      "direct_call_site": "0x00430927"
+    },
+    {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_443FD4",
       "address": "0x00443FD4",
       "size": 5,
@@ -12727,6 +12735,22 @@
       "sha256": "f9c02a301793bc4d0f2dac3b61128baaba0d9163801504d8e503f0f292eee9ae",
       "purpose": "Read the stage number shown by the quest briefing.",
       "direct_call_site": "0x0046F72D"
+    },
+    {
+      "name": "setConsoleLockPassword_450B20",
+      "address": "0x00450B20",
+      "size": 39,
+      "sha256": "ec019dd743e6afaffb515e9aeab70c3909a38de4ec4aeb861342b6068cb96004",
+      "purpose": "Sets the password for the local console lock when a nonempty wide string is supplied.",
+      "direct_call_site": "0x00440D92"
+    },
+    {
+      "name": "clearConsoleLockPassword_450B50",
+      "address": "0x00450B50",
+      "size": 19,
+      "sha256": "91305b420b71545b7136ec337d8d9fc31f71f279912a9f804249dc655f32a68c",
+      "purpose": "Clears the local console lock and ends any pending password prompt.",
+      "direct_call_site": "0x00440DDA"
     },
     {
       "name": "ClearGUIConsoleScrollback_450B70",
@@ -60578,6 +60602,14 @@
       "direct_call_site": "0x00488F8A"
     },
     {
+      "name": "findWideTextSubstring_567B3C",
+      "address": "0x00567B3C",
+      "size": 65,
+      "sha256": "401ef953e5cc8d89b962bcd3dc447be0dc565c49316d53d70c12ed1899680ebe",
+      "purpose": "Returns the first matching substring address in the UTF-16 input, or zero when no match is found.",
+      "direct_call_site": "0x004439FF"
+    },
+    {
       "name": "ReadUnixTimeFromFileTime_567B7D",
       "address": "0x00567B7D",
       "size": 67,
@@ -93838,6 +93870,14 @@
       "size": 64,
       "sha256": "e92a44144bccaca1a1850d50469688f3d9ec936061c74efc21991bc419953e4c",
       "purpose": "Seven original mode-name pointers and flag values used by set mode, followed by the terminating row."
+    },
+    {
+      "name": "playerConsoleActionJumpTable_44438C",
+      "address": "0x0044438C",
+      "size": 24,
+      "sha256": "36db88d4cffcc23f35d1ee660fdad65e576b98f3dc7ec7b4dd7256f34af2518f",
+      "purpose": "Six original action branches indexed by the incoming action byte.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [

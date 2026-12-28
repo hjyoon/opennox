@@ -69,7 +69,7 @@ func handleEscapeMenuButton_445840(root *gui.Window, event int, control *gui.Win
 	case 9007:
 		if noxflags.HasGame(noxflags.GameHost) {
 			player := lookupPlayerByNetCode417040(uint32(ClientPlayerNetCode()))
-			handleClientConsole(player, 0, nil)
+			handlePlayerConsoleAction_443E90(player, 0, nil)
 		} else {
 			Nox_xxx_netServerCmd_440950(0, "")
 		}

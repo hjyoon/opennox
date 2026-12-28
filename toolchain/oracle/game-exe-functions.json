@@ -4157,6 +4157,14 @@
       "direct_call_site": "0x0042399F"
     },
     {
+      "name": "IsSuccessfulMCIPlayNotification_423CC0",
+      "address": "0x00423CC0",
+      "size": 37,
+      "sha256": "24ccdaeb94d3e2ad9d50f9cd5b3ae1dcddea78fec5e912f937cacfe2af2a5531",
+      "purpose": "Accept a successful MCI notification only when the legacy device is active and its last command was playback.",
+      "direct_call_site": "0x0041387F"
+    },
+    {
       "name": "GameDiscDriveLetter_423EC0",
       "address": "0x00423EC0",
       "size": 6,
@@ -96952,6 +96960,14 @@
       "size": 8,
       "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
       "purpose": "NOP alignment around the original sight scanline helpers.",
+      "executable_section": true
+    },
+    {
+      "name": "mciPlayNotificationAlignment_423CE5",
+      "address": "0x00423CE5",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment after the original MCI playback completion predicate.",
       "executable_section": true
     }
   ],

@@ -76761,6 +76761,94 @@
       "size": 80,
       "sha256": "8d2ffd97165878bedca9cd3c3025c2836b4c1d5e927cbfd75438931c601f5a4f",
       "purpose": "Finds the newest escort action and returns its target after clearing a destroyed target reference."
+    },
+    {
+      "name": "getStoredWestwoodLogin_40D980",
+      "address": "0x0040D980",
+      "size": 51,
+      "sha256": "b7c1d5da77f46dcdccf37325d70c3217be6d28c826bc73a38e6c689cebf76373",
+      "purpose": "Forwards the profile number and two output addresses to IChat::GetNick when the service is enabled.",
+      "direct_call_site": "0x0041F9B7"
+    },
+    {
+      "name": "updateStoredWestwoodLogin_40D9C0",
+      "address": "0x0040D9C0",
+      "size": 56,
+      "sha256": "e509715b38ddc8155a48da2c4c5a1b24e975a2e7ed37479a3f654476665fa0fb",
+      "purpose": "Forwards a profile update and its mode flag to IChat::SetNick when the service is enabled.",
+      "direct_call_site": "0x0041FC82"
+    },
+    {
+      "name": "countConsecutiveWestwoodSavedLogins_41F9A0",
+      "address": "0x0041F9A0",
+      "size": 53,
+      "sha256": "8eb4ec847a720e8f1fb546c1d203a2d5c8b10d3ba014198ca852f553aacc1b02",
+      "purpose": "Counts consecutive saved profiles starting at service slot one, stopping at the first unavailable profile or at 128.",
+      "direct_call_site": "0x0044ADBC"
+    },
+    {
+      "name": "setWestwoodSelectedLoginName_41FA80",
+      "address": "0x0041FA80",
+      "size": 95,
+      "sha256": "726d4484296c410237aeeceb3e5624b085b35bbc342b2726a5d688f31b6e595e",
+      "purpose": "Copies a terminated login name into the selected record when it fits in the legacy field.",
+      "direct_call_site": "0x0044AE32"
+    },
+    {
+      "name": "setWestwoodSelectedLoginPassword_41FAE0",
+      "address": "0x0041FAE0",
+      "size": 128,
+      "sha256": "8a6598735a197541d6e5bae9a68bd3bf1f12ad2dcab7d2e0bf189d2682312b75",
+      "purpose": "Updates the selected login record's password field and clears its saved-credential flag when the field is emptied.",
+      "direct_call_site": "0x0044AE66"
+    },
+    {
+      "name": "getWestwoodSelectedSavedCredentialFlag_41FB60",
+      "address": "0x0041FB60",
+      "size": 16,
+      "sha256": "26b3cfca254e1753715785452d77a7384d2864b09f9ab934fee9bde755c2d32d",
+      "purpose": "Returns the selected login slot's stored-credential flag.",
+      "direct_call_site": "0x0044AD9D"
+    },
+    {
+      "name": "setWestwoodSelectedSavedCredentialFlag_41FB70",
+      "address": "0x0041FB70",
+      "size": 20,
+      "sha256": "7bf45bea36487017cd7add32b8d32a2216448400af16b29058d856fce9779a8b",
+      "purpose": "Updates the selected login slot's stored-credential flag.",
+      "direct_call_site": "0x0044ADAF"
+    },
+    {
+      "name": "readWestwoodSavedLoginFieldsByIndex_41FB90",
+      "address": "0x0041FB90",
+      "size": 74,
+      "sha256": "06ea972d71289121f05701f30dec831a661d6ce5e2a1467bd7bdfc6158101ad5",
+      "purpose": "Returns the two local display-field addresses for a persistent login slot, clearing the output addresses for an out-of-range slot.",
+      "direct_call_site": "0x0044A67D"
+    },
+    {
+      "name": "saveWestwoodSelectedLoginProfile_41FC50",
+      "address": "0x0041FC50",
+      "size": 69,
+      "sha256": "c643876104cd2d93f4138692bcd4a35b56aeb72c307424dbd58d831f80b56f77",
+      "purpose": "Updates the selected profile through the service and reloads the local list after a successful update.",
+      "direct_call_site": "0x0044AE6E"
+    },
+    {
+      "name": "reloadWestwoodSavedLoginProfiles_41FCF0",
+      "address": "0x0041FCF0",
+      "size": 225,
+      "sha256": "0a8a09ecaa6745be720f8207bfec728302546aa1679ee9a424bb03e639a5731d",
+      "purpose": "Reloads the persistent and temporary login records, sets their field-presence flags and selects the first slot when the list is empty.",
+      "direct_call_site": "0x0041D460"
+    },
+    {
+      "name": "storeStagedWestwoodLoginAndResetCountry_41FEE0",
+      "address": "0x0041FEE0",
+      "size": 43,
+      "sha256": "f67ad8051add80f927f9d064119270c6078c4641dfe6538c59bc20d0db99f79b",
+      "purpose": "Stores the staged login in the selected service slot and resets its country setting.",
+      "direct_call_site": "0x0041FEC6"
     }
   ],
   "data": [

@@ -16738,6 +16738,13 @@
       "direct_call_site": "0x004ACB1B"
     },
     {
+      "name": "setPackedLightRadiusAndIntensity_484D20",
+      "address": "0x00484D20",
+      "size": 72,
+      "sha256": "73347503f9ffb58d3b2198a7bf5c4e9d8d9d98b389efc149031a5e63497e40e2",
+      "purpose": "Caps the light intensity above 63, converts it to fixed point, and writes the radius and intensity to the packed light record."
+    },
+    {
       "name": "EncodeDrawableLightIntensity_484D70",
       "address": "0x00484D70",
       "size": 79,
@@ -62180,6 +62187,21 @@
       "purpose": "Draws the floor and its sight mask, or clears to the current background. PE32 file offset 0x075AB3."
     },
     {
+      "name": "drawOffsetCursorWithMarkers_477EA0",
+      "address": "0x00477EA0",
+      "size": 66,
+      "sha256": "3c7f007c6d055964df0147238f56f67ea8ef1d0a6d21363016ec126c87830cdf",
+      "purpose": "Draws the current cursor below the mouse position and draws target markers one pixel to either side of that position."
+    },
+    {
+      "name": "drawCursorTargetMarker_477EF0",
+      "address": "0x00477EF0",
+      "size": 144,
+      "sha256": "5f3afd2dbb7613df6c8432afa3e82329306241604835e04dd2b6e11f16891141",
+      "purpose": "Draws an alpha-blended diagonal cross, or draws the animated ring when the current cursor is the pickup cursor.",
+      "direct_call_site": "0x00477EC6"
+    },
+    {
       "name": "clearCursorOutsideViewport_477F80",
       "address": "0x00477F80",
       "size": 112,
@@ -73938,6 +73960,13 @@
       "direct_call_site": "0x0042E36D"
     },
     {
+      "name": "setMinimumDrawableLightIntensity_484BA0",
+      "address": "0x00484BA0",
+      "size": 38,
+      "sha256": "6bfd9ef39e20c9b229d560681c1ea7d6ef54c4a2230a1fd09a623321cb8e3d5a",
+      "purpose": "Stores the renderer's light intensity threshold, clamping it to at least one."
+    },
+    {
       "name": "GetDrawableLightMinIntensity_484BD0",
       "address": "0x00484BD0",
       "size": 7,
@@ -74351,6 +74380,13 @@
       "sha256": "660cfde859ccf4cfce34fc1e1bb6d11747e799e2e71f0703b93d08978f400f3c",
       "purpose": "Open the selected original video bag, load its index and allocate the associated read buffers.",
       "direct_call_site": "0x00401591"
+    },
+    {
+      "name": "initializeClientVideoAndFloor_431040",
+      "address": "0x00431040",
+      "size": 107,
+      "sha256": "e9b57b96c4a96a8f5db4da37ae9ea749c955b84c67431d8b1ca160bf3262a346",
+      "purpose": "Stores the requested surface size, initializes the video mode, selects wall rendering for the actual format and allocates its floor buffer."
     },
     {
       "name": "InitializeClientAudio_4310B0",
@@ -78903,6 +78939,14 @@
       "size": 63,
       "sha256": "c45a125e384b0bcaa1cd846a71ab3fe1855d5b555c59fac0609e61ec16262f00",
       "purpose": "Append overlapping endpoints to the book reward path while the signed segment count is below 20. Passed to the spline sampler at 0045D67B."
+    },
+    {
+      "name": "initializeLegacyVideoMode_4800F0",
+      "address": "0x004800F0",
+      "size": 190,
+      "sha256": "8b42e44ae322814400320156d4609ee468dc59942f2439e247b79ee9af5ed1ed",
+      "purpose": "Registers the mode descriptor callback, applies the requested display mode and initializes the back buffer and viewport clip, or opens the mode error dialog.",
+      "direct_call_site": "0x0043105D"
     },
     {
       "name": "unpackRGB555ToBGR_4801B0",
@@ -91769,6 +91813,78 @@
       "size": 13,
       "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
       "purpose": "Alignment next to a verified floor stamp routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4310AB",
+      "address": "0x004310AB",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "Alignment next to a verified video or light routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4800EA",
+      "address": "0x004800EA",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "Alignment next to a verified video or light routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4801AE",
+      "address": "0x004801AE",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Alignment next to a verified video or light routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_477E94",
+      "address": "0x00477E94",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "Alignment next to a verified video or light routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_477EE2",
+      "address": "0x00477EE2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "Alignment next to a verified video or light routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_484B9E",
+      "address": "0x00484B9E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Alignment next to a verified video or light routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_484BC6",
+      "address": "0x00484BC6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Alignment next to a verified video or light routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_484D17",
+      "address": "0x00484D17",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "Alignment next to a verified video or light routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_484D68",
+      "address": "0x00484D68",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Alignment next to a verified video or light routine.",
       "executable_section": true
     }
   ],

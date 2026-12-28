@@ -18645,6 +18645,20 @@
       "direct_call_site": "0x00479C94"
     },
     {
+      "name": "DrawBrightnessAdjustedRectangle_49CFB0",
+      "address": "0x0049CFB0",
+      "size": 157,
+      "sha256": "0a9470af72ec4bc04e47104894e17c846c99848f85693b72a77e2df005201d64",
+      "purpose": "Apply the selected brightness raster to the requested rectangle after clipping."
+    },
+    {
+      "name": "AddColorToRectangle_49D050",
+      "address": "0x0049D050",
+      "size": 157,
+      "sha256": "bc1ff166e368309d1fe8b0f777cc64634d2348f15788432ad488dd6e1cf62e91",
+      "purpose": "Apply the selected saturating color-addition raster to the requested rectangle after clipping."
+    },
+    {
       "name": "DarkenScreenRect_49D0F0",
       "address": "0x0049D0F0",
       "size": 157,
@@ -19559,6 +19573,20 @@
       "sha256": "dc12cd973cbe2f48c0e1cf87121f7765378e76d4a77c36e01b3d8c0fb691f3e4",
       "purpose": "Loads the initial display palette, initializes the color tables and resets sprite materials.",
       "direct_call_site": "0x0043C065"
+    },
+    {
+      "name": "ConvertRGBToCurrentPixelFormat_4A9BC0",
+      "address": "0x004A9BC0",
+      "size": 131,
+      "sha256": "535b6650d8b1ec24f8d1a32bfb7904b6269b507ac8b4c7ba1fbed424bb8eed7e",
+      "purpose": "Pack RGB as RGB555 or RGB565, or select the nearest indexed palette entry."
+    },
+    {
+      "name": "ReadIndexedPaletteRGB_4A9C50",
+      "address": "0x004A9C50",
+      "size": 37,
+      "sha256": "dd97e573fe81ee67b3794a29d23be71fdcb055c3a47cb44c59e509972a8bcbbc",
+      "purpose": "Read the palette index as three RGB bytes packed into a little-endian DWORD."
     },
     {
       "name": "LoadMapgenCompassImages_4A9C80",
@@ -71240,6 +71268,27 @@
       "direct_call_site": "0x00444A3C"
     },
     {
+      "name": "CopyIndexedCursorRun_48C420",
+      "address": "0x0048C420",
+      "size": 84,
+      "sha256": "f0fd679c43081de9efdeb2ce0e4890e95079d0479bf6f9f3e5e4422cf25920d9",
+      "purpose": "Copy an indexed cursor run and advance the original source and destination pointers."
+    },
+    {
+      "name": "CopyPackedCursorRun_48C480",
+      "address": "0x0048C480",
+      "size": 66,
+      "sha256": "ae922a3fcb3f624d528678dac636a147739abc7adc7b4de20f13f308436f9900",
+      "purpose": "Copy packed cursor pixels in pairs with a single-pixel tail and advance both pointers."
+    },
+    {
+      "name": "TintPackedCursorRun_48C4D0",
+      "address": "0x0048C4D0",
+      "size": 143,
+      "sha256": "3ebfa249d5eeace0223b096390fae37a961f2e49aeb684d6a87dbbace6824482",
+      "purpose": "Read the packed luminance lookup, apply the current channel multipliers and emit the packed cursor run."
+    },
+    {
       "name": "SucceedCursorGraphicsStartupHook_48C560",
       "address": "0x0048C560",
       "size": 6,
@@ -71294,6 +71343,20 @@
       "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
       "purpose": "Returns success from the original polygon drawing initialization hook.",
       "direct_call_site": "0x00444AAA"
+    },
+    {
+      "name": "DrawTriangleOutlineFromRasterPoints_4AE420",
+      "address": "0x004AE420",
+      "size": 74,
+      "sha256": "4be57cc2aa61939dcdf35f81644090797147895388556bab65590b389e1959f9",
+      "purpose": "Close the triangle from the last three saved points and draw its edges via the selected line raster."
+    },
+    {
+      "name": "DrawFilledTriangleFromRasterPoints_4AE470",
+      "address": "0x004AE470",
+      "size": 168,
+      "sha256": "683d902cbc6dc7df9ddeed2cfdf1e95157e07570fc5d6814844d42c1cce7b932",
+      "purpose": "Collect the three triangle edges, then submit each row with paired intersections to the active span raster."
     },
     {
       "name": "InitializeScanlineEffects_4AE520",
@@ -72227,6 +72290,14 @@
       "size": 54,
       "sha256": "63a8c5d396c266241ceeeabf5d2d8e07d50b8edf28df5c9f400834b7e776158e",
       "purpose": "Fills a destination span with a repeated packed palette index and writes the trailing bytes."
+    },
+    {
+      "name": "FindNearestPaletteIndex_4A9A30",
+      "address": "0x004A9A30",
+      "size": 235,
+      "sha256": "8ddb4b53722a24452155f545d4fb8ead60cecb4f9f3697980281652cc1131495",
+      "purpose": "Choose the first palette entry nearest the requested RGB channels by squared distance.",
+      "direct_call_site": "0x004A9C3A"
     },
     {
       "name": "ConvertPaletteIndexToRGB555_4A9B20",
@@ -97230,6 +97301,118 @@
       "size": 14,
       "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
       "purpose": "NOP alignment between the original map editing routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cursorAndPrimitiveAlignment_49CFAD",
+      "address": "0x0049CFAD",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between the original rendering routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cursorAndPrimitiveAlignment_49D04D",
+      "address": "0x0049D04D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between the original rendering routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cursorAndPrimitiveAlignment_49D0ED",
+      "address": "0x0049D0ED",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between the original rendering routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cursorAndPrimitiveAlignment_48C474",
+      "address": "0x0048C474",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment between the original rendering routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cursorAndPrimitiveAlignment_48C4C2",
+      "address": "0x0048C4C2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment between the original rendering routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cursorAndPrimitiveAlignment_48C55F",
+      "address": "0x0048C55F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between the original rendering routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cursorAndPrimitiveAlignment_4AE411",
+      "address": "0x004AE411",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment between the original rendering routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cursorAndPrimitiveAlignment_4AE46A",
+      "address": "0x004AE46A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment between the original rendering routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cursorAndPrimitiveAlignment_4AE518",
+      "address": "0x004AE518",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment between the original rendering routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cursorAndPrimitiveAlignment_4A9A2F",
+      "address": "0x004A9A2F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between the original rendering routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cursorAndPrimitiveAlignment_4A9B1B",
+      "address": "0x004A9B1B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment between the original rendering routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cursorAndPrimitiveAlignment_4A9BB2",
+      "address": "0x004A9BB2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment between the original rendering routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cursorAndPrimitiveAlignment_4A9C43",
+      "address": "0x004A9C43",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment between the original rendering routines.",
+      "executable_section": true
+    },
+    {
+      "name": "cursorAndPrimitiveAlignment_4A9C75",
+      "address": "0x004A9C75",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment between the original rendering routines.",
       "executable_section": true
     }
   ],

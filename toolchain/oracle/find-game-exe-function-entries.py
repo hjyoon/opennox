@@ -326,6 +326,13 @@ RECTANGLE_CALLBACK_STORES = {
     0x49CC06: 0x7131FC, 0x49CC10: 0x713204, 0x49CC1A: 0x71320C,
     0x49CC24: 0x7131F8, 0x49CC2E: 0x713208, 0x49CC38: 0x7131F4, 0x49CC42: 0x713200,
 }
+# InitializeCursorRenderResources_48B1F0 selects the indexed or packed cursor
+# renderer and its opaque and tinted runs, then chooses a cursor surface blit.
+CURSOR_RENDER_CALLBACK_STORES = {
+    0x48B2B4: 0x6F7C10, 0x48B2BE: 0x6F7C40, 0x48B2C8: 0x6F7C34,
+    0x48B2D9: 0x6F7C10, 0x48B2E3: 0x6F7C40, 0x48B2E8: 0x6F7C34,
+    0x48B2F2: 0x6F7BF0, 0x48B300: 0x6F7BF0,
+}
 # These original sprite and Glyph routines install object update handlers.
 # Do not treat arbitrary stores to the same offset in another object as callbacks.
 REVIEWED_UPDATE_CALLBACK_STORES = {
@@ -1422,6 +1429,8 @@ class EntrySearch:
                 self.add_entry(target, "render_span_callbacks", insn.address)
             if RECTANGLE_CALLBACK_STORES.get(insn.address) == slot:
                 self.add_entry(target, "rectangle_drawing_callbacks", insn.address)
+            if CURSOR_RENDER_CALLBACK_STORES.get(insn.address) == slot:
+                self.add_entry(target, "cursor_render_callbacks", insn.address)
 
     def record_reviewed_callback_calls(self, start, end, reached):
         proof = REVIEWED_CALLBACK_CHOICES.get(start)
@@ -1988,6 +1997,7 @@ def main():
     print(f"Plasma segment callback addresses: {sum('plasma_segment_callbacks' in row['references'] for row in entries)}")
     print(f"Menu animation callback addresses: {sum('menu_animation_callbacks' in row['references'] for row in entries)}")
     print(f"Rectangle drawing callback addresses: {sum('rectangle_drawing_callbacks' in row['references'] for row in entries)}")
+    print(f"Cursor rendering callback addresses: {sum('cursor_render_callbacks' in row['references'] for row in entries)}")
     print(f"Audio voice callback addresses: {sum('audio_voice_callbacks' in row['references'] for row in entries)}")
     print(f"Audio context callback addresses: {sum('audio_context_callbacks' in row['references'] for row in entries)}")
     print(f"Miles audio callback addresses: {sum('miles_audio_callbacks' in row['references'] for row in entries)}")

@@ -1214,6 +1214,23 @@ class GlobalCallbackTest(unittest.TestCase):
                 "0x00402200": ["0x0040200F"],
             }, {}))
 
+    def test_cursor_callbacks_require_a_reviewed_write_to_the_matching_slot(self):
+        code = self.store(self.data, self.base + 0x100)
+        code += b"\xb8" + struct.pack("<I", self.base + 0x200)
+        code += b"\xa3" + struct.pack("<I", self.data + 4)
+        code += b"\xa3" + struct.pack("<I", self.data + 8)
+        code += b"\xa3" + struct.pack("<I", self.data + 12) + b"\xc3"
+        with patch.dict(finder["CURSOR_RENDER_CALLBACK_STORES"], {
+            self.base: self.data,
+            self.base + 15: self.data + 4,
+            self.base + 20: self.data + 8,
+            self.base + 25: self.data + 8,
+        }):
+            self.assertEqual(self.scan(code, reference="cursor_render_callbacks"), ({
+                "0x00402100": ["0x00402000"],
+                "0x00402200": ["0x0040200F", "0x00402014"],
+            }, {}))
+
     def test_omits_imports_and_read_only_data(self):
         code = self.store(self.data, self.base + 0x100)
         code += b"\xff\x25" + struct.pack("<I", self.data)

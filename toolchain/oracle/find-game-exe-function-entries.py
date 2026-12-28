@@ -687,6 +687,8 @@ class EntrySearch:
         self.sealed_msvc_vtables = {}
         self.switches = set()
         self.indirect = {}
+        self.indexed_callback_tables = {}
+        self.indexed_callback_calls = {}
         self.westwood_com_interface_calls = {}
         self.indirect_slots = set()
         self.resolved_register_branches = set()
@@ -753,6 +755,8 @@ class EntrySearch:
             for destination, site in callback_sites(image, start, data, record):
                 if not self.add_entry(destination, "table_callbacks", site):
                     raise ValueError(f"{record['name']} has a callback outside original code")
+            if record.get("callback_table_indexed") and record["callback_table_stride"] == 4:
+                self.indexed_callback_tables[start] = len(data) // 4
         if not self.add_entry(image.entry, "pe_entry", image.entry):
             raise ValueError("PE entry point is outside original code")
 
@@ -866,6 +870,12 @@ class EntrySearch:
         if external := westwood_com_interface_call(insn, previous, branch_targets):
             self.westwood_com_interface_calls[insn.address] = external
         operand = insn.operands[0]
+        if insn.mnemonic == "call" and operand.type == X86_OP_MEM and operand.size == 4:
+            table = operand.mem
+            if not table.base and not table.segment and table.index and table.scale == 4:
+                table_start = table.disp & 0xFFFFFFFF
+                if table_start in self.indexed_callback_tables:
+                    self.indexed_callback_calls[insn.address] = table_start
         slot = absolute_memory_address(operand)
         if slot is None:
             source = register_move_source(operand, insn, previous, branch_targets)
@@ -1433,6 +1443,10 @@ class EntrySearch:
                 address(site): kind for site, kind in sorted(self.indirect.items())
                 if site not in self.switches and site not in self.resolved_register_branches
             },
+            "indexed_callback_calls": {
+                address(site): {"table": address(table), "slots": self.indexed_callback_tables[table]}
+                for site, table in sorted(self.indexed_callback_calls.items())
+            },
             "westwood_com_interface_calls": {
                 address(site): {"interface": interface, "object_slot": address(slot), "vtable_offset": offset}
                 for site, (interface, slot, offset) in sorted(self.westwood_com_interface_calls.items())
@@ -1518,6 +1532,7 @@ def main():
     print(f"VQA decoder buffer allocator calls: {len(report['vqa_buffer_allocator_calls'])}")
     print(f"Westwood event sink methods: {sum('westwood_event_sink_methods' in row['references'] for row in entries)}")
     print(f"Indirect Westwood COM calls with a known interface: {len(report['westwood_com_interface_calls'])}")
+    print(f"Indirect calls with a verified indexed callback table: {len(report['indexed_callback_calls'])}")
     print(f"Unregistered addresses within other verified ranges: {sum(r['in_registered_range'] for r in unregistered)}")
     print(f"Verified internal jump destinations in overlapping ranges: {len(report['internal_jump_joins'])}")
     print(f"Other jump destinations requiring entry review: {len(report['possible_tail_entries'])}")

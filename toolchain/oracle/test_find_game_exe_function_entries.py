@@ -108,6 +108,44 @@ class IndexedCallbackTableTest(unittest.TestCase):
                 **record, "callback_table_name_terminated": True,
             }))
 
+    def test_reports_calls_with_a_verified_table_base_and_four_byte_index(self):
+        base, table = 0x402000, 0x5C308C
+        content = struct.pack("<2I", base + 0x20, base + 0x24)
+        record = {
+            "name": "builtin_table", "address": f"0x{table:08X}", "size": len(content),
+            "sha256": hashlib.sha256(content).hexdigest(),
+            "callback_table_stride": 4, "callback_table_indexed": True,
+        }
+        cases = (
+            ("ff 14 8d", table, True),        # call [ecx*4 + table]
+            ("ff 14 8d", table + 4, False),   # a different base
+            ("ff 14 cd", table, False),       # scale 8
+            ("ff 24 8d", table, False),       # jmp
+            ("64 ff 14 8d", table, False),    # fs override
+        )
+        for opcode, displacement, match in cases:
+            with self.subTest(opcode=opcode, displacement=displacement):
+                code = bytes.fromhex(opcode) + struct.pack("<I", displacement) + b"\xc3"
+                image = CodeImage(base, code)
+                image.sections.append(finder["Section"](
+                    ".data", table, len(content), len(image.data), False, len(content), True,
+                ))
+                image.data += content
+                caller = {
+                    "name": "caller", "address": f"0x{base:08X}", "size": len(code),
+                    "sha256": hashlib.sha256(code).hexdigest(),
+                }
+                manifest = {"functions": [caller], "data": [record]}
+                report = finder["EntrySearch"](image, manifest).report()
+                expected = {"0x00402000": {"table": "0x005C308C", "slots": 2}} if match else {}
+                self.assertEqual(report["indexed_callback_calls"], expected)
+                self.assertEqual(report["unresolved_indirect_sites"], {
+                    "0x00402000": "jmp" if opcode.startswith("ff 24") else "call",
+                })
+                if match:
+                    unregistered = finder["EntrySearch"](image, {**manifest, "data": []}).report()
+                    self.assertEqual(unregistered["indexed_callback_calls"], {})
+
 
 class ExecutableSectionCoverageTest(unittest.TestCase):
     def test_overlapping_code_and_executable_data_count_once(self):

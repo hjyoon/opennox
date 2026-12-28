@@ -82826,6 +82826,15 @@
       "purpose": "Pointers to the 29 names scanned by 005142A4 through 005142D0, with original indices 0x57 through 0x73. PE32 file offset 0x1C1594."
     },
     {
+      "name": "classicScriptBuiltinDispatchTable_5C308C",
+      "address": "0x005C308C",
+      "size": 844,
+      "sha256": "2cde10f28fe9bd9f97eaf61beda2e97c43a2130f68b4908bd2b6994671e36665",
+      "callback_table_stride": 4,
+      "callback_table_indexed": true,
+      "purpose": "The 211 classic NoxScript builtins in slot order from Wall through GetScore. Qualified call 00508BF2 and unqualified call 00508C1A both index this table. PE32 file offset 0x1C308C."
+    },
+    {
       "name": "scriptWallBuiltinPointer_5C308C",
       "address": "0x005C308C",
       "size": 4,

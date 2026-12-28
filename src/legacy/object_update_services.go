@@ -161,7 +161,7 @@ func flagUpdateCall53DDF0(flag *server.Object) int32 {
 		FlagStatus: teamFlagStatusPublisher_4E82C0(s),
 		Move:       Nox_xxx_unitMove_4E7010,
 		InformHome: func(flagMaterialIndex uint32) int32 {
-			broadcastInformSingleValue_4DA180(s, server.InformFlagRespawned, flagMaterialIndex)
+			broadcastInformSingleValue_4DA1A4(s, server.InformFlagRespawned, flagMaterialIndex)
 			return 0
 		},
 	})

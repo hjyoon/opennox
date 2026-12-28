@@ -232,7 +232,7 @@ func flagBallGoalRuntime4EA800(srv Server) server.FlagBallGoalRuntime4EA800 {
 		},
 		ObserverUpdate: flagPickupObserverUpdate425CA0,
 		InformScore: func(code, netCode, teamID uint32) {
-			broadcastInformTwoValues_4DA180(s, code, netCode, teamID)
+			broadcastInformTwoValues_4DA1FE(s, code, netCode, teamID)
 		},
 		SetGameFlags: func(flags uint32) {
 			noxflags.SetGame(noxflags.GameFlag(flags))

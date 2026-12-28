@@ -35611,25 +35611,39 @@
       "direct_call_site": "0x00421E0E"
     },
     {
-      "name": "nox_xxx_netInformTextMsg2_4DA180",
+      "name": "broadcastInformPayload_4DA180",
       "address": "0x004DA180",
       "size": 272,
       "sha256": "608b9b67493bd98b33b2847a86504d6a9812ff9b847ec70417ff15de2b3298e1",
       "purpose": "encode subtype-specific inform packets and traverse player units without narrowing their native pointers"
     },
     {
-      "name": "nox_xxx_netInformTextMsg2_4DA180_jump_table",
-      "address": "0x004DA290",
-      "size": 35,
-      "sha256": "c827f8c32b7f0184e5a16e5649f19de3d539666e1b5024e522622d8b90bf4b5a",
-      "purpose": "the exact executable-section jump table for inform subtype dispatch"
+      "name": "broadcastInformSingleValue_4DA1A4",
+      "address": "0x004DA1A4",
+      "size": 90,
+      "sha256": "290dbba8c007a65c89c744950ba8a0c5bb9ec65a96191264e9a20afe312c8e24",
+      "purpose": "Build the six-byte inform message from the supplied 32-bit value and visit all live player units."
     },
     {
-      "name": "nox_xxx_netInformTextMsg2_4DA180_padding",
-      "address": "0x004DA2B3",
-      "size": 13,
-      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
-      "purpose": "the exact thirteen NOP bytes before the private-message routine at 004DA2C0"
+      "name": "broadcastInformTwoValues_4DA1FE",
+      "address": "0x004DA1FE",
+      "size": 73,
+      "sha256": "eae88bf4f9add2098cf57b4c8534ae301715b4fb8fb2c5838854f7886a061be7",
+      "purpose": "Write the inform header to the caller's ten-byte payload and visit all live player units."
+    },
+    {
+      "name": "broadcastInformPlayerDeath_4DA247",
+      "address": "0x004DA247",
+      "size": 67,
+      "sha256": "4dd6a87e55a0c9c4cfedc70fbdc7c47fb4663fedb0c3b09acd07ef64d9e43abb",
+      "purpose": "Write the inform header to the caller's eleven-byte player death payload and visit all live player units."
+    },
+    {
+      "name": "finishInformBroadcast_4DA28A",
+      "address": "0x004DA28A",
+      "size": 6,
+      "sha256": "b105d73b95025e776dea1c7f19421b7104cc7ff962158e1221ae1f1549773ff1",
+      "purpose": "Restore the frame after an unhandled subtype or an empty roster."
     },
     {
       "name": "SendPrivatePlayerMessage_4DA2C0",
@@ -46465,32 +46479,46 @@
       "purpose": "the exact four NOP bytes before the next script helper at 00502670"
     },
     {
-      "name": "nox_server_scriptExecuteFnForEachGroupObj_502670",
+      "name": "visitScriptGroupMembers_502670",
       "address": "0x00502670",
       "size": 270,
       "sha256": "4a08c1e8ea6134f4f6f7851b8486c43c4c04605c996da7dd8bf8e4026ed79e1a",
       "purpose": "walk a PE32 map group by expected member kind, invoke a void callback for resolved members, and recurse through subgroup IDs including the wall-case fallthrough"
     },
     {
+      "name": "visitScriptGroupObjects_50269C",
+      "address": "0x0050269C",
+      "size": 65,
+      "sha256": "78610280ae149f47022a6d37aadee22173b897e0c263255ee33f5ea0f1a6f413",
+      "purpose": "Resolve each object extent and call the visitor with the resolved unit and context."
+    },
+    {
+      "name": "visitScriptGroupWaypoints_5026DD",
+      "address": "0x005026DD",
+      "size": 64,
+      "sha256": "4a1cd0e4e1835681f38a3361bc549ec8117d004d43d89dd6d906d86e99805bea",
+      "purpose": "Resolve each published waypoint by index and call the visitor with the context."
+    },
+    {
+      "name": "visitNestedScriptGroups_50274C",
+      "address": "0x0050274C",
+      "size": 45,
+      "sha256": "f3a8152cd4c13afe8df9b4f737ebce1d586e71ea2b8e012ce686c5163b3c9608",
+      "purpose": "Resolve each child group by index and recursively visit its items."
+    },
+    {
+      "name": "finishScriptGroupTraversal_502779",
+      "address": "0x00502779",
+      "size": 5,
+      "sha256": "c23e2f8c79ee2c588fce365f71310352a4a9b3a0f3111411d4aa21f5467ec9fb",
+      "purpose": "Restore the calling frame after a group traversal."
+    },
+    {
       "name": "visitScriptGroupWalls_50271D",
       "address": "0x0050271D",
-      "size": 97,
-      "sha256": "6d2e9a0d7db626e074b90d2200a3a81e8dbc26be08bcfd6f7f7b88c178bd3749",
-      "purpose": "Visits the wall group's grid members in list order, reloads the list, and follows their X words as possible nested group IDs. Composite groups enter the same second loop. PE32 file offset 0x10271D."
-    },
-    {
-      "name": "nox_server_scriptExecuteFnForEachGroupObj_502670_jump_table_alignment",
-      "address": "0x0050277E",
-      "size": 2,
-      "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
-      "purpose": "the exact two alignment bytes before the four-entry group-kind jump table"
-    },
-    {
-      "name": "nox_server_scriptExecuteFnForEachGroupObj_502670_jump_table",
-      "address": "0x00502780",
-      "size": 16,
-      "sha256": "24873cd4799e6d286441bee51b682c160147d882bf2990a990bed6e9919c7fb1",
-      "purpose": "the exact four PE32 absolute branch targets for object, waypoint, wall, and subgroup handling"
+      "size": 47,
+      "sha256": "12b9b7b121c084e076efdad7ec3547f7de812394b47cc911bc9630222e41f45c",
+      "purpose": "Resolve each wall in the group and call the visitor before falling through to child-group traversal."
     },
     {
       "name": "nox_xxx_mapgenMakeScript_502790",
@@ -47443,16 +47471,51 @@
     {
       "name": "createVote_506A20",
       "address": "0x00506A20",
-      "size": 176,
-      "sha256": "19bc75a2b859ed7f5f9a2af04dfa030efb500356ec20e1cd4e3f70b7e3877716",
-      "purpose": "allocate and initialize a vote record, capture quorum, team, target and frame data, prepend it, and broadcast active state"
+      "size": 155,
+      "sha256": "43c59eb34951459507d2c9b28238d930b24d466838a6dbd3fcd01db7f1d0b751",
+      "purpose": "Allocate a player vote, choose the threshold, link the new record and notify clients when the first vote opens."
     },
     {
-      "name": "nox_xxx_voteAddMB_506AD0_cluster",
+      "name": "setArenaVoteThreshold_506A7A",
+      "address": "0x00506A7A",
+      "size": 11,
+      "sha256": "35f1b1a423a41bf01c7677a84fbedc74ab68f68defc4e8b1432410deb8943ab5",
+      "purpose": "Read the configured arena kick vote threshold into the new record."
+    },
+    {
+      "name": "setQuestVoteThreshold_506A85",
+      "address": "0x00506A85",
+      "size": 6,
+      "sha256": "6f2f11e68e359b7cd5144659bad11cec694b3769fcfffa70112f781f52955547",
+      "purpose": "Assign the quest vote threshold of six."
+    },
+    {
+      "name": "setOtherVoteThreshold_506A8B",
+      "address": "0x00506A8B",
+      "size": 8,
+      "sha256": "e354bc1758ccc5a889188bbde8cac15dd4b077d1fda9a1ffcbc8c39b9110dbaf",
+      "purpose": "Read the default threshold byte for other kinds of vote."
+    },
+    {
+      "name": "registerNewVote_506A93",
+      "address": "0x00506A93",
+      "size": 28,
+      "sha256": "ba71dbed64af1780c8ba8a3efddbd2d8288ddaef81a10de3b8f0651b4268f452",
+      "purpose": "Insert the new vote at the head and notify clients if the list was empty."
+    },
+    {
+      "name": "returnNoVoteRecord_506AB5",
+      "address": "0x00506AB5",
+      "size": 6,
+      "sha256": "e0606c6058578bee6018ec16f7461dd067597773e0df240c73df3560b9cf0c7e",
+      "purpose": "Return null when the voter is unavailable or the pool has no record."
+    },
+    {
+      "name": "linkVote_506AD0",
       "address": "0x00506AD0",
-      "size": 48,
-      "sha256": "ff373055d95e0fd2bde880ea08c33718279df83bbc7f7a2d6f68577861800c24",
-      "purpose": "prepend a vote to the doubly linked list and include trailing alignment"
+      "size": 39,
+      "sha256": "609cc5ea4026828e8eedf854b16d635231690c09cb31ce62829bdcbff2c951cb",
+      "purpose": "Insert a vote at the head of the active list and update the former head's previous link."
     },
     {
       "name": "submitQuestResetVote_506B00",
@@ -103237,6 +103300,78 @@
       "size": 6,
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
       "purpose": "NOP alignment following the byte selector table.",
+      "executable_section": true
+    },
+    {
+      "name": "informBroadcastPayloadDestinations_4DA290",
+      "address": "0x004DA290",
+      "size": 16,
+      "sha256": "dcda2674750eda059788731704f95de4ee3679d2ba169d3ea794b2ec4950fcb4",
+      "purpose": "Four outgoing inform message paths selected by payload layout.",
+      "executable_section": true
+    },
+    {
+      "name": "informBroadcastSubtypeSelectors_4DA2A0",
+      "address": "0x004DA2A0",
+      "size": 19,
+      "sha256": "b36d9e136685813df2c22ade32719e145e2c6e8a2721e06b72068ef8bb0cba7f",
+      "purpose": "Nineteen selector bytes for outgoing inform subtypes 3 through 21.",
+      "executable_section": true
+    },
+    {
+      "name": "informBroadcastDispatchAlignment_4DA2B3",
+      "address": "0x004DA2B3",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment following the outgoing inform subtype map.",
+      "executable_section": true
+    },
+    {
+      "name": "scriptGroupTraversalAlignment_50277E",
+      "address": "0x0050277E",
+      "size": 2,
+      "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "scriptGroupKindDestinations_502780",
+      "address": "0x00502780",
+      "size": 16,
+      "sha256": "24873cd4799e6d286441bee51b682c160147d882bf2990a990bed6e9919c7fb1",
+      "purpose": "Four bounded script-group traversal destinations for objects, waypoints, walls and subgroups.",
+      "executable_section": true
+    },
+    {
+      "name": "createVoteDispatchAlignment_506ABB",
+      "address": "0x00506ABB",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "voteThresholdDestinations_506ABC",
+      "address": "0x00506ABC",
+      "size": 16,
+      "sha256": "af6d0c1634e40e8160c15161f6f9da2a0c2a10bf72e027fbc1a9c0d9baf3dc12",
+      "purpose": "Four bounded selectors for arena and quest vote thresholds.",
+      "executable_section": true
+    },
+    {
+      "name": "voteThresholdTableAlignment_506ACC",
+      "address": "0x00506ACC",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment after the vote threshold jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "linkVoteAlignment_506AF7",
+      "address": "0x00506AF7",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment after the active vote insertion routine.",
       "executable_section": true
     }
   ],

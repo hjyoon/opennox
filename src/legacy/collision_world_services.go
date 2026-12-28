@@ -201,10 +201,10 @@ func flagPickupCTFRuntime4EA490(srv Server) server.FlagPickupCTFRuntime4EA490 {
 			Nox_xxx_unitMove_4E7010(obj, update.Home)
 		},
 		InformReturn: func(netCode uint32) {
-			broadcastInformSingleValue_4DA180(s, server.InformFlagRetrieved, netCode)
+			broadcastInformSingleValue_4DA1A4(s, server.InformFlagRetrieved, netCode)
 		},
 		InformFlag: func(code, netCode, flagIndex uint32) {
-			broadcastInformTwoValues_4DA180(s, code, netCode, flagIndex)
+			broadcastInformTwoValues_4DA1FE(s, code, netCode, flagIndex)
 		},
 		FlagStatus: teamFlagStatusPublisher_4E82C0(s),
 		ObserverMode: func() uint32 {

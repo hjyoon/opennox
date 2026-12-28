@@ -45,12 +45,12 @@ func broadcastInformToActivePlayers(s *server.Server, packet []byte) {
 	}
 }
 
-func broadcastInformSingleValue_4DA180(s *server.Server, subtype uint32, value uint32) {
+func broadcastInformSingleValue_4DA1A4(s *server.Server, subtype uint32, value uint32) {
 	packet := server.EncodeInformSingleValue(uint8(subtype), value)
 	broadcastInformToActivePlayers(s, packet[:])
 }
 
-func broadcastInformTwoValues_4DA180(s *server.Server, subtype uint32, firstValue, secondValue uint32) {
+func broadcastInformTwoValues_4DA1FE(s *server.Server, subtype uint32, firstValue, secondValue uint32) {
 	packet := server.EncodeInformTwoValues(uint8(subtype), firstValue, secondValue)
 	broadcastInformToActivePlayers(s, packet[:])
 }

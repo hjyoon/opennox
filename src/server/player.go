@@ -709,6 +709,8 @@ const (
 const (
 	PlayerStatusObserver             = 0x01  // GAME.EXE 00533257 excludes observers from enemy targeting.
 	PlayerStatusObservingCreature    = 0x02  // GAME.EXE 004DDEC5 enables the creature camera. 004DDF0D clears it.
+	PlayerStatusServerMuted          = 0x04  // GAME.EXE 0057A190 checks this before relaying chat.
+	PlayerStatusClientMuted          = 0x08  // GAME.EXE 0057A160 checks this for the local client.
 	PlayerStatusMapReady             = 0x10  // GAME.EXE 004DD180 sets this after the client loads the map. 004DECB3 selects the playing timeout.
 	PlayerStatusEliminated           = 0x20  // GAME.EXE 004F90BE marks a player who reached the elimination death limit.
 	PlayerStatusFullTimestampPending = 0x40  // GAME.EXE 00518F66 selects MSG_FULL_TIMESTAMP.

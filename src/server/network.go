@@ -310,7 +310,7 @@ func (s *Server) OnPacketOpSub(pli ntype.PlayerInd, op netmsg.Op, data []byte, p
 	switch op {
 	case netmsg.MSG_KEEP_ALIVE:
 		return 1, true, nil
-	case 0x26: // TODO: what this opcode is for?
+	case netmsg.MSG_CODE38: // GAME.EXE 0051CE41 consumes two bytes without a handler call.
 		if len(data) < 2 {
 			return 0, false, io.ErrUnexpectedEOF
 		}

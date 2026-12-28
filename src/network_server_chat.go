@@ -22,7 +22,7 @@ func (s *Server) handleChatPacket_51C337(data []byte, player *server.Player) (in
 	}
 	text := message.Text()
 	packetSize := 1 + length
-	if player != nil && (player.StatusFlags>>2)&1 != 0 {
+	if player != nil && player.StatusFlags&server.PlayerStatusServerMuted != 0 {
 		return packetSize, true
 	}
 	var playerUnit *server.Object

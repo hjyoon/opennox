@@ -208,17 +208,17 @@ func consoleChangeMute(ctx context.Context, c *console.Console, args []string, m
 	if len(args) < 1 || len(args) > 2 {
 		return false
 	}
-	mask, name := uint32(8), args[0]
+	mask, name := uint32(server.PlayerStatusClientMuted), args[0]
 	if !console.IsClient(ctx) && strings.EqualFold(name, "all") {
 		if len(args) != 2 {
 			return false
 		}
-		mask, name = 4, args[1]
+		mask, name = server.PlayerStatusServerMuted, args[1]
 	}
 	var found *server.Player
-	if noxServer != nil && (mask == 4 || noxflags.HasGame(noxflags.GameClient)) {
+	if noxServer != nil && (mask == server.PlayerStatusServerMuted || noxflags.HasGame(noxflags.GameClient)) {
 		for _, p := range noxServer.Players.List() {
-			if strings.EqualFold(p.Name(), name) && (!muted || mask == 4 || p.Index() != server.HostPlayerIndex) {
+			if strings.EqualFold(p.Name(), name) && (!muted || mask == server.PlayerStatusServerMuted || p.Index() != server.HostPlayerIndex) {
 				found = p
 				break
 			}
@@ -251,10 +251,10 @@ func consoleListUsers(ctx context.Context, c *console.Console, _ []string) bool 
 	if noxServer != nil {
 		for _, p := range noxServer.Players.List() {
 			name := p.Name()
-			if !console.IsClient(ctx) && p.StatusFlags&4 != 0 {
+			if !console.IsClient(ctx) && p.StatusFlags&server.PlayerStatusServerMuted != 0 {
 				name += ", " + c.Strings().GetStringInFile("SysMuted", "parsecmd.c")
 			}
-			if p.StatusFlags&8 != 0 {
+			if p.StatusFlags&server.PlayerStatusClientMuted != 0 {
 				name += ", " + c.Strings().GetStringInFile("ClientMuted", "parsecmd.c")
 			}
 			c.Print(console.ColorRed, name)

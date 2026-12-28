@@ -153,7 +153,9 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		if len(data) < 2 {
 			return 0, false
 		}
-		if !noxflags.HasGame(noxflags.GameModeChat) && pl.StatusFlags&0x3 == 0 {
+		// GAME.EXE 0051C0E6 suppresses abilities in both observer states.
+		const observing = server.PlayerStatusObserver | server.PlayerStatusObservingCreature
+		if !noxflags.HasGame(noxflags.GameModeChat) && pl.StatusFlags&observing == 0 {
 			s.abilities.Do(u, server.Ability(data[1]))
 		}
 		return 2, true

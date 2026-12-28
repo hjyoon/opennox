@@ -197,10 +197,10 @@ func TestServerRawPlayerInputBoundsR272(t *testing.T) {
 	})
 
 	t.Run("auxiliary opcode exact boundary", func(t *testing.T) {
-		reject(t, []byte{0x26})
+		reject(t, []byte{byte(netmsg.MSG_CODE38)})
 		reset()
 		beforeQueue := *queue
-		wire := append([]byte{0x26, 0xff}, tail...)
+		wire := append([]byte{byte(netmsg.MSG_CODE38), 0xff}, tail...)
 		packet, allocation := guard(wire)
 		beforeInput := bytes.Clone(allocation)
 		if !receive(t, packet) || *queue != beforeQueue || pl.LastPacketFrame != s.Frame() || pl.CursorVec != destination || !bytes.Equal(allocation, beforeInput) {

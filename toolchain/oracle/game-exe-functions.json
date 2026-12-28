@@ -53055,6 +53055,14 @@
       "purpose": "Seed the C runtime random-number generator with the fixed value 0x2308 and restore the argument stack."
     },
     {
+      "name": "processClientPacket_51BAD0",
+      "address": "0x0051BAD0",
+      "size": 5134,
+      "sha256": "e608e407d19c85ebe1b04653d868a3e17ebb1cd4ebed774833255eb80918a040",
+      "purpose": "Complete server-side input dispatcher for replay recording, connection control, and the normal player, map, transfer, vote and trade opcode paths.",
+      "direct_call_site": "0x004DEBA0"
+    },
+    {
       "name": "refresh_last_packet_frame_for_empty_input_51BAD0",
       "address": "0x0051BAD0",
       "size": 65,
@@ -53067,6 +53075,41 @@
       "size": 74,
       "sha256": "8f4dd3319c963eb997d637307e2e363341e0851ebc6b3f500dd9494d07a813a5",
       "purpose": "Checks replay recording and dispatches the packet prefix, including the keepalive opcode 0x25. PE32 offset 0x11BB11."
+    },
+    {
+      "name": "prepareServerInputForDispatch_51BB11",
+      "address": "0x0051BB11",
+      "size": 43,
+      "sha256": "0907a705cdba10bd243b23b9db9691dbba83065c46d52a98e4640e063e518e2b",
+      "purpose": "Read the packet and sender and record a nonempty replay packet when recording is active."
+    },
+    {
+      "name": "selectEarlyServerInput_51BB3C",
+      "address": "0x0051BB3C",
+      "size": 31,
+      "sha256": "914eb608ab1df6329d9670f2f1438d1ccb97fa70e608e2bb3f2cde4738c670ed",
+      "purpose": "Select the acceptance, close acknowledgement and receive-frame control paths before resolving the player unit."
+    },
+    {
+      "name": "loadServerInputPlayer_51BB5B",
+      "address": "0x0051BB5B",
+      "size": 70,
+      "sha256": "e1641c4636d38395f367c53aa41bf70b9093af3a74a75cdb8c2f42fff2a232cb",
+      "purpose": "Resolve the active player and its unit and cache the player's native update record."
+    },
+    {
+      "name": "selectServerInputOpcode_51BBA1",
+      "address": "0x0051BBA1",
+      "size": 33,
+      "sha256": "c24664e43e54956fb7ea3ed444fa7c8475f0c9649f71cb418d80f440d96305a4",
+      "purpose": "Normalize the opcode, read its selector and take the associated server input branch."
+    },
+    {
+      "name": "requestClientTimestamp_51BBC2",
+      "address": "0x0051BBC2",
+      "size": 17,
+      "sha256": "d1683f9ba3e8ca0b8b88915e1bddbce769a71a176070e6758907d900da67b08f",
+      "purpose": "Mark the input sender as needing a full timestamp and advance one byte."
     },
     {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_51BBC5",
@@ -53083,6 +53126,13 @@
       "purpose": "Passes the live player slot and packet body to the input receiver, then advances the stream cursor."
     },
     {
+      "name": "setClientRequestedWaypoint_51BBF3",
+      "address": "0x0051BBF3",
+      "size": 53,
+      "sha256": "5237edfd2e373952ff9b8f4bbee0bfd0a3768b09f17cc059265d676fa7758a59",
+      "purpose": "Read the two waypoint coordinates and deliver them to the player's waypoint setter."
+    },
+    {
       "name": "nox_xxx_playerSetCustomWP_4F79A0_call_51BC18",
       "address": "0x0051BC18",
       "size": 5,
@@ -53090,11 +53140,46 @@
       "purpose": "the sole decoded direct rel32 call from the client custom-waypoint packet handler to custom-waypoint creation"
     },
     {
+      "name": "storeClientMousePosition_51BC28",
+      "address": "0x0051BC28",
+      "size": 32,
+      "sha256": "9ced14504acbf1180c682a564f655af9eb07695b909240afd339ae2ed0a898c9",
+      "purpose": "Store both unsigned cursor coordinates on the received player's record."
+    },
+    {
+      "name": "queueClientImportantAcknowledgement_51BC48",
+      "address": "0x0051BC48",
+      "size": 52,
+      "sha256": "c9409486709e3ec390418496c6f4230a92fbf65c356e0492de8320d77e7590fb",
+      "purpose": "Queue an acknowledgement containing the incoming important message number."
+    },
+    {
+      "name": "acknowledgeClientImportantFrame_51BC7C",
+      "address": "0x0051BC7C",
+      "size": 33,
+      "sha256": "5fd1ac719a030c5b1368d19cb3015a46d0a3b36397eca985ab4568873c0b8376",
+      "purpose": "Resolve the player slot through the cached update record and acknowledge the frame."
+    },
+    {
+      "name": "storeClientAlias_51BC9D",
+      "address": "0x0051BC9D",
+      "size": 48,
+      "sha256": "10646506ff20a081c979a6c4e018bcecf91b5d318ffd233b75b89a0c7458fbdb",
+      "purpose": "Update the selected alias record with the two words and a DWORD supplied by the player."
+    },
+    {
       "name": "nox_xxx_netTryEquip_51BCCD_prefix",
       "address": "0x0051BCCD",
       "size": 80,
       "sha256": "02b84fcf17a923e87fe637137a368b49716a6fe142c05c89b2797e80bbe2f375",
       "purpose": "the exact PE32 MSG_TRY_EQUIP prefix preserving dynamic net-code conversion, debug observation, game and player-status gates before inventory lookup"
+    },
+    {
+      "name": "handleClientEquipRequest_51BCCD",
+      "address": "0x0051BCCD",
+      "size": 118,
+      "sha256": "260451394ae2f74a83f2a06b59dc5686da03e0b93e46a3fbbe660ad53d8fc5fe",
+      "purpose": "Resolve the item from the packet and submit the player's equipment request when allowed."
     },
     {
       "name": "nox_xxx_equipedItemByCode_4F7920_call_51BD1D",
@@ -53116,6 +53201,13 @@
       "size": 67,
       "sha256": "83189cd4fb9502f38044a4798ba497ba89a0435f99dc8267734934df76d4e5d1",
       "purpose": "the exact MSG_TRY_DEQUIP prefix through dynamic net-code conversion, debug observation, and player-status gate before inventory lookup"
+    },
+    {
+      "name": "handleClientDequipRequest_51BD43",
+      "address": "0x0051BD43",
+      "size": 134,
+      "sha256": "0fe24699fb780c45187101f5f3e43bac8aa36cef7862d173fc751a82b2bc638e",
+      "purpose": "Resolve the item from the packet and submit the player's unequip request when allowed."
     },
     {
       "name": "nox_xxx_equipedItemByCode_4F7920_call_51BD86",
@@ -53153,6 +53245,13 @@
       "purpose": "the exact PE32 MSG_TRY_DROP prefix preserving dynamic net-code conversion, debug observation, and player, trade, dialog, and unit gates before inventory lookup"
     },
     {
+      "name": "handleClientDropRequest_51BDC9",
+      "address": "0x0051BDC9",
+      "size": 164,
+      "sha256": "3827669783bd624a2671e5e1c0638b61a1811172bacbe9a2ccfca387ee1356a7",
+      "purpose": "Resolve the carried item and pass the packet's drop position to the inventory routine."
+    },
+    {
       "name": "nox_xxx_equipedItemByCode_4F7920_call_51BE22",
       "address": "0x0051BE22",
       "size": 5,
@@ -53174,6 +53273,13 @@
       "purpose": "the exact PE32 three-byte MSG_TRY_GET branch preserving net-code conversion, debug observation, game/player/trade/dialog/unit gates, inventory-weight accounting, direct inventory placement, and packet advance order"
     },
     {
+      "name": "handleClientUseItemRequest_51BF6B",
+      "address": "0x0051BF6B",
+      "size": 118,
+      "sha256": "c164e885067f28d4f80015e1ab2315d784a6de1847e4f493ecca4896daf531bc",
+      "purpose": "Resolve the player's inventory item and dispatch its use callback."
+    },
+    {
       "name": "nox_xxx_equipedItemByCode_4F7920_call_51BFBB",
       "address": "0x0051BFBB",
       "size": 5,
@@ -53188,11 +53294,32 @@
       "purpose": "the exact PE32 three-byte MSG_TRY_COLLIDE branch preserving dynamic net-code conversion, debug observation, player, trade, and dialog gates, world-object lookup, collide callback load, and native object argument order"
     },
     {
+      "name": "handleClientCreatureCommand_51C060",
+      "address": "0x0051C060",
+      "size": 119,
+      "sha256": "3352bf9329a812e626d5f5dcd9fd782e77ccc1ab1a00eee686834c4f513da047",
+      "purpose": "Resolve the referenced creature and deliver the player's order."
+    },
+    {
+      "name": "handlePlayerAbilityRequest_51C0D7",
+      "address": "0x0051C0D7",
+      "size": 74,
+      "sha256": "982e692821131f9989db2fbf88af913e7ca7d748a550897a3e34fe0752a683f0",
+      "purpose": "Consume the ability request and execute it when the sender is playing and the mode permits abilities."
+    },
+    {
       "name": "nox_xxx_playerExecuteAbil_4FBB70_call_51C10D",
       "address": "0x0051C10D",
       "size": 5,
       "sha256": "86708e3a5a7ce8a42398512b487afdcfe37a7b35d4a51c9ab032f885b10a1c52",
       "purpose": "the exact decoded direct rel32 call from the MSG_PLAYER_ABILITY server packet branch to player ability execution"
+    },
+    {
+      "name": "handlePlayerSpellRequest_51C121",
+      "address": "0x0051C121",
+      "size": 313,
+      "sha256": "8a0317907b1d37f0d07c151fc727a6f82fae3e70c6d1da4983359398d93a4e54",
+      "purpose": "Apply player, mode and target conditions before queuing the spell and reporting its failed selection."
     },
     {
       "name": "nox_xxx_spellByBookInsert_4FE340_call_51C20A",
@@ -53202,11 +53329,67 @@
       "purpose": "the sole decoded direct rel32 call from the MSG_TRY_SPELL server packet branch to spell-book insertion"
     },
     {
+      "name": "dispatchRemoteConsoleRequest_51C25A",
+      "address": "0x0051C25A",
+      "size": 31,
+      "sha256": "9977efec17dcf601c56e4a5b443efcaf970a5d1eb8326e40e2607664ea18de40",
+      "purpose": "Pass the packet's console action to the original remote console dispatcher."
+    },
+    {
+      "name": "reportRequestedMatchTimer_51C279",
+      "address": "0x0051C279",
+      "size": 28,
+      "sha256": "296343cb2d8a2034cd9cb1404d41f3179e1366c6c7032a4bc38984fdea510627",
+      "purpose": "Read the match timer setting and report the timer to the requesting slot."
+    },
+    {
+      "name": "handleRemoteConsoleCredentials_51C295",
+      "address": "0x0051C295",
+      "size": 162,
+      "sha256": "5034aa7e0af6217753c7f3a1ff11cbdc951158b5386f8311940d8d4cac039619",
+      "purpose": "Dispatch the original remote console credential exchange and its result notification."
+    },
+    {
+      "name": "relayClientChatMessage_51C337",
+      "address": "0x0051C337",
+      "size": 467,
+      "sha256": "97f0db25308d683d506e966b941b1effc8457b66dab335f142d3f2739d1cab8f",
+      "purpose": "Prepare and relay a text message to team recipients or to the active player list."
+    },
+    {
+      "name": "receiveIncomingPlayerNotice_51C50A",
+      "address": "0x0051C50A",
+      "size": 23,
+      "sha256": "0aff5fddd7e024e019f88e670d204ddb248be2cc81008a92804f0713e3ff64ac",
+      "purpose": "Notify the game that the sender is joining and consume the message byte."
+    },
+    {
+      "name": "receiveOutgoingPlayerNotice_51C521",
+      "address": "0x0051C521",
+      "size": 25,
+      "sha256": "fdcbd815e709d662370b8bc8545cf9d5815e38c019c19b35eb873702edf1e3e9",
+      "purpose": "Prepare the sender's normal departure and consume the message byte."
+    },
+    {
+      "name": "receiveServerQuitAcknowledgement_51C53A",
+      "address": "0x0051C53A",
+      "size": 11,
+      "sha256": "4b9d4d06c92e69a07f6c9b7870e0e697dc11af88f4b4c0b0f6318881cbd1e0d9",
+      "purpose": "Acknowledge server shutdown and advance past the acknowledgement."
+    },
+    {
       "name": "original_handle_request_map_51C545",
       "address": "0x0051C545",
       "size": 65,
       "sha256": "eeae8909cd06ab433ad3be1a9972f1ff26a04476a715da4e518110852c64cb5c",
       "purpose": "Forces observer mode, reloads the live unit to remove team membership, and requests the current map."
+    },
+    {
+      "name": "cancelRequestedMapTransfer_51C586",
+      "address": "0x0051C586",
+      "size": 23,
+      "sha256": "4b82cc1b46900862572cd17993bee59e3f9f962a451b90f53ede20c69236b011",
+      "purpose": "Cancel the map transfer for the sender and consume the message byte."
     },
     {
       "name": "original_handle_received_map_51C59D",
@@ -53216,11 +53399,95 @@
       "purpose": "Sets the packet phase to three and confirms receipt of the map archive."
     },
     {
+      "name": "handleClientCharacterSaveRequest_51C5BB",
+      "address": "0x0051C5BB",
+      "size": 180,
+      "sha256": "8676b7b28ccd6c65ddb705f21b8ef0ee7d0a0e04931ad4bb1086c1c228bb96dc",
+      "purpose": "Apply the game-mode and player-state gates before preparing and sending the character save."
+    },
+    {
+      "name": "selectIncomingNetTransferAction_51C66F",
+      "address": "0x0051C66F",
+      "size": 21,
+      "sha256": "faa017a8a3852e08cd251c866952cf943db82fb07b13fef144dd782111e7e430",
+      "purpose": "Select a supported file-transfer subcommand."
+    },
+    {
+      "name": "receiveNetTransferStart_51C684",
+      "address": "0x0051C684",
+      "size": 48,
+      "sha256": "f2a0cd7e64223a7a8445832a74e18e64ff6a01ec4d52e9bb1390c265c627ee33",
+      "purpose": "Pass the new transfer descriptor to the receiver."
+    },
+    {
+      "name": "receiveNetTransferAcceptance_51C6B4",
+      "address": "0x0051C6B4",
+      "size": 34,
+      "sha256": "43b96190f9b66170336dfc6752c74af657107cabeaf739dacc0c8623fe3e7fd3",
+      "purpose": "Associate the accepted send and receive indices."
+    },
+    {
+      "name": "receiveNetTransferData_51C6D6",
+      "address": "0x0051C6D6",
+      "size": 103,
+      "sha256": "154efc61f1405f9ae48620570dd6a3fcd6f19bd6a82fe98fba6511fe09f7c5c3",
+      "purpose": "Process a data chunk and the accompanying acknowledgement path."
+    },
+    {
+      "name": "receiveNetTransferChunkAck_51C73D",
+      "address": "0x0051C73D",
+      "size": 37,
+      "sha256": "470bd039dc93f4043767a269bb88e676f3a3cfc0d6a66327f02f5e540c78e778",
+      "purpose": "Acknowledge the chunk sent to the peer."
+    },
+    {
+      "name": "receiveNetTransferCompletion_51C762",
+      "address": "0x0051C762",
+      "size": 30,
+      "sha256": "ffb2f452073ac93198e54f4b2e0658aa10718408200010a2a0d21e0e517f7fc3",
+      "purpose": "Finish the corresponding outgoing transfer."
+    },
+    {
+      "name": "receiveNetTransferCancellation_51C780",
+      "address": "0x0051C780",
+      "size": 24,
+      "sha256": "0c6ad58863ede1316f0dc6dc5c45fee99e12ce2f0bae2e00686a4f06b996aa9b",
+      "purpose": "Cancel the peer's receive transfer."
+    },
+    {
+      "name": "receiveNetTransferAbort_51C798",
+      "address": "0x0051C798",
+      "size": 34,
+      "sha256": "5145fab8178d2d06b03c9268a3e4066bcd278181fb400a71f5cd46d7a5123a49",
+      "purpose": "Abort the corresponding outgoing transfer."
+    },
+    {
       "name": "original_handle_client_ready_51C7BA",
       "address": "0x0051C7BA",
       "size": 23,
       "sha256": "825fa50d79a24623dab0e0e3ca87e580527ab61c2b95fb126d02532ea855f78f",
       "purpose": "Passes the live slot byte to the completed map-load handler."
+    },
+    {
+      "name": "finishClientMapLoad_51C7BA",
+      "address": "0x0051C7BA",
+      "size": 17,
+      "sha256": "f282ca2043ab51a6e130b84b4e2bcf577053cf7fb3ca8ca9c51bfa87bdc8e267",
+      "purpose": "Finish the player's map-ready transition for the sender's slot."
+    },
+    {
+      "name": "consumeClientKeepAlive_51C7CB",
+      "address": "0x0051C7CB",
+      "size": 6,
+      "sha256": "f10035c53dd67d6e5a1d326da493ab17dc8cc02b804bdc411d30c48672ad6ee2",
+      "purpose": "Advance past the single-byte client keepalive."
+    },
+    {
+      "name": "handleTeamMembershipPacket_51C7D1",
+      "address": "0x0051C7D1",
+      "size": 199,
+      "sha256": "99b163c6fe878f6edbdf361070aeda467ce5f5000a274b99bc35b0968d560750",
+      "purpose": "Process the client's team assignment or membership-change input."
     },
     {
       "name": "nox_xxx_mapFindPlayerStart_4F7AB0_call_51C80E",
@@ -53230,11 +53497,32 @@
       "purpose": "the exact decoded direct rel32 call from the server network control path to player-start selection"
     },
     {
+      "name": "handleClientSocialGesture_51C898",
+      "address": "0x0051C898",
+      "size": 68,
+      "sha256": "4dd8603ed2e22d0d9189980e1d0d80eaec9c68d97d61b751e77f4e31f6c03404",
+      "purpose": "Select the player's laugh, shake-fist or point animation for the supported gesture."
+    },
+    {
+      "name": "handleClientDialogCommand_51C8DC",
+      "address": "0x0051C8DC",
+      "size": 109,
+      "sha256": "e2ad8c2e3ea9c5eb26e2a6fbb54ee094e67fee9e0e6964fd1523327c2e150b3d",
+      "purpose": "Route the supported dialog selection or interaction to the NPC dialog handlers."
+    },
+    {
       "name": "nox_xxx_scriptDialog_548D30_call_51C8F0",
       "address": "0x0051C8F0",
       "size": 5,
       "sha256": "2d8363aabb5229c00b879f88c6eaa4c222050b3ad7496a1a498c9682afd2eefb",
       "purpose": "the sole decoded direct rel32 call from the MSG_DIALOG subtype-2 server packet branch to dialog completion at 00548D30"
+    },
+    {
+      "name": "handleSecondaryWeaponReport_51C949",
+      "address": "0x0051C949",
+      "size": 100,
+      "sha256": "004921fa53c20f4601749d36734c3323a2e17dbbb924205870c13392ebe0002a",
+      "purpose": "Resolve the packet's item and update the player's secondary weapon."
     },
     {
       "name": "applySecondaryWeaponReport_53AB90_call_51C982",
@@ -53251,6 +53539,13 @@
       "purpose": "the exact decoded direct rel32 call from a zero MSG_REPORT_SECONDARY_WEAPON packet with a null item"
     },
     {
+      "name": "reportFieldGuideBookData_51C9AD",
+      "address": "0x0051C9AD",
+      "size": 220,
+      "sha256": "094bfdd537fec672e8be6a74a3bf135a05b6009177f36d5b7f9efcbaa82803d6",
+      "purpose": "Find the requested book in inventory, shop stock or the world and send its field-guide data."
+    },
+    {
       "name": "nox_xxx_equipedItemByCode_4F7920_call_51C9D9",
       "address": "0x0051C9D9",
       "size": 5,
@@ -53258,11 +53553,74 @@
       "purpose": "the exact decoded direct rel32 call from MSG_INFO_BOOK_DATA that first resolves the requested code in the player's inventory"
     },
     {
+      "name": "reportInventoryPlacementFailure_51CA89",
+      "address": "0x0051CA89",
+      "size": 55,
+      "sha256": "3e5b0156a43b197f46c179a0c43e6e3b625b92efcb8b3dbcc856e29d7ee04c26",
+      "purpose": "Drop the reported item and send the player an inventory notice."
+    },
+    {
       "name": "nox_xxx_equipedItemByCode_4F7920_call_51CA91",
       "address": "0x0051CA91",
       "size": 5,
       "sha256": "d8f909c9390a28b5da4be0193c3aad6839ce4a9d8793f6b9879ea7936e6dc855",
       "purpose": "the exact decoded direct rel32 call from MSG_INVENTORY_FAIL that resolves the reported item before forcing it back into the world"
+    },
+    {
+      "name": "selectClientVoteCommand_51CAC0",
+      "address": "0x0051CAC0",
+      "size": 21,
+      "sha256": "c310ee914a359e869cd5737d5fc47f73ed0a00557486562cb9ab613581638eb6",
+      "purpose": "Select the supported submit or withdraw vote action."
+    },
+    {
+      "name": "submitClientKickVote_51CAD5",
+      "address": "0x0051CAD5",
+      "size": 60,
+      "sha256": "73a5b480377f5f094c8e4f809968a2777c43eb58bdd780ae71506f10095f1a2b",
+      "purpose": "Submit a named kick vote using the current game mode."
+    },
+    {
+      "name": "submitClientArenaKickVote_51CB11",
+      "address": "0x0051CB11",
+      "size": 20,
+      "sha256": "607e69746c9a00e2aac67298239bb4ba2d08e5673dcd26d28991f0ad3b7d133f",
+      "purpose": "Submit the explicit Arena variant of a named kick vote."
+    },
+    {
+      "name": "submitClientQuestResetVote_51CB25",
+      "address": "0x0051CB25",
+      "size": 12,
+      "sha256": "95fb32f67878780533b965b9f0b8ab160c98da3883b8d32cc0aa7c3191afa12c",
+      "purpose": "Submit a Quest reset vote without a named target."
+    },
+    {
+      "name": "withdrawClientKickVote_51CB31",
+      "address": "0x0051CB31",
+      "size": 57,
+      "sha256": "6fba29cce132ffeaa3a496291d7217c8c4d945d69a82304a0fbb77d4b272975d",
+      "purpose": "Withdraw a named kick vote using the current game mode."
+    },
+    {
+      "name": "withdrawClientArenaKickVote_51CB6A",
+      "address": "0x0051CB6A",
+      "size": 20,
+      "sha256": "32c8d9e8f05d41546e69c8e3d339066628eb1201a8ded2d50f40ff354a8f7909",
+      "purpose": "Withdraw the explicit Arena variant of a named kick vote."
+    },
+    {
+      "name": "withdrawClientQuestResetVote_51CB7E",
+      "address": "0x0051CB7E",
+      "size": 16,
+      "sha256": "99423fb7b9c199a8aaabe15d4488a1ac6153a5ee42328e5e97a78fff54276731",
+      "purpose": "Withdraw a Quest reset vote without a named target."
+    },
+    {
+      "name": "selectClientTradeCommand_51CB8E",
+      "address": "0x0051CB8E",
+      "size": 24,
+      "sha256": "8d8552d0a4b017168ee82f7a5461a218dfc7ac1ab929f015cf9c7fe3fd6e49d0",
+      "purpose": "Select the supported trade or shop command."
     },
     {
       "name": "nox_xxx_netTradeStart_51CBA6",
@@ -53384,6 +53742,13 @@
       "purpose": "the exact MSG_GAUNTLET subtype dispatch, exit callback path, cached Player load, first live PlayerUnit load, dead-flag test, Field137 clear, second PlayerUnit load, and push before player respawn"
     },
     {
+      "name": "dispatchClientGauntletRequest_51CDFD",
+      "address": "0x0051CDFD",
+      "size": 68,
+      "sha256": "edab905157e8165e184efc384b89e6ab1841eca495b99d3b61b7cf6ab9d9536a",
+      "purpose": "Complete the relevant Quest save transition or respawn the player."
+    },
+    {
       "name": "nox_xxx_playerRespawn_4F7EF0_call_51CE39",
       "address": "0x0051CE39",
       "size": 5,
@@ -53398,11 +53763,32 @@
       "purpose": "the exact shared stack cleanup and two-byte packet advance reached by MSG_TRADE/0x12 and the MSG_GAUNTLET exit/respawn paths"
     },
     {
-      "name": "advanceTradeControlRequest_51CE41",
+      "name": "advanceTwoByteServerInput_51CE41",
       "address": "0x0051CE41",
       "size": 3,
       "sha256": "c224cbd0964a909a3ac02e3a7fda337d56860ae9f6655b8911dc3fff945507e0",
       "purpose": "In the shared server packet frame, consumes the trade control request's two bytes before checking the next packet."
+    },
+    {
+      "name": "advanceOrFinishServerInput_51CE44",
+      "address": "0x0051CE44",
+      "size": 10,
+      "sha256": "db1ed41fcdb06416e75a9d34f12d579c749d6c0faf733a73be9f6f39f93fca55",
+      "purpose": "Continue decoding when input remains or proceed to record the receive frame."
+    },
+    {
+      "name": "recordCompletedServerInputFrame_51CE4E",
+      "address": "0x0051CE4E",
+      "size": 28,
+      "sha256": "05560d96462ba00233d1f019337d4d1f5a7a1c83d2c718176059929ddbacb8aa",
+      "purpose": "Stamp the player's receive frame before returning success."
+    },
+    {
+      "name": "rejectUnhandledServerInput_51CE6A",
+      "address": "0x0051CE6A",
+      "size": 13,
+      "sha256": "f03708fa481cadd8519082dab9e0a031d2987e71871102ea293190f4714d9ddd",
+      "purpose": "Restore the original dispatcher frame and report an unhandled input."
     },
     {
       "name": "refresh_last_packet_frame_for_keepalive_51CE77",
@@ -53410,6 +53796,27 @@
       "size": 37,
       "sha256": "6d7001141acd0e42c6c9d7834f581b245ade8d43a082b4c912bd364e33339d16",
       "purpose": "The keepalive branch stores the same game-frame member and returns success. PE32 offset 0x11CE77."
+    },
+    {
+      "name": "receiveClientCloseAcknowledgement_51CE9C",
+      "address": "0x0051CE9C",
+      "size": 25,
+      "sha256": "789b106b59b3d6c680ebae1cbea0e7b199dacfafec00ca3cbe56de3ee2d606a1",
+      "purpose": "Release the client slot after receiving its close acknowledgement."
+    },
+    {
+      "name": "acceptClientPlayerOptions_51CEB5",
+      "address": "0x0051CEB5",
+      "size": 25,
+      "sha256": "8698ea93216272e07d906702ae3d124794d6afef131dcae1afaed66189372b20",
+      "purpose": "Read the initial player options and close the peer if the player could not be created."
+    },
+    {
+      "name": "returnSuccessfulServerInput_51CECE",
+      "address": "0x0051CECE",
+      "size": 16,
+      "sha256": "74f782dbc6bd90615fa6bc840883b077477196e4591846ff8ef1b2e1cde42600",
+      "purpose": "Restore the dispatcher frame and return protocol success."
     },
     {
       "name": "seedCRTRandom_51D0D0",
@@ -64078,6 +64485,14 @@
       "sha256": "8c1e74c4d6c14a5e081cf36a116e0f814f46903957a2eba4b131788a7b7f4786",
       "purpose": "Read the server-side player flag that prevents chat.",
       "direct_call_site": "0x00491C7A"
+    },
+    {
+      "name": "playerServerChatMuted_57A190",
+      "address": "0x0057A190",
+      "size": 24,
+      "sha256": "a14e8da4754eafa04d000c58f0353e3027d95dd52119bb04df1c4a14709c97bc",
+      "purpose": "Return the host mute bit from the player status word and return false when the player is absent.",
+      "direct_call_site": "0x0051C37E"
     },
     {
       "name": "MapRuleHeaderForMode_57A1B0",
@@ -102042,6 +102457,46 @@
       "size": 128,
       "sha256": "88192543585cd1144f50c23945ad785b72396c13ab71fd79b1796d0549850026",
       "purpose": "Thirty-two original DWORD spell IDs read by the forward and reverse enchantment lookups."
+    },
+    {
+      "name": "serverInputJumpTargets_51CEE0",
+      "address": "0x0051CEE0",
+      "size": 164,
+      "sha256": "735f3a4cfa959982c08d436bcb4382cbe051b49f0744fc5e77114e80ecf50d06",
+      "purpose": "Original server input branch addresses selected by the opcode byte table.",
+      "executable_section": true
+    },
+    {
+      "name": "serverInputOpcodeSelector_51CF84",
+      "address": "0x0051CF84",
+      "size": 204,
+      "sha256": "397c126d32e38435ad9e36c13ccd86d4560dfb079a23a1b388b9f0d1120e675a",
+      "purpose": "Original selector bytes for server input opcodes 0x26 through 0xF1.",
+      "executable_section": true
+    },
+    {
+      "name": "serverTransferActionJumpTargets_51D050",
+      "address": "0x0051D050",
+      "size": 28,
+      "sha256": "9bc2e07438716a39eececf41b9743a49229f857f8593006bdcdb64974ceb9cea",
+      "purpose": "Original in-function branch addresses for the seven transfer subcommands.",
+      "executable_section": true
+    },
+    {
+      "name": "serverVoteActionJumpTargets_51D06C",
+      "address": "0x0051D06C",
+      "size": 24,
+      "sha256": "b8f69d053986f017bd7e29a170f37a48d2242ae79c86298462714f93f9bac63d",
+      "purpose": "Original in-function branch addresses for the six server vote commands.",
+      "executable_section": true
+    },
+    {
+      "name": "serverTradeActionJumpTargets_51D084",
+      "address": "0x0051D084",
+      "size": 68,
+      "sha256": "ec860dacb97346d6de3258c986bc3d4537fb4f21d4d4d46320e049fff255c738",
+      "purpose": "Original server trade and shop branch addresses for subcommands 14 through 30.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [

@@ -77016,6 +77016,84 @@
       "size": 15,
       "sha256": "bb00ca63c3d96c967fdaf09afa709c94ecd8f5194deafbcd0d114f5dab5f97f7",
       "purpose": "Obtains the main window handle and calls USER32 ShowWindow with SW_SHOWMAXIMIZED when focus returns."
+    },
+    {
+      "name": "ParseGameConfigMap_4A7A80",
+      "address": "0x004A7A80",
+      "size": 54,
+      "sha256": "2fd83b11263cb1b910c3a427833a5725ed6953b0a9078fe8db8f35f16f24ecf7",
+      "purpose": "Copies the supplied map name into the game configuration buffer."
+    },
+    {
+      "name": "ParseGameConfigMode_4A7B40",
+      "address": "0x004A7B40",
+      "size": 88,
+      "sha256": "2ac8e2b20da5b7ba70286157d0541987652947f804484d29d38b73332e236d4b",
+      "purpose": "Matches a case-insensitive mode name and stores its original game flag, leaving the flag intact for an unrecognized name."
+    },
+    {
+      "name": "ParseGameConfigTeamCount_4A7BA0",
+      "address": "0x004A7BA0",
+      "size": 29,
+      "sha256": "f13a11e3cf18e28447fe83c6ea5a2ca70cdd492116d18ffdab1a8b923e96906e",
+      "purpose": "Parses the decimal team count and stores its low 32-bit value."
+    },
+    {
+      "name": "ParseGameConfigTeam1Name_4A7BC0",
+      "address": "0x004A7BC0",
+      "size": 54,
+      "sha256": "65e23cec9249517c8ad47d891895da110d43d5afafdbe43fc9c0fdbd0cc228c3",
+      "purpose": "Copies the supplied first team name into its game configuration buffer."
+    },
+    {
+      "name": "ParseGameConfigTeam2Name_4A7C00",
+      "address": "0x004A7C00",
+      "size": 54,
+      "sha256": "f5e50fae2b0ed3a6992b9513f20bcdb3b77fb236cdb87774e64ddf37259738ee",
+      "purpose": "Copies the supplied second team name into its game configuration buffer."
+    },
+    {
+      "name": "ParseGameConfigLadder_4A7C40",
+      "address": "0x004A7C40",
+      "size": 29,
+      "sha256": "2d4cb8a4fa860e2f60d3c5b3899f3642cf1f178998dc81e2620e5064d3ddeac3",
+      "purpose": "Parses and stores the decimal ladder setting."
+    },
+    {
+      "name": "ParseGameConfigStartCoordinates_4A7C60",
+      "address": "0x004A7C60",
+      "size": 120,
+      "sha256": "dc916540ef808d149684d803c58907faa32f26435faa949e2954834d0ff47832",
+      "purpose": "Clears both coordinates, reads them with their distinct delimiters and reports success when both are nonzero."
+    },
+    {
+      "name": "ParseGameConfigServerIndex_4A7CE0",
+      "address": "0x004A7CE0",
+      "size": 29,
+      "sha256": "16ccd7f2770e0689bb989ac4f703ce26fc75896d4f6a050e9c5e189771848aea",
+      "purpose": "Parses and stores the decimal lobby server index."
+    },
+    {
+      "name": "ParseGameConfigChatServer_4A7D00",
+      "address": "0x004A7D00",
+      "size": 78,
+      "sha256": "319999d304e4478932afde2079bd0f925511afb69515474df67e0ec438783b54",
+      "purpose": "Copies the supplied chat server value when it is at most 128 bytes."
+    },
+    {
+      "name": "ReadLegacyGameConfigFile_4A7D70",
+      "address": "0x004A7D70",
+      "size": 120,
+      "sha256": "94413af6eef2b55a5d43d1af6ce7943186468479748a8aec92dc573a97369fae",
+      "purpose": "Reads plaintext configuration in 256-byte line buffers, dispatching each line and closing the stream on end of file."
+    },
+    {
+      "name": "DispatchLegacyGameConfigLine_4A7DF0",
+      "address": "0x004A7DF0",
+      "size": 119,
+      "sha256": "31fd1353fea88a106d375d53477a0240a5341f538230f8fac1a8747d81c4fa82",
+      "purpose": "Looks up the field name case insensitively, consumes its separator token and dispatches the remaining value to the configured parser.",
+      "direct_call_site": "0x004A7DB2"
     }
   ],
   "data": [
@@ -88717,6 +88795,37 @@
       "purpose": "Four initialized device and context methods in the Miles WaveOut device descriptor.",
       "callback_table_stride": 4,
       "callback_table_indexed": true
+    },
+    {
+      "name": "GameConfigModeValues_5B0F50",
+      "address": "0x005B0F50",
+      "size": 56,
+      "sha256": "725a1e3d32e883bd08f0c4d7f44c13e8d6a445bcbbd7578a2cba876df75c8a6c",
+      "purpose": "Six pairs of a mode name pointer and its game flag followed by a null row."
+    },
+    {
+      "name": "GameConfigMapParser_5B0F88",
+      "address": "0x005B0F88",
+      "size": 20,
+      "sha256": "43e3ed1a9c4760b79d7415bdcf0d250d7073b3755a3027907f2f7276811249fa",
+      "purpose": "The MAP row in the original configuration parser table.",
+      "callback_table_stride": 20,
+      "callback_table_indexed": true,
+      "callback_table_offsets": [
+        16
+      ]
+    },
+    {
+      "name": "GameConfigMatchParserCallbacks_5B0FC4",
+      "address": "0x005B0FC4",
+      "size": 160,
+      "sha256": "de0e5fa21e2b8c7dce219b6ba61901c4cf16ec1c78490a13facf949765659fe9",
+      "purpose": "Eight mode, team, ladder, coordinate and server parser slots in the original configuration table.",
+      "callback_table_stride": 20,
+      "callback_table_indexed": true,
+      "callback_table_offsets": [
+        16
+      ]
     }
   ],
   "allow_overlapping_ranges": true

@@ -82,7 +82,7 @@ func TestOptionsAudioEventsFollowOriginalCallbacks(t *testing.T) {
 	otherThumb := g.NewWindowRaw(other, gui.StatusEnabled, 0, 0, 24, 20, nil)
 	checkbox := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 24, 20, nil)
 	captures := []*gui.Window{nil, thumb, otherThumb}
-	handlers := []func(int, *gui.Window, uintptr) int32{handleShellMenuOptions, handleInGameOptions}
+	handlers := []func(int, *gui.Window, uintptr) int32{handleShellMenuOptions, dispatchInGameOptionsEvent_4ADF30}
 	GetClient = func() Client { return optionsAudioTestClient{core: &client.Client{GUI: g}} }
 
 	world := server.New(nil, nil, strman.New())

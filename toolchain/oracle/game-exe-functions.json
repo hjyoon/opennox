@@ -28442,11 +28442,18 @@
       "purpose": "Selects the size radio for the current in-game viewport cut with parent notification disabled."
     },
     {
-      "name": "initializeInGameOptionsAudio_4ADAD0",
+      "name": "initializeInGameOptions_4ADAD0",
       "address": "0x004ADAD0",
-      "size": 631,
-      "sha256": "f3356745a7cc1520193f3e229454c923f3a33bf81e37b69a7c82b52ca9d00d15",
-      "purpose": "Publishes the in-game Options root and sets up audio before video. Each slider sizes its thumb, loads three images and resolves the current timer only after setting the range."
+      "size": 1052,
+      "sha256": "71e3cf9828f56ff46f945cc270cdac1f8020ae5abbe6bec7edb9fdb4230151c0",
+      "purpose": "Create the Options root and audio controls, select the current resolution and depth, disable unselected video controls, then create, center and hide the shaded backdrop and Options windows."
+    },
+    {
+      "name": "positionAndHideInGameOptions_4ADE7F",
+      "address": "0x004ADE7F",
+      "size": 109,
+      "sha256": "a1b7fff4da1c7ed414597366fd16c9f6be4eb3624c4d55088b33514ae03c28d0",
+      "purpose": "Center the Options root and its shading window at the same X position. Show the Back button, then hide both root windows and return success."
     },
     {
       "name": "drawInGameOptionsShadedArea_4ADEF0",
@@ -28456,6 +28463,20 @@
       "purpose": "Finds a child window's global bounds and draws its dimmed Options backdrop."
     },
     {
+      "name": "configureInGameOptionsVideoChoices_4ADD47",
+      "address": "0x004ADD47",
+      "size": 217,
+      "sha256": "9e73464e1284f9463250e780a4cec7e539c48dca51b2afbcffde49de1492a0cc",
+      "purpose": "Select the resolution and pixel-depth radio controls by current video mode and disable unselected controls from ID 320 through 332."
+    },
+    {
+      "name": "createInGameOptionsShadeLayer_4ADE20",
+      "address": "0x004ADE20",
+      "size": 42,
+      "sha256": "8a42b3b7a1f1e7591f5f40ab386741fc271b5fb91f0dca5670ef3ade0390dda3",
+      "purpose": "Create and publish the top-level shading window, then read the first rectangle and skip the child loop if the terminator is first."
+    },
+    {
       "name": "createInGameOptionsShadedAreas_4ADE4A",
       "address": "0x004ADE4A",
       "size": 53,
@@ -28463,11 +28484,18 @@
       "purpose": "Creates one child window for each rectangle and installs the dimmed background drawing callback."
     },
     {
-      "name": "nox_xxx_windowOptionsProc_4ADF30_event_click_dispatch_prefix",
+      "name": "dispatchInGameOptionsEvent_4ADF30",
       "address": "0x004ADF30",
-      "size": 70,
-      "sha256": "20505a16801ca6ded59db84d477078680e03eca2469cc8144dedd1863208b589",
-      "purpose": "the exact PE32 event and click-ID dispatch prefix, bounding the original in-game options click actions to IDs 311..371; OpenNox resolution IDs 380+ are an existing Go enhancement, not an original-body restoration"
+      "size": 1003,
+      "sha256": "1fa06fe1e443ff9ca0776f222d172b6b0d299413b13e6018b01d7ce3066cc77a",
+      "purpose": "Dispatch in-game Options hover, activation, slider change and slider commit. The original click switch selects the viewport, audio checkboxes, input bindings and close controls."
+    },
+    {
+      "name": "applyInGameOptionsViewportCut_4ADF76",
+      "address": "0x004ADF76",
+      "size": 65,
+      "sha256": "e529dedc82d7e0d4ab63078f1fb8ede2bd69bcf0f465a87b1193df707fed1a4e",
+      "purpose": "Apply the absolute viewport cut of 65, 75, 85 or 100 percent and then play the option click sound."
     },
     {
       "name": "activateInGameAudioCheckbox_4ADFB7",
@@ -28475,6 +28503,13 @@
       "size": 93,
       "sha256": "cacaf7b6ae43259775a67f0fc0dd93bd04c25c3bf7bd5b7e271f7683571131b5",
       "purpose": "In-game Effects, Dialog and Music checkbox branches. Enabling music also writes the current whole volume back to its timer."
+    },
+    {
+      "name": "playInGameOptionsHoverSound_4AE04C",
+      "address": "0x004AE04C",
+      "size": 24,
+      "sha256": "0af1ff3a304b9be66eef03931572a0c9fba975647fbf07f85796e15025fa7790",
+      "purpose": "Play the option hover sound at volume 100 and return the handled event result."
     },
     {
       "name": "changeInGameAudioSlider_4AE064",
@@ -77718,6 +77753,20 @@
       "purpose": "Advances the sight segment loop and joins its final processing when the segment list is exhausted."
     },
     {
+      "name": "closeInGameOptionsFromButton_4AE014",
+      "address": "0x004AE014",
+      "size": 12,
+      "sha256": "6f95fa5161c61dda18eed42df49ab75582480653f6f2159a3b871b8910e39952",
+      "purpose": "Close the in-game Options window from Back, then play the click sound."
+    },
+    {
+      "name": "openInputBindingsFromInGameOptions_4AE020",
+      "address": "0x004AE020",
+      "size": 20,
+      "sha256": "7dc0461121c80fd6d2bb76740fee88238b90b18c9e16b3ade2467b1a93abd668",
+      "purpose": "Close in-game Options, toggle the Escape menu and open the gameplay input binding window."
+    },
+    {
       "name": "FinishInGameAudioCheckboxWithButtonSound_4AE034",
       "address": "0x004AE034",
       "size": 24,
@@ -100339,6 +100388,61 @@
       "size": 4,
       "sha256": "00e0455ae7de6eedd14ba6a36ef76bac8d9f5079a643b4815a37f75489ae8dae",
       "purpose": "Initial Death enchantment duration in frames, before the original setter updates it."
+    },
+    {
+      "name": "inGameOptionsEventDispatch_4AE31C",
+      "address": "0x004AE31C",
+      "size": 32,
+      "sha256": "86fe4c490ead23f1c49a0fd935d97d732d4a4188f3e231939a0974e56cbc47b1",
+      "purpose": "The original eight-entry in-game Options event jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "inGameOptionsButtonDispatch_4AE33C",
+      "address": "0x004AE33C",
+      "size": 40,
+      "sha256": "c48e227267166aa84c5135f23f2ff3e03936f123c868a5a9a7850655501e5b21",
+      "purpose": "The ten branch addresses selected by the in-game Options button index table.",
+      "executable_section": true
+    },
+    {
+      "name": "inGameOptionsButtonIndex_4AE364",
+      "address": "0x004AE364",
+      "size": 61,
+      "sha256": "7e31fd918bea510f08c103aec60c513c077615e67440049ff4e60586cf4258af",
+      "purpose": "Maps the original inclusive button range 311 through 371 to the action jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "inGameOptionsShadeRectangles_5B17F8",
+      "address": "0x005B17F8",
+      "size": 48,
+      "sha256": "7bb471abf71d5f07a054ab8bfa69d64ed95e2b7f6abe4733cf8a03f58f7c42b0",
+      "purpose": "Two x, y, width and height records for dimmed child windows, followed by the original terminator."
+    },
+    {
+      "name": "inGameOptionsAlignment_4ADEEC",
+      "address": "0x004ADEEC",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment around the in-game options code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "inGameOptionsAlignment_4AE31B",
+      "address": "0x004AE31B",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment around the in-game options code and tables.",
+      "executable_section": true
+    },
+    {
+      "name": "inGameOptionsAlignment_4AE3A1",
+      "address": "0x004AE3A1",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment around the in-game options code and tables.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [

@@ -115,7 +115,7 @@ func sub_4ADEF0(win *C.nox_window, _ *C.nox_window_data) C.int {
 
 //export nox_xxx_windowOptionsProc_4ADF30
 func nox_xxx_windowOptionsProc_4ADF30(win *C.nox_window, event C.int, sender *C.nox_window, arg C.uintptr_t) C.int {
-	return C.int(handleInGameOptions(int(event), asWindow(sender), uintptr(arg)))
+	return C.int(dispatchInGameOptionsEvent_4ADF30(int(event), asWindow(sender), uintptr(arg)))
 }
 
 //export sub_4AE3B0

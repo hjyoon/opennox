@@ -142,13 +142,13 @@ func inGameOptionsProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		first, second := ev.EventArgsC()
 		sender, arg = (*gui.Window)(alloc.PointerFromNativeWord(first)), second
 	}
-	if result := handleInGameOptions(event, sender, arg); result != 0 {
+	if result := dispatchInGameOptionsEvent_4ADF30(event, sender, arg); result != 0 {
 		return gui.RawEventResp(uintptr(uint32(result)))
 	}
 	return nil
 }
 
-func handleInGameOptions(event int, sender *gui.Window, arg uintptr) int32 {
+func dispatchInGameOptionsEvent_4ADF30(event int, sender *gui.Window, arg uintptr) int32 {
 	switch event {
 	case gui.EventControlMouseEnter:
 		Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundShellSelect, 100)

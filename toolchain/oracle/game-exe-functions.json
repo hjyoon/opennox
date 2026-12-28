@@ -60827,11 +60827,11 @@
       "purpose": "Writes the zero stream and sequence and the password opcode before sending the full 22-byte lobby request."
     },
     {
-      "name": "comparePasswordUTF16Words_5670EA",
+      "name": "compareUTF16Strings_5670EA",
       "address": "0x005670EA",
       "size": 53,
       "sha256": "e131b159a25eac9f09c26223c8da7bac6e9213f8cd3fcb11aa859d6b7a9cb42d",
-      "purpose": "Case-sensitive UTF-16 word comparison called by password checks, duplicate player-name checks and local name-change notices."
+      "purpose": "Compares null-terminated UTF-16 strings by code unit. The same routine serves Westwood channel lookup and other exact text comparisons."
     },
     {
       "name": "publishedServerSettings_416640",
@@ -74700,6 +74700,182 @@
       "sha256": "5dc730644f184f21485ca37cac301b506d1ee42a3c5133206c6f3df61e8ff3b9",
       "purpose": "Clips and scales an indexed rectangle with a fixed-point column step and an integer row accumulator. Handles optional palette translation and index-zero transparency.",
       "direct_call_site": "0x005560EC"
+    },
+    {
+      "name": "requestWestwoodCreateChannel_40D320",
+      "address": "0x0040D320",
+      "size": 38,
+      "sha256": "6e841fc7bc55b09bd81d38cc570c4f9ea812d8d612e14fe406b2b2a5071af904",
+      "purpose": "Invokes the active Westwood service to create the channel described by the caller.",
+      "direct_call_site": "0x0043AC7B"
+    },
+    {
+      "name": "requestWestwoodJoinChannel_40D350",
+      "address": "0x0040D350",
+      "size": 38,
+      "sha256": "33509797e3141cd8905c9cebe2a9df4e049d39dabf0e60a502e334039cfbbedf",
+      "purpose": "Invokes the active Westwood service to join the channel described by the caller.",
+      "direct_call_site": "0x0041F158"
+    },
+    {
+      "name": "sendWestwoodPublicMessage_40D3E0",
+      "address": "0x0040D3E0",
+      "size": 38,
+      "sha256": "0de84742ce510bf30515a9af6f5571ae632352277aa1fdf258095d896dbd4efc",
+      "purpose": "Forwards text to the active Westwood channel message method.",
+      "direct_call_site": "0x00447033"
+    },
+    {
+      "name": "sendWestwoodPrivateMessage_40D410",
+      "address": "0x0040D410",
+      "size": 43,
+      "sha256": "952ff8c441f69e048f9d991af31163e9bc595a734468959f93d31a106051ffb6",
+      "purpose": "Forwards a user record and text to the active Westwood private message method.",
+      "direct_call_site": "0x0041F8D8"
+    },
+    {
+      "name": "sendWestwoodPublicAction_40D4D0",
+      "address": "0x0040D4D0",
+      "size": 38,
+      "sha256": "ab84ac58cb1b71d45e42ce3253ec349d7a2a3614e77bd0d1d21207e7e91c6159",
+      "purpose": "Forwards text to the active Westwood channel action method.",
+      "direct_call_site": "0x00447143"
+    },
+    {
+      "name": "sendWestwoodPrivateAction_40D500",
+      "address": "0x0040D500",
+      "size": 43,
+      "sha256": "25a0ca6e9b39cdc58891be57be2e17620f36558d93c1b46434c6838200419032",
+      "purpose": "Forwards a user record and text to the active Westwood private action method.",
+      "direct_call_site": "0x0041F968"
+    },
+    {
+      "name": "setWestwoodServiceUserIgnored_40D7D0",
+      "address": "0x0040D7D0",
+      "size": 43,
+      "sha256": "75d00a6013b1ea41af29e5b2a5af57575ecec2b61fdee99f5fe457d586ea29c4",
+      "purpose": "Passes the selected user and ignore flag to the active service.",
+      "direct_call_site": "0x00427828"
+    },
+    {
+      "name": "requestWestwoodJoinChannelByName_41F140",
+      "address": "0x0041F140",
+      "size": 31,
+      "sha256": "6547e30161d1d50dcdc31140a6dd1551294667a4f8dbbf3f34f1d6527d61ce96",
+      "purpose": "Looks up a named channel and passes its stored descriptor to the service join method when present.",
+      "direct_call_site": "0x00446A2C"
+    },
+    {
+      "name": "sendWestwoodRosterPrivateMessage_41F860",
+      "address": "0x0041F860",
+      "size": 143,
+      "sha256": "eedecb9fff6863f9c349a1ecd4bca6a8945da387e3c546c94116419e91440eb2",
+      "purpose": "Removes one roster prefix, resolves the canonical user name, and sends a private message.",
+      "direct_call_site": "0x00446FFA"
+    },
+    {
+      "name": "sendWestwoodRosterPrivateAction_41F8F0",
+      "address": "0x0041F8F0",
+      "size": 143,
+      "sha256": "fd30d2974d79d8eaa993e0bfe85d87517df94accb382b44f052b037a8e7bbffe",
+      "purpose": "Removes one roster prefix, resolves the canonical user name, and sends a private action.",
+      "direct_call_site": "0x0044710A"
+    },
+    {
+      "name": "setWestwoodRosterIgnoredMarker_41F980",
+      "address": "0x0041F980",
+      "size": 25,
+      "sha256": "ea1a443767ce010f25faef467c0e0ab620ddbe889712fe7c77b9a7d94ade737e",
+      "purpose": "Looks up the named roster node and stores the given ignore marker at offset 0x10.",
+      "direct_call_site": "0x00446B7C"
+    },
+    {
+      "name": "isLocalWestwoodUserRecord_41F9E0",
+      "address": "0x0041F9E0",
+      "size": 81,
+      "sha256": "fa1c62b8b42988e23967b1ab318b4897d285be26eab5305c7152c2737b78334a",
+      "purpose": "Compares the user record nickname with the active local nickname byte for byte.",
+      "direct_call_site": "0x00446B26"
+    },
+    {
+      "name": "firstWestwoodIRCServerForProduct_4205B0",
+      "address": "0x004205B0",
+      "size": 241,
+      "sha256": "1ac003de159d0e2acd6e33866414232820102cc5b2e2bddb9bfd401299130ed6",
+      "purpose": "Saves the requested product and finds the first IRC directory entry listing it.",
+      "direct_call_site": "0x004495DC"
+    },
+    {
+      "name": "nextWestwoodIRCServerForProduct_4206B0",
+      "address": "0x004206B0",
+      "size": 236,
+      "sha256": "da41b5b034a6cd7da2aab1ee28d4021c0188b815fb456c612175ab0fa1e5de44",
+      "purpose": "Searches the remaining directory for the next IRC entry listing the saved product.",
+      "direct_call_site": "0x00449664"
+    },
+    {
+      "name": "countWestwoodIRCServersForProduct_4207A0",
+      "address": "0x004207A0",
+      "size": 38,
+      "sha256": "dff197c1d1f0f78c65d50ccdd7a02a2f22acf9aae9e671c99714ec1c4e67e948",
+      "purpose": "Counts IRC entries for the requested product with the same selection rules as the server picker.",
+      "direct_call_site": "0x0044967C"
+    },
+    {
+      "name": "selectWestwoodIRCServerRecord_4207D0",
+      "address": "0x004207D0",
+      "size": 10,
+      "sha256": "180612d67dc082d24363285bf9f32d093a1fdf4c02ecf52483293a1bcc2ce8a3",
+      "purpose": "Stores the selected IRC directory record for the subsequent connection.",
+      "direct_call_site": "0x004498F6"
+    },
+    {
+      "name": "ignoreWestwoodRosterUser_427820",
+      "address": "0x00427820",
+      "size": 34,
+      "sha256": "b5839a05a9f7d281d77aaec728dcd820c53ad37077fcdad4bec5ebae59695363",
+      "purpose": "Enables ignore through the service and sets the cached ignored bit if a user record exists.",
+      "direct_call_site": "0x00446B97"
+    },
+    {
+      "name": "unignoreWestwoodRosterUser_427850",
+      "address": "0x00427850",
+      "size": 34,
+      "sha256": "d6ba7bec99746d4f63ce8d304e9f5c28fd0a717b3dc3db8e3b49bc60f09e6d42",
+      "purpose": "Clears ignore through the service and clears the cached ignored bit if a user record exists.",
+      "direct_call_site": "0x00446B74"
+    },
+    {
+      "name": "isWestwoodRosterUserIgnored_427880",
+      "address": "0x00427880",
+      "size": 48,
+      "sha256": "388e1f171eb7565474257a9c52e902b3afd332a8abbea8a26642d3f4775adaf1",
+      "purpose": "Strips one roster prefix and tests the cached ignored bit for that name.",
+      "direct_call_site": "0x00446B63"
+    },
+    {
+      "name": "formatWestwoodRosterRecipient_446F40",
+      "address": "0x00446F40",
+      "size": 56,
+      "sha256": "aed93dab1e8a4f1feebefbeba45f994f6ce0881ee694a887e86a599cc8e41332",
+      "purpose": "Reads the requested wide roster row and returns its narrow recipient label.",
+      "direct_call_site": "0x00446FEA"
+    },
+    {
+      "name": "encodeWestwoodChatText_448680",
+      "address": "0x00448680",
+      "size": 161,
+      "sha256": "bcddc3647fa566bff7d0e523e71dce536f000fd32ab010f1e5b53088d181a780",
+      "purpose": "Formats single-byte chat text directly and uses the original framed text representation for wider characters.",
+      "direct_call_site": "0x0041F8C9"
+    },
+    {
+      "name": "findWestwoodChannelByDisplayName_41E750",
+      "address": "0x0041E750",
+      "size": 67,
+      "sha256": "9cb9f784ef4d8db6173114c4b0485f2667c40f6b5b193a0c0dee08f3f64c3805",
+      "purpose": "Searches each channel category in order and returns the first channel with an exact UTF-16 display name.",
+      "direct_call_site": "0x0041F149"
     }
   ],
   "data": [
@@ -86101,6 +86277,27 @@
       "size": 136,
       "sha256": "a14c2ddcbcc981ccdf5a7c89ad7e2139afae2da0c4152571112aace9fe0d1417",
       "purpose": "The 34 original settings words copied before the movie installs its input, buffer, display, clock, and audio callbacks."
+    },
+    {
+      "name": "westwoodIRCDirectoryProductDelimiters_595B58",
+      "address": "0x00595B58",
+      "size": 32,
+      "sha256": "1976719ee2a4132a660fda1b9e131b51d0438513210bf79d14f9cc4943b1c2b8",
+      "purpose": "Service name and delimiters used in both IRC directory iteration routines."
+    },
+    {
+      "name": "westwoodRosterRecipientTextFormat_5A1F5C",
+      "address": "0x005A1F5C",
+      "size": 3,
+      "sha256": "28859c3e57be893afbf638b48b2a4aff1f7a9a00f7e78f43ea489d70af3d949f",
+      "purpose": "Wide string format used to obtain the narrow roster recipient label."
+    },
+    {
+      "name": "westwoodChatSingleByteTextFormat_5A2430",
+      "address": "0x005A2430",
+      "size": 3,
+      "sha256": "28859c3e57be893afbf638b48b2a4aff1f7a9a00f7e78f43ea489d70af3d949f",
+      "purpose": "Wide string format for text using the single-byte chat path."
     }
   ],
   "allow_overlapping_ranges": true

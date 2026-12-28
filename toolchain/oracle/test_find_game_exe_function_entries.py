@@ -877,10 +877,10 @@ class RasterRegisterCallsTest(unittest.TestCase):
         self.assertEqual(self.analyze(bytes.fromhex("FF D0")), {})
 
 
-class RasterStackCallsTest(unittest.TestCase):
+class ReviewedStackCallsTest(unittest.TestCase):
     base = 0x00482000
 
-    def scan(self, call_slot=0x18, stale_digest=False):
+    def scan(self, kind="raster", call_slot=0x18, stale_digest=False, sources=(0, 10)):
         start = self.base
         store = b"\xc7\x44\x24\x18"
         code = store + struct.pack("<I", start + 0x60)
@@ -893,9 +893,9 @@ class RasterStackCallsTest(unittest.TestCase):
         }], "data": []}
         if stale_digest:
             digest = hashlib.sha256(code + b"\x90").hexdigest()
-        proof = (start + len(code), digest, ((start, 0x18), (start + 10, 0x18)),
-                 ((start + 18, call_slot),))
-        with patch.dict(finder["RASTER_STACK_CALLBACKS"], {start: proof}, clear=True):
+        proof = (kind, start + len(code), digest, ((start, 0x18), (start + 10, 0x18)),
+                 ((start + 18, call_slot, tuple(start + offset for offset in sources)),))
+        with patch.dict(finder["REVIEWED_STACK_CALLBACKS"], {start: proof}, clear=True):
             return finder["EntrySearch"](CodeImage(start, code), manifest).report()
 
     def test_reports_both_reviewed_wall_span_targets(self):
@@ -909,8 +909,17 @@ class RasterStackCallsTest(unittest.TestCase):
             {"0x00482060": ["0x00482000"], "0x00482080": ["0x0048200A"]},
         )
 
+    def test_reports_the_only_reviewed_queue_target(self):
+        report = self.scan(kind="important_send", sources=(10,))
+        self.assertEqual(report["important_send_stack_call_targets"],
+                         {"0x00482012": ["0x00482080"]})
+        self.assertEqual(report["raster_stack_call_targets"], {})
+        self.assertEqual(report["unresolved_indirect_sites"], {})
+        for row in report["entries"]:
+            self.assertNotIn("raster_stack_callbacks", row["references"])
+
     def test_rejects_a_mismatched_call_slot_or_unreviewed_body(self):
-        for options in ({"call_slot": 0x2C}, {"stale_digest": True}):
+        for options in ({"call_slot": 0x2C}, {"stale_digest": True}, {"sources": (12,)}):
             with self.subTest(options=options):
                 report = self.scan(**options)
                 self.assertEqual(report["raster_stack_call_targets"], {})

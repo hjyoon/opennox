@@ -1441,6 +1441,13 @@
       "direct_call_site": "0x0040EC03"
     },
     {
+      "name": "QueueAfterServerUpdate_40ECA0",
+      "address": "0x0040ECA0",
+      "size": 109,
+      "sha256": "c74408d293c8a07a9df515f1a6baa2e0885a3bc8a90f62b9f7a10b9c7c20acab",
+      "purpose": "Checks the already packed update and queue limits, copies the new packet into fixed storage, and appends its record for a remote recipient."
+    },
+    {
       "name": "reset_host_packet_queue_40ED10",
       "address": "0x0040ED10",
       "size": 47,
@@ -35148,11 +35155,11 @@
       "purpose": "count one player's unacknowledged important packets from tail to head and adjust resend interval and resend count using signed thresholds, byte wrapping, and rate recalculation"
     },
     {
-      "name": "nox_xxx_netImportant_4E5770",
+      "name": "flushImportantPackets_4E5770",
       "address": "0x004E5770",
       "size": 787,
       "sha256": "b6a01ee3f095e4fe51947b9bd8801c1ad20fca798fc140b05994e6b3a97c2d32",
-      "purpose": "send eligible important packets from tail to head with the original recipient filters, retry quota, little-endian wire framing, success state updates, replay acknowledgement, and periodic rate adjustment"
+      "purpose": "Selects the local or remote queue writer, sends eligible important packets with the original framing, and updates retry state and acknowledgements."
     },
     {
       "name": "nox_xxx_importantFreeSlots_4E5A90",
@@ -91481,6 +91488,14 @@
       "size": 10,
       "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
       "purpose": "Separates the verified configuration or save callbacks.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_40ED0D",
+      "address": "0x0040ED0D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "Alignment after the important packet queue writer.",
       "executable_section": true
     }
   ],

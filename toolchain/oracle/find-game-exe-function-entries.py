@@ -268,11 +268,19 @@ RASTER_CALLBACK_ROUTINES = {
     0x4B0BC0: (0x4B0D29, "esi", "ed99acec3fd2dd2c1d3b880bbe9a061ec6fdd24f5ff7ff7d7df23a3ddf0eddc4"),
 }
 RASTER_SPAN_SLOTS = {0x973C48, 0x973C54}
-# The gradient renderer chooses a span routine in a stack local before
-# drawing the clipped first run and the remaining runs.
-RASTER_STACK_CALLBACKS = {
-    0x480EF0: (0x481404, "0e0e8543c256cbbd6d2d9ff59e1342059cdad4b8540fb7f2b4b9bb5091222ae3",
-               ((0x480F30, 0x18), (0x480F3C, 0x18)), ((0x481297, 0x2C), (0x481356, 0x2C))),
+# Reviewed bodies that store alternative callbacks in a stack local. Validate
+# both the body digest and the operands before reporting the possible targets.
+REVIEWED_STACK_CALLBACKS = {
+    0x480EF0: ("raster", 0x481404, "0e0e8543c256cbbd6d2d9ff59e1342059cdad4b8540fb7f2b4b9bb5091222ae3",
+               ((0x480F30, 0x18), (0x480F3C, 0x18)),
+               ((0x481297, 0x2C, (0x480F30, 0x480F3C)), (0x481356, 0x2C, (0x480F30, 0x480F3C)))),
+    # The important sender uses the ordinary writer for the local host slot
+    # and the writer that accounts for packed world bytes for remote slots.
+    # The short header path checks the slot again and only runs for clients.
+    0x4E5770: ("important_send", 0x4E5A83, "b6a01ee3f095e4fe51947b9bd8801c1ad20fca798fc140b05994e6b3a97c2d32",
+               ((0x4E57AF, 0x14), (0x4E57B9, 0x14)),
+               ((0x4E58EB, 0x24, (0x4E57B9,)), (0x4E5922, 0x24, (0x4E57AF, 0x4E57B9)),
+                (0x4E59A9, 0x24, (0x4E57AF, 0x4E57B9)), (0x4E59C8, 0x24, (0x4E57AF, 0x4E57B9)))),
 }
 RENDER_SPAN_CALLBACK_STORES = {
     0x430D0A: 0x9756C0,
@@ -804,7 +812,7 @@ class EntrySearch:
         self.indirect_slots = set()
         self.resolved_register_branches = set()
         self.raster_register_call_slots = {}
-        self.raster_stack_call_targets = {}
+        self.stack_call_targets = {"raster": {}, "important_send": {}}
         self.drawable_update_installations = {}
         self.vqa_callback_installations = defaultdict(dict)
         self.vqa_buffer_allocator_calls = set()
@@ -1207,11 +1215,13 @@ class EntrySearch:
             if RENDER_SPAN_CALLBACK_STORES.get(insn.address) == slot:
                 self.add_entry(target, "render_span_callbacks", insn.address)
 
-    def record_raster_stack_calls(self, start, end, reached):
-        proof = RASTER_STACK_CALLBACKS.get(start)
-        if proof is None or end != proof[0]:
+    def record_reviewed_stack_calls(self, start, end, reached):
+        proof = REVIEWED_STACK_CALLBACKS.get(start)
+        if proof is None:
             return
-        _, digest, stores, calls = proof
+        kind, reviewed_end, digest, stores, calls = proof
+        if end != reviewed_end:
+            return
         code = self.image.read(start, end - start)
         if code is None or hashlib.sha256(code).hexdigest() != digest:
             return
@@ -1233,15 +1243,17 @@ class EntrySearch:
             if section is None or not section.executable or self.touches_data(target, target + 1):
                 return
             targets[site] = target
-        for site, offset in calls:
+        call_targets = {}
+        for site, offset, sources in calls:
             insn = reached.get(site)
             if insn is None or insn.mnemonic != "call" or not is_stack_word(insn.operands[0], offset):
                 return
+            if not sources or any(source not in targets for source in sources):
+                return
+            call_targets[site] = sorted({targets[source] for source in sources})
         for site, target in targets.items():
-            self.add_entry(target, "raster_stack_callbacks", site)
-        possible_targets = sorted(set(targets.values()))
-        for site, _ in calls:
-            self.raster_stack_call_targets[site] = possible_targets
+            self.add_entry(target, f"{kind}_stack_callbacks", site)
+        self.stack_call_targets[kind].update(call_targets)
 
     def add_vqa_frame_callback(self, insn):
         destination, value = insn.operands
@@ -1574,7 +1586,7 @@ class EntrySearch:
                     self.indirect_slots.update(sources)
 
         self.record_vqa_buffer_allocator_calls(start, end, reached)
-        self.record_raster_stack_calls(start, end, reached)
+        self.record_reviewed_stack_calls(start, end, reached)
         self.record_spell_accept_callbacks(start, end, reached)
         if audio_installation := AUDIO_VOICE_CALLBACK_WINDOWS.get(start):
             self.add_verified_callback_stores("audio_voice_callbacks", start, *audio_installation, reached)
@@ -1671,6 +1683,9 @@ class EntrySearch:
             remaining = sites - internal
             if remaining:
                 possible_tail_entries[address(dest)] = [address(site) for site in sorted(remaining)]
+        fixed_stack_calls = {
+            site for calls in self.stack_call_targets.values() for site, targets in calls.items() if len(targets) == 1
+        }
         return {
             "entries": entries,
             "executable_section_coverage": executable_section_coverage(self.image, self.code + self.executable_data),
@@ -1678,7 +1693,7 @@ class EntrySearch:
             "internal_jump_joins": internal_jump_joins,
             "unresolved_indirect_sites": {
                 address(site): kind for site, kind in sorted(self.indirect.items())
-                if site not in self.switches and site not in self.resolved_register_branches
+                if site not in self.switches and site not in self.resolved_register_branches and site not in fixed_stack_calls
             },
             "indexed_callback_calls": {
                 address(site): table for site, table in sorted(self.indexed_callback_calls.items())
@@ -1697,9 +1712,12 @@ class EntrySearch:
                 address(site): [address(slot) for slot in sorted(slots)]
                 for site, slots in sorted(self.raster_register_call_slots.items())
             },
-            "raster_stack_call_targets": {
-                address(site): [address(target) for target in targets]
-                for site, targets in sorted(self.raster_stack_call_targets.items())
+            **{
+                f"{kind}_stack_call_targets": {
+                    address(site): [address(target) for target in targets]
+                    for site, targets in sorted(calls.items())
+                }
+                for kind, calls in self.stack_call_targets.items()
             },
             "vqa_default_callback_installations": self.vqa_installation_report("vqa_default_callbacks"),
             "vqa_movie_callback_installations": self.vqa_installation_report("vqa_movie_callbacks"),
@@ -1777,6 +1795,7 @@ def main():
     print(f"Indirect Westwood COM calls with a known interface: {len(report['westwood_com_interface_calls'])}")
     print(f"Indirect calls with a verified indexed callback table: {len(report['indexed_callback_calls'])}")
     print(f"Raster calls with verified stack targets: {len(report['raster_stack_call_targets'])}")
+    print(f"Important sends with verified stack targets: {len(report['important_send_stack_call_targets'])}")
     print(f"Unregistered addresses within other verified ranges: {sum(r['in_registered_range'] for r in unregistered)}")
     print(f"Verified internal jump destinations in overlapping ranges: {len(report['internal_jump_joins'])}")
     print(f"Other jump destinations requiring entry review: {len(report['possible_tail_entries'])}")

@@ -2338,12 +2338,51 @@
       "purpose": "Clears five startup state words and tail-calls the original game-disc state initializer."
     },
     {
+      "name": "resetStartupDiscCheckState_4134F0",
+      "address": "0x004134F0",
+      "size": 33,
+      "sha256": "ecebb5a3827bcaec4efd20caeec959ff3b3701beaeaf8d8ee445ecd3e9ea6361",
+      "purpose": "Reset the original startup media state, result, notification and pause ownership words.",
+      "direct_call_site": "0x00401A80"
+    },
+    {
+      "name": "advanceStartupDiscCheckState_413520",
+      "address": "0x00413520",
+      "size": 541,
+      "sha256": "68cd7d5ad116c8f045c8ce9af09238745ec7ebf5cd6edd14199cfdb5ea0dcb5c",
+      "purpose": "Advance the original Windows startup media state and dispatch its modal and multimedia callbacks.",
+      "direct_call_site": "0x0043E302"
+    },
+    {
       "name": "requestGameLoopExit_413760",
       "address": "0x00413760",
       "size": 26,
       "sha256": "47dd02fdf5673a28cb56a2998098235acd66ca4583a8cf569aaa754b0314e669",
       "purpose": "Clears the menu loop flag, requests exit and records the exit reason after a failed state switch.",
       "tail_jump_site": "0x0041381C"
+    },
+    {
+      "name": "retryStartupDiscCheck_413780",
+      "address": "0x00413780",
+      "size": 30,
+      "sha256": "1a163fa5abf97f5a1ad5b62175bf32dede7d4505bbc5b61df03bb6da6fd8d0a3",
+      "purpose": "Restart the startup media check when the retry dialog is confirmed."
+    },
+    {
+      "name": "recordStartupDiscPauseOwnership_4137A0",
+      "address": "0x004137A0",
+      "size": 20,
+      "sha256": "5e78595a7244e081dc906f97c7c2866f7b38ed6e6279861b56b1481bc52129ed",
+      "purpose": "Record the startup media path as the pause owner if the game was not already paused.",
+      "direct_call_site": "0x00413566"
+    },
+    {
+      "name": "pauseMusicForStartupDiscCheck_4137C0",
+      "address": "0x004137C0",
+      "size": 25,
+      "sha256": "4a45dbe8750f61683541a18c814a0652fdc3c11b3749edf4ba82e2cff69bda4d",
+      "purpose": "Claim the startup music pause once and continue into the original music pause service.",
+      "direct_call_site": "0x0041354B"
     },
     {
       "name": "ResumeStartupMusic_4137E0",
@@ -2359,6 +2398,22 @@
       "sha256": "80274846fdd3b2b4bf18f6722128f2638e8956cf0abecf414f4717b99f95a937",
       "purpose": "Selects the initial state once and requests loop exit if the selection fails.",
       "direct_call_site": "0x00413633"
+    },
+    {
+      "name": "hasStartupDiscCheckResult_413830",
+      "address": "0x00413830",
+      "size": 14,
+      "sha256": "02632a11d71a3ebd63dd95090dea8dce70789588d7c15fa67e7885f60ef22202",
+      "purpose": "Return whether the original startup media result is nonzero.",
+      "direct_call_site": "0x004759A0"
+    },
+    {
+      "name": "hasStartupCampaignDiscResult_413840",
+      "address": "0x00413840",
+      "size": 15,
+      "sha256": "78654ed43fdb8500e7ff4c48f8811a2f601e322fbd521ddb6405d21af11a0c29",
+      "purpose": "Check the startup media result used by the original solo menu and campaign world draw.",
+      "direct_call_site": "0x004759BA"
     },
     {
       "name": "InitGameDiscState_413850",
@@ -4582,11 +4637,35 @@
       "direct_call_site": "0x0041387F"
     },
     {
+      "name": "probeWindowsGameDisc_423CF0",
+      "address": "0x00423CF0",
+      "size": 460,
+      "sha256": "9b6054a021b7bed2bc7d17589c436cd63a27a7cdc103500f25d4dba536468c3f",
+      "purpose": "Inspect Windows drives and record the selected game media drive and startup result.",
+      "direct_call_site": "0x0041353D"
+    },
+    {
       "name": "GameDiscDriveLetter_423EC0",
       "address": "0x00423EC0",
       "size": 6,
       "sha256": "4ac3789f6ecdabbac90a3f24938c9a50e7827f360dd982a75f1241f2aeb76c2a",
       "purpose": "Returns the recorded game-disc drive byte used by the install path builder."
+    },
+    {
+      "name": "queryWindowsGameDiscVolume_423ED0",
+      "address": "0x00423ED0",
+      "size": 162,
+      "sha256": "9d2a0def38e446005ae47e98ec25129bdfb989d4b4d223a1742c74ffaa711f14",
+      "purpose": "Query the drive type, disk geometry and volume information used by the original Windows disc probe.",
+      "direct_call_site": "0x00423D47"
+    },
+    {
+      "name": "inspectWindowsGameDiscFiles_423F80",
+      "address": "0x00423F80",
+      "size": 359,
+      "sha256": "d627bf821009548bc9d4ded28d8d1b4e47f7563cf5f2ccf902d794a8b1d8b29a",
+      "purpose": "Enumerate the files read by the original Windows game disc probe.",
+      "direct_call_site": "0x00423E3C"
     },
     {
       "name": "SetSoundSetField_4240F0",
@@ -101778,6 +101857,22 @@
       "size": 11,
       "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
       "purpose": "NOP alignment between verified raster or waypoint routines.",
+      "executable_section": true
+    },
+    {
+      "name": "startupDiscDispatchAlignment_41373D",
+      "address": "0x0041373D",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Alignment ahead of the startup disc state table.",
+      "executable_section": true
+    },
+    {
+      "name": "startupDiscStateDestinations_413740",
+      "address": "0x00413740",
+      "size": 28,
+      "sha256": "f0f950fa601baa62001fbc926949301492f7bdf092adb36bc5060ecc03a3f0d8",
+      "purpose": "The original seven bounded startup media state destinations.",
       "executable_section": true
     },
     {

@@ -23,6 +23,11 @@ WINDOW_CALLBACK_ARGUMENTS = {
     0x46B430: (1, 2, 3),
     0x4A0AD0: (1,),  # Window definition root procedure
 }
+# RegisterClassExA receives the WNDCLASSEX whose procedure this window stores.
+REGISTER_CLASS_EX_A_SLOT = 0x5812E4
+WINDOW_CLASS_PROCEDURE_STORES = {
+    0x401EC6: (0x401E63, "d3618be1eca7ad53633bb10a0e05732850381170f079c05a4d3c5769521aacc0"),
+}
 CRT_FUNCTION_RANGE = 0x40382A
 CRT_SEH3_HANDLER = 0x40256C
 CRT_CPP_FRAME_HANDLER = 0x56653A
@@ -1129,6 +1134,28 @@ class EntrySearch:
             proof.update(stride=stride, field_offset=field - start)
         self.indexed_callback_calls[site] = proof
 
+    def record_window_class_procedure(self, call, previous, branch_targets):
+        proof = WINDOW_CLASS_PROCEDURE_STORES.get(call.address)
+        if proof is None:
+            return
+        store_address, digest = proof
+        if any(store_address < target <= call.address for target in branch_targets):
+            return
+        code = self.image.read(store_address, call.address + call.size - store_address)
+        if code is None or hashlib.sha256(code).hexdigest() != digest:
+            return
+        push = previous.get(call.address)
+        class_address = immediate(push) if push is not None and push.mnemonic == "push" else None
+        if class_address is None or not any(lo <= class_address and class_address + 48 <= hi
+                                            for lo, hi in self.writable_data):
+            return
+        store = self.instruction(store_address)
+        if store is None or store.mnemonic != "mov" or store.operands[0].size != 4:
+            return
+        destination, procedure = store.operands
+        if absolute_memory_address(destination) == class_address + 8 and procedure.type == X86_OP_IMM:
+            self.add_entry(procedure.imm & 0xFFFFFFFF, "native_window_procedure_callbacks", store.address)
+
     def indirect_site(self, insn, previous, branch_targets):
         if external := westwood_com_interface_call(insn, previous, branch_targets):
             self.westwood_com_interface_calls[insn.address] = external
@@ -1154,6 +1181,8 @@ class EntrySearch:
                         index = self.instruction(push.address + push.size)
                         if index is not None and index.mnemonic == "push" and immediate(index) == GWL_WNDPROC:
                             self.add_entry(immediate(push), "native_window_procedure_callbacks", push.address)
+                elif slot == REGISTER_CLASS_EX_A_SLOT and insn.mnemonic == "call":
+                    self.record_window_class_procedure(insn, previous, branch_targets)
                 elif slot == TIME_SET_EVENT_SLOT and insn.mnemonic == "call":
                     # In the original function callback modes the third argument
                     # is a routine. Event notification modes pass a handle there.

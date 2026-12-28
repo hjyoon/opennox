@@ -1049,6 +1049,39 @@ class WindowCallbackSetupTest(unittest.TestCase):
             with self.subTest(store=store), self.assertRaisesRegex(ValueError, "invalid declared window callback"):
                 self.window_callbacks(bytes.fromhex(store), declared=True)
 
+    def registered_class_procedures(self, offset=8, *, reviewed=True, writable=True):
+        base, class_address, callback = 0x00470000, 0x00830000, 0x00470200
+        import_slot = finder["REGISTER_CLASS_EX_A_SLOT"]
+        write = bytes.fromhex("C7 05") + struct.pack("<II", class_address + offset, callback)
+        argument = b"\x68" + struct.pack("<I", class_address)
+        call = b"\xff\x15" + struct.pack("<I", import_slot)
+        registration = write + argument + call
+        code = registration + b"\xc3"
+        image = CodeImage(base, code)
+        image.sections.append(finder["Section"](".data", class_address, 48, len(image.data), False, 48, writable))
+        image.data += bytes(48)
+        image.sections.append(finder["Section"](".idata", import_slot, 4, len(image.data), False, 4))
+        image.data += struct.pack("<I", 1)
+        image.iat_start, image.iat_end = import_slot, import_slot + 4
+        manifest = {"data": [], "functions": [{
+            "name": "class_setup", "address": f"0x{base:08X}", "size": len(code),
+            "sha256": hashlib.sha256(code).hexdigest(),
+        }]}
+        digest = hashlib.sha256(registration).hexdigest() if reviewed else "0" * 64
+        call_address = base + len(write) + len(argument)
+        with patch.dict(finder["WINDOW_CLASS_PROCEDURE_STORES"], {call_address: (base, digest)}, clear=True):
+            entries = finder["EntrySearch"](image, manifest).report()["entries"]
+        return {r["address"]: r["references"]["native_window_procedure_callbacks"]
+                for r in entries if "native_window_procedure_callbacks" in r["references"]}
+
+    def test_reads_the_reviewed_wndclassex_procedure(self):
+        self.assertEqual(self.registered_class_procedures(), {"0x00470200": ["0x00470000"]})
+
+    def test_requires_the_reviewed_writable_wndclassex_field(self):
+        for options in ({"offset": 12}, {"reviewed": False}, {"writable": False}):
+            with self.subTest(options=options):
+                self.assertEqual(self.registered_class_procedures(**options), {})
+
 
 class ReviewedCallbackArgumentWindowTest(unittest.TestCase):
     base = 0x00566000

@@ -11147,6 +11147,76 @@
       "purpose": "Measures the timestamp counter with Windows performance counter samples and rounds to a CPU frequency in MHz."
     },
     {
+      "name": "DispatchGameWindowMessage_444FF0",
+      "address": "0x00444FF0",
+      "size": 650,
+      "sha256": "91a7b565a97ee713032d31eaa6f687217cd3ed912209cc89e1f6051302bedc6a",
+      "purpose": "Dispatch the original Windows game window's input, focus, palette, media, and close messages."
+    },
+    {
+      "name": "RestoreDirectDrawOnWindowFocus_445111",
+      "address": "0x00445111",
+      "size": 19,
+      "sha256": "0151871b9f7aca035336a7112265a447b3dbfa5d33b0ff85f32f9d05234f836f",
+      "purpose": "Restore the DirectDraw window and cursor when the renderer can handle the focus notification."
+    },
+    {
+      "name": "ForwardGameWindowMessageToDefaultHandler_445124",
+      "address": "0x00445124",
+      "size": 21,
+      "sha256": "a948c19cfe1ae5e6f7c34f53c54c07bc76626a4ba624e46fb53d19c9d5501ed6",
+      "purpose": "Reload the original message parameter and run the default window procedure."
+    },
+    {
+      "name": "ClearGameWindowSystemCursor_445139",
+      "address": "0x00445139",
+      "size": 20,
+      "sha256": "d549eeb090e9e8289950e695a5443a6b712d957ec5a566827ec7220e559b61f2",
+      "purpose": "Clear the Windows cursor and report the set-cursor message handled."
+    },
+    {
+      "name": "TranslateAnsiWindowCharacter_44514D",
+      "address": "0x0044514D",
+      "size": 74,
+      "sha256": "6ecdb9690f7f53b708d8d4054d12e4de60b188ee1454f2fac4b2ee085137b452",
+      "purpose": "Convert the ANSI window character to wide text and forward the converted character to entry input."
+    },
+    {
+      "name": "DispatchWindowPaletteAndMouseMessages_445197",
+      "address": "0x00445197",
+      "size": 64,
+      "sha256": "3180d4f4542d41e87539e554fd59559f58bd0f1e92469a38b7a505fede3eca9f",
+      "purpose": "Route the upper message range to palette refresh, mouse input, or media completion."
+    },
+    {
+      "name": "DispatchWindowMCINotification_4451F0",
+      "address": "0x004451F0",
+      "size": 25,
+      "sha256": "c26d362badbba46f5c1f97a5fa9e41df56ea4957ef0c0d650add4d8ba1f63b39",
+      "purpose": "Forward the media completion notification and return handled."
+    },
+    {
+      "name": "DispatchExtendedGameWindowMessages_445209",
+      "address": "0x00445209",
+      "size": 43,
+      "sha256": "05234f1eeca9fdc0927be842dfe1370beeda962fdf26ac8c33eb3a15515ce2b2",
+      "purpose": "Route the registered application's extended result notification and direct entry character messages."
+    },
+    {
+      "name": "FinishGameWindowOnDestroy_445234",
+      "address": "0x00445234",
+      "size": 40,
+      "sha256": "b3f7cd5197ed6cb3238abdefa7bc35d171cf90e9330801bd91aee4319a8fbc16",
+      "purpose": "Post the quit message, disable the menu or host loop, and forward the window destruction message."
+    },
+    {
+      "name": "DispatchDirectWindowEntryCharacter_44525C",
+      "address": "0x0044525C",
+      "size": 30,
+      "sha256": "589d81412f00935ac001cbf9a78bcb568989d8c03f29d9a11b4b90bdcee3ea06",
+      "purpose": "Forward the extended text message's character directly to entry input."
+    },
+    {
       "name": "routeMovieKeyboardInput_445039",
       "address": "0x00445039",
       "size": 59,
@@ -64014,6 +64084,14 @@
       "purpose": "Source-lessELECTRIC9/AIRBORNE_ELECTRIC17 usesoriginaldirectedscaleproduct/F32spill/carry/Quest. Shared4E2220 armorservice nowtests Materiallowbyte atoriginal+24 independentlyfromSubClass+12, preservesequipment/Material7/specialcoefficient/linkedlookup and directedbinary32additions; correctedscaleadmissionaffectsallcallers, while nonnilsource damageprefix rounding remainsoutside thisport. Completeoriginalroot2368B/armor117B/material72B/armorgetter43B/lookup28B/carry131B/converter17B/Quest7B/possession35B/buff35B, initializedMaterial7descriptorinput; coldnamedresolver/actualarmorwear/DefaultHP andmode servicesexcluded, noFPreturn/arithmetic/conversion substitutes.5376primary+36historicalcontexts x4FPcontrols, actualstartup0xe3f. Nativebefore4256mismatchleaves/1120controls, corrected5377newidentities; both useidentical4byteoriginalcoefficient0x3e19999a initialized/restored onlyinnewunit-testprocess. BeforeV2/afterV1 had448wrongconstantinputs, explicitlyexcludedandpreserved; superseded4444 countunused. Full C-owned target/update/PlayerInfo/HP/item/init/definition/effectframes at explicit>4GiB addresses preserve nonoutputs. Noalias/nonfinite/coldcache/allstockarmorstate orfullWindowsHP/audio/campaign/generalAI/overall100 certificate. Twelveoldscalarrows andfourlive-updateleaves correctedindependently, oldactions/inputs/callbacks/assertions retained; liveupdateeffect at original4E1DF7 declared asnumericboundary, notoriginalGo callbackreachability. Allninecells/18stockmaps/optionalfeatures/native/transitive/UI/audio/peer/stability remainopen."
     },
     {
+      "name": "RecordLegacyMCINotification_413870",
+      "address": "0x00413870",
+      "size": 29,
+      "sha256": "2e601f9442286b9d4b5b2550317641ac5c545587cad9c57a847fb12fd1ad5d03",
+      "purpose": "Mark the multimedia notification received and store the service result for the supplied device.",
+      "direct_call_site": "0x004451F5"
+    },
+    {
       "name": "clearCoopPause_413960",
       "address": "0x00413960",
       "size": 26,
@@ -76014,8 +76092,7 @@
       "address": "0x00445121",
       "size": 24,
       "sha256": "af3874701d66e42e9cf97b7306bcc2fdf4e1e5d075947ea96e618b36e5ecc403",
-      "purpose": "Shared WindowProc block that discards the movie-skip argument and forwards the mouse message to DefWindowProcA.",
-      "tail_jump_site": "0x004451EB"
+      "purpose": "Shared WindowProc block that discards the movie-skip argument and forwards the mouse message to DefWindowProcA."
     },
     {
       "name": "DispatchClientAudioEventRecordType_4528E8",
@@ -96547,6 +96624,54 @@
       "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
       "purpose": "NOP alignment between verified raster or waypoint routines.",
       "executable_section": true
+    },
+    {
+      "name": "gameWindowProcedureAlignment_41388D",
+      "address": "0x0041388D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment following an original media or window routine.",
+      "executable_section": true
+    },
+    {
+      "name": "gameWindowProcedureAlignment_444FE3",
+      "address": "0x00444FE3",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment following an original media or window routine.",
+      "executable_section": true
+    },
+    {
+      "name": "gameWindowProcedureAlignment_445397",
+      "address": "0x00445397",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment following an original media or window routine.",
+      "executable_section": true
+    },
+    {
+      "name": "gameWindowDispatchTableAlignment_44527A",
+      "address": "0x0044527A",
+      "size": 2,
+      "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
+      "purpose": "Align the Win32 switch destination table following the window procedure.",
+      "executable_section": true
+    },
+    {
+      "name": "gameWindowDispatchDestinations_44527C",
+      "address": "0x0044527C",
+      "size": 28,
+      "sha256": "fbc9904a8088145d119199a1845c91dca9a71193496e09cd13253fa0a48c8e4a",
+      "purpose": "Seven internal destinations of the low Win32 message switch.",
+      "executable_section": true
+    },
+    {
+      "name": "gameWindowMessageSelectors_445298",
+      "address": "0x00445298",
+      "size": 255,
+      "sha256": "2d061d068dd9d62b9cbfc1ae76f85d9f847ad7c321208902bb96799491f7dabf",
+      "purpose": "Select the internal destination for Win32 message numbers 0x02 through 0x100.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [
@@ -96806,6 +96931,14 @@
         "0x0056AD7B"
       ],
       "purpose": "Use the logarithm multiplier already on the x87 stack."
+    },
+    {
+      "name": "ResumeDefaultWindowHandlingAfterMovieMouseInput_445121",
+      "address": "0x00445121",
+      "sites": [
+        "0x004451EB"
+      ],
+      "purpose": "Consume the movie mouse handler's argument and forward the message inside the existing window procedure."
     }
   ],
   "allow_overlapping_ranges": true

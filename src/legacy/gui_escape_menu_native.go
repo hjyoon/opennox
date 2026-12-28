@@ -12,9 +12,12 @@ package legacy
 */
 import "C"
 
+// nox_xxx_quitMenuCanAutoSave_445830 retains the legacy ABI symbol. The stock
+// GAME.EXE check is inlined at 00445A81.
+//
 //export nox_xxx_quitMenuCanAutoSave_445830
 func nox_xxx_quitMenuCanAutoSave_445830() C.int {
-	return C.int(bool2int(quitMenuCanAutoSave445830()))
+	return C.int(bool2int(canAutoSaveFromEscapeMenu_445A81()))
 }
 
 //export nox_xxx_menuGameOnButton_445840

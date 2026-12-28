@@ -78063,6 +78063,13 @@
       "size": 33,
       "sha256": "737ec6fab80ab03d6d17a02d75fc94e61a83f3f16bfdc673624cb4758ec70c77",
       "purpose": "Server tick block that looks up host slot 31 and calls the loaded-wall association when its player unit exists."
+    },
+    {
+      "name": "checkEscapeMenuAutoSavePlayer_445A81",
+      "address": "0x00445A81",
+      "size": 13,
+      "sha256": "9e5acc9aa9da0292749a26169189e188ca7a1324f26c1d33e19b946ba3336193",
+      "purpose": "Inline AutoSave button branch from the escape menu switch. Tests the dead flag on the local player drawable and branches to the save request if alive."
     }
   ],
   "data": [

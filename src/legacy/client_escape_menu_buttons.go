@@ -35,7 +35,7 @@ func handleEscapeMenuButton_445840(root *gui.Window, event int, control *gui.Win
 				func() { LoadCoopAutosave_445B40() }, func() { SetCoopPaused_413A00(0) })
 		}
 	case 9002:
-		if quitMenuCanAutoSave445830() {
+		if canAutoSaveFromEscapeMenu_445A81() {
 			ToggleEscapeMenu_445C40()
 			if noxflags.HasGame(noxflags.GameModeCoop) {
 				SetCoopSaveSlotName_4DB130("AUTOSAVE")

@@ -12,7 +12,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func TestQuitMenuAutoSaveUsesNativePlayerPointer445830(t *testing.T) {
+func TestEscapeMenuAutoSaveUsesNativePlayerPointer445A81(t *testing.T) {
 	playerSlot := memmap.PtrPtr(0x852978, 8)
 	oldPlayer := *playerSlot
 	t.Cleanup(func() { *playerSlot = oldPlayer })
@@ -26,17 +26,17 @@ func TestQuitMenuAutoSaveUsesNativePlayerPointer445830(t *testing.T) {
 	}
 
 	*playerSlot = unsafe.Pointer(player)
-	if !quitMenuCanAutoSave445830() {
+	if !canAutoSaveFromEscapeMenu_445A81() {
 		t.Fatal("living player should be allowed to use AutoSave")
 	}
 
 	player.ObjFlags |= object.FlagDead
-	if quitMenuCanAutoSave445830() {
+	if canAutoSaveFromEscapeMenu_445A81() {
 		t.Fatal("dead player should not be allowed to use AutoSave")
 	}
 
 	*playerSlot = nil
-	if quitMenuCanAutoSave445830() {
+	if canAutoSaveFromEscapeMenu_445A81() {
 		t.Fatal("missing player should not be allowed to use AutoSave")
 	}
 	runtime.KeepAlive(player)

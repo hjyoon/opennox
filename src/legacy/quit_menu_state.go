@@ -3,6 +3,7 @@ package legacy
 import (
 	"image"
 
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
 
 	"github.com/opennox/opennox/v1/client/gui"
@@ -30,9 +31,11 @@ func EscapeMenuVisible_446360() int {
 	return 0
 }
 
-func quitMenuCanAutoSave445830() bool {
+// canAutoSaveFromEscapeMenu_445A81 is the player predicate in the original
+// AutoSave button branch. Go also handles an unavailable local drawable.
+func canAutoSaveFromEscapeMenu_445A81() bool {
 	local := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
-	return local != nil && local.ObjFlags&0x8000 == 0
+	return local != nil && !local.ObjFlags.Has(object.FlagDead)
 }
 
 func setEscapeMenuText(win *gui.Window, id strman.ID) {

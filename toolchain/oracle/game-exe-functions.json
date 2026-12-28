@@ -16280,6 +16280,13 @@
       "direct_call_site": "0x0047384A"
     },
     {
+      "name": "CompareCampaignSaveSlots_46CCD0",
+      "address": "0x0046CCD0",
+      "size": 158,
+      "sha256": "e66e2dd8d2c38da3ebaa42ec4e10cb9bfa276d0707ba3eb79853bdb6b0ab68a1",
+      "purpose": "Compare two campaign save records by slot number after checking the first slot for AUTOSAVE."
+    },
+    {
       "name": "CampaignSaveSlotTextColor_46CD70",
       "address": "0x0046CD70",
       "size": 72,
@@ -33702,6 +33709,21 @@
       "sha256": "63cf5fa681b39997bbbe259aef85e2444a45c95f61e8e84543f432063de62202",
       "purpose": "Extract the eight-character slot name from the parent portion of a save path.",
       "direct_call_site": "0x0046CB03"
+    },
+    {
+      "name": "ReadSaveSlotNumberBeforeLastPathSeparator_4DC9B0",
+      "address": "0x004DC9B0",
+      "size": 75,
+      "sha256": "fefc596fff04b8474165eabccd4a2f16ef562fca0a24e97bcfc7f22dc48a8c0f",
+      "purpose": "Parse the four bytes preceding the last backslash as a decimal slot number.",
+      "direct_call_site": "0x0046CD35"
+    },
+    {
+      "name": "FindNextNumberedCampaignSaveSlot_4DCA00",
+      "address": "0x004DCA00",
+      "size": 463,
+      "sha256": "50841734e185bde91b7b709de6678b51aee1fef7cd2d817cfd0356df01dbed24",
+      "purpose": "Scan save directories containing Player.plr, restore the working directory, and return the next numbered slot up to 9999."
     },
     {
       "name": "SetCoopSaveHeaderBit8_4DCBD0",
@@ -94686,6 +94708,115 @@
       "size": 4,
       "sha256": "623151e5f102bb8705465d884f3a23a4745c5439033acb4d8e7bc3bcd3af93bb",
       "purpose": "Initialize the default screenshot path prefix."
+    },
+    {
+      "name": "campaignSaveRoutineAlignment_46CD6E",
+      "address": "0x0046CD6E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "NOP alignment between verified campaign save routines.",
+      "executable_section": true
+    },
+    {
+      "name": "campaignSaveRoutineAlignment_4DC9A5",
+      "address": "0x004DC9A5",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment between verified campaign save routines.",
+      "executable_section": true
+    },
+    {
+      "name": "campaignSaveRoutineAlignment_4DC9FB",
+      "address": "0x004DC9FB",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment between verified campaign save routines.",
+      "executable_section": true
+    },
+    {
+      "name": "campaignSaveRoutineAlignment_4DCBCF",
+      "address": "0x004DCBCF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between verified campaign save routines.",
+      "executable_section": true
+    },
+    {
+      "name": "saveComparisonFirstAutosaveName_5AA1BC",
+      "address": "0x005AA1BC",
+      "size": 9,
+      "sha256": "560e007942fdb4b649c3740bbafdc74848610ad149fe0cdab5b06bc97104079d",
+      "purpose": "Identify AUTOSAVE in the first name comparison."
+    },
+    {
+      "name": "saveComparisonSecondAutosaveName_5AA1C8",
+      "address": "0x005AA1C8",
+      "size": 9,
+      "sha256": "560e007942fdb4b649c3740bbafdc74848610ad149fe0cdab5b06bc97104079d",
+      "purpose": "Identify AUTOSAVE in the second name comparison."
+    },
+    {
+      "name": "campaignSaveDirectoryFormat_5B7D08",
+      "address": "0x005B7D08",
+      "size": 9,
+      "sha256": "9c2441452bcd08a5e549b6f11b9d9c53ecbe2ab4b38466b5197cda0451903b2d",
+      "purpose": "Format the save directory within the data root."
+    },
+    {
+      "name": "campaignSaveDirectoryWildcard_5B7D14",
+      "address": "0x005B7D14",
+      "size": 2,
+      "sha256": "17d5f5a33ab5f6aed0395d2bc0a4e5df61d92441ea8d77b0952c01bc8aa8bde0",
+      "purpose": "Enumerate all entries in the save directory."
+    },
+    {
+      "name": "firstSaveFolderParentEntry_5B7D18",
+      "address": "0x005B7D18",
+      "size": 3,
+      "sha256": "ef9ba28d7b5c17382a42415ce768c3a91d487b12b9537689bca84932bb3f2fca",
+      "purpose": "Skip the parent directory in the first enumeration result."
+    },
+    {
+      "name": "firstSaveFolderCurrentEntry_5B7D1C",
+      "address": "0x005B7D1C",
+      "size": 2,
+      "sha256": "075d3ddf5a3a826e13a92288e853bc4b2cb17fb05367ae865f401a4bb11f05ce",
+      "purpose": "Skip the current directory in the first enumeration result."
+    },
+    {
+      "name": "firstEnumeratedSavePlayerPathFormat_5B7D20",
+      "address": "0x005B7D20",
+      "size": 16,
+      "sha256": "2fa39d4e09c6a1398fc310bdf65eadf1fe6b901c66adc1cab86f2a33beccc2bf",
+      "purpose": "Format the first enumerated Player.plr path."
+    },
+    {
+      "name": "nextSaveFolderParentEntry_5B7D30",
+      "address": "0x005B7D30",
+      "size": 3,
+      "sha256": "ef9ba28d7b5c17382a42415ce768c3a91d487b12b9537689bca84932bb3f2fca",
+      "purpose": "Skip the parent directory in follow-up enumeration results."
+    },
+    {
+      "name": "nextSaveFolderCurrentEntry_5B7D34",
+      "address": "0x005B7D34",
+      "size": 2,
+      "sha256": "075d3ddf5a3a826e13a92288e853bc4b2cb17fb05367ae865f401a4bb11f05ce",
+      "purpose": "Skip the current directory in follow-up enumeration results."
+    },
+    {
+      "name": "nextEnumeratedSavePlayerPathFormat_5B7D38",
+      "address": "0x005B7D38",
+      "size": 16,
+      "sha256": "2fa39d4e09c6a1398fc310bdf65eadf1fe6b901c66adc1cab86f2a33beccc2bf",
+      "purpose": "Format a follow-up enumerated Player.plr path."
+    },
+    {
+      "name": "nextCampaignSaveSlotNameFormat_5B7D48",
+      "address": "0x005B7D48",
+      "size": 9,
+      "sha256": "f30d5f8b231f2c6faad2a38e5178297c85bdfda4f0de252b089b474e94ea752a",
+      "purpose": "Format the selected numbered save directory."
     }
   ],
   "jump_continuations": [

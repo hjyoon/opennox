@@ -2593,6 +2593,86 @@
       "direct_call_site": "0x00420876"
     },
     {
+      "name": "readExecutableLabelForLegalSplash_4145F0",
+      "address": "0x004145F0",
+      "size": 150,
+      "sha256": "7e314fbc8ebe6fbfff5ec5887e2494d7c74d74c5e124dc34a946c667760d6f3a",
+      "purpose": "Read the original label metadata from the current Windows executable for the legal splash.",
+      "direct_call_site": "0x004CC59F"
+    },
+    {
+      "name": "collectWindowsStartupCheckFlags_414690",
+      "address": "0x00414690",
+      "size": 331,
+      "sha256": "bfc5160354515fa1d6115ce74a85a0e3f2745b28e5f93008abb6819efc4b2859",
+      "purpose": "Combine calendar, executable metadata and installation checks into the Windows startup status word.",
+      "direct_call_site": "0x0044521F"
+    },
+    {
+      "name": "postWindowsStartupCheckMessage_4147E0",
+      "address": "0x004147E0",
+      "size": 28,
+      "sha256": "666ff8f7afa4c119b213575abb4775ae8a7a3fd9008e442cb1de64cbabbb36a1",
+      "purpose": "Post the startup status message with the original Win32 local-time thunk.",
+      "direct_call_site": "0x00401663"
+    },
+    {
+      "name": "showWindowsStartupStatusDialog_414800",
+      "address": "0x00414800",
+      "size": 195,
+      "sha256": "5c52c5fa04001c9f8c6dddf1062bc5e6f9a6fc38edba43a0e31e9b7dc77667ce",
+      "purpose": "Format and show the Windows startup status dialog when the status word is set.",
+      "direct_call_site": "0x00445227"
+    },
+    {
+      "name": "computeWindowsStartupExecutableFingerprint_4148D0",
+      "address": "0x004148D0",
+      "size": 194,
+      "sha256": "7e9809505aa13f3b11a96a610955f56aa53b356fb65208383362650f5ffef3f2",
+      "purpose": "Read the Windows executable and compute the value compared with its startup metadata.",
+      "direct_call_site": "0x00414738"
+    },
+    {
+      "name": "readWindowsStartupCheckMetadata_4149A0",
+      "address": "0x004149A0",
+      "size": 149,
+      "sha256": "8da73cfebf1a010ea62a2e53869af5c7d3c2280e30809de2b8a06496b50d6fdf",
+      "purpose": "Open the executable and read the three fields used by the Windows startup check.",
+      "direct_call_site": "0x004146F7"
+    },
+    {
+      "name": "queryWindowsStartupRegistryValue_414A40",
+      "address": "0x00414A40",
+      "size": 78,
+      "sha256": "5853519f45b144d2b9b0d06b2195298552a1f0ade8f7838dcb1895a6c3acbeef",
+      "purpose": "Open the supplied Windows registry key, query the startup value, and close the key.",
+      "direct_call_site": "0x00414799"
+    },
+    {
+      "name": "writeWindowsStartupRegistryValue_414A90",
+      "address": "0x00414A90",
+      "size": 104,
+      "sha256": "6a64f5cd3549707bbd161bf2f33f87f991dc9081bd6cec2ee77b7030f3b68cce",
+      "purpose": "Open or create the supplied Windows startup registry key, store the value, and close it.",
+      "direct_call_site": "0x004147CA"
+    },
+    {
+      "name": "convertReversedWindowsStartupMessageText_414B00",
+      "address": "0x00414B00",
+      "size": 43,
+      "sha256": "99f60d0d6a50eb2697484e037c2c4ce7dce470c9073803a6ac7148fb79aa9409",
+      "purpose": "Convert the wide startup message text to a bounded narrow string and reverse its character order.",
+      "direct_call_site": "0x00414762"
+    },
+    {
+      "name": "formatLegalSplashExecutableLabel_414B30",
+      "address": "0x00414B30",
+      "size": 107,
+      "sha256": "1e5e2b30cc3189b23e3f72ad11a76a8a1efbe41575e573dccd40277f4e13d42c",
+      "purpose": "Format the label for the legal splash from the executable metadata read by 004145F0.",
+      "direct_call_site": "0x00414667"
+    },
+    {
       "name": "SightRayOffsetY_414BD0",
       "address": "0x00414BD0",
       "size": 115,
@@ -72409,6 +72489,13 @@
       "direct_call_site": "0x0057F644"
     },
     {
+      "name": "callWindowsGetLocalTime_56E0F8",
+      "address": "0x0056E0F8",
+      "size": 6,
+      "sha256": "1718969a5b9cba8fcda37ad71e07ec60bb7023148079db0af5ff40c5b8cc94d9",
+      "purpose": "Forward the local calendar-time callback through the Win32 import table."
+    },
+    {
       "name": "CallDirectDrawCreate_56E0FE",
       "address": "0x0056E0FE",
       "size": 6,
@@ -74470,6 +74557,13 @@
       "size": 9,
       "sha256": "772d52a6dc20dd2df7583b6a8147bbd296b2e90624bb6021989d24e95c181760",
       "purpose": "Seed the C runtime random-number generator with the fixed value 0xC and restore the argument stack."
+    },
+    {
+      "name": "parseWindowsStartupWindowArguments_401B20",
+      "address": "0x00401B20",
+      "size": 334,
+      "sha256": "51ca308b6061570705194e4ecc806c2bf94f24e7ffcea6ce77d3acd49f05e10a",
+      "purpose": "Read the raw Windows command line, apply the original window, small-window and minimize options, and collect the other arguments."
     },
     {
       "name": "RunWindowsGameApplication_401C70",
@@ -83871,6 +83965,14 @@
       "sha256": "d27c58bbd41c2f67b1be2a388d254846d22bb61509d8895a44de60b16b263bf4",
       "purpose": "Calls the OS COM uninitializer if the application owns a COM initialization and clears its ownership word.",
       "direct_call_site": "0x00401AC1"
+    },
+    {
+      "name": "applyInstalledWestwoodJoinIdentity_40E0D0",
+      "address": "0x0040E0D0",
+      "size": 387,
+      "sha256": "674702f7d7894c24b7d133261a606bdd0b5597f388bc953aabcce4f167698d4d",
+      "purpose": "Use the registered Windows installation directory and local Westwood installation data to prepare the existing join identifier buffer.",
+      "direct_call_site": "0x00435B2A"
     },
     {
       "name": "subscribeWestwoodCOMEvents_40E260",

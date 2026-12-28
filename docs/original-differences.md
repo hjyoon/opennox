@@ -2078,3 +2078,8 @@
 
 - 콘솔 배경의 `00450EDA`는 `0x80000000`을 배경 없음으로 처리한다. 원본 실행에서 투명 비트와 RGB 값이 함께 든 `0x80010001`은 배경이 있는 것으로 처리했다. 현재 Go는 배경색의 알파가 0이면 배경 그리기를 건너뛴다. 기본 검은색 콘솔과 별도로 이 입력의 차이를 기록한다. [콘솔 배경 처리](../src/gui_console.go#L155) · [색상 변환](../src/third_party/opennox-libs/color/rgba5551.go#L98)
 - 원본 `0040B9F8`–`0040BA03`은 마지막 송신의 90번째 틱을 지난 뒤 재시도한다. 현재 Go는 틱을 시간으로 환산해 3초를 지난 뒤 재시도한다. 기본 30 Hz의 기준은 일치하며, 틱레이트가 바뀌면 환산 기준이 달라진다. 송신 슬롯마다 한 번에 두 블록을 검사하고 재시도 한도를 20회로 적용하는 조건도 확인했다. [Go 송신 루프](../src/third_party/opennox-libs/noxnet/netxfer/send.go#L151) · [프레임 시각 환산](../src/server/server.go#L278)
+
+### 2026-12-28 엔딩 영상 재생과 포터블 리비전
+
+- G13의 전체 재생은 `b7595b82e`에서 Go 1.27.5 Pure Go, 헤드리스 전체 화면과 무음 OpenAL로 검증했다. 전사·마법사·소환술사가 각각 857·1,460·1,961프레임을 제출한 뒤 크레딧 완료와 메인 메뉴 복귀를 확인했다. 원본 x86의 직업별 전체 화면·창 모드·파일 누락 분기 9건과 현재 Go의 화면 모드 전환 회귀도 재확인했다. 정상 헤쿠바 처치 경로 비교는 Q02에 남아 있다. [원본 실행 검증](../toolchain/oracle/README.md#직업별-엔딩-영상과-크레딧) · [Go 회귀](../src/video_movie_skip_input_4b0610_test.go)
+- 이 Mac의 포터블 디렉터리와 ZIP의 macOS·Linux·Windows 실행 파일은 플랫폼별로 바이트 단위로 일치하며 모두 리비전 `6b6865f58`이다. 이 리비전은 G676의 Shift·창 모드 생략 조건 복원과 전체 화면 보정 이전 빌드다. 그 시점의 `DrawGeneral`은 `-nodraw`에서만 재생을 생략한다. 디렉터리와 ZIP 양쪽의 세 엔딩 VQA는 원본 설치본과 SHA-256이 일치한다. [창 모드·Shift 조건 복원](https://github.com/hjyoon/opennox/commit/c28b6a2a7) · [전체 화면 보정](https://github.com/hjyoon/opennox/commit/131d6258c)

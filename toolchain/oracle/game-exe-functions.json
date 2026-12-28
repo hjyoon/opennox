@@ -10202,6 +10202,20 @@
       "direct_call_site": "0x0040A014"
     },
     {
+      "name": "consoleLock_440D80",
+      "address": "0x00440D80",
+      "size": 67,
+      "sha256": "3a9acdd61090b165e066fefa59be5af8a0038523464c45a224457e97d5583199",
+      "purpose": "Locks the local console and displays its confirmation."
+    },
+    {
+      "name": "consoleUnlock_440DD0",
+      "address": "0x00440DD0",
+      "size": 54,
+      "sha256": "b03719a16272d4b3eb5024491badb5314b4500afeb32a41b185ca69e4e82317b",
+      "purpose": "Clears the local console lock and displays its confirmation."
+    },
+    {
       "name": "consoleSetSysopPassword_440E10",
       "address": "0x00440E10",
       "size": 66,
@@ -10229,6 +10243,21 @@
       "size": 74,
       "sha256": "92097d22cd936b69a268c6b07fc54ebaeb5212e46fcd92ab02c6eed1179b4d52",
       "purpose": "Finds the requested key and clears the stored macro text."
+    },
+    {
+      "name": "consoleBroadcast_440B50",
+      "address": "0x00440B50",
+      "size": 102,
+      "sha256": "2a750bd21cea11990ab274f299c3460784154458a3e661ce1ef1676394163128",
+      "purpose": "Formats the broadcast command and forwards it to the game's console command path."
+    },
+    {
+      "name": "formatConsoleForwardingArguments_440BC0",
+      "address": "0x00440BC0",
+      "size": 203,
+      "sha256": "dd90bb21d01d393875c9e46eaa9d6e6cc9caa37f9f7b74a4553f36e69ac9aaa1",
+      "purpose": "Builds the argument string used by the original broadcast and watch commands.",
+      "direct_call_site": "0x00440B78"
     },
     {
       "name": "consoleSendChat_440C90",
@@ -10463,6 +10492,13 @@
       "purpose": "Stops console and file diagnostic logging for the parameterless log stop command."
     },
     {
+      "name": "consoleLoadMap_441910",
+      "address": "0x00441910",
+      "size": 636,
+      "sha256": "b79322e6fb26f2cb06c322dcf50f21f59d17f4ea860ba52c977113fde7b3112a",
+      "purpose": "Checks the selected map against game settings and prepares the original map transition."
+    },
+    {
       "name": "listConsoleCommandHelp_441B90",
       "address": "0x00441B90",
       "size": 93,
@@ -10603,6 +10639,13 @@
       "size": 102,
       "sha256": "cd9bad749f082fc177d2bb6150e43168c30f01cc8f2e378375cb34e7449bb99a",
       "purpose": "Reports the observer request and dispatches it on the local host or forwards it to the game host."
+    },
+    {
+      "name": "consoleWatch_442210",
+      "address": "0x00442210",
+      "size": 192,
+      "sha256": "2c7c8e276472d85ebb253915608e5c566cd8ce6856f923b3f83391c5c6432406",
+      "purpose": "Routes the watch command to the game host or applies it through the local host command path."
     },
     {
       "name": "consoleSetGamma_4422D0",
@@ -10808,6 +10851,13 @@
       "purpose": "Prints the unavailable command notice for allow IP."
     },
     {
+      "name": "consoleKick_4432B0",
+      "address": "0x004432B0",
+      "size": 194,
+      "sha256": "3f6785d5686e1206a693a2704b3c8dfdbeaa983437076fda7ad1cb8a76787f68",
+      "purpose": "Resolves the targeted player and uses the Quest or ordinary disconnect routine."
+    },
+    {
       "name": "consoleSetPlayers_443380",
       "address": "0x00443380",
       "size": 127,
@@ -10862,6 +10912,49 @@
       "size": 11,
       "sha256": "81fe91cb618ef3e2315abbdce80f299685b57b720e489fb114f9c418dd84a76b",
       "purpose": "Open the video options menu. The original menu vidopt registration points here at 0059EA5C."
+    },
+    {
+      "name": "consoleUnmute_443610",
+      "address": "0x00443610",
+      "size": 203,
+      "sha256": "42728958711cf701d6da0d9cdcff4c8e7efcefc2b86063b1b9bd636321832dbd",
+      "purpose": "Dispatches the individual or host-wide unmute action for the supplied player name."
+    },
+    {
+      "name": "consoleMute_4436E0",
+      "address": "0x004436E0",
+      "size": 203,
+      "sha256": "6e44da24e1a904659ceab60e795d05ab43f010964927b3dc172970aaa20dc55f",
+      "purpose": "Dispatches the individual or host-wide mute action for the supplied player name."
+    },
+    {
+      "name": "consoleRequestServerCommand_4437B0",
+      "address": "0x004437B0",
+      "size": 89,
+      "sha256": "8cad5aa47bcee073669b84c1b4e09d2ba9ff2b198a23ccfdea0039b8c006a3c7",
+      "purpose": "Submits the supplied console command through the server command channel."
+    },
+    {
+      "name": "consoleExecuteRuleFile_443810",
+      "address": "0x00443810",
+      "size": 144,
+      "sha256": "299dd2ad2ab0ec181a3a8734aa0c13aadb918a6f1b6e066d3f3bfeff4b156728",
+      "purpose": "Prepares the requested rule-file name and invokes the console rule-file reader."
+    },
+    {
+      "name": "executeConsoleRuleFile_4438A0",
+      "address": "0x004438A0",
+      "size": 257,
+      "sha256": "16a6d23322b0276bf3d707732ffbb51553133d3312a80ff7896ce295363066c6",
+      "purpose": "Reads a rule file line by line and passes its command text through the original console dispatcher.",
+      "direct_call_site": "0x0044388C"
+    },
+    {
+      "name": "consoleRequestOperatorLogin_4439B0",
+      "address": "0x004439B0",
+      "size": 108,
+      "sha256": "4be0c8b2779bbe206302209d1e544f611fa77b93e4782ef91143a6ad0ccec377",
+      "purpose": "Prompts for an operator login or submits an existing login request."
     },
     {
       "name": "DispatchParsedConsoleCommand_443A20",
@@ -61197,11 +61290,27 @@
       "purpose": "the exact nine NOP bytes separating waypoint connection-flag testing from the next routine at 00579F00"
     },
     {
+      "name": "mutePlayerForLocalClient_57A080",
+      "address": "0x0057A080",
+      "size": 64,
+      "sha256": "7b82fb4e4113f4b33d24b39998cc0ed53bf2fbf4d3ce78f3e680e9563d350e02",
+      "purpose": "Sets the caller's local mute status for a named eligible player.",
+      "direct_call_site": "0x00443752"
+    },
+    {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_57A0AF",
       "address": "0x0057A0AF",
       "size": 5,
       "sha256": "9a4c473eedeb04fa4f0628d706972227f3a87bacd688e3d91fbd60cb083f11c2",
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
+    },
+    {
+      "name": "mutePlayerForChatParticipants_57A0C0",
+      "address": "0x0057A0C0",
+      "size": 41,
+      "sha256": "f69ef6f3ac9ab3a1911b324e6382df66f0d78b6f9334ed4b5bfd246afbaf3a3d",
+      "purpose": "Sets the host-wide mute status for the named player.",
+      "direct_call_site": "0x0044373D"
     },
     {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_57A0D8",
@@ -61211,11 +61320,27 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
     },
     {
+      "name": "unmutePlayerForLocalClient_57A0F0",
+      "address": "0x0057A0F0",
+      "size": 55,
+      "sha256": "359fae073d26ea0af7de5440c3a5ac46d1149f00b3c7e24b8e34216a88f28f01",
+      "purpose": "Clears the caller's local mute status for the named player.",
+      "direct_call_site": "0x00443682"
+    },
+    {
       "name": "nox_xxx_playerUnsetStatus_417530_call_57A116",
       "address": "0x0057A116",
       "size": 5,
       "sha256": "433d6a7a7ee7d391c2d2da6d93c3b97e9b950ec99e3fd0fe989d55ccde704267",
       "purpose": "the exact decoded direct rel32 call instruction targeting player status removal at 00417530"
+    },
+    {
+      "name": "unmutePlayerForChatParticipants_57A130",
+      "address": "0x0057A130",
+      "size": 41,
+      "sha256": "e567c6c56254173ed1899de2b3426fb8ea5e13618627baba340710470d9cf76e",
+      "purpose": "Clears the host-wide mute status for the named player.",
+      "direct_call_site": "0x0044366D"
     },
     {
       "name": "nox_xxx_playerUnsetStatus_417530_call_57A148",
@@ -65786,6 +65911,13 @@
       "size": 131,
       "sha256": "449c2ba599f65863b94c28314843d64e3ddaea87d37a4dc3502cc262d3892e39",
       "purpose": "PE32 file offset 0x1D6E52. Flushes the recipient, restores the full timestamp and player anchor, and retries the pending record."
+    },
+    {
+      "name": "finishConsoleMapLoad_980EDA",
+      "address": "0x00980EDA",
+      "size": 15,
+      "sha256": "fcb6b20f98362b926b5c41e2ec16be795f0ba601f69a0ef517fb32fb4c44f904",
+      "purpose": "Returns from the handled map-load command with its original saved registers and stack frame."
     },
     {
       "name": "optimusResetClientNPCBank_980EEE",
@@ -93642,6 +93774,14 @@
     }
   ],
   "jump_continuations": [
+    {
+      "name": "returnFromConsoleMapLoadInExistingFrame_980EDA",
+      "address": "0x00980EDA",
+      "sites": [
+        "0x00441A02"
+      ],
+      "purpose": "Returns from map load with the console handler's original saved registers and stack layout."
+    },
     {
       "name": "enterConsoleTeamGuardWithModeSelector_980E30",
       "address": "0x00980E30",

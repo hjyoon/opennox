@@ -172,12 +172,12 @@ var (
 			{Token: "vidopt", HelpID: "menuvidopthelp", Flags: console.ClientServer, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleMenuVideoOptions)},
 			{Token: "options", HelpID: "menuoptionshelp", Flags: console.ClientServer, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleMenuServerOptions)},
 		}},
-		{Token: "mute", HelpID: "mutehelp", Flags: console.ClientServer, Func: consoleMute},
+		{Token: "mute", HelpID: "mutehelp", Flags: console.ClientServer, Func: consoleMute_4436E0},
 		{Token: "quit", HelpID: "quithelp", Flags: console.ClientServer, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 			requestClientQuit_4460C0()
 			return true
 		}},
-		{Token: "unmute", HelpID: "unmutehelp", Flags: console.ClientServer, Func: consoleUnmute},
+		{Token: "unmute", HelpID: "unmutehelp", Flags: console.ClientServer, Func: consoleUnmute_443610},
 		{Token: "window", HelpID: "windowhelp", Flags: console.ClientServer, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleWindow)},
 	}
 )

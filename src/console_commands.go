@@ -238,11 +238,11 @@ func consoleChangeMute(ctx context.Context, c *console.Console, args []string, m
 	return true
 }
 
-func consoleMute(ctx context.Context, c *console.Console, args []string) bool {
+func consoleMute_4436E0(ctx context.Context, c *console.Console, args []string) bool {
 	return consoleChangeMute(ctx, c, args, true)
 }
 
-func consoleUnmute(ctx context.Context, c *console.Console, args []string) bool {
+func consoleUnmute_443610(ctx context.Context, c *console.Console, args []string) bool {
 	return consoleChangeMute(ctx, c, args, false)
 }
 

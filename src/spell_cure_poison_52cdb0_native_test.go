@@ -48,7 +48,7 @@ func TestCurePoisonGameAndLegacyNativeState52CDB0(t *testing.T) {
 					*target = server.Object{HealthData: health, PoisonLevel: 3, StatusTimer: 1234, ObjFlags: flags}
 					*arg = server.SpellAcceptArg{Obj: target, Pos: types.Ptf(-1000, 2000)}
 					wantArg := *arg
-					selector := castCurePoison
+					selector := castCurePoison_52CDB0
 					if route == "legacy" {
 						selector = legacy.Nox_xxx_castCurePoison_52CDB0
 					}
@@ -66,7 +66,7 @@ func TestCurePoisonGameAndLegacyNativeState52CDB0(t *testing.T) {
 		}
 	}
 	*arg = server.SpellAcceptArg{Pos: types.Ptf(-1000, 2000)}
-	if got := castCurePoison(spell.SPELL_CURE_POISON, target, other, other, arg, 3); got != 0 ||
+	if got := castCurePoison_52CDB0(spell.SPELL_CURE_POISON, target, other, other, arg, 3); got != 0 ||
 		arg.Obj != nil || arg.Pos != types.Ptf(-1000, 2000) {
 		t.Fatalf("nil game target result/arg=%d/%+v", got, arg)
 	}
@@ -81,5 +81,5 @@ func TestCurePoisonGameRequiredAcceptancePointer52CDB0(t *testing.T) {
 			t.Fatal("required acceptance pointer no longer faults at its first load")
 		}
 	}()
-	castCurePoison(spell.SPELL_CURE_POISON, nil, nil, nil, nil, 3)
+	castCurePoison_52CDB0(spell.SPELL_CURE_POISON, nil, nil, nil, nil, 3)
 }

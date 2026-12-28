@@ -55,7 +55,7 @@ func curePoison52CDB0[O comparable](
 	return 1
 }
 
-func castCurePoison(
+func castCurePoison_52CDB0(
 	spellID spell.ID,
 	caster, _, _ *server.Object,
 	arg *server.SpellAcceptArg,

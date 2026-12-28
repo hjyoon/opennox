@@ -52,6 +52,24 @@ UI_ANIMATION_CALLBACK_STORES = {
     0x45B930: (0x45B943, 0x45B975, "417623415fab206837f006c35236e98bf0325debd89f65bd30065181d667e8a4",
                ((0x45B95F, 0), (0x45B96F, 0))),
 }
+# The stock spell selector has one shared immediate-effect call and
+# duration branches that push three optional lifecycle callbacks.
+SPELL_ACCEPT_START = 0x4FD400
+SPELL_ACCEPT_END = 0x4FDA45
+SPELL_ACCEPT_HASH = "4146a8bb983a3fce043dfeb5533bcb9ac13725384350f4fe3d2c864bb19a55d9"
+SPELL_ACCEPT_SWITCH = 0x4FD4A9
+SPELL_ACCEPT_JUMP_TABLE = 0x4FDA48
+SPELL_ACCEPT_INSTANT_SETUP = 0x4FDA0B
+SPELL_DURATION_CALLBACK_PUSHES = (
+    0x4FD4E1, 0x4FD527, 0x4FD53F, 0x4FD544, 0x4FD570, 0x4FD575, 0x4FD57A,
+    0x4FD594, 0x4FD599, 0x4FD59E, 0x4FD6DB, 0x4FD6E0, 0x4FD6E5, 0x4FD745,
+    0x4FD74A, 0x4FD74F, 0x4FD763, 0x4FD768, 0x4FD76D, 0x4FD79D, 0x4FD7A2,
+    0x4FD7A7, 0x4FD7D7, 0x4FD7DC, 0x4FD7F2, 0x4FD7F7, 0x4FD81B, 0x4FD820,
+    0x4FD846, 0x4FD84B, 0x4FD85F, 0x4FD864, 0x4FD869, 0x4FD88B, 0x4FD890,
+    0x4FD895, 0x4FD8B9, 0x4FD8BE, 0x4FD8C3, 0x4FD8E7, 0x4FD8EC, 0x4FD8F1,
+    0x4FD91F, 0x4FD924, 0x4FD929, 0x4FD949, 0x4FD950, 0x4FD974, 0x4FD9BB,
+    0x4FD9C0, 0x4FD9C5, 0x4FD9E1, 0x4FD9E6,
+)
 # The voice reset installs refill, restart and completion procedures.
 AUDIO_VOICE_CALLBACK_WINDOWS = {
     0x4BD7C0: (0x4BD7EB, "190c4453acb66acf323d26e4108af5a37d079be26a832d602f2035cba874ef55",
@@ -1142,6 +1160,28 @@ class EntrySearch:
                     not dest.mem.segment and dest.mem.disp == offset and source.type == X86_OP_IMM):
                 self.add_entry(source.imm & 0xFFFFFFFF, kind, site)
 
+    def record_spell_accept_callbacks(self, start, end, reached):
+        if (start, end) != (SPELL_ACCEPT_START, SPELL_ACCEPT_END) or SPELL_ACCEPT_SWITCH not in self.switches:
+            return
+        destinations = self.sealed_tables.get(SPELL_ACCEPT_JUMP_TABLE, ())
+        code = self.image.read(start, end - start)
+        if len(destinations) != 78 or code is None or hashlib.sha256(code).hexdigest() != SPELL_ACCEPT_HASH:
+            return
+        for entry in destinations:
+            load = reached.get(entry)
+            if load is None or load.size != 5 or load.bytes[0] != 0xB8:
+                continue
+            following = entry + load.size
+            if following != SPELL_ACCEPT_INSTANT_SETUP:
+                jump = reached.get(following)
+                if jump is None or jump.mnemonic != "jmp" or immediate(jump) != SPELL_ACCEPT_INSTANT_SETUP:
+                    continue
+            self.add_entry(load.operands[1].imm & 0xFFFFFFFF, "instant_spell_callbacks", entry)
+        for site in SPELL_DURATION_CALLBACK_PUSHES:
+            push = reached.get(site)
+            if push is not None and push.bytes[0] == 0x68:
+                self.add_entry(immediate(push), "duration_spell_callbacks", site)
+
     def vqa_installation_report(self, kind):
         return {
             address(site): {"offset": offset, "target": address(target)}
@@ -1375,6 +1415,7 @@ class EntrySearch:
                     self.indirect_slots.update(sources)
 
         self.record_vqa_buffer_allocator_calls(start, end, reached)
+        self.record_spell_accept_callbacks(start, end, reached)
         if audio_installation := AUDIO_VOICE_CALLBACK_WINDOWS.get(start):
             self.add_verified_callback_stores("audio_voice_callbacks", start, *audio_installation, reached)
         if ui_installation := UI_ANIMATION_CALLBACK_STORES.get(start):
@@ -1534,6 +1575,8 @@ def main():
         print(f"Verified {section['name']} bytes: {section['verified_bytes']}/{section['bytes']}")
     print(f"Spatial callback addresses: {sum('spatial_callbacks' in row['references'] for row in entries)}")
     print(f"Comparator callback addresses: {sum('comparison_callbacks' in row['references'] for row in entries)}")
+    print(f"Instant spell callback addresses: {sum('instant_spell_callbacks' in row['references'] for row in entries)}")
+    print(f"Duration spell callback addresses: {sum('duration_spell_callbacks' in row['references'] for row in entries)}")
     print(f"Plasma segment callback addresses: {sum('plasma_segment_callbacks' in row['references'] for row in entries)}")
     print(f"Menu animation callback addresses: {sum('menu_animation_callbacks' in row['references'] for row in entries)}")
     print(f"Audio voice callback addresses: {sum('audio_voice_callbacks' in row['references'] for row in entries)}")

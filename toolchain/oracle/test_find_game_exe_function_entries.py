@@ -147,6 +147,43 @@ class IndexedCallbackTableTest(unittest.TestCase):
                     self.assertEqual(unregistered["indexed_callback_calls"], {})
 
 
+class SpellAcceptCallbackTest(unittest.TestCase):
+    def test_requires_verified_switch_and_code_for_both_callback_routes(self):
+        base = 0x402000
+        immediate_effect, duration_effect = base + 0x100, base + 0x110
+        code = (b"\xb8" + struct.pack("<I", immediate_effect) + b"\xeb\x06" +
+                b"\x68" + struct.pack("<I", duration_effect) + b"\x90\xc3")
+        expected = {
+            immediate_effect: {"instant_spell_callbacks": {base}},
+            duration_effect: {"duration_spell_callbacks": {base + 7}},
+        }
+        for scenario, effects in (
+            ("verified", expected),
+            ("unknown switch", {}),
+            ("changed code", {}),
+            ("other tail", {duration_effect: expected[duration_effect]}),
+        ):
+            with self.subTest(scenario=scenario):
+                source = code if scenario != "changed code" else code[:-1] + b"\xcc"
+                search = finder["EntrySearch"](CodeImage(base, source), {"functions": [], "data": []})
+                if scenario != "unknown switch":
+                    search.switches.add(base - 4)
+                search.sealed_tables[base + 0x800] = (base,) * 78
+                proof = {
+                    "SPELL_ACCEPT_START": base,
+                    "SPELL_ACCEPT_END": base + len(code),
+                    "SPELL_ACCEPT_HASH": hashlib.sha256(code).hexdigest(),
+                    "SPELL_ACCEPT_SWITCH": base - 4,
+                    "SPELL_ACCEPT_JUMP_TABLE": base + 0x800,
+                    "SPELL_ACCEPT_INSTANT_SETUP": base + (12 if scenario == "other tail" else 13),
+                    "SPELL_DURATION_CALLBACK_PUSHES": (base + 7,),
+                }
+                reached = {base + offset: search.instruction(base + offset) for offset in (0, 5, 7, 12, 13)}
+                with patch.dict(search.record_spell_accept_callbacks.__func__.__globals__, proof):
+                    search.record_spell_accept_callbacks(base, base + len(code), reached)
+                self.assertEqual({va: dict(refs) for va, refs in search.entries.items() if va != base}, effects)
+
+
 class ExecutableSectionCoverageTest(unittest.TestCase):
     def test_overlapping_code_and_executable_data_count_once(self):
         base = 0x00402000

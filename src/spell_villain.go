@@ -6,7 +6,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func castVillain(spellID spell.ID, _, owner, _ *server.Object, args *server.SpellAcceptArg, lvl int) int {
+func castVillain_52C270(spellID spell.ID, _, owner, _ *server.Object, args *server.SpellAcceptArg, lvl int) int {
 	return castBuffSpell(spellID, server.ENCHANT_VILLAIN, lvl, args.Obj, spellBuffConf{
 		Dur: 12, DurInSec: true, DurLevelMul: true, Orig: owner, Offensive: true,
 	})

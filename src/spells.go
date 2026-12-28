@@ -286,11 +286,11 @@ func (s *Server) spellAcceptInstant4FD400(
 	var cast func(spell.ID, *server.Object, *server.Object, *server.Object, *server.SpellAcceptArg, int) int
 	switch spellID {
 	case spell.SPELL_ANCHOR:
-		cast = castAnchor
+		cast = castAnchor_52C390
 	case spell.SPELL_ARACHNAPHOBIA:
 		cast = legacy.CastArachnaphobia_52DC80
 	case spell.SPELL_BLIND:
-		cast = castBlind
+		cast = castBlind_52C750
 	case spell.SPELL_BURN:
 		cast = legacy.CastBurn_52C3E0
 	case spell.SPELL_CLEANSING_FLAME, spell.SPELL_CLEANSING_MANA_FLAME:
@@ -300,39 +300,39 @@ func (s *Server) spellAcceptInstant4FD400(
 	case spell.SPELL_COUNTERSPELL:
 		cast = castCounterspell_52BBB0
 	case spell.SPELL_CURE_POISON:
-		cast = castCurePoison
+		cast = castCurePoison_52CDB0
 	case spell.SPELL_DEATH:
-		cast = castDeath
+		cast = castDeath_52C920
 	case spell.SPELL_DEATH_RAY:
 		cast = castDeathRay_52D1E0
 	case spell.SPELL_DETECT_MAGIC:
-		cast = castDetectMagic
+		cast = castDetectMagic_52C8D0
 	case spell.SPELL_DETONATE_GLYPHS:
 		cast = castDetonateGlyphs_537E60
 	case spell.SPELL_EARTHQUAKE:
 		cast = legacy.CastEarthquake_52DE40
 	case spell.SPELL_FEAR:
-		cast = castFear
+		cast = castFear_52DF40
 	case spell.SPELL_FIREBALL:
 		cast = s.castFireball52C790
 	case spell.SPELL_FIST:
 		cast = legacy.CastFist_52D3C0
 	case spell.SPELL_FREEZE:
-		cast = castFreeze
+		cast = castFreeze_52C350
 	case spell.SPELL_FUMBLE:
 		cast = legacy.CastFumble_52C060
 	case spell.SPELL_GLYPH:
 		cast = castGlyph_537FA0
 	case spell.SPELL_HASTE:
-		cast = castHaste
+		cast = castHaste_52C640
 	case spell.SPELL_INFRAVISION:
-		cast = castInfravision
+		cast = castInfravision_52CA30
 	case spell.SPELL_INVERSION:
 		cast = legacy.CastInversion_52BEB0
 	case spell.SPELL_INVISIBILITY:
-		cast = castInvisibility
+		cast = castInvisibility_52C980
 	case spell.SPELL_INVULNERABILITY:
-		cast = castInvulnerability
+		cast = castInvulnerability_52C9E0
 	case spell.SPELL_LESSER_HEAL:
 		cast = castLesserHeal52DD50
 	case spell.SPELL_LIGHT:
@@ -350,17 +350,17 @@ func (s *Server) spellAcceptInstant4FD400(
 	case spell.SPELL_METEOR_SHOWER:
 		cast = legacy.CastMeteorShower_52D8A0
 	case spell.SPELL_NULLIFY:
-		cast = castNullify
+		cast = castNullify_52C230
 	case spell.SPELL_PIXIE_SWARM:
 		cast = s.castPixies540440
 	case spell.SPELL_POISON:
 		cast = legacy.CastPoison_52C720
 	case spell.SPELL_PROTECTION_FROM_ELECTRICITY:
-		cast = castProtectElectricity
+		cast = castProtectionFromElectricity_52D150
 	case spell.SPELL_PROTECTION_FROM_FIRE:
-		cast = castProtectFire
+		cast = castProtectionFromFire_52D110
 	case spell.SPELL_PROTECTION_FROM_POISON:
-		cast = castProtectPoison
+		cast = castProtectionFromPoison_52D1A0
 	case spell.SPELL_PULL:
 		cast = legacy.CastPull_52BFA0
 	case spell.SPELL_PUSH:
@@ -370,11 +370,11 @@ func (s *Server) spellAcceptInstant4FD400(
 	case spell.SPELL_RESTORE_MANA:
 		cast = castRestoreMana52BF50
 	case spell.SPELL_RUN:
-		cast = castRun
+		cast = castRun_52C680
 	case spell.SPELL_SHOCK:
 		cast = legacy.Nox_xxx_useShock_52C5A0
 	case spell.SPELL_SLOW:
-		cast = castSlow
+		cast = castSlow_52C190
 	case spell.SPELL_STUN:
 		cast = legacy.Nox_xxx_castStun_52C2C0
 	case spell.SPELL_TELEKINESIS:
@@ -384,9 +384,9 @@ func (s *Server) spellAcceptInstant4FD400(
 	case spell.SPELL_TRIGGER_GLYPH:
 		cast = legacy.CastTriggerGlyph_52CCD0
 	case spell.SPELL_VAMPIRISM:
-		cast = castVampirism
+		cast = castVampirism_52C530
 	case spell.SPELL_VILLAIN:
-		cast = castVillain
+		cast = castVillain_52C270
 	case spell.ID(6), spell.ID(18), spell.ID(57), spell.ID(63):
 		// GAME.EXE 0052BBA0, 0052BF00, 0052CA70 and 0052D190 are
 		// one-instruction success callbacks.

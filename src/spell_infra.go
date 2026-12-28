@@ -7,7 +7,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func castInfravision(spellID spell.ID, _, _, _ *server.Object, args *server.SpellAcceptArg, lvl int) int {
+func castInfravision_52CA30(spellID spell.ID, _, _, _ *server.Object, args *server.SpellAcceptArg, lvl int) int {
 	return castBuffSpell(spellID, server.ENCHANT_INFRAVISION, lvl, args.Obj, spellBuffConf{
 		DurOpt: "InfravisionEnchantDuration",
 	})

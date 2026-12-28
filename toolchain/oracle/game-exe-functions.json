@@ -41057,53 +41057,11 @@
       "purpose": "the exact ten NOP bytes after Player spell-cast gating before the next routine at 004FD400"
     },
     {
-      "name": "nox_xxx_spellAccept_4FD400_prefix",
+      "name": "acceptSpellCast_4FD400",
       "address": "0x004FD400",
-      "size": 110,
-      "sha256": "9bff46a867dc7beb7715346e938483b6dcffcbb8de56580386d348c67b411237",
-      "purpose": "reject zero spell, third object, second object, and argument pointers in that order, apply the exact-one 0x80 spell-flag target-class gate, and reload the live target before the capture-magic call"
-    },
-    {
-      "name": "nox_xxx_gameCaptureMagic_4FDC10_call_4FD46E",
-      "address": "0x004FD46E",
-      "size": 5,
-      "sha256": "a736cf9b1678cf691426e6c5d1a1f8a2a3f3fef2e6e6b73a6f93ba64470e2dc3",
-      "purpose": "the sole decoded direct rel32 call from spell acceptance to the game-mode carrier restriction"
-    },
-    {
-      "name": "nox_xxx_spellAccept_4FD400_suffix",
-      "address": "0x004FD473",
-      "size": 1490,
-      "sha256": "73ca248b6922c2985a9713955fbaa0e5704596a350a6feef2f830db7d6e7a572",
-      "purpose": "reload the live capture-failure target for sound 231, dispatch signed spell IDs through the embedded selector, preserve exact instant and duration callback arguments and timing, sound failed instant casts on the fourth object, and return the callback dword or canonical default one"
-    },
-    {
-      "name": "nox_xxx_spellAccept_4FD400_alignment",
-      "address": "0x004FDA45",
-      "size": 3,
-      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
-      "purpose": "the exact three-byte LEA alignment instruction between spell-acceptance executable code and its embedded absolute jump table"
-    },
-    {
-      "name": "nox_xxx_spellAccept_4FD400_jump_table",
-      "address": "0x004FDA48",
-      "size": 312,
-      "sha256": "da0282645a9396c7795af1e990ff839f403f6e2950c54e076ad12b430576bd4a",
-      "purpose": "the exact 78-entry absolute branch table used by spell acceptance, including selector slot 77 for canonical default success"
-    },
-    {
-      "name": "nox_xxx_spellAccept_4FD400_selector_table",
-      "address": "0x004FDB80",
-      "size": 133,
-      "sha256": "29e6ac720668f4598a993a725793aa99ee5e64f106aaa9a615d190d1916c40c6",
-      "purpose": "the exact byte selector mapping spell IDs 1 through 133 onto 78 spell-acceptance branch slots, including the six in-range default holes and the split summon ranges around ID 79"
-    },
-    {
-      "name": "nox_xxx_spellAccept_4FD400_padding",
-      "address": "0x004FDC05",
-      "size": 11,
-      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
-      "purpose": "the exact eleven NOP bytes after the spell-acceptance selector table before gameCaptureMagic at 004FDC10"
+      "size": 1605,
+      "sha256": "4146a8bb983a3fce043dfeb5533bcb9ac13725384350f4fe3d2c864bb19a55d9",
+      "purpose": "Validate the spell and its objects, select the immediate or duration effect, and preserve the selected effect's signed result and failure sound."
     },
     {
       "name": "nox_xxx_gameCaptureMagic_4FDC10",
@@ -77263,6 +77221,468 @@
       "sha256": "1ea52b3b0f2fbf8a9c4d69d6ded55c22c410a0e9eb722a25cdca3d752bdff08f",
       "purpose": "Enable the frame limiter, show the main-menu background and choices, and tail-call the background focus routine. PE32 file offset 0x0A2500.",
       "direct_call_site": "0x0044E371"
+    },
+    {
+      "name": "createWallSpell_4FFA90",
+      "address": "0x004FFA90",
+      "size": 613,
+      "sha256": "28f402b18924cd94dbdd72ceb37f1b2d888f9c80132b6ec5dcbc044b0df5c7c9",
+      "purpose": "Duration create callback selected by original spell acceptance for SPELL_WALL."
+    },
+    {
+      "name": "updateWallSpell_500070",
+      "address": "0x00500070",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Duration update callback selected by original spell acceptance for SPELL_WALL."
+    },
+    {
+      "name": "cleanupWallSpell_500080",
+      "address": "0x00500080",
+      "size": 43,
+      "sha256": "d06b60e07802d5c5e7621af9f5f0486aec64ab57ebb111d4292fc53e25554c20",
+      "purpose": "Duration cleanup callback selected by original spell acceptance for SPELL_WALL."
+    },
+    {
+      "name": "castCancelNoOp_52BBA0",
+      "address": "0x0052BBA0",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Return success without applying an effect for SPELL_CANCEL. Reached through the original accepted spell's immediate effect call."
+    },
+    {
+      "name": "castInversion_52BEB0",
+      "address": "0x0052BEB0",
+      "size": 76,
+      "sha256": "0c79bf4f3e517fbf978a6178a0ebb9fa49cf1a6d8f53a310a4a098b026308d27",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_INVERSION."
+    },
+    {
+      "name": "castDetonateNoOp_52BF00",
+      "address": "0x0052BF00",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Return success without applying an effect for SPELL_DETONATE. Reached through the original accepted spell's immediate effect call."
+    },
+    {
+      "name": "castRestoreHealth_52BF20",
+      "address": "0x0052BF20",
+      "size": 46,
+      "sha256": "2cd59326a5968dde180bbcf4cf9be1a0171207648ab713045679db213b8e113e",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_RESTORE_HEALTH, SPELL_WINK."
+    },
+    {
+      "name": "castRestoreMana_52BF50",
+      "address": "0x0052BF50",
+      "size": 65,
+      "sha256": "419ecd940824d78a47c95945a0ca70a910451f43dc2fec81e29abd5d372ae057",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_RESTORE_MANA."
+    },
+    {
+      "name": "castSlow_52C190",
+      "address": "0x0052C190",
+      "size": 74,
+      "sha256": "061730bf6dc20bd68fa9ccd7f0707ebc43fef04f0f99353f1a0c4089232ab5d2",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_SLOW."
+    },
+    {
+      "name": "castNullify_52C230",
+      "address": "0x0052C230",
+      "size": 60,
+      "sha256": "96d9a838f36e20f5e1ffc50315daf8ea8b2992d8e4a9f2a1ece73870cef909c3",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_NULLIFY."
+    },
+    {
+      "name": "castVillain_52C270",
+      "address": "0x0052C270",
+      "size": 66,
+      "sha256": "5865e2a7a91561079622566fd8b3d8a15a71345696cbc4fa8d696e2bf967ec2d",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_VILLAIN."
+    },
+    {
+      "name": "castFreeze_52C350",
+      "address": "0x0052C350",
+      "size": 63,
+      "sha256": "1025d91445cdd243eefeeb3377afd7143df40002495249b3ce279194f2714892",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_FREEZE."
+    },
+    {
+      "name": "castAnchor_52C390",
+      "address": "0x0052C390",
+      "size": 71,
+      "sha256": "c4eda87668b02170c29159bf8be83b6daef8e4dd14412b27173f4ba38f981ac1",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_ANCHOR."
+    },
+    {
+      "name": "castBurn_52C3E0",
+      "address": "0x0052C3E0",
+      "size": 322,
+      "sha256": "46ef044824b7a5302285b6a89b18b8484643482e195102822181c8222c17b684",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_BURN."
+    },
+    {
+      "name": "castVampirism_52C530",
+      "address": "0x0052C530",
+      "size": 110,
+      "sha256": "1a3321f4c89d838be6aba4ceaaeeb121cc7ae0e0b16e3248b8d1a7ca25c4c259",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_VAMPIRISM."
+    },
+    {
+      "name": "castHaste_52C640",
+      "address": "0x0052C640",
+      "size": 58,
+      "sha256": "8d55be0ccf79781c9bf2f74a438139730bdd3c58b1f74bbabd0216ce69c4ccef",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_HASTE."
+    },
+    {
+      "name": "castRun_52C680",
+      "address": "0x0052C680",
+      "size": 71,
+      "sha256": "8f6a84f15e7c8c904360786052809f8cf545ab8c3d229f5e79030e72d816268b",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_RUN."
+    },
+    {
+      "name": "castLight_52C6D0",
+      "address": "0x0052C6D0",
+      "size": 71,
+      "sha256": "a56c631abb7e918479a1f7c910979d463fe11e8f45617b50430e3d68cc2b1716",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_LIGHT."
+    },
+    {
+      "name": "castBlind_52C750",
+      "address": "0x0052C750",
+      "size": 63,
+      "sha256": "b969301fcf3680426d7a3cc167f82ed89eecb0278316b1ced1751e702d2fb787",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_BLIND."
+    },
+    {
+      "name": "castDetectMagic_52C8D0",
+      "address": "0x0052C8D0",
+      "size": 50,
+      "sha256": "a7279b2dba64808736266843a2f932a2921ef22b9126ca5c0f581505f8d57799",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_DETECT_MAGIC."
+    },
+    {
+      "name": "castDeath_52C920",
+      "address": "0x0052C920",
+      "size": 84,
+      "sha256": "48725089418a23fdea2cf093bbd39df6452c65d854b0007e8dcc0a6b7f6057b5",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_DEATH."
+    },
+    {
+      "name": "castInvisibility_52C980",
+      "address": "0x0052C980",
+      "size": 86,
+      "sha256": "0645ba666c876388c516b56a507bbf295be6e5cc693d2928c17b02c632f3d62f",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_INVISIBILITY."
+    },
+    {
+      "name": "castInvulnerability_52C9E0",
+      "address": "0x0052C9E0",
+      "size": 70,
+      "sha256": "d3d31e40bc9fb87c28f74052dd9671398ebaabbb0c50dfdf9db1f6c59911f4c7",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_INVULNERABILITY."
+    },
+    {
+      "name": "castInfravision_52CA30",
+      "address": "0x0052CA30",
+      "size": 58,
+      "sha256": "b58c920efc2af14117fa45830e057d18cb423c3148eb4a432fb1fde2a06ee0bb",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_INFRAVISION."
+    },
+    {
+      "name": "castMark_52CA80",
+      "address": "0x0052CA80",
+      "size": 323,
+      "sha256": "8775cbb78c2b734229260893f1ffeffacdaf5aeda2a10be08b00112a2c041b74",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_MARK."
+    },
+    {
+      "name": "castMarkToSlot_52CBD0",
+      "address": "0x0052CBD0",
+      "size": 247,
+      "sha256": "8f2fdd5fb395f7db8890316bf433b1fb9726fb0a7f53358a7d62b9b878d57150",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_MARK_1 through SPELL_MARK_4."
+    },
+    {
+      "name": "castTriggerGlyph_52CCD0",
+      "address": "0x0052CCD0",
+      "size": 209,
+      "sha256": "042c5691c5f9bf2cc4f96c769fb16a9bd76e08cb988ef4ad714959d65816d39d",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_TRIGGER_GLYPH."
+    },
+    {
+      "name": "castCurePoison_52CDB0",
+      "address": "0x0052CDB0",
+      "size": 163,
+      "sha256": "cabd45435dd8d2716d9e96327ab7d8d5ebcc4fb788695b4a96967482dccb9cf4",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_CURE_POISON."
+    },
+    {
+      "name": "castLock_52CE90",
+      "address": "0x0052CE90",
+      "size": 246,
+      "sha256": "48dfb654b3bcabef8922b49d8dcd105f6dc17ae16dcef50c29ec17f24304d158",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_LOCK."
+    },
+    {
+      "name": "castProtectionFromFire_52D110",
+      "address": "0x0052D110",
+      "size": 58,
+      "sha256": "37656b48b2a88233f971cebb8480aec4ee704190403ddc1d611b15a7ec00c379",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_PROTECTION_FROM_FIRE."
+    },
+    {
+      "name": "castProtectionFromElectricity_52D150",
+      "address": "0x0052D150",
+      "size": 58,
+      "sha256": "24cd0986e711a9358519a67720d275768318ad9b3ab21cc153b4123d21cf61f1",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_PROTECTION_FROM_ELECTRICITY."
+    },
+    {
+      "name": "castProtectionFromMagicNoOp_52D190",
+      "address": "0x0052D190",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Return success without applying an effect for SPELL_PROTECTION_FROM_MAGIC. Reached through the original accepted spell's immediate effect call."
+    },
+    {
+      "name": "castProtectionFromPoison_52D1A0",
+      "address": "0x0052D1A0",
+      "size": 58,
+      "sha256": "4b05ad7977be9ef988985e706d06e169fe497b857643bf05b05478fb51c056f9",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_PROTECTION_FROM_POISON."
+    },
+    {
+      "name": "castDeathRay_52D1E0",
+      "address": "0x0052D1E0",
+      "size": 334,
+      "sha256": "afaaa114d3527f626d8ce00090fb25f912b1e20ad2b6868ec4d00b9ef90d5202",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_DEATH_RAY."
+    },
+    {
+      "name": "castTelekinesis_52D330",
+      "address": "0x0052D330",
+      "size": 143,
+      "sha256": "5a860e978ab3d09439b6e967e10a6c02dcfef503753ed544768440f21d34697e",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_TELEKINESIS."
+    },
+    {
+      "name": "castMeteorShower_52D8A0",
+      "address": "0x0052D8A0",
+      "size": 291,
+      "sha256": "8f42c1fd0d265dce3a13115066056df235bf1cb98a66b6980cf5b291febe96ce",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_METEOR_SHOWER."
+    },
+    {
+      "name": "castMeteor_52D9D0",
+      "address": "0x0052D9D0",
+      "size": 394,
+      "sha256": "d1f9ed9b7b21275e71ea2422f11d42da0c681b3f71f67865bdbd1b61719f41fc",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_METEOR."
+    },
+    {
+      "name": "castToxicCloud_52DB60",
+      "address": "0x0052DB60",
+      "size": 281,
+      "sha256": "d44e1167731450c3d076463a51007188531ed3caeea0068bc8ed0612add05b05",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_TOXIC_CLOUD."
+    },
+    {
+      "name": "castArachnaphobia_52DC80",
+      "address": "0x0052DC80",
+      "size": 197,
+      "sha256": "5053e063427f26f85e5fa56ac37e8cb1b7c1b8bf5bb2f0f3778f7755e8b056bb",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_ARACHNAPHOBIA."
+    },
+    {
+      "name": "castEarthquake_52DE40",
+      "address": "0x0052DE40",
+      "size": 117,
+      "sha256": "7d229e8d10f97e97b3bd389168206596781eab9c454011415111543504c8dcc4",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_EARTHQUAKE."
+    },
+    {
+      "name": "castFear_52DF40",
+      "address": "0x0052DF40",
+      "size": 61,
+      "sha256": "971647f13234893bf2e1e512743bb2b66aec7fd0f4aadd1aa5b7d8e6971a5327",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_FEAR."
+    },
+    {
+      "name": "cleanupLightningSpell_52ED30",
+      "address": "0x0052ED30",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Duration cleanup callback selected by original spell acceptance for SPELL_LIGHTNING."
+    },
+    {
+      "name": "updateShieldSpell_52F650",
+      "address": "0x0052F650",
+      "size": 32,
+      "sha256": "7795971a2abb2df2a7499e58cfcacbb3600b61eba7fe6af224f39575071445a3",
+      "purpose": "Duration update callback selected by original spell acceptance for SPELL_SHIELD."
+    },
+    {
+      "name": "cleanupShieldSpell_52F670",
+      "address": "0x0052F670",
+      "size": 23,
+      "sha256": "b855ea238a863512d1abfd49caacd44e522582a0ab01a7e06a06e146d474c2f3",
+      "purpose": "Duration cleanup callback selected by original spell acceptance for SPELL_SHIELD."
+    },
+    {
+      "name": "createChainLightningSpell_52F820",
+      "address": "0x0052F820",
+      "size": 122,
+      "sha256": "135fc8a5609df823b951a2f2630615040f84662ab925b5e03ca785df9af69d10",
+      "purpose": "Duration create callback selected by original spell acceptance for SPELL_CHAIN_LIGHTNING."
+    },
+    {
+      "name": "updateChainLightningSpell_52F8A0",
+      "address": "0x0052F8A0",
+      "size": 1641,
+      "sha256": "845d98a78ff2150fad5097a6617fdf1100c2524eacac6e392d2ca0e55d788069",
+      "purpose": "Duration update callback selected by original spell acceptance for SPELL_CHAIN_LIGHTNING."
+    },
+    {
+      "name": "cleanupChainLightningSpell_530100",
+      "address": "0x00530100",
+      "size": 94,
+      "sha256": "6f43565425c34a32f9a1bdc3307c2b3193b372f0a515817114d2a7e6c1e2436c",
+      "purpose": "Duration cleanup callback selected by original spell acceptance for SPELL_CHAIN_LIGHTNING."
+    },
+    {
+      "name": "createBlinkSpell_530310",
+      "address": "0x00530310",
+      "size": 110,
+      "sha256": "2d219b76130387395a25e414c62ca5d9df4da6dedc5a2897edd96997e999fabb",
+      "purpose": "Duration create callback selected by original spell acceptance for SPELL_BLINK."
+    },
+    {
+      "name": "updateBlinkSpell_530380",
+      "address": "0x00530380",
+      "size": 470,
+      "sha256": "d09c24d209a0ecdc7da3766d0478ec601a76b67922d8e772c703b6bdb7467906",
+      "purpose": "Duration update callback selected by original spell acceptance for SPELL_BLINK."
+    },
+    {
+      "name": "startTeleportToMarkedLocation_5305D0",
+      "address": "0x005305D0",
+      "size": 120,
+      "sha256": "d18a3f6f0dc47647c2c271add73e4b999ae20f18ede640db7aef6f24754da2a0",
+      "purpose": "Duration create callback selected by original spell acceptance for the eight self and other teleport-to-mark spells."
+    },
+    {
+      "name": "updateTeleportToMarkedLocation_530650",
+      "address": "0x00530650",
+      "size": 460,
+      "sha256": "1e5b99f47c224f1394b586f7d176884df71b5f5f36f4565a725e06150b3dbd38",
+      "purpose": "Duration update callback selected by original spell acceptance for the eight self and other teleport-to-mark spells."
+    },
+    {
+      "name": "createTeleportPopSpell_530820",
+      "address": "0x00530820",
+      "size": 84,
+      "sha256": "97f31029ded19a14d0ba9c9960cd7f3e5fd21feee2fd8be6e375423be6d9aaf0",
+      "purpose": "Duration create callback selected by original spell acceptance for SPELL_TELEPORT_POP."
+    },
+    {
+      "name": "updateTeleportPopSpell_530880",
+      "address": "0x00530880",
+      "size": 417,
+      "sha256": "aa4d385cdd105823352ad3380d85540840e0c1974f3a59fa2c09c30a2f0e6328",
+      "purpose": "Duration update callback selected by original spell acceptance for SPELL_TELEPORT_POP."
+    },
+    {
+      "name": "createTeleportToTargetSpell_530A30",
+      "address": "0x00530A30",
+      "size": 317,
+      "sha256": "cdfd10f99c21a18733172b265ecf0e446a18cfc2dd03b3e12af273a242d3bc17",
+      "purpose": "Duration create callback selected by original spell acceptance for SPELL_TELEPORT_TO_TARGET."
+    },
+    {
+      "name": "updateTeleportToTargetSpell_530B70",
+      "address": "0x00530B70",
+      "size": 296,
+      "sha256": "ced0654ab6bd66f1f9f135202629be30c79107350aa05e2865431eab960bfe68",
+      "purpose": "Duration update callback selected by original spell acceptance for SPELL_TELEPORT_TO_TARGET."
+    },
+    {
+      "name": "createSwapSpell_530CA0",
+      "address": "0x00530CA0",
+      "size": 135,
+      "sha256": "689637710228ea809a43a1c65d95d699f9618fe1d78bc67d831639df6f9ed188",
+      "purpose": "Duration create callback selected by original spell acceptance for SPELL_SWAP."
+    },
+    {
+      "name": "updateSwapSpell_530D30",
+      "address": "0x00530D30",
+      "size": 605,
+      "sha256": "a0771289d82bd1800e20e4e1f265bd33b79feccf2f74275ed33c3f2a442a4ba4",
+      "purpose": "Duration update callback selected by original spell acceptance for SPELL_SWAP."
+    },
+    {
+      "name": "createTurnUndeadSpell_531310",
+      "address": "0x00531310",
+      "size": 244,
+      "sha256": "cc82042ca3395571506de15b2bd621f2a6f47ade583b9d3ec414b2b340447f75",
+      "purpose": "Duration create callback selected by original spell acceptance for SPELL_TURN_UNDEAD."
+    },
+    {
+      "name": "updateTurnUndeadSpell_531410",
+      "address": "0x00531410",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Duration update callback selected by original spell acceptance for SPELL_TURN_UNDEAD."
+    },
+    {
+      "name": "cleanupTurnUndeadSpell_531420",
+      "address": "0x00531420",
+      "size": 97,
+      "sha256": "f8127a319cec14f805221ec034cb9970e97f181254326442c1719b06e10c7b11",
+      "purpose": "Duration cleanup callback selected by original spell acceptance for SPELL_TURN_UNDEAD."
+    },
+    {
+      "name": "createMoonglowSpell_531A00",
+      "address": "0x00531A00",
+      "size": 226,
+      "sha256": "af9c189e698f8cff740339e39958a021830bb34a909de77882b1bc0f5715524a",
+      "purpose": "Duration create callback selected by original spell acceptance for SPELL_MOONGLOW."
+    },
+    {
+      "name": "cleanupMoonglowSpell_531AF0",
+      "address": "0x00531AF0",
+      "size": 75,
+      "sha256": "1ecc2ac0ff5763c86c6c78a89e0d140bb58d7be5b495036f4c3d946d9b27a973",
+      "purpose": "Duration cleanup callback selected by original spell acceptance for SPELL_MOONGLOW."
+    },
+    {
+      "name": "castDetonateGlyphs_537E60",
+      "address": "0x00537E60",
+      "size": 154,
+      "sha256": "afc072bdfa4f6d5b8d3e87a23564db3df1bd2c3d9f9fa55c438c41b00947ec77",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_DETONATE_GLYPHS."
+    },
+    {
+      "name": "castGlyph_537FA0",
+      "address": "0x00537FA0",
+      "size": 684,
+      "sha256": "80ea9df71f3b66c15587b993ea368b0f58f9c2013693c3b5444324723e1c9927",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_GLYPH."
+    },
+    {
+      "name": "castMagicMissile_540160",
+      "address": "0x00540160",
+      "size": 706,
+      "sha256": "56a277473a9e8e88e9d51413e5e5155c41d2b317ca5e52f1af7bd193652435ba",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_MAGIC_MISSILE."
+    },
+    {
+      "name": "castPixieSwarm_540440",
+      "address": "0x00540440",
+      "size": 459,
+      "sha256": "1a4a92dbf24535b0d47fbe052b2407004dc6bff6a435e202b2c8648db26179ba",
+      "purpose": "Immediate effect selected by original spell acceptance for SPELL_PIXIE_SWARM."
     }
   ],
   "data": [
@@ -89051,6 +89471,46 @@
       "size": 16,
       "sha256": "7b94d2680633a47ef6715ace496d7d30eb653861aa3ce177c23904f619558619",
       "purpose": "Four diagonal direction cases of the point-path search.",
+      "executable_section": true
+    },
+    {
+      "name": "spellEffectDispatchAlignment_4FDA45",
+      "address": "0x004FDA45",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Three alignment bytes between spell acceptance and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "spellEffectJumpTable_4FDA48",
+      "address": "0x004FDA48",
+      "size": 312,
+      "sha256": "da0282645a9396c7795af1e990ff839f403f6e2950c54e076ad12b430576bd4a",
+      "purpose": "The 78 dispatch destinations in spell acceptance, including its default branch.",
+      "executable_section": true
+    },
+    {
+      "name": "spellEffectSelectorTable_4FDB80",
+      "address": "0x004FDB80",
+      "size": 133,
+      "sha256": "29e6ac720668f4598a993a725793aa99ee5e64f106aaa9a615d190d1916c40c6",
+      "purpose": "The 133-byte selector for original spell IDs 1 through 133.",
+      "executable_section": true
+    },
+    {
+      "name": "spellEffectDispatchPadding_4FDC05",
+      "address": "0x004FDC05",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "Eleven NOP bytes that align the function after the spell selector.",
+      "executable_section": true
+    },
+    {
+      "name": "magicMissileSpreadJumpTable_540424",
+      "address": "0x00540424",
+      "size": 20,
+      "sha256": "a9f70e23d2857b5003183b00de9dead3437c4e0701cb0d1db430809fbb7efea6",
+      "purpose": "Five cases for launch angles at offsets 0, -16, +16, -32 and +32.",
       "executable_section": true
     }
   ],

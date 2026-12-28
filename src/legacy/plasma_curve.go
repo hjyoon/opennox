@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/memmap/nox/blobdata"
 )
 
 // Offsets in the original 0x587000 region.
@@ -158,7 +159,7 @@ func samplePlasmaSpline_4BEDE0(start, end, startTangent, endTangent plasmaCurveP
 
 func preparePlasmaPaths_4BA670(directionIndex, startX, startY, endX, endY int32) {
 	dx, dy := endX-startX, endY-startY
-	distance := int32(approximateDistance32(dx, dy))
+	distance := int32(blobdata.ApproxDistance32_48C6B0(dx, dy))
 	segmentCount := distance/40 + 1
 	if distance/40+2 >= 30 {
 		segmentCount = 28

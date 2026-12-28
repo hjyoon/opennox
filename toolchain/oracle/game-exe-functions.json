@@ -18846,6 +18846,13 @@
       "direct_call_site": "0x00499D8E"
     },
     {
+      "name": "findDrawableByCodeInNeighboringCells_49AD20",
+      "address": "0x0049AD20",
+      "size": 167,
+      "sha256": "789656c42173e2ab318645862b5b8fc3fe942714c09b4db0ae1b314d8616b2d6",
+      "purpose": "Visit the clipped three-by-three neighborhood of the given world point in row, column and list order. Return the first drawable with the same full DWORD network code."
+    },
+    {
       "name": "initializeClientScanlineSpanPool_49ADD0",
       "address": "0x0049ADD0",
       "size": 199,
@@ -24305,18 +24312,34 @@
       "purpose": "Store the mode and the eleven DWORDs for the selected connection profile."
     },
     {
-      "name": "original_linear_orb_integer_distance_48C6B0",
+      "name": "approximateIntegerDisplacementLength_48C6B0",
       "address": "0x0048C6B0",
       "size": 23,
       "sha256": "a83f4ae7d4efb8138df9aaa711d117777f580cd26fd4190d3ab6cc24547f04ba",
-      "purpose": "Unchanged original linear-orb integer-distance; integer lookup distance and DWORD movement, with position/delete declared checked service boundaries."
+      "purpose": "Square two DWORD displacements and send the low DWORD of their sum to the table approximation.",
+      "direct_call_site": "0x004CA679"
     },
     {
-      "name": "original_linear_orb_integer_square_root_48C730",
+      "name": "approximateDistanceBetweenFloatPoints_48C6D0",
+      "address": "0x0048C6D0",
+      "size": 45,
+      "sha256": "a9b22050ee02556c278d69c2fb8557037069545618af446f6955c74368a44c0d",
+      "purpose": "Subtract two float32 coordinate pairs in x87, sum their squares and use the low DWORD of the converted QWORD as the table input. Return the integer approximation in ST0."
+    },
+    {
+      "name": "approximateFloatDisplacementLength_48C700",
+      "address": "0x0048C700",
+      "size": 41,
+      "sha256": "f6df422cfbd45c1b2f60a3e4d4b88c2eaa7470531105cfa2c046086dfb19258a",
+      "purpose": "Square two float32 displacement components in x87, add them, and pass the converted QWORD's low DWORD to the approximate root. Return the integer approximation in ST0."
+    },
+    {
+      "name": "approximateUnsignedSquareRoot_48C730",
       "address": "0x0048C730",
       "size": 305,
       "sha256": "3a7582cc6dbbc89c19e9b113c48dae22d4e7d6925ad1196df68d10ddd2224508",
-      "purpose": "Unchanged original linear-orb integer-square-root; integer lookup distance and DWORD movement, with position/delete declared checked service boundaries."
+      "purpose": "Select a normalization interval by powers of four, look up the unsigned input at 005AD134 and scale the result.",
+      "direct_call_site": "0x0048C6A6"
     },
     {
       "name": "loadObserverStatusIcon_48C980",
@@ -85843,11 +85866,11 @@
       "purpose": "Null-terminated auxiliary image directory used by the catalogue initializer. PE32 file offset 0x1AC870."
     },
     {
-      "name": "original_linear_orb_square_root_table_5AD134",
+      "name": "approximateSquareRootTable_5AD134",
       "address": "0x005AD134",
       "size": 256,
       "sha256": "704eefebbdcb8398e53390e39d81ce25c98bfcf6f786881c308ea116158b6f93",
-      "purpose": "Unchanged original linear-orb square-root-table; integer lookup distance and DWORD movement, with position/delete declared checked service boundaries."
+      "purpose": "Original 256-byte table used by the integer and floating distance wrappers through 0048C730."
     },
     {
       "name": "clientScoreAndRoundResultStringKeys_5AD628",
@@ -98577,6 +98600,46 @@
       "size": 11,
       "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
       "purpose": "NOP alignment between original client type and drawable routines.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDistanceRoutineAlignment_48C6C7",
+      "address": "0x0048C6C7",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment within the original client distance and query routines.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDistanceRoutineAlignment_48C6FD",
+      "address": "0x0048C6FD",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment within the original client distance and query routines.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDistanceRoutineAlignment_48C729",
+      "address": "0x0048C729",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment within the original client distance and query routines.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDistanceRoutineAlignment_49AD16",
+      "address": "0x0049AD16",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment within the original client distance and query routines.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDistanceRoutineAlignment_49ADC7",
+      "address": "0x0049ADC7",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment within the original client distance and query routines.",
       "executable_section": true
     }
   ],

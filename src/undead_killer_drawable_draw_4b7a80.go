@@ -31,11 +31,9 @@ func init() {
 }
 
 func undeadKillerDistance4B7A80(from image.Point, toX, toY uint32) uint32 {
-	dx := int32(toX) - int32(from.X)
-	dy := int32(toY) - int32(from.Y)
-	// The original x86 routine performs these operations in 32 bits.
-	squared := uint32(dx*dx + dy*dy)
-	return blobdata.ApproxSqrt32(squared)
+	deltaX := int32(toX) - int32(from.X)
+	deltaY := int32(toY) - int32(from.Y)
+	return blobdata.ApproxDistance32_48C6B0(deltaX, deltaY)
 }
 
 func undeadKillerAlive4B7A80(frame, started uint32) bool {

@@ -13,9 +13,17 @@ func ApproxSqrt32(value uint32) uint32 {
 	} else {
 		index = value >> (2*power - 6)
 	}
-	root := uint32(data587000[155956+index])
+	const sqrtTableOffset_5AD134 = 0x5AD134 - 0x587000
+	root := uint32(data587000[sqrtTableOffset_5AD134+index])
 	if power < 7 {
 		return root >> (7 - power)
 	}
 	return root << (power - 7)
+}
+
+// ApproxDistance32_48C6B0 uses the low DWORD of the squared displacement.
+// GAME.EXE 0048C690 and 0048C6B0 both pass that word to 0048C730.
+func ApproxDistance32_48C6B0(deltaX, deltaY int32) uint32 {
+	squared := uint32(deltaX)*uint32(deltaX) + uint32(deltaY)*uint32(deltaY)
+	return ApproxSqrt32(squared)
 }

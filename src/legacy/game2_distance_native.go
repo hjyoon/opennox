@@ -9,12 +9,12 @@ import "github.com/opennox/opennox/v1/common/memmap/nox/blobdata"
 
 //export sub_48C690
 func sub_48C690(x1, y1, x2, y2 C.int) C.uint {
-	return C.uint(approximateDistance32(int32(x2-x1), int32(y2-y1)))
+	return C.uint(blobdata.ApproxDistance32_48C6B0(int32(x2-x1), int32(y2-y1)))
 }
 
 //export sub_48C6B0
 func sub_48C6B0(dx, dy C.int) C.uint {
-	return C.uint(approximateDistance32(int32(dx), int32(dy)))
+	return C.uint(blobdata.ApproxDistance32_48C6B0(int32(dx), int32(dy)))
 }
 
 //export sub_48C730

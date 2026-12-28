@@ -174,7 +174,7 @@ func drawGlowOrb_4B6B80(viewport *noxrender.Viewport, drawable *client.Drawable,
 		worldX, worldY := int32(drawable.WorldPosition.X), int32(drawable.WorldPosition.Y)
 		deltaX := int32(uint16(orb.DestinationXY)) - worldX
 		deltaY := int32(uint16(orb.DestinationXY>>16)) - worldY
-		divisor := int32(approximateDistance32(deltaX, deltaY)) + 1 // 004B6CAA.
+		divisor := int32(blobdata.ApproxDistance32_48C6B0(deltaX, deltaY)) + 1 // 004B6CAA.
 		if divisor <= 10 {
 			services.deleteSelf(drawable)
 			return 0
@@ -218,10 +218,6 @@ func drawGlowOrb_4B6B80(viewport *noxrender.Viewport, drawable *client.Drawable,
 		return 0
 	}
 	return 1
-}
-
-func approximateDistance32(dx, dy int32) uint32 {
-	return blobdata.ApproxSqrt32(uint32(dx*dx + dy*dy))
 }
 
 // sparkMotionAt_49964C copies the world position into the spark's 12-bit

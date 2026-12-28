@@ -3457,6 +3457,13 @@
       "purpose": "Reads or writes the versioned player save metadata, including campaign and Quest information."
     },
     {
+      "name": "transferMusicSaveSection_41C780",
+      "address": "0x0041C780",
+      "size": 366,
+      "sha256": "be8ff6b58c994a86f370eb896f99227eb6e46863e5fb52333a8d8b74a02e8830",
+      "purpose": "Transfers the music save version, current request and saved request stack, restoring playback metadata when appropriate."
+    },
+    {
       "name": "SaveReceivedCharacter_41C8F0",
       "address": "0x0041C8F0",
       "size": 459,
@@ -7429,6 +7436,13 @@
       "size": 111,
       "sha256": "e54e1e8ad97675475688be1f325aa4939953b7e432b7553becf70f189a848845",
       "purpose": "finish Quest journal dispatch and transfer version-5 wall data and campaign stage with the original failure exits"
+    },
+    {
+      "name": "alignPlayerSaveSection_41C200",
+      "address": "0x0041C200",
+      "size": 127,
+      "sha256": "6337b1e411fe7b8d3ea23ed4e5ac079f80d5d9ea601c6edc05f61a82afb90eaa",
+      "purpose": "Transfers the padding section version and fills the save stream to the next eight-byte boundary."
     },
     {
       "name": "transferSaveQuickbar_before_500C70_call_41C280",
@@ -77714,6 +77728,20 @@
       "purpose": "Copies the supplied map name into the game configuration buffer."
     },
     {
+      "name": "parseGameConfigWOLLogin_4A7AC0",
+      "address": "0x004A7AC0",
+      "size": 54,
+      "sha256": "61ff947b0e1e5e63c2b5d5a1256708cb6a8516b1ade7f05ded824654e054e6c3",
+      "purpose": "Copies the parsed WOLLOGIN setting into its legacy game configuration field."
+    },
+    {
+      "name": "parseGameConfigWOLPassword_4A7B00",
+      "address": "0x004A7B00",
+      "size": 54,
+      "sha256": "e8bbfe551e4c98215bfc54dc3fe692c0be89a384fd8dca64b3fa0f030833f619",
+      "purpose": "Copies the parsed WOLPASS setting into its legacy game configuration field."
+    },
+    {
       "name": "ParseGameConfigMode_4A7B40",
       "address": "0x004A7B40",
       "size": 88,
@@ -80043,11 +80071,26 @@
       "purpose": "IEEE binary32 frame duration for the legacy sleep deadline in milliseconds."
     },
     {
-      "name": "playerSaveMetadataCallback_594A94",
-      "address": "0x00594A94",
-      "size": 4,
-      "sha256": "15fbd82efe5793a12ee5920697b955eb7896f6be931471333788d5c1ecf308e8",
-      "purpose": "The initial player-file metadata callback used by the save preview reader at 0041A0AA."
+      "name": "playerSaveSectionTransfers_594A08",
+      "address": "0x00594A08",
+      "size": 120,
+      "sha256": "83435b43d0dcce158857fb9a7ceb95c96f4270786130471f6768f39c5ffb1edc",
+      "purpose": "Nine named server-side save section IDs and transfer callbacks, including the padding section.",
+      "callback_table_stride": 12,
+      "callback_table_offsets": [
+        8
+      ]
+    },
+    {
+      "name": "clientSaveSectionTransfers_594A80",
+      "address": "0x00594A80",
+      "size": 48,
+      "sha256": "5da556073c078e8ac0a6defe3feea5b53185b4b0d47d8c0bc6e39c78d8789e76",
+      "purpose": "Three client save sections for GUI, preview metadata and music, in the original append order.",
+      "callback_table_stride": 12,
+      "callback_table_offsets": [
+        8
+      ]
     },
     {
       "name": "MapSectionTransferRegistrationTable_598218",
@@ -90533,18 +90576,6 @@
       "executable_section": true
     },
     {
-      "name": "noxWorldLobbyQuadrantConfigEntry_5B1064",
-      "address": "0x005B1064",
-      "size": 20,
-      "sha256": "74155246bb32d5f2d63b79c13b64878b6e26e7845eed297173c020ca4092ea63",
-      "purpose": "QUADRANT keyword and numeric value reader in the original option table.",
-      "callback_table_stride": 20,
-      "callback_table_offsets": [
-        16
-      ],
-      "callback_table_indexed": true
-    },
-    {
       "name": "questProductSKUMigrationBranches_4D788C",
       "address": "0x004D788C",
       "size": 40,
@@ -90578,28 +90609,16 @@
       "purpose": "Six pairs of a mode name pointer and its game flag followed by a null row."
     },
     {
-      "name": "GameConfigMapParser_5B0F88",
+      "name": "gameConfigParserCallbacks_5B0F88",
       "address": "0x005B0F88",
-      "size": 20,
-      "sha256": "43e3ed1a9c4760b79d7415bdcf0d250d7073b3755a3027907f2f7276811249fa",
-      "purpose": "The MAP row in the original configuration parser table.",
+      "size": 260,
+      "sha256": "2d30362e78ddb3f30e3b6902a1fc87e58ffc08697a42dc79e7bf320cb9bed8e1",
+      "purpose": "Twelve inline configuration keys with their parser callbacks and the terminating zero row.",
       "callback_table_stride": 20,
-      "callback_table_indexed": true,
       "callback_table_offsets": [
         16
-      ]
-    },
-    {
-      "name": "GameConfigMatchParserCallbacks_5B0FC4",
-      "address": "0x005B0FC4",
-      "size": 160,
-      "sha256": "de0e5fa21e2b8c7dce219b6ba61901c4cf16ec1c78490a13facf949765659fe9",
-      "purpose": "Eight mode, team, ladder, coordinate and server parser slots in the original configuration table.",
-      "callback_table_stride": 20,
-      "callback_table_indexed": true,
-      "callback_table_offsets": [
-        16
-      ]
+      ],
+      "callback_table_indexed": true
     },
     {
       "name": "nox_xxx_playerUpdateInner_4F8460_state_jump_table",
@@ -91430,6 +91449,38 @@
       "size": 8,
       "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
       "purpose": "Separates verified bot or effect code from its adjacent ranges.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_41C27F",
+      "address": "0x0041C27F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Separates the verified configuration or save callbacks.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_41C8EE",
+      "address": "0x0041C8EE",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "Separates the verified configuration or save callbacks.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4A7AF6",
+      "address": "0x004A7AF6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Separates the verified configuration or save callbacks.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_4A7B36",
+      "address": "0x004A7B36",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Separates the verified configuration or save callbacks.",
       "executable_section": true
     }
   ],

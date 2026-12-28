@@ -12,6 +12,8 @@ type game3ConfigEntry func(*byte) int32
 
 const (
 	gameConfigMapNameOffset_713D78     = 0x713D78 - 0x5D4594
+	gameConfigWOLLoginOffset_713BA0    = 0x713BA0 - 0x5D4594
+	gameConfigWOLPasswordOffset_713C54 = 0x713C54 - 0x5D4594
 	gameConfigModeOffset_713BAC        = 0x713BAC - 0x5D4594
 	gameConfigTeamCountOffset_713DD8   = 0x713DD8 - 0x5D4594
 	gameConfigTeam1NameOffset_713C38   = 0x713C38 - 0x5D4594
@@ -27,8 +29,8 @@ const (
 
 var game3ConfigCallbacks = map[unsafe.Pointer]game3ConfigEntry{
 	game3ConfigIDs[0]:  game3ConfigString(gameConfigMapNameOffset_713D78, -1),
-	game3ConfigIDs[1]:  game3ConfigString(1308172, -1),
-	game3ConfigIDs[2]:  game3ConfigString(1308352, -1),
+	game3ConfigIDs[1]:  game3ConfigString(gameConfigWOLLoginOffset_713BA0, -1),
+	game3ConfigIDs[2]:  game3ConfigString(gameConfigWOLPasswordOffset_713C54, -1),
 	game3ConfigIDs[3]:  parseGameConfigMode_4A7B40,
 	game3ConfigIDs[4]:  game3ConfigNumber(gameConfigTeamCountOffset_713DD8),
 	game3ConfigIDs[5]:  game3ConfigString(gameConfigTeam1NameOffset_713C38, -1),

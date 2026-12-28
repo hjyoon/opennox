@@ -6175,6 +6175,13 @@
       "direct_call_site": "0x00433EFC"
     },
     {
+      "name": "setSecondaryRenderColorFromPixel_433ED0",
+      "address": "0x00433ED0",
+      "size": 53,
+      "sha256": "f420b04dfa1b30740d0e4a2e5d52e0df6c0cd69c82b0ca62e6a009f7ad388924",
+      "purpose": "Call the active pixel-to-RGB unpacker at 00975240 and store its red, green and blue values as the secondary render color."
+    },
+    {
       "name": "setParticleColor_433F10",
       "address": "0x00433F10",
       "size": 302,
@@ -6252,6 +6259,20 @@
       "direct_call_site": "0x004313EF"
     },
     {
+      "name": "replicateRenderPixel_4344D0",
+      "address": "0x004344D0",
+      "size": 60,
+      "sha256": "885c8f171385c7531c20ed63db4d7274721d199058037f64a5ecad45231382ac",
+      "purpose": "Return zero for a null pixel pointer. For an indexed mode replicate the palette byte four times, or replicate the packed 16-bit pixel twice."
+    },
+    {
+      "name": "writeRenderRGBRecord_434510",
+      "address": "0x00434510",
+      "size": 69,
+      "sha256": "b8c2efb1b086aa2d3ab5b7b4908241f15283bd6ee8ad7893d790db799aeacbc0",
+      "purpose": "Write the low bytes of the supplied RGB channels as three DWORDs at offsets 0x18, 0x1C and 0x20 of a 40-byte record. The other fields are copied from the original stack frame without initialization."
+    },
+    {
       "name": "EnableDrawAlpha_434560",
       "address": "0x00434560",
       "size": 18,
@@ -6314,6 +6335,20 @@
       "sha256": "9fe1e9e0d6f65e84c545caa3bc0c9ba39137b08d021acadfbeebe90ba006633d",
       "purpose": "Installs the packed render palette and updates the transparency key color.",
       "direct_call_site": "0x00433AA0"
+    },
+    {
+      "name": "updateRenderPaletteEntry_434820",
+      "address": "0x00434820",
+      "size": 80,
+      "sha256": "9963c019a35191ab6ac7f05de08013cefa065961f28207a8827c3c3db934457e",
+      "purpose": "Validate the signed palette index, write an RGB entry with PC_NOCOLLAPSE and then rebuild the sorted palette, rebuild the color lookup and refresh the transparency key."
+    },
+    {
+      "name": "readRenderPaletteEntry_434870",
+      "address": "0x00434870",
+      "size": 75,
+      "sha256": "a708e9b66adfa47f31b13d98896e657a9bb0f89dfba0bb8d76f29cc07772b50e",
+      "purpose": "Validate the signed palette index and write red, green and blue to their non-null output pointers."
     },
     {
       "name": "UpdateDirectDrawPaletteEntries_4348C0",
@@ -11237,6 +11272,14 @@
       "sha256": "e61bf7becdeccdd083efb34f85caf8ee06fcb60f0b4fde6f93e69160f32a9a3b",
       "purpose": "Release the active renderer resources and clear the render-target and lock state during shutdown.",
       "direct_call_site": "0x00430EDC"
+    },
+    {
+      "name": "reselectDisplayPresentationAndCopy_444D00",
+      "address": "0x00444D00",
+      "size": 33,
+      "sha256": "9caa0bc1d50f9992dc9cc395e2d5e84b08bb7735d7f3bd53b4de1c55dfa02295",
+      "purpose": "Hold the display critical section while choosing the DirectDraw present callback and the software back-buffer copy callback, in that order.",
+      "direct_call_site": "0x0048A1F1"
     },
     {
       "name": "checkVideoProcessorMMX_444D90",
@@ -16944,6 +16987,13 @@
       "direct_call_site": "0x00471A2D"
     },
     {
+      "name": "readNormalHealthMeterColors_470C20",
+      "address": "0x00470C20",
+      "size": 24,
+      "sha256": "1d6a9875934bff6c8b2bab3927f2946c495a94e3b509210895d979f1590a19be",
+      "purpose": "Write the unpoisoned health meter's shadow at 006DE87C and fill color at 006DE880 to the caller's first and second outputs."
+    },
+    {
       "name": "SetHealthMeterPoisoned_470C40",
       "address": "0x00470C40",
       "size": 59,
@@ -17006,6 +17056,13 @@
       "sha256": "b93b32af7ec52c461e0b8443f1a34dbde7c3a7fe0d1c6004458b40eebbdae597",
       "purpose": "Store current and maximum stamina and mark its input timing slot when the values differ.",
       "direct_call_site": "0x00490496"
+    },
+    {
+      "name": "weaponChargeIndicatorsVisible_470D40",
+      "address": "0x00470D40",
+      "size": 46,
+      "sha256": "2f4de7494765a1e993a1524cca7d727cd1e6ad866b4c0572b3bc0eb632c70972",
+      "purpose": "Return true when either the weapon charge gauge or its number window is visible. Stop after the gauge when it is visible."
     },
     {
       "name": "HideWeaponChargeIndicators_470D70",
@@ -18458,6 +18515,14 @@
       "direct_call_site": "0x0048A469"
     },
     {
+      "name": "configureDirectBackBufferCopy_48A1D0",
+      "address": "0x0048A1D0",
+      "size": 50,
+      "sha256": "9ecd63b71ef40d88acffcb7334292ce0943c17c3bee71b89be9714069a18f435",
+      "purpose": "Request direct back-buffer copying through render-target bit 0x20 and reselect the display callbacks except in mode 5. Return the resulting bit after the present callback can reject the request.",
+      "direct_call_site": "0x004CB663"
+    },
+    {
       "name": "SetDisplayModeCallback_48A210",
       "address": "0x0048A210",
       "size": 10,
@@ -18605,6 +18670,13 @@
       "sha256": "a2ea21ab93a122d5549f2b0cac6771591afeca340dc59e453e642bce3d8f5af7",
       "purpose": "Sets the fullscreen window style and DirectDraw cooperative mode, then creates and configures the display surfaces.",
       "direct_call_site": "0x0048A0E3"
+    },
+    {
+      "name": "enumerateDirectDrawBackBuffers_48AE80",
+      "address": "0x0048AE80",
+      "size": 66,
+      "sha256": "0e3525c45cd3939282315e4b16e3738319fed9fe072b674154ee7c3946509fbf",
+      "purpose": "Advance the shared attachment count. At incoming count one, store the primary back buffer and enumerate its attachments. At count two and with more than two buffers, store the extra back buffer."
     },
     {
       "name": "InitializeWindowedDirectDrawSurfaces_48AED0",
@@ -68841,6 +68913,13 @@
       "direct_call_site": "0x0048AF80"
     },
     {
+      "name": "rememberDirectDrawBlitDevice_48B0C0",
+      "address": "0x0048B0C0",
+      "size": 115,
+      "sha256": "09519023e48d04af6f1e74ee8f67eaa3d597d5e498ff80d5b30da29bbabfff23",
+      "purpose": "Query DirectDraw caps on the enumerated device and remember the GUID pointer when the caps pass the 0x41 mask test. Release the device after a successful creation and continue the enumeration."
+    },
+    {
       "name": "SelectDirectDrawDeviceInterface_48B140",
       "address": "0x0048B140",
       "size": 73,
@@ -77957,6 +78036,13 @@
       "sha256": "ffc9f8a261c8bc1a783c0d8720bb9d1ad82120f0ca6b7837f9b11efd7cfb57a1",
       "purpose": "Update and render active particle handles, then advance the registered emitter slots.",
       "direct_call_site": "0x00475E47"
+    },
+    {
+      "name": "mapRenderPaletteEntryThroughRGB555_434A60",
+      "address": "0x00434A60",
+      "size": 62,
+      "sha256": "e82a13acc273fb8851357a46c25e738297c2529fa4f3236e41d82c35a7d9384a",
+      "purpose": "Quantize a raw palette entry to RGB555 and return the byte selected by the active palette lookup table."
     },
     {
       "name": "LookupActivePaletteIndex_434AA0",
@@ -99742,6 +99828,94 @@
       "size": 8,
       "sha256": "4bb80964c486dda104bf298294467ed9250c54974cf898fa55d34d2e6538616a",
       "purpose": "Invalid sample name string returned for an index outside the original audio bank."
+    },
+    {
+      "name": "displayHelperAlignment_433F05",
+      "address": "0x00433F05",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment after the original display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "displayHelperAlignment_43450C",
+      "address": "0x0043450C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment after the original display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "displayHelperAlignment_434555",
+      "address": "0x00434555",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment after the original display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "displayHelperAlignment_4348BB",
+      "address": "0x004348BB",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment after the original display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "displayHelperAlignment_434A9E",
+      "address": "0x00434A9E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "NOP alignment after the original display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "displayHelperAlignment_444D21",
+      "address": "0x00444D21",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment after the original display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "displayHelperAlignment_470C38",
+      "address": "0x00470C38",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment after the original display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "displayHelperAlignment_470D6E",
+      "address": "0x00470D6E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "NOP alignment after the original display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "displayHelperAlignment_48A202",
+      "address": "0x0048A202",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment after the original display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "displayHelperAlignment_48AEC2",
+      "address": "0x0048AEC2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment after the original display helper.",
+      "executable_section": true
+    },
+    {
+      "name": "displayHelperAlignment_48B133",
+      "address": "0x0048B133",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment after the original display helper.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [

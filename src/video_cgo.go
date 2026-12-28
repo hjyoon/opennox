@@ -37,7 +37,11 @@ type videoBackBufferCopyMode uint8
 // GAME.EXE 004AD113 resets the DWORD, and 004AD292 and 004AD30F advance it.
 const backBufferCopyCounterOffset_973C10 = 0x973C10 - 0x973A20
 
-const videoTargetSkipMovies_974840 = 0x10
+const (
+	videoTargetSkipMovies_974840 = 0x10
+	videoTargetDirectCopy_974840 = 0x20 // GAME.EXE 004AD15F selects direct copying with this bit.
+	videoTargetBlitCopy_974840   = 0x40 // GAME.EXE 004AD100 selects blitting with this bit.
+)
 
 const (
 	videoCopyLocked videoBackBufferCopyMode = iota
@@ -155,7 +159,7 @@ func (c *Client) setConfiguredGameResolution(mode image.Point) {
 }
 
 func nox_video_setBackBufferCopyFunc_4AD100() error {
-	if nox_video_renderTargetFlags&0x40 != 0 {
+	if nox_video_renderTargetFlags&videoTargetBlitCopy_974840 != 0 {
 		videoCopyMode = videoCopyBlit
 	} else {
 		nox_video_setBackBufferCopyFunc2_4AD150()
@@ -166,7 +170,7 @@ func nox_video_setBackBufferCopyFunc_4AD100() error {
 
 func nox_video_setBackBufferCopyFunc2_4AD150() {
 	videoCopyMode = videoCopyLocked
-	if nox_video_renderTargetFlags&0x20 != 0 {
+	if nox_video_renderTargetFlags&videoTargetDirectCopy_974840 != 0 {
 		videoCopyMode = videoCopyDirect
 	}
 }
@@ -442,7 +446,7 @@ func nox_video_initPixbuffer_486090(sz image.Point) error {
 	videoLog.Printf("initializing pixbuffer: %v", sz)
 	nox_video_initPixbufferData_4861D0(sz)
 	nox_video_initPixbufferRows_486230()
-	if nox_video_renderTargetFlags&0x40 != 0 {
+	if nox_video_renderTargetFlags&videoTargetBlitCopy_974840 != 0 {
 		// The original 48A5D0 is xor eax,eax; ret: creation of a wrapped
 		// surface fails even after both buffers and row tables are allocated.
 		return errors.New("pixel-buffer surface is unavailable")
@@ -458,7 +462,7 @@ func nox_video_initPixbufferData_4861D0(sz image.Point) {
 		return
 	}
 	for i, buffer := range []*videoPixelBuffer{&noxPixBuffer.videoPixelBuffer, &noxPixBuffer.back} {
-		if i == 1 && nox_video_renderTargetFlags&0x40 == 0 {
+		if i == 1 && nox_video_renderTargetFlags&videoTargetBlitCopy_974840 == 0 {
 			break
 		}
 		data, free := alloc.Make([]uint16{}, sz.X*sz.Y)
@@ -470,7 +474,7 @@ func nox_video_initPixbufferData_4861D0(sz image.Point) {
 
 func nox_video_initPixbufferRows_486230() {
 	for i, buffer := range []*videoPixelBuffer{&noxPixBuffer.videoPixelBuffer, &noxPixBuffer.back} {
-		if i == 1 && nox_video_renderTargetFlags&0x40 == 0 {
+		if i == 1 && nox_video_renderTargetFlags&videoTargetBlitCopy_974840 == 0 {
 			break
 		}
 		sz := buffer.img.Size()
@@ -503,7 +507,7 @@ func initClientDrawing_444AC0(width, height, flags int) error {
 	*memmap.PtrUint32(0x5D4594, legacyRenderLockInitializedOffset_69D778) = 1
 	nox_video_renderTargetFlags = flags
 
-	targetFlags := byte(nox_video_renderTargetFlags | 0x20)
+	targetFlags := byte(nox_video_renderTargetFlags | videoTargetDirectCopy_974840)
 	nox_video_renderTargetFlags |= 0x120
 	alignedWidth := int(uint32(width) & 0xFFFFFFE0)
 	if targetFlags&4 != 0 {

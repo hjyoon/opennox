@@ -222,7 +222,7 @@ VQA_INDEXED_ROW_DISPATCHES = {
         0x55983B: (0x559A5E, 17),
     }),
 }
-# Each index is zero-based in the original cdecl argument list.
+# Each index is zero-based in the original stack arguments.
 FUNCTION_POINTER_ARGUMENTS = {
     0x42EBB0: ("focus_callbacks", 1),
     0x43DDF0: ("game_tick_callbacks", 0),
@@ -255,6 +255,13 @@ FUNCTION_POINTER_ARGUMENTS = {
     0x567701: ("crt_atexit_callbacks", 0),
     0x56777F: ("crt_atexit_callbacks", 0),
     0x567C56: ("crt_thread_callbacks", 0),
+    0x56E104: ("directdraw_device_callbacks", 0),  # DirectDrawEnumerateA
+}
+# The IDirectDrawSurface::EnumAttachedSurfaces callback is passed after
+# the interface pointer and context at these two original call sites.
+DIRECTDRAW_ATTACHED_SURFACE_ENUM_SITES = {
+    0x48AE34: 0x48AD40,
+    0x48AEBA: 0x48AE80,
 }
 # Original call setups where the callback argument survives calls, string
 # stores or other operations the general argument walk cannot follow.
@@ -1878,6 +1885,10 @@ class EntrySearch:
             dest = immediate(insn)
             if dest is None:
                 self.indirect_site(insn, previous, branch_targets)
+                if (DIRECTDRAW_ATTACHED_SURFACE_ENUM_SITES.get(va) == start and
+                        insn.bytes == b"\xff\x52\x24"):
+                    self.add_callback_arguments("directdraw_surface_callbacks", (2,), va,
+                                                previous, branch_targets)
             elif insn.bytes[0] == 0xE8 and dest != va + insn.size:
                 self.add_entry(dest, "direct_calls", va)
                 if arguments := WINDOW_CALLBACK_ARGUMENTS.get(dest):

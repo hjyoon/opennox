@@ -168,7 +168,7 @@ func Nox_xxx_guiHealthManaInit_4714E0() int {
 
 func initClientMeterColors() {
 	red, darkRed := meterRGB(255, 0, 0), meterRGB(100, 0, 0)
-	clientTubeState.healthColor, clientTubeState.healthShadow = red, darkRed
+	clientTubeState.normalHealthColor, clientTubeState.normalHealthShadow = red, darkRed
 	*memmap.PtrUint32(0x5D4594, poisonMeterColorOffset_6DEF10) = meterRGB(0, 255, 0)
 	*memmap.PtrUint32(0x5D4594, poisonMeterShadowOffset_6DF314) = meterRGB(0, 100, 0)
 	health, mana := &clientTubeMeters[panelHealthTube], &clientTubeMeters[panelManaTube]

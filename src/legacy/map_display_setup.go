@@ -218,15 +218,16 @@ var clientRenderColors, _ = alloc.New(clientRenderPalette{})
 const floatingManaTubeCreatedOffset_6DF3CC = 0x6DF3CC - 0x5D4594
 
 type clientTubeStorage struct {
-	labelFont                 unsafe.Pointer // GAME.EXE 006DFFF4.
-	barsVisible               uint32         // GAME.EXE 00470AAC stores the floating-tube visibility at 006DFFD0.
-	iconPhase, iconTicks      uint32
-	poisoned                  uint32
-	healthColor, healthShadow uint32
-	bluePotionType            uint32 // GAME.EXE 006DFFE4.
-	curePotionType            uint32 // GAME.EXE 006DFFE8.
-	redAppleType              uint32 // GAME.EXE 006DFFEC.
-	meatType                  uint32 // GAME.EXE 006DFFF0.
+	labelFont            unsafe.Pointer // GAME.EXE 006DFFF4.
+	barsVisible          uint32         // GAME.EXE 00470AAC stores the floating-tube visibility at 006DFFD0.
+	iconPhase, iconTicks uint32
+	poisoned             uint32
+	normalHealthColor    uint32 // GAME.EXE 006DE880, the unpoisoned fill color.
+	normalHealthShadow   uint32 // GAME.EXE 006DE87C, the unpoisoned shadow color.
+	bluePotionType       uint32 // GAME.EXE 006DFFE4.
+	curePotionType       uint32 // GAME.EXE 006DFFE8.
+	redAppleType         uint32 // GAME.EXE 006DFFEC.
+	meatType             uint32 // GAME.EXE 006DFFF0.
 }
 
 type clientTubeRecord struct {

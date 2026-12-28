@@ -9,9 +9,9 @@ import (
 func guiBarStateNativeWord(index int) *uint32 {
 	switch uint32(index) {
 	case 0:
-		return &clientTubeState.healthShadow
+		return &clientTubeState.normalHealthShadow
 	case 1:
-		return &clientTubeState.healthColor
+		return &clientTubeState.normalHealthColor
 	case 2:
 		return memmap.PtrUint32(0x5D4594, poisonMeterColorOffset_6DEF10)
 	case 3:

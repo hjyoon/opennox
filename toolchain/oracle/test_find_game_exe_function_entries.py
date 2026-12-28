@@ -117,6 +117,30 @@ class CodeImage:
         return self.data[offset:offset + size]
 
 
+class DirectDrawSurfaceCallbackTest(unittest.TestCase):
+    def test_requires_the_reviewed_vtable_slot_and_live_callback_argument(self):
+        start, site = 0x48AE80, 0x48AEBA
+        callback = start + 0x80
+        cases = (
+            (b"\xff\x52\x24", b"", True),
+            (b"\xff\x52\x28", b"", False),
+            (b"\xff\x52\x24", b"\x89\x44\x24\x08", False),  # Overwrite the callback.
+        )
+        for call, store, found in cases:
+            with self.subTest(call=call, store=store):
+                setup = b"\x68" + struct.pack("<I", callback) + b"\x51\x50" + store
+                code = b"\x90" * (site - start - len(setup)) + setup + call + b"\xc3"
+                manifest = {"data": [], "functions": [{
+                    "name": "enumerate_back_buffers",
+                    "address": f"0x{start:08X}",
+                    "size": len(code),
+                    "sha256": hashlib.sha256(code).hexdigest(),
+                }]}
+                entries = finder["EntrySearch"](CodeImage(start, code), manifest).report()["entries"]
+                targets = {r["address"] for r in entries if "directdraw_surface_callbacks" in r["references"]}
+                self.assertEqual(targets, {f"0x{callback:08X}"} if found else set())
+
+
 class IndexedCallbackTableTest(unittest.TestCase):
     def test_reads_both_indexed_slots_including_the_last_row(self):
         record = {"name": "lifecycle", "callback_table_stride": 8, "callback_table_indexed": True,

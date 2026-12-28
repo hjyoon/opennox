@@ -55587,11 +55587,12 @@
       "purpose": "the exact decoded direct rel32 call that frees each remaining Sub104 lightning child on the no-target cleanup path"
     },
     {
-      "name": "nox_xxx_newSpellDuration_4FE950_call_52FFD0",
+      "name": "prependChainLightningRay_52FFD0",
       "address": "0x0052FFD0",
-      "size": 5,
-      "sha256": "9b8d97c22eb97439c288d762cde139b540f171c00d8c09d278b15158b1e6b5fc",
-      "purpose": "the exact decoded direct rel32 call that allocates a chain-lightning child duration-spell record"
+      "size": 75,
+      "sha256": "030b81b1c52261462939f43a4380a6e8d43fc3837a3da4a9ae6c9096f44beb0b",
+      "purpose": "Allocate a chain-lightning duration record, set the ray endpoints and spell ID, clear both child heads, and prepend it to the parent's current ray list.",
+      "direct_call_site": "0x0052FC11"
     },
     {
       "name": "freeDurationSpellTree_4FE980_call_530111",
@@ -56256,6 +56257,13 @@
       "sha256": "7c4d6e4533690e9d018ebb0d5afe153aec8677fe5bd0643a177ac993526e0efd",
       "purpose": "Queues the impact sound used by the wall damage path for a breakable wall.",
       "direct_call_site": "0x00534D4C"
+    },
+    {
+      "name": "notifyMonsterEnemySighted_533030",
+      "address": "0x00533030",
+      "size": 66,
+      "sha256": "763b43e3e86c5f672d7d82e6bc148cdb98022b899c29e1ea1ea6d404394049ff",
+      "purpose": "Look up the monster sound set and enqueue its slot at +0x44 when the set exists. Then invoke the ScriptEnemySighted callback in the monster update record at +0x4D0."
     },
     {
       "name": "nox_xxx_scriptCallByEventBlock_502490_call_533067",
@@ -58299,6 +58307,13 @@
       "size": 7,
       "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
       "purpose": "the exact seven NOP alignment bytes separating CrownUpdate from the function at 0x0053E2B0"
+    },
+    {
+      "name": "clearUpdateCallbackForDisabledObject_53E2B0",
+      "address": "0x0053E2B0",
+      "size": 30,
+      "sha256": "6080441f710090a5e8c8cbaee453c21285d4a1ee2eaf7e7e6b2fb942ea12313e",
+      "purpose": "On an object without the Enabled bit, set NoUpdate and clear the update callback at +0x2E8."
     },
     {
       "name": "IsArmorAutoDropAllowed_53E2D0",
@@ -60790,6 +60805,13 @@
       "purpose": "Original object death callback registered as GlyphDie in the row at 005C9ED0."
     },
     {
+      "name": "spawnBreakingPowderBarrelOnDeath_54DF40",
+      "address": "0x0054DF40",
+      "size": 92,
+      "sha256": "7c43d97ef28515655d0b9a1554fb7c9fe2fe04d2c9ffe367c541284b00b7c286",
+      "purpose": "Cache the BlackPowderBarrelBreaking type, spawn it at the source position when allocation succeeds, enqueue PowderBarrelExplode and schedule the source for deletion."
+    },
+    {
       "name": "BarrelDie_54DFA0",
       "address": "0x0054DFA0",
       "size": 102,
@@ -60823,6 +60845,13 @@
       "size": 14,
       "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
       "purpose": "the exact fourteen NOP alignment bytes separating SpawnObjectDie from the next object-death callback at 0054E0D0"
+    },
+    {
+      "name": "spawnSmallFlameOnDeath_54E0D0",
+      "address": "0x0054E0D0",
+      "size": 155,
+      "sha256": "40c3465b0ee8bc952fc9397338d33ada994b358b5574bd355835b57be51b08d3",
+      "purpose": "Spawn SmallFlame when allocation succeeds and set its decay to a random 45 to 75 seconds. Apply one point of flame damage within radius 30, enqueue BlackPowderBurn, and schedule the source for deletion."
     },
     {
       "name": "nox_xxx_dieArmor_54E170_obj_die",
@@ -81800,6 +81829,13 @@
       "purpose": "Searches neighboring tiles, applies map and door conditions and writes the selected path."
     },
     {
+      "name": "findTradeOfferObjectByNetCode_5100A0",
+      "address": "0x005100A0",
+      "size": 31,
+      "sha256": "24055a5169b55b88b2a41d03abd0b07dab4c81ded482b0168cc66be011145562",
+      "purpose": "Search the session's offer list at offset 0x14 by object net code and return the object from a matching offer, or null."
+    },
+    {
       "name": "BuyShopItem_5100C0",
       "address": "0x005100C0",
       "size": 601,
@@ -82490,6 +82526,13 @@
       "size": 190,
       "sha256": "6840e6044d44238cd78608db4f2b43601e12edffc81717be9d7ba1d5d519b6f1",
       "purpose": "Filter candidate units and update the closest target that chain lightning can reach."
+    },
+    {
+      "name": "linkNewChainLightningRay_52FFD9",
+      "address": "0x0052FFD9",
+      "size": 65,
+      "sha256": "b26d0e7ecadf9427cc760506dc04d25413ce879ef31ec0b4f6b577c4ea11e347",
+      "purpose": "Initialize a successfully allocated ray, link the former head back to it and publish the new head."
     },
     {
       "name": "applyGlyphChainLightning_530020",
@@ -99143,6 +99186,84 @@
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
       "purpose": "NOP alignment between original map state helpers.",
       "executable_section": true
+    },
+    {
+      "name": "objectStateRoutineAlignment_510094",
+      "address": "0x00510094",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment between original object and spell routines.",
+      "executable_section": true
+    },
+    {
+      "name": "objectStateRoutineAlignment_5100BF",
+      "address": "0x005100BF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between original object and spell routines.",
+      "executable_section": true
+    },
+    {
+      "name": "objectStateRoutineAlignment_53001B",
+      "address": "0x0053001B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment between original object and spell routines.",
+      "executable_section": true
+    },
+    {
+      "name": "objectStateRoutineAlignment_53302C",
+      "address": "0x0053302C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment between original object and spell routines.",
+      "executable_section": true
+    },
+    {
+      "name": "objectStateRoutineAlignment_533072",
+      "address": "0x00533072",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment between original object and spell routines.",
+      "executable_section": true
+    },
+    {
+      "name": "objectStateRoutineAlignment_53E2CE",
+      "address": "0x0053E2CE",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "NOP alignment between original object and spell routines.",
+      "executable_section": true
+    },
+    {
+      "name": "objectStateRoutineAlignment_54DF9C",
+      "address": "0x0054DF9C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment between original object and spell routines.",
+      "executable_section": true
+    },
+    {
+      "name": "objectStateRoutineAlignment_54E16B",
+      "address": "0x0054E16B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment between original object and spell routines.",
+      "executable_section": true
+    },
+    {
+      "name": "breakingPowderBarrelTypeName_5CDFA4",
+      "address": "0x005CDFA4",
+      "size": 26,
+      "sha256": "b1c1bc30f5bb53a22ecfe82d034f84ad1f4adcc5402e0c95b2f7e7eccc84c6ce",
+      "purpose": "NUL-terminated object type name read by the original death handler."
+    },
+    {
+      "name": "deathSmallFlameTypeName_5CDFD0",
+      "address": "0x005CDFD0",
+      "size": 11,
+      "sha256": "4b7929b188d2561aaa7c6aba61e32646b1a9904761be4f6e799d43bf2e09058e",
+      "purpose": "NUL-terminated object type name read by the original death handler."
     }
   ],
   "jump_continuations": [

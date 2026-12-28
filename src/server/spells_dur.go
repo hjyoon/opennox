@@ -95,7 +95,9 @@ func (sp *SpellsDuration) NewRaw() *DurSpell {
 	return sp.SpellDurationNew4FE950()
 }
 
-func (sp *SpellsDuration) PrependChainLightningRay_52FFD0(record *DurSpell, from, to *Object) {
+// PrependChainLightningRay_52FFD0 adds a segment to the parent spell's
+// current ray list.
+func (sp *SpellsDuration) PrependChainLightningRay_52FFD0(parent *DurSpell, from, to *Object) {
 	ray := sp.NewRaw()
 	if ray == nil {
 		return
@@ -106,11 +108,11 @@ func (sp *SpellsDuration) PrependChainLightningRay_52FFD0(record *DurSpell, from
 	ray.CurrentRayHead = nil
 	ray.PreviousRayHead = nil
 	ray.Prev = nil
-	ray.Next = record.CurrentRayHead
-	if next := record.CurrentRayHead; next != nil {
+	ray.Next = parent.CurrentRayHead
+	if next := parent.CurrentRayHead; next != nil {
 		next.Prev = ray
 	}
-	record.CurrentRayHead = ray
+	parent.CurrentRayHead = ray
 }
 
 func (sp *SpellsDuration) FreeRecursive(record *DurSpell) {

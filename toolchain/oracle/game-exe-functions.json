@@ -25595,11 +25595,25 @@
       "purpose": "Start from byte offset zero and enter the Optimus free-slot scan. PE32 file offset 0x09A300."
     },
     {
+      "name": "allocateFixedBankClientNPCSlot_49A307",
+      "address": "0x0049A307",
+      "size": 56,
+      "sha256": "781cfcaf4f8db3e89f3d16dc8e415e2a1ff65979a10c1173291c4d8449edf0db",
+      "purpose": "Continues the fixed-bank scan with the record pointer and index already initialized. Resets and returns the first free slot."
+    },
+    {
       "name": "lookupClientNPCByNetCode_49A340",
       "address": "0x0049A340",
       "size": 11,
       "sha256": "816fa5028ede3735e70a4a9ce944e24365e28b30f9eb4a254a7cae2faa562437",
       "purpose": "Read the 32-bit network code and enter the Optimus bank lookup. PE32 file offset 0x09A340."
+    },
+    {
+      "name": "findFixedBankClientNPCByNetcode_49A34B",
+      "address": "0x0049A34B",
+      "size": 43,
+      "sha256": "ac3cac173dd4661bb7e27456c1fc4b320c7421944da97fa9f768c637f5723a20",
+      "purpose": "Continues the fixed-bank search and returns the active NPC record with the matching netcode."
     },
     {
       "name": "resetClientNPCRecord_49A380",
@@ -65962,11 +65976,25 @@
       "purpose": "Creates and assigns Chat teams when enabled, or removes the active teams."
     },
     {
+      "name": "consoleTeamSelectionReturnJump_980DFE",
+      "address": "0x00980DFE",
+      "size": 5,
+      "sha256": "42a54ec7e78cee15a08431c442d3ddf96714e0c28b9a2a621a3f7f9dc5564e00",
+      "purpose": "Jumps to the NOP span after the original team selection hook."
+    },
+    {
       "name": "optimusLookupClientNPC_980E03",
       "address": "0x00980E03",
       "size": 40,
       "sha256": "fb87a83d0b66908c6b51a69f18820c50f3d45581437a6bf3fa8d348a23310857",
       "purpose": "Search all 1024 records in stride order and accept only a matching 32-bit netcode with active marker exactly one. PE32 file offset 0x1D6E03."
+    },
+    {
+      "name": "clientNPCLookupReturnJump_980E2B",
+      "address": "0x00980E2B",
+      "size": 5,
+      "sha256": "e5065defe3498b238da13105f05b14132e0a5058dff4baef24c0913fb9f5451b",
+      "purpose": "Jumps to the fixed-bank NPC lookup loop after the original hook."
     },
     {
       "name": "checkConsoleTeamCommand_980E30",
@@ -65976,11 +66004,25 @@
       "purpose": "Checks Chat mode and the three-token form before reaching the team action."
     },
     {
+      "name": "consoleTeamArgumentReturnJump_980E4D",
+      "address": "0x00980E4D",
+      "size": 5,
+      "sha256": "49dc0e3922786830061bbc421b1fd812142678b73aef511daa5bb030c79ab86a",
+      "purpose": "Jumps to the original team argument forwarding instruction."
+    },
+    {
       "name": "game_exe_optimus_world_update_queue_flush_980E52",
       "address": "0x00980E52",
       "size": 131,
       "sha256": "449c2ba599f65863b94c28314843d64e3ddaea87d37a4dc3502cc262d3892e39",
       "purpose": "PE32 file offset 0x1D6E52. Flushes the recipient, restores the full timestamp and player anchor, and retries the pending record."
+    },
+    {
+      "name": "worldUpdateAppendReturnJump_980ED5",
+      "address": "0x00980ED5",
+      "size": 5,
+      "sha256": "d97d8b283a0123d4753786855ecfe5052c054b6988ff4034370423c17684959d",
+      "purpose": "Jumps to the NOP span before the world update writer."
     },
     {
       "name": "finishConsoleMapLoad_980EDA",
@@ -65990,11 +66032,25 @@
       "purpose": "Returns from the handled map-load command with its original saved registers and stack frame."
     },
     {
+      "name": "consoleMapLoadReturnJump_980EE9",
+      "address": "0x00980EE9",
+      "size": 5,
+      "sha256": "77512e959f8687e8a376e394ca2e70829069307e0efeda1983295accdcc1a276",
+      "purpose": "Jumps to the original map load handler after its extension hook."
+    },
+    {
       "name": "optimusResetClientNPCBank_980EEE",
       "address": "0x00980EEE",
       "size": 32,
       "sha256": "6f4bf74a53a78fad31b2bdc24d488c25ec1ab532b33df1cff9bce0b4d8517951",
       "purpose": "Free any old bank, allocate and zero 1,347,584 bytes (1024 records of 0x524 bytes) and publish the new pointer at 006FD9A0. PE32 file offset 0x1D6EEE."
+    },
+    {
+      "name": "clientNPCBankResetReturnJump_980F0E",
+      "address": "0x00980F0E",
+      "size": 5,
+      "sha256": "b5cd7e99ce04156b98c29785ae66d61af301a14a5ae669e822d4dc9a17e0e5a6",
+      "purpose": "Jumps to the NOP span after the NPC bank reset hook."
     },
     {
       "name": "DrawPlayerEquipmentAlternateContinuation_980F13",
@@ -66011,6 +66067,13 @@
       "purpose": "Checks the game-mode result and argument count and prepares the original console mode stack frame."
     },
     {
+      "name": "consoleGameModeReturnJump_980F65",
+      "address": "0x00980F65",
+      "size": 5,
+      "sha256": "a5af7f1410b3b8629edd5b5387c9b3484c487408c62cff94a02a3b2305f7a83c",
+      "purpose": "Jumps to the NOP before the original game mode handler."
+    },
+    {
       "name": "convertMissingScriptStringToWide_980F6A",
       "address": "0x00980F6A",
       "size": 38,
@@ -66018,11 +66081,25 @@
       "purpose": "Converts the original unqualified or qualified UTF-8 query to UTF-16, retains the temporary allocation and returns its wide text. PE32 file offset 0x1D6F6A."
     },
     {
+      "name": "scriptTextLookupReturnJump_980F90",
+      "address": "0x00980F90",
+      "size": 5,
+      "sha256": "80ccf92859d9e15070ccf0d7e4eafc3a59e6f32f45a4b4c5b0e364b7af20cd71",
+      "purpose": "Jumps to the NOP span after the text lookup hook."
+    },
+    {
       "name": "DrawPlayerEquipmentContinuation_980F95",
       "address": "0x00980F95",
       "size": 45,
       "sha256": "6e3272e3381422c1e1c1ad453588d85d0f2fb06454938eaef160a1cb5122fc3c",
       "purpose": "Jumped to by PlayerDraw at 004B8621 in the reference executable. Calls the armor and weapon draw functions before returning to 004B865D."
+    },
+    {
+      "name": "characterEquipmentDrawReturnJump_980FC2",
+      "address": "0x00980FC2",
+      "size": 5,
+      "sha256": "a5c48b4610a008fd3b47af02a3ad28eb6d4d145420515cfcaede655bf5c55ba0",
+      "purpose": "Jumps to the original character equipment draw arguments."
     },
     {
       "name": "optimusAllocateClientNPC_980FC7",
@@ -80206,6 +80283,13 @@
       "size": 341,
       "sha256": "80c16ef31810c505418433e71569aca8eb0bb6e7c59221e4498e765d12605a44",
       "purpose": "Applies the three per-pixel channel ramps to RGB555 input with the current packed output format's masks and shifts. Installed in slot 009756C8 by the MMX renderer setup."
+    },
+    {
+      "name": "clientNPCAllocationReturnJump_980FFB",
+      "address": "0x00980FFB",
+      "size": 5,
+      "sha256": "4883508ea13dd12019b0a74054aab7f9dac353a3d29e7cdc88fa819aa7abd70c",
+      "purpose": "Jumps to the fixed-bank slot allocation loop after the original hook."
     }
   ],
   "data": [
@@ -93878,9 +93962,97 @@
       "sha256": "36db88d4cffcc23f35d1ee660fdad65e576b98f3dc7ec7b4dd7256f34af2518f",
       "purpose": "Six original action branches indexed by the incoming action byte.",
       "executable_section": true
+    },
+    {
+      "name": "optimusPrefixNOPFill_980000",
+      "address": "0x00980000",
+      "size": 3532,
+      "sha256": "55b219c4d0464d184e43bd096dde860ca81bc4c8c4eaa38f31a90538323b27d9",
+      "purpose": "Original NOP instructions in the executable section.",
+      "executable_section": true
+    },
+    {
+      "name": "consoleTeamHookNOPFill_440CD3",
+      "address": "0x00440CD3",
+      "size": 13,
+      "sha256": "97d054836f3af8f2b07adce9e7b22f2861dc5f73bde1d75488dffc88d43b7291",
+      "purpose": "Original NOP instructions in the executable section.",
+      "executable_section": true
+    },
+    {
+      "name": "worldUpdateWriterAlignment_40EF9B",
+      "address": "0x0040EF9B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "Original NOP instructions in the executable section.",
+      "executable_section": true
+    },
+    {
+      "name": "clientNPCBankResetHookNOPFill_49A2CC",
+      "address": "0x0049A2CC",
+      "size": 20,
+      "sha256": "67f3e093fc9e0c056ad2d43acbe7dc99577fbb0cd521cce4d12858c4f527c473",
+      "purpose": "Original NOP instructions in the executable section.",
+      "executable_section": true
+    },
+    {
+      "name": "consoleGameModeHookNOPFill_440CF2",
+      "address": "0x00440CF2",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Original NOP instructions in the executable section.",
+      "executable_section": true
+    },
+    {
+      "name": "scriptTextLookupHookNOPFill_40F2FB",
+      "address": "0x0040F2FB",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "Original NOP instructions in the executable section.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [
+    {
+      "name": "resumeFixedBankClientNPCLookup_49A34B",
+      "address": "0x0049A34B",
+      "sites": [
+        "0x00980E2B"
+      ],
+      "purpose": "Uses the existing record pointer, index and lookup netcode."
+    },
+    {
+      "name": "resumeConsoleTeamArgumentForwarding_440CCA",
+      "address": "0x00440CCA",
+      "sites": [
+        "0x00980E4D"
+      ],
+      "purpose": "Reads the next argument from the existing console command stack."
+    },
+    {
+      "name": "resumeConsoleMapLoadAfterExtension_441A07",
+      "address": "0x00441A07",
+      "sites": [
+        "0x00980EE9"
+      ],
+      "purpose": "Continues in the original map load command frame."
+    },
+    {
+      "name": "resumeCharacterEquipmentDrawAfterExtension_4B8626",
+      "address": "0x004B8626",
+      "sites": [
+        "0x00980FC2"
+      ],
+      "purpose": "Uses the original draw arguments and character state."
+    },
+    {
+      "name": "resumeFixedBankClientNPCAllocation_49A307",
+      "address": "0x0049A307",
+      "sites": [
+        "0x00980FFB"
+      ],
+      "purpose": "Uses the existing record pointer, index and stack arguments."
+    },
     {
       "name": "returnFromConsoleMapLoadInExistingFrame_980EDA",
       "address": "0x00980EDA",

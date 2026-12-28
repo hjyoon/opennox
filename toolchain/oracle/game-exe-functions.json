@@ -4859,6 +4859,22 @@
       "purpose": "Original map section transfer callback registered as MapInfo in the row at 00598218."
     },
     {
+      "name": "buildWestwoodStatsEnvelope_42A8B0",
+      "address": "0x0042A8B0",
+      "size": 186,
+      "sha256": "e9f59001ec51e52b289a5fa9851c0619f5059ba08778fc41d21c168f91b970c1",
+      "purpose": "Compresses the match statistics, passes them through the existing payload encoder, and serializes the result as a Westwood blob field.",
+      "direct_call_site": "0x00428837"
+    },
+    {
+      "name": "compressWestwoodStatsRLE_42A970",
+      "address": "0x0042A970",
+      "size": 298,
+      "sha256": "8757bc153956772a081eaabb18290a618f4a5ba1b8ea769421df5e2f53b8a1a5",
+      "purpose": "Chooses a run marker by byte frequency, emits the original byte-count runs and literal bytes, and returns the compressed length.",
+      "direct_call_site": "0x0042A8E3"
+    },
+    {
       "name": "BuildWestwoodMatchStatsPacket_42ADA0",
       "address": "0x0042ADA0",
       "size": 2669,
@@ -90629,6 +90645,22 @@
       "size": 136,
       "sha256": "de6587ebee9ebef0f138ce446bdba5033c305eab548e5e2c9de57731a59f38ac",
       "purpose": "Thirty-four original jump labels in the shared client receive frame, indexed by the Quest subtype.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_42A96A",
+      "address": "0x0042A96A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment after an original statistics packet preparation routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_42AA9A",
+      "address": "0x0042AA9A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment after an original statistics packet preparation routine.",
       "executable_section": true
     }
   ],

@@ -9520,6 +9520,20 @@
       "direct_call_site": "0x0043E459"
     },
     {
+      "name": "readMenuAnimationHead_43C500",
+      "address": "0x0043C500",
+      "size": 6,
+      "sha256": "869cb866be28dedb519d63e57631b0697686a27f64be08632f3f9a08c9d56eb7",
+      "purpose": "Return the first object on the linked menu animation list at 0069B600."
+    },
+    {
+      "name": "readNextMenuAnimation_43C510",
+      "address": "0x0043C510",
+      "size": 15,
+      "sha256": "3e0394f43b619183ebc1df0cf03688a2f12078dcb6d5fee8833640fd95086071",
+      "purpose": "Return the next linked menu animation at PE32 offset 0x28, or null for a null input."
+    },
+    {
       "name": "FindMenuAnimationForState_43C520",
       "address": "0x0043C520",
       "size": 27,
@@ -10096,6 +10110,13 @@
       "purpose": "Call the original signed millisecond wait while limiting a local game frame."
     },
     {
+      "name": "readLastFrameTimeRemaining_43E8B0",
+      "address": "0x0043E8B0",
+      "size": 6,
+      "sha256": "4e3e3a6ac8a54060143428d0791e9320fd2e1f548d85ed6a471318141f77eb5c",
+      "purpose": "Return the signed millisecond remainder stored by the game loop before its optional platform wait at 0043E834."
+    },
+    {
       "name": "SetMouseSparksDisabled_43E8C0",
       "address": "0x0043E8C0",
       "size": 10,
@@ -10240,11 +10261,25 @@
       "purpose": "Adds one pixel of line height for the alternate catalog, widens the ASCII space for language 8, and sets the ideographic space width for language 6. PE32 file offset 0x03F5A3."
     },
     {
+      "name": "unregisterBitmapFont_43F620",
+      "address": "0x0043F620",
+      "size": 70,
+      "sha256": "d6f45f6a2a4e8d9bbe2c10ad9b217d47c3113abf60a97af66ba70b54811441d5",
+      "purpose": "Find a non-null font in the five registered slots, clear its slot, free it, decrement the loaded count and report success."
+    },
+    {
       "name": "setTextSmoothingEnabled_43F670",
       "address": "0x0043F670",
       "size": 16,
       "sha256": "7dd60f629e242c96c3797559345aa18b00e1d046593c9fed9600f7588b2acccf",
       "purpose": "Reads the old smoothing word and stores the new setting for the bitmap glyph renderer. PE32 file offset 0x03F670."
+    },
+    {
+      "name": "drawSingleLineTextForPixelMode_43F690",
+      "address": "0x0043F690",
+      "size": 67,
+      "sha256": "bc074c4c36fb0b6b8df90554ddf1b2cacf17981650c6f2fcb7179e35b029f4bd",
+      "purpose": "Return X with text drawing disabled. Otherwise choose the requested or default font and call the active pixel-mode text function; return zero if neither font exists."
     },
     {
       "name": "drawSingleLineText_43F6E0",
@@ -11352,6 +11387,27 @@
       "direct_call_site": "0x0048A1F1"
     },
     {
+      "name": "restoreBaselineRenderData_444D30",
+      "address": "0x00444D30",
+      "size": 23,
+      "sha256": "d01c7e1add6231d2decfa2c7c6a27226241b95fd970b7361a803f886ea507c2d",
+      "purpose": "Copy the 1056-byte render data at 00974000 into the current render record."
+    },
+    {
+      "name": "copyCurrentRenderData_444D50",
+      "address": "0x00444D50",
+      "size": 22,
+      "sha256": "5af6f985d0a562052abbdf086e9163f86a71e979c90bc9c3c3b1c1f245ad15e8",
+      "purpose": "Copy the current 1056-byte render data to caller-provided storage."
+    },
+    {
+      "name": "applyCurrentRenderData_444D70",
+      "address": "0x00444D70",
+      "size": 22,
+      "sha256": "2a36c2e9da2890b9358e00abcd8e81c1a8b5265a0a0f8305ff22d7cafd52a526",
+      "purpose": "Copy 1056 bytes of caller-provided render data into the active render record."
+    },
+    {
       "name": "checkVideoProcessorMMX_444D90",
       "address": "0x00444D90",
       "size": 57,
@@ -11805,6 +11861,13 @@
       "size": 322,
       "sha256": "6f3406da114fffae0af47b4630c22509e6d83248f1a41dd52c4c091dca551222",
       "purpose": "Controls whether to defer or consume the notice, shows its windows, and renders the received text."
+    },
+    {
+      "name": "readIncomingTransferReadyWord_446940",
+      "address": "0x00446940",
+      "size": 12,
+      "sha256": "1f58b50a982a125e168237fa920d21f75d60e89e056e1a97f3e0fd7342358e55",
+      "purpose": "Read the full ready word for the original incoming resource transfer slot."
     },
     {
       "name": "clientMOTDVisible_446950",
@@ -18018,6 +18081,13 @@
       "direct_call_site": "0x0045287E"
     },
     {
+      "name": "setAudioTimerRawMode_486340",
+      "address": "0x00486340",
+      "size": 8,
+      "sha256": "5240c64670bd731cb09d38de40186b7793b4837a63bfa99af76658c7b7f2f866",
+      "purpose": "Set the raw assignment bit without changing the audio timer's target, current value or timestamp."
+    },
+    {
       "name": "SetInterpolatedAudioTimerTarget_486350",
       "address": "0x00486350",
       "size": 45,
@@ -18365,6 +18435,13 @@
       "direct_call_site": "0x00486F89"
     },
     {
+      "name": "releaseAudioContextReference_487650",
+      "address": "0x00487650",
+      "size": 37,
+      "sha256": "a117f881d7f134c59bf0bc92d176796ad666fe46b6718e2d97f524d9c8c24171",
+      "purpose": "Decrement the signed acquire count, clamp a negative result to zero and destroy the audio context when the count is zero."
+    },
+    {
       "name": "DestroyAudioContext_487680",
       "address": "0x00487680",
       "size": 22,
@@ -18531,6 +18608,20 @@
       "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
       "purpose": "Returns immediately at the original hook invoked during audio sample recycling.",
       "direct_call_site": "0x004BD6E3"
+    },
+    {
+      "name": "audioBytesFromMilliseconds_487CB0",
+      "address": "0x00487CB0",
+      "size": 32,
+      "sha256": "46ffd40cea61d84779829d551b90021b002817bc1c4b428a6a7280a07e57c589",
+      "purpose": "Multiply milliseconds by the format's byte rate at offset 0x14 with DWORD wrapping, then divide by 1000 towards zero."
+    },
+    {
+      "name": "audioMillisecondsFromBytes_487CD0",
+      "address": "0x00487CD0",
+      "size": 26,
+      "sha256": "2ad5d371185e81733096ea7e003b5d42e8f4ea384139e4f0db1326b9e60835d0",
+      "purpose": "Multiply the signed byte count by 1000 with DWORD wrapping, then divide by the format's byte rate at offset 0x14."
     },
     {
       "name": "PrepareAudioSampleHook_487CF0",
@@ -71790,6 +71881,20 @@
       "direct_call_site": "0x00565C50"
     },
     {
+      "name": "getDirectDrawRenderSurfaceDC_444F90",
+      "address": "0x00444F90",
+      "size": 34,
+      "sha256": "d36b894000d80698d1ea4cc4390fd06b0edd8062e99fc74a8a2379568ff7f6ef",
+      "purpose": "Call the current DirectDraw surface's GetDC method at vtable offset 0x44 and return the output device context."
+    },
+    {
+      "name": "releaseDirectDrawRenderSurfaceDC_444FC0",
+      "address": "0x00444FC0",
+      "size": 25,
+      "sha256": "2949417fbb9a5452e6c01a6c92b7cf8ce106a4c47c78d720ae0910e95d80da3b",
+      "purpose": "Pass a non-null device context to the current DirectDraw surface's ReleaseDC at vtable offset 0x68."
+    },
+    {
       "name": "WinMainContinueSearchExceptionFilter_444FE0",
       "address": "0x00444FE0",
       "size": 3,
@@ -74174,6 +74279,13 @@
       "sha256": "d6b9f4cfe89022908006bb524c7a7a7e4dc72ff81febfb994c4beb0666169da0",
       "purpose": "Looks up the current cursor animation frame from the selected cursor image record.",
       "direct_call_site": "0x0048BF33"
+    },
+    {
+      "name": "useBorrowedVideoPixelBuffer_486180",
+      "address": "0x00486180",
+      "size": 30,
+      "sha256": "828e8f2931882c7c220638db0b64829233af6d5a16b2add942e44336f04ee708",
+      "purpose": "Release the current pixel and row storage, install the caller's pixel buffer, build row pointers and mark the buffer as borrowed."
     },
     {
       "name": "SwapDirectDrawPixelBufferRows_4861A0",
@@ -100788,6 +100900,54 @@
       "size": 15,
       "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
       "purpose": "NOP alignment after the damage icon index.",
+      "executable_section": true
+    },
+    {
+      "name": "journalPanelDispatchTable_469F78",
+      "address": "0x00469F78",
+      "size": 32,
+      "sha256": "8f4b2964064a1facd2003a74b7055b32cc03c30f14481ef05a3edea5183a2076",
+      "purpose": "Map journal entry types one through eight to the drawing branches.",
+      "executable_section": true
+    },
+    {
+      "name": "scanCodeLanguageDispatchTable_47F928",
+      "address": "0x0047F928",
+      "size": 40,
+      "sha256": "ac8c4061b7947844c3c568bf06afc7ac554af2f4b8422aee23cca2c39038bcf1",
+      "purpose": "Map language indices zero through nine to scan-code character layout initialization.",
+      "executable_section": true
+    },
+    {
+      "name": "windowBorderStyleDispatchTable_4AA1CC",
+      "address": "0x004AA1CC",
+      "size": 12,
+      "sha256": "bd58bae40c2959d41d43307c5ea51bb4f50bd72af66a6b94af375f7ab95c2d5c",
+      "purpose": "Branches for drawing the border tiles, marking the border present, or skipping the bit.",
+      "executable_section": true
+    },
+    {
+      "name": "windowBorderStyleSelectors_4AA1D8",
+      "address": "0x004AA1D8",
+      "size": 16,
+      "sha256": "a13cdca3b460bd183beb3ce9e66f439b5022e734358d2a32318f90305ef75b5d",
+      "purpose": "Select a border branch for the low style bits indexed from one through sixteen.",
+      "executable_section": true
+    },
+    {
+      "name": "journalPanelDispatchAlignment_469F76",
+      "address": "0x00469F76",
+      "size": 2,
+      "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
+      "purpose": "Alignment at the end of the function before its dispatch table.",
+      "executable_section": true
+    },
+    {
+      "name": "scanCodeLanguageDispatchAlignment_47F925",
+      "address": "0x0047F925",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Alignment at the end of the function before its dispatch table.",
       "executable_section": true
     }
   ],

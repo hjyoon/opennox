@@ -333,7 +333,7 @@ func (r *NoxRender) drawSingleLineText_43F6E0(face font.Face, run textRun, pos i
 	}
 	face = r.fontOrDefault(face)
 	if face == nil {
-		return pos.X
+		return 0
 	}
 	run = run.forFont(face)
 	r.text.lineOriginX = pos.X
@@ -393,7 +393,8 @@ func (r *NoxRender) drawTextRun(fnt font.Face, run textRun, pos image.Point, sin
 	}
 }
 
-// DrawStringWrapped paints the original wrapped lines and returns the last pen X.
+// DrawStringWrapped returns 1 on success or 0 if the font is unavailable.
+// It returns the starting X when text rendering is disabled.
 // GAME.EXE 0043FAF0, PE32 file offset 0x03FAF0.
 func (r *NoxRender) DrawStringWrapped(face font.Face, text string, rect image.Rectangle) int {
 	return r.drawWrappedText(face, textRun{text: text}, rect, TextPlain)
@@ -401,6 +402,9 @@ func (r *NoxRender) DrawStringWrapped(face font.Face, text string, rect image.Re
 
 // DrawStringWrappedUTF16 wraps the original wide buffer at bitmap code unit boundaries.
 func (r *NoxRender) DrawStringWrappedUTF16(face font.Face, text []uint16, rect image.Rectangle, style TextStyle) int {
+	if text == nil && r.p.ShouldDrawText() {
+		return 0
+	}
 	return r.drawWrappedText(face, newUTF16TextRun(text), rect, style)
 }
 
@@ -409,8 +413,8 @@ func (r *NoxRender) drawWrappedText(face font.Face, run textRun, rect image.Rect
 		return rect.Min.X
 	}
 	face = r.fontOrDefault(face)
-	if face == nil || run.length() == 0 {
-		return rect.Min.X
+	if face == nil {
+		return 0
 	}
 	run = run.forFont(face)
 	switch style {
@@ -423,27 +427,25 @@ func (r *NoxRender) drawWrappedText(face font.Face, run textRun, rect image.Rect
 		if r.text.useBold {
 			r.text.extraGlyphAdvance = 1
 			r.drawWrappedTextRun_43FAF0(face, run, rect)
-			end := r.drawWrappedTextRun_43FAF0(face, run, rect.Add(image.Pt(1, 0)))
+			r.drawWrappedTextRun_43FAF0(face, run, rect.Add(image.Pt(1, 0)))
 			r.text.extraGlyphAdvance = 0
-			return end
+			return 1
 		}
 	}
-	return r.drawWrappedTextRun_43FAF0(face, run, rect)
+	r.drawWrappedTextRun_43FAF0(face, run, rect)
+	return 1
 }
 
-func (r *NoxRender) drawWrappedTextRun_43FAF0(face font.Face, run textRun, rect image.Rectangle) int {
+func (r *NoxRender) drawWrappedTextRun_43FAF0(face font.Face, run textRun, rect image.Rectangle) {
 	r.text.lineOriginX = rect.Min.X
-	penX := rect.Min.X
-	_, complete := r.layoutWrappedText_43F840(face, run, rect.Dx(), rect.Dy(), func(line textRun, lineY int) {
-		penX = rect.Min.X
+	if run.length() == 0 {
+		return
+	}
+	r.layoutWrappedText_43F840(face, run, rect.Dx(), rect.Dy(), func(line textRun, lineY int) {
 		if line.length() != 0 {
-			penX = r.drawTextRun(face, line, rect.Min.Add(image.Pt(0, lineY)), false)
+			r.drawTextRun(face, line, rect.Min.Add(image.Pt(0, lineY)), false)
 		}
 	})
-	if !complete {
-		return rect.Min.X
-	}
-	return penX
 }
 
 // DrawStringWrappedHL paints the highlight offset by one pixel in each axis.
@@ -462,7 +464,7 @@ func (r *NoxRender) wrappedGlyphAdvance(face font.Face, char rune) (int, bool) {
 
 // layoutWrappedText_43F840 walks the measurement and draw break points.
 // GAME.EXE PE32 file offsets 0x03F840 and 0x03FAF0.
-func (r *NoxRender) layoutWrappedText_43F840(face font.Face, text textRun, maxWidth, maxHeight int, drawLine func(textRun, int)) (image.Point, bool) {
+func (r *NoxRender) layoutWrappedText_43F840(face font.Face, text textRun, maxWidth, maxHeight int, drawLine func(textRun, int)) image.Point {
 	lineHeight := r.FontHeight(face)
 	measureWidth, lineWidth, lineY := 0, 0, 0
 	scanLineStart, drawStart, lastSpace, widthAtLastSpace := 0, 0, -1, 0
@@ -511,7 +513,7 @@ func (r *NoxRender) layoutWrappedText_43F840(face font.Face, text textRun, maxWi
 			scanLineStart, lineWidth = next, 0
 			lineY += lineHeight
 			if maxHeight != 0 && lineY >= maxHeight {
-				return image.Pt(measureWidth, lineY+lineHeight), false
+				return image.Pt(measureWidth, lineY+lineHeight)
 			}
 		}
 		scan, previous = next, char
@@ -519,7 +521,7 @@ func (r *NoxRender) layoutWrappedText_43F840(face font.Face, text textRun, maxWi
 	if drawLine != nil && drawStart <= text.length() {
 		drawLine(text.slice(drawStart, text.length()), lineY)
 	}
-	return image.Pt(measureWidth, lineY+lineHeight), true
+	return image.Pt(measureWidth, lineY+lineHeight)
 }
 
 // DrawStringWrappedStyle applies the two original bold passes with the same bounds.
@@ -563,7 +565,7 @@ func (r *NoxRender) measureWrappedText(face font.Face, run textRun, maxWidth int
 	if bold {
 		r.text.extraGlyphAdvance = 1
 	}
-	size, _ := r.layoutWrappedText_43F840(face, run.forFont(face), maxWidth, 0, nil)
+	size := r.layoutWrappedText_43F840(face, run.forFont(face), maxWidth, 0, nil)
 	if bold {
 		r.text.extraGlyphAdvance = 0
 	}

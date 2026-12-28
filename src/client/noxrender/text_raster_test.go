@@ -15,7 +15,68 @@ import (
 	"github.com/opennox/libs/noximage"
 	"golang.org/x/image/font"
 	"golang.org/x/image/math/fixed"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
+
+func TestTextDrawOriginalReturnValues(t *testing.T) {
+	const disabledFlag = noxflags.EngineNoTextRendering
+	wasDisabled := noxflags.HasEngine(disabledFlag)
+	noxflags.UnsetEngine(disabledFlag)
+	t.Cleanup(func() {
+		if wasDisabled {
+			noxflags.SetEngine(disabledFlag)
+		} else {
+			noxflags.UnsetEngine(disabledFlag)
+		}
+	})
+
+	render := NewRender(slog.Default(), nil)
+	render.SetData(newRenderData(80, 60))
+	render.SetPixBuffer(noximage.NewImage16(image.Rect(0, 0, 80, 60)))
+	pos := image.Pt(37, 23)
+	rect := image.Rectangle{Min: pos, Max: image.Pt(75, 55)}
+	glyph := &noxfont.Bitmap{Rect: image.Rect(0, 0, 5, 5), Stride: 1, Pix: []byte{0, 0, 0x20, 0, 0}}
+	face := &noxfont.Font{Ranges: []noxfont.Range{{StartChar: 'A', EndChar: 'A', Glyphs: []*noxfont.Bitmap{glyph}}}}
+
+	for _, tc := range []struct {
+		name    string
+		single  func(font.Face, string, image.Point) int
+		wrapped func(font.Face, string, image.Rectangle) int
+	}{
+		{"plain", render.DrawString, render.DrawStringWrapped},
+		{"highlight", render.DrawStringHL, render.DrawStringWrappedHL},
+		{"bold", render.DrawStringStyle, render.DrawStringWrappedStyle},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := tc.single(nil, "A", pos); got != 0 {
+				t.Errorf("single line without a font returned %d, GAME.EXE returned 0", got)
+			}
+			if got := tc.wrapped(nil, "A", rect); got != 0 {
+				t.Errorf("wrapped text without a font returned %d, GAME.EXE returned 0", got)
+			}
+			for _, text := range []string{"", "A", "A\nA"} {
+				if got := tc.wrapped(face, text, rect); got != 1 {
+					t.Errorf("wrapped text %q returned %d, GAME.EXE returned 1", text, got)
+				}
+			}
+			noxflags.SetEngine(disabledFlag)
+			defer noxflags.UnsetEngine(disabledFlag)
+			if got := tc.single(nil, "A", pos); got != pos.X {
+				t.Errorf("single line with drawing disabled returned %d, want %d", got, pos.X)
+			}
+			if got := tc.wrapped(face, "A", rect); got != pos.X {
+				t.Errorf("wrapped text with drawing disabled returned %d, want %d", got, pos.X)
+			}
+		})
+	}
+	if got := render.DrawStringWrappedUTF16(face, nil, rect, TextPlain); got != 0 {
+		t.Errorf("null wrapped text returned %d, GAME.EXE returned 0", got)
+	}
+	if got := render.DrawStringWrappedUTF16(face, []uint16{0}, rect, TextPlain); got != 1 {
+		t.Errorf("empty wide text returned %d, GAME.EXE returned 1", got)
+	}
+}
 
 func TestHighlightedTextRestoresPackedColor(t *testing.T) {
 	type highlightCase struct {

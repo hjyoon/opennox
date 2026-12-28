@@ -31683,6 +31683,20 @@
       "direct_call_site": "0x00527C86"
     },
     {
+      "name": "snapMapgenPointToTileAnchor_4D4060",
+      "address": "0x004D4060",
+      "size": 256,
+      "sha256": "7c98306465dbd6b04ca9e8df60d1b12f2a970480d08bf5679288d2d54c0380a8",
+      "purpose": "Selects one of the staggered anchors on the 46-unit tile grid for the input point and margin."
+    },
+    {
+      "name": "prepareMapgenBlendTest_4D4160",
+      "address": "0x004D4160",
+      "size": 338,
+      "sha256": "2197770618562d1dd9bd95c3884c2633131127ecae1843e2d70be4b077b316dd",
+      "purpose": "Lays out a 20-by-20 test tile grid and three prefabs, then moves the blend object file into the temporary object path."
+    },
+    {
       "name": "MapgenRoomListHead_4D42C0",
       "address": "0x004D42C0",
       "size": 6,
@@ -44438,6 +44452,13 @@
       "size": 12,
       "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
       "purpose": "the exact twelve NOP bytes separating temporary map-object removal from ObjectData section transfer"
+    },
+    {
+      "name": "mergeMissingMapgenPrefabRecords_504AB0",
+      "address": "0x00504AB0",
+      "size": 571,
+      "sha256": "0a39b1ab1012bbb270e9c9fb70c3357cd7b54bb1b6fb8837e348a8a2c88e4deb",
+      "purpose": "Copies records absent from the staging archive, writes its terminator and restores the previous archive selection."
     },
     {
       "name": "TransferMapObjectData_504CF0",
@@ -94143,6 +94164,30 @@
       "size": 120,
       "sha256": "8c2d9280ebf1cab7a4e89a7d67d247e26e1e1124b3c3b86d1688c5cd342c00b1",
       "purpose": "Byte indices used by the console input branch.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenTileAnchorAlignment_4D4058",
+      "address": "0x004D4058",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment next to a verified map generator routine.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenBlendTestAlignment_4D42B2",
+      "address": "0x004D42B2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment next to a verified map generator routine.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenPrefabArchiveMergeAlignment_504CEB",
+      "address": "0x00504CEB",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment next to a verified map generator routine.",
       "executable_section": true
     }
   ],

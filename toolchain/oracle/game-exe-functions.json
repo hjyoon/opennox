@@ -10434,11 +10434,32 @@
       "purpose": "Stops console and file diagnostic logging for the parameterless log stop command."
     },
     {
+      "name": "consoleCheatResetAbilities_441D30",
+      "address": "0x00441D30",
+      "size": 70,
+      "sha256": "07436ec5b551ff55a57d36e8e07449ce517192ded47f1353ac3fd58e462b0200",
+      "purpose": "Clears the abilities of active player units in a local game."
+    },
+    {
       "name": "nox_xxx_playerCancelAbils_4FC180_call_441D58",
       "address": "0x00441D58",
       "size": 5,
       "sha256": "846f3837e2ffeda4766bfcb9600a4b94766b688ba8176e70b6a36e83bc8ef8b9",
       "purpose": "the exact decoded direct rel32 call from the ability cheat's player-info traversal to all-ability cancellation"
+    },
+    {
+      "name": "consoleCheatGoto_441D80",
+      "address": "0x00441D80",
+      "size": 296,
+      "sha256": "7d5c3193566603b96c2b70329d77180d106663d4c45d7dd6d0603d1f32638ff1",
+      "purpose": "Moves all active player units to a named waypoint, or moves the local unit to supplied decimal coordinates."
+    },
+    {
+      "name": "consoleCheatRestoreHealth_441EB0",
+      "address": "0x00441EB0",
+      "size": 70,
+      "sha256": "c1cef5067462dbfdb7b354916b428755051b8c645fa9b66c883cfe3a7cadfdcb",
+      "purpose": "Restores each active player unit to full health in a local game."
     },
     {
       "name": "nox_xxx_unitHPsetOnMax_4EE6F0_call_441ED8",
@@ -10448,6 +10469,13 @@
       "purpose": "the exact decoded direct rel32 call that restores maximum HP for each non-null player object reached by the adjacent player iterator"
     },
     {
+      "name": "consoleCheatRestoreMana_441F00",
+      "address": "0x00441F00",
+      "size": 75,
+      "sha256": "0346609e13872376e9632097805016172d4fdcf19bdf990fa1bb5d5b52232592",
+      "purpose": "Adds the original 2000-point restoration amount to each active player unit's mana in a local game."
+    },
+    {
       "name": "nox_xxx_playerManaAdd_4EEB80_call_441F2D",
       "address": "0x00441F2D",
       "size": 5,
@@ -10455,11 +10483,32 @@
       "purpose": "the exact decoded direct rel32 call from a player traversal that adds 2000 mana to each attached unit"
     },
     {
+      "name": "consoleCheatSetPlayerLevel_441F50",
+      "address": "0x00441F50",
+      "size": 107,
+      "sha256": "9ee480b211f98de187cadd5e81eb539709fd95d901a2d61e2122c5ef00558cd2",
+      "purpose": "Parses the requested level and applies its low byte to each active player unit."
+    },
+    {
       "name": "setPlayerLevel_4EF410_call_441F9C",
       "address": "0x00441F9C",
       "size": 5,
       "sha256": "823bf2069e1b281bc3821863af0f0d192fab7bdd59ed7708d83b2e7f2451b736",
       "purpose": "the sole decoded direct rel32 call from the level cheat command to the player level setter"
+    },
+    {
+      "name": "consoleCheatSetSpellLevels_441FC0",
+      "address": "0x00441FC0",
+      "size": 171,
+      "sha256": "31c153543efbf2562029335eb9590797c87cb1e5b8e016e92e38505e3b529c33",
+      "purpose": "Applies the requested level between one and five to the original spell slots of each active player."
+    },
+    {
+      "name": "consoleCheatGold_442070",
+      "address": "0x00442070",
+      "size": 118,
+      "sha256": "4336993f8ddce6c4bf5045f0fb02090ea7247117640d710a5e6f32b16394a5a0",
+      "purpose": "Routes the signed gold amount to the add or subtract routine for each active player."
     },
     {
       "name": "consoleReenter_4420F0",
@@ -93447,7 +93496,12 @@
       "address": "0x0059EAF0",
       "size": 216,
       "sha256": "79ede0117ab731911c823090ee3983ed2e859d6dd40177f6e18df07243a11e59",
-      "purpose": "Original local game debug subcommand table read by 00443A20, including the null-name terminator."
+      "purpose": "Original local game debug subcommand table read by 00443A20, including the null-name terminator.",
+      "callback_table_stride": 24,
+      "callback_table_offsets": [
+        20
+      ],
+      "callback_table_name_terminated": true
     },
     {
       "name": "telnetConsoleCommands_59EC10",

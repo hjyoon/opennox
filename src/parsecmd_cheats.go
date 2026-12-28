@@ -97,7 +97,7 @@ func init() {
 		Token:  "gold",
 		HelpID: "cheatgoldhelp",
 		Flags:  console.Server | console.Cheat,
-		Func:   noxCheatGold,
+		Func:   consoleCheatGold_442070,
 	})
 	noxCmdCheat.Register(&console.Command{
 		Token:  "god",
@@ -205,7 +205,7 @@ func init() {
 		HelpID: "cheatgotohelp",
 		Help:   "teleports player to a given location",
 		Flags:  console.Server | console.Cheat,
-		Func:   noxCheatGoto,
+		Func:   consoleCheatGoto_441D80,
 	})
 	noxCmdCheat.Register(&console.Command{
 		Token:  "spawn",
@@ -264,7 +264,7 @@ func init() {
 	})
 }
 
-func noxCheatGold(ctx context.Context, c *console.Console, tokens []string) bool {
+func consoleCheatGold_442070(ctx context.Context, c *console.Console, tokens []string) bool {
 	if len(tokens) != 1 {
 		return false
 	}
@@ -471,7 +471,7 @@ func noxCmdPlayerByIndex(c *console.Console, sind string) *Player {
 	return list[ind]
 }
 
-func noxCheatGoto(ctx context.Context, c *console.Console, tokens []string) bool {
+func consoleCheatGoto_441D80(ctx context.Context, c *console.Console, tokens []string) bool {
 	s := noxServer
 	var pos types.Pointf
 	switch len(tokens) {

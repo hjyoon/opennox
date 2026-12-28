@@ -75705,18 +75705,18 @@
       "direct_call_site": "0x0040E86C"
     },
     {
-      "name": "acknowledgeWestwoodTransferServiceNotification_40DC50",
+      "name": "acknowledgeWestwoodDownloadStatusUpdate_40DC50",
       "address": "0x0040DC50",
       "size": 10,
       "sha256": "217c94057e54d6a6100927c611e45a116922bcb5016bcce638823787e438775b",
-      "purpose": "Samples the service-call gate and acknowledges the transfer service notification with success."
+      "purpose": "Acknowledges IDownloadEvent::OnStatusUpdate after sampling the service-call gate."
     },
     {
-      "name": "ignoreWestwoodTransferServiceNotification_40DC60",
+      "name": "ignoreWestwoodDownloadQueryResume_40DC60",
       "address": "0x0040DC60",
       "size": 5,
       "sha256": "5fed5afb29946811bf02359627a94bc01d08d31b779528feaadde3866af9c855",
-      "purpose": "Acknowledges the no-argument transfer event without additional work."
+      "purpose": "Acknowledges IDownloadEvent::OnQueryResume without changing application state."
     },
     {
       "name": "applyWOLLadderRanks_40DD10",
@@ -75740,11 +75740,11 @@
       "purpose": "Stores the age-check result and queues the registration outcome for the returned age and consent status."
     },
     {
-      "name": "storeWestwoodResultsServiceStatus_40DE90",
+      "name": "storeWestwoodWDTState_40DE90",
       "address": "0x0040DE90",
       "size": 14,
       "sha256": "45953fd8a03c57e95a0927f979558c55ba5af0ac4da47e73276f009056fc4c29",
-      "purpose": "Stores the result service status in the shared Westwood status word and acknowledges the callback."
+      "purpose": "Handles INetUtilEvent::OnWDTState by storing its status in the shared Westwood status word."
     },
     {
       "name": "receiveWestwoodPatchDirectoryReply_40C140",
@@ -75761,11 +75761,11 @@
       "purpose": "In the chat sign-in and lobby states, publishes the recognized service error and queues the error event."
     },
     {
-      "name": "receiveWestwoodLobbyText_40C1F0",
+      "name": "receiveWestwoodMessageOfTheDay_40C1F0",
       "address": "0x0040C1F0",
       "size": 65,
       "sha256": "29edfb68c502a4ea8afcd1473e9fff34e9da8ac7cc55cb8e0e649e11af0ab2b5",
-      "purpose": "Passes a successful lobby text reply with its terminated byte length to the lobby text handler."
+      "purpose": "Handles IChatEvent::OnMessageOfTheDay by forwarding a successful reply with its terminated byte length to the lobby text handler."
     },
     {
       "name": "receiveWestwoodServerDirectoryReply_40C960",
@@ -75782,11 +75782,11 @@
       "purpose": "Routes the chat connection reply to lobby entry, server switching, reconnect scheduling or service error reporting."
     },
     {
-      "name": "appendWestwoodServiceNotice_40CBA0",
+      "name": "appendWestwoodSystemMessage_40CBA0",
       "address": "0x0040CBA0",
       "size": 58,
       "sha256": "381921f00d4f0d6115fc9cc89defa19589efebab59e75e6660a986d5a912be7c",
-      "purpose": "Formats a successful service notice and appends it in the chat lobby state."
+      "purpose": "Handles IChatEvent::OnSystemMessage by formatting a successful service notice and appending it in the chat lobby state."
     },
     {
       "name": "setActivePlayerWestwoodLadderRank_417C00",
@@ -75797,53 +75797,53 @@
       "direct_call_site": "0x0040DD3F"
     },
     {
-      "name": "ignoreWestwoodChatSinkSlot12_40C4E0",
+      "name": "ignoreWestwoodChannelTopic_40C4E0",
       "address": "0x0040C4E0",
       "size": 5,
       "sha256": "743e1bd88d09aaee11fa6bad94803b7e31241e4196b32ff1abc9aba5bdd924c5",
-      "purpose": "Acknowledges chat event sink slot 12 without changing application state; pops 16 argument bytes."
+      "purpose": "Acknowledges IChatEvent::OnChannelTopic without changing application state."
     },
     {
-      "name": "ignoreWestwoodChatSinkSlot21_40C650",
+      "name": "ignoreWestwoodPrivateGameOptions_40C650",
       "address": "0x0040C650",
       "size": 5,
       "sha256": "743e1bd88d09aaee11fa6bad94803b7e31241e4196b32ff1abc9aba5bdd924c5",
-      "purpose": "Acknowledges chat event sink slot 21 without changing application state; pops 16 argument bytes."
+      "purpose": "Acknowledges IChatEvent::OnPrivateGameOptions without changing application state."
     },
     {
-      "name": "ignoreWestwoodChatSinkSlot22_40C660",
+      "name": "ignoreWestwoodPublicGameOptions_40C660",
       "address": "0x0040C660",
       "size": 5,
       "sha256": "e123f60e9fc6e974d1381f2f15fb19e7960628cc8925d65e344c2f2bdc64f424",
-      "purpose": "Acknowledges chat event sink slot 22 without changing application state; pops 20 argument bytes."
+      "purpose": "Acknowledges IChatEvent::OnPublicGameOptions without changing application state."
     },
     {
-      "name": "ignoreWestwoodChatSinkSlot33_40C4F0",
+      "name": "ignoreWestwoodUserLocale_40C4F0",
       "address": "0x0040C4F0",
       "size": 5,
       "sha256": "531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1",
-      "purpose": "Acknowledges chat event sink slot 33 without changing application state; pops 12 argument bytes."
+      "purpose": "Acknowledges IChatEvent::OnUserLocale without changing application state."
     },
     {
-      "name": "ignoreWestwoodChatSinkSlot34_40C510",
+      "name": "ignoreWestwoodUserTeam_40C510",
       "address": "0x0040C510",
       "size": 5,
       "sha256": "531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1",
-      "purpose": "Acknowledges chat event sink slot 34 without changing application state; pops 12 argument bytes."
+      "purpose": "Acknowledges IChatEvent::OnUserTeam without changing application state."
     },
     {
-      "name": "ignoreWestwoodChatSinkSlot35_40C500",
+      "name": "ignoreWestwoodSetLocaleReply_40C500",
       "address": "0x0040C500",
       "size": 5,
       "sha256": "531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1",
-      "purpose": "Acknowledges chat event sink slot 35 without changing application state; pops 12 argument bytes."
+      "purpose": "Acknowledges IChatEvent::OnSetLocale without changing application state."
     },
     {
-      "name": "ignoreWestwoodChatSinkSlot36_40C520",
+      "name": "ignoreWestwoodSetTeamReply_40C520",
       "address": "0x0040C520",
       "size": 5,
       "sha256": "531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1",
-      "purpose": "Acknowledges chat event sink slot 36 without changing application state; pops 12 argument bytes."
+      "purpose": "Acknowledges IChatEvent::OnSetTeam without changing application state."
     },
     {
       "name": "ignoreWestwoodChatSinkSlot37_40CA40",
@@ -75853,18 +75853,18 @@
       "purpose": "Acknowledges chat event sink slot 37 without changing application state; pops 8 argument bytes."
     },
     {
-      "name": "ignoreWestwoodChatSinkSlot38_40CD50",
+      "name": "ignoreWestwoodBuddyAddReply_40CD50",
       "address": "0x0040CD50",
       "size": 5,
       "sha256": "531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1",
-      "purpose": "Acknowledges chat event sink slot 38 without changing application state; pops 12 argument bytes."
+      "purpose": "Acknowledges IChatEvent::OnBuddyAdd without changing application state."
     },
     {
-      "name": "ignoreWestwoodChatSinkSlot39_40CB90",
+      "name": "ignoreWestwoodBuddyDeleteReply_40CB90",
       "address": "0x0040CB90",
       "size": 5,
       "sha256": "531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1",
-      "purpose": "Acknowledges chat event sink slot 39 without changing application state; pops 12 argument bytes."
+      "purpose": "Acknowledges IChatEvent::OnBuddyDelete without changing application state."
     },
     {
       "name": "ignoreWestwoodChatSinkSlot40_40CA50",
@@ -75874,18 +75874,18 @@
       "purpose": "Acknowledges chat event sink slot 40 without changing application state; pops 8 argument bytes."
     },
     {
-      "name": "ignoreWestwoodRegistrationSinkSlot3_40DD00",
+      "name": "ignoreWestwoodPingResult_40DD00",
       "address": "0x0040DD00",
       "size": 5,
       "sha256": "e123f60e9fc6e974d1381f2f15fb19e7960628cc8925d65e344c2f2bdc64f424",
-      "purpose": "Acknowledges registration event sink slot 3 without changing application state; pops 20 argument bytes."
+      "purpose": "Acknowledges INetUtilEvent::OnPing without changing application state."
     },
     {
-      "name": "ignoreWestwoodRegistrationSinkSlot5_40DD60",
+      "name": "ignoreWestwoodGameResultsSent_40DD60",
       "address": "0x0040DD60",
       "size": 5,
       "sha256": "3df6af1ec778d46a61b8d7160523ba89fe1af814222acb1175be5a7b1748e06b",
-      "purpose": "Acknowledges registration event sink slot 5 without changing application state; pops 8 argument bytes."
+      "purpose": "Acknowledges INetUtilEvent::OnGameresSent without changing application state."
     },
     {
       "name": "receiveWestwoodChannelCreationReply_40C240",
@@ -75944,11 +75944,11 @@
       "purpose": "Removes the kicked user, updates the channel count, and shows the local or remote kick notice."
     },
     {
-      "name": "ignoreWestwoodChatSinkSlot25_40C710",
+      "name": "ignoreWestwoodUserIP_40C710",
       "address": "0x0040C710",
       "size": 5,
       "sha256": "531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1",
-      "purpose": "Acknowledges chat sink slot 25 without changing application state; pops 12 argument bytes."
+      "purpose": "Acknowledges IChatEvent::OnUserIP without changing application state."
     },
     {
       "name": "receiveWestwoodFindUserReply_40C720",
@@ -75972,18 +75972,18 @@
       "purpose": "Routes an incoming Page to the chat lobby or the in-game center message."
     },
     {
-      "name": "enqueueWestwoodLobbyFailure_40C830",
+      "name": "handleWestwoodServerBanNotice_40C830",
       "address": "0x0040C830",
       "size": 79,
       "sha256": "09afce500c06838984f78fefb893f2cf659501e741cba6e560b11f49a89d6e04",
-      "purpose": "For a successful notification in the lobby, enters the service error state and enqueues failure and exit events."
+      "purpose": "Handles IChatEvent::OnServerBannedYou and queues a successful ban report as a chat-lobby failure."
     },
     {
-      "name": "receiveWestwoodListingFlagsReply_40C880",
+      "name": "receiveWestwoodUserFlags_40C880",
       "address": "0x0040C880",
       "size": 62,
       "sha256": "0f9758237142d0b0a6fd1f77359199e49db3564525e4d3aa39cd658c62c8636e",
-      "purpose": "Applies a successful listing flags update in the lobby and queues a roster refresh."
+      "purpose": "Handles IChatEvent::OnUserFlags by applying a successful flags update in the lobby and queuing a roster refresh."
     },
     {
       "name": "receiveWestwoodChannelBanNotice_40C8C0",
@@ -76000,11 +76000,11 @@
       "purpose": "Caches the private team identifier and abbreviation in a game, then assigns the team or queues a continuation."
     },
     {
-      "name": "receiveWestwoodUserDepartureNotice_40C9D0",
+      "name": "receiveWestwoodLogoutNotice_40C9D0",
       "address": "0x0040C9D0",
       "size": 100,
       "sha256": "a7a1c92ac0bc3ece0cd98c695f74a85f82623c8cf4be7a64fe0e1ffd3d76a4e9",
-      "purpose": "Updates the lobby roster and channel selection for a departure; in a game, leaves when the remote departure flags require it."
+      "purpose": "Handles IChatEvent::OnLogout by updating the lobby roster and channel selection, or leaving the game when the remote departure flags require it."
     },
     {
       "name": "receiveWestwoodNetworkStatus_40CBE0",
@@ -76413,6 +76413,38 @@
       "sha256": "65d1ca201ba970ed0a5f7f9e946c2d66290be9ed35e5d396b7c79e7078571f3c",
       "purpose": "Sends the supplied lobby datagram to the provided IPv4 address and port when the lobby socket is active.",
       "direct_call_site": "0x005550BC"
+    },
+    {
+      "name": "requestWestwoodChatConnection_40D2C0",
+      "address": "0x0040D2C0",
+      "size": 48,
+      "sha256": "2fb29a8bfb7bf7f0520f508f6dee944b9afb82d0402d10152ba1c4385391d64a",
+      "purpose": "Forwards the connection request to IChat::RequestConnection when the service is enabled and returns whether it accepted the request.",
+      "direct_call_site": "0x0041FE73"
+    },
+    {
+      "name": "requestWestwoodChatUserList_40D3B0",
+      "address": "0x0040D3B0",
+      "size": 33,
+      "sha256": "1685a41041aa67ef60e68c8d6253d0c2d5c34bef7fbeb2b796ad40a9ecf680c0",
+      "purpose": "Calls IChat::RequestUserList when the service is enabled and reports a nonnegative result.",
+      "direct_call_site": "0x0041DFF0"
+    },
+    {
+      "name": "readWestwoodChatServiceVersion_40D5B0",
+      "address": "0x0040D5B0",
+      "size": 38,
+      "sha256": "576b2e670c8d6e595a5b8b63791d1a178306aad73dc741ca0fbf2b95fac143ae",
+      "purpose": "Calls IChat::GetVersion with the supplied output address when the service is enabled.",
+      "direct_call_site": "0x004AA59C"
+    },
+    {
+      "name": "storeWestwoodConnectionReplyText_41FF30",
+      "address": "0x0041FF30",
+      "size": 33,
+      "sha256": "ff969ad574eeb8a1c454c5064bba6a14c677846ca0d4d5b4aa3e8da57fa93207",
+      "purpose": "Stores non-null connection reply text, including its terminator, in incoming buffer slot zero.",
+      "direct_call_site": "0x0040CADF"
     }
   ],
   "data": [

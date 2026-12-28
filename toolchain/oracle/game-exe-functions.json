@@ -76849,6 +76849,38 @@
       "sha256": "f67ad8051add80f927f9d064119270c6078c4641dfe6538c59bc20d0db99f79b",
       "purpose": "Stores the staged login in the selected service slot and resets its country setting.",
       "direct_call_site": "0x0041FEC6"
+    },
+    {
+      "name": "requestWestwoodServerList_40D280",
+      "address": "0x0040D280",
+      "size": 58,
+      "sha256": "0e2823b5a84a98413dc9585290d8537e35ea1525a3753491366ef8e7b2871faf",
+      "purpose": "Forwards the directory request and timeout to IChat::RequestServerList when the service is enabled.",
+      "direct_call_site": "0x0041D56F"
+    },
+    {
+      "name": "startWestwoodDirectoryRequestForSelectedLogin_41D530",
+      "address": "0x0041D530",
+      "size": 153,
+      "sha256": "feecb790c923e8d998ba51f63e0d12f510222b7ce52e1e33ce2f38ff1db8f9b5",
+      "purpose": "Uses the selected login and installation metadata to start the directory request after clearing the existing endpoints, or posts the version failure to the state queue.",
+      "direct_call_site": "0x0041DBD8"
+    },
+    {
+      "name": "westwoodDirectoryClientVersion_420020",
+      "address": "0x00420020",
+      "size": 6,
+      "sha256": "dd0c95d25ccaab125b70d177c5406214fb6d8e0aef4121b5da16ba6385c7e7ae",
+      "purpose": "Returns the original client build number passed in the directory request.",
+      "direct_call_site": "0x0041D54B"
+    },
+    {
+      "name": "clearWestwoodServiceEndpoints_420580",
+      "address": "0x00420580",
+      "size": 47,
+      "sha256": "a1569cf842fea537722e64a864e9ff6d2f9be59753bda7695f2819fb1929a14b",
+      "purpose": "Frees the linked list of Westwood service endpoints and clears its head.",
+      "direct_call_site": "0x0041D557"
     }
   ],
   "data": [

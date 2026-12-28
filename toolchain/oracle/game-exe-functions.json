@@ -52530,6 +52530,14 @@
       "purpose": "Advance active remote transfers when the map message count is at or below the record's threshold. The lookup takes the next record index, which points to the start counter for slot 30. PE32 file offset 0x119990."
     },
     {
+      "name": "sendMapTransferStep_5199F0",
+      "address": "0x005199F0",
+      "size": 651,
+      "sha256": "f1fb21f62b9bfa011fbb20d4f68fae7b36e875f524e4635c98e42b923165afb1",
+      "purpose": "Offer the archive on the first step, send one block, then retain a partial transfer or report and release a completed transfer.",
+      "direct_call_site": "0x005199D0"
+    },
+    {
       "name": "original_offer_shared_map_5199F0",
       "address": "0x005199F0",
       "size": 191,
@@ -52544,11 +52552,32 @@
       "purpose": "Build the block from the selected archive before sending. Add its byte count to the transfer offset read at 00519B4C after sending and releasing the packet; advance the live block counter before testing completion. PE32 file offset 0x119AAF."
     },
     {
-      "name": "mapSendStatistics_519B83",
+      "name": "measureMapSendStatistics_519B6B",
       "address": "0x00519B6B",
       "size": 49,
       "sha256": "eec90022cf48992319ffb61cf5715fcfb2a81e5bf68eb57a14358a27b31c5ece",
       "purpose": "Subtract the unsigned millisecond timestamps, retain the low DWORD of the whole seconds, and calculate the archive byte rate. Uses the archive size when the elapsed seconds are zero. PE32 file offset 0x119B6B."
+    },
+    {
+      "name": "formatMapTransferCompletion_519BC5",
+      "address": "0x00519BC5",
+      "size": 50,
+      "sha256": "694419b9724f998b35b612cb062388b13cc5550e915b83a31668e4be919041d1",
+      "purpose": "Format the map-transfer totals, speed, elapsed seconds and player name and send the line to the console."
+    },
+    {
+      "name": "clearCompletedMapTransfer_519BF7",
+      "address": "0x00519BF7",
+      "size": 115,
+      "sha256": "6aa3243789aa3355849189bf5fac537a0f92a6ef1eca1569f585949046a55d68",
+      "purpose": "Release an owned transfer buffer, decrement the live count, announce the count and reset the transfer record."
+    },
+    {
+      "name": "keepPartialMapTransferActive_519C6A",
+      "address": "0x00519C6A",
+      "size": 17,
+      "sha256": "912d44ebc681852187a4740513fd099c4a97bf1c502df8a589c210d52af6ed9f",
+      "purpose": "Keep the partial transfer active for the next step before restoring the caller's frame."
     },
     {
       "name": "SendMapTransferAbort_519C80",

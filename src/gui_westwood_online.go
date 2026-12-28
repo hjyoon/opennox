@@ -461,7 +461,7 @@ func (st *westwoodOnlineScreen) chooseLoginServer(attempt *westwoodLoginAttempt,
 		st.finishLogin(westwoodLoginResult{err: result.err})
 		return
 	}
-	attempt.serverList = newWestwoodServerList(st.cancelLogin, func(server xwis.LobbyServer) {
+	attempt.serverList = newWestwoodServerList_449530(st.cancelLogin, func(server xwis.LobbyServer) {
 		closeWestwoodModal(attempt.serverList.window)
 		attempt.serverList = nil
 		attempt.connect(server)

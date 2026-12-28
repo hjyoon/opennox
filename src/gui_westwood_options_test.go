@@ -209,19 +209,19 @@ END
 		}
 	}
 
-	st.showOptions()
+	st.showWestwoodChatOptions_449280()
 	check("open")
 	setChecks([3]bool{true, false, false})
 	click(st.dialog, 1995)
 	check("cancel checkbox changes")
 
-	st.showOptions()
+	st.showWestwoodChatOptions_449280()
 	click(st.dialog, 1994)
 	check("apply unchanged checkboxes")
 	expectOriginalCommands("apply unchanged checkboxes")
 	drain()
 
-	st.showOptions()
+	st.showWestwoodChatOptions_449280()
 	click(st.dialog, 1996)
 	check("country directory")
 	setChecks([3]bool{true, false, false})
@@ -235,7 +235,7 @@ END
 	require.NoError(t, err)
 	require.Equal(t, st.profiles, saved)
 
-	st.showOptions()
+	st.showWestwoodChatOptions_449280()
 	click(st.dialog, 1996)
 	choose("Unknown")
 	check("choose unknown")

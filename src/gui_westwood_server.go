@@ -37,7 +37,7 @@ func requestWestwoodServerList(load func(context.Context) ([]xwis.LobbyServer, e
 	return cancel, result
 }
 
-func newWestwoodServerList(cancel func(), choose func(xwis.LobbyServer)) *westwoodServerList {
+func newWestwoodServerList_449530(cancel func(), choose func(xwis.LobbyServer)) *westwoodServerList {
 	// GAME.EXE 00449530 opens servlist.wnd at its layout position in both flows.
 	const (
 		listID   = 1961
@@ -108,7 +108,7 @@ func (st *westwoodLobbyScreen) showServers() {
 	if st.dialog != nil || st.request != nil {
 		return
 	}
-	view := newWestwoodServerList(st.closeDialog, st.switchServer)
+	view := newWestwoodServerList_449530(st.closeDialog, st.switchServer)
 	if view == nil {
 		st.dialogMessage("Wol.c:Unknownerror")
 		return

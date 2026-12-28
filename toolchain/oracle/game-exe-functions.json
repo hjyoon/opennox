@@ -74287,9 +74287,400 @@
         "push_site": "0x004CEBA5",
         "call_site": "0x004CEBAF"
       }
+    },
+    {
+      "name": "sendWestwoodChatLocale_40D670",
+      "address": "0x0040D670",
+      "size": 41,
+      "sha256": "8dbedd8a67259873b2589e73f430648269c3381cef8458d7b588bd25e28826c7",
+      "purpose": "Sends the chosen locale ID through the enabled Westwood chat service.",
+      "direct_call_site": "0x00449471"
+    },
+    {
+      "name": "requestWestwoodFindUser_40D740",
+      "address": "0x0040D740",
+      "size": 38,
+      "sha256": "e45237d12fcfbbc58e204622d5e77899804f5b76a2f81d5d291d789f8d42f21d",
+      "purpose": "Passes a find-user request to the enabled Westwood chat service and translates its result.",
+      "direct_call_site": "0x00448D3C"
+    },
+    {
+      "name": "requestWestwoodPageUser_40D770",
+      "address": "0x0040D770",
+      "size": 43,
+      "sha256": "f0bccf3acd271a0df1f7f4fb5ed02ed90981f9e303a96a1d4a515613e892893f",
+      "purpose": "Passes a recipient and page text to the enabled Westwood chat service.",
+      "direct_call_site": "0x00448E1B"
+    },
+    {
+      "name": "sendWestwoodFindAndPagePermissions_40D7A0",
+      "address": "0x0040D7A0",
+      "size": 43,
+      "sha256": "2eaeb8007ca89775f583cf0565a38be61e0e0fa2ff775e04c1b91c39d1286baf",
+      "purpose": "Sends the stored Find and Page permission flags together.",
+      "direct_call_site": "0x0041FFB1"
+    },
+    {
+      "name": "sendWestwoodChatFilter_40D890",
+      "address": "0x0040D890",
+      "size": 38,
+      "sha256": "5dce3e2294437fd6bcb44ca24088a0d21450f7f09397136a2029053910eafb3d",
+      "purpose": "Passes the selected chat-filter flag to the enabled Westwood chat service.",
+      "direct_call_site": "0x0041FF7A"
+    },
+    {
+      "name": "activeWestwoodChannelName_41EC00",
+      "address": "0x0041EC00",
+      "size": 16,
+      "sha256": "851afd2afcc76fdc74e173e24ebd9b29953d79ba9934586a9b6b6f63e895f500",
+      "purpose": "Returns the name in the active channel record, or null when no channel is active.",
+      "direct_call_site": "0x00447DC3"
+    },
+    {
+      "name": "activeWestwoodChannelRow_41EC10",
+      "address": "0x0041EC10",
+      "size": 19,
+      "sha256": "577c4ed20940110686c9a413a0b25f099c59ca2081e1effc8ea64798583ca8d1",
+      "purpose": "Returns the stored active channel row, or minus one when the channel is absent."
+    },
+    {
+      "name": "westwoodChannelNameAtRow_41F1E0",
+      "address": "0x0041F1E0",
+      "size": 37,
+      "sha256": "c121138c2705a13c87c78217c02de0ad9b9dfe71079e3ee8db3ff67ff1738e48",
+      "purpose": "Walks the current channel group's linked list to return the name at the requested zero-based row.",
+      "direct_call_site": "0x00447DCB"
+    },
+    {
+      "name": "westwoodChatFilterEnabled_41FF60",
+      "address": "0x0041FF60",
+      "size": 6,
+      "sha256": "93b36c862878b746731b6cb0b99e955982144d237449f20300e2052a9302ee06",
+      "purpose": "Returns the stored chat filter flag.",
+      "direct_call_site": "0x00449333"
+    },
+    {
+      "name": "setWestwoodChatFilterEnabled_41FF70",
+      "address": "0x0041FF70",
+      "size": 17,
+      "sha256": "5a26f2bd96806b1049137d325a1ccfd3f8526e5ef3a7e83100f15810dd050038",
+      "purpose": "Stores the filter flag and immediately sends it through the Westwood service.",
+      "direct_call_site": "0x004494B6"
+    },
+    {
+      "name": "westwoodFindAllowed_41FF90",
+      "address": "0x0041FF90",
+      "size": 6,
+      "sha256": "5187552e2210738e93d51a5744a49f2ef0e39b6bb8ef2ae79b1bbef0c6df9f8f",
+      "purpose": "Returns the stored permission for other users to find the player.",
+      "direct_call_site": "0x0044934F"
+    },
+    {
+      "name": "setWestwoodFindAllowed_41FFA0",
+      "address": "0x0041FFA0",
+      "size": 26,
+      "sha256": "2a6c98a5286cb88ee92ce07280986d2e8f9703fd4d326a585e7c5923fb101c97",
+      "purpose": "Stores the Find permission and sends it with the current Page permission.",
+      "direct_call_site": "0x004494D4"
+    },
+    {
+      "name": "westwoodPageAllowed_41FFC0",
+      "address": "0x0041FFC0",
+      "size": 6,
+      "sha256": "e4d1591546e6058308662842d2bee5e5cd7854997d9c8f76a0cd064b2e3eab5c",
+      "purpose": "Returns the stored permission for other users to page the player.",
+      "direct_call_site": "0x0044936B"
+    },
+    {
+      "name": "setWestwoodPageAllowed_41FFD0",
+      "address": "0x0041FFD0",
+      "size": 25,
+      "sha256": "0682d2d7e32db602972f4147db43be96ce128927e752ab5250b43605b422db58",
+      "purpose": "Stores the Page permission and sends it with the current Find permission.",
+      "direct_call_site": "0x004494F3"
+    },
+    {
+      "name": "applySavedWestwoodChatSettings_41FFF0",
+      "address": "0x0041FFF0",
+      "size": 34,
+      "sha256": "bffeb58b8d6609db1cef3e782239c31daf6203464a990cc52eba4356baee7c4d",
+      "purpose": "Sends the stored chat filter and both privacy flags when opening the lobby.",
+      "direct_call_site": "0x004478C4"
+    },
+    {
+      "name": "westwoodProductFamilyID_4200F0",
+      "address": "0x004200F0",
+      "size": 9,
+      "sha256": "01751cb1885ef7f0a1ed8253d90c1ddb8f6a2885391b0737c0b311d4f31e3b76",
+      "purpose": "Returns the low four bits of the SKU used by the Westwood service directory.",
+      "direct_call_site": "0x004495D6"
+    },
+    {
+      "name": "joinWestwoodLobbyChannelWithDialog_446A20",
+      "address": "0x00446A20",
+      "size": 106,
+      "sha256": "e28db81de3827454d1a0b84c4be543428e4c79e67fc1d5f3bdc3d3cb181c89a6",
+      "purpose": "Clears the displayed channel title, queues the join, and shows the lobby's waiting dialog.",
+      "direct_call_site": "0x00447DDE"
+    },
+    {
+      "name": "toggleWestwoodRosterIgnore_446AE0",
+      "address": "0x00446AE0",
+      "size": 213,
+      "sha256": "cc40c2229161f38f2ba893da51be7c700d637f5347cb995d58dca3689582fec6",
+      "purpose": "Toggles the selected user's ignore status and updates the roster color, with a separate self-selection notice."
+    },
+    {
+      "name": "westwoodRosterUserNameAtRow_446BC0",
+      "address": "0x00446BC0",
+      "size": 76,
+      "sha256": "75a3da5970233f30d7e19879d966043872927985231b014e96402bab2b274c2d",
+      "purpose": "Reads the selected roster label, converts it to a narrow string, and skips the leading role marker.",
+      "direct_call_site": "0x00446AEA"
+    },
+    {
+      "name": "updateWestwoodRosterIgnoredColor_446C10",
+      "address": "0x00446C10",
+      "size": 84,
+      "sha256": "7fe6c6d2d65dcb6f440594ebd40ca2d4b674be663f19e88776c248e8289648ad",
+      "purpose": "Sets the text color of an existing roster row using its ignore state.",
+      "direct_call_site": "0x00446B84"
+    },
+    {
+      "name": "selectedWestwoodRosterRows_446C70",
+      "address": "0x00446C70",
+      "size": 24,
+      "sha256": "f3be8fa869e022d66285d524ebcd5ba7a736133a5e5ba296ced1327d47037531",
+      "purpose": "Returns the selected-row list maintained by the roster widget.",
+      "direct_call_site": "0x0041F696"
+    },
+    {
+      "name": "hasSelectedWestwoodRosterRows_446C90",
+      "address": "0x00446C90",
+      "size": 36,
+      "sha256": "10b897b5ad3142d02889081087abd9c8b35724e69cd04b9c970dd6cb8ac2d06d",
+      "purpose": "Reports whether the first selected roster index is present.",
+      "direct_call_site": "0x00446FBB"
+    },
+    {
+      "name": "sendWestwoodLobbyChatMessage_446F80",
+      "address": "0x00446F80",
+      "size": 257,
+      "sha256": "c726fdd865700c7c6640d0d563a8847544a5e86c2d9df25fdfa3d807b833f9af",
+      "purpose": "Validates the first character, sends to marked users in selection order or to the active channel, and displays the local echo.",
+      "direct_call_site": "0x00447F38"
+    },
+    {
+      "name": "sendWestwoodLobbyChatAction_447090",
+      "address": "0x00447090",
+      "size": 257,
+      "sha256": "b0034299dbe127416d230e87b42983a35d7fecf558c31d8d4f31cebc5cd7e4d9",
+      "purpose": "Sends a chat action to marked users or the active channel and chooses the corresponding local echo.",
+      "direct_call_site": "0x0044807B"
+    },
+    {
+      "name": "appendWestwoodLobbyChatMessage_4471A0",
+      "address": "0x004471A0",
+      "size": 172,
+      "sha256": "b2c5a7ca7f3fa36e42fec0faf50d1fc701c15b04d7b1f995456c1903fb62ecdc",
+      "purpose": "Formats a public or private chat line from its sender, target and message and adds it to the output widget.",
+      "direct_call_site": "0x0044700C"
+    },
+    {
+      "name": "appendWestwoodLobbyChatAction_447250",
+      "address": "0x00447250",
+      "size": 181,
+      "sha256": "d36dd089124ed10c2e013b3334fd48b9537de3e0d6243bcea8558ade790ef69e",
+      "purpose": "Formats and adds a public or private action line to the chat output widget.",
+      "direct_call_site": "0x0044711C"
+    },
+    {
+      "name": "drawWestwoodRosterMenuFrame_448140",
+      "address": "0x00448140",
+      "size": 249,
+      "sha256": "6bf0969dc24a257a5f503ddaf9b1d15254082ce8d7841cf327b2309d1a9e70c2",
+      "purpose": "Draws the dimmed roster menu background and four border segments."
+    },
+    {
+      "name": "drawWestwoodRosterMenuItem_448240",
+      "address": "0x00448240",
+      "size": 134,
+      "sha256": "f97f75eba70e57d2e9ce19cb261b2a6b6f46fa0e2f1caaa24d06797635642c5c",
+      "purpose": "Measures and centers the roster menu text and selects its highlighted or normal color.",
+      "window_callback_registration": {
+        "push_site": "0x00447ED7",
+        "call_site": "0x00447EE2"
+      }
+    },
+    {
+      "name": "drawWestwoodRosterMenuOutlinedText_4482D0",
+      "address": "0x004482D0",
+      "size": 109,
+      "sha256": "6f2fa501c39e7476cd0f4adbfaa7ada9479c9e632589d23f8464b5a7e76c2333",
+      "purpose": "Draws four offset text shadows followed by the foreground caption.",
+      "direct_call_site": "0x004482B4"
+    },
+    {
+      "name": "handleWestwoodRosterMenuItem_448340",
+      "address": "0x00448340",
+      "size": 57,
+      "sha256": "8495cb4ab4e4b268410f2c80a30c90f8386ee7360be2c59a6c927675da25b6aa",
+      "purpose": "Closes the roster menu on mouse release and dispatches the selected menu row's action.",
+      "window_callback_registration": {
+        "push_site": "0x00447EDC",
+        "call_site": "0x00447EE2"
+      }
+    },
+    {
+      "name": "showWestwoodFindPage_448730",
+      "address": "0x00448730",
+      "size": 651,
+      "sha256": "b50389f9c17fd6e78edbb17949c9212d799c2457e27350a2f6c3f64944006547",
+      "purpose": "Opens the Find and Page window, keeps its layout Y coordinate, and initializes its controls and focus.",
+      "direct_call_site": "0x00447FAE"
+    },
+    {
+      "name": "handleWestwoodFindPageEvent_4489C0",
+      "address": "0x004489C0",
+      "size": 787,
+      "sha256": "9abab1fd745e4e8e923a7a8e14e0db4f67168e051fde5bcb49491b81c894807b",
+      "purpose": "Handles tabs, submit and close buttons and selecting a listed channel from Find results.",
+      "window_callback_registration": {
+        "push_site": "0x00448754",
+        "call_site": "0x0044875E"
+      }
+    },
+    {
+      "name": "submitWestwoodFindPage_448CF0",
+      "address": "0x00448CF0",
+      "size": 522,
+      "sha256": "068834b13e221dfdeeda559c482be8bfc812cdeee962f65c3eb020585388e4d8",
+      "purpose": "Starts the selected Find or Page request, shows status, and arms the button delay on submission.",
+      "direct_call_site": "0x00448CCA"
+    },
+    {
+      "name": "handleWestwoodFindEntry_448F00",
+      "address": "0x00448F00",
+      "size": 95,
+      "sha256": "06bb4b81f777d9160aff98b30286a0e0cc63c206da18632fcdbff56db1878a7a",
+      "purpose": "Delegates normal editing and submits the enabled Find or Page action on Enter in the name field."
+    },
+    {
+      "name": "handleWestwoodPageTextEntry_448F60",
+      "address": "0x00448F60",
+      "size": 95,
+      "sha256": "8722fbf8110362a093c55c85a86fe3123e4a431b7eccc6bf3954da263f16ee37",
+      "purpose": "Delegates normal editing and submits through the enabled action on Enter in the message field."
+    },
+    {
+      "name": "drawWestwoodFindPageAndUpdateSubmitDelay_448FC0",
+      "address": "0x00448FC0",
+      "size": 255,
+      "sha256": "92c8b9845326a364c4f4067dd6c9b4e01d08931d1bbb2883ac158f76ea67698e",
+      "purpose": "Draws the dialog and restores Find or Page submission when its input delay expires.",
+      "window_callback_registration": {
+        "push_site": "0x004489A7",
+        "call_site": "0x004489AD"
+      }
+    },
+    {
+      "name": "showWestwoodPageSent_449200",
+      "address": "0x00449200",
+      "size": 57,
+      "sha256": "3f1e229a6f24ff968f29425e6349c00f45087474a9c54c6f7a0fd14111b50152",
+      "purpose": "Updates the open Find and Page window with the page-sent status.",
+      "direct_call_site": "0x0040C7BC"
+    },
+    {
+      "name": "showWestwoodPageFailed_449240",
+      "address": "0x00449240",
+      "size": 57,
+      "sha256": "ad82b0ffe847a1a1689dc2e374b671e091d793f478eb528e84606ca28bc86858",
+      "purpose": "Updates the open Find and Page window with the page failure status.",
+      "direct_call_site": "0x0040C7B2"
+    },
+    {
+      "name": "showWestwoodChatOptions_449280",
+      "address": "0x00449280",
+      "size": 330,
+      "sha256": "c40589f945ecd99c0930db223ef8ed8cf4463ddfdedfe80b35ac9650d20329d8",
+      "purpose": "Opens and positions the chat options modal and populates its three stored checkboxes.",
+      "direct_call_site": "0x00447FDD"
+    },
+    {
+      "name": "handleWestwoodChatOptionsEvent_4493D0",
+      "address": "0x004493D0",
+      "size": 172,
+      "sha256": "5f2efcfd1de554df25822e74f454e6de323db453876a01b807f26da099989dd4",
+      "purpose": "Handles applying or canceling chat options and opening or completing the country chooser.",
+      "window_callback_registration": {
+        "push_site": "0x004492A4",
+        "call_site": "0x004492AE"
+      }
+    },
+    {
+      "name": "applyWestwoodChatOptionsAndClose_4494A0",
+      "address": "0x004494A0",
+      "size": 132,
+      "sha256": "7a1e3342513efab6447c14d60a9639a5dc58167a83ec177a693095f7e032207a",
+      "purpose": "Reads filter, Find and Page controls in order and closes the modal before restoring chat focus.",
+      "direct_call_site": "0x00449441"
+    },
+    {
+      "name": "newWestwoodServerList_449530",
+      "address": "0x00449530",
+      "size": 665,
+      "sha256": "1d58cd188727b0c0fb48ad9e4fdebab2eb6637ab7d05760ab70d6e0e9c11e4ef",
+      "purpose": "Creates the server selection window, populates its list and buttons, and applies the initial row selection.",
+      "direct_call_site": "0x0044809D"
+    },
+    {
+      "name": "handleWestwoodServerListEvent_4497D0",
+      "address": "0x004497D0",
+      "size": 573,
+      "sha256": "d5842f4f58741cf1e276864d0a6b44315c1cdd60b38c3813d8acc5b6647e8101",
+      "purpose": "Updates the confirmation state from the list selection and handles picking or canceling a server."
     }
   ],
   "data": [
+    {
+      "name": "westwoodFindPageButtonJumpTable_448CD4",
+      "address": "0x00448CD4",
+      "size": 28,
+      "sha256": "69dc6cd71ea0ed6471fab6328bfbccb8a0eedf15a517bba4ee33f072ee1426b8",
+      "purpose": "Contains the original seven button dispatch targets in the Find and Page dialog.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodChatOptionsButtonJumpTable_44947C",
+      "address": "0x0044947C",
+      "size": 20,
+      "sha256": "b0e106afac04836653310b7d9b9df1291a5a1ccecf0c02b4e965ba4fc09efd99",
+      "purpose": "Contains the five dispatch targets for the chat options buttons.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodChatOptionsButtonCaseIndices_449490",
+      "address": "0x00449490",
+      "size": 12,
+      "sha256": "411a68614956a76224b11cf95a0332bf9026a3a65a42cf1f14e8e68109fc4647",
+      "purpose": "Maps the original chat options control ID range to the button dispatch table.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodRosterIgnoreMenuRow_5A1918",
+      "address": "0x005A1918",
+      "size": 12,
+      "sha256": "949fbd145c04fe142006892ea4a17f8a88e27e4677c0ead339f9a53f7162918e",
+      "purpose": "Contains the resolved-caption slot, the caption key pointer, and the first roster menu action pointer."
+    },
+    {
+      "name": "westwoodRosterCaptionShadowOffsets_5A1AE8",
+      "address": "0x005A1AE8",
+      "size": 32,
+      "sha256": "1a657cc16fd3fe510c18ee0bbb6a439017f2fd95cb4a07d4f96c8eff6509f4cc",
+      "purpose": "Contains the four coordinate offset pairs used to draw the roster menu caption outline."
+    },
     {
       "name": "escapeMenuButtonJumpTable_445AF4",
       "address": "0x00445AF4",

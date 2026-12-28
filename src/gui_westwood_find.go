@@ -56,7 +56,7 @@ type westwoodPeopleResult struct {
 	err  error
 }
 
-func (st *westwoodLobbyScreen) showFindPage() {
+func (st *westwoodLobbyScreen) showWestwoodFindPage_448730() {
 	// GAME.EXE 00448730 centers wolfind.wnd horizontally, retaining its layout Y.
 	dialog := st.openDialog("wolfind.wnd", westwoodFindTab, westwoodPageTab, westwoodFindName, westwoodFindResults,
 		westwoodPageMessage, westwoodFindAction, westwoodFindDone, westwoodFindHelp, westwoodFindLabel)

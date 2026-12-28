@@ -675,11 +675,11 @@ func (st *westwoodLobbyScreen) handleWestwoodLobbyEvent_447CC0(_ *gui.Window, ev
 	case *WindowControlActivated:
 		switch ev.Control.ID() {
 		case westwoodLobbyFind:
-			st.showFindPage()
+			st.showWestwoodFindPage_448730()
 		case 1903:
 			st.loadRooms(false)
 		case westwoodLobbyOpts:
-			st.showOptions()
+			st.showWestwoodChatOptions_449280()
 		case westwoodLobbyGames:
 			st.games()
 		case 1906:

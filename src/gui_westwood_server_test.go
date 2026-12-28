@@ -80,7 +80,7 @@ END
 			var view *westwoodServerList
 			var chosen xwis.LobbyServer
 			var canceled bool
-			view = newWestwoodServerList(func() {
+			view = newWestwoodServerList_449530(func() {
 				canceled = true
 				closeWestwoodModal(view.window)
 			}, func(s xwis.LobbyServer) {

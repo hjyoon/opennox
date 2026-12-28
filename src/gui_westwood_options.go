@@ -7,7 +7,7 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 )
 
-func (st *westwoodLobbyScreen) showOptions() {
+func (st *westwoodLobbyScreen) showWestwoodChatOptions_449280() {
 	// GAME.EXE 00449280 opens wolopt.wnd and reads the three chat flags.
 	const (
 		filterID = 1991

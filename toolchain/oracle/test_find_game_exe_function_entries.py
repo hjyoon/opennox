@@ -32,6 +32,13 @@ class SpatialCallbackArgumentTest(unittest.TestCase):
         # push context; push callback; lea eax, [ebp-16]; push eax
         self.assertEqual(self.callback_site("68 20 10 40 00 68 60 B3 53 00 8D 45 F0 50", 1), 5)
 
+    def test_recovers_callback_across_long_rectangle_setup(self):
+        # The callback is pushed before the rectangle and visitor state.
+        setup = "68 60 B3 53 00 " + "8D 45 F0 " * 19 + "50"
+        self.assertEqual(self.callback_site(setup, 1), 0)
+        self.assertIsNone(self.callback_site(setup, 1, branch_targets=(8,)))
+        self.assertIsNone(self.callback_site(setup + " C6 44 24 05 00", 1))
+
     def test_counts_the_reserved_x87_radius_slot(self):
         # push callback; fld [ebp+8]; sub esp, 4; fstp [esp]; push eax
         self.assertEqual(self.callback_site("68 60 B3 53 00 D9 45 08 83 EC 04 D9 1C 24 50", 2), 0)

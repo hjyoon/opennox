@@ -57637,11 +57637,19 @@
       "purpose": "the exact twelve NOP bytes separating the default monster strike from melee-target selection at 00549440"
     },
     {
-      "name": "nox_xxx_monsterPickMeleeTarget_549440",
+      "name": "pickMonsterMeleeTarget_549440",
       "address": "0x00549440",
       "size": 128,
       "sha256": "2cfc5795359ea0de11fc4ace239844b0f3baec1846815458bdd86e4e2a573bb5",
-      "purpose": "the complete original melee-target selector interval: padded rectangle scan, target gates, facing dot product, edge distance, and nearest replacement"
+      "purpose": "Builds the padded search rectangle, starts the best-edge search at the monster's strike range, visits candidates, and returns the selected object.",
+      "direct_call_site": "0x00549394"
+    },
+    {
+      "name": "considerMonsterMeleeTarget_5494C0",
+      "address": "0x005494C0",
+      "size": 239,
+      "sha256": "bb615220341d5b72294df6c50a344e9997f77d2359c57f096a0fa8d70803a32c",
+      "purpose": "Filters each visited candidate by object state and allegiance, then replaces the current target when the facing cone and best edge distance tests pass."
     },
     {
       "name": "monster_strike_scorpion_5495B0",
@@ -90682,6 +90690,14 @@
       "size": 6,
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
       "purpose": "NOP alignment after an original statistics packet preparation routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_5495AF",
+      "address": "0x005495AF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Separates the melee-target visitor from the Scorpion strike routine.",
       "executable_section": true
     }
   ],

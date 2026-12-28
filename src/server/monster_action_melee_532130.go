@@ -271,6 +271,7 @@ func monsterPickMeleeTarget549440(unit *Object, allowFriendly bool, hooks monste
 	}
 	bestRange := def.MeleeAttackRange
 	var best *Object
+	// GAME.EXE 005494C0 filters and ranks each candidate visited by 00517C10.
 	hooks.eachInRect(rect, func(candidate *Object) bool {
 		if candidate == nil || candidate == unit {
 			return true

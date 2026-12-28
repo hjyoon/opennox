@@ -501,7 +501,9 @@ def immediate_callback_push(argument, site, previous, branch_targets, mapped_dat
                             *, allow_imm8=False):
     """Find an immediate argument on one decoded path to a call."""
     immediate_opcodes = (0x68, 0x6A) if allow_imm8 else (0x68,)
-    for _ in range(16):
+    # Rectangle visitors can push a callback before filling all four
+    # coordinates and initializing the visitor's scratch state.
+    for _ in range(32):
         if site in branch_targets:
             return None
         insn = previous.get(site)

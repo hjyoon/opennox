@@ -316,10 +316,12 @@ func TestVerifyDirectBranchRequiresDeclaredTarget(t *testing.T) {
 
 func TestVerifyWindowCallbackRegistration(t *testing.T) {
 	const (
-		base   = 0x00401000
-		entry  = 0x00402000
-		single = 0x0046B300
-		triple = 0x0046B430
+		base     = 0x00401000
+		entry    = 0x00402000
+		single   = 0x0046B300
+		triple   = 0x0046B430
+		loader   = 0x004A0AD0
+		quickbar = 0x004601F0
 	)
 	pointer := []byte{0x68, 0, 0x20, 0x40, 0}
 	tests := []struct {
@@ -330,6 +332,10 @@ func TestVerifyWindowCallbackRegistration(t *testing.T) {
 	}{
 		{"single slot", []byte{0x50}, single, ""},
 		{"two other callbacks and the window", []byte{0x6a, 0, 0x68, 0x10, 0x20, 0x40, 0, 0x50}, triple, ""},
+		{"window definition callback", []byte{0x50}, loader, ""},
+		{"quickbar event callback", []byte{0x50, 0x51, 0x52, 0x53, 0x56}, quickbar, ""},
+		{"quickbar draw callback", []byte{0x68, 0x10, 0x20, 0x40, 0, 0x50, 0x51, 0x52, 0x53, 0x56}, quickbar, ""},
+		{"quickbar spacing is not a callback", []byte{0x50, 0x51, 0x52, 0x53}, quickbar, "outside the window callback slots"},
 		{"window pointer slot", nil, single, "invalid window callback argument span"},
 		{"extra argument", []byte{0x51, 0x50}, single, "outside the window callback slots"},
 		{"not a callback setter", []byte{0x50}, 0x0046B010, "outside the original window callback setters"},

@@ -49,7 +49,7 @@ func (st *westwoodOnlineScreen) withCountry(next func()) {
 		next()
 		return
 	}
-	st.dialog = newWestwoodCountryDialog(st.closeAccountDialog, func(country int) {
+	st.dialog = openWestwoodCountryDialog_4B5770(st.closeAccountDialog, func(country int) {
 		clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		st.profiles.Country = country
 		st.saveProfiles()
@@ -60,8 +60,8 @@ func (st *westwoodOnlineScreen) withCountry(next func()) {
 	}
 }
 
-func newWestwoodCountryDialog(close func(), choose func(int)) *gui.Window {
-	// GAME.EXE 4B5770 centers locale.wnd and fills it with localized names.
+// openWestwoodCountryDialog_4B5770 centers locale.wnd and fills its country list.
+func openWestwoodCountryDialog_4B5770(close func(), choose func(int)) *gui.Window {
 	const localeFile = "locale.c"
 	dialog := newWestwoodModal("locale.wnd", 1981, 1985)
 	if dialog == nil {

@@ -217,23 +217,27 @@ func readDirectBranchTarget(f *pe.File, site uint64, opcode byte, mnemonic strin
 }
 
 func verifyWindowCallbackRegistration(f *pe.File, push, call, entry uint64) error {
-	// Each original setter takes a window followed by one or three callbacks.
-	// The supported PUSH instructions occupy at most five bytes each.
-	if call <= push || call-push < 6 || call-push > 4*5 {
+	if call <= push || call-push < 6 {
 		return errors.New("invalid window callback argument span")
 	}
 	setter, err := readDirectBranchTarget(f, call, 0xe8, "CALL")
 	if err != nil {
 		return err
 	}
-	var callbackSlots int
+	var firstSlot, lastSlot int
 	switch setter {
-	case 0x0046B070, 0x0046B2C0, 0x0046B300, 0x0046B340:
-		callbackSlots = 1
+	case 0x0046B070, 0x0046B2C0, 0x0046B300, 0x0046B340, 0x004A0AD0:
+		firstSlot, lastSlot = 1, 1
 	case 0x0046B430:
-		callbackSlots = 3
+		firstSlot, lastSlot = 1, 3
+	case 0x004601F0:
+		firstSlot, lastSlot = 5, 6
 	default:
-		return fmt.Errorf("CALL to 0x%08X is outside the original window callback setters", setter)
+		return fmt.Errorf("CALL to 0x%08X is outside the original window callback setters and loaders", setter)
+	}
+	// The supported PUSH instructions occupy at most five bytes each.
+	if call-push > uint64(lastSlot+1)*5 {
+		return errors.New("invalid window callback argument span")
 	}
 	args, _, err := readCodeRange(f, push, uint32(call-push))
 	if err != nil {
@@ -245,8 +249,8 @@ func verifyWindowCallbackRegistration(f *pe.File, push, call, entry uint64) erro
 	if target := uint64(binary.LittleEndian.Uint32(args[1:5])); target != entry {
 		return fmt.Errorf("window callback PUSH targets 0x%08X, want 0x%08X", target, entry)
 	}
-	// Count consecutive argument pushes from the callback pointer to the call.
-	// Right-to-left stack order puts the window pointer last.
+	// In cdecl, the pushes after the callback determine its zero-based
+	// argument position.
 	slot := 0
 	for tail := args[5:]; len(tail) != 0; slot++ {
 		var size int
@@ -263,7 +267,7 @@ func verifyWindowCallbackRegistration(f *pe.File, push, call, entry uint64) erro
 		}
 		tail = tail[size:]
 	}
-	if slot < 1 || slot > callbackSlots {
+	if slot < firstSlot || slot > lastSlot {
 		return fmt.Errorf("argument at stack position %d is outside the window callback slots", slot+1)
 	}
 	return nil

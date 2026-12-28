@@ -17,10 +17,10 @@ func nox_xxx_quickbarDraw_45FAC0(win *C.nox_window, draw *C.nox_window_data) C.i
 
 //export nox_xxx_quickBarDrawFn_45FBD0
 func nox_xxx_quickBarDrawFn_45FBD0(win *C.nox_window, draw *C.nox_window_data) C.int {
-	return C.int(drawQuickbarAbility(asWindow(win), asWindowData(draw)))
+	return C.int(drawQuickbarAbility_45FBD0(asWindow(win), asWindowData(draw)))
 }
 
 //export nox_xxx_quickBarWarriorDraw_45FDE0
 func nox_xxx_quickBarWarriorDraw_45FDE0(win *C.nox_window, draw *C.nox_window_data) C.int {
-	return C.int(drawQuickbarSpell(asWindow(win), asWindowData(draw)))
+	return C.int(drawQuickbarSpell_45FDE0(asWindow(win), asWindowData(draw)))
 }

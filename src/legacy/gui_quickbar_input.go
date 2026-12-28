@@ -94,7 +94,7 @@ func setQuickbarAbilityCursor_45DFC0(ability int32) int32 {
 	return 0
 }
 
-func handleQuickbarSlot(win *gui.Window, event int, pos uint32, player *server.Player) int32 {
+func handleQuickbarSlot_45EF50(win *gui.Window, event int, pos uint32, player *server.Player) int32 {
 	data := quickbarDataForWindow(win)
 	if data == nil {
 		return 0

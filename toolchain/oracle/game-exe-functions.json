@@ -14037,6 +14037,17 @@
       }
     },
     {
+      "name": "handleQuickbarSlot_45EF50",
+      "address": "0x0045EF50",
+      "size": 904,
+      "sha256": "efc70e90c3da32286f5406549a87beff49444ca45557cf569bc7cbf68ac402e2",
+      "purpose": "Handles pointer input, mouse capture, casting, and drag-and-drop for a quickbar slot.",
+      "window_callback_registration": {
+        "push_site": "0x0045E279",
+        "call_site": "0x0045E284"
+      }
+    },
+    {
       "name": "SwapQuickbarSlots_45F300",
       "address": "0x0045F300",
       "size": 137,
@@ -14160,6 +14171,24 @@
       "sha256": "4dddb902ca8b6af0a8e412d2553da2ad7198824ebaa42d8ec8d037dda0ae7214",
       "purpose": "Set the trap button images, tooltips, callbacks, and control flags for the current quickbar state.",
       "direct_call_site": "0x0046004E"
+    },
+    {
+      "name": "drawQuickbarAbility_45FBD0",
+      "address": "0x0045FBD0",
+      "size": 516,
+      "sha256": "4285b0bd4745831741621034bfd8984a1b624b5eb235c5eb2b9f8a4a98315e9c",
+      "purpose": "Draws the ability icon or placeholder, updates its tooltip, and overlays the cooldown shadow.",
+      "window_callback_registration": {
+        "push_site": "0x0045E274",
+        "call_site": "0x0045E284"
+      }
+    },
+    {
+      "name": "drawQuickbarSpell_45FDE0",
+      "address": "0x0045FDE0",
+      "size": 537,
+      "sha256": "35a1982104161e6777ba358f83bad293389c7abb2a84c4d63bc4b94db2f8635f",
+      "purpose": "Draws the spell icon and tooltip, flashes rewards, and dims spells according to mana and casting restrictions."
     },
     {
       "name": "CreateQuickbarRowWindow_4601F0",
@@ -19210,6 +19239,53 @@
       "sha256": "78dce9b68baec04d3a8ecf5c21847719148cacdaa1da80ba2a6eb626b3b1f8f3",
       "purpose": "Finds the specified child button and sets its normal, highlight and selected images.",
       "direct_call_site": "0x00479A83"
+    },
+    {
+      "name": "openWestwoodCountryDialog_4B5770",
+      "address": "0x004B5770",
+      "size": 529,
+      "sha256": "47c6c9a7e90550bd1683ac65c32eac8dd613b269d93bd0bb6d2dfc0cc7e2c22d",
+      "purpose": "Opens locale.wnd, centers the modal, populates its localized country names and binds the list scroll controls.",
+      "direct_call_site": "0x00449450"
+    },
+    {
+      "name": "buildSortedWestwoodCountryNames_4B5990",
+      "address": "0x004B5990",
+      "size": 159,
+      "sha256": "702d16bcafdd073277eb44eddc17e1afd28c11a6e0e93cdbec9a2ffa70f14b9a",
+      "purpose": "Counts the country directory, allocates an array of localized-name pointers, and fills the array in ascending order.",
+      "direct_call_site": "0x004B5800"
+    },
+    {
+      "name": "nextSortedWestwoodCountryName_4B5A30",
+      "address": "0x004B5A30",
+      "size": 125,
+      "sha256": "6de731ab3f23b1c264dc8ead3f46df84ffc2d14381c4de68d252ef042d2ea77e",
+      "purpose": "Finds the smallest localized UTF-16 country name strictly greater than the supplied name in the directory.",
+      "direct_call_site": "0x004B59FA"
+    },
+    {
+      "name": "handleWestwoodCountryDialogEvent_4B5AB0",
+      "address": "0x004B5AB0",
+      "size": 184,
+      "sha256": "7e8ec4f618fbc08f97159da2d66b76490a982ba9c0fec08672722af02970b1b6",
+      "purpose": "Handles country confirmation, maps the selected text to a locale ID, updates the stored choice, and closes the modal."
+    },
+    {
+      "name": "resolveWestwoodCountryID_4B5B70",
+      "address": "0x004B5B70",
+      "size": 117,
+      "sha256": "2503eeb77dfe16db1e18273422439b3298123650bc5a0fd95c9d4d450487e53a",
+      "purpose": "Returns the directory ID for the selected localized country, zero for Unknown, or one for the fallback choice.",
+      "direct_call_site": "0x004B5B0A"
+    },
+    {
+      "name": "closeWestwoodCountryDialog_4B5BF0",
+      "address": "0x004B5BF0",
+      "size": 78,
+      "sha256": "a680540f2a01978c95e8cebedaaa7139cdf69ca3fa87e3f49e7a57020a800c1a",
+      "purpose": "Releases the modal's input ownership, destroys its window tree, frees the sorted-name array and clears the dialog state.",
+      "direct_call_site": "0x004B5B5A"
     },
     {
       "name": "InitializeEffectColorGradient_4B5CD0",
@@ -74049,6 +74125,29 @@
     }
   ],
   "data": [
+    {
+      "name": "quickbarSlotEventJumpTable_45F2D8",
+      "address": "0x0045F2D8",
+      "size": 16,
+      "sha256": "958217e1ba3614bf8033541df2c7bece0f6196c4f8d5ddcff2244b353810470e",
+      "purpose": "Contains four code destinations for the window event dispatch in the quickbar slot handler.",
+      "executable_section": true
+    },
+    {
+      "name": "quickbarSlotEventCaseIndices_45F2E8",
+      "address": "0x0045F2E8",
+      "size": 12,
+      "sha256": "7ddfa280bbf03810bd4134ff38b256e130dd2cb5d86371e82ac21e04731ab766",
+      "purpose": "Maps original window events 5 through 16 to the four quickbar slot event branches.",
+      "executable_section": true
+    },
+    {
+      "name": "westwoodCountryResourceDirectory_5B1918",
+      "address": "0x005B1918",
+      "size": 208,
+      "sha256": "00f76b052b1e33feded38f43e2ee4c4fa8d88d1c85b68bd122593d5089b61d4f",
+      "purpose": "Contains 25 pairs of localization-key pointers and original country IDs followed by a null-key terminator."
+    },
     {
       "name": "moveOverlappingBytesDispatch_405344",
       "address": "0x00405344",

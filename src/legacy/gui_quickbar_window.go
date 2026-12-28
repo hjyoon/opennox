@@ -62,7 +62,7 @@ func quickbarFrameEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventRes
 
 func quickbarSlotEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	pos, _ := event.EventArgsC()
-	return gui.RawEventResp(handleQuickbarSlot(win, event.EventCode(), uint32(pos), LocalClientPlayer_853BB0()))
+	return gui.RawEventResp(handleQuickbarSlot_45EF50(win, event.EventCode(), uint32(pos), LocalClientPlayer_853BB0()))
 }
 
 func quickbarArrowEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
@@ -236,7 +236,7 @@ func createQuickbarRight(x, y int32, initial *server.Player) {
 
 func createQuickbarTrapTray(x, y, fontHeight int32) {
 	bar := trapQuickbarData_6D4318()
-	newQuickbarRowWindow_4601F0(bar, x+122, y-17, 3, 21, quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: quickbarWindowABI.spell}, quickbarSlotEvent, drawQuickbarSpell)
+	newQuickbarRowWindow_4601F0(bar, x+122, y-17, 3, 21, quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: quickbarWindowABI.spell}, quickbarSlotEvent, drawQuickbarSpell_45FDE0)
 	root := quickbarRoot(bar)
 	root.DrawData().BgImageHnd = Nox_xxx_gLoadImg("QuickBarTrapTray").C()
 	windowFieldOffset46AE40(root, -40, -20)
@@ -396,9 +396,9 @@ func createQuickbarWindows_45E190() bool {
 		return false
 	}
 	warrior := player.PlayerClass() == playerlib.Warrior
-	drawC, draw := quickbarWindowABI.spell, drawQuickbarSpell
+	drawC, draw := quickbarWindowABI.spell, drawQuickbarSpell_45FDE0
 	if warrior {
-		drawC, draw = quickbarWindowABI.ability, drawQuickbarAbility
+		drawC, draw = quickbarWindowABI.ability, drawQuickbarAbility_45FBD0
 	}
 	newQuickbarRowWindow_4601F0(mainQuickbarData_5A7968(), x+69, y+32, 5, 0, quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: drawC}, quickbarSlotEvent, draw)
 	quickbarRoot(mainQuickbarData_5A7968()).OnCanvasResize(func(previous, size image.Point) {
@@ -412,7 +412,7 @@ func createQuickbarWindows_45E190() bool {
 	for row := 3; row >= 0; row-- {
 		bar := expandedQuickbarRowData_6D4418(row)
 		newQuickbarRowWindow_4601F0(bar, x+69, y+32-int32(60*(4-row)), 5, 0,
-			quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: quickbarWindowABI.spell}, quickbarSlotEvent, drawQuickbarSpell)
+			quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: quickbarWindowABI.spell}, quickbarSlotEvent, drawQuickbarSpell_45FDE0)
 		quickbarRoot(bar).Hide()
 		*quickbarByteAt(bar, quickbarSelectedRowFieldOffset) = 0
 		syncQuickbarSelectedRowPointer(bar)

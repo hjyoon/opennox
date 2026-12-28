@@ -53,7 +53,7 @@ func (st *westwoodLobbyScreen) showOptions() {
 				if st.request != nil {
 					return nil
 				}
-				st.locale = newWestwoodCountryDialog(closeLocale, st.applyChatLocale)
+				st.locale = openWestwoodCountryDialog_4B5770(closeLocale, st.applyChatLocale)
 				if st.locale == nil {
 					st.dialogMessage("Wol.c:Unknownerror")
 				}

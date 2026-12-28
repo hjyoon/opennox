@@ -100,7 +100,7 @@ func drawQuickbarButtonIcon(icon noxrender.ImageHandle, x, y int32) {
 	drawStringNative_43F6E0(render, nil, text, image.Pt(int(x+6), int(y)+render.FontHeight(nil)+2), noxrender.TextPlain)
 }
 
-func drawQuickbarAbility(win *gui.Window, draw *gui.WindowData) int {
+func drawQuickbarAbility_45FBD0(win *gui.Window, draw *gui.WindowData) int {
 	if win == nil {
 		return 0
 	}
@@ -142,7 +142,7 @@ func drawQuickbarAbility(win *gui.Window, draw *gui.WindowData) int {
 	return 1
 }
 
-func drawQuickbarSpell(win *gui.Window, draw *gui.WindowData) int {
+func drawQuickbarSpell_45FDE0(win *gui.Window, draw *gui.WindowData) int {
 	if win == nil {
 		return 0
 	}

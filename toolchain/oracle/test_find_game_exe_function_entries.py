@@ -116,6 +116,19 @@ class FunctionPointerArgumentTest(unittest.TestCase):
             for row in entries if source in row["references"]
         }
 
+    def test_window_loader_uses_only_the_window_procedure_argument(self):
+        references = self.callbacks(0x4A0AD0, [0x00566200, 0x00566220], source="window_callbacks")
+        self.assertEqual(references, {"0x00566200": ["0x00566000"]})
+
+    def test_quickbar_constructor_uses_only_the_event_and_draw_arguments(self):
+        # Give the data and geometry arguments executable-looking values too.
+        args = [0x00566200 + 0x20 * i for i in range(7)]
+        references = self.callbacks(0x4601F0, args, source="window_callbacks")
+        self.assertEqual(references, {
+            "0x00566200": ["0x00566000"],
+            "0x00566220": ["0x00566005"],
+        })
+
     def test_uses_the_fourth_sort_and_fifth_search_arguments(self):
         comparator = 0x00566700
         records = 0x00566800

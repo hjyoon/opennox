@@ -13,12 +13,15 @@ import struct
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32, CS_GRP_CALL, CS_GRP_JUMP, CS_GRP_RET
 from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_EBP, X86_REG_ESP
 
-WINDOW_CALLBACK_COUNTS = {
-    0x46B070: 1,
-    0x46B2C0: 1,
-    0x46B300: 1,
-    0x46B340: 1,
-    0x46B430: 3,
+# Zero-based cdecl callback arguments for window loaders and setters.
+WINDOW_CALLBACK_ARGUMENTS = {
+    0x4601F0: (5, 6),  # Quickbar row event and draw procedures
+    0x46B070: (1,),
+    0x46B2C0: (1,),
+    0x46B300: (1,),
+    0x46B340: (1,),
+    0x46B430: (1, 2, 3),
+    0x4A0AD0: (1,),  # Window definition root procedure
 }
 CRT_FUNCTION_RANGE = 0x40382A
 CRT_SEH3_HANDLER = 0x40256C
@@ -616,21 +619,23 @@ class EntrySearch:
         if (call is None or call.bytes[0] != 0xE8 or push is None or push.bytes[0] != 0x68 or
                 immediate(push) != destination):
             return False
-        limit = WINDOW_CALLBACK_COUNTS.get(immediate(call), 0)
+        slots = WINDOW_CALLBACK_ARGUMENTS.get(immediate(call))
+        if not slots:
+            return False
         cursor = push_site + push.size
         count = 0
-        while cursor < call_site and count < limit:
+        while cursor < call_site and count < slots[-1]:
             arg = self.instruction(cursor)
             if arg is None or arg.mnemonic != "push":
                 return False
             cursor += arg.size
             count += 1
-        return count > 0 and cursor == call_site
+        return count in slots and cursor == call_site
 
     def add_window_callbacks(self, destination, site, previous, branch_targets):
         # A setter can store the window in a global after pushing it.
         # Recover each callback only if its argument slot stays intact.
-        for index in range(1, WINDOW_CALLBACK_COUNTS[destination] + 1):
+        for index in WINDOW_CALLBACK_ARGUMENTS[destination]:
             push = immediate_callback_push(index, site, previous, branch_targets, self.mapped_data)
             if push is not None:
                 self.add_entry(immediate(push), "window_callbacks", push.address)
@@ -1063,7 +1068,7 @@ class EntrySearch:
                 self.indirect_site(insn, previous, branch_targets)
             elif insn.bytes[0] == 0xE8 and dest != va + insn.size:
                 self.add_entry(dest, "direct_calls", va)
-                if dest in WINDOW_CALLBACK_COUNTS:
+                if dest in WINDOW_CALLBACK_ARGUMENTS:
                     self.add_window_callbacks(dest, va, previous, branch_targets)
                 if dest == CRT_THROW_CPP_EXCEPTION:
                     self.add_cpp_throw_destructor(va, previous, branch_targets)

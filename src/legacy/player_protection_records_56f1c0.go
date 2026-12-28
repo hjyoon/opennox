@@ -30,27 +30,27 @@ func playerProtectionCount() *uint16 {
 	return memmap.PtrUint16(0x587000, playerProtectionCountOffset_5D2FA4)
 }
 
-func initPlayerProtection() int32 {
+func initializePlayerProtectionRecords_56F1C0() int32 {
 	seedPlayerProtectionRandomState(int32(time.Now().Unix()))
 	playerProtectionState.tail = nil
 	playerProtectionState.key = gameFrame()
 	playerProtectionState.head = nil
 	*playerProtectionCount() = 0
 	playerProtectionState.nextToken = minimumPlayerProtectionToken
-	playerProtectionState.key ^= nextPlayerProtectionMask()
+	playerProtectionState.key ^= nextPlayerProtectionMask_56F240()
 	playerProtectionState.checksum = ^playerProtectionState.key
-	*memmap.PtrUint32(0x5D4594, 2516340) = uint32(createPlayerProtectionInt(0))
-	createUnusedPlayerProtectionRecords()
-	last := createPlayerProtectionInt(1)
+	*memmap.PtrUint32(0x5D4594, 2516340) = uint32(createPlayerIntProtectionToken_56F400(0))
+	insertReservedPlayerProtectionRecords_56F250()
+	last := createPlayerIntProtectionToken_56F400(1)
 	*memmap.PtrUint32(0x5D4594, 2516332) = uint32(last)
 	return last
 }
 
-func nextPlayerProtectionMask() uint32 {
+func nextPlayerProtectionMask_56F240() uint32 {
 	return uint32(playerProtectionRandomRange(1, -1))
 }
 
-func createUnusedPlayerProtectionRecords() int32 {
+func insertReservedPlayerProtectionRecords_56F250() int32 {
 	var result int32
 	for range 7 {
 		result = createPlayerProtectionRecord(playerProtectionState.nextToken, 0)
@@ -70,10 +70,10 @@ func createPlayerProtectionRecord(token, value uint32) int32 {
 	node.token = token ^ mask
 	node.value = value ^ mask
 	playerProtectionState.checksum ^= node.token ^ node.value
-	return insertPlayerProtectionRecord(node)
+	return insertPlayerProtectionRecord_56F2F0(node)
 }
 
-func insertPlayerProtectionRecord(node *playerProtectionRecord) int32 {
+func insertPlayerProtectionRecord_56F2F0(node *playerProtectionRecord) int32 {
 	count := playerProtectionCount()
 	if *count == 0 {
 		*count++
@@ -112,7 +112,7 @@ func ClearPlayerProtectionRecords_56F3B0() {
 	playerProtectionState.head = nil
 }
 
-func createPlayerProtectionInt(value int32) int32 {
+func createPlayerIntProtectionToken_56F400(value int32) int32 {
 	token := playerProtectionState.nextToken
 	if createPlayerProtectionRecord(token, uint32(value)) == 0 {
 		return 0
@@ -131,8 +131,8 @@ func AdvancePlayerProtectionToken_83AB18() {
 	playerProtectionState.nextToken++
 }
 
-func removePlayerProtectionRecord(token uint32) int32 {
-	node := findPlayerProtectionRecord(token)
+func removePlayerProtectionRecord_56F510(token uint32) int32 {
+	node := findPlayerProtectionRecord_56F590(token)
 	if node == nil {
 		return 0
 	}
@@ -152,7 +152,7 @@ func removePlayerProtectionRecord(token uint32) int32 {
 	return 1
 }
 
-func findPlayerProtectionRecord(token uint32) *playerProtectionRecord {
+func findPlayerProtectionRecord_56F590(token uint32) *playerProtectionRecord {
 	encoded := token ^ playerProtectionState.key
 	for node := playerProtectionState.head; node != nil; node = node.next {
 		if node.token == encoded {
@@ -165,7 +165,7 @@ func findPlayerProtectionRecord(token uint32) *playerProtectionRecord {
 func remaskPlayerProtectionRecords() int32 {
 	frame := gameFrame()
 	oldMask := playerProtectionState.key
-	newMask := frame ^ nextPlayerProtectionMask()
+	newMask := frame ^ nextPlayerProtectionMask_56F240()
 	delta := oldMask ^ newMask
 	playerProtectionState.checksum = ^newMask
 	count := playerProtectionCount()

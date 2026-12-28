@@ -157,7 +157,7 @@ func FinishPauseFX_57B0A0() {
 }
 
 func InitPlayerProtection_56F1C0() {
-	initPlayerProtection()
+	initializePlayerProtectionRecords_56F1C0()
 }
 
 func ClearScriptObjectCache_511E20() {

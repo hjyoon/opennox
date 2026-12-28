@@ -92,7 +92,7 @@ func clearDisconnectedPlayerProtection4DE7C0(player *server.Player) {
 		&player.ProtInventoryItems, &player.ProtSpellLevels, &player.ProtPlayerGold, &player.ProtBeastGuides, &player.ProtPlayerLevel,
 	}
 	for _, token := range tokens {
-		if removePlayerProtectionRecord(*token) != 0 {
+		if removePlayerProtectionRecord_56F510(*token) != 0 {
 			*token = 0
 		}
 	}

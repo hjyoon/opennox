@@ -60266,6 +60266,102 @@
       "purpose": "Restores the previous Windows unhandled exception filter saved at CRT startup. The original CRT array stores this entry at 0x00587048."
     },
     {
+      "name": "initializePlayerProtectionRecords_56F1C0",
+      "address": "0x0056F1C0",
+      "size": 126,
+      "sha256": "a0ef982563fb2cc5ef594da99e98b519d8827319b0248e001b80db00ef50097f",
+      "purpose": "Initializes the player stat record list, reserves its startup records, and returns the last allocated identifier.",
+      "direct_call_site": "0x004D168D"
+    },
+    {
+      "name": "nextPlayerProtectionMask_56F240",
+      "address": "0x0056F240",
+      "size": 13,
+      "sha256": "4879634472207cdd2fbc792ced27c536cbd0db20d6263e68712edac12ff79250",
+      "purpose": "Returns the next value requested by the stat record initializer.",
+      "direct_call_site": "0x0056F202"
+    },
+    {
+      "name": "insertReservedPlayerProtectionRecords_56F250",
+      "address": "0x0056F250",
+      "size": 40,
+      "sha256": "21ccf951bcf7dc66cf393728f2dd1006e17b7bbb16585c2e28ffec235735a04d",
+      "purpose": "Creates the reserved entries used before per-player stats are initialized.",
+      "direct_call_site": "0x0056F229"
+    },
+    {
+      "name": "createPlayerIntegerProtectionRecord_56F280",
+      "address": "0x0056F280",
+      "size": 97,
+      "sha256": "e265ae9d462ca23a5c62c6531ef16819c529d34257f03ed8ccafddd139de09b1",
+      "purpose": "Allocates a record for an integer stat and inserts it in the stat record list.",
+      "direct_call_site": "0x0056F25E"
+    },
+    {
+      "name": "insertPlayerProtectionRecord_56F2F0",
+      "address": "0x0056F2F0",
+      "size": 178,
+      "sha256": "a5fd0ecbf939bb23c41ac37b49a4bdd806d021c1db316234169e501bf10c7a52",
+      "purpose": "Links the supplied record at a selected position and updates the list count.",
+      "direct_call_site": "0x0056F2D5"
+    },
+    {
+      "name": "clearPlayerProtectionRecords_56F3B0",
+      "address": "0x0056F3B0",
+      "size": 65,
+      "sha256": "fa8b424bf83263df64429d94ec9f2fa687f7bffb6016a99e5cdbd6b00f2b40ed",
+      "purpose": "Releases the stat records and clears the list endpoints and count.",
+      "direct_call_site": "0x004D32BD"
+    },
+    {
+      "name": "createPlayerIntProtectionToken_56F400",
+      "address": "0x0056F400",
+      "size": 53,
+      "sha256": "f6d1e20f239b8c5a4ebe045254aa633d7a4c9d555367460940bc1cc4cab0612d",
+      "purpose": "Allocates a stat record for an integer value and returns its new identifier on success.",
+      "direct_call_site": "0x004DD5DF"
+    },
+    {
+      "name": "createPlayerFloatProtectionToken_56F440",
+      "address": "0x0056F440",
+      "size": 53,
+      "sha256": "2ae5b3a9e8576bcc5ea19ca650f6fe046d682edfead4266d3fa5cd296b88b099",
+      "purpose": "Allocates a stat record for a floating-point value and returns its new identifier on success.",
+      "direct_call_site": "0x004DD62A"
+    },
+    {
+      "name": "createPlayerFloatProtectionRecord_56F480",
+      "address": "0x0056F480",
+      "size": 97,
+      "sha256": "48ad585317ee29d25dd6f58b7802d3cfb49813160404538acb0add39a054ea1d",
+      "purpose": "Allocates and links the stat record for a caller-supplied float and identifier.",
+      "direct_call_site": "0x0056F44C"
+    },
+    {
+      "name": "releasePlayerProtectionToken_56F4F0",
+      "address": "0x0056F4F0",
+      "size": 28,
+      "sha256": "b0c1f3e04ac6022efea6bf0afbd9688438854da496063b9ca52f68ed28a9d795",
+      "purpose": "Removes the stat record and clears the caller's identifier when the removal succeeds.",
+      "direct_call_site": "0x004DE86B"
+    },
+    {
+      "name": "removePlayerProtectionRecord_56F510",
+      "address": "0x0056F510",
+      "size": 117,
+      "sha256": "153c9f383d3e93106724e760bba85a56caf253ec8815fa40b8432a9b77f30729",
+      "purpose": "Unlinks and releases the stat record selected by its identifier.",
+      "direct_call_site": "0x0056F4F8"
+    },
+    {
+      "name": "findPlayerProtectionRecord_56F590",
+      "address": "0x0056F590",
+      "size": 45,
+      "sha256": "6350816a4148604daa394eed8e1d7b4c9f7553cfdfb02b7c2fc4001d811791b4",
+      "purpose": "Traverses the stat record list and returns the entry with the requested identifier.",
+      "direct_call_site": "0x0056F515"
+    },
+    {
       "name": "xorCompleteWords_56FAC0",
       "address": "0x0056FAC0",
       "size": 28,
@@ -92641,6 +92737,102 @@
       "size": 8,
       "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
       "purpose": "Alignment between the rank window draw callback, its switch table and the next function.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F23E",
+      "address": "0x0056F23E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "NOP alignment after a verified player stat record routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F24D",
+      "address": "0x0056F24D",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment after a verified player stat record routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F278",
+      "address": "0x0056F278",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment after a verified player stat record routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F2E1",
+      "address": "0x0056F2E1",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment after a verified player stat record routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F3A2",
+      "address": "0x0056F3A2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment after a verified player stat record routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F3F1",
+      "address": "0x0056F3F1",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment after a verified player stat record routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F435",
+      "address": "0x0056F435",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment after a verified player stat record routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F475",
+      "address": "0x0056F475",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment after a verified player stat record routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F4E1",
+      "address": "0x0056F4E1",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment after a verified player stat record routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F50C",
+      "address": "0x0056F50C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment after a verified player stat record routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F585",
+      "address": "0x0056F585",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment after a verified player stat record routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_56F5BD",
+      "address": "0x0056F5BD",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment after a verified player stat record routine.",
       "executable_section": true
     }
   ],

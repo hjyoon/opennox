@@ -6,7 +6,7 @@ func updatePlayerProtectedStat(token uint32, update func(uint32) uint32) int32 {
 	if int32(token) < minimumPlayerProtectionToken {
 		return int32(token)
 	}
-	record := findPlayerProtectionRecord(token)
+	record := findPlayerProtectionRecord_56F590(token)
 	if record == nil {
 		return 0
 	}

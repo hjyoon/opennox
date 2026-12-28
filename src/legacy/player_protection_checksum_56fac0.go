@@ -26,7 +26,7 @@ func playerProtectionChecksumRecord(token int32) *playerProtectionRecord {
 	if token < minimumPlayerProtectionToken {
 		return nil
 	}
-	return findPlayerProtectionRecord(uint32(token))
+	return findPlayerProtectionRecord_56F590(uint32(token))
 }
 
 func playerProtectionItemChecksum(item *server.Object) uint32 {

@@ -34,7 +34,7 @@ func TestPlayerProtectionRecordOwnership56F280(t *testing.T) {
 	if createPlayerProtectionRecord(token, 27) != 1 {
 		t.Fatal("cannot allocate native record")
 	}
-	owned := findPlayerProtectionRecord(token)
+	owned := findPlayerProtectionRecord_56F590(token)
 	if owned == nil || cfixture.ProtectionRecordC(token) != unsafe.Pointer(owned) {
 		t.Fatal("C lookup did not return the native record address")
 	}

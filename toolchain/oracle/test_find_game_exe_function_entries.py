@@ -1266,6 +1266,69 @@ class GlobalCallbackTest(unittest.TestCase):
         self.assertEqual(self.scan(code, imported=True, **kwargs), ({}, {}))
 
 
+class RegisterImportCallTest(unittest.TestCase):
+    base = 0x00402000
+    slot = 0x00581000
+
+    def load_ebx(self, slot):
+        return b"\x8b\x1d" + struct.pack("<I", slot)
+
+    def report(self, code, thunk=None, imports=(0x80000001, 0x80000002)):
+        image = CodeImage(self.base, code if thunk is None else code.ljust(0x80, b"\xcc") + thunk)
+        data = struct.pack("<2I", *imports)
+        image.iat_start, image.iat_end = self.slot, self.slot + len(data)
+        image.sections.append(finder["Section"](".idata", self.slot, len(data), len(image.data), False, len(data)))
+        image.data += data
+
+        def body(start, data):
+            return {"name": finder["address"](start), "address": hex(start), "size": len(data),
+                    "sha256": hashlib.sha256(data).hexdigest()}
+
+        functions = [body(self.base, code)]
+        if thunk is not None:
+            functions.append(body(self.base + 0x80, thunk))
+        return finder["EntrySearch"](image, {"functions": functions, "data": []}).report()
+
+    def test_tracks_the_same_import_slot_across_a_loop(self):
+        code = self.load_ebx(self.slot) + bytes.fromhex("FF D3 4E 75 FB C3")
+        report = self.report(code)
+        self.assertEqual(report["register_import_calls"], {"0x00402006": "0x00581000"})
+        self.assertEqual(report["unresolved_indirect_sites"], {})
+
+    def test_tracks_a_nonvolatile_register_across_a_verified_import_thunk(self):
+        second = self.slot + 4
+        code = self.load_ebx(second) + bytes.fromhex("E8 75 00 00 00 FF D3 C3")
+        thunk = b"\xff\x25" + struct.pack("<I", self.slot)
+        report = self.report(code, thunk)
+        self.assertEqual(report["register_import_calls"], {"0x0040200B": "0x00581004"})
+
+    def test_requires_the_same_slot_at_every_reaching_predecessor(self):
+        setup = self.load_ebx(self.slot) + b"\x75\x06"
+        for second, expected in ((self.slot, {"0x0040200E": "0x00581000"}), (self.slot + 4, {})):
+            with self.subTest(second=hex(second)):
+                report = self.report(setup + self.load_ebx(second) + bytes.fromhex("FF D3 C3"))
+                self.assertEqual(report["register_import_calls"], expected)
+                self.assertEqual(report["unresolved_indirect_sites"], {} if expected else {"0x0040200E": "call"})
+
+    def test_drops_unknown_callees_and_overwritten_registers(self):
+        cases = (
+            (self.load_ebx(self.slot) + bytes.fromhex("E8 75 00 00 00 FF D3 C3"), "0x0040200B"),
+            (self.load_ebx(self.slot) + bytes.fromhex("FF D3 B3 00 FF D3 C3"), "0x0040200A"),
+            (b"\xa1" + struct.pack("<I", self.slot) + bytes.fromhex("FF D0 FF D0 C3"), "0x00402007"),
+        )
+        for code, site in cases:
+            with self.subTest(site=site):
+                report = self.report(code)
+                self.assertEqual(report["register_import_calls"], {})
+                self.assertEqual(report["unresolved_indirect_sites"], {site: "call"})
+
+    def test_does_not_prove_a_null_import_table_entry(self):
+        code = self.load_ebx(self.slot) + bytes.fromhex("FF D3 4E 75 FB C3")
+        report = self.report(code, imports=(0, 0x80000002))
+        self.assertEqual(report["register_import_calls"], {})
+        self.assertEqual(report["unresolved_indirect_sites"], {"0x00402006": "call"})
+
+
 class VQACallbackTest(unittest.TestCase):
     def report(self, start, code, image_code=None):
         manifest = {

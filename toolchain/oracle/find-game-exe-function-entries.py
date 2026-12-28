@@ -2,7 +2,7 @@
 """Find potential GAME.EXE function entries from verified original code and data."""
 import argparse
 from bisect import bisect_left, bisect_right
-from collections import defaultdict
+from collections import defaultdict, deque
 from dataclasses import dataclass
 from functools import lru_cache
 import hashlib
@@ -353,6 +353,9 @@ REGISTER_PARTS = {
     "ebp": {"ebp", "bp"},
     "esp": {"esp", "sp"},
 }
+REGISTER_FAMILY = {part: full for full, parts in REGISTER_PARTS.items() for part in parts}
+IAT_VOLATILE_REGISTERS = {"eax", "ecx", "edx"}
+REGISTER_FLOW_TERMINATORS = {"jmp", "int", "int3", "into", "ud2", "sysenter", "syscall"}
 # The verified CRT copy routines index some of their tables from a biased base.
 SEALED_TABLE_FIRST_INDEX = {
     0x40532D: 1,
@@ -880,6 +883,8 @@ class EntrySearch:
         self.indexed_callback_calls = {}
         self.westwood_com_interface_calls = {}
         self.indirect_slots = set()
+        self.import_thunks = {}
+        self.register_import_observations = defaultdict(lambda: defaultdict(set))
         self.resolved_register_branches = set()
         self.raster_register_call_slots = {}
         self.reviewed_call_targets = {kind: {} for kind, *_ in REVIEWED_CALLBACK_CHOICES.values()}
@@ -926,6 +931,10 @@ class EntrySearch:
             start, data = range_bytes(image, record, True)
             self.code.append((start, start + len(data)))
             self.names[start].append(record["name"])
+            if len(data) >= 6 and data[:2] == b"\xff\x25":
+                slot, = struct.unpack_from("<I", data, 2)
+                if self.is_import_slot(slot):
+                    self.import_thunks[start] = slot
             if site := record.get("direct_call_site"):
                 call = self.instruction(int(site, 16))
                 if (call is None or call.bytes[0] != 0xE8 or immediate(call) != start or
@@ -1160,6 +1169,98 @@ class EntrySearch:
             if operand.size == 4:
                 self.indirect_slots.add(slot)
         self.indirect[insn.address] = insn.mnemonic
+
+    def is_import_slot(self, slot):
+        if slot is None or slot % 4 or not self.image.iat_start <= slot <= self.image.iat_end - 4:
+            return False
+        thunk = self.image.read(slot, 4)
+        return thunk is not None and any(thunk)
+
+    def import_operand_slot(self, insn, operand, registers):
+        if operand.size != 4:
+            return None
+        if operand.type == X86_OP_REG:
+            return registers.get(insn.reg_name(operand.reg))
+        slot = absolute_memory_address(operand)
+        return slot if self.is_import_slot(slot) else None
+
+    def import_register_states(self, start, reached, branch_targets):
+        # Only follow a closed, decoded flow. An unanalyzed branch can enter
+        # the same block without executing the original register load.
+        successors = defaultdict(set)
+        roots = {start}
+        for target, sources in branch_targets.items():
+            if target not in reached:
+                return {}
+            if None in sources:
+                roots.add(target)
+            for site in sources - {None}:
+                successors[site].add(target)
+        for site, insn in reached.items():
+            if insn.group(CS_GRP_JUMP) and not successors[site]:
+                if insn.mnemonic != "jmp" or self.import_operand_slot(insn, insn.operands[0], {}) is None:
+                    return {}
+            following = site + insn.size
+            if following in reached and not insn.group(CS_GRP_RET) and insn.mnemonic not in REGISTER_FLOW_TERMINATORS:
+                successors[site].add(following)
+
+        states = {root: {} for root in roots if root in reached}
+        pending = deque(states)
+        while pending:
+            site = pending.popleft()
+            insn = reached[site]
+            incoming = states[site]
+            outgoing = incoming.copy()
+            for reg in insn.regs_access()[1]:
+                outgoing.pop(REGISTER_FAMILY.get(insn.reg_name(reg)), None)
+            if insn.mnemonic == "mov":
+                destination, source = insn.operands
+                if destination.type == X86_OP_REG and destination.size == 4:
+                    if slot := self.import_operand_slot(insn, source, incoming):
+                        outgoing[insn.reg_name(destination.reg)] = slot
+            elif insn.group(CS_GRP_CALL):
+                slot = self.import_thunks.get(immediate(insn)) or self.import_operand_slot(
+                    insn, insn.operands[0], incoming,
+                )
+                if slot:
+                    # Windows x86 imports preserve the nonvolatile general registers.
+                    outgoing = {reg: value for reg, value in outgoing.items() if reg not in IAT_VOLATILE_REGISTERS}
+                else:
+                    outgoing = {}
+
+            for target in successors[site]:
+                previous = states.get(target)
+                merged = outgoing if previous is None else {
+                    reg: slot for reg, slot in previous.items() if outgoing.get(reg) == slot
+                }
+                if previous != merged:
+                    states[target] = merged
+                    pending.append(target)
+        return states
+
+    def record_register_import_calls(self, start, reached, branch_targets):
+        calls = [
+            insn for site, insn in reached.items()
+            if site in self.indirect and insn.mnemonic == "call" and
+            insn.operands[0].type == X86_OP_REG and insn.operands[0].size == 4
+        ]
+        if not calls:
+            return
+        states = self.import_register_states(start, reached, branch_targets)
+        for insn in calls:
+            slot = self.import_operand_slot(insn, insn.operands[0], states.get(insn.address, {}))
+            self.register_import_observations[insn.address][start].add(slot)
+
+    def verified_register_import_calls(self):
+        result = {}
+        for site, contexts in self.register_import_observations.items():
+            # An overlapping byte range is not itself evidence of an alternate
+            # entry. Prefer the contexts reached by original calls or callbacks.
+            choices = [slots for start, slots in contexts.items() if start in self.entries] or contexts.values()
+            slots = set().union(*choices)
+            if len(slots) == 1 and None not in slots:
+                result[site] = next(iter(slots))
+        return result
 
     def add_manual_exception_frame_callback(self, install, previous, branch_targets):
         def pair(insn, mnemonic):
@@ -1730,6 +1831,7 @@ class EntrySearch:
                 if pointer := FUNCTION_POINTER_ARGUMENTS.get(dest):
                     source, argument = pointer
                     self.add_function_pointer_argument(start, va, source, argument, previous, branch_targets)
+        self.record_register_import_calls(start, reached, branch_targets)
 
     def report(self):
         for start, end in self.code:
@@ -1767,6 +1869,7 @@ class EntrySearch:
         fixed_reviewed_calls = {
             site for calls in self.reviewed_call_targets.values() for site, targets in calls.items() if len(targets) == 1
         }
+        register_import_calls = self.verified_register_import_calls()
         return {
             "entries": entries,
             "executable_section_coverage": executable_section_coverage(self.image, self.code + self.executable_data),
@@ -1775,7 +1878,9 @@ class EntrySearch:
             "unresolved_indirect_sites": {
                 address(site): kind for site, kind in sorted(self.indirect.items())
                 if site not in self.switches and site not in self.resolved_register_branches and site not in fixed_reviewed_calls
+                and site not in register_import_calls
             },
+            "register_import_calls": {address(site): address(slot) for site, slot in sorted(register_import_calls.items())},
             "indexed_callback_calls": {
                 address(site): table for site, table in sorted(self.indexed_callback_calls.items())
             },
@@ -1858,6 +1963,7 @@ def main():
     print(f"Native window procedure addresses: {sum('native_window_procedure_callbacks' in row['references'] for row in entries)}")
     print(f"WinMM timer callback addresses: {sum('winmm_timer_callbacks' in row['references'] for row in entries)}")
     print(f"Resolved register branches: {len(report['resolved_register_branches'])}")
+    print(f"Register calls with proven DLL import slots: {len(report['register_import_calls'])}")
     print(f"CRT function range callbacks: {sum('crt_range_callbacks' in row['references'] for row in entries)}")
     print(f"CRT exit callback addresses: {sum('crt_atexit_callbacks' in row['references'] for row in entries)}")
     print(f"CRT thread callback addresses: {sum('crt_thread_callbacks' in row['references'] for row in entries)}")

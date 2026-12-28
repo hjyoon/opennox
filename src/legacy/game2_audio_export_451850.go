@@ -198,7 +198,7 @@ func sub_452810(priority C.int, repeatFlags C.char) unsafe.Pointer {
 func nox_thing_read_AVNT_452890(f *C.nox_memfile, scratch unsafe.Pointer) C.int {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return C.int(game2AudioParseAVNT452890((*binfile.MemFile)(unsafe.Pointer(f)), scratch))
+	return C.int(readClientAVNTDefinition_452890((*binfile.MemFile)(unsafe.Pointer(f)), scratch))
 }
 
 //export nox_thing_skip_AVNT_452B00
@@ -219,7 +219,7 @@ func nox_thing_skip_AVNT_inner_452B30(f *C.nox_memfile) C.int {
 func sub_452BD0(f *C.nox_memfile, scratch *C.char) C.int {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return C.int(game2AudioParseAUD452BD0((*binfile.MemFile)(unsafe.Pointer(f)), unsafe.Pointer(scratch)))
+	return C.int(readClientAUDDefinition_452BD0((*binfile.MemFile)(unsafe.Pointer(f)), unsafe.Pointer(scratch)))
 }
 
 //export sub_452DC0

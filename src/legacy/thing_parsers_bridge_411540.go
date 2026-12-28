@@ -107,5 +107,5 @@ func readThingAudioDefinition(file *binfile.MemFile, scratch unsafe.Pointer) int
 	}
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return game2AudioParseAUD452BD0(file, scratch)
+	return readClientAUDDefinition_452BD0(file, scratch)
 }

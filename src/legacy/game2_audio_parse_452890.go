@@ -48,7 +48,7 @@ func Game2AudioReadAVNTData(data []byte) (int, error) {
 	copy(unsafe.Slice((*byte)(p), len(data)), data)
 	f := binfile.NewMemFile(p, len(data))
 	defer f.Free()
-	if game2AudioParseAVNT452890(f, nil) == 0 {
+	if readClientAVNTDefinition_452890(f, nil) == 0 {
 		return len(data) - len(f.Data()), fmt.Errorf("AVNT event definition")
 	}
 	return len(data) - len(f.Data()), nil
@@ -72,7 +72,7 @@ func Game2AudioReadAUDData(data []byte) (int, error) {
 		return len(data) - len(f.Data()), fmt.Errorf("AUD count")
 	}
 	for i := int32(0); i < count; i++ {
-		if game2AudioParseAUD452BD0(f, nil) == 0 {
+		if readClientAUDDefinition_452BD0(f, nil) == 0 {
 			return len(data) - len(f.Data()), fmt.Errorf("AUD event definition %d", i)
 		}
 	}
@@ -156,22 +156,22 @@ func (r *game2AudioReader) nameBytes(n int) string {
 	}
 	return string(p)
 }
-func game2AudioParseAVNT452890(f *binfile.MemFile, scratch unsafe.Pointer) int32 {
-	r := game2AudioReader{f: f, scratch: scratch}
+func readClientAVNTDefinition_452890(file *binfile.MemFile, scratch unsafe.Pointer) int32 {
+	r := game2AudioReader{f: file, scratch: scratch}
 	name := r.name()
 	if r.bad {
 		return 0
 	}
-	id := int32(sound.ByLegacyName_40AF50(name))
-	p := game2AudioLookup452270(id)
-	if id == 0 || p == nil {
+	eventID := int32(sound.ByLegacyName_40AF50(name))
+	definitionPtr := game2AudioLookup452270(eventID)
+	if eventID == 0 || definitionPtr == nil {
 		game2AudioSkipInner(&r)
 		if r.bad {
 			return 0
 		}
 		return 1
 	}
-	d := game2AudioDef(p)
+	d := game2AudioDef(definitionPtr)
 	for !r.bad {
 		op := r.u8()
 		if r.bad {
@@ -291,15 +291,15 @@ func game2AudioSkip452B00(f *binfile.MemFile) int32 {
 	r.take(n)
 	return game2AudioSkipInner(&r)
 }
-func game2AudioParseAUD452BD0(f *binfile.MemFile, scratch unsafe.Pointer) int32 {
-	r := game2AudioReader{f: f, scratch: scratch}
+func readClientAUDDefinition_452BD0(file *binfile.MemFile, scratch unsafe.Pointer) int32 {
+	r := game2AudioReader{f: file, scratch: scratch}
 	name := r.name()
 	if r.bad {
 		return 0
 	}
-	id := int32(sound.ByLegacyName_40AF50(name))
-	p := game2AudioLookup452270(id)
-	if id == 0 || p == nil {
+	eventID := int32(sound.ByLegacyName_40AF50(name))
+	definitionPtr := game2AudioLookup452270(eventID)
+	if eventID == 0 || definitionPtr == nil {
 		r.take(9)
 		for !r.bad {
 			n := int(r.u8())
@@ -310,7 +310,7 @@ func game2AudioParseAUD452BD0(f *binfile.MemFile, scratch unsafe.Pointer) int32 
 		}
 		return 0
 	}
-	d := game2AudioDef(p)
+	d := game2AudioDef(definitionPtr)
 	d.set(audioDefPlaybackFlagsWord, sound.EventRandomSampleOrder)
 	hearingFlags := r.i16()
 	if r.bad {

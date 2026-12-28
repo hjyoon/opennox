@@ -68451,9 +68451,16 @@
     {
       "name": "ReadClientAVNTDefinition_452890",
       "address": "0x00452890",
-      "size": 58,
-      "sha256": "280df690aabea18b0e89d9a2e4580bdcf80f1dc28d8faf9ee4c278759258540a",
-      "purpose": "Reads the counted AVNT event name and calls the ASCII sound lookup at 0040AF50. PE32 file offset 0x052890."
+      "size": 577,
+      "sha256": "67c0cda4afff3841c5b1a3e5cafe1f560ced40c3f72bc1083ca3c639d36a4a99",
+      "purpose": "Read a named AVNT record, resolve its sound definition, dispatch eleven bounded properties and enable a complete record."
+    },
+    {
+      "name": "resolveClientAVNTEventDefinition_4528CA",
+      "address": "0x004528CA",
+      "size": 30,
+      "sha256": "d99be7ed3bcda7967064d19f743f778e663a063d1df807967f78cfaa12587e84",
+      "purpose": "Resolve the event ID to its client definition and skip the property stream if no definition exists."
     },
     {
       "name": "readClientAVNTSampleList_45290F",
@@ -68465,9 +68472,9 @@
     {
       "name": "ReadClientAUDDefinition_452BD0",
       "address": "0x00452BD0",
-      "size": 43,
-      "sha256": "bdfc3d0ecd99b36b92ebff0e872e9a50d5ed8fbf53bfd6ea04403db5ca10f698",
-      "purpose": "Reads the counted AUD event name and calls the ASCII sound lookup at 0040AF50. PE32 file offset 0x052BD0."
+      "size": 422,
+      "sha256": "ec31c6eb14e9b7e6bb3e1de38acde12dc829cff131e726116810a09ba299ea35",
+      "purpose": "Read an AUD event descriptor and update the resolved definition with its settings and sample list, or skip an unresolved descriptor."
     },
     {
       "name": "ResolveClientAUDEventDefinition_452BFB",
@@ -96800,6 +96807,14 @@
       "size": 12,
       "sha256": "474f68edf69592efd8cf2a6db148b44bd29c6a8a4c14448f167da8f041de33a7",
       "purpose": "Original exception RTTI locator and deleting destructor and message slots."
+    },
+    {
+      "name": "clientAVNTPropertyDispatchAlignment_452AD1",
+      "address": "0x00452AD1",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
     },
     {
       "name": "ClientAudioEventRecordDispatch_452AD4",

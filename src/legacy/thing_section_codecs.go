@@ -101,7 +101,7 @@ func Nox_thing_read_AVNT_452890(file *binfile.MemFile, scratch []byte) int {
 	}
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return int(game2AudioParseAVNT452890(file, unsafe.Pointer(&scratch[0])))
+	return int(readClientAVNTDefinition_452890(file, unsafe.Pointer(&scratch[0])))
 }
 
 func LoadAllBinFileSectionsResetCounters() {

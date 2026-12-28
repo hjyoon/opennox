@@ -30,7 +30,7 @@ func nox_xxx_guiServerAccessLoad_4541D0(parent *C.nox_window) *C.nox_window {
 
 //export sub_454A90
 func sub_454A90(w *C.nox_window, d *C.nox_window_data) C.int {
-	return C.int(drawServerAccessTab(asWindow(w), asWindowData(d)))
+	return C.int(drawServerAccessTab_454A90(asWindow(w), asWindowData(d)))
 }
 
 //export nox_xxx_windowAccessProc_454BA0

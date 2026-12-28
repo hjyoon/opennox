@@ -106,7 +106,7 @@ func TestClosedGameDeleteFollowsVisibleAccessList(t *testing.T) {
 	}
 	checkRemoveEnabled := func(want bool) {
 		t.Helper()
-		drawServerAccessTab(root, nil)
+		drawServerAccessTab_454A90(root, nil)
 		if got := remove.Flags.Has(gui.StatusEnabled); got != want {
 			t.Errorf("Del enabled = %t, want %t", got, want)
 		}

@@ -10741,6 +10741,13 @@
       }
     },
     {
+      "name": "showEscapeMenuIfHidden_445C00",
+      "address": "0x00445C00",
+      "size": 24,
+      "sha256": "f3072b47d2c47aa47831ad666af25b376718d291e896358134ecf9dfbd09af95",
+      "purpose": "Reads the escape menu flags and tail-calls the toggle only when the menu is hidden."
+    },
+    {
       "name": "HideEscapeMenu_445C20",
       "address": "0x00445C20",
       "size": 24,
@@ -61789,11 +61796,12 @@
       "purpose": "Applies the allowance mask to spell IDs 1 through 136 in order, with the last enable or disable setter's table offset in EAX. PE32 file offset 0x0540E0."
     },
     {
-      "name": "selectServerAccessWindowFile_4541D0",
+      "name": "openServerAccess_4541D0",
       "address": "0x004541D0",
-      "size": 62,
-      "sha256": "ccebd015cf7f51f954a21a196f11cc97de9d87ec2fd4cbf092e54ea4484e6fb8",
-      "purpose": "Selects the access window file using the language and the ten-pixel threshold for the default font."
+      "size": 1123,
+      "sha256": "584349a9b9f5c9686310c792e04d679e652f8441c65c5d3b3c24553409e593b6",
+      "purpose": "Loads the language-specific Access tab, attaches it to its parent, configures three scrollbars, populates settings, and installs the host draw callback.",
+      "direct_call_site": "0x004594C2"
     },
     {
       "name": "enableSpellRecord_424B90",
@@ -74909,6 +74917,17 @@
       "window_callback_registration": {
         "push_site": "0x00453859",
         "call_site": "0x00453863"
+      }
+    },
+    {
+      "name": "drawServerAccessTab_454A90",
+      "address": "0x00454A90",
+      "size": 265,
+      "sha256": "b8581c9f60931c34bb26f318808f584df092b5a7c51ae98f19035b83fb212604",
+      "purpose": "Draws the Access tab background and updates Add and Del from the name entry and active list selection.",
+      "window_callback_registration": {
+        "push_site": "0x0045460F",
+        "call_site": "0x00454615"
       }
     },
     {
@@ -91496,6 +91515,30 @@
       "size": 3,
       "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
       "purpose": "Alignment after the important packet queue writer.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_454633",
+      "address": "0x00454633",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "Alignment next to a verified menu routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_454B99",
+      "address": "0x00454B99",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "Alignment next to a verified menu routine.",
+      "executable_section": true
+    },
+    {
+      "name": "nopAlignment_445C18",
+      "address": "0x00445C18",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Alignment next to a verified menu routine.",
       "executable_section": true
     }
   ],

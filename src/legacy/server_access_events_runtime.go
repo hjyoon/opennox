@@ -22,7 +22,7 @@ func accessInputText(win *gui.Window) *uint16 {
 	return (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(win, gui.EventEntryGetData, 0, 0)))
 }
 
-func drawServerAccessTab(win *gui.Window, draw *gui.WindowData) int {
+func drawServerAccessTab_454A90(win *gui.Window, draw *gui.WindowData) int {
 	s := serverAccessWindows
 	drawServerTabBackground(win, draw)
 	if s.accessNameEntry_6D39B8.Flags.Has(gui.StatusEnabled) {

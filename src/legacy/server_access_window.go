@@ -65,7 +65,7 @@ func openServerAccess_4541D0(parent *gui.Window) *gui.Window {
 		if serverAccessDrawC != nil {
 			root.SetDrawC(serverAccessDrawC)
 		} else {
-			root.SetDraw(drawServerAccessTab)
+			root.SetDraw(drawServerAccessTab_454A90)
 		}
 	}
 	return s.root

@@ -6862,6 +6862,14 @@
       "direct_call_site": "0x004414BF"
     },
     {
+      "name": "drawClientScene_436100",
+      "address": "0x00436100",
+      "size": 1100,
+      "sha256": "a8cf3bf1c5e2b623339c4620d39d7abe89e436ef8554e89fefb036b5e0e8353e",
+      "purpose": "Complete scene frame: apply the time gate, prepare clipping and the local drawable, draw the selected scene with overlays, and consume a pending viewport refit.",
+      "direct_call_site": "0x0043609A"
+    },
+    {
       "name": "checkSceneClockReset_436100",
       "address": "0x00436100",
       "size": 77,
@@ -8957,6 +8965,27 @@
       "size": 14,
       "sha256": "c33f1c7e064c49e300a09b5fcef77e3a3f6af043ab7ba11375cdfc85e28a056e",
       "purpose": "Checks the incoming MOTD transfer's ready word after drawing the client scene."
+    },
+    {
+      "name": "prepareSceneViewport_4361B9",
+      "address": "0x004361B9",
+      "size": 121,
+      "sha256": "d59105a986f4b3eb1f02894e42610e84bd308159ae4ddb7d7d6be7f2c3c095d5",
+      "purpose": "Apply the requested aspect-ratio refit, or take the current bounds, and publish the inclusive scene clip."
+    },
+    {
+      "name": "publishScenePlayerDrawable_436232",
+      "address": "0x00436232",
+      "size": 26,
+      "sha256": "b1e7a3142ae01ea2262d35e08119b7401198aebdcb6e293633b9a5d7b837080c",
+      "purpose": "When a local net code is set, replace the current player drawable with the dynamic lookup result, including a null result."
+    },
+    {
+      "name": "selectSceneDrawPath_43624C",
+      "address": "0x0043624C",
+      "size": 16,
+      "sha256": "0a6263ce407087e3111cc9d3c361b10f219308d3ab3df6995ebfe19836e902fc",
+      "purpose": "Branch to world drawing unless the engine no-rendering flag selects the progress overlay."
     },
     {
       "name": "drawClientProgressOverlay_43625C",

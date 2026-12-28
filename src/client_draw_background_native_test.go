@@ -121,6 +121,38 @@ func TestSceneWithoutConnectedPlayerSelectsBlack_43635F(t *testing.T) {
 	})
 }
 
+func TestScenePublishesPlayerLookupResult_436232(t *testing.T) {
+	player := memmap.PtrPtr(0x852978, 8)
+	oldPlayer, oldNetCode := *player, legacy.ClientPlayerNetCode()
+	t.Cleanup(func() {
+		*player = oldPlayer
+		legacy.ClientSetPlayerNetCode(oldNetCode)
+	})
+	c := &Client{Client: &client.Client{}}
+	c.Debug.DrawCnt = 1
+	current := &client.Drawable{NetCode32: 17}
+	stale := &client.Drawable{NetCode32: 19}
+	c.Objs.DrawableHead_6D3DC0 = current
+	for _, tc := range []struct {
+		name string
+		code int
+		want *client.Drawable
+	}{
+		{name: "no local network code", want: stale},
+		{name: "current drawable", code: 17, want: current},
+		{name: "drawable no longer in the list", code: 19},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			legacy.ClientSetPlayerNetCode(tc.code)
+			c.setClientPlayerUnit(stale)
+			c.publishScenePlayerDrawable_436232()
+			if got := c.ClientPlayerUnit(); got != tc.want {
+				t.Errorf("local player drawable = %p, want %p", got, tc.want)
+			}
+		})
+	}
+}
+
 func requireSceneBlack(t *testing.T, c *Client) {
 	t.Helper()
 	if c.r.Data().BgColor() != nox_color_black_2650656 {

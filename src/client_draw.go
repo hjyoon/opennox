@@ -195,16 +195,7 @@ func (c *Client) drawClientScene_436100() {
 		viewport.Screen.Max.Y = top + viewport.Size.Y - 1
 	}
 	legacy.SetViewportClipBounds_430B50(viewport.Screen.Min.X, viewport.Screen.Min.Y, viewport.Screen.Max.X, viewport.Screen.Max.Y)
-	if localNetCode := legacy.ClientPlayerNetCode(); localNetCode != 0 {
-		localDrawable := c.Objs.ByNetCodeDynamic(localNetCode)
-		if localDrawable != nil {
-			c.setClientPlayerUnit(localDrawable)
-		} else {
-			if c.Debug.DrawCnt%30 == 0 {
-				c.Log.Error("cannot get player unit", "connected", c.isConnected_43C700(), "netcode", localNetCode)
-			}
-		}
-	}
+	c.publishScenePlayerDrawable_436232()
 	if noxflags.HasEngine(noxflags.EngineNoRendering) {
 		legacy.DrawClientProgressOverlay_43625C()
 	} else {
@@ -219,6 +210,20 @@ func (c *Client) drawClientScene_436100() {
 		legacy.DrawRoundEndOverlay_4363E8()
 	}
 	c.finishSceneViewportRefit_43650E()
+}
+
+// publishScenePlayerDrawable_436232 follows the local player lookup before
+// the original scene selects its world or progress overlay.
+func (c *Client) publishScenePlayerDrawable_436232() {
+	localNetCode := legacy.ClientPlayerNetCode()
+	if localNetCode == 0 {
+		return
+	}
+	localDrawable := c.Objs.ByNetCodeDynamic(localNetCode)
+	c.setClientPlayerUnit(localDrawable)
+	if localDrawable == nil && c.Debug.DrawCnt%30 == 0 {
+		c.Log.Error("cannot get player unit", "connected", c.isConnected_43C700(), "netcode", localNetCode)
+	}
 }
 
 func (c *Client) drawWorldOrBlank_436339(viewport *noxrender.Viewport) {

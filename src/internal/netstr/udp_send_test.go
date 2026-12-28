@@ -112,7 +112,7 @@ func TestQueuedUDPWritesPreserveWireOrderAndOwnership(t *testing.T) {
 		var packet [16]byte
 		n, _, err := remote.ReadFromUDP(packet[:])
 		got := packet[:n]
-		netCrypt(0x5b, got)
+		applyGameStreamByteMask_56FDD0(0x5b, got)
 		if err != nil || !bytes.Equal(got, want) {
 			t.Fatalf("UDP packet = %x, err=%v, want %x", got, err, want)
 		}

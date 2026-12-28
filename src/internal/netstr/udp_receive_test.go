@@ -51,7 +51,7 @@ func TestUDPFrameWaitRepliesBeforeDispatch(t *testing.T) {
 	queue := func(sender *net.UDPConn, data []byte) {
 		t.Helper()
 		wire := slices.Clone(data)
-		netCrypt(peer.xorKey, wire)
+		applyGameStreamByteMask_56FDD0(peer.xorKey, wire)
 		if _, err := sender.WriteToUDP(wire, local.LocalAddr().(*net.UDPAddr)); err != nil {
 			t.Fatal(err)
 		}
@@ -73,7 +73,7 @@ func TestUDPFrameWaitRepliesBeforeDispatch(t *testing.T) {
 
 	var wire [7]byte
 	n, from, err := remote.ReadFromUDPAddrPort(wire[:])
-	netCrypt(peer.xorKey, wire[:])
+	applyGameStreamByteMask_56FDD0(peer.xorKey, wire[:])
 	want := ping
 	want[0], want[1], want[2] = 0, 19, byte(netmsg.MSG_CLIENT_PONG)
 	if err != nil || n != len(want) || from != local.LocalAddr().(*net.UDPAddr).AddrPort() || wire != want {
@@ -210,7 +210,7 @@ func TestGameFrameTimingTracksOnlyServerSnapshots(t *testing.T) {
 	queue := func(sender *net.UDPConn, data []byte) time.Time {
 		t.Helper()
 		wire := slices.Clone(data)
-		netCrypt(c.xorKey, wire)
+		applyGameStreamByteMask_56FDD0(c.xorKey, wire)
 		if _, err := sender.WriteToUDP(wire, local.LocalAddr().(*net.UDPAddr)); err != nil {
 			t.Fatal(err)
 		}

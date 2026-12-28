@@ -69769,6 +69769,22 @@
       "direct_call_site": "0x004EFD6F"
     },
     {
+      "name": "applyLegacyIOByteMaskInPlace_56FDD0",
+      "address": "0x0056FDD0",
+      "size": 33,
+      "sha256": "449859cee6ee953b0c8ddd9625ad5dae59ff449ef440b1be8c32b75ab2c44f2a",
+      "purpose": "Applies the byte mask to a file or received game-stream buffer.",
+      "direct_call_site": "0x00426B19"
+    },
+    {
+      "name": "copyMaskedGameStreamBytes_56FE00",
+      "address": "0x0056FE00",
+      "size": 44,
+      "sha256": "356eb24a5df04fb1bd491cceb639b195594b7c9d391f4dcef19ba74903870f62",
+      "purpose": "Copies the outgoing game-stream bytes to the masked send buffer.",
+      "direct_call_site": "0x00551FBD"
+    },
+    {
       "name": "nextPlayerProtectionRandom_56FE30",
       "address": "0x0056FE30",
       "size": 193,
@@ -94578,6 +94594,30 @@
       "size": 10,
       "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
       "purpose": "NOP alignment between original binfile block routines.",
+      "executable_section": true
+    },
+    {
+      "name": "legacyIOByteMaskAlignment_56FDC7",
+      "address": "0x0056FDC7",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment around the original byte I/O routines.",
+      "executable_section": true
+    },
+    {
+      "name": "legacyIOByteMaskAlignment_56FDF1",
+      "address": "0x0056FDF1",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment around the original byte I/O routines.",
+      "executable_section": true
+    },
+    {
+      "name": "legacyIOByteMaskAlignment_56FE2C",
+      "address": "0x0056FE2C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment around the original byte I/O routines.",
       "executable_section": true
     }
   ],

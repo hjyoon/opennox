@@ -319,19 +319,19 @@ func (g *Streams) processPeerRoundTripReport_553432(peer handle, payload []byte)
 	return 0
 }
 
-func netCrypt(key byte, p []byte) {
-	if len(p) == 0 {
+func applyGameStreamByteMask_56FDD0(mask byte, payload []byte) {
+	if len(payload) == 0 {
 		return
 	}
-	for i := range p {
-		p[i] ^= key
+	for i := range payload {
+		payload[i] ^= mask
 	}
 }
 
 func (g *Streams) decodeDatagram(dst *bytes.Buffer, packet udpDatagram) int {
 	if g.Xor {
 		if ns := g.connByAddr(packet.from); ns != nil && ns.xorKey != 0 {
-			netCrypt(ns.xorKey, packet.data)
+			applyGameStreamByteMask_56FDD0(ns.xorKey, packet.data)
 		}
 	}
 	if !g.IsHost() && g.PacketDrop > 0 {

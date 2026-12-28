@@ -229,7 +229,7 @@ func (ns *Conn) replyToQueuedPing(packet udpDatagram) bool {
 	var data [7]byte
 	copy(data[:], packet.data)
 	if ns.g.Xor && peer.xorKey != 0 {
-		netCrypt(peer.xorKey, data[:])
+		applyGameStreamByteMask_56FDD0(peer.xorKey, data[:])
 	}
 	if data[0] != byte(peer.ind) || data[2] != byte(netmsg.MSG_CLIENT_PING) {
 		return false

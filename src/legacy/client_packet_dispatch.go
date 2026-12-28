@@ -23,7 +23,7 @@ func Nox_xxx_netOnPacketRecvCli_48EA70_switch(playerIndex ntype.PlayerInd, op ne
 	case netmsg.MSG_GAUNTLET:
 		return clientQuestPacket(data)
 	case netmsg.MSG_TRADE:
-		return clientTradePacket(data)
+		return receiveClientTradePacket_4937C5(data)
 	case netmsg.MSG_TEAM_MSG:
 		return receiveTeamMessage_492F3C(data)
 	}

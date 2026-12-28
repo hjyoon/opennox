@@ -112,7 +112,7 @@ func TestClientLocalizedRoutes478FD0And44E410(t *testing.T) {
 				binary.LittleEndian.PutUint16(packet[2:4], 17)
 				binary.LittleEndian.PutUint16(packet[4:6], 'N')
 				copy(packet[54:86], tc.Key)
-				if got := clientTradePacket(packet[:]); got != len(packet) {
+				if got := receiveClientTradePacket_4937C5(packet[:]); got != len(packet) {
 					t.Fatalf("shop packet consumed %d of %d bytes", got, len(packet))
 				}
 				tc.localizedRouteText.check(t, shopDialogText.buy, shopDialogText.file)

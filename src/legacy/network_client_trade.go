@@ -33,7 +33,9 @@ func clientTradeStartShop(data []byte) {
 	openClientShop_478FD0(&title[0], introKey, kind)
 }
 
-func clientTradePacket(data []byte) int {
+// receiveClientTradePacket_4937C5 dispatches MSG_TRADE in GAME.EXE. The original
+// subtype selectors are at 00494700 and the destinations are at 004946C4.
+func receiveClientTradePacket_4937C5(data []byte) int {
 	if len(data) < 2 || int(data[1]) >= len(clientTradePacketSizes) {
 		return -1
 	}

@@ -26279,6 +26279,104 @@
       "purpose": "the exact decoded direct rel32 call from the client journal packet decoder to PE32 journal-entry removal"
     },
     {
+      "name": "receiveClientTradeFinished_493825",
+      "address": "0x00493825",
+      "size": 22,
+      "sha256": "ce74a4c3e0a5727008ccdf71d8e98e085d1c016bc195dafaf16e7695c570a312",
+      "purpose": "Run the handler at 004C1590 if connected and consume 2 bytes for trade subtype 1."
+    },
+    {
+      "name": "receiveClientShopClosed_493916",
+      "address": "0x00493916",
+      "size": 22,
+      "sha256": "02eaa96feb1e5ddfe4a9b5815e104abb39d2a085132cd6c84f4de8c8a12a1a49",
+      "purpose": "Run the handler at 00479280 if connected and consume 2 bytes for trade subtype 2."
+    },
+    {
+      "name": "receiveClientTradeAcceptance_493851",
+      "address": "0x00493851",
+      "size": 24,
+      "sha256": "03348d2a2394c99cf5864a337378fecf7380eca427b0cd1c0b4c793654b06e61",
+      "purpose": "Run the handler at 004C1BC0 if connected and consume 3 bytes for trade subtype 3."
+    },
+    {
+      "name": "receiveClientTradeOfferAdded_493887",
+      "address": "0x00493887",
+      "size": 26,
+      "sha256": "1862797a909494c76ecb7a1c29677b016b93a39d8937cbea13a2a3305a748db4",
+      "purpose": "Run the handler at 004C1790 if connected and consume 15 bytes for trade subtype 4."
+    },
+    {
+      "name": "receiveClientTradeOfferRemoved_4938A1",
+      "address": "0x004938A1",
+      "size": 30,
+      "sha256": "e3ea9d051585fc8a2b6959981a15979c7ad5ed3e5c350116758f941dabd57766",
+      "purpose": "Run the handler at 004C15D0 if connected and consume 4 bytes for trade subtype 5."
+    },
+    {
+      "name": "receiveClientTradeGoldUpdate_493869",
+      "address": "0x00493869",
+      "size": 30,
+      "sha256": "85daeca8fa8bdcad0b48c41d62b8e5d11c8a5d17ff9f9c0245e1f973ec9d5380",
+      "purpose": "Run the handler at 004C1B50 if connected and consume 14 bytes for trade subtype 6."
+    },
+    {
+      "name": "receiveClientTradePreparation_49383B",
+      "address": "0x0049383B",
+      "size": 22,
+      "sha256": "8fb0b955146e9cc499b4501331c1606582cda63450353f3732d0901abc19e29d",
+      "purpose": "Run the handler at 004C1BF0 if connected and consume 2 bytes for trade subtype 7."
+    },
+    {
+      "name": "receiveClientShopStockAdded_4938BF",
+      "address": "0x004938BF",
+      "size": 51,
+      "sha256": "2adb97a74a44981226efc26948fc4e4e15fe91f02a65201a285f8eaa14bd231b",
+      "purpose": "Run the handler at 00479300 if connected and consume 18 bytes for trade subtype 8."
+    },
+    {
+      "name": "receiveClientShopStockRemoved_4938F2",
+      "address": "0x004938F2",
+      "size": 36,
+      "sha256": "6f59e7682afae8026f52853602008da2110058909d3851105bf4e3fe8be93276",
+      "purpose": "Run the handler at 00479480 if connected and consume 4 bytes for trade subtype 9."
+    },
+    {
+      "name": "receiveClientTradeStarted_4937E3",
+      "address": "0x004937E3",
+      "size": 26,
+      "sha256": "8ac743941244041017c5178079316068d83a487882abb6158a3a4bf468feed8a",
+      "purpose": "Run the handler at 004C1320 if connected and consume 52 bytes for trade subtype 12."
+    },
+    {
+      "name": "receiveClientShopOpened_4937FD",
+      "address": "0x004937FD",
+      "size": 40,
+      "sha256": "381cd742ff3d2ee7b63094970a4a96164f62d7371d24a65d67bb556e6726f39d",
+      "purpose": "Run the handler at 00478FD0 if connected and consume 86 bytes for trade subtype 13."
+    },
+    {
+      "name": "receiveClientShopInsufficientGold_49392C",
+      "address": "0x0049392C",
+      "size": 36,
+      "sha256": "e4705271e630de0e4acb633d29d67cb6546c50164c7526a4cc1fecacd4cb686d",
+      "purpose": "Run the handler at 00479520 if connected and consume 4 bytes for trade subtype 27."
+    },
+    {
+      "name": "receiveClientShopSellPrompt_493950",
+      "address": "0x00493950",
+      "size": 36,
+      "sha256": "bf84ac15a68d23e9ba75a6cc24c138badd6d878186dec295fa9c2fc39313629e",
+      "purpose": "Run the handler at 004795E0 if connected and consume 8 bytes for trade subtype 29."
+    },
+    {
+      "name": "receiveClientShopRepairPrompt_493974",
+      "address": "0x00493974",
+      "size": 36,
+      "sha256": "a0b56d2b4712ac3451d5d34249c82fefbee1b7e58fd2bec5165d9ad55059975d",
+      "purpose": "Run the handler at 00479740 if connected and consume 8 bytes for trade subtype 31."
+    },
+    {
       "name": "handleDeltaZFX_493998",
       "address": "0x00493998",
       "size": 133,
@@ -26522,6 +26620,27 @@
       "size": 6,
       "sha256": "8338e741d37c0fdb922d54939bfb75e0f802e93424eefe4bd53cf76a5c552e99",
       "purpose": "Releases the pending argument and advances the packet cursor by three bytes in the receive frame."
+    },
+    {
+      "name": "dispatchClientPointSpriteEffect_492ADE",
+      "address": "0x00492ADE",
+      "size": 43,
+      "sha256": "00e0c21860d45549fd86e1fcfc3bf0da7af559069ed41810aecba3881bbc51cf",
+      "purpose": "Check the client connection and select the shared point-effect message handler by opcode."
+    },
+    {
+      "name": "dispatchClientTradeSubtype_4937C5",
+      "address": "0x004937C5",
+      "size": 30,
+      "sha256": "a516e6a3e10bd0c892188ae01acfd0eee84015ba23131b0fe5d5402228847b98",
+      "purpose": "Read the shop or trade packet subtype and dispatch through the original selector table."
+    },
+    {
+      "name": "readClientDurationRaySelector_493A1D",
+      "address": "0x00493A1D",
+      "size": 3,
+      "sha256": "07b5da3da93e6845d4678183b5085a4a45252af45a232983607a2d032edf14c3",
+      "purpose": "Read the duration-ray packet selector before the shared start and stop dispatch."
     },
     {
       "name": "advanceOrFinishClientPacketStream_494290",
@@ -86728,6 +86847,30 @@
       "executable_section": true
     },
     {
+      "name": "clientPointEffectOpcodeTargets_494630",
+      "address": "0x00494630",
+      "size": 36,
+      "sha256": "e1332c559479e3b9841e7b945a2605977897b7ad513c97162f9853aa7e656914",
+      "purpose": "Nine destinations for point sprite, smoke and mana bomb cancellation effects. Read by the original dispatch at 00492B02.",
+      "executable_section": true
+    },
+    {
+      "name": "clientPointEffectOpcodeSelectors_494654",
+      "address": "0x00494654",
+      "size": 31,
+      "sha256": "9b129b219f63f0babd6b81788e7b9e466addd4b62b24a5eab3d1041891798ea0",
+      "purpose": "Maps original byte values 133 through 163 to the indexed destination table.",
+      "executable_section": true
+    },
+    {
+      "name": "clientPointEffectOpcodeDispatchAlignment_494673",
+      "address": "0x00494673",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Original single-byte alignment NOP after the selector table.",
+      "executable_section": true
+    },
+    {
       "name": "clientTransferMessageDispatch_494674",
       "address": "0x00494674",
       "size": 28,
@@ -98585,6 +98728,38 @@
       "size": 5,
       "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
       "purpose": "NOP alignment between the private team rebuild and least-populated-team routines.",
+      "executable_section": true
+    },
+    {
+      "name": "clientTradeSubtypeTargets_4946C4",
+      "address": "0x004946C4",
+      "size": 60,
+      "sha256": "23b9ffcc4379c7f96df5370a384d07c9d7fe3b37f9fee9920a8c8a17852613fc",
+      "purpose": "Fourteen trade and shop message handlers plus the common unsupported-subtype exit. Read by the original dispatch at 004937DC.",
+      "executable_section": true
+    },
+    {
+      "name": "clientTradeSubtypeSelectors_494700",
+      "address": "0x00494700",
+      "size": 31,
+      "sha256": "9840ea8b0548f8cfe33b0729607760f0b035b8579964cc97ddb288bc11b417c2",
+      "purpose": "Maps original byte values 1 through 31 to the indexed destination table.",
+      "executable_section": true
+    },
+    {
+      "name": "clientTradeSubtypeDispatchAlignment_49471F",
+      "address": "0x0049471F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Original single-byte alignment NOP after the selector table.",
+      "executable_section": true
+    },
+    {
+      "name": "clientDurationRayActionTargets_494720",
+      "address": "0x00494720",
+      "size": 56,
+      "sha256": "4ac7283ce26617efc460034c1cbb758068c7b3d893a9ea3d2015b74f294dbcd1",
+      "purpose": "Fourteen entries route selectors 1 to 7 to ray creation and 8 to 14 to ray removal. Read by the original dispatch at 00493A3A.",
       "executable_section": true
     },
     {

@@ -17745,6 +17745,35 @@
       "direct_call_site": "0x0043129C"
     },
     {
+      "name": "RefreshAudioContextViaCallback_487A60",
+      "address": "0x00487A60",
+      "size": 15,
+      "sha256": "7fc29cae82bebe0d129a8f2301e3950975d6cdb307f21a376e59ad9f518d6e6a",
+      "purpose": "Call the audio context's refresh handler with the same context and return its result."
+    },
+    {
+      "name": "PrintAudioContextVoiceDiagnostics_487A70",
+      "address": "0x00487A70",
+      "size": 321,
+      "sha256": "6679deef308cc86a5b1c29379d5fa68279cc8b646d56979e70e48e323715f351",
+      "purpose": "Send the device name, refresh timing, and a table of the context's voices to a caller-provided print callback."
+    },
+    {
+      "name": "AllocateContiguousAudioBuffer_487BC0",
+      "address": "0x00487BC0",
+      "size": 73,
+      "sha256": "e2394f39cd6291099ad9040504a7918a45e8d77e6138b7adf6aafb4ca3d4d85f",
+      "purpose": "Initialize the linked audio buffer descriptor and allocate its contiguous data, releasing the descriptor if the data allocation fails."
+    },
+    {
+      "name": "FreeContiguousAudioBuffer_487C10",
+      "address": "0x00487C10",
+      "size": 31,
+      "sha256": "b59e0898d87c91cfb04fa57c7baf032b6cc2297e3ca63d4fa1db59fe2e8268d2",
+      "purpose": "Release the contiguous payload if present, then release the audio buffer descriptor.",
+      "direct_call_site": "0x00487BF7"
+    },
+    {
       "name": "InitializeAudioBuffer_487C30",
       "address": "0x00487C30",
       "size": 28,
@@ -95816,6 +95845,130 @@
       "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
       "purpose": "Alignment bytes between verified C++ exception or cleanup routines.",
       "executable_section": true
+    },
+    {
+      "name": "audioContextRoutineAlignment_487A57",
+      "address": "0x00487A57",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment between audio context and buffer routines.",
+      "executable_section": true
+    },
+    {
+      "name": "audioContextRoutineAlignment_487A6F",
+      "address": "0x00487A6F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between audio context and buffer routines.",
+      "executable_section": true
+    },
+    {
+      "name": "audioContextRoutineAlignment_487BB1",
+      "address": "0x00487BB1",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment between audio context and buffer routines.",
+      "executable_section": true
+    },
+    {
+      "name": "audioContextRoutineAlignment_487C09",
+      "address": "0x00487C09",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment between audio context and buffer routines.",
+      "executable_section": true
+    },
+    {
+      "name": "audioContextRoutineAlignment_487C2F",
+      "address": "0x00487C2F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between audio context and buffer routines.",
+      "executable_section": true
+    },
+    {
+      "name": "audioContextDiagnosticOpening_5ACE0C",
+      "address": "0x005ACE0C",
+      "size": 40,
+      "sha256": "a83d314aff5dd864c0affacfd42a67ece73e7af71fd5c45f61a38b3232ca11b0",
+      "purpose": "Opening divider for audio context diagnostics."
+    },
+    {
+      "name": "audioContextDiagnosticDeviceFormat_5ACE34",
+      "address": "0x005ACE34",
+      "size": 9,
+      "sha256": "c247cee8611e2351e48d17f389b5b21102398cbf09c7f47bf92d5c4f4eb3af38",
+      "purpose": "Format the device name and context index."
+    },
+    {
+      "name": "audioContextDiagnosticTimingFormat_5ACE40",
+      "address": "0x005ACE40",
+      "size": 24,
+      "sha256": "939fbac490d7ea276229fa633db2f394f081ec749a761e5409a2467920c981d0",
+      "purpose": "Format refresh interval, current delta and peak delta."
+    },
+    {
+      "name": "audioContextDiagnosticVoiceHeader_5ACE58",
+      "address": "0x005ACE58",
+      "size": 40,
+      "sha256": "425557ad02fb4590e5004add970da885fc91619e779218de328d27b599431a77",
+      "purpose": "Label the columns of the audio voice table."
+    },
+    {
+      "name": "audioContextDiagnosticPlayingLabel_5ACE80",
+      "address": "0x005ACE80",
+      "size": 8,
+      "sha256": "f0c8a635808502045441a94d90212de6819fbb0993a3c39def2fb5bd62b810b7",
+      "purpose": "Display the playing state."
+    },
+    {
+      "name": "audioContextDiagnosticPausedLabel_5ACE88",
+      "address": "0x005ACE88",
+      "size": 8,
+      "sha256": "5c9dca89eb788f2d059e0d3a36d55a2b4c5d1f48b7c78808f65c750dfa14bd22",
+      "purpose": "Display the paused state."
+    },
+    {
+      "name": "audioContextDiagnosticFreeLabel_5ACE90",
+      "address": "0x005ACE90",
+      "size": 8,
+      "sha256": "d622ac0cc704800d8a56d1bb25179fa4eb939385b39718280695ef7d8ee6788d",
+      "purpose": "Display the free state."
+    },
+    {
+      "name": "audioContextDiagnosticUserLabel_5ACE98",
+      "address": "0x005ACE98",
+      "size": 5,
+      "sha256": "4f42ad9dad4636af6b0ee63228ba3ebb02e33a0f2bdd12e4410df2ee17f8bc91",
+      "purpose": "Display a user voice kind."
+    },
+    {
+      "name": "audioContextDiagnosticStandardLabel_5ACEA0",
+      "address": "0x005ACEA0",
+      "size": 5,
+      "sha256": "35af92fe00b96bba15eac7abe9ecd9b24bd94b8d5bcbc8a70182d5fb1ed00fb5",
+      "purpose": "Display the standard voice kind."
+    },
+    {
+      "name": "audioContextDiagnosticUnknownKindLabel_5ACEA8",
+      "address": "0x005ACEA8",
+      "size": 5,
+      "sha256": "d0f6ea3705a2a1c92b86af4db9eaad17df91a7375b1b7df64de7705b1118ada2",
+      "purpose": "Display an uncategorized voice kind."
+    },
+    {
+      "name": "audioContextDiagnosticVoiceFormat_5ACEB0",
+      "address": "0x005ACEB0",
+      "size": 29,
+      "sha256": "9252264c8754236f090b703d2bdcc68c56ad41c7c60788a3bbb0fc294b52d75c",
+      "purpose": "Format a voice index, kind, state, sample, priority and volume."
+    },
+    {
+      "name": "audioContextDiagnosticClosing_5ACED0",
+      "address": "0x005ACED0",
+      "size": 40,
+      "sha256": "5f6e9cf529eeb59088e1e4693e286bc35453adf0a158f73ba2f51c3cdd5afd93",
+      "purpose": "Closing divider for audio context diagnostics."
     }
   ],
   "jump_continuations": [

@@ -61661,6 +61661,34 @@
       "direct_call_site": "0x00487EBB"
     },
     {
+      "name": "ReadWindowsIMECandidateText_57016E",
+      "address": "0x0057016E",
+      "size": 99,
+      "sha256": "467b0047b074af6ecd6ecf00a5349bd01a0ea4994d2b4ce1e100b7aab6b5f947",
+      "purpose": "Read the in-range UTF-16 candidate from the active candidate list."
+    },
+    {
+      "name": "ReadWindowsIMECandidateSelection_5701D1",
+      "address": "0x005701D1",
+      "size": 70,
+      "sha256": "ae37c348d44d4ff2675b9222b644b7ef654c3aa70b47fd1596f1bfc6e80906b5",
+      "purpose": "Read the selected index while the candidate list is active, otherwise return zero."
+    },
+    {
+      "name": "RequestWindowsIMECandidatePage_570217",
+      "address": "0x00570217",
+      "size": 101,
+      "sha256": "7aa46f0816c8b696c2ca1d71e8e621b025ae8a7a2a2db907901cd8c020dd5375",
+      "purpose": "Forward a request when the page start or selected index changes, or no candidate list is active."
+    },
+    {
+      "name": "SelectWindowsIMECandidate_57027C",
+      "address": "0x0057027C",
+      "size": 56,
+      "sha256": "e4967deb370511961c2d8b00ec1265417efef1cb17b29dbdb5ac6ac5b50bdb17",
+      "purpose": "Select a candidate and clear the cached active-list flag after the request."
+    },
+    {
       "name": "RefreshTextInputCandidates_5702B4",
       "address": "0x005702B4",
       "size": 222,
@@ -61674,6 +61702,14 @@
       "size": 22,
       "sha256": "3e6155e0ea211bdda44965ccd44d28bca46b0c79ab7fb8b7114d9e95830dae26",
       "purpose": "Sets the shared static initialization bit and invokes the local registration thunk for the empty cleanup procedure. The original CRT array stores this entry at 0x0058700C."
+    },
+    {
+      "name": "GetWindowsIMELayoutDescription_573B7D",
+      "address": "0x00573B7D",
+      "size": 136,
+      "sha256": "2c0066e6918aa8cc1225b9fe55ccd29db013708bfe364dce6dce72314e0d5d86",
+      "purpose": "Read the active layout description and return the converted UTF-16 text.",
+      "direct_call_site": "0x00573984"
     },
     {
       "name": "InitializeCRTStaticCleanup_573C05",
@@ -70854,6 +70890,14 @@
       "direct_call_site": "0x00570463"
     },
     {
+      "name": "WindowsIMECandidateTextRecordAt_5708F0",
+      "address": "0x005708F0",
+      "size": 46,
+      "sha256": "c6956cc40da996bea4707b4ec30f8c3906593d2070351797e01ad8a7cf1ca9cc",
+      "purpose": "Return the indexed 16-byte entry in the vector of candidate strings.",
+      "direct_call_site": "0x005701B5"
+    },
+    {
       "name": "GetWindowsIMEWideStringData_570920",
       "address": "0x00570920",
       "size": 68,
@@ -70899,6 +70943,30 @@
       "sha256": "c44dcc912513755d0ad09d700dae8e601181e88c9bd877554c13a79ef717425c",
       "purpose": "Removes the supplied window's state from the native IME registry.",
       "direct_call_site": "0x0057379C"
+    },
+    {
+      "name": "NotifyWindowsIMECandidatePage_571EAD",
+      "address": "0x00571EAD",
+      "size": 69,
+      "sha256": "8730d8d3f20b800b0a34d1a02b1f70df5d624471ac0e2aa021d4cf0b2e084956",
+      "purpose": "Send the candidate page size before its starting index.",
+      "direct_call_site": "0x00573977"
+    },
+    {
+      "name": "SetWindowsIMEPageSelectionStub_571EF2",
+      "address": "0x00571EF2",
+      "size": 20,
+      "sha256": "7ae2a348e734802a11a39c34c80b228b01b786ef2e560089e4e63e07d6a6e655",
+      "purpose": "Return without sending another notification after the candidate page change.",
+      "direct_call_site": "0x005739A4"
+    },
+    {
+      "name": "NotifyWindowsIMESelectAndCloseCandidate_571F06",
+      "address": "0x00571F06",
+      "size": 64,
+      "sha256": "ce6b7f2e90795ddf8dbca796f8d6e0e3822c065e85ae80c2828cd9a4dc575308",
+      "purpose": "Notify selection of the indexed candidate and close that candidate list.",
+      "direct_call_site": "0x00573A3A"
     },
     {
       "name": "NotifyWindowsIMEContext_571F46",
@@ -73662,6 +73730,34 @@
       "purpose": "Supplies this function's descriptor to the original C++ exception runtime."
     },
     {
+      "name": "ReleaseWindowsIMEContextDuringCandidatePageUnwind_57FEB9",
+      "address": "0x0057FEB9",
+      "size": 9,
+      "sha256": "7cdf9e7be0579e35e6dea0f41b78134d10097f8175f468ef4604499d74f40a67",
+      "purpose": "Release the window IME context during candidate page notification exception cleanup."
+    },
+    {
+      "name": "HandleWindowsIMECandidatePageException_57FEC2",
+      "address": "0x0057FEC2",
+      "size": 10,
+      "sha256": "1ff91a3234416d91f5fa81e2047234154f972dc8682a8c59a53408497c1d31a7",
+      "purpose": "Supply the candidate page exception descriptor to the original CRT."
+    },
+    {
+      "name": "ReleaseWindowsIMEContextDuringCandidateSelectionUnwind_57FECC",
+      "address": "0x0057FECC",
+      "size": 9,
+      "sha256": "407cf64632d956cd4a1e14f1adf3a4b10a86d46647998dd042bded22e7f47d89",
+      "purpose": "Release the window IME context during candidate selection exception cleanup."
+    },
+    {
+      "name": "HandleWindowsIMECandidateSelectionException_57FED5",
+      "address": "0x0057FED5",
+      "size": 10,
+      "sha256": "e989a524245358549db36b7cd180342562a9b49236f6ce4f82d6b7883fcf2999",
+      "purpose": "Supply the candidate selection exception descriptor to the original CRT."
+    },
+    {
       "name": "ReleaseCRTContainerLockDuringIMERegistryDestructionUnwind_57FEE0",
       "address": "0x0057FEE0",
       "size": 9,
@@ -74219,6 +74315,22 @@
       "sha256": "aac00bf071fc50ce336db8486657943b3ad5bb9df3bad77bbf19741f368d057c",
       "purpose": "Routes ordinary and IME-specific window messages through the original selector tables and previous window procedure.",
       "direct_call_site": "0x00573AAD"
+    },
+    {
+      "name": "ApplyWindowsIMECandidatePage_57390B",
+      "address": "0x0057390B",
+      "size": 199,
+      "sha256": "2a3b3e504ef999c3c4bcc8b24ef457cb563a41313b49d785546367416eb06937",
+      "purpose": "Acquire the window IME context, notify the page and check the current layout description before calling the selection stub.",
+      "direct_call_site": "0x00570267"
+    },
+    {
+      "name": "ApplyWindowsIMECandidateSelection_5739D2",
+      "address": "0x005739D2",
+      "size": 150,
+      "sha256": "54e1d066cc3252b93623121296e3da6fde28bbf269f774c9c28f67464aeaddd9",
+      "purpose": "Acquire the window IME context and select and close the active candidate list.",
+      "direct_call_site": "0x00570293"
     },
     {
       "name": "WindowsIMESubclassProcedure_573A68",
@@ -97414,6 +97526,65 @@
       "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
       "purpose": "NOP alignment between the original rendering routines.",
       "executable_section": true
+    },
+    {
+      "name": "windowsIMEInt3Alignment_5708E2",
+      "address": "0x005708E2",
+      "size": 14,
+      "sha256": "1e875c76536c8496bed8c8760b539327f24acffbcf0a4b941877b4bfb4c44356",
+      "purpose": "INT3 padding between the original IME functions.",
+      "executable_section": true
+    },
+    {
+      "name": "windowsIMEInt3Alignment_57091E",
+      "address": "0x0057091E",
+      "size": 2,
+      "sha256": "e3966e3275be536a16092ec0cadf1638f718218e616fbbe8ff1c5e67fff4def2",
+      "purpose": "INT3 padding between the original IME functions.",
+      "executable_section": true
+    },
+    {
+      "name": "windowsIMEInt3Alignment_57FEDF",
+      "address": "0x0057FEDF",
+      "size": 1,
+      "sha256": "1dd8312636f6a0bf3d21fa2855e63072507453e93a5ced4301b364e91c9d87d6",
+      "purpose": "INT3 padding between the original IME functions.",
+      "executable_section": true
+    },
+    {
+      "name": "WindowsIMECandidatePageExceptionDescriptor_5849A8",
+      "address": "0x005849A8",
+      "size": 32,
+      "sha256": "9ce5cf8b0c8779ca05bdb4a50bbd7ae82ec962f9d48a14e0076ab44580cfc797",
+      "purpose": "Original C++ exception descriptor for the IME window context."
+    },
+    {
+      "name": "WindowsIMECandidatePageUnwindAction_5849C8",
+      "address": "0x005849C8",
+      "size": 8,
+      "sha256": "7da9feb13fc8a2a26df3433aceea857e65f56cc174faa3c77b95322160b3a500",
+      "purpose": "The original exceptional exit releases the window IME context."
+    },
+    {
+      "name": "WindowsIMECandidateSelectionExceptionDescriptor_5849D0",
+      "address": "0x005849D0",
+      "size": 32,
+      "sha256": "53fecc35bed1b6841515d60a56c646759495e693d8ea5447a6642b35536acf49",
+      "purpose": "Original C++ exception descriptor for the IME window context."
+    },
+    {
+      "name": "WindowsIMECandidateSelectionUnwindAction_5849F0",
+      "address": "0x005849F0",
+      "size": 8,
+      "sha256": "9d98e1063cbc2bbb0fba1294785283bf6eaca02efb91ca5d0e1cf67bde37d9a0",
+      "purpose": "The original exceptional exit releases the window IME context."
+    },
+    {
+      "name": "windowsIMECandidatePageLayoutDescription_5840D4",
+      "address": "0x005840D4",
+      "size": 24,
+      "sha256": "5702972f9e33ac0e0e116e51b70cd2304ecbd08f6caaab8ff8ac45c4b3e82557",
+      "purpose": "UTF-16 keyboard layout description compared before the candidate page selection stub."
     }
   ],
   "jump_continuations": [

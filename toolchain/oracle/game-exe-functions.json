@@ -18176,6 +18176,14 @@
       "direct_call_site": "0x00435082"
     },
     {
+      "name": "SortSignedScanlineCrossings_48C5B0",
+      "address": "0x0048C5B0",
+      "size": 45,
+      "sha256": "9ed4de7fcffc118559dca3a839cfbf3cd8fb6079f734558b4b6f0abfbf2cb0fd",
+      "purpose": "Sort a nonempty array of signed 16-bit scanline crossings in ascending order.",
+      "direct_call_site": "0x004AE696"
+    },
+    {
       "name": "SampleParticleRandomInt_48C5E0",
       "address": "0x0048C5E0",
       "size": 48,
@@ -18565,6 +18573,14 @@
       "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
       "purpose": "Returns immediately from the cleanup hook reached after the cached particle sprites are released.",
       "direct_call_site": "0x00444C94"
+    },
+    {
+      "name": "SubmitRasterEdgesAndClosingEdge_49E510",
+      "address": "0x0049E510",
+      "size": 43,
+      "sha256": "32170575e5a875a21c4fdf4f89a50c5be10985cd7aa6670e2524687e09fc1e00",
+      "purpose": "Call the current raster edge handler for the requested sequence, then submit the closing edge.",
+      "direct_call_site": "0x004AE5A8"
     },
     {
       "name": "DrawIndexedLineFromPoints_49E540",
@@ -50233,6 +50249,20 @@
       "direct_call_site": "0x0053BB86"
     },
     {
+      "name": "VisitActiveWaypointsInCircle_5182D0",
+      "address": "0x005182D0",
+      "size": 359,
+      "sha256": "938b36ef60cfef3be66c19d2f0ec7facae14b8ff86cc7883be5be4291714842e",
+      "purpose": "Scan the clamped waypoint grid bounds and visit active waypoints within the squared radius, including the boundary."
+    },
+    {
+      "name": "FindNearestWaypointWithDefaultSearchOption_518440",
+      "address": "0x00518440",
+      "size": 21,
+      "sha256": "526288a54732f32a6f0e5bf0e21e354bafbf7f96c137eca2c1f98d8044b83039",
+      "purpose": "Forward the center and required link flags to the waypoint search with zero as the third option."
+    },
+    {
       "name": "FindNearestWaypointByFlags_518460",
       "address": "0x00518460",
       "size": 239,
@@ -76508,6 +76538,36 @@
       "direct_call_site": "0x00485558"
     },
     {
+      "name": "CloseRasterPointSequenceAndSubmitEdges_4AE580",
+      "address": "0x004AE580",
+      "size": 50,
+      "sha256": "9bb4ab2dc889c7e9598f0d54dc2baa279ca5b836f199c66563ad8a82f36d0679",
+      "purpose": "Append the first point of the recorded sequence when present and submit its edge count."
+    },
+    {
+      "name": "RenderScanlineSpansFromRasterPoints_4AE5C0",
+      "address": "0x004AE5C0",
+      "size": 20,
+      "sha256": "0f71bece274c3c5215f7d9e2a832657afa638009c9f2e9f1acded827e687698c",
+      "purpose": "Prepare edge intersections and pass them to the scanline span renderer."
+    },
+    {
+      "name": "BuildRasterPointEdgeIntersections_4AE5E0",
+      "address": "0x004AE5E0",
+      "size": 103,
+      "sha256": "b394d3f783160bbce1e9811953fa5287dbddb242bcb57f2dc2b3f8931b7b8c34",
+      "purpose": "Optionally reset the scanline state and build the intersections for the raster points and their closing edge.",
+      "direct_call_site": "0x004AE5C7"
+    },
+    {
+      "name": "RenderSortedScanlineIntersectionPairs_4AE650",
+      "address": "0x004AE650",
+      "size": 157,
+      "sha256": "ad79ee1f2199c20a10e3f12b899883996e7c65b5fe93a99563cadf6722745ad4",
+      "purpose": "Read each scanline's edge intersections, sort their coordinates and submit consecutive pairs to the span callback.",
+      "tail_jump_site": "0x004AE5CF"
+    },
+    {
       "name": "DrawCircleSegment_4AE6F0",
       "address": "0x004AE6F0",
       "size": 1242,
@@ -96391,6 +96451,102 @@
       "purpose": "Exponentiation dispatch for normal, zero, NaN and infinite x87 operands.",
       "callback_table_stride": 4,
       "callback_table_indexed": true
+    },
+    {
+      "name": "rasterAndWaypointRoutineAlignment_48C5A9",
+      "address": "0x0048C5A9",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment between verified raster or waypoint routines.",
+      "executable_section": true
+    },
+    {
+      "name": "rasterAndWaypointRoutineAlignment_48C5DD",
+      "address": "0x0048C5DD",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between verified raster or waypoint routines.",
+      "executable_section": true
+    },
+    {
+      "name": "rasterAndWaypointRoutineAlignment_49E501",
+      "address": "0x0049E501",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment between verified raster or waypoint routines.",
+      "executable_section": true
+    },
+    {
+      "name": "rasterAndWaypointRoutineAlignment_49E53B",
+      "address": "0x0049E53B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment between verified raster or waypoint routines.",
+      "executable_section": true
+    },
+    {
+      "name": "rasterAndWaypointRoutineAlignment_4AE579",
+      "address": "0x004AE579",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment between verified raster or waypoint routines.",
+      "executable_section": true
+    },
+    {
+      "name": "rasterAndWaypointRoutineAlignment_4AE5B2",
+      "address": "0x004AE5B2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment between verified raster or waypoint routines.",
+      "executable_section": true
+    },
+    {
+      "name": "rasterAndWaypointRoutineAlignment_4AE5D4",
+      "address": "0x004AE5D4",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment between verified raster or waypoint routines.",
+      "executable_section": true
+    },
+    {
+      "name": "rasterAndWaypointRoutineAlignment_4AE647",
+      "address": "0x004AE647",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment between verified raster or waypoint routines.",
+      "executable_section": true
+    },
+    {
+      "name": "rasterAndWaypointRoutineAlignment_4AE6ED",
+      "address": "0x004AE6ED",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment between verified raster or waypoint routines.",
+      "executable_section": true
+    },
+    {
+      "name": "rasterAndWaypointRoutineAlignment_5182CF",
+      "address": "0x005182CF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "NOP alignment between verified raster or waypoint routines.",
+      "executable_section": true
+    },
+    {
+      "name": "rasterAndWaypointRoutineAlignment_518437",
+      "address": "0x00518437",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment between verified raster or waypoint routines.",
+      "executable_section": true
+    },
+    {
+      "name": "rasterAndWaypointRoutineAlignment_518455",
+      "address": "0x00518455",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment between verified raster or waypoint routines.",
+      "executable_section": true
     }
   ],
   "jump_continuations": [

@@ -33,6 +33,8 @@ func TestOptionsAudioEventsFollowOriginalCallbacks(t *testing.T) {
 		Enabled, Next, Flags, Target    uint32
 		Driver                          bool
 		HasProc                         bool `json:"has_proc"`
+		StockCheckbox                   bool `json:"stock_checkbox"`
+		MissingCheckbox, Selected       bool
 		Value                           uint64
 		Result                          int32
 		Events                          []string
@@ -44,12 +46,23 @@ func TestOptionsAudioEventsFollowOriginalCallbacks(t *testing.T) {
 		{Channel: 2, Event: gui.EventControlActivated, Enabled: 2, Next: 2, Flags: 0xAB, Target: 0x2F010000, Result: 1, Events: []string{"sound:921:100"}},
 		{Channel: 2, Event: gui.EventSliderCommitted, Value: 1234, Enabled: 1, Next: 1, Flags: 0xAA, Target: 0x27560000},
 		{Event: gui.EventSliderChanged, Value: 1 << 32, Enabled: 1, Next: 1, HasProc: true, Flags: 0xAB, Events: []string{"check:361:21:28:2"}},
+		{
+			Event: gui.EventSliderChanged, Value: 1234, Next: 1, Driver: true,
+			StockCheckbox: true, Selected: true, Flags: 0xAB, Target: 1234 << 16,
+			Events: []string{"activate:361:16391:0", "sound:921:100", "sound:768:100"},
+		},
+		{
+			Screen: 1, Channel: 2, Event: gui.EventSliderChanged, Enabled: 1, Driver: true,
+			StockCheckbox: true, Flags: 0xAB, Events: []string{"activate:363:16391:0", "sound:921:100"},
+		},
+		{Event: gui.EventSliderChanged, Enabled: 1, Next: 1, MissingCheckbox: true, Flags: 0xAB},
 	}
 	if path := os.Getenv("NOX_ORIGINAL_OPTIONS_AUDIO_EVENTS"); path != "" {
 		data, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)
 		}
+		cases = nil
 		if err := json.Unmarshal(data, &cases); err != nil {
 			t.Fatal(err)
 		}
@@ -81,8 +94,26 @@ func TestOptionsAudioEventsFollowOriginalCallbacks(t *testing.T) {
 	thumb := g.NewWindowRaw(sender, gui.StatusEnabled, 0, 0, 24, 20, nil)
 	otherThumb := g.NewWindowRaw(other, gui.StatusEnabled, 0, 0, 24, 20, nil)
 	checkbox := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 24, 20, nil)
+	var stock *gui.Window
+	var onActivate func(code int, w *gui.Window, value uintptr) int32
+	owner := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 140, 100, func(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+		if event.EventCode() != gui.EventControlActivated {
+			return nil
+		}
+		word, value := event.EventArgsC()
+		if word != uintptr(stock.C()) {
+			t.Fatal("stock checkbox activation did not identify the sending control")
+		}
+		return gui.RawEventResp(onActivate(event.EventCode(), stock, value))
+	})
+	draw, freeDraw := gui.NewWindowData()
+	t.Cleanup(freeDraw)
+	draw.Style = gui.StyleCheckBox | gui.StyleMouseTrack
+	draw.Window = owner
+	stock = gui.NewCheckBoxRaw(g, owner, gui.StatusEnabled|gui.StatusImage|gui.StatusNoFocus, 0, 0, 24, 20, draw)
+	const selectedBit = 0x4 // GAME.EXE 004A8C00 toggles this bit after notifying the owner.
 	captures := []*gui.Window{nil, thumb, otherThumb}
-	handlers := []func(int, *gui.Window, uintptr) int32{handleShellMenuOptions, dispatchInGameOptionsEvent_4ADF30}
+	handlers := []func(int, *gui.Window, uintptr) int32{dispatchMainMenuOptionsEvent_4AABE0, dispatchInGameOptionsEvent_4ADF30}
 	GetClient = func() Client { return optionsAudioTestClient{core: &client.Client{GUI: g}} }
 
 	world := server.New(nil, nil, strman.New())
@@ -117,6 +148,11 @@ func TestOptionsAudioEventsFollowOriginalCallbacks(t *testing.T) {
 		}
 		bridge.onS = func() { events = append(events, "preview") }
 		checkID := 361 + uint(tc.Channel)
+		handler := handlers[tc.Screen]
+		onActivate = func(code int, w *gui.Window, value uintptr) int32 {
+			events = append(events, fmt.Sprintf("activate:%d:%d:%d", w.ID(), code, value))
+			return handler(code, w, value)
+		}
 		checkbox.SetID(checkID)
 		checkbox.SetInputProc(nil)
 		if tc.HasProc {
@@ -126,8 +162,17 @@ func TestOptionsAudioEventsFollowOriginalCallbacks(t *testing.T) {
 				return gui.RawEventResp(1)
 			})
 		}
-		optionsAudioChecks[tc.Channel] = checkbox
-		inGameOptionsWindows.audioChecks[tc.Channel] = checkbox
+		check := checkbox
+		switch {
+		case tc.StockCheckbox:
+			stock.SetID(checkID)
+			stock.DrawData().SetStateFlags(selectedBit, tc.Enabled == 1)
+			check = stock
+		case tc.MissingCheckbox:
+			check = nil
+		}
+		optionsAudioChecks[tc.Channel] = check
+		inGameOptionsWindows.audioChecks[tc.Channel] = check
 		sender.SetID(351 + uint(tc.Channel))
 		if tc.Event == gui.EventControlActivated {
 			sender.SetID(checkID)
@@ -136,13 +181,16 @@ func TestOptionsAudioEventsFollowOriginalCallbacks(t *testing.T) {
 		volume := &volumes[tc.Channel].Timers[0]
 		*volume = timer.Timer{Flags: 0xAA, Current: 0x2F011234, Target: 0x27560000}
 
-		result := handlers[tc.Screen](tc.Event, sender, uintptr(tc.Value))
+		result := handler(tc.Event, sender, uintptr(tc.Value))
 		next := [...]int{EffectsAudioEnabled_453070(), DialogAudioEnabled_44D990(), MusicEnabled_43DC30()}
 		if result != tc.Result || uint32(next[tc.Channel]) != tc.Next || volume.Flags != tc.Flags ||
 			volume.Target != tc.Target || !slices.Equal(events, tc.Events) {
 			t.Fatalf("screen=%d event=%#x channel=%d enabled=%d value=%#x capture=%d: result=%d enabled=%d flags=%#x target=%#x events=%q; want %+v",
 				tc.Screen, tc.Event, tc.Channel, tc.Enabled, tc.Value, tc.Capture,
 				result, next[tc.Channel], volume.Flags, volume.Target, events, tc)
+		}
+		if tc.StockCheckbox && (stock.DrawData().StateFlags&selectedBit != 0) != tc.Selected {
+			t.Fatalf("stock checkbox selection differs for %+v", tc)
 		}
 	}
 }

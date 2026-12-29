@@ -117,6 +117,53 @@ class CodeImage:
         return self.data[offset:offset + size]
 
 
+class OptionsAudioCheckboxDispatchTest(unittest.TestCase):
+    def report(self, *, resource=b"Options.wnd", control=361, key=0x1C, field=0x174,
+               cached=True, guarded=True, sealed=True):
+        base, handler, file, slot = 0x410000, 0x410100, 0x410200, 0x7141B4
+        registration = base + 15
+        initializer = b"\x68" + struct.pack("<I", handler) + b"\x68" + struct.pack("<I", file)
+        initializer += b"\xe8" + struct.pack("<i", 0x4A0AD0 - registration)
+        initializer += b"\x68" + struct.pack("<I", control) + b"\x50"
+        initializer += b"\xe8" + struct.pack("<i", 0x46B0C0 - (registration + 11))
+        initializer += b"\x83\xc4\x08\xa3" + struct.pack("<I", slot) + b"\xc3"
+        dispatch = b"\x8b\x0d" + struct.pack("<I", slot if cached else slot + 4)
+        dispatch += b"\x8b\x81" + struct.pack("<I", field) + b"\x85\xc0"
+        dispatch += (b"\x74\x0c" if guarded else b"\x75\x0c") + bytes((0x6A, 2, 0x6A, key))
+        dispatch += b"\x6a\x15\x51\xff\xd0\x83\xc4\x10\xc3"
+        code = (initializer.ljust(handler - base, b"\xcc") + dispatch).ljust(file - base, b"\xcc")
+        image = CodeImage(base, code + resource + b"\0")
+        ranges = [(start, start + len(payload), hashlib.sha256(payload).hexdigest())
+                  for start, payload in ((base, initializer), (handler, dispatch))]
+        manifest = {"data": [], "functions": [
+            {"name": f"fixture_{start:X}", "address": f"0x{start:08X}", "size": end - start, "sha256": digest}
+            for start, end, digest in ranges
+        ]}
+        init_window, handler_window = ranges
+        if not sealed:
+            handler_window = (handler, handler + len(dispatch), "0" * 64)
+        windows = {"main_menu": (init_window, handler_window, base + 5, (registration,))}
+        with patch.dict(finder["OPTIONS_AUDIO_CHECKBOX_SCREENS"], windows, clear=True):
+            return finder["EntrySearch"](image, manifest).report()
+
+    def test_connects_cached_checkbox_and_guarded_input_dispatch(self):
+        site = "0x00410117"
+        report = self.report()
+        self.assertEqual(report["options_audio_checkbox_dispatches"], {site: {
+            "screen": "main_menu", "resource": "Options.wnd", "control_id": 361,
+            "window_slot": "0x007141B4", "child_lookup": "0x00410015", "slot_store": "0x0041001D",
+            "window_field_offset": 0x174, "key_event": {"event": 0x15, "key": 0x1C, "press": 2},
+        }})
+        self.assertEqual(report["unresolved_indirect_contexts"][site], ["options_audio_checkbox_dispatches"])
+        self.assertEqual(report["unresolved_indirect_sites"][site], "call")
+
+    def test_requires_reviewed_window_lookup_and_enter_dispatch(self):
+        for variant in ({"resource": b"Other.wnd"}, {"control": 364}, {"key": 0x39}, {"field": 0x178},
+                        {"cached": False}, {"guarded": False}, {"sealed": False}):
+            with self.subTest(variant=variant):
+                self.assertEqual(self.report(**variant)["options_audio_checkbox_dispatches"], {})
+
+
 class IteratorCallbackArgumentTest(unittest.TestCase):
     def test_uses_the_callback_argument_instead_of_the_context(self):
         start = 0x00410000

@@ -201,7 +201,7 @@ func sub_4AAA70() C.uintptr_t { return C.uintptr_t(refreshShellOptionsVideo_4AAA
 
 //export sub_4AABE0
 func sub_4AABE0(win *C.nox_window, event C.int, sender *C.nox_window, arg C.uintptr_t) C.int {
-	return C.int(handleShellMenuOptions(int(event), asWindow(sender), uintptr(arg)))
+	return C.int(dispatchMainMenuOptionsEvent_4AABE0(int(event), asWindow(sender), uintptr(arg)))
 }
 
 //export sub_4AB0C0

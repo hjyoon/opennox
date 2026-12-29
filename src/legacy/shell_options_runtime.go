@@ -16,7 +16,7 @@ type shellOptionsIdentities struct {
 
 var (
 	shellOptionsRoot_7141AC *gui.Window
-	optionsAudioChecks      [optionsAudioChannelCount]*gui.Window
+	optionsAudioChecks      [optionsAudioChannelCount]*gui.Window // PE32 effects 007141B4, dialog 007141B8, music 007141BC.
 )
 
 func ShellOptionsRoot_7141AC() *gui.Window { return shellOptionsRoot_7141AC }
@@ -113,7 +113,7 @@ func shellMenuOptionsEvent(event int, a, b uintptr) int32 {
 	if event == gui.EventControlActivated || event == gui.EventSliderChanged || event == gui.EventSliderCommitted {
 		sender = (*gui.Window)(alloc.PointerFromNativeWord(a))
 	}
-	return handleShellMenuOptions(event, sender, b)
+	return dispatchMainMenuOptionsEvent_4AABE0(event, sender, b)
 }
 
 const (
@@ -139,7 +139,7 @@ func isOptionsResolutionID(id int32) bool {
 	return id >= OptionsResolutionFirstID && id <= OptionsResolutionLastID
 }
 
-func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
+func dispatchMainMenuOptionsEvent_4AABE0(event int, sender *gui.Window, arg uintptr) int32 {
 	switch event {
 	case gui.EventControlMouseEnter:
 		Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundShellSelect, 100)

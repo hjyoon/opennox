@@ -12,8 +12,8 @@ import (
 )
 
 var inGameOptionsWindows struct {
-	root        *gui.Window // PE32 00714210. Cleared at 004AE3BE.
-	audioChecks [optionsAudioChannelCount]*gui.Window
+	root        *gui.Window                           // PE32 00714210. Cleared at 004AE3BE.
+	audioChecks [optionsAudioChannelCount]*gui.Window // PE32 effects 00714218, dialog 00714220, music 0071421C.
 }
 
 var (

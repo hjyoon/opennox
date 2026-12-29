@@ -11,7 +11,7 @@ from pathlib import Path
 import struct
 
 from capstone import Cs, CS_AC_WRITE, CS_ARCH_X86, CS_MODE_32, CS_GRP_CALL, CS_GRP_JUMP, CS_GRP_RET
-from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_EBP, X86_REG_ESP
+from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_EAX, X86_REG_EBP, X86_REG_ECX, X86_REG_ESP
 
 # Zero-based cdecl callback arguments for window loaders and setters.
 WINDOW_CALLBACK_ARGUMENTS = {
@@ -896,6 +896,22 @@ GAME_LOOP_CALLBACKS = {
     0x43DDF0: ("game_tick_callbacks", 0x69BA98, 0x43E30C),
     0x43DE20: ("client_idle_draw_callbacks", 0x69BAA0, 0x43E363),
     0x43DE40: ("main_loop_callbacks", 0x69BA9C, 0x43E37B),
+}
+WINDOW_PROCEDURE_DISPATCHES = {
+    0x46B4A9: ("message", 0x178, (0x46B490, 0x46B4B3, "3f2ee1c17402a3ca6c1e2a08c3079b2936db3c4750ddac7bc1067c4de095dec9")),
+    0x46B4D9: ("input", 0x174, (0x46B4C0, 0x46B4E3, "065a0a30834047079156527e0e45a6fa6f4d7649cab7e5579cdba545783937b9")),
+}
+OPTIONS_AUDIO_CHECKBOX_SCREENS = {
+    "main_menu": (
+        (0x4AA6B0, 0x4AA9B9, "3333dc6827e330f6e9722001f2246dd3d30536c2a9d5c59460ca325fb5703f85"),
+        (0x4AABE0, 0x4AB0C0, "f56123fc6b7c572445663fe5dcf2670e6244e848dab67175ed047b236fcce421"),
+        0x4AA6BF, (0x4AA7D9, 0x4AA89B, 0x4AA95D),
+    ),
+    "in_game": (
+        (0x4ADAD0, 0x4ADEEC, "71e3cf9828f56ff46f945cc270cdac1f8020ae5abbe6bec7edb9fdb4230151c0"),
+        (0x4ADF30, 0x4AE31B, "1fa06fe1e443ff9ca0776f222d172b6b0d299413b13e6018b01d7ce3066cc77a"),
+        0x4ADAD8, (0x4ADB95, 0x4ADC56, 0x4ADD17),
+    ),
 }
 # The original startup reaches these PUSH EBP instructions with EBP zero on
 # every incoming edge. Other paths in the same routine use EBP for argv.
@@ -3271,6 +3287,74 @@ class EntrySearch:
             and not operand.mem.index and not operand.mem.segment and operand.mem.base == receiver
         )
 
+    def report_window_procedure_dispatches(self):
+        return {
+            address(site): {"procedure": kind, "window_field_offset": offset, "wrapper": address(window[0])}
+            for site, (kind, offset, window) in WINDOW_PROCEDURE_DISPATCHES.items()
+            if self.matches_code_windows((window,)) and self.calls_object_field(site, offset)
+        }
+
+    def options_audio_checkbox_caches(self, registrations):
+        caches = {}
+        for start in registrations:
+            key, lookup, store = (self.instruction(start + offset) for offset in (0, 6, 14))
+            if any(insn is None or insn.address not in self.decoded_instructions for insn in (key, lookup, store)):
+                continue
+            control = immediate(key)
+            if (key.mnemonic != "push" or control not in (361, 362, 363) or
+                    lookup.mnemonic != "call" or immediate(lookup) != 0x46B0C0 or store.mnemonic != "mov"):
+                continue
+            dest, source = store.operands
+            slot = absolute_memory_address(dest)
+            if slot is not None and dest.size == 4 and source.type == X86_OP_REG and source.reg == X86_REG_EAX:
+                caches[slot] = (control, lookup.address, store.address)
+        return caches
+
+    def report_options_audio_checkbox_dispatches(self):
+        dispatches = {}
+        for screen, (initializer, handler, file_push, registrations) in OPTIONS_AUDIO_CHECKBOX_SCREENS.items():
+            if not self.matches_code_windows((initializer, handler)):
+                continue
+            proc, file, load = (self.instruction(file_push + offset) for offset in (-5, 0, 5))
+            if (proc is None or file is None or load is None or proc.mnemonic != "push" or file.mnemonic != "push" or
+                    load.mnemonic != "call" or immediate(load) != 0x4A0AD0 or immediate(proc) != handler[0]):
+                continue
+            resource = original_ascii_name(self.image, immediate(file))
+            if resource is None or resource.lower() != "options.wnd":
+                continue
+            caches = self.options_audio_checkbox_caches(registrations)
+            for site, kind in sorted(self.indirect.items()):
+                if (kind != "call" or not handler[0] <= site < handler[1] or
+                        self.image.read(site - 7, 9) != b"\x6a\x02\x6a\x1c\x6a\x15\x51\xff\xd0"):
+                    continue
+                for length in (2, 6):
+                    branch = site - 7 - length
+                    if (self.decoded_instructions.get(branch) != length or
+                            self.image.read(branch - 2, 2) != b"\x85\xc0"):
+                        continue
+                    jump = self.instruction(branch)
+                    target = immediate(jump)
+                    if jump.mnemonic != "je" or target is None or target < site + 2:
+                        continue
+                    field_load = branch - 8
+                    if not self.calls_object_field(site, 0x174, load_site=field_load):
+                        continue
+                    reload = self.instruction(field_load - 6)
+                    if reload is None or reload.mnemonic != "mov" or reload.size != 6:
+                        continue
+                    dest, source = reload.operands
+                    slot = absolute_memory_address(source)
+                    if dest.type != X86_OP_REG or dest.reg != X86_REG_ECX or slot not in caches:
+                        continue
+                    control, lookup, store = caches[slot]
+                    dispatches[address(site)] = {
+                        "screen": screen, "resource": resource, "control_id": control, "window_slot": address(slot),
+                        "child_lookup": address(lookup), "slot_store": address(store), "window_field_offset": 0x174,
+                        "key_event": {"event": 0x15, "key": 0x1C, "press": 2},
+                    }
+                    break
+        return dict(sorted(dispatches.items()))
+
     def report_object_damage_dispatches(self):
         if not self.matches_code_windows(OBJECT_DAMAGE_REGISTRATION_WINDOWS):
             return {}
@@ -3633,6 +3717,8 @@ class EntrySearch:
             "object_pickup_drop_dispatches": pickup_drop_dispatches,
             "object_creation_dispatches": self.report_object_creation_dispatches(),
             "object_init_update_dispatches": init_update_dispatches,
+            "window_procedure_dispatches": self.report_window_procedure_dispatches(),
+            "options_audio_checkbox_dispatches": self.report_options_audio_checkbox_dispatches(),
             "monster_action_dispatches": self.report_monster_action_dispatches(),
             "client_thing_draw_registrations": self.report_client_thing_draw_registrations(),
             "quest_preview_draw_dispatches": self.report_quest_preview_draw_dispatches(),
@@ -3668,6 +3754,7 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
         "indexed_callback_calls", "westwood_com_interface_calls", "renderer_indirect_calls",
         "movie_completion_tail_dispatches", "game_loop_callback_dispatches", "game_tail_dispatches",
         "vqa_directx_methods", "display_directdraw_methods", "monster_action_dispatches", "quest_preview_draw_dispatches",
+        "window_procedure_dispatches", "options_audio_checkbox_dispatches",
         *(f"{kind}_call_targets" for kind in reviewed_call_targets),
     )
     for key in site_maps:

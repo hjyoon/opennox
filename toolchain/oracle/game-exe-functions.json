@@ -24592,25 +24592,39 @@
       "purpose": "the exact PE32 draw-callback setter, native default renderer, and alignment bytes that preserve a supplied function pointer at window offset 0x17C"
     },
     {
-      "name": "nox_window_set_all_funcs_46B430_callback_block",
+      "name": "installWindowInputDrawTooltipCallbacks_46B430",
       "address": "0x0046B430",
       "size": 96,
       "sha256": "5b7319fc931eb67613bb2b452c7931e6ba05b3bc4575492a1c120bf029ccb107",
-      "purpose": "the exact PE32 all-callback setter and alignment bytes that store event, draw, and tooltip function pointers at window offsets 0x174, 0x17C, and 0x180"
+      "purpose": "Installs input, draw, and tooltip procedures at window offsets 0x174, 0x17C, and 0x180. The recorded range includes alignment bytes."
     },
     {
-      "name": "nox_window_call_field_94_46B490_callback_block",
+      "name": "dispatchWindowMessage_46B490",
       "address": "0x0046B490",
       "size": 48,
       "sha256": "a5a2d51695c8fd28438fea1c7b6137b1ef17a3546531f783cf360dcd9ff1111c",
-      "purpose": "the exact PE32 field-94 dispatcher and alignment bytes that indirect-call the callback retained at window offset 0x178"
+      "purpose": "Forwards the window, event, and both event data words to the message procedure at window offset 0x178. The recorded range includes alignment bytes."
     },
     {
-      "name": "nox_window_call_field_93_46B4C0_callback_block",
+      "name": "callWindowMessageProcedure_46B4A9",
+      "address": "0x0046B4A9",
+      "size": 6,
+      "sha256": "bbe55e3e1ada841ada70dd3131eb805e9e2f8951e44a929ebd49b1bfb8684193",
+      "purpose": "Invokes the current message procedure at window offset 0x178 with the original event and both argument words."
+    },
+    {
+      "name": "dispatchWindowInput_46B4C0",
       "address": "0x0046B4C0",
       "size": 48,
       "sha256": "613b4382a8729fda3ebcb9e2928b72c77b4afcf519b5859ab6d8d14ea518736b",
-      "purpose": "the exact PE32 field-93 dispatcher and alignment bytes that indirect-call the callback retained at window offset 0x174"
+      "purpose": "Forwards the window, event, and both event data words to the input procedure at window offset 0x174. The recorded range includes alignment bytes."
+    },
+    {
+      "name": "callWindowInputProcedure_46B4D9",
+      "address": "0x0046B4D9",
+      "size": 6,
+      "sha256": "7a6e3fd371da5ab512d662354fa8abc4cd61902f4c111dd1d1ed1bc31d391edb",
+      "purpose": "Invokes the current input procedure at window offset 0x174 with the original event and both argument words."
     },
     {
       "name": "drawVisibleWindowDefault_46B580",
@@ -30878,6 +30892,27 @@
       "purpose": "the exact PE32 options-screen constructor used as the provenance anchor for the native main-menu Options path"
     },
     {
+      "name": "cacheMainMenuOptionsEffectsCheckbox_4AA7E7",
+      "address": "0x004AA7E7",
+      "size": 5,
+      "sha256": "f440f6fd6af53300fcf293bd51a97afdbc8fafc3875219c369a908d7660fae90",
+      "purpose": "Stores the main menu Options effects checkbox (child 361) at 0x007141B4 after lookup."
+    },
+    {
+      "name": "cacheMainMenuOptionsDialogCheckbox_4AA8A9",
+      "address": "0x004AA8A9",
+      "size": 5,
+      "sha256": "feed08dc86fb551a837972dd3053adcf04ea612221013071582072ef4d08e63c",
+      "purpose": "Stores the main menu Options dialog checkbox (child 362) at 0x007141B8 after lookup."
+    },
+    {
+      "name": "cacheMainMenuOptionsMusicCheckbox_4AA96B",
+      "address": "0x004AA96B",
+      "size": 5,
+      "sha256": "c163ac10eb6b11a7b22cfd0b9f37438042c576ff2ed3ae3e501b503d4f6d94c8",
+      "purpose": "Stores the main menu Options music checkbox (child 363) at 0x007141BC after lookup."
+    },
+    {
       "name": "nox_game_showOptions_4AA6B0_padding",
       "address": "0x004AA9B9",
       "size": 7,
@@ -30885,11 +30920,67 @@
       "purpose": "the exact seven NOP alignment bytes between the PE32 options constructor and its first callback"
     },
     {
-      "name": "dispatchMenuOptionsAudio_4AABE0",
+      "name": "dispatchMainMenuOptionsEvent_4AABE0",
       "address": "0x004AABE0",
       "size": 1248,
       "sha256": "f56123fc6b7c572445663fe5dcf2670e6244e848dab67175ed047b236fcce421",
       "purpose": "Main-menu Options dispatcher and jump tables. Its audio branches set the slider timer from the DWORD before checking thumb capture, driving checkboxes or playing previews."
+    },
+    {
+      "name": "mainMenuOptionsMusicCheckboxEnterOnZeroSliderChange_4AAE19",
+      "address": "0x004AAE19",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Sends an Enter key press to the main menu Options music checkbox input procedure when a change sets volume to zero and the channel is enabled."
+    },
+    {
+      "name": "mainMenuOptionsMusicCheckboxEnterOnNonzeroSliderChange_4AAE4C",
+      "address": "0x004AAE4C",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Sends an Enter key press to the main menu Options music checkbox input procedure when a change sets a nonzero volume and the channel is disabled."
+    },
+    {
+      "name": "mainMenuOptionsDialogCheckboxEnterOnZeroSliderChange_4AAE98",
+      "address": "0x004AAE98",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Sends an Enter key press to the main menu Options dialog checkbox input procedure when a change sets volume to zero and the channel is enabled."
+    },
+    {
+      "name": "mainMenuOptionsDialogCheckboxEnterOnNonzeroSliderInput_4AAEC3",
+      "address": "0x004AAEC3",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Sends an Enter key press to the main menu Options dialog checkbox input procedure when a change or commit sets a nonzero volume and the channel is disabled."
+    },
+    {
+      "name": "mainMenuOptionsEffectsCheckboxEnterOnZeroSliderChange_4AAF24",
+      "address": "0x004AAF24",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Sends an Enter key press to the main menu Options effects checkbox input procedure when a change sets volume to zero and the channel is enabled."
+    },
+    {
+      "name": "mainMenuOptionsDialogCheckboxEnterOnZeroSliderCommit_4AAFB1",
+      "address": "0x004AAFB1",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Sends an Enter key press to the main menu Options dialog checkbox input procedure when a commit sets volume to zero and the channel is enabled."
+    },
+    {
+      "name": "mainMenuOptionsEffectsCheckboxEnterOnZeroSliderCommit_4AB01B",
+      "address": "0x004AB01B",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Sends an Enter key press to the main menu Options effects checkbox input procedure when a commit sets volume to zero and the channel is enabled."
+    },
+    {
+      "name": "mainMenuOptionsEffectsCheckboxEnterOnNonzeroSliderInput_4AB046",
+      "address": "0x004AB046",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Sends an Enter key press to the main menu Options effects checkbox input procedure when a change or commit sets a nonzero volume and the channel is disabled."
     },
     {
       "name": "leaveMenuOptionsForKeyboard_4AACDC",
@@ -30899,7 +30990,7 @@
       "purpose": "Starts the Options slide out and installs the keyboard transition and cleanup continuations in the live animation."
     },
     {
-      "name": "dispatchMenuOptionsAudio_4AABE0_call_cycleOptionsDialog_4AA650_4AAEC8",
+      "name": "previewMainMenuOptionsDialogAfterVolumeInput_4AAEC8",
       "address": "0x004AAEC8",
       "size": 5,
       "sha256": "0de7dbd8226c72ab50d2bf4bbbfa7ad861050e3d43a3036d3eed23acb527abae",
@@ -31194,6 +31285,27 @@
       "purpose": "Create the Options root and audio controls, select the current resolution and depth, disable unselected video controls, then create, center and hide the shaded backdrop and Options windows."
     },
     {
+      "name": "cacheInGameOptionsEffectsCheckbox_4ADBA3",
+      "address": "0x004ADBA3",
+      "size": 5,
+      "sha256": "cf9c7f50c404ba181fb35fbdb361f0c1f5208e3a7fb5324f123d7a2f6d970f4b",
+      "purpose": "Stores the in-game menu Options effects checkbox (child 361) at 0x00714218 after lookup."
+    },
+    {
+      "name": "cacheInGameOptionsDialogCheckbox_4ADC64",
+      "address": "0x004ADC64",
+      "size": 5,
+      "sha256": "3988fffca390d4c856195344194d67a54f0b582640b7a55ab539f9d18c2b6c45",
+      "purpose": "Stores the in-game menu Options dialog checkbox (child 362) at 0x00714220 after lookup."
+    },
+    {
+      "name": "cacheInGameOptionsMusicCheckbox_4ADD25",
+      "address": "0x004ADD25",
+      "size": 5,
+      "sha256": "3232bc59c340f56cdc2e2b91d706beddc90bb6a398196ef8d510c8dbfae2f52e",
+      "purpose": "Stores the in-game menu Options music checkbox (child 363) at 0x0071421C after lookup."
+    },
+    {
       "name": "positionAndHideInGameOptions_4ADE7F",
       "address": "0x004ADE7F",
       "size": 109,
@@ -31234,6 +31346,62 @@
       "size": 1003,
       "sha256": "1fa06fe1e443ff9ca0776f222d172b6b0d299413b13e6018b01d7ce3066cc77a",
       "purpose": "Dispatch in-game Options hover, activation, slider change and slider commit. The original click switch selects the viewport, audio checkboxes, input bindings and close controls."
+    },
+    {
+      "name": "inGameOptionsMusicCheckboxEnterOnZeroSliderChange_4AE0D6",
+      "address": "0x004AE0D6",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Sends an Enter key press to the in-game menu Options music checkbox input procedure when a change sets volume to zero and the channel is enabled."
+    },
+    {
+      "name": "inGameOptionsMusicCheckboxEnterOnNonzeroSliderChange_4AE109",
+      "address": "0x004AE109",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Sends an Enter key press to the in-game menu Options music checkbox input procedure when a change sets a nonzero volume and the channel is disabled."
+    },
+    {
+      "name": "inGameOptionsDialogCheckboxEnterOnZeroSliderChange_4AE154",
+      "address": "0x004AE154",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Sends an Enter key press to the in-game menu Options dialog checkbox input procedure when a change sets volume to zero and the channel is enabled."
+    },
+    {
+      "name": "inGameOptionsDialogCheckboxEnterOnNonzeroSliderInput_4AE17F",
+      "address": "0x004AE17F",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Sends an Enter key press to the in-game menu Options dialog checkbox input procedure when a change or commit sets a nonzero volume and the channel is disabled."
+    },
+    {
+      "name": "inGameOptionsEffectsCheckboxEnterOnZeroSliderChange_4AE1E0",
+      "address": "0x004AE1E0",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Sends an Enter key press to the in-game menu Options effects checkbox input procedure when a change sets volume to zero and the channel is enabled."
+    },
+    {
+      "name": "inGameOptionsDialogCheckboxEnterOnZeroSliderCommit_4AE26C",
+      "address": "0x004AE26C",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Sends an Enter key press to the in-game menu Options dialog checkbox input procedure when a commit sets volume to zero and the channel is enabled."
+    },
+    {
+      "name": "inGameOptionsEffectsCheckboxEnterOnZeroSliderCommit_4AE2D6",
+      "address": "0x004AE2D6",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Sends an Enter key press to the in-game menu Options effects checkbox input procedure when a commit sets volume to zero and the channel is enabled."
+    },
+    {
+      "name": "inGameOptionsEffectsCheckboxEnterOnNonzeroSliderInput_4AE301",
+      "address": "0x004AE301",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Sends an Enter key press to the in-game menu Options effects checkbox input procedure when a change or commit sets a nonzero volume and the channel is disabled."
     },
     {
       "name": "applyInGameOptionsViewportCut_4ADF76",

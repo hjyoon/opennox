@@ -723,6 +723,40 @@ OBJECT_PICKUP_DROP_DISPATCH_WINDOWS = {
                    (0x4ED7DA, 0x4ED80B, "f4e7f6ebd5f4d478f9f75faef0b2ce07b878a064f1600ad2c49fd1abf28f8983")),
     },
 }
+# INIT and UPDATE use 16-byte rows and skip the parameter parser when the
+# size field is zero. INIT passes the type, and UPDATE passes the data record.
+OBJECT_INIT_UPDATE_REGISTRATIONS = {
+    "init": (0x2B0, 0x5C9AD8, 21, 0x536A01, (
+        (0x4E358D, 0x4E3599, "8e77e7dac87bb372b01b2fdefeedaec42ddccf399a0b2f1c02c02b43b476bfb5"),
+        (0x536930, 0x536A15, "1e4e3ea550304b32c77da35a145a56d4a45465427f833240f5d83e36a97eb4be"),
+        (0x5C9AD8, 0x5C9C38, "b75fa46e068d103fe146e41b9f2dc6beaa00960ea672e8f6e839315785373c82"),
+    )),
+    "update": (0x2E8, 0x5C8FF8, 58, 0x5366F1, (
+        (0x4E3680, 0x4E368C, "b435d7986ddef3d6814ce42208141795b250cbe03b6b95baf36c2e0aeb3eeba9"),
+        (0x536620, 0x536705, "f98497d6f9cfbd3f101a47b573e1228f5faa7be0d52d99cbbe3e8ed400f4e9ac"),
+        (0x5C8FF8, 0x5C93A8, "380632e9928fec778ae99cdac7db6eeb468d4aa5ba92b749ed6dfae5b9224784"),
+    )),
+}
+OBJECT_INIT_UPDATE_DISPATCH_WINDOWS = {
+    "init": {
+        0x4DAD39: ("pending_world_object", 0x4DAD2D,
+                   (0x4DAD2D, 0x4DAD3E, "9ae61780e6f0f358ec178a55059e6d0ed70db820b3e4cb34c34d1551bf180264")),
+        0x4EF771: ("respawn_inventory_item", 0x4EF764,
+                   (0x4EF764, 0x4EF776, "c511463a542595574b5c21109eb2f682b961d0482d61eb66205287452478dff4")),
+    },
+    "update": {
+        0x51B1AD: ("world_player", 0x51B18E,
+                   (0x51B18E, 0x51B1D4, "33427e5b5c4f687f80eb5d314c692017f88909281530006f02fb12fc062ebda5")),
+        0x51B1CF: ("world_non_player", 0x51B18E,
+                   (0x51B18E, 0x51B1D4, "33427e5b5c4f687f80eb5d314c692017f88909281530006f02fb12fc062ebda5")),
+        0x51B3E5: ("missile", 0x51B3DA,
+                   (0x51B3D3, 0x51B3EA, "1388258b75cc88a8d3e1ef2e4a22d0849332a314bb4efeb4850dcdc13b97168f")),
+    },
+}
+# The player join clears a player field between pushing the arguments and
+# calling through Object +0x2B0, so verify the entire instruction window.
+OBJECT_JOIN_INIT_CALL = (0x4DE010,
+                         (0x4DDFFF, 0x4DE016, "0e53dc6d23592260fc23d904059409763f7f5d9736af21c41392a35013776611"))
 # Each verified routine branches to the end of an unrolled pixel loop minus
 # the byte length of the operations for (clipped row width & 31) pixels.
 # Jump address: (zero-remainder address, bytes per pixel operation).
@@ -3144,6 +3178,35 @@ class EntrySearch:
             report[kind] = entry
         return report
 
+    def report_object_init_update_dispatches(self):
+        report = {}
+        for kind, (offset, table, rows, parser_call, windows) in OBJECT_INIT_UPDATE_REGISTRATIONS.items():
+            if (not self.matches_code_windows(windows) or
+                    any(self.indexed_callback_fields.get(table + field) != (table, 16, rows) for field in (4, 12))):
+                continue
+            registry = list(struct.iter_unpack("<IIII", self.image.read(table, rows * 16)))
+            contexts = {
+                site: context for site, (context, load, window) in OBJECT_INIT_UPDATE_DISPATCH_WINDOWS[kind].items()
+                if self.matches_code_windows((window,)) and self.calls_object_field(site, offset, load_site=load)
+            }
+            if kind == "init":
+                join_call, join_window = OBJECT_JOIN_INIT_CALL
+                if self.indirect.get(join_call) == "call" and self.matches_code_windows((join_window,)):
+                    contexts[join_call] = "joining_player"
+            entry = {
+                "object_field_offset": offset,
+                "arguments": ["object", "zero"] if kind == "init" else ["object"],
+                "registration_table": address(table),
+                "registered_targets": sorted({address(target) for _, target, _, _ in registry if target}),
+                "parameter_parsers": sorted({address(parser) for _, _, _, parser in registry if parser}),
+                "reachable_parameter_parsers": sorted({address(parser) for _, _, size, parser in registry if size and parser}),
+                "context_by_call": {address(site): context for site, context in sorted(contexts.items())},
+            }
+            if self.indirect.get(parser_call) == "call":
+                entry["parameter_parser_call"] = address(parser_call)
+            report[kind] = entry
+        return report
+
     def report(self):
         for start, end in self.code:
             self.walk(start, end)
@@ -3157,6 +3220,8 @@ class EntrySearch:
                 self.add_entry(target, kind, site)
         renderer_installations, renderer_calls = self.report_renderer_callbacks()
         game_tail_dispatches = self.report_game_tail_dispatches()
+        pickup_drop_dispatches = self.report_object_pickup_drop_dispatches()
+        init_update_dispatches = self.report_object_init_update_dispatches()
         vqa_surface_dispatches = self.report_vqa_movie_surface_dispatches()
         vqa_buffer_dispatch = self.report_vqa_movie_buffer_dispatch()
         vqa_stream_dispatches, vqa_inactive_cache_calls = self.report_vqa_movie_input_dispatches()
@@ -3199,6 +3264,13 @@ class EntrySearch:
         fixed_reviewed_branches.update(int(site, 16) for site in vqa_stream_dispatches)
         fixed_reviewed_branches.update(int(site, 16) for site in vqa_audio_dispatches)
         fixed_reviewed_branches.update(int(site, 16) for site in vqa_output_dispatch.get("fixed_calls", ()))
+        stock_object_parameter_parser_targets = {}
+        for entry in (*pickup_drop_dispatches.values(), *init_update_dispatches.values()):
+            candidates = entry.get("reachable_parameter_parsers", entry["parameter_parsers"])
+            call = entry.get("parameter_parser_call")
+            if call is not None and len(candidates) == 1:
+                stock_object_parameter_parser_targets[call] = candidates[0]
+        fixed_reviewed_branches.update(int(site, 16) for site in stock_object_parameter_parser_targets)
         inactive_stock_branches = {int(site, 16) for site in vqa_inactive_cache_calls}
         inactive_stock_branches.update(int(site, 16) for site in vqa_output_dispatch.get("inactive_calls", ()))
         inactive_stock_branches.update(int(site, 16) for site in vqa_inactive_surface_callbacks)
@@ -3255,7 +3327,9 @@ class EntrySearch:
             "object_collision_death_dispatches": self.report_object_collision_death_dispatches(),
             "object_transfer_dispatches": self.report_object_transfer_dispatches(),
             "object_use_dispatches": self.report_object_use_dispatches(),
-            "object_pickup_drop_dispatches": self.report_object_pickup_drop_dispatches(),
+            "object_pickup_drop_dispatches": pickup_drop_dispatches,
+            "object_init_update_dispatches": init_update_dispatches,
+            "stock_object_parameter_parser_targets": dict(sorted(stock_object_parameter_parser_targets.items())),
             **{
                 f"{kind}_call_targets": {
                     address(site): [address(target) for target in targets]
@@ -3373,6 +3447,9 @@ def main():
     print(f"Object use dispatches: {len(report['object_use_dispatches'].get('context_by_call', ()))}")
     print(f"Object pickup and drop dispatches: "
           f"{sum(len(kind['context_by_call']) for kind in report['object_pickup_drop_dispatches'].values())}")
+    print(f"Object init and update dispatches: "
+          f"{sum(len(kind['context_by_call']) for kind in report['object_init_update_dispatches'].values())}")
+    print(f"Object parameter parser calls with one stock target: {len(report['stock_object_parameter_parser_targets'])}")
     print(f"Raster calls with verified stack targets: {len(report['raster_stack_call_targets'])}")
     print(f"Important sends with verified stack targets: {len(report['important_send_stack_call_targets'])}")
     print(f"Floor stamp dispatches with verified targets: {len(report['floor_draw_register_call_targets']) + len(report['floor_copy_stack_call_targets'])}")

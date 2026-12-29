@@ -29,8 +29,8 @@ func (s *Server) BreakInit4F0570(unit *Object) {
 }
 
 // objectBreakInitParse536910 is the native-width binding for the dedicated
-// parser in BreakInit's registration row. Its ObjectType write must still run
-// when BreakInit has zero bytes of per-object init data.
+// parser in BreakInit's registration row. The stock INIT dispatcher skips it
+// because that row has no per-object init data.
 func objectBreakInitParse536910(objt *ObjectType, _ []string) error {
 	breakInitParse536910(objt, func(current *ObjectType, value uint32) {
 		current.DefaultXStatusFlags = value

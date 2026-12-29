@@ -53,11 +53,6 @@ func (t *ObjectType) readTypeAttributes_4E3220(file *binfile.MemFile) error {
 	return io.ErrUnexpectedEOF
 }
 
-var serverThingCallbacks = map[string]func(*ObjectType, *things.ProcFunc) error{
-	"INIT":   (*ObjectType).parseInit_536930,
-	"UPDATE": (*ObjectType).parseUpdate_536620,
-}
-
 func splitTypeCallbackToken(value string) (token, remaining string) {
 	const delimiters = " \t\n\r"
 	value = strings.TrimLeft(value, delimiters)
@@ -65,6 +60,17 @@ func splitTypeCallbackToken(value string) (token, remaining string) {
 		return value[:end], value[end+1:]
 	}
 	return value, ""
+}
+
+// nextSpaceDelimitedArgument skips empty fields from splitting on spaces.
+// Tabs within those fields belong to the token.
+func nextSpaceDelimitedArgument(args []string) (string, []string) {
+	for index, argument := range args {
+		if argument != "" {
+			return argument, args[index+1:]
+		}
+	}
+	return "", nil
 }
 
 func (t *ObjectType) parseTypeAttribute(name, value string, file *binfile.MemFile) error {
@@ -133,7 +139,7 @@ func (t *ObjectType) parseTypeAttribute(name, value string, file *binfile.MemFil
 			return err
 		}
 		return t.parseDraw_535CD0(draw)
-	case "COLLIDE", "CREATE", "DAMAGE", "DAMAGESOUND", "DIE", "DROP", "PICKUP", "USE", "XFER":
+	case "COLLIDE", "CREATE", "DAMAGE", "DAMAGESOUND", "DIE", "DROP", "INIT", "PICKUP", "UPDATE", "USE", "XFER":
 		handler, argumentText := splitTypeCallbackToken(value)
 		if handler == "" {
 			return errors.New("missing callback name")
@@ -171,16 +177,12 @@ func (t *ObjectType) parseTypeAttribute(name, value string, file *binfile.MemFil
 			return t.parseCollisionCallback_536EC0(&callback)
 		case "DIE":
 			return t.parseDeathCallback_536B80(&callback)
+		case "INIT":
+			return t.parseInitCallback_536930(&callback)
+		case "UPDATE":
+			return t.parseUpdateCallback_536620(&callback)
 		case "USE":
 			return t.parseUseCallback_5363F0(&callback)
-		}
-	default:
-		if parse := serverThingCallbacks[name]; parse != nil {
-			fields := strings.Fields(value)
-			if len(fields) == 0 {
-				return errors.New("missing callback name")
-			}
-			return parse(t, &things.ProcFunc{Name: fields[0], Args: fields[1:]})
 		}
 	}
 	return nil

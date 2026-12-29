@@ -274,19 +274,8 @@ func (d *ReadableUseData) TextString() string {
 	return string(text)
 }
 
-// Consume, Potion, Cast and Enchant use a literal space as the delimiter.
-// Tabs within the resulting fields belong to the token.
-func nextUseArgument(args []string) (string, []string) {
-	for index, argument := range args {
-		if argument != "" {
-			return argument, args[index+1:]
-		}
-	}
-	return "", nil
-}
-
 func parseUseDecimal(args []string) (int32, error) {
-	argument, _ := nextUseArgument(args)
+	argument, _ := nextSpaceDelimitedArgument(args)
 	if argument == "" {
 		return 0, errors.New("missing USE value")
 	}
@@ -313,7 +302,7 @@ func parsePotionUseValue_5363C0(objt *ObjectType, args []string) error {
 }
 
 func parseCastUseSpell_536180(objt *ObjectType, args []string) error {
-	name, _ := nextUseArgument(args)
+	name, _ := nextSpaceDelimitedArgument(args)
 	if name == "" {
 		return errors.New("missing USE spell name")
 	}
@@ -322,7 +311,7 @@ func parseCastUseSpell_536180(objt *ObjectType, args []string) error {
 }
 
 func parseEnchantUseParameters_536130(objt *ObjectType, args []string) error {
-	name, remaining := nextUseArgument(args)
+	name, remaining := nextSpaceDelimitedArgument(args)
 	if name == "" {
 		return errors.New("missing USE enchantment name")
 	}

@@ -2581,6 +2581,52 @@ class ObjectPickupDropDispatchTest(unittest.TestCase):
                 self.assertEqual(report["context_by_call"], expected)
 
 
+class ObjectInitUpdateDispatchTest(unittest.TestCase):
+    def test_zero_size_row_cannot_supply_the_stock_init_parser_target(self):
+        start, table = 0x402000, 0x5C3000
+        dispatch = bytes.fromhex("8B 86 B0 02 00 00 6A 00 56 FF D0")
+        call, parser_call = start + 9, start + len(dispatch)
+        first_parser, second_parser = parser_call + 2, parser_call + 3
+        code = dispatch + bytes.fromhex("FF D3 C3 C3")
+        first_name, second_name = b"InitFixture\0", b"ZeroSizeFixture\0"
+        fmt = finder["address"]
+        definitions = finder["EntrySearch"].report_object_init_update_dispatches.__globals__
+        window = (start, parser_call, hashlib.sha256(dispatch).hexdigest())
+        for other_size in (0, 4):
+            with self.subTest(other_size=other_size):
+                registration = struct.pack("<IIIIIIII", table + 48, start, 8, first_parser,
+                                           table + 48 + len(first_name), 0, other_size, second_parser) + bytes(16)
+                table_hash = hashlib.sha256(registration).hexdigest()
+                table_window = (table, table + len(registration), table_hash)
+                data = registration + first_name + second_name
+                image = CodeImage(start, code)
+                image.sections.append(finder["Section"](".rdata", table, len(data), len(image.data), False, len(data)))
+                image.data += data
+                manifest = {
+                    "functions": [{"name": "fixture", "address": fmt(start), "size": len(code),
+                                   "sha256": hashlib.sha256(code).hexdigest()}],
+                    "data": [{"name": "init table", "address": fmt(table), "size": len(registration),
+                              "sha256": table_hash, "callback_table_stride": 16, "callback_table_offsets": [4, 12]}],
+                }
+                with patch.dict(definitions, {
+                    "OBJECT_INIT_UPDATE_REGISTRATIONS": {"init": (0x2B0, table, 2, parser_call, (table_window,))},
+                    "OBJECT_INIT_UPDATE_DISPATCH_WINDOWS": {"init": {call: ("pending_world_object", start, window)}},
+                }):
+                    report = finder["EntrySearch"](image, manifest).report()
+                init = report["object_init_update_dispatches"]["init"]
+                self.assertEqual(init["parameter_parsers"], [fmt(first_parser), fmt(second_parser)])
+                self.assertEqual(init["context_by_call"], {fmt(call): "pending_world_object"})
+                self.assertIn(fmt(call), report["unresolved_indirect_sites"])
+                if other_size:
+                    self.assertEqual(init["reachable_parameter_parsers"], [fmt(first_parser), fmt(second_parser)])
+                    self.assertIn(fmt(parser_call), report["unresolved_indirect_sites"])
+                    self.assertEqual(report["stock_object_parameter_parser_targets"], {})
+                else:
+                    self.assertEqual(init["reachable_parameter_parsers"], [fmt(first_parser)])
+                    self.assertNotIn(fmt(parser_call), report["unresolved_indirect_sites"])
+                    self.assertEqual(report["stock_object_parameter_parser_targets"], {fmt(parser_call): fmt(first_parser)})
+
+
 class WestwoodEventSinkTableTest(unittest.TestCase):
     start = 0x402000
     table = 0x584000

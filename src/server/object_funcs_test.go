@@ -160,7 +160,7 @@ func TestObjectUpdateRebindingChecksRecordType(t *testing.T) {
 		t.Fatal("allocate object slot")
 	}
 	var template ObjectType
-	if err := template.parseUpdate_536620(&things.ProcFunc{Name: name}); err != nil {
+	if err := template.parseUpdateCallback_536620(&things.ProcFunc{Name: name}); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(template.freeUpdateData)

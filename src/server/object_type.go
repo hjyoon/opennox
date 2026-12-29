@@ -583,10 +583,10 @@ func (typ *ObjectType) applyObjectTypeDefinition(thg *things.Thing) error {
 	if thg.OnCreate != nil {
 		typ.parseCreateCallback_536830(thg.OnCreate.Name)
 	}
-	if err := typ.parseInit_536930(thg.OnInit); err != nil {
+	if err := typ.parseInitCallback_536930(thg.OnInit); err != nil {
 		return err
 	}
-	if err := typ.parseUpdate_536620(thg.OnUpdate); err != nil {
+	if err := typ.parseUpdateCallback_536620(thg.OnUpdate); err != nil {
 		return err
 	}
 	if err := typ.parseCollisionCallback_536EC0(thg.OnCollide); err != nil {
@@ -731,17 +731,18 @@ func (t *ObjectType) freeDefinitionData() {
 }
 
 func (t *ObjectType) freeUpdateData() {
-	if t.UpdateData == nil {
-		return
+	t.freeMonsterAnimationTable()
+	if t.UpdateData != nil {
+		alloc.FreePtr(t.UpdateData)
+		t.UpdateData = nil
 	}
-	if t.Update != nil && t.Update == updateFuncs["MonsterUpdate"].Func {
-		animationTable := (*MonsterUpdateData)(t.UpdateData).AnimationTable
-		if animationTable != nil {
-			alloc.Free(animationTable)
-		}
+}
+
+func (t *ObjectType) freeMonsterAnimationTable() {
+	if t.monsterAnimations != nil {
+		alloc.Free(t.monsterAnimations)
+		t.monsterAnimations = nil
 	}
-	alloc.FreePtr(t.UpdateData)
-	t.UpdateData = nil
 }
 
 func (s *serverObjTypes) ByInd(ind int) *ObjectType {
@@ -1085,6 +1086,8 @@ type ObjectType struct {
 	Xfer                 unsafe.Pointer  // PE32 +0xD4. XFER parser 005360A0.
 	Create               unsafe.Pointer  // PE32 +0xD8. CREATE parser 00536830.
 	next                 *ObjectType     // PE32 +0xDC. Previous definition linked at 004E2ED0.
+
+	monsterAnimations *[16]MonsterAnim // Owned by the definition even when UPDATE disables the record.
 }
 
 func (t *ObjectType) ID() string {
@@ -1189,25 +1192,24 @@ func (t *ObjectType) parseCreateCallback_536830(name string) {
 	}
 }
 
-func (t *ObjectType) parseInit_536930(d *things.ProcFunc) error {
+func (t *ObjectType) parseInitCallback_536930(d *things.ProcFunc) error {
 	if d == nil {
 		return nil
 	}
 	def, ok := initFuncs[d.Name]
 	if !ok {
 		logUnknownHandler(d.Name)
-		// TODO: add "unknown" init as a nop init types (similar to NoInit)
+		// 005369AF keeps the prior handler and data.
 		return nil
 	}
 	t.Init = def.callback
-	if t.InitData != nil {
-		alloc.FreePtr(t.InitData)
-	}
-	t.InitData = nil
 	t.InitDataSize = def.dataSize()
 	if t.InitDataSize == 0 {
-		// GAME.EXE 005369D5 bypasses both allocation and parsing.
+		// 005369D5 skips the data pointer store and parameter parser.
 		return nil
+	}
+	if t.InitData != nil {
+		alloc.FreePtr(t.InitData)
 	}
 	t.InitData, _ = serverNativeMalloc(t.s != nil && t.s.highAddresses, t.InitDataSize)
 	if parse, ok := initParseFuncs[d.Name]; ok {
@@ -1220,16 +1222,18 @@ func (t *ObjectType) parseInit_536930(d *things.ProcFunc) error {
 
 func objectDirectionInitParse(objt *ObjectType, args []string) error {
 	p := (*DirectionInitData)(objt.InitData)
-	if len(args) == 0 {
+	first, remaining := nextSpaceDelimitedArgument(args)
+	if first == "" {
 		return errors.New("expected two values")
 	}
 	// The original parser stores the first atoi result before requesting the
 	// second token. Preserve that partial-store prefix for malformed input.
-	p.X = objectDirectionAtoi5368C0(args[0])
-	if len(args) == 1 {
+	p.X = objectDirectionAtoi5368C0(first)
+	second, _ := nextSpaceDelimitedArgument(remaining)
+	if second == "" {
 		return errors.New("expected two values")
 	}
-	p.Y = objectDirectionAtoi5368C0(args[1])
+	p.Y = objectDirectionAtoi5368C0(second)
 	return nil
 }
 
@@ -1272,20 +1276,23 @@ func ParseCRTDecimal32(value string) (int32, bool) {
 	return int32(result), index > start
 }
 
-func (t *ObjectType) parseUpdate_536620(d *things.ProcFunc) error {
+func (t *ObjectType) parseUpdateCallback_536620(d *things.ProcFunc) error {
 	if d == nil {
 		return nil
 	}
 	def, ok := updateFuncs[d.Name]
 	if !ok {
 		logUnknownHandler(d.Name)
-		// TODO: add "unknown" updates as a nop update types (similar to NoUpdate)
+		// 0053669F keeps the prior handler and data.
 		return nil
 	}
-	t.freeUpdateData()
+	if def.DataSize != 0 {
+		t.freeUpdateData()
+	}
 	t.Update = def.Func
 	t.UpdateDataSize = def.DataSize
 	if def.DataSize == 0 {
+		// 005366C5 skips the data pointer store and parameter parser.
 		return nil
 	}
 	data, _ := serverNativeMalloc(t.s != nil && t.s.highAddresses, def.DataSize)
@@ -1483,11 +1490,10 @@ func (t *ObjectType) parseDraw_535CD0(d things.Draw) error {
 			return errors.New("no monster update data")
 		}
 		update := t.UpdateDataMonster()
-		if update.AnimationTable != nil {
-			alloc.Free(update.AnimationTable)
-		}
+		t.freeMonsterAnimationTable()
 		animationTable, _ := serverNativeMake(t.s != nil && t.s.highAddresses, []MonsterAnim{}, 16)
-		update.AnimationTable = (*[16]MonsterAnim)(animationTable)
+		t.monsterAnimations = (*[16]MonsterAnim)(animationTable)
+		update.AnimationTable = t.monsterAnimations
 		for _, animation := range d.Anims {
 			if int(animation.Type) >= len(animationTable) {
 				return errors.New("unexpected animation index")

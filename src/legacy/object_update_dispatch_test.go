@@ -61,6 +61,41 @@ func TestObjectUpdateParsersLoadNativeRecords(t *testing.T) {
 	}
 }
 
+func TestObjectUpdateIntegerParsersUsePE32Scanf(t *testing.T) {
+	const largerThanUint64 = "18446744073709551616"
+	for _, test := range []struct {
+		input string
+		want  [3]int32
+	}{
+		{" \t-17+12\n" + largerThanUint64 + " -9", [3]int32{-17, 12, 0}},
+		{"-8\r\v4294967297 missing", [3]int32{-8, 1, 73}},
+		{"12prefix 99 1", [3]int32{12, 72, 73}},
+	} {
+		text := append([]byte(test.input), 0)
+		got := [3]int32{71, 72, 73}
+		parseUpdateLoopDamage(&text[0], &got)
+		if got != test.want {
+			t.Errorf("loop damage %q = %v, want %v", test.input, got, test.want)
+		}
+	}
+	for _, test := range []struct {
+		input string
+		want  int32
+	}{
+		{largerThanUint64, 0},
+		{"-2147483649suffix", math.MaxInt32},
+		{"4294967297", 1},
+		{"\vnot a number", 71},
+	} {
+		text := append([]byte(test.input), 0)
+		got := int32(71)
+		parseUpdateLifetime(&text[0], &got)
+		if got != test.want {
+			t.Errorf("lifetime %q = %d, want %d", test.input, got, test.want)
+		}
+	}
+}
+
 func TestObjectProcedureSoundNames_40AF50(t *testing.T) {
 	srv := server.NewHigh(nil, nil, strman.New())
 	t.Cleanup(srv.Close)

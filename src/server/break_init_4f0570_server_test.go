@@ -146,11 +146,14 @@ func TestObjectTypeParseInitSkipsBreakParserWithZeroDataSize(t *testing.T) {
 		InitData:            unsafe.Pointer(stale),
 		InitDataSize:        99,
 	}
-	if err := objt.parseInit_536930(&things.ProcFunc{Name: name, Args: []string{"ignored"}}); err != nil {
+	if err := objt.parseInitCallback_536930(&things.ProcFunc{Name: name, Args: []string{"ignored"}}); err != nil {
 		t.Fatal(err)
 	}
-	if objt.InitData != nil || objt.InitDataSize != 0 {
-		t.Fatalf("init data/size = %p/%d, want nil/0", objt.InitData, objt.InitDataSize)
+	if objt.InitData != unsafe.Pointer(stale) || objt.InitDataSize != 0 {
+		t.Fatalf("init data/size = %p/%d, want %p/0", objt.InitData, objt.InitDataSize, stale)
+	}
+	if _, ok := alloc.AllocationSize(objt.InitData); !ok {
+		t.Fatal("zero-size BreakInit freed the previous data")
 	}
 	if objt.DefaultXStatusFlags != math.MaxUint32 {
 		t.Fatalf("default X status = %#x, want %#x", objt.DefaultXStatusFlags, uint32(math.MaxUint32))

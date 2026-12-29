@@ -11,7 +11,9 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/spell"
+	"github.com/opennox/libs/things"
 
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/binfile"
@@ -418,6 +420,112 @@ func TestReadObjectTypeRecordPickupAndDropAttributes(t *testing.T) {
 			}
 			if got, ok := definitions.dropSoundTable.first(typ.ind); ok != wantEntry || sound.ID(got) != test.wantSound {
 				t.Errorf("drop sound = %d/%t, want %d/%t", got, ok, test.wantSound, wantEntry)
+			}
+		})
+	}
+}
+
+func TestReadObjectTypeRecordInitAndUpdateAttributes(t *testing.T) {
+	const updateName = "ArchiveUpdateArgumentFixture"
+	initCallback, updateCallback := unsafe.Pointer(new(byte)), unsafe.Pointer(new(byte))
+	RegisterObjectInit("DirectionInit", initCallback, unsafe.Sizeof(DirectionInitData{}))
+	RegisterObjectUpdate(updateName, updateCallback, 4)
+	var argumentText string
+	RegisterObjectUpdateParse(updateName, func(typ *ObjectType, args []string) error {
+		argumentText = strings.Join(args, " ")
+		*(*uint32)(typ.UpdateData) = 91
+		return nil
+	})
+	t.Cleanup(func() {
+		delete(initFuncs, "DirectionInit")
+		delete(updateFuncs, updateName)
+		delete(updateParseFuncs, updateName)
+		delete(updateDataLayouts, updateCallback)
+	})
+
+	for _, test := range []struct {
+		name     string
+		tail     []string
+		disabled bool
+	}{
+		{name: "raw arguments"},
+		{name: "unknown name preserves preceding definition", tail: []string{
+			"INIT = DirectionInit\u00a0 5 7", "UPDATE = " + updateName + "\u00a0 different arguments",
+		}},
+		{name: "zero size leaves preceding data on type", tail: []string{"INIT = NoInit", "UPDATE = NoUpdate"}, disabled: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			argumentText = ""
+			var definitions serverObjTypes
+			definitions.init(slog.Default())
+			definitions.Free()
+			t.Cleanup(definitions.Free)
+			const input = " \talpha\tbeta  gamma\u00a0delta "
+			lines := append([]string{"InitAndUpdateFixture", "INIT = DirectionInit 17\t23 9", "UPDATE = " + updateName + " " + input}, test.tail...)
+			record := append(objectTypeRecordText(lines...), 0)
+			if err := definitions.ReadObjectTypeRecord(objectTypeRecordFile(t, record)); err != nil {
+				t.Fatal(err)
+			}
+			typ := definitions.ByID("InitAndUpdateFixture")
+			if typ == nil || typ.InitData == nil || typ.UpdateData == nil {
+				t.Fatalf("missing parsed init or update data: %v", typ)
+			}
+			if got := *(*DirectionInitData)(typ.InitData); got != (DirectionInitData{X: 17, Y: 9}) {
+				t.Errorf("direction = %+v, want {17 9}", got)
+			}
+			if got := *(*uint32)(typ.UpdateData); got != 91 || argumentText != input {
+				t.Errorf("update data and arguments = %d, %q, want 91, %q", got, argumentText, input)
+			}
+			if test.disabled {
+				if typ.Init != nil || typ.Update != nil || typ.InitDataSize != 0 || typ.UpdateDataSize != 0 {
+					t.Fatalf("zero-size registrations did not clear the callbacks and sizes: %v", typ)
+				}
+			} else if typ.Init != initCallback || typ.Update != updateCallback || typ.InitDataSize != 8 || typ.UpdateDataSize != 4 {
+				t.Fatalf("unexpected init or update callback or size: %v", typ)
+			}
+		})
+	}
+}
+
+func TestZeroSizeUpdateRetainsOwnedMonsterAnimations(t *testing.T) {
+	callback := unsafe.Pointer(new(byte))
+	RegisterObjectUpdate("MonsterUpdate", callback, unsafe.Sizeof(MonsterUpdateData{}))
+	t.Cleanup(func() {
+		delete(updateFuncs, "MonsterUpdate")
+		delete(updateDataLayouts, callback)
+	})
+	for _, replacement := range []string{"NoUpdate", "HomingProjectileUpdate"} {
+		t.Run(replacement, func(t *testing.T) {
+			typ := ObjectType{class: object.ClassMonster}
+			t.Cleanup(typ.freeUpdateData)
+			if err := typ.parseUpdateCallback_536620(&things.ProcFunc{Name: "MonsterUpdate"}); err != nil {
+				t.Fatal(err)
+			}
+			if err := typ.parseDraw_535CD0(things.MonsterDraw{}); err != nil {
+				t.Fatal(err)
+			}
+			updateData := typ.UpdateData
+			animations := unsafe.Pointer(typ.UpdateDataMonster().AnimationTable)
+			if err := typ.parseUpdateCallback_536620(&things.ProcFunc{Name: "NoUpdate"}); err != nil {
+				t.Fatal(err)
+			}
+			if typ.UpdateData != updateData || typ.UpdateDataSize != 0 || typ.Update != nil {
+				t.Fatal("NoUpdate did not retain the previous definition data")
+			}
+			if _, ok := alloc.AllocationSize(animations); !ok {
+				t.Fatal("NoUpdate freed the retained animation table")
+			}
+			if replacement == "NoUpdate" {
+				typ.freeUpdateData()
+			} else if err := typ.parseUpdateCallback_536620(&things.ProcFunc{Name: replacement}); err != nil {
+				t.Fatal(err)
+			}
+			for _, previous := range []unsafe.Pointer{updateData, animations} {
+				size, live := alloc.AllocationSize(previous)
+				// The allocator may reuse the address for the new four-byte record.
+				if live && (typ.UpdateData != previous || size != 4) {
+					t.Errorf("previous allocation %p still has %d live bytes", previous, size)
+				}
 			}
 		})
 	}

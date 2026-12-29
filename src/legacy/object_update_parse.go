@@ -46,12 +46,13 @@ func parseLoopAndDamageUpdateRecord(args *byte, record *server.LoopAndDamageUpda
 }
 
 func parseUpdateLoopDamage(args *byte, data *[3]int32) {
+	text := alloc.GoString(args)
 	for i := range data {
-		value, next := scanThingIntNative(args)
-		if next == nil {
+		value, rest, ok := legacycrt.ScanDecimalInt32(text)
+		if !ok {
 			break
 		}
-		data[i], args = value, next
+		data[i], text = value, rest
 	}
 }
 
@@ -66,15 +67,7 @@ func parseUpdateTrigger(args *byte, data *server.TriggerUpdateData) {
 }
 
 func parseUpdateLifetime(args *byte, data *int32) {
-	if value, next := scanThingIntNative(args); next != nil {
+	if value, _, ok := legacycrt.ScanDecimalInt32(alloc.GoString(args)); ok {
 		*data = value
 	}
-}
-
-func scanThingIntNative(args *byte) (int32, *byte) {
-	value, span, _ := scanLegacyLongWidth(args, 10, legacyLongPrefixes{}, nativeLongBits)
-	if span == 0 {
-		return 0, nil
-	}
-	return int32(value), (*byte)(unsafe.Add(unsafe.Pointer(args), span))
 }

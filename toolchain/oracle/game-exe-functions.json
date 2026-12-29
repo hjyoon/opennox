@@ -37666,6 +37666,13 @@
       "direct_call_site": "0x0041B13C"
     },
     {
+      "name": "DispatchPublishedObjectInitialization_4DAD2D",
+      "address": "0x004DAD2D",
+      "size": 17,
+      "sha256": "9ae61780e6f0f358ec178a55059e6d0ed70db820b3e4cb34c34d1551bf180264",
+      "purpose": "Calls the newly published object's initializer with a zero second argument when the field is populated."
+    },
+    {
       "name": "DetachWorldObject_4DADE0",
       "address": "0x004DADE0",
       "size": 112,
@@ -38301,6 +38308,13 @@
       "size": 473,
       "sha256": "cc4940d70f70a4806c8cae0ec62a778497677251b0a4aa50da7b1b9a4ea9931d",
       "purpose": "incoming player setup through Quest pending-load write at PE32 +552, its guards, callbacks and team/status synchronization before an already sealed status-call instruction"
+    },
+    {
+      "name": "DispatchJoiningPlayerInitialization_4DDFFF",
+      "address": "0x004DDFFF",
+      "size": 23,
+      "sha256": "0e53dc6d23592260fc23d904059409763f7f5d9736af21c41392a35013776611",
+      "purpose": "Clears the joining player's default-item marker and calls the unit's initializer with a zero second argument."
     },
     {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_4DE139",
@@ -39692,6 +39706,34 @@
       "size": 762,
       "sha256": "103df6b1025e6e8c10c4898110eeaf39022ad0de30de10f5ea76d083c9d3bf16",
       "purpose": "Copies the template fields, initializes collision bounds and prepares the instance-owned callback data before Create. PE32 file offset 0x0E348F."
+    },
+    {
+      "name": "InstallObjectInitCallbackFromType_4E358D",
+      "address": "0x004E358D",
+      "size": 12,
+      "sha256": "8e77e7dac87bb372b01b2fdefeedaec42ddccf399a0b2f1c02c02b43b476bfb5",
+      "purpose": "Copies the type's initializer to the live object's field at +0x2B0."
+    },
+    {
+      "name": "CloneObjectInitParameters_4E3599",
+      "address": "0x004E3599",
+      "size": 65,
+      "sha256": "ec67d24b2af67ec49e525a09a3b68a0f3907f462dbb57e3643a14b9d9d7fb343",
+      "purpose": "Allocates and copies the initialized byte count into the live object when the type declares a nonzero size."
+    },
+    {
+      "name": "InstallObjectUpdateCallbackFromType_4E3680",
+      "address": "0x004E3680",
+      "size": 12,
+      "sha256": "b435d7986ddef3d6814ce42208141795b250cbe03b6b95baf36c2e0aeb3eeba9",
+      "purpose": "Copies the type's tick callback to the live object's field at +0x2E8."
+    },
+    {
+      "name": "CloneObjectUpdateParameters_4E368C",
+      "address": "0x004E368C",
+      "size": 65,
+      "sha256": "2b9d59b915a9343604f18438159720b5429c8c298a9855d2c9170cd2e7484f35",
+      "purpose": "Allocates and copies the update record into the live object when the type declares a nonzero size."
     },
     {
       "name": "InstallObjectPickupCallbackFromType_4E36CD",
@@ -43245,11 +43287,18 @@
       "purpose": "the exact fifteen NOP bytes separating Glyph inventory counting at 004EF6F0 from player respawn-item creation at 004EF750"
     },
     {
-      "name": "nox_xxx_playerRespawnItem_4EF750",
+      "name": "CreateAndEquipRespawnInventoryItem_4EF750",
       "address": "0x004EF750",
       "size": 116,
       "sha256": "978c0ba7abdf3cc044259de5233d4837f1f613cb502ce2d63d301ab192f276af",
-      "purpose": "create a typed object, invoke its cached initializer, apply optional modifiers, place it in inventory, clear the transient flag, and conditionally mark update data in the original observable order"
+      "purpose": "Creates a named item, calls its initializer when present, applies modifiers, and adds it to the player's inventory."
+    },
+    {
+      "name": "DispatchRespawnInventoryItemInitialization_4EF764",
+      "address": "0x004EF764",
+      "size": 18,
+      "sha256": "c511463a542595574b5c21109eb2f682b961d0482d61eb66205287452478dff4",
+      "purpose": "Calls the new item's initializer before applying modifiers or inventory placement."
     },
     {
       "name": "nox_xxx_playerRespawnItem_4EF750_padding",
@@ -56037,6 +56086,27 @@
       "direct_call_site": "0x004D2A85"
     },
     {
+      "name": "SelectWorldObjectUpdateCallback_51B18E",
+      "address": "0x0051B18E",
+      "size": 16,
+      "sha256": "f4f48414d12dd259f6bbff4d11d5222125ae861427a19797e53d903cbf40213a",
+      "purpose": "Reads the live update callback and selects the player branch using the object's class byte."
+    },
+    {
+      "name": "UpdatePlayerAndResetFrameControl_51B19E",
+      "address": "0x0051B19E",
+      "size": 42,
+      "sha256": "a8467150123e9f89e4e2d43a8fdfb96f7ccab091df94e611b8ba09f9c6fc7102",
+      "purpose": "Caches the player's update record, invokes an enabled update callback, then resets the cached player's input state."
+    },
+    {
+      "name": "DispatchNonPlayerWorldObjectUpdate_51B1C8",
+      "address": "0x0051B1C8",
+      "size": 12,
+      "sha256": "ad2fe6cf84303470aff6fbf408ca297b7a6ad9c2055196b51eb9bc2911e53028",
+      "purpose": "Runs a non-player object's update callback if updates are enabled."
+    },
+    {
       "name": "collisionMotionChecks_51B1FD",
       "address": "0x0051B1FD",
       "size": 449,
@@ -61890,21 +61960,35 @@
       "address": "0x005364E0",
       "size": 97,
       "sha256": "925768067eaeef898e02f39a4c28a64747b842169e337129c8ffc7dd626d57cc",
-      "purpose": "Original object update data parser registered for SkullUpdate. Registration rows at 005C9168."
+      "purpose": "Reads the projectile type name, copies it to the skull update record, and clears the cached projectile index."
+    },
+    {
+      "name": "CopySkullProjectileTypeNameTail_536524",
+      "address": "0x00536524",
+      "size": 14,
+      "sha256": "be9730498e76b9bf1bf6e7d029af1f5b4d455adc32977e8a56352e7f95e5a985",
+      "purpose": "The final copy loop completes the projectile name in the update record."
     },
     {
       "name": "ParsePushUpdateData_536550",
       "address": "0x00536550",
       "size": 40,
       "sha256": "e971c371b4d5d344eab031efddd1561463616798bf6ae97e232c913d1aae4a89",
-      "purpose": "Original object update data parser registered for PushUpdate. Registration rows at 005C9088."
+      "purpose": "Scans the push radius and force as binary32 values and copies the radius to its cached field."
+    },
+    {
+      "name": "CacheParsedPushRadius_536569",
+      "address": "0x00536569",
+      "size": 15,
+      "sha256": "b16d3d26203df09775ae52d9e7498c1a296b7fefdb1d8e861624cda5447b52be",
+      "purpose": "Copies the current radius to the cached radius field after scanning both arguments."
     },
     {
       "name": "ParseLoopAndDamageUpdateData_536580",
       "address": "0x00536580",
       "size": 37,
       "sha256": "611fd4eb33ea5f7e718aa2a4d420b62683ee31a367da212676907741da87a2a8",
-      "purpose": "Original object update data parser registered for LoopAndDamageUpdate. Registration rows at 005C90C8."
+      "purpose": "Scans up to three decimal fields as wrapping DWORDs in the loop-and-damage update record."
     },
     {
       "name": "ParseTriggerAndToggleUpdateData_5365B0",
@@ -61914,18 +61998,67 @@
       "purpose": "Original object update data parser registered for TriggerUpdate, ToggleUpdate. Registration rows at 005C9098, 005C90A8."
     },
     {
+      "name": "ResolveTriggerActivationSound_5365B5",
+      "address": "0x005365B5",
+      "size": 34,
+      "sha256": "b635b89cd75cb1de5d806241ff6935dc5212a2988c1b8a6cdfb89ac85e98c6c4",
+      "purpose": "Reads the first space-delimited sound name and stores the lookup result for activation."
+    },
+    {
+      "name": "ResolveTriggerDeactivationSound_5365D7",
+      "address": "0x005365D7",
+      "size": 38,
+      "sha256": "54ac2c06b1b015c170e29a74a2fc46870d0efba9b9dcf8387a16e1bb548c7c77",
+      "purpose": "Reads the next space-delimited sound name and stores the lookup result for deactivation."
+    },
+    {
       "name": "ParseLifetimeUpdateData_536600",
       "address": "0x00536600",
       "size": 29,
       "sha256": "22255e27f78c994dbc0a81227ba3fa7d5cc2ad89e2567ef8306aef6c3b2ca65b",
-      "purpose": "Original object update data parser registered for LifetimeUpdate. Registration rows at 005C9118."
+      "purpose": "Scans one signed decimal field into the DWORD lifetime value, retaining the input slot if conversion fails."
     },
     {
-      "name": "parseUpdate_536620",
+      "name": "ParseObjectUpdateCallback_536620",
       "address": "0x00536620",
       "size": 240,
       "sha256": "e3744c6b6eee80f96780d9ee448321b4afe97d68eb8024eb2774db09ea29dadc",
-      "purpose": "Selects the update callback, allocates its associated data and invokes its parser. PE32 file offset 0x136620."
+      "purpose": "Finds the case-sensitive UPDATE registration, installs its function and size, and reads parameters only when data was allocated."
+    },
+    {
+      "name": "ReadUpdateHandlerAndRawArguments_536628",
+      "address": "0x00536628",
+      "size": 29,
+      "sha256": "b15060374c9810b0ab9e5f9c101b06059bcebf2e4dee75af7e4fa0dde15ca7b8",
+      "purpose": "Reads the handler name using the four ASCII whitespace delimiters and keeps the raw argument tail."
+    },
+    {
+      "name": "FindUpdateHandlerRegistration_536645",
+      "address": "0x00536645",
+      "size": 77,
+      "sha256": "4dbd95bc0dd0372e54595e1e3e5417ab6545a9f7ca4299286ac50ee4f7aeea07",
+      "purpose": "Scans the 16-byte UPDATE rows for a byte-for-byte name match."
+    },
+    {
+      "name": "InstallTypeUpdateCallbackAndSize_5366A1",
+      "address": "0x005366A1",
+      "size": 38,
+      "sha256": "50e304255b3998f076b2e474f30f8f73a8bf12ea057ec05efc77cb249b36dd53",
+      "purpose": "Stores the registered update callback and size, keeping any old data pointer when the size is zero."
+    },
+    {
+      "name": "AllocateTypeUpdateParameters_5366C7",
+      "address": "0x005366C7",
+      "size": 26,
+      "sha256": "0030468b1ddca43723280e3a53e46846585cf7a730f1cc80479864bfabb9416d",
+      "purpose": "Allocates a zeroed update record of the declared size and stores its address on the type."
+    },
+    {
+      "name": "ParseRegisteredUpdateParameters_5366E1",
+      "address": "0x005366E1",
+      "size": 26,
+      "sha256": "fdaf9d1421816cc708770e59a3df27eb5d49759e0c1021362bca6260a2729f59",
+      "purpose": "Calls the selected update parameter parser with the raw text and allocated record."
     },
     {
       "name": "ParseObjectPickupCallback_536710",
@@ -62019,11 +62152,25 @@
       "purpose": "Returns success from the CREATE attribute with or without a matching name."
     },
     {
-      "name": "object_direction_init_parser_5368C0",
+      "name": "ParseDirectionInitComponents_5368C0",
       "address": "0x005368C0",
       "size": 65,
       "sha256": "0a6b5b20da51946cf20203fe1c2bd26d2badab96f5feccfaa551f79054b095b2",
-      "purpose": "load the eight-byte init-data record, tokenize the mutable definition string twice with two distinct exact space delimiters, convert each token with atoi, store the first signed dword before parsing and storing the second, and return canonical one"
+      "purpose": "Reads the first two space-delimited direction or skull init arguments with the original atoi conversion."
+    },
+    {
+      "name": "ParseAndStoreDirectionInitX_5368C9",
+      "address": "0x005368C9",
+      "size": 32,
+      "sha256": "064611641d130f4071c84d667eb9576c00f549d7428f81017889dabf8d6a1ca7",
+      "purpose": "Reads the first space-delimited token and writes its atoi result into the first component."
+    },
+    {
+      "name": "ParseAndStoreDirectionInitY_5368E9",
+      "address": "0x005368E9",
+      "size": 24,
+      "sha256": "f30ebfa977021a777b64a74cdac92b3cdabd90b3fd7622ab6676617ce7324f47",
+      "purpose": "Reads the second space-delimited token and writes its atoi result into the second component."
     },
     {
       "name": "object_direction_init_parser_5368C0_padding",
@@ -62033,11 +62180,11 @@
       "purpose": "the exact fifteen NOP bytes separating the shared SkullInit and DirectionInit parser from the next parser at 00536910"
     },
     {
-      "name": "object_break_init_parser_536910",
+      "name": "StoreBreakInitDefaultStatus_536910",
       "address": "0x00536910",
       "size": 17,
       "sha256": "764ec70fc00259042b9b47825433269b474188e352c26300d5706172bbc4c911",
-      "purpose": "ignore the definition text, store exact dword 2 to original ObjectType offset 36 through the second argument, and return canonical one"
+      "purpose": "Stores status 2 on the type if called directly. The original zero-size BreakInit registration bypasses this parser."
     },
     {
       "name": "object_break_init_parser_536910_padding",
@@ -62047,11 +62194,46 @@
       "purpose": "the exact fifteen NOP bytes separating the BreakInit parser from the parser beginning at 00536930"
     },
     {
-      "name": "parseInit_536930",
+      "name": "ParseObjectInitCallback_536930",
       "address": "0x00536930",
       "size": 240,
       "sha256": "5caea04d04bd4cfbc21ab34d42a23f8786f7dd5f4c7fbc671fb7ca0a96c34277",
-      "purpose": "Stores the init callback and bypasses allocation and the data parser when its size is zero. PE32 file offset 0x136930."
+      "purpose": "Finds the case-sensitive INIT registration, installs its function and size, and reads parameters only when data was allocated."
+    },
+    {
+      "name": "ReadInitHandlerAndRawArguments_536938",
+      "address": "0x00536938",
+      "size": 29,
+      "sha256": "ab9acc16d570a651f3760312bda9c318cfea62a4601299e68a01a88517f230ac",
+      "purpose": "Reads the handler name using the four ASCII whitespace delimiters and keeps the raw argument tail."
+    },
+    {
+      "name": "FindInitHandlerRegistration_536955",
+      "address": "0x00536955",
+      "size": 77,
+      "sha256": "ab207dc097b210ce3829de4efe4d2f418fc08d4a0a2272262d53ebd5311995d6",
+      "purpose": "Scans the 16-byte INIT rows for a byte-for-byte name match."
+    },
+    {
+      "name": "InstallTypeInitCallbackAndSize_5369B1",
+      "address": "0x005369B1",
+      "size": 38,
+      "sha256": "b183785252953c835bc5c2659c34193231645dc35dc02150e7a66bd121190614",
+      "purpose": "Stores the registered initializer and size, keeping any old data pointer when the size is zero."
+    },
+    {
+      "name": "AllocateTypeInitParameters_5369D7",
+      "address": "0x005369D7",
+      "size": 26,
+      "sha256": "3f88fe7eccf13c573416c6584349e3ffa5fa6f6599ec1428d5fd607083a9145f",
+      "purpose": "Allocates a zeroed initializer record of the declared size and stores its address on the type."
+    },
+    {
+      "name": "ParseRegisteredInitParameters_5369F1",
+      "address": "0x005369F1",
+      "size": 26,
+      "sha256": "de1900ee19fbfe14afb658b17cdb9f57169df0817a43eb08e56d91b954e8d1da",
+      "purpose": "Calls the selected initializer parameter parser with the raw text and the owning type."
     },
     {
       "name": "ParseObjectDropCallback_536A20",
@@ -84093,6 +84275,13 @@
       "size": 57,
       "sha256": "0e74cac94be2d28028fec517128521d789cd02b16e8d24ef37f69b118efe5ba0",
       "purpose": "Continues the world object collision traversal and selects its next object list when the current list is exhausted."
+    },
+    {
+      "name": "DispatchActiveMissileUpdate_51B3D3",
+      "address": "0x0051B3D3",
+      "size": 23,
+      "sha256": "1388258b75cc88a8d3e1ef2e4a22d0849332a314bb4efeb4850dcdc13b97168f",
+      "purpose": "Skips the disabled or destroyed missile and otherwise invokes its live update callback when present."
     },
     {
       "name": "FinishSuccessfulInventoryCommand_51CE44",

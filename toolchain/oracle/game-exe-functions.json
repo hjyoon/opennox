@@ -9854,13 +9854,6 @@
       "purpose": "Scans unsuppressed key-release events for console macro dispatch while the chat input is closed and game HUD is shown."
     },
     {
-      "name": "keyboardMacroScanCodeJumpTable_4370D4",
-      "address": "0x004370D4",
-      "size": 38,
-      "sha256": "c37d8bc2ef48c9075d8653dea8d61476b061e86a8ca9c795de6aa0ab23c14fde",
-      "purpose": "Maps the original F1 through F12 scan codes to macro dispatch and excludes other codes within the scan range."
-    },
-    {
       "name": "syncClientHUDVisibility_437100",
       "address": "0x00437100",
       "size": 126,
@@ -27571,13 +27564,6 @@
       "size": 22,
       "sha256": "5b307bef699b37aca611469b2d45ebffe2500d1dd9dd4ac1878b92f808024b54",
       "purpose": "Squares both viewer-relative coordinates, sums their squares in x87, stores the sum as binary32, and uses 00419A70 for the signed ordering key. PE32 file offset 0x97947."
-    },
-    {
-      "name": "sightBoxSideJumpTable_497B50",
-      "address": "0x00497B50",
-      "size": 40,
-      "sha256": "cd84a5ab2dae9a176dd1b04ab9eff9a584157c1bcf61eb776c659bbde5d6fbc8",
-      "purpose": "Ten PE32 destinations indexed by the box side classification minus one. PE32 file offset 0x97B50."
     },
     {
       "name": "boxSidesFacingPoint_497B80",
@@ -81639,6 +81625,13 @@
       "tail_jump_site": "0x0051BD3E"
     },
     {
+      "name": "restoreCRTX87ControlWordAndReturn_56A11E",
+      "address": "0x0056A11E",
+      "size": 13,
+      "sha256": "b0971b5d2cb4945dc056293d2dac8d989fc1d1488b22edb4125e67fdf93c85bd",
+      "purpose": "Reloads the saved x87 control word if it differs from the default, drops the saved stack word and returns to the math caller."
+    },
+    {
       "name": "extractCRTX87ResultExponent_56A155",
       "address": "0x0056A155",
       "size": 20,
@@ -105551,6 +105544,30 @@
       "size": 3,
       "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
       "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "keyboardMacroScanCodeJumpTable_4370D4",
+      "address": "0x004370D4",
+      "size": 8,
+      "sha256": "31e1d208e51804a0ff71cb37939d6abdab75dfd7601b327efd2ee8731b340a00",
+      "purpose": "Two checked destinations for evaluating or advancing past a keyboard macro scan code.",
+      "executable_section": true
+    },
+    {
+      "name": "keyboardMacroScanCodeSelectors_4370DC",
+      "address": "0x004370DC",
+      "size": 30,
+      "sha256": "910e48f361b839faa882b887cb91c1d57d8162f6b2365e5df1e441b301f7957e",
+      "purpose": "Selects the macro branch for F1 through F12 and the advance branch for the other guarded codes.",
+      "executable_section": true
+    },
+    {
+      "name": "sightBoxSideJumpTable_497B50",
+      "address": "0x00497B50",
+      "size": 40,
+      "sha256": "cd84a5ab2dae9a176dd1b04ab9eff9a584157c1bcf61eb776c659bbde5d6fbc8",
+      "purpose": "Ten checked destinations for the original box-occluder side mask after decrementing the index.",
       "executable_section": true
     }
   ],

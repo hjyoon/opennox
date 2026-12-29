@@ -996,6 +996,7 @@ class EntrySearch:
         self.entries = defaultdict(lambda: defaultdict(set))
         self.names = defaultdict(list)
         self.code = []
+        self.decoded_instructions = {}
         self.executable_data = []
         self.sealed_tables = {}
         self.sealed_readonly_data = {}
@@ -1017,6 +1018,7 @@ class EntrySearch:
         self.vqa_buffer_allocator_calls = set()
         self.callback_stores = {}
         self.jumps = defaultdict(set)
+        self.conditional_jumps = defaultdict(set)
         self.internal_jump_joins = defaultdict(set)
         self.mapped_data = [
             (section.start, section.start + section.mapped_size)
@@ -1897,6 +1899,7 @@ class EntrySearch:
             if following > end or self.touches_data(va, following):
                 continue
             reached[va] = insn
+            self.decoded_instructions[va] = insn.size
             previous[following] = None if following in previous else insn
             if insn.group(CS_GRP_RET) or insn.mnemonic in ("int3", "ud2"):
                 continue
@@ -1910,10 +1913,13 @@ class EntrySearch:
                         branch_targets[dest].add(va)
                         if insn.mnemonic == "jmp":
                             local_jumps[va] = dest
-                    elif insn.mnemonic == "jmp":
+                        else:
+                            self.conditional_jumps[dest].add(va)
+                    else:
                         section = self.image.section(dest)
                         if section is not None and section.executable and not self.touches_data(dest, dest + 1):
-                            self.jumps[dest].add(va)
+                            jumps = self.jumps if insn.mnemonic == "jmp" else self.conditional_jumps
+                            jumps[dest].add(va)
                 elif insn.mnemonic == "jmp":
                     destinations = switch_destinations(self.image, insn, previous, self.sealed_tables, inside_code)
                     if dispatch := row_dispatches.get(va):
@@ -2133,11 +2139,18 @@ class EntrySearch:
             site for calls in self.reviewed_call_targets.values() for site, targets in calls.items() if len(targets) == 1
         }
         register_import_calls = self.verified_register_import_calls()
+        decoded_ranges = [(start, start + size) for start, size in self.decoded_instructions.items()]
         return {
             "entries": entries,
             "executable_section_coverage": executable_section_coverage(self.image, self.code + self.executable_data),
+            "decoded_executable_section_coverage": executable_section_coverage(
+                self.image, decoded_ranges + self.executable_data),
             "possible_tail_entries": possible_tail_entries,
             "internal_jump_joins": internal_jump_joins,
+            "undecoded_conditional_destinations": {
+                address(dest): [address(site) for site in sorted(sites)]
+                for dest, sites in sorted(self.conditional_jumps.items()) if dest not in self.decoded_instructions
+            },
             "unresolved_indirect_sites": {
                 address(site): kind for site, kind in sorted(self.indirect.items())
                 if site not in self.switches and site not in self.resolved_register_branches and site not in fixed_reviewed_calls
@@ -2212,6 +2225,9 @@ def main():
     print(f"Referenced addresses with a registered start: {len(entries) - len(unregistered)}/{len(entries)}")
     for section in report["executable_section_coverage"]:
         print(f"Verified {section['name']} bytes: {section['verified_bytes']}/{section['bytes']}")
+    for section in report["decoded_executable_section_coverage"]:
+        print(f"Decoded instruction and registered data bytes in {section['name']}: "
+              f"{section['verified_bytes']}/{section['bytes']}")
     print(f"Spatial callback addresses: {sum('spatial_callbacks' in row['references'] for row in entries)}")
     print(f"Map wall callback addresses: {sum('map_wall_callbacks' in row['references'] for row in entries)}")
     print(f"World update packet callback addresses: {sum('world_update_packet_callbacks' in row['references'] for row in entries)}")
@@ -2263,6 +2279,7 @@ def main():
     print(f"Unregistered addresses within other verified ranges: {sum(r['in_registered_range'] for r in unregistered)}")
     print(f"Verified internal jump destinations in overlapping ranges: {len(report['internal_jump_joins'])}")
     print(f"Other jump destinations requiring entry review: {len(report['possible_tail_entries'])}")
+    print(f"Conditional destinations without a decoded instruction: {len(report['undecoded_conditional_destinations'])}")
     print(f"Resolved switches: {len(report['resolved_switches'])}")
     print(f"Indirect sites without a resolved target: {len(report['unresolved_indirect_sites'])}")
 

@@ -413,6 +413,38 @@ class ExecutableSectionCoverageTest(unittest.TestCase):
             "start": "0x00402000", "end": "0x00403000", "padding_bytes_only": False,
         }])
 
+    def test_registered_code_can_contain_undecoded_instructions(self):
+        base = 0x00402000
+        code = bytes.fromhex("EB 02 31 C0 C3")  # Jump over xor eax, eax to ret.
+        manifest = {"functions": [{
+            "name": "caller", "address": finder["address"](base), "size": len(code),
+            "sha256": hashlib.sha256(code).hexdigest(),
+        }], "data": []}
+        report = finder["EntrySearch"](CodeImage(base, code), manifest).report()
+        self.assertEqual(report["executable_section_coverage"][0]["verified_bytes"], 5)
+        section = report["decoded_executable_section_coverage"][0]
+        self.assertEqual(section["verified_bytes"], 3)
+        self.assertEqual(section["gaps"][0], {
+            "start": finder["address"](base + 2), "end": finder["address"](base + 4),
+            "padding_bytes_only": False,
+        })
+
+    def test_conditional_target_is_reported_until_decoded_in_another_range(self):
+        base = 0x00402000
+        target = base + 4
+        code = bytes.fromhex("74 02 C3 90 C3")
+        caller = {"name": "caller", "address": finder["address"](base), "size": 3,
+                  "sha256": hashlib.sha256(code[:3]).hexdigest()}
+        continuation = {"name": "continuation", "address": finder["address"](target), "size": 1,
+                        "sha256": hashlib.sha256(code[4:]).hexdigest()}
+        image = CodeImage(base, code)
+        for registered in (False, True):
+            with self.subTest(registered=registered):
+                manifest = {"functions": [caller, continuation] if registered else [caller], "data": []}
+                report = finder["EntrySearch"](image, manifest).report()
+                expected = {} if registered else {finder["address"](target): [finder["address"](base)]}
+                self.assertEqual(report["undecoded_conditional_destinations"], expected)
+
     def test_alignment_uses_complete_identity_instructions(self):
         base = 0x00402000
         padding = bytes.fromhex("90 8B FF 8D 49 00 CC 8D 64 24 00 8D A4 24 00 00 00 00")

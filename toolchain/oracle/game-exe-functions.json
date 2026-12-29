@@ -15005,6 +15005,41 @@
       "purpose": "Builds the chapter beginning and loss keys, writes the image, text, narration and music slots, and returns the stored credits text."
     },
     {
+      "name": "BriefingClassName_44E45E",
+      "address": "0x0044E45E",
+      "size": 24,
+      "sha256": "a6788b5462b1853926266a372716e5adb0eae8cfeac2b85d67bc2ce8475d9572",
+      "purpose": "Read the indexed class name from the original pointer table and use it to format the chapter-start resource key."
+    },
+    {
+      "name": "LoadChapterStartArtwork_44E476",
+      "address": "0x0044E476",
+      "size": 49,
+      "sha256": "eebb2dedfe10e5c69eef3f501d1f3fbfe08d01fc7ca41a5cb21e8877d40f9e7b",
+      "purpose": "Compute the chapter record index, load its opening image, and prepare the text lookup with the narration output slot."
+    },
+    {
+      "name": "LoadBriefingTextAndVoice_44E4A7",
+      "address": "0x0044E4A7",
+      "size": 11,
+      "sha256": "ec718ee098db2ee3f4393740bfed9bd800bcf5c2858ded0b0dc863ad62ed061b",
+      "purpose": "Look up the chapter text, write the narration pointer through the supplied slot, and store the returned text pointer."
+    },
+    {
+      "name": "LoadChapterLossResources_44E4B2",
+      "address": "0x0044E4B2",
+      "size": 73,
+      "sha256": "d44e4e0f1b12dd1a766ddd799bca80ec2c6f736088db62e59628acd782ef01d9",
+      "purpose": "Reload the live class name, set the opening track record, and look up the loss art, text, and narration for the same chapter."
+    },
+    {
+      "name": "LoadCreditsArtworkAndText_44E521",
+      "address": "0x0044E521",
+      "size": 48,
+      "sha256": "771aebafff801ec3719a5f1a4be7340a62adf494f1d31fb0c2b1b2895e40c1d9",
+      "purpose": "Load the credits image and resolve the localized credits string and its auxiliary slot before saving both values."
+    },
+    {
       "name": "createBriefingWindow_44E560",
       "address": "0x0044E560",
       "size": 208,
@@ -15028,6 +15063,34 @@
       "size": 437,
       "sha256": "5f89f20343935234e0b8760db2d4e9767b841e53cd366dd5509d9a619d7bb568",
       "purpose": "draws the briefing and subtracts the full start tick before testing the strict 15000 ms gameplay threshold"
+    },
+    {
+      "name": "FinishClientBriefingAfterDraw_44E7A0",
+      "address": "0x0044E7A0",
+      "size": 51,
+      "sha256": "3821c86e0b4a4bb88fa1aa3ebb9ca50a4f27cf2558e4390d18be9b098b0dba4e",
+      "purpose": "After restoring clipping, compare the integer scroll position and dialog readiness, and wait while dialog audio is active."
+    },
+    {
+      "name": "BriefingCompletionPage_44E7D3",
+      "address": "0x0044E7D3",
+      "size": 60,
+      "sha256": "38b9a15b5fd3a57682bfa7e8dfe297720762fbb4fb03e33c8aabec45873d02ce",
+      "purpose": "Subtract the stored 64-bit clock, require more than fifteen seconds, and reload the live page flags before checking score or instruction readiness."
+    },
+    {
+      "name": "PlayPendingQuestStageBriefingCue_44E80F",
+      "address": "0x0044E80F",
+      "size": 28,
+      "sha256": "ec596657de63f9ee5df06025fac8cd2f383b483ec9ee4ba207d60a351a4c38d6",
+      "purpose": "Emit the indicated end cue at volume one hundred if the stage page is active and its cue flag is set."
+    },
+    {
+      "name": "CloseFinishedBriefingAndAdvanceScreen_44E82B",
+      "address": "0x0044E82B",
+      "size": 114,
+      "sha256": "1396a80281f8bd9e8f6f2461551624c26a909c6221b65aa390ff2bc8cedf684c",
+      "purpose": "Stop briefing playback, then begin the fade for a non-campaign page or open the campaign save window once and replace the draw callback."
     },
     {
       "name": "BriefingScrollStep_44E8B0",
@@ -15173,6 +15236,41 @@
       "size": 1016,
       "sha256": "bde9babd8ad264843972a349ff3b1b56d56a3c05671caba14dc02480ddf6cfa4",
       "purpose": "prepares the briefing art, text and narration and stores the full playback start tick at 00450525 and 0045052A"
+    },
+    {
+      "name": "LayoutClientBriefingText_450405",
+      "address": "0x00450405",
+      "size": 133,
+      "sha256": "08beac7bb0727f33f0eac648006f0571cdf407f8991a85292006683369a243db",
+      "purpose": "Measure to a width of four hundred eighty, resize and reread the text window, and calculate either the centered text position or the credits scroll limits."
+    },
+    {
+      "name": "MarkChapterBriefingSeen_4504AE",
+      "address": "0x004504AE",
+      "size": 33,
+      "sha256": "d271374c6e91de009cc268dbbd7b539ed5bdf53ac7a5c50e5d0731f693e31af4",
+      "purpose": "Read the per-player chapter entry and mark it seen while enabling narration when it is first opened."
+    },
+    {
+      "name": "OpenSaveWindowForPreviouslySeenBriefing_4504CF",
+      "address": "0x004504CF",
+      "size": 45,
+      "sha256": "c98ba295c5a8877990f5bd2baa399dd36af6b69717bda6df53a686f87eb0e005",
+      "purpose": "Release capture and open the save window before clearing the input callback when the chapter entry was already seen."
+    },
+    {
+      "name": "BeginBriefingMusicOverride_45050E",
+      "address": "0x0045050E",
+      "size": 11,
+      "sha256": "55fcdbea4ca74164ff6c23d2c3e6f45a76e7dffdc30acf9507329f5f56cd5260",
+      "purpose": "Pass the selected briefing track and override duration to the original audio control function."
+    },
+    {
+      "name": "StartBriefingPlaybackTimer_450519",
+      "address": "0x00450519",
+      "size": 23,
+      "sha256": "b9c784546f9fd47508875d7d307c49f741c75b9357297ba54b03e00c58be6a60",
+      "purpose": "Read the platform milliseconds and store the low and high halves of the briefing start timestamp."
     },
     {
       "name": "BriefingScreenActive_450560",
@@ -95785,6 +95883,13 @@
     }
   ],
   "data": [
+    {
+      "name": "briefingClassNames_5A5040",
+      "address": "0x005A5040",
+      "size": 12,
+      "sha256": "b0ea12a16d4b58c1c2d97dcc5115340e16dfc794c48ac3bdf3dc80afd9660c41",
+      "purpose": "Three PE32 class-name pointers read for chapter start and loss keys, ordered Warrior, Wizard, and Conjurer."
+    },
     {
       "name": "initialNXZEncoderCodewords_5D38C8",
       "address": "0x005D38C8",

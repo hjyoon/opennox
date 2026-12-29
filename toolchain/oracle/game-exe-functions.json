@@ -42764,6 +42764,34 @@
       "purpose": "Original registered default damage handler, from damage admission and mitigation through hit sound and final health reduction."
     },
     {
+      "name": "ApplyShockRetaliationBeforeIncomingDamage_4E0C9E",
+      "address": "0x004E0C9E",
+      "size": 130,
+      "sha256": "e01a57018d191030f42695b681d1ea2ac25ad57a1f2ed5e71fe31ce286ff3f7e",
+      "purpose": "Checks the Shock buff and qualifying attacker, then queues the shock sound, removes the buff, delivers electric retaliation and sets the player attacker's zap state."
+    },
+    {
+      "name": "RecordDamageOriginAndApplyHitEffects_4E0E8F",
+      "address": "0x004E0E8F",
+      "size": 360,
+      "sha256": "3ecfb0a5ca450a97ddb7655fe9680926949c5f0005eff272999220ddcdd5107b",
+      "purpose": "Selects the hit origin, records weapon or attack attribution, removes invisibility when applicable, and applies equipped defense and weapon pre-damage effects in order."
+    },
+    {
+      "name": "SelectAndPlayWorldDamageSound_4E0FF7",
+      "address": "0x004E0FF7",
+      "size": 109,
+      "sha256": "7c56bddddf802323399172e98f6dc38ea782b294c71420a3274d1949b8012430",
+      "purpose": "Applies sound suppression for an item hitting itself or a monster with a dedicated hit sound, then calls the receiver's damage sound or the default sound."
+    },
+    {
+      "name": "FinishWorldDamageAfterHitEffects_4E1131",
+      "address": "0x004E1131",
+      "size": 246,
+      "sha256": "9515d40d4e4fad556d91ea6c0df8333ca578a48b3c4347f8bba8800a1a6057ca",
+      "purpose": "Processes FlagBall release and live recoil gates, applies the field guide modifier and monster hit latch, then checks Shield and commits remaining damage."
+    },
+    {
       "name": "DispatchShockRetaliationDamage_4E0CE3",
       "address": "0x004E0CE3",
       "size": 46,
@@ -52415,6 +52443,13 @@
       "size": 206,
       "sha256": "81f08ce9d76f2d4ae0229f80c1dd93370b3ed55011c84fc5f5e92bd7db12fabe",
       "purpose": "Checks cleanup and descriptor state, allocates an object event and notifies hearing before linking the event at 0075ABE8. PE32 file offset 0x101960."
+    },
+    {
+      "name": "LinkQueuedObjectSoundAtHead_501A1D",
+      "address": "0x00501A1D",
+      "size": 17,
+      "sha256": "c5b3391d16802fb283836912fcf80938b2416452c8ef9b2eeadf0d446358490d",
+      "purpose": "Stores the previous list head in the prepared event and publishes the event as the new queue head after the hearing notification."
     },
     {
       "name": "enqueuePositionAudio_501A30",
@@ -77053,6 +77088,20 @@
       "purpose": "Unchanged complete original body in bounded NPC IMPALE/LAVA and fractional carry context.704carry+624environment contexts under four FP controls; actual startup0xe3f. Original arithmetic, binary32 stores, FISTP, Quest scalar and action getters execute; six declared buff/mode/type/facing/armor/DefaultDamage services excluded. All504 historical numeric environment leaves independently replayed. No full service effects, allotherdamagebranches, whole nonfinite/FPUstatus/gameplay or overall100 claim."
     },
     {
+      "name": "ClearPlayerLastHitKindBeforeDamage_4E18C4",
+      "address": "0x004E18C4",
+      "size": 8,
+      "sha256": "40c2c1b5d39293dcabf1a5e70ebaba04efeedb772a61c930baa2728b585c12df",
+      "purpose": "Clears LastHitKind in the player's update record before the shared possession and Reflect checks."
+    },
+    {
+      "name": "ClearMonsterLastHitKindBeforeDamage_4E18D1",
+      "address": "0x004E18D1",
+      "size": 6,
+      "sha256": "2e042c59ff3caa96597d35809b82a087e893886916f8c2f1320090834289a2d6",
+      "purpose": "Clears LastHitKind in the monster update record before the shared possession and Reflect checks."
+    },
+    {
       "name": "original_complete_player_damage_carry_4e20f0",
       "address": "0x004E20F0",
       "size": 131,
@@ -78053,6 +78102,13 @@
       "size": 70,
       "sha256": "6ef684dc9d9f50f2e0410665d23e69507ee32028c881408d19adadf0bf421cdc",
       "purpose": "Applies the Quest multiplier and original conversion before preserving a minimum of one for a positive working amount."
+    },
+    {
+      "name": "ScaleAndClampFinalQuestDamage_4E2052",
+      "address": "0x004E2052",
+      "size": 49,
+      "sha256": "1c82dd32bf91fab4d5639e2cc4798b77c9679694b49aec4b2730dc96e3bb1593",
+      "purpose": "Multiplies the signed final damage by the Quest factor, spills to binary32, truncates toward zero and preserves a minimum of one for positive input."
     },
     {
       "name": "applyFinalPlayerDamageToUnit_4E2087",

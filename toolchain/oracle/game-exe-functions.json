@@ -14358,6 +14358,13 @@
       "purpose": "Loads the frame count, frame delay and playback kind into the 16-byte animated draw record before resolving the frame array."
     },
     {
+      "name": "ReadAnimatedSpriteFrameCountDelayAndPlayback_44B3B1",
+      "address": "0x0044B3B1",
+      "size": 71,
+      "sha256": "d0247e89e29a7181cbb28265502c4293c82a669f004899567daf99aedeaa21d6",
+      "purpose": "Reads the frame-count and delay bytes and resolves the counted, NUL-terminated playback name."
+    },
+    {
       "name": "parseDrawAnimationKind_44B4C0",
       "address": "0x0044B4C0",
       "size": 159,
@@ -14377,6 +14384,13 @@
       "size": 420,
       "sha256": "ac4e455bc7eb24a6d997fab8583fde109649a3d500efd298374940a6b141f133",
       "purpose": "Reads named player animation states and equipment layers as C strings, installs frame data in the selected slots and publishes the draw callback at the END tag."
+    },
+    {
+      "name": "SelectNamedPlayerDrawStateAndReadHeader_44B762",
+      "address": "0x0044B762",
+      "size": 41,
+      "sha256": "1bf57b0d306c7ee1248854c06c13b5ab8748d0c04859ee92879ecd5a0fef50af",
+      "purpose": "Terminates the state name, looks up its player animation index and reads the vector header in the selected 264-byte state record."
     },
     {
       "name": "readAnimationVectorHeader_44B8B0",
@@ -14431,6 +14445,13 @@
       "purpose": "Skips the center slot, allocates eight direction arrays and resolves each frame from a bag index or a NUL-terminated external filename."
     },
     {
+      "name": "ReadAndResolveFacingAnimationImage_44BCAC",
+      "address": "0x0044BCAC",
+      "size": 117,
+      "sha256": "4536eec175f4ecb3fa3b202a7ec51574fb106e5d33e4eae8d23a61f99e1c73d6",
+      "purpose": "Reads a sprite bag index or the external image type and counted name, resolves it, and stores the image in the current facing array."
+    },
+    {
       "name": "ParseMaidenDrawData_44BD60",
       "address": "0x0044BD60",
       "size": 33,
@@ -14443,6 +14464,13 @@
       "size": 243,
       "sha256": "74168302d09b42e766a45340b3e3f9e5111e0fc7d69ec0f57072ff6d18b3d4e0",
       "purpose": "the exact PE32 AnimateStateDraw parser that allocates 0x94 bytes, selects state bits 2 then 4 then 8, indexes 48-byte vectors, and installs draw kind 2"
+    },
+    {
+      "name": "SelectTaggedAnimationStateVector_44BE05",
+      "address": "0x0044BE05",
+      "size": 57,
+      "sha256": "eccd2b922024a6d306cb0d139eae4b8fc0e3c9c2dc424e66c1027c8825dc555a",
+      "purpose": "Consumes the second selector, chooses the 48-byte vector in bit order 2, 4, 8 and places its address in EDI for the frame header."
     },
     {
       "name": "nox_things_animate_state_draw_parse_44BD90_padding_44BE83",
@@ -24084,6 +24112,13 @@
       "direct_call_site": "0x004AEEC1"
     },
     {
+      "name": "CountOpaqueSpriteRunPixels_4AF6F5",
+      "address": "0x004AF6F5",
+      "size": 83,
+      "sha256": "dc1a3dc0ce44e07ff5a9c0b37ff2ac65a3adfabb31fb0042e091c0be966babd8",
+      "purpose": "Walks each source sprite row, dispatches the low nibble of the run code, and counts visible indexed and word pixels before sampling."
+    },
+    {
       "name": "VisitSampledIndexedSpritePixel_4AF7C0",
       "address": "0x004AF7C0",
       "size": 2,
@@ -24904,6 +24939,13 @@
       "sha256": "4cd68e4e7dd1f52b48861e46d9c2de487c8be70159608f70eb97d80a09d5425b",
       "purpose": "Renders the prepared plasma paths with their line colors and halo.",
       "direct_call_site": "0x004BAB18"
+    },
+    {
+      "name": "InitializePlasmaPathColorsAndMotion_4BA245",
+      "address": "0x004BA245",
+      "size": 183,
+      "sha256": "03c1cf3c6296fc7f95c38132c57414cadec5b92d1469a5301d6729725612d0b7",
+      "purpose": "Packs the three lane colors, sets the halo properties, clears lane phases and motion fields of 90 path points, and sets the initialization flag."
     },
     {
       "name": "PreparePlasmaPaths_4BA670",
@@ -30418,6 +30460,13 @@
       "purpose": "Projects the initial endpoint with the viewport origins and sign-extended height words. Selects and saves the direction entry addresses at 005B6658 using a 64-byte frame stride. Multiplies each component by negative twelve and stores binary32 before 00419A70. PE32 file offset 0x095D61."
     },
     {
+      "name": "CacheLineTrailDirectionAndProjectFirstPoint_495DA7",
+      "address": "0x00495DA7",
+      "size": 74,
+      "sha256": "43bbda573e064056f0882a0a1375cbb8d1148d5a232ef27eb188dd43c1089896",
+      "purpose": "Saves the direction table component addresses for subsequent trail segments and truncates the initial projected X and Y offsets."
+    },
+    {
       "name": "drawLineTrailSegments_495E07",
       "address": "0x00495E07",
       "size": 220,
@@ -34484,6 +34533,13 @@
       "purpose": "Caches the drawable types, selects both palette words, moves using the legacy distance lookup, and draws and fades the orb after the viewport check. PE32 file offset 0x0B6B80."
     },
     {
+      "name": "SelectGlowOrbCoreAndTrailPalette_4B6C00",
+      "address": "0x004B6C00",
+      "size": 132,
+      "sha256": "8f447289f1327cb7368fae7e7ce31f0b1c47e0e24df070984be8bcb2ea1331e9",
+      "purpose": "Reads the live drawable type and selects the paired palette DWORDs for the orb core and trail."
+    },
+    {
       "name": "drawMovingGlowOrb_4B6E20",
       "address": "0x004B6E20",
       "size": 21,
@@ -37380,6 +37436,13 @@
       "size": 678,
       "sha256": "341744b25d11582c836959e4f107aba8c3df360e7bb03bec68051e356084226d",
       "purpose": "Rolls the chance, resolves full network codes when needed, samples each spawn axis after its jitter, and initializes the orb's destination, speed and glow. PE32 file offset 0x0CD150."
+    },
+    {
+      "name": "AllocateAndInitializeCharmRayOrb_4CD397",
+      "address": "0x004CD397",
+      "size": 95,
+      "sha256": "8e4dbc100ec26e881f4a2809a8a87a2ce11f7e8b856f7282f76553f781099362",
+      "purpose": "Allocates the Charm ray drawable at the sampled point and writes its destination and two random motion bytes after successful allocation."
     },
     {
       "name": "updateCharmRay_4CD400",
@@ -79306,6 +79369,13 @@
       "size": 400,
       "sha256": "8b990a74b1546611e9fa56608f562ec1e21b2de1a2ea4056ad449dd7ba16cc4d",
       "purpose": "AnimateDraw body at PE32 offset 0x0BBD60, including signed frame gates, random selection, pending sprite removal and the animation kind read after drawing."
+    },
+    {
+      "name": "WrapAndDrawLoopingAnimationFrame_4BBDEB",
+      "address": "0x004BBDEB",
+      "size": 65,
+      "sha256": "1287b9319d53aec704ffb5357e5f4ba94ce6626f541f5630ff12aac6027fd991",
+      "purpose": "Wraps a signed frame index at the frame count, draws with world lighting, and clears alpha according to the live animation kind."
     },
     {
       "name": "drawConditionalAnimation_4BC930",

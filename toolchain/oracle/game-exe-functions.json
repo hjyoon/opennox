@@ -74046,14 +74046,14 @@
       "address": "0x0055A7FE",
       "size": 52,
       "sha256": "1b6e662c214c8afa8b3ab12409ca7e9afebc7d5b844be2c545a931034af70d4c",
-      "purpose": "Reads the optional buffer callback and uses the built-in allocator to create and initialize a context when none is supplied."
+      "purpose": "Reads the optional buffer callback, reserves the decoder through the built-in allocator when none is supplied and sends operation 4 for the returned address."
     },
     {
       "name": "allocateVQADecoderWithSettingsBufferHandler_55A832",
       "address": "0x0055A832",
       "size": 27,
       "sha256": "024b4e7c4d4dcd2e58e3047ca4b91cf19f0a84bcda5669ae2d3e805b30ceae17",
-      "purpose": "Uses the settings callback to allocate the decoder context and initialize the reserved memory."
+      "purpose": "Uses the settings callback to allocate a decoder context, then sends the existing address and size to operation 4 before clearing the context."
     },
     {
       "name": "copyVQADecoderSettingsAndDefaultAllocator_55A84D",
@@ -75282,12 +75282,40 @@
       "direct_call_site": "0x0055AAC5"
     },
     {
+      "name": "allocateVQALINFChunkBuffer_55E49E",
+      "address": "0x0055E49E",
+      "size": 3,
+      "sha256": "9b2c8dce38fce6831eb0d986a684f0cc66ada6a61de6af7e5e48e163ae95b334",
+      "purpose": "Calls the original decoder allocator with operation 2 to reserve storage for the LINF chunk payload. The success path passes the allocation to operation 4."
+    },
+    {
       "name": "ReadVQAMFCIChunks_55E5B0",
       "address": "0x0055E5B0",
       "size": 612,
       "sha256": "43c99c71042d1ac278e917bdb04cd87a5ca861ca72c9a687a2399afba8d82a94",
       "purpose": "Reads the MFCH, MFCD, and MFCT records of the VQA MFCI block.",
       "direct_call_site": "0x0055AB52"
+    },
+    {
+      "name": "allocateVQAMFCIEightByteEntries_55E64C",
+      "address": "0x0055E64C",
+      "size": 3,
+      "sha256": "9b2c8dce38fce6831eb0d986a684f0cc66ada6a61de6af7e5e48e163ae95b334",
+      "purpose": "Calls the original decoder allocator with operation 2 to reserve storage for the MFCI table with eight bytes per entry. The success path passes the allocation to operation 4."
+    },
+    {
+      "name": "allocateVQAMFCISixteenByteEntries_55E707",
+      "address": "0x0055E707",
+      "size": 3,
+      "sha256": "9b2c8dce38fce6831eb0d986a684f0cc66ada6a61de6af7e5e48e163ae95b334",
+      "purpose": "Calls the original decoder allocator with operation 2 to reserve storage for the MFCI table with sixteen bytes per entry. The success path passes the allocation to operation 4."
+    },
+    {
+      "name": "allocateVQAMFCIFourByteEntries_55E7C1",
+      "address": "0x0055E7C1",
+      "size": 3,
+      "sha256": "9b2c8dce38fce6831eb0d986a684f0cc66ada6a61de6af7e5e48e163ae95b334",
+      "purpose": "Calls the original decoder allocator with operation 2 to reserve storage for the MFCI table with four bytes per entry. The success path passes the allocation to operation 4."
     },
     {
       "name": "ReadVQAMSCIChunks_55E8B0",
@@ -75298,6 +75326,20 @@
       "direct_call_site": "0x0055AB3C"
     },
     {
+      "name": "allocateVQAMSCIChunkBuffer_55E94B",
+      "address": "0x0055E94B",
+      "size": 3,
+      "sha256": "9b2c8dce38fce6831eb0d986a684f0cc66ada6a61de6af7e5e48e163ae95b334",
+      "purpose": "Calls the original decoder allocator with operation 2 to reserve storage for the MSCI chunk payload. The success path passes the allocation to operation 4."
+    },
+    {
+      "name": "allocateVQAMSCIFourByteEntries_55EA05",
+      "address": "0x0055EA05",
+      "size": 3,
+      "sha256": "9b2c8dce38fce6831eb0d986a684f0cc66ada6a61de6af7e5e48e163ae95b334",
+      "purpose": "Calls the original decoder allocator with operation 2 to reserve storage for the MSCI table with four bytes per entry. The success path passes the allocation to operation 4."
+    },
+    {
       "name": "ReadVQACINFChunks_55EE60",
       "address": "0x0055EE60",
       "size": 341,
@@ -75306,12 +75348,26 @@
       "direct_call_site": "0x0055AA04"
     },
     {
+      "name": "allocateVQACINFTwoByteEntries_55EF0C",
+      "address": "0x0055EF0C",
+      "size": 3,
+      "sha256": "9b2c8dce38fce6831eb0d986a684f0cc66ada6a61de6af7e5e48e163ae95b334",
+      "purpose": "Calls the original decoder allocator with operation 2 to reserve storage for the CINF table with two bytes per entry. The success path passes the allocation to operation 4."
+    },
+    {
       "name": "ReadVQAPINFChunks_55F020",
       "address": "0x0055F020",
       "size": 326,
       "sha256": "d73ad7a6c0a48776e61b81b3d7758d223b1276d3fc63f859ea92825c28c456b5",
       "purpose": "Reads the PINH and PIND records and publishes the corresponding VQA metadata table.",
       "direct_call_site": "0x0055AADB"
+    },
+    {
+      "name": "allocateVQAPINFChunkBuffer_55F0BD",
+      "address": "0x0055F0BD",
+      "size": 3,
+      "sha256": "9b2c8dce38fce6831eb0d986a684f0cc66ada6a61de6af7e5e48e163ae95b334",
+      "purpose": "Calls the original decoder allocator with operation 2 to reserve storage for the PINF chunk payload. The success path passes the allocation to operation 4."
     },
     {
       "name": "ReadVQAFINFFrameOffsets_55F1D0",
@@ -75623,12 +75679,40 @@
       "direct_call_site": "0x0055E7F8"
     },
     {
+      "name": "allocateVQAMFCWorkBuffer_55EB24",
+      "address": "0x0055EB24",
+      "size": 3,
+      "sha256": "9b2c8dce38fce6831eb0d986a684f0cc66ada6a61de6af7e5e48e163ae95b334",
+      "purpose": "Calls the original decoder allocator with operation 2 to reserve storage for the first MFC decompression work buffer. The success path passes the allocation to operation 4."
+    },
+    {
+      "name": "allocateVQAMFCSecondaryWorkBuffer_55EB66",
+      "address": "0x0055EB66",
+      "size": 3,
+      "sha256": "9b2c8dce38fce6831eb0d986a684f0cc66ada6a61de6af7e5e48e163ae95b334",
+      "purpose": "Calls the original decoder allocator with operation 2 to reserve storage for the second MFC decompression work buffer. The success path passes the allocation to operation 4."
+    },
+    {
       "name": "AllocateVQAMSCFrameWorkBuffers_55ECE0",
       "address": "0x0055ECE0",
       "size": 240,
       "sha256": "cc97eef2bdf19af8b5cadb2ad87b4ea409c2a2e6aab434f48e2183479fafdf6e",
       "purpose": "Allocates frame work buffers using the selected MSC descriptor and the original frame buffer count.",
       "direct_call_site": "0x0055EA3C"
+    },
+    {
+      "name": "allocateVQAMSCWorkBuffer_55ED30",
+      "address": "0x0055ED30",
+      "size": 3,
+      "sha256": "9b2c8dce38fce6831eb0d986a684f0cc66ada6a61de6af7e5e48e163ae95b334",
+      "purpose": "Calls the original decoder allocator with operation 2 to reserve storage for the first MSC decompression work buffer. The success path passes the allocation to operation 4."
+    },
+    {
+      "name": "allocateVQAMSCSecondaryWorkBuffer_55ED72",
+      "address": "0x0055ED72",
+      "size": 3,
+      "sha256": "9b2c8dce38fce6831eb0d986a684f0cc66ada6a61de6af7e5e48e163ae95b334",
+      "purpose": "Calls the original decoder allocator with operation 2 to reserve storage for the second MSC decompression work buffer. The success path passes the allocation to operation 4."
     },
     {
       "name": "FindVQACINDFrameRange_55EDD0",

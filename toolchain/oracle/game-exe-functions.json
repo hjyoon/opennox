@@ -1005,6 +1005,13 @@
       "purpose": "clears the requested game flag mask; the round-end path clears bit three"
     },
     {
+      "name": "toggleGameFlagsAndMarkSettingsDirty_40A590",
+      "address": "0x0040A590",
+      "size": 29,
+      "sha256": "9bb1d3424846cddfc9fab21ea6ce1d7423d9c49b4ceba602d402d17395248943",
+      "purpose": "XORs the requested game flag mask and marks the server settings as updated."
+    },
+    {
       "name": "GameFlags_40A5B0",
       "address": "0x0040A5B0",
       "size": 6,
@@ -1043,6 +1050,20 @@
       "sha256": "99812e1b93cda432b6e4dd71bddd941c8e97e57ab7233317839ef445e70bc142",
       "purpose": "Returns the address of the stored wide server password.",
       "direct_call_site": "0x004334E2"
+    },
+    {
+      "name": "setSecondaryLegacyServerPassword_40A640",
+      "address": "0x0040A640",
+      "size": 30,
+      "sha256": "e01c7a05425f78b9aad443c6705405b9ebaabaf6373e375847fe4e87c1031689",
+      "purpose": "Copies up to eight UTF-16 code units to the secondary legacy server password slot and writes its final terminator."
+    },
+    {
+      "name": "secondaryLegacyServerPasswordPointer_40A660",
+      "address": "0x0040A660",
+      "size": 6,
+      "sha256": "fca7413a7cb1e99db310312e9b50ea3cea30261d54ec2dd42d27bfb14e5f3cb6",
+      "purpose": "Returns the address of the secondary wide server password slot at 005D537C."
     },
     {
       "name": "MarkServerSettingsDirty_40A670",
@@ -2544,6 +2565,13 @@
       "direct_call_site": "0x0041A169"
     },
     {
+      "name": "walkGameLoopAllocationRecords_413E10",
+      "address": "0x00413E10",
+      "size": 17,
+      "sha256": "cbbb700b19a9afc9d6720f384016f06955ed3dd249c9f6fa0827122a149dc59d",
+      "purpose": "Follows the next links in the original game-loop allocation record list until it reaches null."
+    },
+    {
       "name": "DumpGameLoopMemory_413E30",
       "address": "0x00413E30",
       "size": 292,
@@ -2655,6 +2683,20 @@
       "direct_call_site": "0x00420876"
     },
     {
+      "name": "allocateZeroedLegacyMemory_4145C0",
+      "address": "0x004145C0",
+      "size": 19,
+      "sha256": "abae894517a485e9fb4248639f2ead2cbe94ca3f78cb7237da05c48cc5e87913",
+      "purpose": "Forwards the element count and size to the zero-initializing CRT allocator."
+    },
+    {
+      "name": "releaseLegacyAllocation_4145E0",
+      "address": "0x004145E0",
+      "size": 12,
+      "sha256": "34cc3c8231cef8f37d7ba3d903d585c296446b96b7b321c2ebad8d1c28948907",
+      "purpose": "Forwards a legacy heap allocation to the CRT release routine."
+    },
+    {
       "name": "readExecutableLabelForLegalSplash_4145F0",
       "address": "0x004145F0",
       "size": 150,
@@ -2733,6 +2775,13 @@
       "sha256": "1e5e2b30cc3189b23e3f72ad11a76a8a1efbe41575e573dccd40277f4e13d42c",
       "purpose": "Format the label for the legal splash from the executable metadata read by 004145F0.",
       "direct_call_site": "0x00414667"
+    },
+    {
+      "name": "lookupFixedArccos_414BA0",
+      "address": "0x00414BA0",
+      "size": 41,
+      "sha256": "b9c2273ca33dbd734f1ffd4c3d54de408e845f9be05f5d6d3c0ba842cbeff3f2",
+      "purpose": "Biases the signed input by 4096, clamps the index to the original table bounds and returns its arccos entry."
     },
     {
       "name": "SightRayOffsetY_414BD0",
@@ -7739,6 +7788,13 @@
       "purpose": "Tests the indexed active DWORD and refreshes the slot byte."
     },
     {
+      "name": "lookupFinalPlayerNameByNetCode_417120",
+      "address": "0x00417120",
+      "size": 49,
+      "sha256": "99c62aa3e051db58c7ac98a7b39b011869f0238b58f69df4068a0504b3cc5beb",
+      "purpose": "Returns the final UTF-16 player name for the net code, or looks up the localized UnknownPlayerName fallback."
+    },
+    {
       "name": "original_clear_player_map_ready_417160",
       "address": "0x00417160",
       "size": 37,
@@ -7996,6 +8052,13 @@
       "size": 17,
       "sha256": "6ed976f17118c80253abc72ddf922e02ec71cbd762cfca439e9ac654f1242469",
       "purpose": "Unchanged original color-light direction checkpoint: acos-spill; gameplay precision53/chop with CRT acos temporarily selecting nearest; checked static lookup and process math-error policy boundaries are documented in the fixture."
+    },
+    {
+      "name": "releaseGameBalanceHashEntry_419DE0",
+      "address": "0x00419DE0",
+      "size": 24,
+      "sha256": "25c7517307552bad016a077bfe85e46bf0bdbffe8f848a684a1e30a6bc74609c",
+      "purpose": "Frees the loaded balance value's first owned allocation and then the value record itself."
     },
     {
       "name": "seedCRTRandom_419E00",
@@ -31774,6 +31837,13 @@
       "purpose": "the exact six NOP bytes separating drawable summon-control lookup from direct net-code lookup at 004C3240"
     },
     {
+      "name": "hasActiveSummonByNetCode_4C3240",
+      "address": "0x004C3240",
+      "size": 20,
+      "sha256": "cd0e0ae98042a29bc77f245978fd55e18b51fed0638d33ab4fd1b04cc2b5a067",
+      "purpose": "Returns whether the original summon-control records contain an active entry for the supplied net code."
+    },
+    {
       "name": "HasActiveSummon_4C3260",
       "address": "0x004C3260",
       "size": 12,
@@ -33254,6 +33324,13 @@
       "size": 387,
       "sha256": "72e75b53afa82360bb4244a229556c0861bc16f0d45cecf590cbca34ff67679e",
       "purpose": "Uses the live packed color for the background fill or calls the sprite wrapper. Reads selection before updating the row actions and checks title focus before updating Save."
+    },
+    {
+      "name": "seedCRTRandomWith2002_4CF460",
+      "address": "0x004CF460",
+      "size": 12,
+      "sha256": "1c570fbdba874475df04e7af9bd4d05c9483fedc53456adc650e0a765d80c234",
+      "purpose": "Sets the original thread-local CRT random seed to 2002."
     },
     {
       "name": "ValidateMapCRC_4CF470",
@@ -61685,6 +61762,13 @@
       "direct_call_site": "0x0053FBC9"
     },
     {
+      "name": "seedCRTRandomWith8928_53FEA0",
+      "address": "0x0053FEA0",
+      "size": 12,
+      "sha256": "9a7d89b1a51456a44cd9fc85b5d86a84f820684ad87681c78477537cf809d601",
+      "purpose": "Sets the original thread-local CRT random seed to 8928."
+    },
+    {
       "name": "ActivateBerserkerCharge_53FEB0",
       "address": "0x0053FEB0",
       "size": 140,
@@ -71921,6 +72005,20 @@
       "direct_call_site": "0x00566ABE"
     },
     {
+      "name": "gameVersionCodeHighByte_409AA0",
+      "address": "0x00409AA0",
+      "size": 9,
+      "sha256": "869d841970a4c723a1718aca45c73c2c07087bfed8a13ec2990653e5a30f7bbd",
+      "purpose": "Returns bits 24 through 31 of the original game version code."
+    },
+    {
+      "name": "gameVersionCodeByteAtOffsetTwo_409AB0",
+      "address": "0x00409AB0",
+      "size": 8,
+      "sha256": "3df5a88c634d637f98ec42083db3a2b6e28621610f12abb51cb9ef2ca70c5711",
+      "purpose": "Returns bits 16 through 23 of the original game version code."
+    },
+    {
       "name": "GameVersionCodeWord_409AC0",
       "address": "0x00409AC0",
       "size": 11,
@@ -71943,6 +72041,20 @@
       "sha256": "0da50336dfee94a77c87d6eb1edde96ecbc24151bf34bf2089bf73606e3605c8",
       "purpose": "Reads the label and variant lines into the localized string catalog and stores their text and lookup records.",
       "direct_call_site": "0x0040F475"
+    },
+    {
+      "name": "usesEnglishLocaleCode_410120",
+      "address": "0x00410120",
+      "size": 44,
+      "sha256": "18f942f78bcfadd8f7d59417b8a97bf9bb5f75835b9369c3f0d3ca0f399cf7d7",
+      "purpose": "Returns true for an unset locale code or a case-insensitive match for the English code."
+    },
+    {
+      "name": "enableLegacyCatalogLetterRunReversal_410150",
+      "address": "0x00410150",
+      "size": 11,
+      "sha256": "bc7da24f3a42d5b8d7938b32348f5882dc017f2b2ebaebdba3382c6e2a5576be",
+      "purpose": "Enables the letter-run reversal applied by the original text-catalog decoder."
     },
     {
       "name": "ResetWallIndexes_410160",
@@ -81771,6 +81883,13 @@
       "purpose": "Clip an indexed horizontal span and blend its pixels through the original palette lookup table."
     },
     {
+      "name": "initializeGameFrameFromHostFlag_401040",
+      "address": "0x00401040",
+      "size": 22,
+      "sha256": "d0bae18ca93b6bbfd7f75eda9f246abf9e55b5f9fb69b80417224f051b4cba87",
+      "purpose": "Stores one as the game frame when the original host flag is set and otherwise stores zero."
+    },
+    {
       "name": "RunGameMainLifecycle_401070",
       "address": "0x00401070",
       "size": 2710,
@@ -82027,6 +82146,13 @@
       "sha256": "a0979edf89b6587cd5569be568519e9b840e90fc08f6c139e5af13eab27dcbe0",
       "purpose": "Releases the outgoing transfer slot array during game shutdown.",
       "direct_call_site": "0x00401AD0"
+    },
+    {
+      "name": "resetEngineDebugLoggingState_413A60",
+      "address": "0x00413A60",
+      "size": 26,
+      "sha256": "909073cb09cde5b85380eb275709ee9912b043836c0ecd289d059407692eec7c",
+      "purpose": "Clears both engine debug logging flags and zeroes the diagnostic log pointer."
     },
     {
       "name": "replaceDiagnosticLogDestination_413A80",

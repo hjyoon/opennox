@@ -235,6 +235,7 @@ MOVIE_COMPLETION_SLOT = 0x714A48
 FUNCTION_POINTER_ARGUMENTS = {
     0x40F0F0: ("world_update_packet_callbacks", 1),
     0x410640: ("map_wall_callbacks", 0),
+    0x426600: ("hash_table_visitor_callbacks", 1),
     0x42EBB0: ("focus_callbacks", 1),
     0x43DDF0: ("game_tick_callbacks", 0),
     0x43DE20: ("client_idle_draw_callbacks", 0),
@@ -2214,6 +2215,7 @@ def main():
     print(f"Spatial callback addresses: {sum('spatial_callbacks' in row['references'] for row in entries)}")
     print(f"Map wall callback addresses: {sum('map_wall_callbacks' in row['references'] for row in entries)}")
     print(f"World update packet callback addresses: {sum('world_update_packet_callbacks' in row['references'] for row in entries)}")
+    print(f"Hash table visitor callback addresses: {sum('hash_table_visitor_callbacks' in row['references'] for row in entries)}")
     print(f"Comparator callback addresses: {sum('comparison_callbacks' in row['references'] for row in entries)}")
     print(f"Instant spell callback addresses: {sum('instant_spell_callbacks' in row['references'] for row in entries)}")
     print(f"Duration spell callback addresses: {sum('duration_spell_callbacks' in row['references'] for row in entries)}")

@@ -485,6 +485,12 @@ class FunctionPointerArgumentTest(unittest.TestCase):
     def test_omits_a_comparator_passed_through_a_register(self):
         self.assertEqual(self.callbacks(0x56641D, (None, 8, 3, 0x00566800, 0x00566900)), {})
 
+    def test_uses_the_hash_table_visitor_and_ignores_the_table_argument(self):
+        source = "hash_table_visitor_callbacks"
+        table, visitor = 0x00566800, 0x00566700
+        self.assertEqual(self.callbacks(0x426600, (visitor, table), source), {"0x00566700": ["0x00566000"]})
+        self.assertEqual(self.callbacks(0x426600, (None, table), source), {})
+
     def test_uses_the_crt_thread_start_routine(self):
         args = (0x00566800, 0, 0x00566700)
         self.assertEqual(self.callbacks(0x567C56, args, "crt_thread_callbacks"),

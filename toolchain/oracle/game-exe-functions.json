@@ -40347,6 +40347,20 @@
       "purpose": "the exact eight alignment bytes separating the FlagCollide router from the CTF pickup handler"
     },
     {
+      "name": "notifyIneligibleFlagPickup_4EA77D",
+      "address": "0x004EA77D",
+      "size": 16,
+      "sha256": "761424694528050bd2aa0eb5cc9942a8bf6cbe97b930b9554154192a62f523cd",
+      "purpose": "Sends the private no-team message when the flag's team cannot be resolved or is ineligible."
+    },
+    {
+      "name": "returnWithoutTakingFlag_4EA78D",
+      "address": "0x004EA78D",
+      "size": 8,
+      "sha256": "af757a905f63b96b4ac9133bdca52101d91e94081df99830f116f27e5a2a4068",
+      "purpose": "Restores the CTF pickup caller's frame without inserting the flag."
+    },
+    {
       "name": "nox_xxx_pickupFlagCtf_4EA490_prefix",
       "address": "0x004EA490",
       "size": 642,
@@ -40541,6 +40555,83 @@
       "size": 14,
       "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
       "purpose": "the exact fourteen NOP alignment bytes separating TeleportWakeCollide from ChakramInMotionCollide"
+    },
+    {
+      "name": "findChakramHitOwnerAndWeapon_4EB086",
+      "address": "0x004EB086",
+      "size": 64,
+      "sha256": "551b257d6079f7313cf7e71da6f2e75133f16134df6568151e94e664cd0501ae",
+      "purpose": "Rejects a same-team impact, obtains the owner and weapon definition, and routes invalid owners to the drop path."
+    },
+    {
+      "name": "checkChakramHitTargetAndDefinition_4EB0C6",
+      "address": "0x004EB0C6",
+      "size": 20,
+      "sha256": "b9e185d1595017a75e4a7ccf7bd9a58caa97bcead510355994c1eb665ccbd3ac",
+      "purpose": "Leaves the projectile unchanged when the target is untargetable or the weapon definition is missing."
+    },
+    {
+      "name": "applyChakramHitDamage_4EB0DA",
+      "address": "0x004EB0DA",
+      "size": 140,
+      "sha256": "7a43775c21ec786b04193e79546db72c197e4569cb8ddf12ecc498cb17afe0c6",
+      "purpose": "Builds the attack context, runs both attack-effect hooks, invokes damage and remembers the hit if the target remains eligible."
+    },
+    {
+      "name": "reflectChakramAfterUnitHit_4EB166",
+      "address": "0x004EB166",
+      "size": 28,
+      "sha256": "af60030613bb9c922ae8ad38da3118be732a401bc83151a5f49a83bc70cdbcc0",
+      "purpose": "Chooses targeted or random reflection from the remaining reflection count."
+    },
+    {
+      "name": "advanceChakramHitReturnState_4EB182",
+      "address": "0x004EB182",
+      "size": 35,
+      "sha256": "6131b8583126db523f028c13772258c971959358d404c1bf5cbda7fb85e9d3fc",
+      "purpose": "Reloads the reflection count and updates the return phase before testing whether to drop the item."
+    },
+    {
+      "name": "dropChakramAtUnitImpact_4EB1A5",
+      "address": "0x004EB1A5",
+      "size": 71,
+      "sha256": "618c7586e9ff9a107d5f6cdc4dd8a410fb70d1a01857b73ad4e323f1fd5f335c",
+      "purpose": "In the drop state reloads the item, queues the sound, detaches and places the item, and schedules projectile deletion."
+    },
+    {
+      "name": "sendChakramBackToOwnerAfterHit_4EB1EC",
+      "address": "0x004EB1EC",
+      "size": 26,
+      "sha256": "112c37728cb3676e4e7f7e42f6dc918d70567fe967cdd22a0df60f5b0ac93823",
+      "purpose": "With no remaining reflections and a permitted return sets the return target and then the home state."
+    },
+    {
+      "name": "retargetChakramAfterBounce_4EB206",
+      "address": "0x004EB206",
+      "size": 17,
+      "sha256": "78ed162b0ee98ebe1c0dbf5d29efee917cca5cceb44dfaf902055dd16f6d5671",
+      "purpose": "Calls the retarget routine and restores the collision frame."
+    },
+    {
+      "name": "dropChakramForInvalidOwner_4EB217",
+      "address": "0x004EB217",
+      "size": 32,
+      "sha256": "8f56c0eb803a8c030557043b36d7b9c14f42c570fbf835df607ad5cba8421af4",
+      "purpose": "Drops the carried item at the projectile position and schedules deletion when the owner is missing or invalid."
+    },
+    {
+      "name": "deleteChakramWithoutUsableItem_4EB237",
+      "address": "0x004EB237",
+      "size": 9,
+      "sha256": "b0e26354104def1ead2a798529a261adb711d8db930aec081fc6d21b3f8e5e26",
+      "purpose": "Schedules deletion when the carried item is absent or destroyed before any collision effect."
+    },
+    {
+      "name": "returnFromIgnoredChakramImpact_4EB240",
+      "address": "0x004EB240",
+      "size": 8,
+      "sha256": "90a4ef7225907858666524be55590b6a266501e2a60988b743d48ead5beb7c77",
+      "purpose": "Restores the collision frame for rejected impacts or after the unusable-item deletion call."
     },
     {
       "name": "nox_xxx_collideChakram_4EAF00_prefix",
@@ -41850,6 +41941,13 @@
       "size": 4,
       "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
       "purpose": "the exact four NOP bytes separating the fixed RNG seed wrapper at 004EED30 from ability grant at 004EED40"
+    },
+    {
+      "name": "resetAbilityLevelInsteadOfGranting_4EEDA9",
+      "address": "0x004EEDA9",
+      "size": 6,
+      "sha256": "7e0963b0b8cd853e01f67ade2dfb3ec7ea1c895b2c395e3e8876e8d3d2c1f2bf",
+      "purpose": "Stores zero to the selected ability level when the game flag or either Quest-mode check suppresses a reward."
     },
     {
       "name": "nox_xxx_abilGivePlayerAll_4EED40_before_4FB9C0_call",
@@ -43168,6 +43266,13 @@
       "purpose": "the exact fifteen NOP bytes separating default pickup from FoodPickup at 004F3350"
     },
     {
+      "name": "returnRejectedFoodPickup_4F33FB",
+      "address": "0x004F33FB",
+      "size": 5,
+      "sha256": "45e7291aa97420ba94a7ff70b4a3f8ae125874ce2ad1a23f440674e70974c81f",
+      "purpose": "Returns zero for a missing prospective owner or food item."
+    },
+    {
       "name": "nox_xxx_pickupFood_4F3350_prefix",
       "address": "0x004F3350",
       "size": 83,
@@ -43231,6 +43336,13 @@
       "purpose": "the exact six NOP alignment bytes separating UsePickup from TrapPickup at 0x004F3510"
     },
     {
+      "name": "rejectTrapPickupFromNonOwner_4F3559",
+      "address": "0x004F3559",
+      "size": 31,
+      "sha256": "6e37e4883a05cf08d97d6ca05e7cb1033a238012617ce63293d664be6833ae4c",
+      "purpose": "Queues the rejection sound only for a player, using the player's live network code, then returns zero."
+    },
+    {
       "name": "nox_xxx_pickupTrap_4F3510_prefix",
       "address": "0x004F3510",
       "size": 36,
@@ -43249,7 +43361,7 @@
       "address": "0x004F3539",
       "size": 63,
       "sha256": "919a5cb73a5ef4a7c2c99138568b460c3f22ddf75cba19102ab4b8bba28af14a",
-      "purpose": "the TrapPickup suffix after default pickup, preserving exact-result success audio, rejection-only live owner class and NetCode loads, Player no-can-do audio, canonical rejection, and both epilogues"
+      "purpose": "the TrapPickup suffix after default pickup, preserving nonzero-result success audio, rejection-only live owner class and NetCode loads, Player no-can-do audio, canonical rejection, and both epilogues"
     },
     {
       "name": "nox_xxx_pickupTrap_4F3510_padding",
@@ -43257,6 +43369,13 @@
       "size": 8,
       "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
       "purpose": "the exact eight NOP alignment bytes separating TrapPickup from TreasurePickup at 0x004F3580"
+    },
+    {
+      "name": "returnFailedTreasurePickup_4F36DD",
+      "address": "0x004F36DD",
+      "size": 5,
+      "sha256": "45e7291aa97420ba94a7ff70b4a3f8ae125874ce2ad1a23f440674e70974c81f",
+      "purpose": "Returns zero when default pickup rejected the treasure."
     },
     {
       "name": "nox_xxx_pickupTreasure_4F3580_prefix",
@@ -43301,6 +43420,13 @@
       "purpose": "the exact fourteen NOP alignment bytes separating TreasurePickup from inventoryServPlace at 0x004F36F0"
     },
     {
+      "name": "returnRejectedInventoryPlacement_4F37C9",
+      "address": "0x004F37C9",
+      "size": 5,
+      "sha256": "45e7291aa97420ba94a7ff70b4a3f8ae125874ce2ad1a23f440674e70974c81f",
+      "purpose": "Returns zero for invalid holder, item, carrying capacity, type or object flags before dispatching pickup."
+    },
+    {
       "name": "nox_xxx_inventoryServPlace_4F36F0_prefix",
       "address": "0x004F36F0",
       "size": 130,
@@ -43334,6 +43460,20 @@
       "size": 2,
       "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
       "purpose": "the exact two NOP alignment bytes separating inventory server placement from PotionPickup at 0x004F37D0"
+    },
+    {
+      "name": "deleteConsumedPotion_4F39FD",
+      "address": "0x004F39FD",
+      "size": 27,
+      "sha256": "b97675e8e5a8f3953516643e3f6b2d817b60c4f7369da88dfdb002bc652d1bff",
+      "purpose": "Checks the consumed flag, schedules the potion for deletion and returns a successful pickup when it was consumed."
+    },
+    {
+      "name": "storeUnusedPotionInInventory_4F3A18",
+      "address": "0x004F3A18",
+      "size": 58,
+      "sha256": "26d178a4c00867ab70876e1252e7a0abee9cd261ed14cd482035def9fcd3c851",
+      "purpose": "Updates decay, forwards both reporting arguments to default pickup and emits inventory audio only for result one."
     },
     {
       "name": "nox_xxx_pickupPotion_4F37D0_prefix",
@@ -43481,6 +43621,13 @@
       "size": 12,
       "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
       "purpose": "the exact twelve NOP alignment bytes separating AbilityBookPickup from AudEventPickup at 0x004F3D50"
+    },
+    {
+      "name": "returnRejectedAudioEventPickup_4F3DC4",
+      "address": "0x004F3DC4",
+      "size": 5,
+      "sha256": "45e7291aa97420ba94a7ff70b4a3f8ae125874ce2ad1a23f440674e70974c81f",
+      "purpose": "Restores the pickup frame and returns zero on its rejected-input path."
     },
     {
       "name": "nox_objectPickupAudEvent_4F3D50_prefix",
@@ -44566,6 +44713,48 @@
       "size": 5,
       "sha256": "6d3ec424cdf33e22400a8c7be0be57c9e1d384a7ecbb77822383d80b48b76436",
       "purpose": "the exact decoded direct rel32 call at 004F9C4E targeting unit buff membership testing at 004FF350"
+    },
+    {
+      "name": "useReadySpellStaffOnAttack_4F9D0F",
+      "address": "0x004F9D0F",
+      "size": 41,
+      "sha256": "7ca9f19e86435bccfc021de224e1a49bf3c602445284683c90d63d4647f9073b",
+      "purpose": "Records the attack frame, resets animation, enters attack state and reloads the equipped staff before invoking its use."
+    },
+    {
+      "name": "checkOrdinaryAttackStateAndStamina_4F9D38",
+      "address": "0x004F9D38",
+      "size": 37,
+      "sha256": "49a46ef322d61a2d56ad34427f9855bfa32e817bfffd609b3d15a832bfe86328",
+      "purpose": "Admits an ordinary attack after checking the current state and charging stamina for the live equipment selection."
+    },
+    {
+      "name": "beginOrdinaryAttackAndRefundOnFailure_4F9D5D",
+      "address": "0x004F9D5D",
+      "size": 46,
+      "sha256": "02cde9d13696d4f13cfbec9f8f3c17fb2349df9dd06ad2587005850209f82e9f",
+      "purpose": "Sets the attack frame and animation, and restores the weapon stamina cost if the state transition fails."
+    },
+    {
+      "name": "removeBuffsAfterEquippedAttackInput_4F9D8B",
+      "address": "0x004F9D8B",
+      "size": 31,
+      "sha256": "561a14729bbf80e6e1d67e95eedc07f0088e23009a385aed7bb2484476e4c0c2",
+      "purpose": "Clears the two equipped-attack buffs, cancels OvalShield and restores the frame."
+    },
+    {
+      "name": "beginUnequippedAttack_4F9DAA",
+      "address": "0x004F9DAA",
+      "size": 17,
+      "sha256": "a18419b11e7765e3a5cffd56ad7169c23a23abf68bf0136072155bbf6e27fdc6",
+      "purpose": "Sets the attack state for an unequipped player unless the state is already active."
+    },
+    {
+      "name": "returnFromUnequippedOrRejectedAttack_4F9DBB",
+      "address": "0x004F9DBB",
+      "size": 3,
+      "sha256": "fcaed66210751ea27a381ce6eb54a514c267611a9fc8c9736b51b9394c2bd7cd",
+      "purpose": "Restores the saved registers used before the equipped-attack path adds its third saved register."
     },
     {
       "name": "nox_xxx_playerInputAttack_4F9C70_prefix",
@@ -46270,6 +46459,20 @@
       "purpose": "the exact ten NOP bytes separating duration-spell cleanup traversal from duration-spell destruction at 004FEDA0"
     },
     {
+      "name": "cancelMatchingMonsterCastOnSpellDestruction_4FEE28",
+      "address": "0x004FEE28",
+      "size": 18,
+      "sha256": "862229a85d5b498189245132b5cc784f46f55d370ced8a4ebe79ba4d0f96535f",
+      "purpose": "Checks for a monster caster and cancels its matching duration-cast action before common cleanup."
+    },
+    {
+      "name": "unlinkAndFreeExpiredDurationSpell_4FEE3A",
+      "address": "0x004FEE3A",
+      "size": 17,
+      "sha256": "5a8ce572ab45c3e67ffc98ea8612d29818bf4335a86258d2eba3b2dd7d3f9d75",
+      "purpose": "Unlinks the duration record, recursively releases its tree and returns."
+    },
+    {
       "name": "nox_xxx_plrCastSmth_4FEDA0_prefix",
       "address": "0x004FEDA0",
       "size": 93,
@@ -46625,6 +46828,13 @@
       "size": 7,
       "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
       "purpose": "the exact seven NOP bytes separating spell buff removal from unit-buff updates at 004FF620"
+    },
+    {
+      "name": "clearObjectFlagOnBuffSevenExpiry_4FF6DE",
+      "address": "0x004FF6DE",
+      "size": 15,
+      "sha256": "f417362a0c8358e78b367ff586a356708f86530e2ce31860f403bdbc3f079bb2",
+      "purpose": "Clears the original object flag bit 0x40 before joining the expired-buff removal call."
     },
     {
       "name": "nox_xxx_updateUnitBuffs_4FF620_head",
@@ -58109,6 +58319,27 @@
       "purpose": "the exact decoded direct rel32 call at 0052C296 targeting buff application at 004FF380"
     },
     {
+      "name": "applyStunEffectAndAttributeCaster_52C30E",
+      "address": "0x0052C30E",
+      "size": 32,
+      "sha256": "483351b4338e55d2b412061318dcb41aac8960f45a43af26892cce2ce1d25470",
+      "purpose": "Applies the selected Slowed or Held buff, reloads the target for caster attribution and returns success."
+    },
+    {
+      "name": "chooseStunEffectForNonPlayer_52C32E",
+      "address": "0x0052C32E",
+      "size": 20,
+      "sha256": "85a87fbef523cbbba1382408b213a536c52fc829e50b2a804a85174f1d8ecbcd",
+      "purpose": "Routes a non-player monster with mass strictly above 15 to Slowed and all remaining cases to Held."
+    },
+    {
+      "name": "applyHeldVariantOfStun_52C342",
+      "address": "0x0052C342",
+      "size": 10,
+      "sha256": "819bcb26e203cf11110d6b688a4527fb9a6e3652873ead44b1da04a9b3bdf6a1",
+      "purpose": "Passes buff five with duration and power to the common stun application path."
+    },
+    {
       "name": "nox_xxx_castStun_52C2C0_prefix",
       "address": "0x0052C2C0",
       "size": 79,
@@ -62388,6 +62619,13 @@
       "purpose": "the complete original summon-spell classifier interval for inclusive spell IDs 75 through 114"
     },
     {
+      "name": "returnMatchingActiveSummon_540D7A",
+      "address": "0x00540D7A",
+      "size": 8,
+      "sha256": "e40ceaa2b4254664aa6349907b5abbdf8803f437c0cc4ca588cf37a5c80188a3",
+      "purpose": "Returns one after finding a live summon spell record whose caster is the requested object."
+    },
+    {
       "name": "nox_xxx_monsterHasActiveSummon_540D40_prefix",
       "address": "0x00540D40",
       "size": 2,
@@ -62485,6 +62723,13 @@
       "size": 116,
       "sha256": "9b068ba0ee05cdd94fd8f8ad1c071ae867549390eeb484a5fd55f54c62ead651",
       "purpose": "monster spell helper tail after the separately sealed cast-spell call"
+    },
+    {
+      "name": "playMonsterCastAnimationSound_54145E",
+      "address": "0x0054145E",
+      "size": 34,
+      "sha256": "8c23a679fd3d44cf08b66b32d61dcd7aa8c5b0d1a7d5608756a2afe5f0f88f0a",
+      "purpose": "Queues the sound-set cast event at animation frame one when the current frame differs from the cast frame."
     },
     {
       "name": "nox_xxx_mobActionCast_5413B0_before_buff_call",

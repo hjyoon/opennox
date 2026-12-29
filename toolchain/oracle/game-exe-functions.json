@@ -4106,6 +4106,13 @@
       "direct_call_site": "0x004DCDB8"
     },
     {
+      "name": "WriteServerPlayerSaveSectionRecords_41A1BE",
+      "address": "0x0041A1BE",
+      "size": 57,
+      "sha256": "affc736f9234942bf654ea9f72a006cc940293083cf2cba5ff7f3de01f6a2334",
+      "purpose": "Writes each registered server section ID, opens the section, calls the payload writer, closes the section, and advances on success."
+    },
+    {
       "name": "WriteRegisteredServerSaveSection_41A1D4",
       "address": "0x0041A1D4",
       "size": 2,
@@ -4119,6 +4126,13 @@
       "sha256": "5c18daabbc767092d843a999d7329e91ce2fe9211ef40a408db73828e117a2d3",
       "purpose": "Appends the local client sections and section terminator to an existing player save.",
       "direct_call_site": "0x0041CA4E"
+    },
+    {
+      "name": "AppendClientPlayerSaveSectionRecords_41A286",
+      "address": "0x0041A286",
+      "size": 44,
+      "sha256": "157057bc264afb6762be4c57520a532250b4784e29c5b7c03399c137dbd63195",
+      "purpose": "Writes the registered client save sections in table order and reaches the terminator writer only after all payload callbacks succeed."
     },
     {
       "name": "AppendRegisteredClientSaveSection_41A298",
@@ -4208,6 +4222,13 @@
       "sha256": "8021a2803de6cc554e2c9fa3d7909a26b1926e823bf2b029f1eb9076c963c0d8",
       "purpose": "Counts the bytes needed for the server save sections in a character transfer.",
       "direct_call_site": "0x0041CC0D"
+    },
+    {
+      "name": "CountAlignedServerSaveWireRecords_41CC9F",
+      "address": "0x0041CC9F",
+      "size": 179,
+      "sha256": "5d3e8b8458afdbec7c1f6ca4d24462f7e7b8965fadd012f16e615e2b51dabb4e",
+      "purpose": "Counts the tag, measured aligned length record and payload for registered server sections, skips the other payloads, and counts the zero terminator."
     },
     {
       "name": "RequestPlayerSave_41CE00",
@@ -75838,6 +75859,13 @@
       "purpose": "Complete original gamedata loading/word/value/mode/getter region. Original numeric atof, strtok, binary32 store and getter FLD execute423contexts with2856rawFP observations;64actualGo differences359controls. Declared byteIO/allocation/hash/per-thread-pointer services are excluded from executed entries. No full cryptfile/hash/TLS implementation or nonfinite/transitive gameplay equivalence claim. Existing padded envelopes preserved."
     },
     {
+      "name": "SelectSoloBalanceForCoopOrMapEditor_419BAF",
+      "address": "0x00419BAF",
+      "size": 34,
+      "sha256": "6a3ca931e5701b40ab0996a5db43f4c43121d7fc5eb3d56ba0cf81f05d22f93b",
+      "purpose": "Tests Coop and the map editor flag before selecting the SOLO gamedata section."
+    },
+    {
       "name": "original_complete_gamedata_scalar_getter_complete_419D40",
       "address": "0x00419D40",
       "size": 36,
@@ -77934,6 +77962,13 @@
       "size": 487,
       "sha256": "bc7048128d400897456da2f337a267a453dfdbd39be3f1133fb95551c2aea25b",
       "purpose": "Loads sound and modifier data, scans complete DWORD tags, and finishes after the first successful IMAG section or end of file. PE32 file offset 0x015470."
+    },
+    {
+      "name": "DispatchStartupThingSectionsUntilImageResources_4154F8",
+      "address": "0x004154F8",
+      "size": 315,
+      "sha256": "d6fcef7f9911a5809ad582d31ace9eefb865a8ca030c8ebb7cb210755ceaefe5",
+      "purpose": "Reads complete thing section tags, dispatches the startup definitions in their file order, and finishes after applying the first image section."
     },
     {
       "name": "readAudioDefinitions_415660",

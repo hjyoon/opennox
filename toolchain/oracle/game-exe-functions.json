@@ -45503,18 +45503,179 @@
       "purpose": "dispatch every live Player state to its animation action, preserving Warcry and Berserk priority, ranged-weapon flags, unarmed variants, and first-equipped-weapon animation lookup"
     },
     {
-      "name": "nox_common_mapPlrActionToStateId_4FA2B0_padding",
-      "address": "0x004FA409",
-      "size": 3,
-      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
-      "purpose": "the exact three NOP bytes between Player action-state code and its absolute branch-target table at 004FA40C"
+      "name": "selectPlayerIdleAnimation_4FA2D1",
+      "address": "0x004FA2D1",
+      "size": 24,
+      "sha256": "1efb30f90404c46922da8f11fc2909959c0f6b9e600e394a41835fff5013bcec",
+      "purpose": "Returns the great sword stance for equipment bit 0x400 and the idle animation for other equipment."
     },
     {
-      "name": "nox_common_mapPlrActionToStateId_4FA2B0_dispatch_table",
-      "address": "0x004FA40C",
-      "size": 132,
-      "sha256": "f7baa2e12662c3c793e755a5fa3bdd945d913b0acd127b66a9f35d6c32933bda",
-      "purpose": "33 absolute branch targets mapping Player states zero through 32 to the action-mapping cases used by 004FA2B0"
+      "name": "selectPlayerWalkAnimation_4FA2E9",
+      "address": "0x004FA2E9",
+      "size": 8,
+      "sha256": "7c841c03bbb4bee3608dff52e92057244d383f9994946bfdbd51863b7aabb932",
+      "purpose": "Returns WALK for player state zero."
+    },
+    {
+      "name": "selectPlayerWarcryOrAttackAnimation_4FA2F1",
+      "address": "0x004FA2F1",
+      "size": 38,
+      "sha256": "722914f968f2cb8bc9923830a59c642f439dd34ec73eb9091b1f321ea7385278",
+      "purpose": "Checks the active Warcry execution and effect before considering other attack animation choices."
+    },
+    {
+      "name": "selectPlayerBerserkAnimation_4FA317",
+      "address": "0x004FA317",
+      "size": 23,
+      "sha256": "0548d95072104abc27978f2b5dfc7def4810b5798540152ab2284d141a0f5b61",
+      "purpose": "Checks the active Berserk execution after Warcry and returns BERSERKER_CHARGE when active."
+    },
+    {
+      "name": "selectPlayerEquippedStaffAnimation_4FA32E",
+      "address": "0x004FA32E",
+      "size": 42,
+      "sha256": "00f0567f25737b7925643f50a3b355dd1d45a76a8785d540b8b155abbb5e83b9",
+      "purpose": "Tests spell staff equipment and returns STAFF_STRIKE or STAFF_SPELL_BLAST using the current weapon use flags."
+    },
+    {
+      "name": "selectPlayerUnarmedAnimationOverride_4FA358",
+      "address": "0x004FA358",
+      "size": 24,
+      "sha256": "4d38547fcdc352fc92a28e0f5f35cae32f6e7f79d2baca5d4e95fc5e7c125319",
+      "purpose": "Returns the stored nonzero unarmed animation when only the flag or no weapon is equipped."
+    },
+    {
+      "name": "selectPlayerEquippedWeaponAnimation_4FA370",
+      "address": "0x004FA370",
+      "size": 12,
+      "sha256": "f349007b6fb78d2be13892e94af057d49298174a6aba207954b25968c670a795",
+      "purpose": "Calls the common weapon-to-animation mapper with the current equipment mask."
+    },
+    {
+      "name": "selectPlayerSpellCastAnimation_4FA37C",
+      "address": "0x004FA37C",
+      "size": 8,
+      "sha256": "3d01f36003674cc4cc6f7ce01ed2b260f7632424053538a199594ce118bd28b1",
+      "purpose": "Returns CAST_SPELL for casting and spell channel states."
+    },
+    {
+      "name": "selectPlayerDyingAnimation_4FA384",
+      "address": "0x004FA384",
+      "size": 8,
+      "sha256": "e40ceaa2b4254664aa6349907b5abbdf8803f437c0cc4ca588cf37a5c80188a3",
+      "purpose": "Returns DIE for the dying state."
+    },
+    {
+      "name": "selectPlayerCorpseAnimation_4FA38C",
+      "address": "0x004FA38C",
+      "size": 8,
+      "sha256": "fb481fb588f383235de52ee365f38b68f84093a3c07f22e57943b1898b111ac7",
+      "purpose": "Returns DEAD for the corpse state."
+    },
+    {
+      "name": "selectPlayerRunAnimation_4FA394",
+      "address": "0x004FA394",
+      "size": 8,
+      "sha256": "fe7e95351d890620373698ff8e3d589a5d195f4b8bc2dfcc6d7ff31f1c1f0b63",
+      "purpose": "Returns RUN for the run state."
+    },
+    {
+      "name": "selectPlayerJumpAnimation_4FA39C",
+      "address": "0x004FA39C",
+      "size": 8,
+      "sha256": "696d1c752985fa425bbbca67c8e85954c99a3fe132799737bdac093859c69d8c",
+      "purpose": "Returns JUMP for the jump state."
+    },
+    {
+      "name": "selectPlayerShieldAnimation_4FA3A4",
+      "address": "0x004FA3A4",
+      "size": 8,
+      "sha256": "3298658971ecff924abd3d29dd47a23ee20501cffb968629cbd940675da2777c",
+      "purpose": "Returns RAISE_SHIELD for the raise, hold and lower states."
+    },
+    {
+      "name": "selectPlayerGreatSwordParryAnimation_4FA3AC",
+      "address": "0x004FA3AC",
+      "size": 8,
+      "sha256": "85394786db432825241bde77a9f6108ce19689ac78ef8a4ece45bccb87ae1d35",
+      "purpose": "Maps the parry state to GREAT_SWORD_BLOCK_LEFT."
+    },
+    {
+      "name": "selectPlayerGreatSwordLeftBlockAnimation_4FA3B4",
+      "address": "0x004FA3B4",
+      "size": 8,
+      "sha256": "65cb3301e93ebac117ccab50269b513ecfd46dec53451f47ff75f2067bc14379",
+      "purpose": "Maps the left block state to GREAT_SWORD_BLOCK_RIGHT."
+    },
+    {
+      "name": "selectPlayerGreatSwordRightBlockAnimation_4FA3BC",
+      "address": "0x004FA3BC",
+      "size": 8,
+      "sha256": "95e6937a476aac3b54fd17b0329443a541f18a27317e07162da6b63fec1e29c3",
+      "purpose": "Maps the right block state to GREAT_SWORD_BLOCK_DOWN."
+    },
+    {
+      "name": "selectPlayerStaffBlockAnimation_4FA3C4",
+      "address": "0x004FA3C4",
+      "size": 8,
+      "sha256": "a93ef356846274883b3a0039c77362a2b4ee8a30c8bc9f72edc94b98b9a5684e",
+      "purpose": "Returns STAFF_BLOCK for the staff block state."
+    },
+    {
+      "name": "selectPlayerElectricZapAnimation_4FA3CC",
+      "address": "0x004FA3CC",
+      "size": 8,
+      "sha256": "f8cc181b74644256dd6ba3e208966fdfbef0e35872ea9cdf5fa76ce47bf32d09",
+      "purpose": "Returns ELECTRIC_ZAP for the electric zap state."
+    },
+    {
+      "name": "selectPlayerTalkAnimation_4FA3D4",
+      "address": "0x004FA3D4",
+      "size": 8,
+      "sha256": "20d59d3a4bc4dade7db461d5ffefbbfa41cdc93b7f74890a52198ac1bb28ff6d",
+      "purpose": "Returns TALK for the talk state."
+    },
+    {
+      "name": "selectPlayerLaughAnimation_4FA3DC",
+      "address": "0x004FA3DC",
+      "size": 8,
+      "sha256": "9e10a7ce395d76ad5f4e73f6df9aca76c82a195894f9d14f7150a88fc3018f19",
+      "purpose": "Returns LAUGH for the laugh state."
+    },
+    {
+      "name": "selectPlayerTauntAnimation_4FA3E4",
+      "address": "0x004FA3E4",
+      "size": 8,
+      "sha256": "5716a8880dbf3231082a2fe7ce3a5a9a7045cee33fe1cd287ddeee42fd174c1b",
+      "purpose": "Returns TAUNT for the shake-fist state."
+    },
+    {
+      "name": "selectPlayerPointAnimation_4FA3EC",
+      "address": "0x004FA3EC",
+      "size": 8,
+      "sha256": "d87ab311d2331899afda8bdc1e461b7466f25f89932586491c5f51f3efbcba8e",
+      "purpose": "Returns POINT across all three pointing states."
+    },
+    {
+      "name": "selectPlayerHarpoonThrowAnimation_4FA3F4",
+      "address": "0x004FA3F4",
+      "size": 8,
+      "sha256": "bbb951336691297d2bd8f39fd19e59f1f5af98af9dbb9e0cc2b46c1535b5048d",
+      "purpose": "Returns HARPOONTHROW for the harpoon throw state."
+    },
+    {
+      "name": "selectPlayerRecoilAnimation_4FA3FC",
+      "address": "0x004FA3FC",
+      "size": 8,
+      "sha256": "724d3f7bc5ecfaa675440eed031bcff574f2adcffdb0616655c7c1333d1db43e",
+      "purpose": "Returns RECOIL for the recoil state."
+    },
+    {
+      "name": "selectPlayerDefaultAnimation_4FA404",
+      "address": "0x004FA404",
+      "size": 5,
+      "sha256": "45e7291aa97420ba94a7ff70b4a3f8ae125874ce2ad1a23f440674e70974c81f",
+      "purpose": "Returns IDLE for unassigned states and values outside the bounded table."
     },
     {
       "name": "nox_xxx_itemsApplyUpdateEffect_4FA490",
@@ -70282,6 +70443,132 @@
       "size": 2368,
       "sha256": "c3e71619fd8d5e8c0aff27b5d098db02ee5bed0c6827f495ce6cf54326062ed9",
       "purpose": "Complete unchanged body entered in160 declared player/NPC IMPACT/ZAP_RAY missile Reflect contexts and640 FP-control runs/2240 complete calls/150 instruction addresses. Reflection and owner callbacks mutate live class/subclass. Eight mode/direction/reflection/owner/FX/audio service boundaries; direction is constant true, so its internal reads and marker timing are outside this certificate. Zero FP substitutions; no service-callee, generalAI or overall100 certificate."
+    },
+    {
+      "name": "dispatchPlayerDamageType_4E1DB1",
+      "address": "0x004E1DB1",
+      "size": 22,
+      "sha256": "5116a46c3e8f9803b8b25189cb2dd0a39aeeb4d67e0dacd7fa2b265949664738",
+      "purpose": "Bounds the damage type as unsigned to select one of eighteen damage amount paths."
+    },
+    {
+      "name": "applyPlayerFireDamageAndArmorWear_4E1DC7",
+      "address": "0x004E1DC7",
+      "size": 42,
+      "sha256": "2a22ab7f9ff6c3dfe8c5e72568bea94c4254749601dbf304125a9c20954fd9cb",
+      "purpose": "Passes the raw signed flame or lava amount to armor wear and the final damage calculation."
+    },
+    {
+      "name": "scalePlayerElectricDamageAndWearArmor_4E1DF1",
+      "address": "0x004E1DF1",
+      "size": 60,
+      "sha256": "2e4584421bbd61fb3db0d18078592b00f788e978238a6860f310f4d15ca42c48",
+      "purpose": "Scales electric or airborne electric damage, applies fractional carry and passes the raw amount to armor wear."
+    },
+    {
+      "name": "recordPlayerFireOrElectricContact_4E1E2D",
+      "address": "0x004E1E2D",
+      "size": 39,
+      "sha256": "23dff6145c46fdb194a97d043b35df2f9a9ebbbb0e1b9544acab8148f8edec02",
+      "purpose": "Stores the damage type and counter two in an available player contact slot."
+    },
+    {
+      "name": "recordMonsterFireOrElectricContact_4E1E54",
+      "address": "0x004E1E54",
+      "size": 47,
+      "sha256": "8a2537ec6d66cf61708f1ce407a47280c9ed56d2e8813f9c91f9b92ff35d3bb9",
+      "purpose": "Stores the damage type and counter two in the corresponding available monster slot."
+    },
+    {
+      "name": "useRawPlayerDamageAmount_4E1E83",
+      "address": "0x004E1E83",
+      "size": 54,
+      "sha256": "df608ef857b32992043681aa9dc2de73140a2bc177f8d1bfae407737cf047210",
+      "purpose": "Uses the unscaled signed amount for drain, poison, dispel, plasma, mana bomb or zap ray. Records the type when the player slot is available."
+    },
+    {
+      "name": "recordMonsterRawDamageContact_4E1EB9",
+      "address": "0x004E1EB9",
+      "size": 47,
+      "sha256": "ed118b62196059a6a94ac6783d15fdf01ab1f38ae3496346a0b370cf943406af",
+      "purpose": "Records the raw-case damage type only for a monster with an available contact slot."
+    },
+    {
+      "name": "applyPlayerCrushHalfArmorAbsorption_4E1EE8",
+      "address": "0x004E1EE8",
+      "size": 66,
+      "sha256": "b963d4f418d0f4e7ad456f34962267ede09568126fc38e0f30cb403ae16b6f34",
+      "purpose": "Uses half the cached absorption, passes the scaled amount through fractional carry and wears armor by the absorbed difference."
+    },
+    {
+      "name": "recordPlayerCrushContact_4E1F2A",
+      "address": "0x004E1F2A",
+      "size": 46,
+      "sha256": "bba4b722e48ac6093293469e29294e17e94d63cf9f4b36133fc37388a591791d",
+      "purpose": "Uses the player contact slot for crush when available."
+    },
+    {
+      "name": "recordMonsterCrushContact_4E1F58",
+      "address": "0x004E1F58",
+      "size": 44,
+      "sha256": "8fcc9aa712682fc22145838ed388e38b428af017f579d0d70ae21b3fa51d56d8",
+      "purpose": "Uses the corresponding monster contact slot for crush when available."
+    },
+    {
+      "name": "applyPlayerFullArmorAbsorption_4E1F84",
+      "address": "0x004E1F84",
+      "size": 63,
+      "sha256": "8c74d6dcba17c4017532a73a9b420bcd876d52a53e69dc55e5bab471e1d7462f",
+      "purpose": "Applies the cached absorption and fractional carry and then wears armor by the difference between raw and resulting damage."
+    },
+    {
+      "name": "recordPlayerAbsorbedDamageContact_4E1FC3",
+      "address": "0x004E1FC3",
+      "size": 38,
+      "sha256": "ad47fe10cfb3f5380e7f998f9569bdbf4490323749fb43a412dd30f48b3d39c5",
+      "purpose": "Updates the player contact slot with the current type if no contact is pending."
+    },
+    {
+      "name": "recordMonsterAbsorbedDamageContact_4E1FE9",
+      "address": "0x004E1FE9",
+      "size": 32,
+      "sha256": "c48332e5fc79d4349ae902b531c597969f6b016bfac0619e65f7179f37046679",
+      "purpose": "Updates the monster contact slot with the current type if no contact is pending."
+    },
+    {
+      "name": "useDefaultPlayerDamageAmount_4E2009",
+      "address": "0x004E2009",
+      "size": 8,
+      "sha256": "f44cfebc87b1b80d373de75792fa2522411a09dba1b939a53da38499c146f7bf",
+      "purpose": "Passes the original signed amount through for Death Magic or a type outside the table."
+    },
+    {
+      "name": "keepMinimumPositivePlayerDamage_4E2011",
+      "address": "0x004E2011",
+      "size": 20,
+      "sha256": "0a170c0f60fe00938388a30e7ceb7f078cb9ac860bb27f7dd5b4b4580ef9c10c",
+      "purpose": "Uses one when the original damage was positive and the working amount is zero."
+    },
+    {
+      "name": "suppressPlayerDamageInGodMode_4E2025",
+      "address": "0x004E2025",
+      "size": 28,
+      "sha256": "2d4d694401dc918c26c5e431b5bac083121d15c4f94b21c14f1937eacad9eb9a",
+      "purpose": "Returns one before the final damage call for players during God mode."
+    },
+    {
+      "name": "scaleFinalPlayerDamageForQuest_4E2041",
+      "address": "0x004E2041",
+      "size": 70,
+      "sha256": "6ef684dc9d9f50f2e0410665d23e69507ee32028c881408d19adadf0bf421cdc",
+      "purpose": "Applies the Quest multiplier and original conversion before preserving a minimum of one for a positive working amount."
+    },
+    {
+      "name": "applyFinalPlayerDamageToUnit_4E2087",
+      "address": "0x004E2087",
+      "size": 33,
+      "sha256": "b88f90508d7d9d0af957b6cc425d5e255557b7ca6eb28ee4e8b58fb50356be7b",
+      "purpose": "Passes the computed amount, attack references and damage type to the common damage routine."
     },
     {
       "name": "original_shared_Reflect_live_owner_buff_getter_complete",
@@ -106582,6 +106869,30 @@
       "size": 2,
       "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
       "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "playerAnimationDispatchAlignment_4FA409",
+      "address": "0x004FA409",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "playerActionAnimationDestinations_4FA40C",
+      "address": "0x004FA40C",
+      "size": 132,
+      "sha256": "f7baa2e12662c3c793e755a5fa3bdd945d913b0acd127b66a9f35d6c32933bda",
+      "purpose": "Thirty-three bounded jump addresses from player update state 0 through 32 to the animation selection cases.",
+      "executable_section": true
+    },
+    {
+      "name": "playerDamageAmountDestinations_4E20A8",
+      "address": "0x004E20A8",
+      "size": 72,
+      "sha256": "7bf1f309e2c09bb1e59adf8c4171d855cb7da82c7d7f053af12007d244440a05",
+      "purpose": "Eighteen jump addresses for the original damage amount and armor wear cases 0 through 17.",
       "executable_section": true
     }
   ],

@@ -98,6 +98,19 @@ SPELL_ACCEPT_HASH = "4146a8bb983a3fce043dfeb5533bcb9ac13725384350f4fe3d2c864bb19
 SPELL_ACCEPT_SWITCH = 0x4FD4A9
 SPELL_ACCEPT_JUMP_TABLE = 0x4FDA48
 SPELL_ACCEPT_INSTANT_SETUP = 0x4FDA0B
+SPELL_ACCEPT_INSTANT_CALL = 0x4FDA19
+SPELL_ACCEPT_SELECTOR_WINDOW = (0x4FDB80, 0x4FDC05, "29e6ac720668f4598a993a725793aa99ee5e64f106aaa9a615d190d1916c40c6")
+SPELL_DURATION_CREATE_WINDOW = (0x4FEBA0, 0x4FED32, "a790460045298688a24abfb1085d9ab19106d117fc13d2d1d47c15cb41059185")
+# The constructor stores the eighth and ninth arguments in the live record.
+# The processor and destructor reload the appropriate field before calling it.
+SPELL_DURATION_RECORD_CALLBACKS = {
+    (0x4FEEF0, 0x4FEF8A, "d28336731bb5a5c21864c72d600564bae0bfa10acc3e3167ea7ed3390364be0f"): (
+        0x4FEF6D, 0x4FEF65, 0x60, 0x4FECB0, 7, "update_duration_spell",
+    ),
+    (0x4FEDA0, 0x4FEDFD, "dc17d7b9d2565ed5adb14248425fdc726c82ade9d47bf4417461455f34d46c56"): (
+        0x4FEDD0, 0x4FEDC8, 0x64, 0x4FECB3, 8, "destroy_duration_spell",
+    ),
+}
 SPELL_DURATION_CALLBACK_PUSHES = (
     0x4FD4E1, 0x4FD527, 0x4FD53F, 0x4FD544, 0x4FD570, 0x4FD575, 0x4FD57A,
     0x4FD594, 0x4FD599, 0x4FD59E, 0x4FD6DB, 0x4FD6E0, 0x4FD6E5, 0x4FD745,
@@ -1269,6 +1282,9 @@ PARTICLE_CALLBACK_WINDOWS = {
 # Frame depth is the distance from the source register to the return address.
 # For a register call, it applies at the target load, before forwarding values.
 FORWARDED_CALLBACK_WINDOWS = {
+    SPELL_DURATION_CREATE_WINDOW: (
+        (0x4FED15, 0x4FEC92, X86_REG_ESP, 16, 6, "create_duration_spell"),
+    ),
     (0x44DAB0, 0x44DB24, "a41181071df60ca9054a457060b80746c38d6ca3b50f3a798b4f5b92d3bd7a8a"): (
         (0x44DAC7, 0x44DABF, X86_REG_ESP, 4, 2, "complete_fade_in_while_world_draw_is_suppressed"),
     ),
@@ -4046,6 +4062,47 @@ class EntrySearch:
         receiver = self.pushed_register(receiver_push)
         return receiver is not None and is_base_relative_word(operand, receiver, offset)
 
+    def report_instant_spell_dispatch(self):
+        call = self.indirect_call_source(SPELL_ACCEPT_INSTANT_CALL, None)
+        table = self.sealed_tables.get(SPELL_ACCEPT_JUMP_TABLE, ())
+        if (call is None or call.type != X86_OP_REG or call.reg != X86_REG_EAX or
+                not table or self.switches.get(SPELL_ACCEPT_SWITCH) != table or
+                not self.matches_code_windows((SPELL_ACCEPT_SELECTOR_WINDOW,))):
+            return {}
+        start, end, _ = SPELL_ACCEPT_SELECTOR_WINDOW
+        selector = self.image.read(start, end - start)
+        if any(slot >= len(table) for slot in selector):
+            return {}
+        instant_cases = {
+            case: target
+            for target, references in self.entries.items()
+            for case in references.get("instant_spell_callbacks", ())
+        }
+        spell_targets = {
+            str(spell_id): {"case": address(table[slot]), "target": address(instant_cases[table[slot]])}
+            for spell_id, slot in enumerate(selector, 1) if table[slot] in instant_cases
+        }
+        if not spell_targets:
+            return {}
+        return {address(SPELL_ACCEPT_INSTANT_CALL): {
+            "callback": "apply_selected_instant_spell",
+            "selector": address(start),
+            "jump_table": address(SPELL_ACCEPT_JUMP_TABLE),
+            "spell_targets": spell_targets,
+        }}
+
+    def report_duration_spell_dispatches(self):
+        if not self.matches_code_windows((SPELL_DURATION_CREATE_WINDOW,)):
+            return {}
+        dispatches = {}
+        for window, (site, load, offset, installation, argument, role) in SPELL_DURATION_RECORD_CALLBACKS.items():
+            if self.matches_code_windows((window,)) and self.calls_object_field(site, offset, load_site=load):
+                dispatches[address(site)] = {
+                    "callback": role, "record_offset": offset, "callback_load": address(load),
+                    "installation": address(installation), "constructor_argument": argument,
+                }
+        return dict(sorted(dispatches.items()))
+
     def report_modifier_parser_dispatches(self):
         dispatches = {}
         for site, (table_load, callback_load, window) in MODIFIER_PARSER_DISPATCHES.items():
@@ -5110,6 +5167,8 @@ class EntrySearch:
             "pending_packet_disposal_dispatches": self.report_pending_packet_disposal(),
             "window_and_dialog_callbacks": self.report_window_and_dialog_callbacks(),
             "monster_action_dispatches": self.report_monster_action_dispatches(),
+            "instant_spell_dispatch": self.report_instant_spell_dispatch(),
+            "duration_spell_dispatches": self.report_duration_spell_dispatches(),
             "client_thing_draw_registrations": self.report_client_thing_draw_registrations(),
             "drawable_render_dispatches": self.report_drawable_render_dispatches(),
             "drawable_update_dispatches": self.report_drawable_update_dispatches(),
@@ -5154,6 +5213,7 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
         "vqa_directx_methods", "display_directdraw_methods", "directinput_methods",
         "audio_driver_methods", "audio_object_callbacks", "audio_diagnostic_output_calls",
         "monster_action_dispatches", "quest_preview_draw_dispatches",
+        "instant_spell_dispatch", "duration_spell_dispatches",
         "window_procedure_dispatches", "options_audio_checkbox_dispatches", "iterator_visitor_dispatches",
         "windows_ime_dispatches",
         "menu_animation_dispatches", "window_and_dialog_callbacks",

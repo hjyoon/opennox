@@ -525,6 +525,36 @@ class SpellAcceptCallbackTest(unittest.TestCase):
                     search.record_spell_accept_callbacks(base, base + len(code), reached)
                 self.assertEqual({va: dict(refs) for va, refs in search.entries.items() if va != base}, effects)
 
+    def test_instant_dispatch_requires_the_verified_selector_and_register(self):
+        base = 0x402000
+        effect_case, other_case, target = base + 0x10, base + 0x20, base + 0x30
+        destinations = (effect_case, other_case)
+        selector = b"\x00\x01\x00"
+        fmt = finder["address"]
+        for scenario in ("verified", "changed selector", "invalid slot", "other register", "other table"):
+            with self.subTest(scenario=scenario):
+                slots = b"\x00\x01\x02" if scenario == "invalid slot" else selector
+                digest = hashlib.sha256(slots if scenario != "changed selector" else b"\x00\x01\x01").hexdigest()
+                call = b"\xff\xd1" if scenario == "other register" else b"\xff\xd0"
+                search = finder["EntrySearch"](CodeImage(base, call + slots), {"functions": [], "data": []})
+                search.indirect[base] = "call"
+                search.sealed_tables[base + 0x90] = destinations
+                search.switches[base + 0x80] = destinations if scenario != "other table" else destinations[::-1]
+                search.entries[target]["instant_spell_callbacks"].add(effect_case)
+                with patch.dict(search.report.__globals__, {
+                    "SPELL_ACCEPT_INSTANT_CALL": base,
+                    "SPELL_ACCEPT_SELECTOR_WINDOW": (base + 2, base + 5, digest),
+                    "SPELL_ACCEPT_SWITCH": base + 0x80,
+                    "SPELL_ACCEPT_JUMP_TABLE": base + 0x90,
+                }):
+                    report = search.report_instant_spell_dispatch()
+                effect = {"case": fmt(effect_case), "target": fmt(target)}
+                expected = {fmt(base): {
+                    "callback": "apply_selected_instant_spell", "selector": fmt(base + 2),
+                    "jump_table": fmt(base + 0x90), "spell_targets": {"1": effect, "3": effect},
+                }}
+                self.assertEqual(report, expected if scenario == "verified" else {})
+
 
 class ExecutableSectionCoverageTest(unittest.TestCase):
     def test_overlapping_code_and_executable_data_count_once(self):

@@ -36487,7 +36487,7 @@
       "purpose": "Recreates the monster record only when the player's installed update procedure matches the bot update."
     },
     {
-      "name": "nox_xxx_spellCastByPlayer_4FEEF0_call_4D13EB",
+      "name": "ProcessDurationSpellList_4FEEF0_call_4D13EB",
       "address": "0x004D13EB",
       "size": 5,
       "sha256": "f907c51fc696767921c87a3774240d883a9ceca308197cfeecaaadd27cfd491a",
@@ -48978,6 +48978,13 @@
       "purpose": "Validate the spell and its objects, select the immediate or duration effect, and preserve the selected effect's signed result and failure sound."
     },
     {
+      "name": "CallSelectedInstantSpellEffect_4FDA19",
+      "address": "0x004FDA19",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Invoke the effect selected by the original numeric spell ID switch with the ID, source, owner, casting object, target arguments, and level."
+    },
+    {
       "name": "nox_xxx_gameCaptureMagic_4FDC10",
       "address": "0x004FDC10",
       "size": 267,
@@ -49371,14 +49378,21 @@
       "purpose": "the exact two NOP bytes separating item-driven duration-spell cancellation from duration-spell creation at 004FEBA0"
     },
     {
-      "name": "nox_xxx_spellDurationBased_4FEBA0",
+      "name": "CreateDurationSpell_4FEBA0",
       "address": "0x004FEBA0",
       "size": 402,
       "sha256": "a790460045298688a24abfb1085d9ab19106d117fc13d2d1d47c15cb41059185",
       "purpose": "create one duration spell with the original caster-or-Glyph admission gate, exact Plasma and Chain Lightning duplicate shortcut, replacement cancellation and pre-allocation cleanup order, PE32 record writes and three independent frame reads, low-byte-only flag reset, targeted-audio selection, and create-callback cancellation semantics"
     },
     {
-      "name": "nox_xxx_spellDurationBased_4FEBA0_padding",
+      "name": "CallDurationSpellCreateCallback_4FED15",
+      "address": "0x004FED15",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Pass the linked duration record to the constructor's optional creation callback after the start-sound dispatch. A nonzero result marks the spell for removal."
+    },
+    {
+      "name": "CreateDurationSpell_4FEBA0_padding",
       "address": "0x004FED32",
       "size": 14,
       "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
@@ -49427,11 +49441,18 @@
       "purpose": "Unlinks the duration record, recursively releases its tree and returns."
     },
     {
-      "name": "nox_xxx_plrCastSmth_4FEDA0_prefix",
+      "name": "DestroyDurationSpell_4FEDA0_prefix",
       "address": "0x004FEDA0",
       "size": 93,
       "sha256": "dc17d7b9d2565ed5adb14248425fdc726c82ade9d47bf4417461455f34d46c56",
       "purpose": "begin duration-spell destruction by conditionally emitting the off sound, invoking the snapshotted destroy callback, reloading the caster, classifying it, and reaching the Warrior Berserk membership call"
+    },
+    {
+      "name": "CallDurationSpellDestroyCallback_4FEDD0",
+      "address": "0x004FEDD0",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Read the record's optional destroy callback after the end-sound dispatch and pass the record before reloading its caster and unlinking it."
     },
     {
       "name": "nox_common_playerIsAbilityActive_4FC250_call_4FEDFD",
@@ -49441,7 +49462,7 @@
       "purpose": "the exact decoded direct rel32 call from duration-spell destruction that preserves a Warrior caster state while Berserk remains active"
     },
     {
-      "name": "nox_xxx_plrCastSmth_4FEDA0_after_ability",
+      "name": "DestroyDurationSpell_4FEDA0_after_ability",
       "address": "0x004FEE02",
       "size": 22,
       "sha256": "b3468499dfad4993ae1b1b441cc3b78c93670d42d04cee7039fdbf0d5d7d1d69",
@@ -49455,7 +49476,7 @@
       "purpose": "the exact decoded direct rel32 call that unlinks a player-cast duration spell after restoring the caster state"
     },
     {
-      "name": "nox_xxx_plrCastSmth_4FEDA0_player_free_push",
+      "name": "DestroyDurationSpell_4FEDA0_player_free_push",
       "address": "0x004FEE1D",
       "size": 1,
       "sha256": "de5a6f78116eca62d7fc5ce159d23ae6b889b365a1739ad2cf36f925a140d0cc",
@@ -49469,7 +49490,7 @@
       "purpose": "the exact decoded direct rel32 call that recursively frees a player-cast duration spell immediately after unlink"
     },
     {
-      "name": "nox_xxx_plrCastSmth_4FEDA0_monster_and_common_prefix",
+      "name": "DestroyDurationSpell_4FEDA0_monster_and_common_prefix",
       "address": "0x004FEE23",
       "size": 24,
       "sha256": "a63d97d435713593461b52691c3d12273b42561eff8f2e529eba554cc57983f6",
@@ -49483,7 +49504,7 @@
       "purpose": "the exact decoded direct rel32 call on the common duration-spell destruction path immediately before recursive free"
     },
     {
-      "name": "nox_xxx_plrCastSmth_4FEDA0_common_free_push",
+      "name": "DestroyDurationSpell_4FEDA0_common_free_push",
       "address": "0x004FEE40",
       "size": 1,
       "sha256": "de5a6f78116eca62d7fc5ce159d23ae6b889b365a1739ad2cf36f925a140d0cc",
@@ -49497,14 +49518,14 @@
       "purpose": "the exact decoded direct rel32 call on the common duration-spell destruction path immediately after unlink"
     },
     {
-      "name": "nox_xxx_plrCastSmth_4FEDA0_suffix",
+      "name": "DestroyDurationSpell_4FEDA0_suffix",
       "address": "0x004FEE46",
       "size": 5,
       "sha256": "22dd3ba0da8f6bfe99f3eb0d2c63ee6daaab43285d23d388aa21ddbe430791be",
       "purpose": "discard both common cleanup arguments, restore ESI, and return from duration-spell destruction"
     },
     {
-      "name": "nox_xxx_plrCastSmth_4FEDA0_padding",
+      "name": "DestroyDurationSpell_4FEDA0_padding",
       "address": "0x004FEE4B",
       "size": 5,
       "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
@@ -49539,14 +49560,21 @@
       "purpose": "the exact three NOP bytes separating selected duration-spell cancellation from the duration-spell update traversal at 004FEEF0"
     },
     {
-      "name": "nox_xxx_spellCastByPlayer_4FEEF0",
+      "name": "ProcessDurationSpellList_4FEEF0",
       "address": "0x004FEEF0",
       "size": 154,
       "sha256": "d28336731bb5a5c21864c72d600564bae0bfa10acc3e3167ea7ed3390364be0f",
       "purpose": "process the duration-spell list with exact low-byte flag tests, dead or destroyed object clearing, cached frame and update values, and saved-successor destruction or cancellation"
     },
     {
-      "name": "nox_xxx_spellCastByPlayer_4FEEF0_padding",
+      "name": "CallDurationSpellUpdateCallback_4FEF6D",
+      "address": "0x004FEF6D",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Call the unexpired duration record's optional update callback with that record. A nonzero result marks the spell for removal without changing the saved traversal successor."
+    },
+    {
+      "name": "ProcessDurationSpellList_4FEEF0_padding",
       "address": "0x004FEF8A",
       "size": 6,
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
@@ -49910,7 +49938,7 @@
       "direct_call_site": "0x005001CF"
     },
     {
-      "name": "nox_xxx_spellDurationBased_4FEBA0_call_500318",
+      "name": "CreateDurationSpell_4FEBA0_call_500318",
       "address": "0x00500318",
       "size": 5,
       "sha256": "ac75f89dc6e4b4d8b5f372c7e44d85eb4b5d42ec6761cf7baa9d4420d8b363ef",

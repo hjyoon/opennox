@@ -1502,6 +1502,36 @@ class GlobalCallbackTest(unittest.TestCase):
                 self.assertEqual(report["renderer_indirect_calls"], {})
                 self.assertFalse(any("renderer_slot_callbacks" in row["references"] for row in report["entries"]))
 
+    def test_requires_reviewed_initial_renderer_and_rejects_other_writes(self):
+        initial, selected = self.base + 0x100, self.base + 0x200
+        install = self.store(self.data, selected)
+        slot = struct.pack("<I", self.data)
+        call = b"\xff\x15" + slot + b"\xc3"
+        cases = (
+            (initial, b"", True),
+            (selected, b"", False),
+            (initial, b"\x89\x05" + slot, False),
+        )
+        for value, extra, verified in cases:
+            with self.subTest(value=value, extra=extra):
+                scanner_globals = finder["EntrySearch"].report.__globals__
+                proof = {
+                    "REVIEWED_RENDERER_WRITE_SLOTS": (self.data,),
+                    "REVIEWED_ABSOLUTE_WRITE_SPANS": ((self.data, 4),),
+                }
+                with patch.dict(finder["REVIEWED_RENDERER_SLOT_STORES"], {self.data: {self.base: selected}}), \
+                        patch.dict(finder["RENDERER_INITIAL_TARGETS"], {self.data: initial}), \
+                        patch.dict(scanner_globals, proof):
+                    report = self.report(install + extra + call, initialized=value)
+                if verified:
+                    self.assertEqual(report["renderer_callback_installations"]["0x00713000"]["initial_target"],
+                                     "0x00402100")
+                    self.assertEqual(report["renderer_indirect_calls"]["0x0040200A"]["installed_targets"],
+                                     ["0x00402100", "0x00402200"])
+                else:
+                    self.assertEqual(report["renderer_callback_installations"], {})
+                    self.assertEqual(report["renderer_indirect_calls"], {})
+
     def test_omits_a_render_call_when_a_branch_can_bypass_the_slot_load(self):
         target = self.base + 0x100
         code = self.store(self.data, target) + b"\x75\x06\x8b\x0d" + struct.pack("<I", self.data)
@@ -2241,7 +2271,7 @@ class VQACallbackTest(unittest.TestCase):
                 with patch.dict(finder["VQA_MOVIE_OUTPUT_CALLERS"], {}, clear=True), \
                         patch.dict(finder["VQA_MOVIE_OUTPUT_CALLBACK_REFERENCES"], {}, clear=True), \
                         patch.object(search, "matches_code_windows", return_value=True), \
-                        patch.object(search, "matches_vqa_global_references", return_value=True), \
+                        patch.object(search, "matches_absolute_global_references", return_value=True), \
                         patch.object(search, "matches_vqa_zero_filled_global", return_value=case != "unverified options"):
                     dispatch = search.report_vqa_movie_output_dispatch()
                 expected = {}

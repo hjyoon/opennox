@@ -66,7 +66,7 @@ func (r *NoxRender) DrawImage16(img Image16, pos image.Point) {
 	}
 	switch img.Type() & imageTypeMask {
 	case 2, 7:
-		r.drawRawImage16_4C7860(img, pos)
+		r.drawRawRGB16Sprite_4C7860(img, pos)
 	case 3, 4, 5, 6:
 		var ops spriteRunDrawers
 		ops.drawColorAlpha = r.pixOpOver4444
@@ -118,11 +118,11 @@ func (r *NoxRender) DrawImage16(img Image16, pos image.Point) {
 				}
 			}
 		}
-		r.drawRunLengthImage16_4C79F0(&ops, img, pos)
+		r.drawRGB16RLESprite_4C79F0(&ops, img, pos)
 	case 8:
 		var ops spriteRunDrawers
 		ops.drawPackedColor = r.addRGB565Run_4C9B20
-		r.drawRunLengthImage16_4C79F0(&ops, img, pos)
+		r.drawRGB16RLESprite_4C79F0(&ops, img, pos)
 	}
 }
 
@@ -161,9 +161,9 @@ func readSpritePixelBounds(encoded []byte, position image.Point) (origin, size i
 	return origin, size, true
 }
 
-// drawRawImage16_4C7860 copies uncompressed 16-bit sprite rows.
+// drawRawRGB16Sprite_4C7860 copies uncompressed 16-bit sprite rows.
 // GAME.EXE PE32 file offset 0x0C7860.
-func (r *NoxRender) drawRawImage16_4C7860(img Image16, position image.Point) {
+func (r *NoxRender) drawRawRGB16Sprite_4C7860(img Image16, position image.Point) {
 	encoded := img.Pixdata()
 	origin, spriteSize, ok := r.prepareSpriteDrawBounds(encoded, position)
 	if !ok {
@@ -193,7 +193,7 @@ func (r *NoxRender) drawRawImage16_4C7860(img Image16, position image.Point) {
 	}
 }
 
-func (r *NoxRender) drawRunLengthImage16_4C79F0(ops *spriteRunDrawers, img Image16, pos image.Point) {
+func (r *NoxRender) drawRGB16RLESprite_4C79F0(ops *spriteRunDrawers, img Image16, pos image.Point) {
 	encoded := img.Pixdata()
 	pos, size, ok := r.prepareSpriteDrawBounds(encoded, pos)
 	if !ok {
@@ -208,7 +208,7 @@ func (r *NoxRender) drawRunLengthImage16_4C79F0(ops *spriteRunDrawers, img Image
 			return
 		}
 		if bounds != visibleBounds {
-			r.drawClippedImageRuns_4C7C80(ops, encoded, pos, width, visibleBounds)
+			r.drawClippedRGB16SpriteRuns_4C7C80(ops, encoded, pos, width, visibleBounds)
 			return
 		}
 	}
@@ -273,7 +273,7 @@ func (r *NoxRender) drawRunLengthImage16_4C79F0(ops *spriteRunDrawers, img Image
 	}
 }
 
-func (r *NoxRender) drawClippedImageRuns_4C7C80(ops *spriteRunDrawers, encoded []byte, pos image.Point, width int, clip image.Rectangle) {
+func (r *NoxRender) drawClippedRGB16SpriteRuns_4C7C80(ops *spriteRunDrawers, encoded []byte, pos image.Point, width int, clip image.Rectangle) {
 	left, right := clip.Min.X, clip.Max.X
 	firstRow := clip.Min.Y
 	skippedRows := firstRow - pos.Y

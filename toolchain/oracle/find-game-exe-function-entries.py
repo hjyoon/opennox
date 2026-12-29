@@ -635,6 +635,26 @@ ADVANCED_SERVER_TAB_STORES = {
     0x4BDC9A: 0, 0x4BDCDC: 1, 0x4BDE1C: 1, 0x4BDE4C: 0, 0x4BDE78: 2, 0x4BDEA8: 3,
 }
 ADVANCED_SERVER_REFRESH_TARGETS = (0, 0x454120, 0x453750, 0x453750)
+# The temporary setter is called only by DrawCachedParticleSprite_4B0820.
+# The second call restores the value returned by the first call.
+SPRITE_PIXEL_READER_SLOT = 0x973F58
+SPRITE_PIXEL_READER_SETTER = 0x47D5B0
+SPRITE_PIXEL_READER_SWAP_CALL = 0x4B0839
+SPRITE_PIXEL_READER_RESTORE_CALL = 0x4B0855
+SPRITE_PIXEL_READER_OVERRIDE = 0x4B0B20
+SPRITE_PIXEL_READER_WINDOWS = (
+    (0x47D200, 0x47D2A3, "d9cbdf7becb0eae1774b1d80a526f5767fa3d17f58a395e1e92ffcc5d717af45"),
+    (0x47D5B0, 0x47D5C0, "89db03ca00f0b90f89843ef18c972c8188ec5d3a774cbc877f7805c01faaaa1f"),
+    (0x4B0820, 0x4B0862, "3e0eb00fd4a1904481ea4b91facb0c35b2b674bfa5c4b4e8fbd48196347ca5b1"),
+)
+SPRITE_PIXEL_READER_REFERENCES = (
+    0x47689D, 0x476B2E, 0x47D295, 0x47D5B5, 0x47D5BB, 0x47D5E9, 0x48C0C7,
+    0x48C20B, 0x48C32B, 0x4AF6A1, 0x4C60DE, 0x4C626E, 0x4C786E, 0x4C79FE,
+)
+REVIEWED_RENDERER_WRITE_SLOTS = (
+    0x5ACD3C, 0x5ACD40, 0x973F1C, 0x973F54, SPRITE_PIXEL_READER_SLOT,
+    0x973F60, 0x973F84, 0x973F8C, 0x975D48,
+)
 REVIEWED_ABSOLUTE_WRITE_SPANS = (
     (PLATFORM_CLOCK_SLOT, 4), (ADVANCED_SERVER_TAB_SLOT, 4),
     (ADVANCED_SERVER_REFRESH_TABLE, 4 * len(ADVANCED_SERVER_REFRESH_TARGETS)),
@@ -642,6 +662,7 @@ REVIEWED_ABSOLUTE_WRITE_SPANS = (
     (VQA_DEFAULT_SETTINGS, VQA_DEFAULT_SETTINGS_SIZE),
     *((slot, 4) for slot in VQA_DIRECTDRAW_ERROR_CALLBACKS),
     *((slot, 4) for slot in VQA_MOVIE_AUDIO_DESCRIPTOR_SLOTS),
+    *((slot, 4) for slot in REVIEWED_RENDERER_WRITE_SLOTS),
 )
 GAME_TAIL_PROOF_WINDOWS = {
     PLATFORM_CLOCK_TAIL: (
@@ -835,6 +856,9 @@ PIXEL_CONVERSION_CALLBACK_STORES = {
 # temporarily installed at 00434CD1 is restored from a saved value at
 # 00434D87, so the restore does not introduce another target.
 REVIEWED_RENDERER_SLOT_STORES = {
+    # The floor slots initially select the textured tile and edge routines.
+    0x5ACD3C: {0x481429: 0x4815E0, 0x481448: 0x481770},
+    0x5ACD40: {0x481433: 0x481900, 0x481452: 0x481BE0},
     # DirectDraw blit and software back-buffer copy modes.
     0x714204: {0x4AD109: 0x4AD180, 0x4AD155: 0x4AD2A0, 0x4AD163: 0x4AD1E0},
     # Fullscreen rotation, fullscreen flip, or windowed copy.
@@ -853,6 +877,32 @@ REVIEWED_RENDERER_SLOT_STORES = {
     0x973C4C: {0x49E424: 0x49F420, 0x49E484: 0x49F3A0},
     0x973C50: {0x49E42E: 0x49E930, 0x49E452: 0x49E540},
     0x973C54: {0x49E40E: 0x49F180, 0x49E470: 0x49F060},
+    # Palette- and format-specific sprite run writers.
+    0x973F1C: {
+        0x4C5F7C: 0x4C7060, 0x4C5FAD: 0x4C6FD0, 0x4C5FC5: 0x4C6E40,
+        0x4C6013: 0x4C6FD0, 0x4C602B: 0x4C6E40, 0x4C6068: 0x4C7060, 0x4C6091: 0x4C6DE0,
+        0x4C7508: 0x4C91C0, 0x4C7538: 0x4C94D0, 0x4C7560: 0x4C92F0, 0x4C75A0: 0x4C9050,
+        0x4C75C8: 0x4C8EC0, 0x4C7601: 0x4C91C0, 0x4C763A: 0x4C8DF0,
+        0x4C772E: 0x4C91C0, 0x4C7754: 0x4C94D0, 0x4C7772: 0x4C92F0, 0x4C779F: 0x4C9050,
+        0x4C77BA: 0x4C8EC0, 0x4C77E6: 0x4C91C0, 0x4C7812: 0x4C8DF0,
+    },
+    0x973F54: {0x4C5F28: 0x4C6E40, 0x4C74B0: 0x47D640, 0x4C76E5: 0x47D640},
+    SPRITE_PIXEL_READER_SLOT: {0x47D293: 0x42FB30},
+    0x973F60: {0x47D217: 0x4C7670, 0x47D223: 0x4C7440, 0x47D22F: 0x4C5EB0},
+    0x973F84: {
+        0x4C5EE1: 0x4C69A0, 0x4C5F00: 0x4C73A0, 0x4C5F72: 0x4C6BA0, 0x4C5FA3: 0x4C6BF0,
+        0x4C5FCF: 0x4C6C60, 0x4C6009: 0x4C6B50, 0x4C6035: 0x4C6A00, 0x4C605E: 0x4C6BA0,
+        0x4C6087: 0x4C69A0, 0x4C7470: 0x4C80E0, 0x4C748E: 0x4C9B20, 0x4C74FE: 0x4C86B0,
+        0x4C752E: 0x4C8A30, 0x4C7556: 0x4C8850, 0x4C7596: 0x4C8410, 0x4C75BE: 0x4C8130,
+        0x4C75F7: 0x4C86B0, 0x4C7617: 0x4C8D60, 0x4C7625: 0x4C80E0, 0x4C76A3: 0x4C80E0,
+        0x4C76C1: 0x4C9B20, 0x4C7724: 0x4C8760, 0x4C774A: 0x4C8C00, 0x4C7768: 0x4C8850,
+        0x4C7795: 0x4C8570, 0x4C77B0: 0x4C82C0, 0x4C77DC: 0x4C8760, 0x4C77FA: 0x4C8D60,
+        0x4C7808: 0x4C80E0,
+    },
+    0x973F8C: {
+        0x4C5F1E: 0x4C7110, 0x4C5F39: 0x4C7240, 0x4C74A6: 0x4C96A0, 0x4C74C5: 0x4C97F0,
+        0x4C75ED: 0x4C9970, 0x4C76DB: 0x4C96A0, 0x4C76FA: 0x4C97F0, 0x4C77D2: 0x4C9970,
+    },
     # Span drawing and packed pixel conversion.
     0x9756C0: {
         0x430D0A: 0x480950, 0x430D29: 0x480BE0, 0x430D62: 0x485880,
@@ -861,8 +911,14 @@ REVIEWED_RENDERER_SLOT_STORES = {
     0x9756C8: {0x430D14: 0x4805A0, 0x430D33: 0x480860, 0x430E96: 0x480860, 0x430EB5: 0x4805A0},
     0x975398: {0x47FF0F: 0x480220, 0x48000B: 0x4801B0},
     0x975D3C: {0x47FF05: 0x480250, 0x480001: 0x4801E0},
+    0x975D48: {0x430CDE: 0x469920, 0x430D8F: 0x485740},
     0x975D4C: {0x47FFE7: 0x480EB0, 0x4800D3: 0x4052E0},
 }
+RENDERER_INITIAL_TARGETS = {0x5ACD3C: 0x4815E0, 0x5ACD40: 0x481900}
+# Both arbitrary-alpha branches store EDX, which still holds the type-3
+# indexed run handler installed before the shade and alpha branches.
+INDEXED_SPRITE_BLEND_WINDOW = (0x4C5EB0, 0x4C60A5, "ed0af6b461d8f592f60d6f338801021c3876dd9f0313d26683ee7b349845aaef")
+INDEXED_SPRITE_BLEND_STORES = {0x4C5FC5: 0x4C6E40, 0x4C602B: 0x4C6E40}
 REGISTER_OPERATIONS = {"add", "and", "dec", "inc", "lea", "mov", "movsx", "movzx", "or", "sub", "xor"}
 NO_STACK_WRITES = {"fadd", "fdiv", "fild", "fld", "fmul", "fsub", "fsubr", "nop"}
 LOW_BYTE_REGISTERS = {"eax": "al", "ebx": "bl", "ecx": "cl", "edx": "dl"}
@@ -2485,12 +2541,36 @@ class EntrySearch:
         for site, (slot, target, _) in self.callback_stores.items():
             if slot in REVIEWED_RENDERER_SLOT_STORES:
                 stores_by_slot[slot][site] = target
+        if self.matches_code_windows((INDEXED_SPRITE_BLEND_WINDOW,)):
+            stores_by_slot[0x973F1C].update(
+                (site, target) for site, target in INDEXED_SPRITE_BLEND_STORES.items()
+                if site in self.decoded_instructions
+            )
 
         installations, installed = {}, {}
         for slot, expected in sorted(REVIEWED_RENDERER_SLOT_STORES.items()):
             if stores_by_slot.get(slot) != expected:
                 continue
             targets = set(expected.values())
+            details = {}
+            extra_writes = {0x47D5B9} if slot == SPRITE_PIXEL_READER_SLOT else set()
+            writes = expected.keys() | extra_writes
+            if slot in REVIEWED_RENDERER_WRITE_SLOTS and self.reviewed_absolute_writes[slot] != writes:
+                continue
+            if slot == SPRITE_PIXEL_READER_SLOT:
+                if not self.matches_sprite_pixel_reader_swap():
+                    continue
+                targets.add(SPRITE_PIXEL_READER_OVERRIDE)
+                details["temporary_reader"] = {
+                    "install_call": address(SPRITE_PIXEL_READER_SWAP_CALL),
+                    "target": address(SPRITE_PIXEL_READER_OVERRIDE),
+                    "restore_call": address(SPRITE_PIXEL_READER_RESTORE_CALL),
+                }
+            if initial := RENDERER_INITIAL_TARGETS.get(slot):
+                if self.image.read(slot, 4) != struct.pack("<I", initial):
+                    continue
+                details["initial_target"] = address(initial)
+                targets.add(initial)
             if not all(self.instruction(target) is not None and not self.touches_data(target, target + 1)
                        for target in targets):
                 continue
@@ -2498,6 +2578,7 @@ class EntrySearch:
                 self.add_entry(target, "renderer_slot_callbacks", site)
             installed[slot] = targets
             installations[address(slot)] = {
+                **details,
                 "stores": {address(site): address(target) for site, target in sorted(expected.items())},
                 "installed_targets": [address(target) for target in sorted(targets)],
             }
@@ -2515,6 +2596,14 @@ class EntrySearch:
                 "installed_targets": [address(target) for target in sorted(targets)],
             }
         return installations, calls
+
+    def matches_sprite_pixel_reader_swap(self):
+        calls = {SPRITE_PIXEL_READER_SWAP_CALL, SPRITE_PIXEL_READER_RESTORE_CALL}
+        return (
+            self.entries.get(SPRITE_PIXEL_READER_SETTER) == {"direct_calls": calls}
+            and self.matches_code_windows(SPRITE_PIXEL_READER_WINDOWS)
+            and self.matches_absolute_global_references(SPRITE_PIXEL_READER_SLOT, SPRITE_PIXEL_READER_REFERENCES)
+        )
 
     def report_movie_completion_dispatch(self):
         site = MOVIE_COMPLETION_DISPATCH
@@ -2657,7 +2746,7 @@ class EntrySearch:
             "calls": [address(site) for site in sorted(call_sites) if self.indirect.get(site) == "call"],
         }
 
-    def matches_vqa_global_references(self, slot, references):
+    def matches_absolute_global_references(self, slot, references):
         if any(self.image.read(site, 4) != struct.pack("<I", slot) for site in references):
             return False
         # Reject extra encoded references to the four bytes, including in
@@ -2671,7 +2760,7 @@ class EntrySearch:
         return not self.reviewed_absolute_writes[slot] and any(
             section.writable and section.start + section.size <= slot and
             slot + 4 <= section.start + section.mapped_size for section in self.image.sections
-        ) and self.matches_vqa_global_references(slot, references)
+        ) and self.matches_absolute_global_references(slot, references)
 
     def matches_vqa_frame_stream_scope(self):
         if any(self.entries.get(routine) != {"direct_calls": set(callers)}
@@ -2744,8 +2833,8 @@ class EntrySearch:
             return {}
         if (self.reviewed_absolute_writes[VQA_DEFAULT_SETTINGS] or
                 not self.matches_code_windows((VQA_DEFAULT_SETTINGS_WINDOW,)) or
-                not self.matches_vqa_global_references(VQA_DEFAULT_SETTINGS, (0x55A76C,)) or
-                not self.matches_vqa_global_references(VQA_DEFAULT_SETTINGS + 0x14, ())):
+                not self.matches_absolute_global_references(VQA_DEFAULT_SETTINGS, (0x55A76C,)) or
+                not self.matches_absolute_global_references(VQA_DEFAULT_SETTINGS + 0x14, ())):
             return {}
         routes = dict.fromkeys(VQA_MOVIE_DISPLAY_CALLS, installed[0x557E4A][1])
         routes.update({0x55B115: 0x560030, 0x55B222: 0x560030, 0x55B9EB: 0x5606D0})

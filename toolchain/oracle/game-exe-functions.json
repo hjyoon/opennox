@@ -18997,6 +18997,34 @@
       "direct_call_site": "0x004449F6"
     },
     {
+      "name": "InstallMMXRGB16SpriteRenderer_47D217",
+      "address": "0x0047D217",
+      "size": 12,
+      "sha256": "d278132c2a868dbc1603c240f8f02e06d5c816680eae8a70eab717d3702e7b15",
+      "purpose": "Installs the MMX dispatcher for sprites on the packed-color target."
+    },
+    {
+      "name": "InstallScalarRGB16SpriteRenderer_47D223",
+      "address": "0x0047D223",
+      "size": 12,
+      "sha256": "03dac708617945328f6375cfab4e4d7761718e1a5fb6c3ea5a927f3eec0be766",
+      "purpose": "Installs the scalar dispatcher for sprites on the packed-color target."
+    },
+    {
+      "name": "InstallIndexedSpriteRenderer_47D22F",
+      "address": "0x0047D22F",
+      "size": 10,
+      "sha256": "92dc60a564585a30774443558f5689a9d4a400e45c7a3443a1a0ed499d9a4f0a",
+      "purpose": "Installs the dispatcher for sprites on the indexed target."
+    },
+    {
+      "name": "InstallVideoBagSpritePixelReader_47D293",
+      "address": "0x0047D293",
+      "size": 16,
+      "sha256": "b4229a71a97cfcb8b6d1616e202ca3f0a3406f2e0efd70aafca867bddc4a0a56",
+      "purpose": "Installs the default VideoBag pixel reader before returning successful render initialization."
+    },
+    {
       "name": "ReleaseClientInputHookStub_47D2B0",
       "address": "0x0047D2B0",
       "size": 1,
@@ -19027,6 +19055,13 @@
       "sha256": "5f64cffc3b8c12cb138c5b4a76847a38a61b2a9e63937e15053cdc12d76e0f3e",
       "purpose": "Read sprite dimensions and offsets and apply the installed image metadata callback when present.",
       "direct_call_site": "0x004956C5"
+    },
+    {
+      "name": "ReadSpritePixelsForMetadata_47D5E6",
+      "address": "0x0047D5E6",
+      "size": 14,
+      "sha256": "1d8e3084910cc8b6d790dbb3c808f0c3a8393019d87d30f1781cdc71421d93df",
+      "purpose": "Calls the installed pixel reader and skips the metadata loads when no pixel record is returned."
     },
     {
       "name": "returnImmediately_47D650",
@@ -20236,6 +20271,20 @@
       "sha256": "ea65636a172521a90e0645f1ed3ed032faf8d181109dbe9893e8ef612a53f14e",
       "purpose": "Loads the cursor image data and subtracts the sprite's stored origin from the requested coordinates.",
       "direct_call_site": "0x0048B4CE"
+    },
+    {
+      "name": "ReadCursorSpritePixelRecord_48C0C4",
+      "address": "0x0048C0C4",
+      "size": 20,
+      "sha256": "d23c49f7292ca8be43f42172a27f24c448cd2019a3d892f99a66162e735833d0",
+      "purpose": "Looks up the pixel record with the current sprite reader and exits early if no record is returned."
+    },
+    {
+      "name": "SubtractCursorSpriteOrigin_48C0D8",
+      "address": "0x0048C0D8",
+      "size": 51,
+      "sha256": "ca86d3667f6af5dd966322b056179aca829c18145f0f320d5bcd0d19354216e0",
+      "purpose": "Subtracts the signed X and Y offsets in the pixel record from the two cursor coordinates."
     },
     {
       "name": "ReleaseCursorGraphicsHook_48C570",
@@ -22262,6 +22311,27 @@
       "sha256": "3e0eb00fd4a1904481ea4b91facb0c35b2b674bfa5c4b4e8fbd48196347ca5b1",
       "purpose": "Installs the particle image data callback, draws the cached sprite at the supplied coordinates, and restores the previous callback.",
       "direct_call_site": "0x004AFF0C"
+    },
+    {
+      "name": "InstallCachedParticlePixelReader_4B0828",
+      "address": "0x004B0828",
+      "size": 22,
+      "sha256": "cfcb2b2fc126eee79c193396ee5362ae62706cb53e67f1bd8429481e341f4d58",
+      "purpose": "Builds the temporary sprite descriptor and installs the reader for its cached pixel record."
+    },
+    {
+      "name": "DrawParticleThroughSpriteRenderer_4B083E",
+      "address": "0x004B083E",
+      "size": 22,
+      "sha256": "aec297fb1e9fcacd329443444b5983efeb64bd0fd534b4e241b9f05bc8a71453",
+      "purpose": "Saves the previous pixel reader and hands the stack sprite descriptor to the regular sprite renderer."
+    },
+    {
+      "name": "RestoreSpritePixelReaderAfterParticleDraw_4B0854",
+      "address": "0x004B0854",
+      "size": 14,
+      "sha256": "2a287532045f405524cf12d49f7e53224d24391aea3e2d1e43dc9a2a92b552e0",
+      "purpose": "Reinstalls the reader saved before drawing the cached particle."
     },
     {
       "name": "ReadCachedParticleSpritePixels_4B0B20",
@@ -25429,6 +25499,13 @@
       "purpose": "Draws a sprite through the one-shot clip and position tracking path, then restores the clip and clears temporary sprite flags. PE32 file offset 0x07D2C0."
     },
     {
+      "name": "DispatchSpriteByDisplayFormat_47D2EA",
+      "address": "0x0047D2EA",
+      "size": 22,
+      "sha256": "1dd86b51e7195ab8554bc03be16e305e9596a3fbc0e9719c2cfbe5ad4f0885be",
+      "purpose": "Passes the sprite handle and signed coordinates to the indexed, scalar, or MMX renderer installed for the active target."
+    },
+    {
       "name": "setSpriteBottomCrop_47D370",
       "address": "0x0047D370",
       "size": 16,
@@ -25553,6 +25630,20 @@
       "size": 71,
       "sha256": "f11f52c5ad855e1fb9039145ce92a13e341f4d5903c12ae5b56b8e5dfa05a8fb",
       "purpose": "Installs the tile and edge callbacks at 005ACD3C and 005ACD40. Solid floors use 00481770 and the no-op at 00481BE0. Textured floors use 004815E0 and 00481900. Marks the cache dirty at 006F7A78. PE32 file offset 0x081420."
+    },
+    {
+      "name": "InstallTexturedFloorTileAndEdgeDrawers_481429",
+      "address": "0x00481429",
+      "size": 31,
+      "sha256": "03dba3b6803c06b5441bc8e7cd641a51735c2a903399da093d1a643a76c773a6",
+      "purpose": "Selects textured tile and edge routines and invalidates the cached floor."
+    },
+    {
+      "name": "InstallSolidFloorTileAndEdgeDrawers_481448",
+      "address": "0x00481448",
+      "size": 31,
+      "sha256": "deb7707b15fa2e7972b25647726ba8869e32801ba3911764528eae1ab76147db",
+      "purpose": "Selects the solid tile routine and no-op edge routine, then invalidates the cached floor."
     },
     {
       "name": "updateFloorLightRamp_4814F0",
@@ -33314,6 +33405,62 @@
       "purpose": "Chooses the original indexed sprite operations from the image type and the current draw state. Original callback store at 0047D22F uses slot 00973F60."
     },
     {
+      "name": "DrawRawIndexedSpriteWithByteCopy_4C5ED6",
+      "address": "0x004C5ED6",
+      "size": 31,
+      "sha256": "ed890c37dd69c3058b3fcf10b213f5d6dadfefdc8dc1fe7e2e9ccd68878fc833",
+      "purpose": "Installs the raw indexed byte-copy handler and dispatches clipped row drawing."
+    },
+    {
+      "name": "DrawAdditiveSpriteToIndexedFrame_4C5EF5",
+      "address": "0x004C5EF5",
+      "size": 31,
+      "sha256": "cc13be768a310628f94dd768596a11fb5f0982c8a7a736770bbcc38c66b96647",
+      "purpose": "Installs the packed-color additive handler before starting indexed run-length drawing."
+    },
+    {
+      "name": "SelectIndexedSpriteExtensionAndColorAlpha_4C5F14",
+      "address": "0x004C5F14",
+      "size": 47,
+      "sha256": "5641d9dc551f0c63e84d6267081188b9d81d0ecb2e00911fc992faa92d10130d",
+      "purpose": "Installs the word extension handler and chooses the RGBA4444 blend according to the global alpha flag."
+    },
+    {
+      "name": "DrawShadedIndexedSpriteAtHalfAlpha_4C5F98",
+      "address": "0x004C5F98",
+      "size": 41,
+      "sha256": "70a56219a0ddb0a736ea29b982d6d68d7bbb2e1cd69d102d66555891b4efd17b",
+      "purpose": "Selects half-opacity handlers for shaded palette runs and material runs."
+    },
+    {
+      "name": "DrawShadedIndexedSpriteAtVariableAlpha_4C5FC1",
+      "address": "0x004C5FC1",
+      "size": 37,
+      "sha256": "790a5680928320952db3f27fef0381ad1c6cc8afb51994556ec00b17902988bb",
+      "purpose": "Uses the original word-extension handler for material runs and applies both shade and global alpha to palette runs."
+    },
+    {
+      "name": "DrawUnshadedIndexedSpriteAtHalfAlpha_4C5FFE",
+      "address": "0x004C5FFE",
+      "size": 41,
+      "sha256": "448f319a4cab057b329683ce01a2a282a929004863052c1587ee40f68f967ee3",
+      "purpose": "Selects half-opacity handlers for palette and material runs without the shade transform."
+    },
+    {
+      "name": "DrawUnshadedIndexedSpriteAtVariableAlpha_4C6027",
+      "address": "0x004C6027",
+      "size": 37,
+      "sha256": "a2d1458d2acdffde980f35e7f3bf17df5c5c982532b73c5a82d81d7831a3724d",
+      "purpose": "Uses the original word-extension handler for material runs and applies global alpha to palette runs."
+    },
+    {
+      "name": "DrawOpaqueIndexedSpriteRuns_4C607C",
+      "address": "0x004C607C",
+      "size": 41,
+      "sha256": "686104c8c0f9c509303794a1c37b99358dc12119812ebfe2000557dd2c272b29",
+      "purpose": "Installs opaque indexed copy and material lookup handlers before drawing the runs."
+    },
+    {
       "name": "CopyIndexedSpriteRun_4C69A0",
       "address": "0x004C69A0",
       "size": 84,
@@ -33398,11 +33545,39 @@
       "purpose": "Blends RGB555 runs for sprite commands 2 and 7 at half alpha with no color multiplier. Uses a wrapping WORD blue delta and an unmasked blue output. PE32 file offset 0x0C8570."
     },
     {
-      "name": "drawImage16_4C7670",
+      "name": "DrawMMXRGB16Sprite_4C7670",
       "address": "0x004C7670",
       "size": 484,
       "sha256": "f99a6df828c5b5789773c17aceb183dc5f1d4a2edacac737545794f56d2bbd3a",
       "purpose": "Dispatches by the low six bits of the sprite type through the inline address table at 004C7838, PE32 file offset 0x0C7838. PE32 file offset 0x0C7670."
+    },
+    {
+      "name": "SelectMMXSpriteExtensionAndColorAlpha_4C76D6",
+      "address": "0x004C76D6",
+      "size": 36,
+      "sha256": "9778147ff0ae2ea586f0be933d28055cf80b78d5cb516bf03503aa1b0c7f9e72",
+      "purpose": "Installs the packed RGBA4444 handler and the no-op word extension handler before checking global alpha."
+    },
+    {
+      "name": "SelectMultipliedMMXSpriteRunsAtVariableAlpha_4C7768",
+      "address": "0x004C7768",
+      "size": 25,
+      "sha256": "c9765659f9a5bf6215411c581136efd0006d314684ac20b608673ed673b6bffc",
+      "purpose": "Installs the variable-alpha handlers that apply color multiplication to packed and material runs."
+    },
+    {
+      "name": "SelectMMXSpriteRunsAtHalfAlpha_4C7795",
+      "address": "0x004C7795",
+      "size": 27,
+      "sha256": "10588d38ebda14cb7abd649c5e94ae84796cef23bea9e7a510f8c6c8d51f5a4d",
+      "purpose": "Installs half-opacity handlers for unmultiplied packed and material runs."
+    },
+    {
+      "name": "SelectMMXSpriteRunsAtVariableAlpha_4C77B0",
+      "address": "0x004C77B0",
+      "size": 27,
+      "sha256": "78e45edbd2aa7c3b6a7114366d41f532c2597c7442cb057f00365de5b0b2cc60",
+      "purpose": "Installs variable-alpha handlers for unmultiplied packed and material runs."
     },
     {
       "name": "dispatchUncompressedSprite_4C769A",
@@ -33412,21 +33587,21 @@
       "purpose": "Binds the original raw row copier at 004C80E0 and calls the uncompressed 16-bit sprite renderer for sprite types 2 and 7. PE32 file offset 0x0C769A."
     },
     {
-      "name": "drawRawImage16_4C7860",
+      "name": "drawRawRGB16Sprite_4C7860",
       "address": "0x004C7860",
       "size": 389,
       "sha256": "221e4e8bf5099524f02aa979d6fe6ed8598dedd121b338084e344d6e21ae4f6f",
       "purpose": "Reads the four PE32 sprite header words, applies bottom crop, publishes bounds before clipping and copies visible 16-bit rows. PE32 file offset 0x0C7860."
     },
     {
-      "name": "drawRunLengthImage16_4C79F0",
+      "name": "drawRGB16RLESprite_4C79F0",
       "address": "0x004C79F0",
       "size": 644,
       "sha256": "344933ff2af3fc232753108d8b8d9213353c153fcf1e2d82ad4a389938f12e77",
       "purpose": "Adds the sprite origin offsets with DWORD arithmetic, publishes bounds after bottom cropping, dispatches partial draws and decodes complete rows. Includes the inline run-command jump table. PE32 file offset 0x0C79F0."
     },
     {
-      "name": "drawClippedImageRuns_4C7C80",
+      "name": "drawClippedRGB16SpriteRuns_4C7C80",
       "address": "0x004C7C80",
       "size": 956,
       "sha256": "2b85a162211908c8c90b7fad0a2b5ad9dd2ccafb46b5d24e93467fc788491ce7",

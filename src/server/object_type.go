@@ -592,7 +592,7 @@ func (typ *ObjectType) applyObjectTypeDefinition(thg *things.Thing) error {
 	if err := typ.parseCollisionCallback_536EC0(thg.OnCollide); err != nil {
 		return err
 	}
-	if err := typ.parseUse_5363F0(thg.OnUse); err != nil {
+	if err := typ.parseUseCallback_5363F0(thg.OnUse); err != nil {
 		return err
 	}
 	if thg.OnDamage != nil {
@@ -1324,20 +1324,20 @@ func (t *ObjectType) parseCollisionCallback_536EC0(d *things.ProcFunc) error {
 	return nil
 }
 
-func (t *ObjectType) parseUse_5363F0(d *things.ProcFunc) error {
+func (t *ObjectType) parseUseCallback_5363F0(d *things.ProcFunc) error {
 	if d == nil {
 		return nil
 	}
 	def, ok := useFuncs[d.Name]
 	if !ok {
 		logUnknownHandler(d.Name)
-		// TODO: add "unknown" use as a nop types
+		// The end-of-table branch returns success with the previous binding.
 		return nil
 	}
 	t.Use.Ptr = def.Func
-	t.UseData.Free()
 	t.UseDataSize = def.DataSize
 	if def.DataSize == 0 {
+		// 00536495 skips the data pointer store for this registration.
 		return nil
 	}
 	data, _ := serverNativeMalloc(t.s != nil && t.s.highAddresses, def.DataSize)

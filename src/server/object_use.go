@@ -2,8 +2,8 @@ package server
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
-	"strconv"
 	"unsafe"
 
 	"github.com/opennox/libs/spell"
@@ -12,11 +12,11 @@ import (
 )
 
 func init() {
-	RegisterObjectUseParse("ConsumeUse", parseUseConsume)
-	RegisterObjectUseParse("ConsumeConfuseUse", parseUseConsume)
-	RegisterObjectUseParse("CastUse", parseUseCast)
-	RegisterObjectUseParse("EnchantUse", parseUseEnchant)
-	RegisterObjectUseParse("PotionUse", parseUsePotion)
+	RegisterObjectUseParse("ConsumeUse", parseConsumeUseValue_536390)
+	RegisterObjectUseParse("ConsumeConfuseUse", parseConsumeUseValue_536390)
+	RegisterObjectUseParse("CastUse", parseCastUseSpell_536180)
+	RegisterObjectUseParse("EnchantUse", parseEnchantUseParameters_536130)
+	RegisterObjectUseParse("PotionUse", parsePotionUseValue_5363C0)
 }
 
 // UseByNetCode53F8E0 checks the callback slot before the save-loading gate,
@@ -274,67 +274,69 @@ func (d *ReadableUseData) TextString() string {
 	return string(text)
 }
 
-func parseUseConsume(objt *ObjectType, args []string) error {
-	use := objt.UseData.AsConsume()
-	var s string
-	if len(args) != 0 {
-		s = args[0]
+// Consume, Potion, Cast and Enchant use a literal space as the delimiter.
+// Tabs within the resulting fields belong to the token.
+func nextUseArgument(args []string) (string, []string) {
+	for index, argument := range args {
+		if argument != "" {
+			return argument, args[index+1:]
+		}
 	}
-	v, err := strconv.Atoi(s)
+	return "", nil
+}
+
+func parseUseDecimal(args []string) (int32, error) {
+	argument, _ := nextUseArgument(args)
+	if argument == "" {
+		return 0, errors.New("missing USE value")
+	}
+	value, _ := ParseCRTDecimal32(argument)
+	return value, nil
+}
+
+func parseConsumeUseValue_536390(objt *ObjectType, args []string) error {
+	value, err := parseUseDecimal(args)
 	if err != nil {
 		return err
 	}
-	use.Value = int32(v)
+	objt.UseData.AsConsume().Value = value
 	return nil
 }
 
-func parseUsePotion(objt *ObjectType, args []string) error {
-	use := objt.UseData.AsPotion()
-	var s string
-	if len(args) != 0 {
-		s = args[0]
-	}
-	v, err := strconv.Atoi(s)
+func parsePotionUseValue_5363C0(objt *ObjectType, args []string) error {
+	value, err := parseUseDecimal(args)
 	if err != nil {
 		return err
 	}
-	use.Value = int32(v)
+	objt.UseData.AsPotion().Value = value
 	return nil
 }
 
-func parseUseCast(objt *ObjectType, args []string) error {
-	use := objt.UseData.AsCast()
-	var s string
-	if len(args) != 0 {
-		s = args[0]
+func parseCastUseSpell_536180(objt *ObjectType, args []string) error {
+	name, _ := nextUseArgument(args)
+	if name == "" {
+		return errors.New("missing USE spell name")
 	}
-	ind := spell.ParseID(s)
-	if ind <= 0 {
-		return fmt.Errorf("unsupported spell: %q", s)
-	}
-	use.Spell = int32(ind)
+	objt.UseData.AsCast().Spell = int32(spell.ParseID(name))
 	return nil
 }
 
-func parseUseEnchant(objt *ObjectType, args []string) error {
+func parseEnchantUseParameters_536130(objt *ObjectType, args []string) error {
+	name, remaining := nextUseArgument(args)
+	if name == "" {
+		return errors.New("missing USE enchantment name")
+	}
 	use := objt.UseData.AsEnchant()
-	var s1, s2 string
-	if len(args) >= 1 {
-		s1 = args[0]
-	}
-	if len(args) >= 2 {
-		s2 = args[1]
-	}
-	id, ok := ParseEnchant(s1)
+	id, ok := ParseEnchant(name)
 	if !ok {
-		return fmt.Errorf("unsupported enchant: %q", s1)
+		use.Enchant = -1
+		return fmt.Errorf("unsupported enchant: %q", name)
 	}
 	use.Enchant = int32(id)
-
-	dur, err := strconv.Atoi(s2)
+	duration, err := parseUseDecimal(remaining)
 	if err != nil {
 		return err
 	}
-	use.Dur = int32(dur)
+	use.Dur = duration
 	return nil
 }

@@ -6,9 +6,12 @@ import (
 	"io"
 	"log/slog"
 	"math"
+	"slices"
 	"strings"
 	"testing"
 	"unsafe"
+
+	"github.com/opennox/libs/spell"
 
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -260,6 +263,83 @@ func TestReadObjectTypeRecordPreservesCollisionAndDeathParserData(t *testing.T) 
 	}
 	if collideData == nil || typ.CollideData != collideData || deathData == nil || typ.DeathData != deathData {
 		t.Fatal("callback parameter data was discarded")
+	}
+}
+
+func TestReadObjectTypeRecordUseAttributes(t *testing.T) {
+	registrations := map[string]uintptr{
+		"ConsumeUse": 4, "ConsumeConfuseUse": 4, "PotionUse": 4, "CastUse": 4, "EnchantUse": 8, "MushroomUse": 0,
+	}
+	callbacks := make(map[string]unsafe.Pointer, len(registrations))
+	for name, size := range registrations {
+		callback := unsafe.Pointer(new(byte))
+		RegisterObjectUseC(name, callback, size)
+		callbacks[name] = callback
+	}
+	t.Cleanup(func() {
+		for name := range registrations {
+			delete(useFuncs, name)
+		}
+	})
+
+	for _, test := range []struct {
+		name       string
+		attributes []string
+		callback   string
+		words      []int32
+		wantError  bool
+	}{
+		{name: "consume signed prefix", attributes: []string{"USE = ConsumeUse -7health"}, callback: "ConsumeUse", words: []int32{-7}},
+		{name: "confusion consume zero", attributes: []string{"USE = ConsumeConfuseUse unknown"}, callback: "ConsumeConfuseUse", words: []int32{0}},
+		{name: "potion DWORD wrap", attributes: []string{"USE = PotionUse\t \t4294967297"}, callback: "PotionUse", words: []int32{1}},
+		{name: "known cast", attributes: []string{"USE = CastUse SPELL_FIREBALL"}, callback: "CastUse", words: []int32{int32(spell.SPELL_FIREBALL)}},
+		{name: "unknown cast", attributes: []string{"USE = CastUse UNKNOWN_SPELL"}, callback: "CastUse", words: []int32{0}},
+		{name: "tab in spell name", attributes: []string{"USE = CastUse SPELL_FIREBALL\tignored"}, callback: "CastUse", words: []int32{0}},
+		{name: "enchantment duration prefix", attributes: []string{"USE = EnchantUse ENCHANT_LIGHT 12ticks"},
+			callback: "EnchantUse", words: []int32{int32(ENCHANT_LIGHT), 12}},
+		{name: "tab in enchantment name", attributes: []string{"USE = EnchantUse ENCHANT_LIGHT\t12"}, wantError: true},
+		{name: "missing enchantment duration", attributes: []string{"USE = EnchantUse ENCHANT_LIGHT"}, wantError: true},
+		{name: "missing potion amount", attributes: []string{"USE = PotionUse"}, wantError: true},
+		{name: "nonbreaking space in handler name", attributes: []string{"USE = PotionUse\u00a014"}},
+		{name: "unknown handler after potion", attributes: []string{"USE = PotionUse 20", "USE = UnknownUse"},
+			callback: "PotionUse", words: []int32{20}},
+		{name: "handler without data after potion", attributes: []string{"USE = PotionUse 20", "USE = MushroomUse"},
+			callback: "MushroomUse", words: []int32{20}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			var definitions serverObjTypes
+			definitions.init(slog.Default())
+			definitions.Free()
+			t.Cleanup(definitions.Free)
+			lines := append([]string{"ArchiveUseBinding"}, test.attributes...)
+			record := append(objectTypeRecordText(lines...), 0)
+			err := definitions.ReadObjectTypeRecord(objectTypeRecordFile(t, record))
+			typ := definitions.ByID("ArchiveUseBinding")
+			if test.wantError {
+				if err == nil || typ != nil {
+					t.Fatalf("invalid USE published an object: error = %v, type = %v", err, typ)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if typ == nil || typ.Use.Ptr != callbacks[test.callback] || typ.UseDataSize != registrations[test.callback] {
+				t.Fatalf("unexpected USE binding: %v", typ)
+			}
+			if len(test.words) == 0 {
+				if typ.UseData.Ptr != nil {
+					t.Fatal("unexpected USE data")
+				}
+				return
+			}
+			if typ.UseData.Ptr == nil {
+				t.Fatal("missing USE data")
+			}
+			if got := unsafe.Slice((*int32)(typ.UseData.Ptr), len(test.words)); !slices.Equal(got, test.words) {
+				t.Fatalf("USE data = %v, want %v", got, test.words)
+			}
+		})
 	}
 }
 

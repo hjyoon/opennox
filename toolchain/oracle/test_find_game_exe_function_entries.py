@@ -2489,6 +2489,52 @@ class ObjectTransferDispatchTest(unittest.TestCase):
                     self.assertEqual(report["unresolved_indirect_sites"][finder["address"](site)], "call")
 
 
+class ObjectUseDispatchTest(unittest.TestCase):
+    def test_requires_verified_registration_and_item_as_second_argument(self):
+        start, table = 0x402000, 0x5C1000
+        dispatch = bytes.fromhex("56 57 FF 96 DC 02 00 00")
+        parser_call = start + len(dispatch)
+        parser_target = parser_call + 2
+        registration = struct.pack("<IIII", table + 32, start, 4, parser_target) + bytes(16)
+        table_hash = hashlib.sha256(registration).hexdigest()
+        table_window = (table, table + len(registration), table_hash)
+        data = registration + b"UseFixture\0"
+        definitions = finder["EntrySearch"].report_object_use_dispatches.__globals__
+        fmt = finder["address"]
+        cases = (
+            ("item then owner", dispatch, dispatch, [4, 12], True),
+            ("owner then item", bytes.fromhex("57 56") + dispatch[2:], None, [4, 12], False),
+            ("missing owner push", bytes.fromhex("56 90") + dispatch[2:], None, [4, 12], False),
+            ("unverified window", b"\x56\x50" + dispatch[2:], dispatch, [4, 12], False),
+            ("missing parser field", dispatch, dispatch, [4], False),
+        )
+        call = start + 2
+        for name, body, proof, offsets, recognized in cases:
+            with self.subTest(name=name):
+                code = body + bytes.fromhex("FF D3 C3")
+                image = CodeImage(start, code)
+                image.sections.append(finder["Section"](".rdata", table, len(data), len(image.data), False, len(data)))
+                image.data += data
+                manifest = {
+                    "functions": [{"name": "fixture", "address": fmt(start), "size": len(code),
+                                   "sha256": hashlib.sha256(code).hexdigest()}],
+                    "data": [{"name": "use table", "address": fmt(table), "size": len(registration),
+                              "sha256": table_hash, "callback_table_stride": 16, "callback_table_offsets": offsets}],
+                }
+                window = (start, parser_call, hashlib.sha256(proof or body).hexdigest())
+                with patch.dict(definitions, {
+                    "OBJECT_USE_REGISTRATION": (table, 1, parser_call, (table_window,)),
+                    "OBJECT_USE_DISPATCH_WINDOWS": {call: ("inventory_use", window)},
+                }):
+                    report = finder["EntrySearch"](image, manifest).report()["object_use_dispatches"]
+                if offsets == [4]:
+                    self.assertEqual(report, {})
+                    continue
+                self.assertEqual(report["parameter_parsers"], [fmt(parser_target)])
+                self.assertEqual(report["parameter_parser_call"], fmt(parser_call))
+                self.assertEqual(report["context_by_call"], {fmt(call): "inventory_use"} if recognized else {})
+
+
 class WestwoodEventSinkTableTest(unittest.TestCase):
     start = 0x402000
     table = 0x584000

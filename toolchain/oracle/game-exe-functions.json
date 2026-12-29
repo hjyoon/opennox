@@ -39694,6 +39694,20 @@
       "purpose": "Copies the template fields, initializes collision bounds and prepares the instance-owned callback data before Create. PE32 file offset 0x0E348F."
     },
     {
+      "name": "InstallObjectUseCallbackFromType_4E3633",
+      "address": "0x004E3633",
+      "size": 12,
+      "sha256": "8870104c9f7ff17556fbf0879f3b106db44e8478ddc09a6dc81c13afca216411",
+      "purpose": "Copies the definition's use callback to the live object's field at +0x2DC."
+    },
+    {
+      "name": "CloneObjectUseParameters_4E363F",
+      "address": "0x004E363F",
+      "size": 65,
+      "sha256": "547af3e64392bbe9941e1c014181b6fd0f1d708ce649d111d6b6a6ba5e8e8aef",
+      "purpose": "Allocates and copies the registered number of bytes from the type's use data."
+    },
+    {
       "name": "InstallObjectTransferCallback_4E3627",
       "address": "0x004E3627",
       "size": 12,
@@ -41446,11 +41460,18 @@
       "purpose": "the exact fourteen NOP alignment bytes separating PentagramCollide from SignCollide"
     },
     {
-      "name": "nox_xxx_collideSign_4EAB40",
+      "name": "UseReadableSignOnPlayerCollision_4EAB40",
       "address": "0x004EAB40",
       "size": 30,
       "sha256": "b794c9150dffc08516885f6552c9d538a337f6ecdd0e5f09013a210ace354cbd",
-      "purpose": "return before reading source or collision when target is null or its low class byte lacks bit four; otherwise load the source Use callback once and call it with target then source while ignoring its return value"
+      "purpose": "Invokes the readable sign's use callback with the overlapping player as the user and ignores the callback result."
+    },
+    {
+      "name": "DispatchReadableSignUse_4EAB4E",
+      "address": "0x004EAB4E",
+      "size": 15,
+      "sha256": "c127a1391de4d96e9ca6e824e8dc2c89abe679859f795ef0c76d5bbd130094b0",
+      "purpose": "Calls the readable sign with the player first and the sign second."
     },
     {
       "name": "nox_xxx_collideSign_4EAB40_padding",
@@ -44218,11 +44239,18 @@
       "purpose": "Returns zero for a missing prospective owner or food item."
     },
     {
-      "name": "nox_xxx_pickupFood_4F3350_prefix",
+      "name": "BeginFoodPickupAndUse_4F3350",
       "address": "0x004F3350",
       "size": 83,
       "sha256": "805d5362fe04d9eda8725cf10769e688db804270a3036178f2b8a443b7aab82f",
-      "purpose": "the FoodPickup prefix through the byte before its independently sealed default-pickup call, preserving null gates, player-state and live subclass-controlled Use dispatch, destroyed-item short circuit, and exact four-argument call setup"
+      "purpose": "Checks the prospective owner and food, conditionally invokes the food use callback, and prepares default pickup for a surviving item."
+    },
+    {
+      "name": "DispatchFoodUseAtPickup_4F337D",
+      "address": "0x004F337D",
+      "size": 11,
+      "sha256": "ea674732ff2be66af96bbe4bd4e9d6d2a4285a49df6bdacef1cadd99d46d36ce",
+      "purpose": "Calls the food's use callback with the prospective owner and food, then checks its object flags."
     },
     {
       "name": "nox_xxx_pickupDefault_4F31E0_call_4F33A3",
@@ -44232,11 +44260,11 @@
       "purpose": "the exact decoded direct rel32 call from FoodPickup to default pickup"
     },
     {
-      "name": "nox_xxx_pickupFood_4F3350_suffix",
+      "name": "FinishFoodPickupAndPlaySound_4F33A8",
       "address": "0x004F33A8",
       "size": 88,
       "sha256": "bed92904d60a7d9ffa9b5485d6079271e6648c6f98d7a0c8658cc1499a86704f",
-      "purpose": "the FoodPickup suffix after default pickup through the next function boundary, preserving the exact cached result, live ordered subclass/material sound-table scan, success-only owner audio, and every epilogue"
+      "purpose": "Uses the default pickup result and the live subclass and material table to play the pickup sound on success."
     },
     {
       "name": "pickUpCrown_4F3400",
@@ -61673,14 +61701,35 @@
       "address": "0x00536130",
       "size": 80,
       "sha256": "8460730fa17a11c57b1a2673235ef12d5dd5b29ba628c55d5cba8d13dec6a2ee",
-      "purpose": "Original object use data parser registered for EnchantUse. Registration rows at 005C8E18."
+      "purpose": "Looks up the enchantment name, stores -1 on an unrecognized name, and reads a decimal prefix for its duration."
+    },
+    {
+      "name": "StoreUseEnchantmentId_536149",
+      "address": "0x00536149",
+      "size": 24,
+      "sha256": "0eab7af55dd4acead96d47da661c59d396746309887bf9fd832e9e07b93c1ae7",
+      "purpose": "Stores the enchantment lookup result and returns failure if the name was unrecognized."
+    },
+    {
+      "name": "StoreUseEnchantmentDuration_536161",
+      "address": "0x00536161",
+      "size": 31,
+      "sha256": "db6a2ced9dd8c90fbc1dffb77e106b1b97b7ef67ba6e8b98bf0f550e77fdc7d4",
+      "purpose": "Reads the next space-delimited token and stores its decimal prefix as the duration."
     },
     {
       "name": "ParseCastUseData_536180",
       "address": "0x00536180",
       "size": 44,
       "sha256": "484eeed5039145717e9b71a1f938684884e207573743e84dd6c4748268919686",
-      "purpose": "Original object use data parser registered for CastUse. Registration rows at 005C8E08."
+      "purpose": "Parses the first space-delimited spell name and stores its lookup result, including zero for an unrecognized name."
+    },
+    {
+      "name": "StoreUseSpellId_536197",
+      "address": "0x00536197",
+      "size": 21,
+      "sha256": "ad1de0cf24ff52a125eb5b73e0f27e04edda4bdd885e2552b656fb38a1f39434",
+      "purpose": "Looks up and stores the spell id and returns success even if lookup returns zero."
     },
     {
       "name": "ParseWandCastUseData_5361B0",
@@ -61701,21 +61750,56 @@
       "address": "0x00536390",
       "size": 44,
       "sha256": "b4a2d48b6e2cd2171b5cef22fc14a06231802c50d43f7b222b0e64e6ab0c2ae9",
-      "purpose": "Original object use data parser registered for ConsumeUse, ConsumeConfuseUse. Registration rows at 005C8DD8, 005C8DE8."
+      "purpose": "Parses the first space-delimited value as a signed decimal prefix for the ConsumeUse and ConsumeConfuseUse registrations."
     },
     {
       "name": "ParsePotionUseData_5363C0",
       "address": "0x005363C0",
       "size": 44,
       "sha256": "b7e863adbd1cc273f14ff4a21edf15c593cd5f4da051a41d27b587fab12e929f",
-      "purpose": "Original object use data parser registered for PotionUse. Registration rows at 005C8EA8."
+      "purpose": "Parses the first space-delimited value as a signed decimal prefix for the PotionUse registration."
     },
     {
-      "name": "parseUse_5363F0",
+      "name": "ParseObjectUseCallback_5363F0",
       "address": "0x005363F0",
       "size": 240,
       "sha256": "2816579a6d90d3f4bde3139620d2557e58dbfff2c7c991d7ad22be1c041afae0",
-      "purpose": "Selects the item use callback and delegates to its registered data parser. PE32 file offset 0x1363F0."
+      "purpose": "Resolves the case-sensitive item use registration, installs its callback and data size, and invokes the parameter parser when present."
+    },
+    {
+      "name": "ReadUseCallbackNameAndArguments_5363F8",
+      "address": "0x005363F8",
+      "size": 29,
+      "sha256": "8510c737250b88a10f4e68426924439fa81ff1982184c7d298cd2c66725feddf",
+      "purpose": "Reads the handler name using four ASCII whitespace delimiters and passes through the unmodified argument tail."
+    },
+    {
+      "name": "FindUseCallbackRegistration_536415",
+      "address": "0x00536415",
+      "size": 77,
+      "sha256": "6fddfed677f0ad570daed1a2a07b7c54ccdf4d0c798ab6f869e806c185b750fa",
+      "purpose": "Compares the name byte for byte against the 16-byte entries until a match or the terminating null name."
+    },
+    {
+      "name": "InstallTypeUseCallbackAndSize_536471",
+      "address": "0x00536471",
+      "size": 38,
+      "sha256": "f3cb47df7446bdf474842e85c521dcd7a171de4793837ae526026dbb6760d78b",
+      "purpose": "Installs the callback and data size without touching prior data if the size is zero."
+    },
+    {
+      "name": "AllocateTypeUseParameters_536497",
+      "address": "0x00536497",
+      "size": 26,
+      "sha256": "57dc584b7c5ce6f0614fa944b45e4df589288c946ba2689bae2aa9ea69a51c7f",
+      "purpose": "Allocates the selected record size and stores the zero-filled record address on the type."
+    },
+    {
+      "name": "ParseTypeUseParametersWithRegisteredParser_5364B1",
+      "address": "0x005364B1",
+      "size": 26,
+      "sha256": "e14ff7e00f65c34a2033c7f0d9c35d0ecd56161523ee209e5d904e14b0613922",
+      "purpose": "Invokes the selected entry's parser with the argument text and the newly allocated record."
     },
     {
       "name": "ParseSkullUpdateData_5364E0",
@@ -63684,6 +63768,20 @@
       "sha256": "3f0d7bbdfe0030d3edab94de84a6a862c7c81c8856c92d17d40684d6cdf52267",
       "purpose": "Calls the item's use callback when a callback is present and the user's save is not being loaded.",
       "direct_call_site": "0x004F34DC"
+    },
+    {
+      "name": "CheckInventoryUserSaveLoading_53F904",
+      "address": "0x0053F904",
+      "size": 21,
+      "sha256": "ed99e8a22bf0e0bc662fa0a6c2acf173b811c07f37d493dd3ddd98aca045d990",
+      "purpose": "Calls the save-loading check and returns early on exactly 1."
+    },
+    {
+      "name": "DispatchLiveInventoryItemUse_53F919",
+      "address": "0x0053F919",
+      "size": 14,
+      "sha256": "78fa5b2fd4ed02c581357b49a3a96c8adda0638a703ddbb024506459fba1e12c",
+      "purpose": "Re-reads the item's use callback after the save-loading check and returns its signed result."
     },
     {
       "name": "useFieldGuide_53F930",

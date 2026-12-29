@@ -680,6 +680,18 @@ OBJECT_TRANSFER_CONTEXT_WINDOWS = {
     0x503AB8: ("region_bounds", (0x503AB2, 0x503AC5, "3cf0131b180d98dfc7baffb91b862f6f0baac7c8a64b5173dde1a62168a5d63b")),
     0x504F12: ("optional_region_bounds", (0x504F00, 0x504F1F, "181338c7817ea4c5c46622fd6c5eb18c4effcfcb325ac2eccdec0fa18520bd81")),
 }
+# USE selects a handler and an optional parameter parser, then object creation
+# copies the handler to the item. Its receiver is the second callback argument.
+OBJECT_USE_REGISTRATION = (0x5C8DD8, 16, 0x5364C1, (
+    (0x4E3633, 0x4E363F, "8870104c9f7ff17556fbf0879f3b106db44e8478ddc09a6dc81c13afca216411"),
+    (0x5363F0, 0x5364D5, "8b1ecfadd06bd7decea3d3b0a9bc3b2995d2e3320fdf52ef65158d3b1bae4480"),
+    (0x5C8DD8, 0x5C8EE8, "5c58b950d813b107aadf4af5c8747de11954c363293243f5a11f99398062921b"),
+))
+OBJECT_USE_DISPATCH_WINDOWS = {
+    0x4EAB54: ("sign_collision", (0x4EAB40, 0x4EAB5E, "b794c9150dffc08516885f6552c9d538a337f6ecdd0e5f09013a210ace354cbd")),
+    0x4F337F: ("food_pickup", (0x4F3350, 0x4F3388, "8bddb94ef8c604a21cabd80e18cd1795350ab1d98e321f6e0a199dbb9af4e07b")),
+    0x53F91B: ("inventory_use", (0x53F8E0, 0x53F927, "3f0d7bbdfe0030d3edab94de84a6a862c7c81c8856c92d17d40684d6cdf52267")),
+}
 # Each verified routine branches to the end of an unrolled pixel loop minus
 # the byte length of the operations for (clipped row width & 31) pixels.
 # Jump address: (zero-remainder address, bytes per pixel operation).
@@ -2954,15 +2966,21 @@ class EntrySearch:
                         methods[address(site)] = {"interface": interface, "method": method, "vtable_offset": offset}
         return dict(sorted(methods.items()))
 
-    def calls_object_field(self, site, offset):
-        if self.indirect.get(site) != "call" or self.decoded_instructions.get(site - 1) != 1:
+    def calls_object_field(self, site, offset, receiver_argument=0):
+        if self.indirect.get(site) != "call":
             return False
-        receiver = self.instruction(site - 1)
+        for distance in range(1, receiver_argument + 2):
+            push_site = site - distance
+            if self.decoded_instructions.get(push_site) != 1:
+                return False
+            push = self.instruction(push_site)
+            if push.mnemonic != "push" or push.operands[0].type != X86_OP_REG:
+                return False
+        receiver = push.operands[0].reg
         operand = self.instruction(site).operands[0]
         return (
-            receiver.mnemonic == "push" and receiver.operands[0].type == X86_OP_REG
-            and operand.type == X86_OP_MEM and operand.size == 4 and operand.mem.disp == offset
-            and not operand.mem.index and not operand.mem.segment and operand.mem.base == receiver.operands[0].reg
+            operand.type == X86_OP_MEM and operand.size == 4 and operand.mem.disp == offset
+            and not operand.mem.index and not operand.mem.segment and operand.mem.base == receiver
         )
 
     def report_object_damage_dispatches(self):
@@ -3038,6 +3056,28 @@ class EntrySearch:
             "registered_targets": sorted({address(target) for _, target in struct.iter_unpack("<II", registry) if target}),
             "context_by_call": {address(site): context for site, context in sorted(contexts.items())},
         }
+
+    def report_object_use_dispatches(self):
+        offset = 0x2DC
+        table, rows, parser_call, windows = OBJECT_USE_REGISTRATION
+        if (not self.matches_code_windows(windows) or
+                any(self.indexed_callback_fields.get(table + field) != (table, 16, rows) for field in (4, 12))):
+            return {}
+        registry = list(struct.iter_unpack("<IIII", self.image.read(table, rows * 16)))
+        report = {
+            "object_field_offset": offset,
+            "arguments": ["owner", "item"],
+            "registration_table": address(table),
+            "registered_targets": sorted({address(target) for _, target, _, _ in registry if target}),
+            "parameter_parsers": sorted({address(parser) for _, _, _, parser in registry if parser}),
+            "context_by_call": {
+                address(site): context for site, (context, window) in sorted(OBJECT_USE_DISPATCH_WINDOWS.items())
+                if self.calls_object_field(site, offset, receiver_argument=1) and self.matches_code_windows((window,))
+            },
+        }
+        if self.indirect.get(parser_call) == "call":
+            report["parameter_parser_call"] = address(parser_call)
+        return report
 
     def report(self):
         for start, end in self.code:
@@ -3149,6 +3189,7 @@ class EntrySearch:
             "object_damage_dispatches": self.report_object_damage_dispatches(),
             "object_collision_death_dispatches": self.report_object_collision_death_dispatches(),
             "object_transfer_dispatches": self.report_object_transfer_dispatches(),
+            "object_use_dispatches": self.report_object_use_dispatches(),
             **{
                 f"{kind}_call_targets": {
                     address(site): [address(target) for target in targets]
@@ -3263,6 +3304,7 @@ def main():
     print(f"Object collision and death dispatches: "
           f"{sum(len(kind['calls']) for kind in report['object_collision_death_dispatches'].values())}")
     print(f"Object transfer dispatches: {len(report['object_transfer_dispatches'].get('context_by_call', ()))}")
+    print(f"Object use dispatches: {len(report['object_use_dispatches'].get('context_by_call', ()))}")
     print(f"Raster calls with verified stack targets: {len(report['raster_stack_call_targets'])}")
     print(f"Important sends with verified stack targets: {len(report['important_send_stack_call_targets'])}")
     print(f"Floor stamp dispatches with verified targets: {len(report['floor_draw_register_call_targets']) + len(report['floor_copy_stack_call_targets'])}")

@@ -58,7 +58,6 @@ var serverThingCallbacks = map[string]func(*ObjectType, *things.ProcFunc) error{
 	"INIT":   (*ObjectType).parseInit_536930,
 	"PICKUP": (*ObjectType).parsePickup_536710,
 	"UPDATE": (*ObjectType).parseUpdate_536620,
-	"USE":    (*ObjectType).parseUse_5363F0,
 }
 
 func (t *ObjectType) parseTypeAttribute(name, value string, file *binfile.MemFile) error {
@@ -127,7 +126,7 @@ func (t *ObjectType) parseTypeAttribute(name, value string, file *binfile.MemFil
 			return err
 		}
 		return t.parseDraw_535CD0(draw)
-	case "COLLIDE", "CREATE", "DAMAGE", "DAMAGESOUND", "DIE", "XFER":
+	case "COLLIDE", "CREATE", "DAMAGE", "DAMAGESOUND", "DIE", "USE", "XFER":
 		const delimiters = " \t\n\r"
 		handler := strings.TrimLeft(value, delimiters)
 		var argumentText string
@@ -155,10 +154,14 @@ func (t *ObjectType) parseTypeAttribute(name, value string, file *binfile.MemFil
 			// own delimiter rules. Preserve the original argument bytes.
 			callback.Args = strings.Split(argumentText, " ")
 		}
-		if name == "COLLIDE" {
+		switch name {
+		case "COLLIDE":
 			return t.parseCollisionCallback_536EC0(&callback)
+		case "DIE":
+			return t.parseDeathCallback_536B80(&callback)
+		case "USE":
+			return t.parseUseCallback_5363F0(&callback)
 		}
-		return t.parseDeathCallback_536B80(&callback)
 	default:
 		if parse := serverThingCallbacks[name]; parse != nil {
 			fields := strings.Fields(value)

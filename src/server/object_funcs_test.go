@@ -237,14 +237,14 @@ func TestObjectUseReplacementRejectsDifferentEqualSizedRecord(t *testing.T) {
 func TestUseArchiveSeparatesBowAndAmmoRecords_5363F0(t *testing.T) {
 	var definition ObjectType
 	t.Cleanup(func() { definition.UseData.Free() })
-	if err := definition.parseUse_5363F0(&things.ProcFunc{Name: "BowUse"}); err != nil {
+	if err := definition.parseUseCallback_5363F0(&things.ProcFunc{Name: "BowUse"}); err != nil {
 		t.Fatal(err)
 	}
 	if definition.Use.Ptr != nil || definition.UseDataSize != 1 || definition.UseData.AsBow() == nil {
 		t.Fatal("BowUse should allocate only the reload byte and leave the callback empty")
 	}
 	definition.UseData.AsBow().ReloadCount = 2
-	if err := definition.parseUse_5363F0(&things.ProcFunc{Name: "AmmoUse"}); err != nil {
+	if err := definition.parseUseCallback_5363F0(&things.ProcFunc{Name: "AmmoUse"}); err != nil {
 		t.Fatal(err)
 	}
 	ammo := definition.UseData.AsAmmo()

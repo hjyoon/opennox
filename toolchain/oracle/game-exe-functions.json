@@ -65717,6 +65717,13 @@
       "direct_call_site": "0x00555DDA"
     },
     {
+      "name": "bindVQAMovieDirectDrawDevice_555841",
+      "address": "0x00555841",
+      "size": 14,
+      "sha256": "3c1c5de50f5155032ef969a7c62da6261f99b2e2be5f80019ee031de53520a0e",
+      "purpose": "Copies the original movie request's DirectDraw device into the shared surface and palette binding."
+    },
+    {
       "name": "ReleaseVQAVideoSurfaces_555A40",
       "address": "0x00555A40",
       "size": 158,
@@ -73244,6 +73251,20 @@
       "direct_call_site": "0x0055649D"
     },
     {
+      "name": "bindBorrowedVQADirectDrawSurface_55640C",
+      "address": "0x0055640C",
+      "size": 26,
+      "sha256": "a9c6e8d1c979801610b42c85270e1ca240f65abc272a254ce8d639d0e8146194",
+      "purpose": "Reads the supplied surface description and marks that surface as borrowed."
+    },
+    {
+      "name": "createOwnedVQADirectDrawSurface_556426",
+      "address": "0x00556426",
+      "size": 26,
+      "sha256": "55a4a167512e134fe0822a3f7fb7e83c6ff3b22dbc060cc928e1b7873e7921d8",
+      "purpose": "Calls CreateSurface on the movie device and records ownership of the resulting interface."
+    },
+    {
       "name": "seedCRTRandom_401010",
       "address": "0x00401010",
       "size": 9,
@@ -73789,6 +73810,20 @@
       "direct_call_site": "0x0048B084"
     },
     {
+      "name": "publishQueriedDirectDrawDevice_48B158",
+      "address": "0x0048B158",
+      "size": 26,
+      "sha256": "782b92c016381cf15ccde23795f83179de7bdb28458a8c4a386eabda78f8acab",
+      "purpose": "Publishes the requested DirectDraw interface and reports that the caller can release the original reference."
+    },
+    {
+      "name": "retainCreatedDirectDrawDeviceAfterQueryFailure_48B172",
+      "address": "0x0048B172",
+      "size": 23,
+      "sha256": "a351c56a5df2fd04fb9716a403a06e7496d74e4fbdbb5cd33ac168e796a2aa77",
+      "purpose": "Publishes the existing DirectDraw device after a failed interface query and keeps the original reference."
+    },
+    {
       "name": "SetThreadedCursorPaused_48BE50",
       "address": "0x0048BE50",
       "size": 28,
@@ -74058,6 +74093,20 @@
       "sha256": "8b714462a6302ca1e90b5129097ec92eab3fc459c6e604a40c4e30311a7ed402",
       "purpose": "Copies the movie palette, expands its RGB values, and updates the DirectDraw palette when a display surface is available.",
       "direct_call_site": "0x00556C45"
+    },
+    {
+      "name": "attachVQAPaletteOnFirstUpdate_556A75",
+      "address": "0x00556A75",
+      "size": 33,
+      "sha256": "315ca2ddf7fe2cd4e9952752d60c070464ed14569770b362912ec9f17ffb3112",
+      "purpose": "Attaches the movie palette to its display surface on the first update and records that attachment."
+    },
+    {
+      "name": "updateVQADirectDrawPaletteEntries_556A96",
+      "address": "0x00556A96",
+      "size": 25,
+      "sha256": "e6771ed4cc669a1b8eabaa3f688f549ae45be03e60ded3a7d738f7be1180f59c",
+      "purpose": "Submits all 256 converted movie palette entries to DirectDraw."
     },
     {
       "name": "RegisterVQAGraphicsSurface_556AE0",
@@ -84332,6 +84381,20 @@
       "direct_call_site": "0x00559DEA"
     },
     {
+      "name": "createVQAPrimaryDirectSoundBuffer_55A04B",
+      "address": "0x0055A04B",
+      "size": 52,
+      "sha256": "4b60525cd55c26ab5b06c3c43a864abbba49002d4f419c8b29c3897ce5c36234",
+      "purpose": "Locks the Miles service and creates the primary movie sound buffer, releasing the lock and returning on failure."
+    },
+    {
+      "name": "setVQAPrimaryDirectSoundBufferFormat_55A085",
+      "address": "0x0055A085",
+      "size": 16,
+      "sha256": "8a2e70fc01f0f773b7a3d727e4646a23671cb25c8d713f208e7d4cfd54126863",
+      "purpose": "Applies the selected waveform format to the newly created primary sound buffer."
+    },
+    {
       "name": "publishVQAMovieAudioBufferCallbacks_559F9B",
       "address": "0x00559F9B",
       "size": 17,
@@ -84408,6 +84471,13 @@
       "purpose": "Services movie audio under the WinMM periodic timer and updates playback after bringing the output buffer forward."
     },
     {
+      "name": "recoverLostVQADirectSoundBuffer_55A518",
+      "address": "0x0055A518",
+      "size": 58,
+      "sha256": "fa552e89298e09833fcdd04236ee71c415f995820216b6c871b9cdb1b057809b",
+      "purpose": "Restores a lost sound buffer, stops playback, resets the cursor and prepares to refill the movie audio."
+    },
+    {
       "name": "returnCompletedVQAMovieAudioBuffer_55A574",
       "address": "0x0055A574",
       "size": 15,
@@ -84428,6 +84498,20 @@
       "sha256": "1c460ebf69b201b29dc2b0248da69793bc66513eb03e68353724b217a3ea7480",
       "purpose": "Fills the available portion of the locked movie audio ring buffer and unlocks it after the copy.",
       "direct_call_site": "0x0055A32C"
+    },
+    {
+      "name": "lockVQADirectSoundWriteRegions_55A63C",
+      "address": "0x0055A63C",
+      "size": 50,
+      "sha256": "703cb3bfe7749d297d61480ffecf3e860cda981d71f38bce5ca7626df6956a01",
+      "purpose": "Locks one or two output regions at the current DirectSound write position."
+    },
+    {
+      "name": "unlockVQADirectSoundWriteRegions_55A6E6",
+      "address": "0x0055A6E6",
+      "size": 32,
+      "sha256": "dc18a955e3daf07bc4d679c6a11018c6293cabf2b4cb8b5206f71f0b4938ca57",
+      "purpose": "Returns both DirectSound write regions after copying the decoded audio."
     },
     {
       "name": "VQAMovieWallClock_55A740",

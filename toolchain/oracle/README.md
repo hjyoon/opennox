@@ -7032,6 +7032,14 @@ Mac의 Go 1.27.5 Pure Go 게임 시작 시험에서 무음 영상의 세 프레�
 
 `005554E1`은 영상 시작 시 `EBX`에 담아 둔 `ShowCursor`를 다시 호출해 커서를 표시한다. `00555520`은 DirectSound를 만들고 협력 수준을 설정하는 동안 `EDI`의 `AIL_lock`과 `ESI`의 `AIL_unlock`을 유지한다. 주소 검사기는 호출자 전체의 코드와 검토한 호출 위치가 일치하는 경우에만 이 레지스터를 이어서 추적한다. 임포트 슬롯 여섯 곳을 추가로 확인했다.
 
-DirectDraw 표면 잠금과 해제가 실패하면 `0083A980`, 표면 복원에 실패하면 `0083A95C`를 읽는다. 두 슬롯은 로드 시 0으로 채워지고, 원본의 해당 주소 참조는 모두 읽기다. 따라서 기본 실행에서 선택적 콜백 호출 세 곳을 건너뛴다. Mac의 Docker Desktop에서 커서 복구, DirectSound 장치 생성과 설정의 성공·실패, 기본값과 시험용 콜백을 준 표면 복구 분기를 원본 x86으로 확인했다.
+DirectDraw의 잠금·해제에서 표면 손실 오류가 나면 `0083A980`, 표면 복원에 실패하면 `0083A95C`를 읽는다. 두 슬롯은 로드 시 0으로 채워지고, 원본의 해당 주소 참조는 모두 읽기다. 따라서 기본 실행에서 선택적 콜백 호출 세 곳을 건너뛴다. Mac의 Docker Desktop에서 커서 복구, DirectSound 장치 생성과 설정의 성공·실패, 기본값과 시험용 콜백을 준 표면 복구 분기를 원본 x86으로 확인했다.
 
 처리 구간 여섯 개에 이름을 붙였다. 미확정 간접 호출은 771곳, 간접 점프는 10곳이다. 주소 검사기 시험 151개와 Go 1.27.5 Pure Go `noxoracle`의 코드 12,098개·데이터 2,553개 검증을 통과했다.
+
+## 원본 영상의 DirectDraw·DirectSound 메서드
+
+`0048B084`는 `IDirectDraw` 식별자로 기기 인터페이스를 조회한다. 조회에 성공하면 새 참조를 저장하고, 실패하면 `DirectDrawCreate`가 반환한 참조를 유지한다. `004B04B4`와 `00555849`를 거쳐 영상의 표면·팔레트 장치에 같은 인터페이스가 전달된다. 오디오 쪽은 `00555541`에서 DirectSound 장치를 얻고 여기서 재생 버퍼를 생성한다. 원본 호출의 슬롯을 Windows SDK의 인터페이스 선언과 대조했다. [DirectDraw 선언](https://github.com/microsoft/win32metadata/blob/main/generation/WinSDK/RecompiledIdlHeaders/um/ddraw.h) · [DirectSound 선언](https://github.com/microsoft/win32metadata/blob/main/generation/WinSDK/RecompiledIdlHeaders/um/dsound.h)
+
+원본 x86 시험에서 DirectDraw 조회 성공·실패, 새 표면 생성과 기존 표면 사용, 팔레트 연결·갱신을 확인했다. DirectSound 버퍼의 잠금 성공 경로에서는 데이터를 복사한 뒤 `Unlock`을 호출했고, 잠금 실패 시에는 버퍼에 쓰지 않았다.
+
+주소 검사기에 `IDirectDraw` 두 곳, 표면 아홉 곳, 팔레트 한 곳, `IDirectSound` 여섯 곳, 사운드 버퍼 21곳의 메서드를 기록했다. 이 39곳과 픽셀 출력·시계 선택 세 곳으로 영상 루틴에서 아직 단일 주소를 정할 수 없는 호출 42곳의 역할을 모두 확인했다. Windows 메서드의 실제 주소는 실행 환경에서 정해진다. 처리 구간 12개의 명명과 검사기 시험 152개, Go 1.27.5 Pure Go의 영상 회귀, `noxoracle`의 코드 12,110개·데이터 2,553개 검증을 통과했다.

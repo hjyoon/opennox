@@ -506,6 +506,57 @@ VQA_DIRECTDRAW_ERROR_CALLBACKS = {
     0x83A980: ((0x5566A2, 0x5567A5), (0x5566AA, 0x5567AD)),
     0x83A95C: ((0x556C52,), (0x556C5A,)),
 }
+# The windows cover creation and selection of the DirectDraw device, its
+# transfer into the movie request, and the acquisition and use of the
+# DirectDraw surfaces and DirectSound buffers. The method offsets are the
+# 32-bit vtable positions from ddraw.h and dsound.h in the Windows SDK.
+VQA_DIRECTX_WINDOWS = (
+    (0x48B000, 0x48B0BE, "a9a1391a936f50926b3896d9d3cd23538096858c27ff498f549220656ac46125"),
+    (0x48B140, 0x48B189, "ca61e87a4f0a2d26f994e7fb5532d9cf9fb3a0fb11797a679772c34a14e814b2"),
+    (0x4B0487, 0x4B0502, "b929745d981a939b26b999d589bf98b4680bb49d12ac1cfd96bfbab96838c11c"),
+    (0x555520, 0x555A3A, "80ba0860eb497f7c31466c5ec502c2a4a053fb8c70b32a11c8a049c0b0acc2f7"),
+    (0x5563A0, 0x556C60, "5086cec8ac20e748bcb5f1ea22c43eb9a1fce0338ef57e14234c90c2a277d1dd"),
+    (0x559C40, 0x55A73D, "458c3a52ca3bdd9be91d4887c5a12b65451b97d5899477975787c7ca4789ffd0"),
+    (0x584090, 0x5840A0, "dc3ca51ee680125ba815cbce6c7c0d8e82f979cd9df015ca3ec29438487ec5d2"),
+)
+VQA_DIRECTX_CREATION_THUNKS = {0x56E0FE: 0x581018, 0x56E10A: 0x58102C}
+# Interface: offset: (method, original call sites).
+VQA_DIRECTX_METHOD_CALLS = {
+    "IDirectDraw": {
+        0x14: ("CreatePalette", (0x5569CF,)),
+        0x18: ("CreateSurface", (0x556435,)),
+    },
+    "IDirectDrawSurface": {
+        0x08: ("Release", (0x5566CD,)),
+        0x14: ("Blt", (0x55690B,)),
+        0x58: ("GetSurfaceDesc", (0x556410, 0x556BA8)),
+        0x64: ("Lock", (0x55679A,)),
+        0x6C: ("Restore", (0x556C2A,)),
+        0x7C: ("SetPalette", (0x556A89,)),
+        0x80: ("Unlock", (0x556694, 0x55684E)),
+    },
+    "IDirectDrawPalette": {
+        0x18: ("SetEntries", (0x556AAC,)),
+    },
+    "IDirectSound": {
+        0x08: ("Release", (0x5555A3, 0x55560B)),
+        0x0C: ("CreateSoundBuffer", (0x55A065, 0x55A252)),
+        0x10: ("GetCaps", (0x559F6D,)),
+        0x18: ("SetCooperativeLevel", (0x555585,)),
+    },
+    "IDirectSoundBuffer": {
+        0x08: ("Release", (0x5555E7, 0x55A1A4, 0x55A437)),
+        0x10: ("GetCurrentPosition", (0x559D58, 0x55A50E)),
+        0x24: ("GetStatus", (0x55A4EB,)),
+        0x2C: ("Lock", (0x55A667,)),
+        0x30: ("Play", (0x55A16C, 0x55A2AB, 0x55A3E2, 0x55A5CC)),
+        0x34: ("SetCurrentPosition", (0x55A29F, 0x55A543)),
+        0x38: ("SetFormat", (0x55A092,)),
+        0x48: ("Stop", (0x5555DC, 0x55A19C, 0x55A395, 0x55A42B, 0x55A52D)),
+        0x4C: ("Unlock", (0x55A703,)),
+        0x50: ("Restore", (0x55A521,)),
+    },
+}
 # Each verified routine branches to the end of an unrolled pixel loop minus
 # the byte length of the operations for (clipped row width & 31) pixels.
 # Jump address: (zero-remainder address, bytes per pixel operation).
@@ -2663,6 +2714,24 @@ class EntrySearch:
             for site in calls if self.indirect.get(site) == "call"
         }
 
+    def report_vqa_directx_methods(self):
+        if not self.matches_code_windows(VQA_DIRECTX_WINDOWS) or any(
+            not self.is_import_slot(slot) or self.image.read(thunk, 6) != b"\xff\x25" + struct.pack("<I", slot)
+            for thunk, slot in VQA_DIRECTX_CREATION_THUNKS.items()
+        ):
+            return {}
+        methods = {}
+        for interface, offsets in VQA_DIRECTX_METHOD_CALLS.items():
+            for offset, (method, sites) in offsets.items():
+                for site in sites:
+                    if self.indirect.get(site) != "call":
+                        continue
+                    operand = self.instruction(site).operands[0]
+                    if (operand.type == X86_OP_MEM and operand.size == 4 and operand.mem.base and
+                            not operand.mem.index and not operand.mem.segment and operand.mem.disp == offset):
+                        methods[address(site)] = {"interface": interface, "method": method, "vtable_offset": offset}
+        return dict(sorted(methods.items()))
+
     def report(self):
         for start, end in self.code:
             self.walk(start, end)
@@ -2682,6 +2751,7 @@ class EntrySearch:
         vqa_audio_dispatches = self.report_vqa_movie_audio_dispatches()
         vqa_output_dispatch = self.report_vqa_movie_output_dispatch()
         vqa_inactive_surface_callbacks = self.report_vqa_inactive_surface_callbacks()
+        vqa_directx_methods = self.report_vqa_directx_methods()
         code_and_data = merge_intervals(self.code + self.data_ranges)
         starts = [start for start, _ in code_and_data]
         entries = []
@@ -2762,6 +2832,7 @@ class EntrySearch:
             "vqa_movie_audio_dispatches": vqa_audio_dispatches,
             "vqa_movie_output_dispatch": vqa_output_dispatch,
             "vqa_inactive_surface_callbacks": vqa_inactive_surface_callbacks,
+            "vqa_directx_methods": vqa_directx_methods,
             **{
                 f"{kind}_call_targets": {
                     address(site): [address(target) for target in targets]
@@ -2869,6 +2940,7 @@ def main():
     print(f"VQA movie output and clock calls with verified choices: {len(report['vqa_movie_output_dispatch'].get('runtime_targets', ()))}")
     print(f"VQA movie output calls inactive in stock playback: {len(report['vqa_movie_output_dispatch'].get('inactive_calls', ()))}")
     print(f"VQA surface recovery callbacks inactive in stock playback: {len(report['vqa_inactive_surface_callbacks'])}")
+    print(f"VQA DirectX calls with a verified interface method: {len(report['vqa_directx_methods'])}")
     print(f"Raster calls with verified stack targets: {len(report['raster_stack_call_targets'])}")
     print(f"Important sends with verified stack targets: {len(report['important_send_stack_call_targets'])}")
     print(f"Floor stamp dispatches with verified targets: {len(report['floor_draw_register_call_targets']) + len(report['floor_copy_stack_call_targets'])}")

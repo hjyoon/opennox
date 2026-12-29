@@ -2253,6 +2253,30 @@ class VQACallbackTest(unittest.TestCase):
                     }
                 self.assertEqual(dispatch, expected)
 
+    def test_vqa_directx_method_requires_the_reviewed_vtable_offset(self):
+        base = 0x550000
+        call = finder["address"](base)
+        methods = {"IDirectDrawSurface": {0x64: ("Lock", (base,))}}
+        # Keep the numeric destination unresolved because the interface
+        # implementation is supplied by the host rather than GAME.EXE.
+        for offset in (0x64, 0x68):
+            with self.subTest(offset=offset):
+                code = bytes((0xFF, 0x51, offset, 0xC3))
+                manifest = {"data": [], "functions": [{
+                    "name": "call_surface_method", "address": call, "size": len(code),
+                    "sha256": hashlib.sha256(code).hexdigest(),
+                }]}
+                search = finder["EntrySearch"](CodeImage(base, code), manifest)
+                with patch.dict(finder["VQA_DIRECTX_METHOD_CALLS"], methods, clear=True), \
+                        patch.dict(finder["VQA_DIRECTX_CREATION_THUNKS"], {}, clear=True), \
+                        patch.object(search, "matches_code_windows", return_value=True):
+                    report = search.report()
+                expected = {}
+                if offset == 0x64:
+                    expected = {call: {"interface": "IDirectDrawSurface", "method": "Lock", "vtable_offset": 0x64}}
+                self.assertEqual(report["vqa_directx_methods"], expected)
+                self.assertEqual(report["unresolved_indirect_sites"], {call: "call"})
+
     def test_audio_buffer_dispatch_requires_the_reviewed_descriptor_slot_write(self):
         base, slot = 0x0055A200, 0x83A9A0
         source = 0x561492

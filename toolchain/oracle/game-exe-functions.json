@@ -52704,6 +52704,13 @@
       "purpose": "dispatch one script callback with one-shot admission, nested-call queuing, live post-call return metadata, temporary-string cleanup, queue removal, and recursive delivery of the first deferred callback"
     },
     {
+      "name": "ExecuteClassicCallbackAndReadReturnWord_5024DF",
+      "address": "0x005024DF",
+      "size": 52,
+      "sha256": "ebbb2afe6a017a2e0e70ae02b0caa3e46bd39391a8e17ff63ec4c02533c6c354",
+      "purpose": "Invokes the classic function with caller and trigger, then reloads its callback index and result metadata before storing the returned operand."
+    },
+    {
       "name": "resetCallbackStrings_502513",
       "address": "0x00502513",
       "size": 64,
@@ -54413,6 +54420,13 @@
       "size": 125,
       "sha256": "cc66fd03c52a9576bf88049afeea8c542cf9ed28e201eb25a696a3e1d27b965e",
       "purpose": "Selects the declaration and transfers its float through the original x87 load and single-precision store. PE32 file offset 0x107436."
+    },
+    {
+      "name": "LoadDeclaredScriptFloatToOperandStack_50749A",
+      "address": "0x0050749A",
+      "size": 25,
+      "sha256": "e70d878bdd3eb61c417df74476e4816250d3f705508fb79f934e2222bcc8f2b5",
+      "purpose": "Loads the selected binary32 variable through x87, stores its float word, and pushes the word onto the VM operand stack."
     },
     {
       "name": "pushDeclaredVariableReference_5074B3",
@@ -57795,6 +57809,13 @@
       "purpose": "Pops the text slot and resolves the object handle, selects paired text and voice, sends a zero duration word and checks co-op before requesting the voice. PE32 file offset 0x112B90."
     },
     {
+      "name": "DispatchScriptObjectChatAndCoopVoiceRequest_512BD9",
+      "address": "0x00512BD9",
+      "size": 43,
+      "sha256": "35dbd2e7b7f0fb651247f7f07909b1bdc7558b0b2f869f3f3f46c4c2f3a07edd",
+      "purpose": "Sends the localized object chat first, then optionally queues the associated voice request in single-player or cooperative mode."
+    },
+    {
       "name": "nsStopScript_512C10",
       "address": "0x00512C10",
       "size": 6,
@@ -57809,11 +57830,25 @@
       "purpose": "Resolves a door, writes zero to update data +0x01 and immediately sends audio event 0xEA through 00501960. PE32 file offset 0x112C20."
     },
     {
+      "name": "ClearScriptDoorLockAndQueueUnlockSound_512C48",
+      "address": "0x00512C48",
+      "size": 12,
+      "sha256": "edd3aaa2e9e5c0e5483759b253e2cb5f929e9c95e0e96756ea33ab8b5607a4e3",
+      "purpose": "Stores zero in the door lock byte and queues the unlock sound after the state change."
+    },
+    {
       "name": "lockScriptDoor_512C60",
       "address": "0x00512C60",
       "size": 55,
       "sha256": "2424a7d682cbcdc45bf596507af05cad81904a44759659d034f5ccbd37f66388",
       "purpose": "Resolves a door, writes five to update data +0x01 and immediately sends audio event 0xE9 through 00501960. PE32 file offset 0x112C60."
+    },
+    {
+      "name": "SetScriptDoorForcedLockAndQueueLockSound_512C88",
+      "address": "0x00512C88",
+      "size": 12,
+      "sha256": "a91dce4fa6bdf66b9b91933f948c2c577e8ca8054a6047c4e6cafc86a83ac133",
+      "purpose": "Stores the forced lock code five in the door record and then queues the lock sound."
     },
     {
       "name": "isScriptObjectEnabled_512CA0",
@@ -58143,6 +58178,13 @@
       "size": 71,
       "sha256": "8b2cabd1f02ee39607faca52eb5898fb32724d9da99a44b720d69cb1842d5f54",
       "purpose": "Pops Y, X and waypoint index. For a published match, adds each signed DWORD script offset in x87 and writes the two binary32 coordinates. PE32 file offset 0x113700."
+    },
+    {
+      "name": "ApplyScriptMapOffsetToWaypointCoordinates_513727",
+      "address": "0x00513727",
+      "size": 26,
+      "sha256": "d810753ff5255854ad0b215dc440afb3d14722c6a2f06fe5c3d8d1098ff786b2",
+      "purpose": "Adds the full signed map offset to each script float coordinate and stores the resulting binary32 X and Y in the waypoint."
     },
     {
       "name": "raiseScriptObject_513750",
@@ -58704,6 +58746,13 @@
       "size": 606,
       "sha256": "9bd1ea1596323fdbbb978d4341134945e7bea82a8835ae4a50dda28f8e84c102",
       "purpose": "Initializes hand type 0081B14C before popping the selector. Exactly one starts the cinema mode. Other words select the outgoing fade and restore hand collision. PE32 file offset 0x115240."
+    },
+    {
+      "name": "EnterClassicCinemaAndHideHUDIfFadeStarts_515262",
+      "address": "0x00515262",
+      "size": 50,
+      "sha256": "88303f33078d685e26b94a82e95087fbc34d14111b6c97161d6d9828a3b29572",
+      "purpose": "Uses selector one for entry, starts the cinema fade, hides the HUD on success, and proceeds to effect cleanup on the first entry."
     },
     {
       "name": "resolveCinemaEffectTypes_515294",
@@ -59414,6 +59463,13 @@
       "purpose": "Saves the request directly in co-op and otherwise queues opcode E6 with the retained dispatch word bytes. PE32 file offset 0x1164A0."
     },
     {
+      "name": "QueueScriptMusicSaveControlPacket_5164CB",
+      "address": "0x005164CB",
+      "size": 17,
+      "sha256": "e1dd70968353b8eab4a81f357f020b1264433977b4c895c0a23c8a781ea67a7d",
+      "purpose": "Marks the three-byte script control packet as a save request, retains the dispatch word's middle bytes, and queues a sequenced broadcast."
+    },
+    {
       "name": "restoreScriptMusicRequest_5164E0",
       "address": "0x005164E0",
       "size": 60,
@@ -59421,11 +59477,25 @@
       "purpose": "Restores one request directly in co-op and otherwise queues opcode E7 with the retained dispatch word bytes. PE32 file offset 0x1164E0."
     },
     {
+      "name": "QueueScriptMusicRestoreControlPacket_51650B",
+      "address": "0x0051650B",
+      "size": 17,
+      "sha256": "d334e84cdacb40150a942fc2b5ff8d08a8f698406d6562df57d899f58654ea09",
+      "purpose": "Marks the three-byte script control packet as a restore request, retains the dispatch word's middle bytes, and queues a sequenced broadcast."
+    },
+    {
       "name": "stopScriptMusicTrack_516520",
       "address": "0x00516520",
       "size": 72,
       "sha256": "f1cbc5528d80b428ce399c4c31b99ac8bd0cd6bf4f9f22e793d63cc912c7dca3",
       "purpose": "Requests track zero directly in co-op or broadcasts opcode E5 with the track byte explicitly zeroed. PE32 file offset 0x116520."
+    },
+    {
+      "name": "QueueScriptMusicStopControlPacket_516552",
+      "address": "0x00516552",
+      "size": 22,
+      "sha256": "754fd7e86687634a1b5ed68cc34b4067e3d6f3fa265e969082dfd64c0d16c5db",
+      "purpose": "Marks the three-byte script control packet as a music event with a zero track field and queues a sequenced broadcast."
     },
     {
       "name": "finishChapter_516570",
@@ -70052,6 +70122,27 @@
       "direct_call_site": "0x005434F0"
     },
     {
+      "name": "IdentifyBuiltinWithTrailingCallbackOperand_542904",
+      "address": "0x00542904",
+      "size": 46,
+      "sha256": "d6c2f10997b02849131d82f91612f121f94bb86d09c08a75f3eaee82309c92f7",
+      "purpose": "Recognizes the timer, object callback and dialog builtins that carry a script function operand immediately before the builtin."
+    },
+    {
+      "name": "RelocateTrailingBuiltinCallbackOperand_542932",
+      "address": "0x00542932",
+      "size": 77,
+      "sha256": "8e7eb94b0e8db20671313fb36fd4598f75ae96de8ee353880f2707e7aa3b31ac",
+      "purpose": "Seeks back one output word, reads the callback index, adds the merged function offset, writes it in place, and reloads the builtin identity."
+    },
+    {
+      "name": "RelocateAdditionalDialogStartCallbackOperand_54297F",
+      "address": "0x0054297F",
+      "size": 88,
+      "sha256": "fd6efcf399853a3fd3dca8f1d46fd470ec85d6fb3d77cea6cea22849aeb8f903",
+      "purpose": "When the builtin is Dialog, revisits the earlier start callback operand, applies the same function offset, then restores the output stream position."
+    },
+    {
       "name": "ReadScriptInteger_542B70",
       "address": "0x00542B70",
       "size": 27,
@@ -75178,6 +75269,13 @@
       "size": 144,
       "sha256": "1fa44aa3ab2ac41327ca7027468ad8f275b21de4a29668e27391f9ba4ff004a6",
       "purpose": "Pops the selector and reads the selected packed profile DWORD or zero-extended byte, returning zero for selectors above five. PE32 file offset 0x113FA0."
+    },
+    {
+      "name": "PushSelectedCharacterProfileField_513FB2",
+      "address": "0x00513FB2",
+      "size": 111,
+      "sha256": "517beec57a2b14dfd173eff9313e2015946e6f4999076b9d58999ae39726713d",
+      "purpose": "Dispatches by validated selector and pushes one of four packed DWORD attributes or two zero-extended byte attributes."
     },
     {
       "name": "turnScriptObjectTowardTarget_514050",

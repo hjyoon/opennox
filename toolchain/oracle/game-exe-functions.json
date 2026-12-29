@@ -5842,6 +5842,13 @@
       "direct_call_site": "0x0050B760"
     },
     {
+      "name": "StoreDirectedMapTraceEdgeDeltas_427AA3",
+      "address": "0x00427AA3",
+      "size": 46,
+      "sha256": "2076c504404ac05aadd3a3354336a1d013452f4c951d1666921afb11806c78b6",
+      "purpose": "subtract the coordinates of both segment pairs and spill the four directed deltas to binary32 before the cross products"
+    },
+    {
       "name": "MapRegionContainsPoint_4280E0",
       "address": "0x004280E0",
       "size": 129,
@@ -55105,11 +55112,39 @@
       "purpose": "the exact two NOP bytes separating obstacle trace setup from its object callback"
     },
     {
-      "name": "nox_xxx_mapTraceObstacles_callback_50B600",
+      "name": "CheckObjectObstacleAlongMapRay_50B600",
       "address": "0x0050B600",
       "size": 526,
       "sha256": "e2806e71b365d0e20ffa6e6dc18021f936bf01dceb333e02a51c6adcd3ae17c2",
       "purpose": "filter source, enemy, class, collision-flag, and door candidates before testing circle distance or the four box edges against the trace"
+    },
+    {
+      "name": "TestRayAgainstCircularObstacle_50B68B",
+      "address": "0x0050B68B",
+      "size": 58,
+      "sha256": "deb4e4702489c3a6840806f1193b9f141bce810005b845445f4dc849684730ea",
+      "purpose": "compare the projected squared distance to the circle radius product and mark a blocking result on the original x87 condition bits"
+    },
+    {
+      "name": "TraceFirstBoxObstacleEdge_50B6CE",
+      "address": "0x0050B6CE",
+      "size": 151,
+      "sha256": "b85aea2ee8e0722559d6461a0219d86fe6920ff051e162e6a5f852c0b1418465",
+      "purpose": "add the object position to the four local corners, spill the coordinates, and test the first edge in the original winding order"
+    },
+    {
+      "name": "TraceRemainingBoxObstacleEdges_50B77A",
+      "address": "0x0050B77A",
+      "size": 130,
+      "sha256": "ecb97ebf9ad33dfbd46ee7f92cc7273bd2f4c0a4e68dc5dc09d9396478431e98",
+      "purpose": "test up to three remaining edges and jump to the blocking result as soon as an edge intersects"
+    },
+    {
+      "name": "MarkMapRayBlockedByBox_50B7FC",
+      "address": "0x0050B7FC",
+      "size": 10,
+      "sha256": "64911a808be5f27df91959923f519e43218154c2a62af02cf60462a96beec50c",
+      "purpose": "clear the shared path result after a box edge reports an intersection"
     },
     {
       "name": "nox_xxx_mapTraceObstacles_50B600_callback_padding_50B80E",
@@ -55481,7 +55516,21 @@
       "address": "0x0050D000",
       "size": 180,
       "sha256": "49f246456b407d2b16d9becd2f4a13caa8353381a233c42fda42609776290564",
-      "purpose": "calculate and threshold sound attenuation, trace the listener-to-source ray, halve blocked scores through a binary32 nearest-even conversion, and threshold again"
+      "purpose": "calculate and threshold sound attenuation, trace the listener-to-source ray, halve blocked scores through a binary32 spill and signed DWORD conversion toward zero in gameplay mode, and threshold again"
+    },
+    {
+      "name": "HalveOccludedSoundAudibility_50D079",
+      "address": "0x0050D079",
+      "size": 22,
+      "sha256": "b47e323aae2fcd372ea8922bf490e604415e1021dfa1f67b5b30d6b433cfb11f",
+      "purpose": "halve the audible score after a blocked listener-to-emitter ray by spilling to binary32 and converting to a signed DWORD toward zero in gameplay mode"
+    },
+    {
+      "name": "CheckOccludedSoundAgainstHearingThreshold_50D08F",
+      "address": "0x0050D08F",
+      "size": 27,
+      "sha256": "c87c593fc4d789d605cda4ce10c5ff0d221d0a55a3db3110d232809e78f16d56",
+      "purpose": "compare the reduced sound score to the hearing threshold and take the silent return when it falls below the threshold"
     },
     {
       "name": "monsterSoundAudibility_50D000_padding_50D0B4",
@@ -59631,6 +59680,20 @@
       "sha256": "51d328760ad7f5655a93dfd4be8b2df3adc83fea0af4ab2c2bcd23114b644578",
       "purpose": "Searches the spatial waypoint index for the nearest matching waypoint and optionally checks visibility.",
       "direct_call_site": "0x0051874C"
+    },
+    {
+      "name": "BuildNearestWaypointSearchRectangle_518492",
+      "address": "0x00518492",
+      "size": 91,
+      "sha256": "0c9b1f1f724f608d4fd31f52c528122a6ebdc8d1592a1101d7062ac8d2127e33",
+      "purpose": "subtract and add the requested search range to the point and store the four rectangle coordinates with the original binary32 rounding"
+    },
+    {
+      "name": "ScanNearestWaypointSearchRectangle_5184ED",
+      "address": "0x005184ED",
+      "size": 23,
+      "sha256": "654ab3d7a6092b9f5b0d5069a22c81b26718b14d5d18affb7d1cccf757a07772",
+      "purpose": "pass the bounds, nearest-waypoint callback and its local search state to the spatial index"
     },
     {
       "name": "ScanWaypointSearchRect_518550",
@@ -66257,6 +66320,48 @@
       "sha256": "41790fc048b229f6f90338fb4acad76cbeb4660879353e557c0d6b22b7f78dee",
       "purpose": "Traverses wall cells along a world-space segment and reports the first blocking hit according to the trace flags.",
       "direct_call_site": "0x004ED8A0"
+    },
+    {
+      "name": "ConvertMapTraceEndpointsToCells_535260",
+      "address": "0x00535260",
+      "size": 75,
+      "sha256": "a8abe29e47c0fde3cbf808b1b1b0dd4970466e5032fdd31fe7931ca7053a7e35",
+      "purpose": "scale the four endpoint coordinates by the wall cell reciprocal, spill each product, and convert it with the active x87 rounding mode"
+    },
+    {
+      "name": "TraceMapRayWithinOneColumn_535313",
+      "address": "0x00535313",
+      "size": 50,
+      "sha256": "965557f66e6b5935e8ef982cf48ed11e50a9ea7114c1cc78dc4b6cf598ec18ce",
+      "purpose": "visit successive rows in the fixed column until a wall reports a contact or the endpoint row has been inspected"
+    },
+    {
+      "name": "TraceMapRayWithinOneRow_53539A",
+      "address": "0x0053539A",
+      "size": 50,
+      "sha256": "0fbcfc6d40ad4debf50083367ffe0888e96f3fe9a223a74c0114219f3efef4cb",
+      "purpose": "visit successive columns in the fixed row until a wall reports a contact or the endpoint column has been inspected"
+    },
+    {
+      "name": "CalculateMapRaySlopeAndChooseMajorAxis_5353E5",
+      "address": "0x005353E5",
+      "size": 83,
+      "sha256": "ab42c675533dc0e288a92aa32237b40ecd575cd22b6c6077d1ce0057cbdc7942",
+      "purpose": "spill the X delta, Y delta, slope and intercept to binary32, and select the major traversal axis by absolute deltas"
+    },
+    {
+      "name": "ChooseMapTraceAxisDirections_535438",
+      "address": "0x00535438",
+      "size": 87,
+      "sha256": "c57befca1e75263f7ec488a8bcce6e3a9e716db4c06f595c008d28ab1ce3bb7e",
+      "purpose": "derive the horizontal and vertical step directions from the relative positions of both endpoints"
+    },
+    {
+      "name": "SplitRayPositionAtIntegralGridCell_5354B0",
+      "address": "0x005354B0",
+      "size": 24,
+      "sha256": "ce61e079f7d405ac18aedc56c0428bb549a80d0bacf6683f886000f039c0a19f",
+      "purpose": "divide the crossing position by wall cell size and retain the integral part written by modf"
     },
     {
       "name": "seedCRTRandom_535960",
@@ -78937,6 +79042,34 @@
       "sha256": "daa038dfd0765d5e38fbb5a5a17228cd0f67fabaff2dfbd05d39d42ebe741f04",
       "purpose": "Checks the selected wall cell's diagonals and stores up to two ray contacts in original order.",
       "direct_call_site": "0x0053531F"
+    },
+    {
+      "name": "PrepareMapRayWallDiagonalTests_57CB1D",
+      "address": "0x0057CB1D",
+      "size": 114,
+      "sha256": "ee5abd67dc0b13c3d8fdff0ba7e58a6f68eae9954a694eccdec8857204574a50",
+      "purpose": "compute the 23-unit cell origin and choose which diagonal contact checks the wall permits"
+    },
+    {
+      "name": "CollectAscendingWallDiagonalContact_57CB8F",
+      "address": "0x0057CB8F",
+      "size": 156,
+      "sha256": "dad034ed6e778f1024ed0724166ba22488a2122d4ae6b2d37d8c73e6266624b0",
+      "purpose": "retain the ascending diagonal intersection when the wall enables it and the point passes both the table limits and the ray bounds"
+    },
+    {
+      "name": "CollectDescendingWallDiagonalContact_57CC2B",
+      "address": "0x0057CC2B",
+      "size": 143,
+      "sha256": "b5f9a72aceb894422dd8f729e6f418c5a618b29e20a74e205c204ce8e1e342bc",
+      "purpose": "append the descending diagonal intersection when the wall enables it and the point passes both the table limits and the ray bounds"
+    },
+    {
+      "name": "OrderWallDiagonalContactsByRayDistance_57CCBA",
+      "address": "0x0057CCBA",
+      "size": 92,
+      "sha256": "8a292d8bc2672fc080eb79e649492c8c20e7c9c6f6bd5eb1ddcdf1dda3de2b5a",
+      "purpose": "compare distances to the ray start when both diagonals intersect and retain the first point on a tie"
     },
     {
       "name": "ignoreNearbyWindow_57C9E0",

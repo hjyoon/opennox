@@ -8,6 +8,65 @@ import (
 	"github.com/opennox/libs/object"
 )
 
+func TestMonsterCreationUsesOriginalStoreWidths54C480(t *testing.T) {
+	const preserved = 0x12345600
+	update := &MonsterUpdateData{
+		NPCStrength: preserved | 0x78, RoamFlags: preserved | 0x78,
+		UseDefaultRetreatLevel: preserved | 0x78, UseDefaultResumeLevel: preserved | 0x78,
+		DefinitionLoadOptions: preserved | 0x78,
+	}
+	callbacks := [...]*ScriptCallback{
+		&update.ScriptLookingForEnemy, &update.ScriptEnemySighted, &update.ScriptChangeFocus,
+		&update.ScriptIsHit, &update.ScriptRetreat, &update.ScriptDeath, &update.ScriptCollision,
+		&update.ScriptHearEnemy, &update.ScriptEndOfWaypoint, &update.ScriptLostEnemy,
+	}
+	for i, callback := range callbacks {
+		*callback = ScriptCallback{Flags: 0x98ab0000 + uint32(i), Func: int32(i + 1)}
+	}
+	health := &HealthData{Cur: 18, Max: 21, Baseline: 23}
+	monster := &Object{ObjClass: object.ClassMonster, HealthData: health, UpdateData: unsafe.Pointer(update)}
+	definition := &MonsterDef{ExperienceAward: 0xfffffff3, SpeedSetting: 0xffffffbf, BaseHealth: 0x12340021}
+	s := new(Server)
+	s.SetTickRate(73)
+	spellCalls := 0
+	s.InitializeMonsterCreationState54C480(monster, update, definition, func(unit *Object) {
+		spellCalls++
+		if unit != monster || update.MonsterDef != definition || update.SpellPower != 1 {
+			t.Error("auto spells ran before the monster definition and spell power were installed")
+		}
+	})
+	if spellCalls != 1 || update.InversionCooldownMax != 36 {
+		t.Errorf("auto-spell calls = %d and inversion cooldown = %d, want 1 and 36", spellCalls, update.InversionCooldownMax)
+	}
+	if monster.Experience != -13 || monster.MovementSpeed != -65.0/32 || monster.BaseMovementSpeed != monster.MovementSpeed {
+		t.Errorf("definition experience = %g and speeds = %g/%g, want -13 and -65/32 for both speeds",
+			monster.Experience, monster.MovementSpeed, monster.BaseMovementSpeed)
+	}
+	if health.Cur != 33 || health.Max != 33 || health.Baseline != 33 {
+		t.Errorf("definition health = %d/%d/%d, want 33 in each word", health.Cur, health.Max, health.Baseline)
+	}
+	for _, field := range []struct {
+		name      string
+		got, want uint32
+	}{
+		{"NPCStrength", update.NPCStrength, preserved | 30},
+		{"RoamFlags", update.RoamFlags, preserved | 255},
+		{"UseDefaultRetreatLevel", update.UseDefaultRetreatLevel, preserved | 1},
+		{"UseDefaultResumeLevel", update.UseDefaultResumeLevel, preserved | 1},
+		{"DefinitionLoadOptions", update.DefinitionLoadOptions, preserved | 1},
+	} {
+		if field.got != field.want {
+			t.Errorf("%s = %#x, want %#x", field.name, field.got, field.want)
+		}
+	}
+	for i, callback := range callbacks {
+		want := ScriptCallback{Flags: 0x98ab0000 + uint32(i), Func: -1}
+		if *callback != want {
+			t.Errorf("script callback %d = %+v, want %+v", i, *callback, want)
+		}
+	}
+}
+
 func TestObeliskCreateNative54CA10(t *testing.T) {
 	update := &ObeliskUpdateData{Mana: -7}
 	obj := &Object{UpdateData: unsafe.Pointer(update), PendingSyncMask: 123}

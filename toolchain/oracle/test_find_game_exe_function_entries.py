@@ -2620,6 +2620,45 @@ class ObjectPickupDropDispatchTest(unittest.TestCase):
                 self.assertEqual(report["context_by_call"], expected)
 
 
+class ObjectCreationDispatchTest(unittest.TestCase):
+    def test_create_targets_require_the_reviewed_call_and_registration(self):
+        start, table = 0x402000, 0x5C3000
+        fmt = finder["address"]
+        dispatcher = bytes.fromhex("8B AD D8 00 00 00 85 ED 74 03 53 FF D5 C3")
+        call, target = start + 11, start + len(dispatcher)
+        rows = struct.pack("<IIIIII", table + 36, 0, 0, table + 45, target, 0) + bytes(12)
+        data = rows + b"NoCreate\0CreateFixture\0"
+        windows = (
+            (start, target, hashlib.sha256(dispatcher).hexdigest()),
+            (table, table + len(rows), hashlib.sha256(rows).hexdigest()),
+        )
+        for name in ("verified", "unregistered table", "changed argument"):
+            with self.subTest(name=name):
+                body = dispatcher if name != "changed argument" else dispatcher[:10] + b"\x51" + dispatcher[11:]
+                code = body + b"\xc3"
+                image = CodeImage(start, code)
+                image.sections.append(finder["Section"](".rdata", table, len(data), len(image.data), False, len(data)))
+                image.data += data
+                record = {"name": "creation table", "address": fmt(table), "size": len(rows),
+                          "sha256": hashlib.sha256(rows).hexdigest()}
+                if name != "unregistered table":
+                    record["callback_table_stride"] = 12
+                manifest = {
+                    "functions": [{"name": "creation fixture", "address": fmt(start), "size": len(code),
+                                   "sha256": hashlib.sha256(code).hexdigest()}],
+                    "data": [record],
+                }
+                proof = {"create": (call, table, 12, 2, ("object",), windows)}
+                with patch.dict(finder["OBJECT_CREATION_DISPATCHES"], proof, clear=True):
+                    report = finder["EntrySearch"](image, manifest).report()
+                expected = {}
+                if name == "verified":
+                    expected = {"create": {"call": fmt(call), "arguments": ["object"],
+                                           "registration_table": fmt(table), "registered_targets": [fmt(target)]}}
+                self.assertEqual(report["object_creation_dispatches"], expected)
+                self.assertIn(fmt(call), report["unresolved_indirect_sites"])
+
+
 class ObjectInitUpdateDispatchTest(unittest.TestCase):
     def test_zero_size_row_cannot_supply_the_stock_init_parser_target(self):
         start, table = 0x402000, 0x5C3000

@@ -39657,11 +39657,18 @@
       "purpose": "Checks the copied index, flags, initial status, scaled mass and present health fields. PE32 file offset 0x0E31E0."
     },
     {
-      "name": "readTypeAttributes_4E3220",
+      "name": "ReadServerThingAttributeRecords_4E3220",
       "address": "0x004E3220",
       "size": 246,
       "sha256": "dbf0f51c574180a2d7f236ebcdaf4efdcdbb432e47f1e2165ed99d3831c2d6fd",
-      "purpose": "Consumes counted server attributes in archive order and aborts the definition when a recognized parser returns zero. PE32 file offset 0x0E3220."
+      "purpose": "Reads counted THNG attributes, selects the original parser table row, and stops if a registered parser reports failure."
+    },
+    {
+      "name": "ReadCountedServerThingAttributeName_4E3241",
+      "address": "0x004E3241",
+      "size": 35,
+      "sha256": "22cf32a987896ecf3ef3783f30f926b41f0bdcadff24b4075ae01815bc84967d",
+      "purpose": "Reads a counted attribute field into the shared archive buffer, appends NUL and extracts the case-sensitive attribute name."
     },
     {
       "name": "DispatchServerThingAttributeParser_4E32EB",
@@ -39683,6 +39690,20 @@
       "size": 150,
       "sha256": "55993172b915a7d1558fe1863b2edaf04ce8b209a90cbca40d113ae4cc91e756",
       "purpose": "Finds the case-sensitive attribute name and copies the value token beginning one byte after its preceding equals sign. PE32 file offset 0x0E3255."
+    },
+    {
+      "name": "FindServerThingAttributeParser_4E3264",
+      "address": "0x004E3264",
+      "size": 84,
+      "sha256": "abd54600460be9725b9c8de549b7d69c95d7b291f6719275e3bcf87d47a9f80d",
+      "purpose": "Searches the eight-byte name and callback rows and ignores the current field when the attribute name does not match."
+    },
+    {
+      "name": "CopyServerThingAttributeValue_4E32B8",
+      "address": "0x004E32B8",
+      "size": 51,
+      "sha256": "4f939725b5caf69b2ff30b312e8f688c253f8cb21c88ec38b1badbccfb0c1fd3",
+      "purpose": "Finds the value after the equals separator, then copies the value beginning after its first byte to the working buffer."
     },
     {
       "name": "ScanObjectTypeDataSizes_4E3320",
@@ -39722,11 +39743,11 @@
       "purpose": "Reads the indexed definition and enters the object constructor. PE32 file offset 0x0E3450."
     },
     {
-      "name": "createObjectInstance_4E3470",
+      "name": "CreateObjectInstanceFromType_4E3470",
       "address": "0x004E3470",
       "size": 924,
       "sha256": "86e273b889264c0943e165ac5ae3bb7a1d80e106a57907941b0ee47ac8f506b5",
-      "purpose": "Builds a live object from a type, using independent instance allocations, the pooled network code and the current game mode. PE32 file offset 0x0E3470."
+      "purpose": "Builds an object from its type and pool slot, dispatches CREATE after copying instance data, and assigns the script ID and counters."
     },
     {
       "name": "CopyObjectTypeDamageCallbacksToInstance_4E36EA",
@@ -39741,6 +39762,20 @@
       "size": 762,
       "sha256": "103df6b1025e6e8c10c4898110eeaf39022ad0de30de10f5ea76d083c9d3bf16",
       "purpose": "Copies the template fields, initializes collision bounds and prepares the instance-owned callback data before Create. PE32 file offset 0x0E348F."
+    },
+    {
+      "name": "RestoreObjectNetCodeBeforeCreate_4E3732",
+      "address": "0x004E3732",
+      "size": 15,
+      "sha256": "c184af430dd6eff8d3e201b4d3460fa53db880af42edd77f9c6eb43279e7805b",
+      "purpose": "Restores the reusable network code and checks whether map tools may require an extended record."
+    },
+    {
+      "name": "CheckExtendedMapDataForNewObject_4E3741",
+      "address": "0x004E3741",
+      "size": 30,
+      "sha256": "25f64e37840918cdf1239b40c647b5c514ebdea6dcbaef50f616aa8721b86ccc",
+      "purpose": "Tests the eligible map-tool classes, the inventory-light transfer callback, and the original weight sentinel."
     },
     {
       "name": "InstallObjectInitCallbackFromType_4E358D",
@@ -39841,11 +39876,32 @@
       "purpose": "Allocates the 2572-byte block for the qualifying editor and generated map objects. PE32 file offset 0x0E375F."
     },
     {
-      "name": "completeObjectCreation_4E3789",
+      "name": "RunCreateHandlerAndFinalizeObjectInstance_4E3789",
       "address": "0x004E3789",
       "size": 131,
       "sha256": "297f6dcc913353b5f3699ba53d4be9d0fabc258ce8e6c84a87c4a7e7c366b2d5",
-      "purpose": "Invokes the Create callback, reads the live editor flag, assigns the script ID and updates class, live and peak counts. PE32 file offset 0x0E3789."
+      "purpose": "Loads the callback from type +0xD8 and invokes it with the new object, then uses the live editor flag and final object class to assign the script ID and update the population counts."
+    },
+    {
+      "name": "AssignScriptIDAfterObjectCreate_4E3799",
+      "address": "0x004E3799",
+      "size": 37,
+      "sha256": "e3066e11ab76370fb740aa79580680b34b8291c077727526b8a1f3aa2ae8b006",
+      "purpose": "Reads the live editor flag after CREATE and, outside the editor, assigns and advances the original script ID."
+    },
+    {
+      "name": "CountCreatedObjectByFinalClass_4E37BE",
+      "address": "0x004E37BE",
+      "size": 31,
+      "sha256": "0971d542c7c68868492cd86900f250ad6ed1c7d64692c2f682041c07985992f5",
+      "purpose": "Counts the post-CREATE object as simple or, failing that, immobile."
+    },
+    {
+      "name": "UpdateObjectCreationAndPeakCounts_4E37DD",
+      "address": "0x004E37DD",
+      "size": 39,
+      "sha256": "8a261421bb1b9d5110b03207f407dd7c60726d38fb463c7de08d54528d76cd74",
+      "purpose": "Increments the total created and live object counters and updates the peak live count."
     },
     {
       "name": "InvokeCreateHandlerOnNewObject_4E3793",
@@ -40234,11 +40290,11 @@
       "purpose": "update object height and synchronization masks only when the x87 comparison is ordered and unequal"
     },
     {
-      "name": "ObeliskTransferNoOp_4E4770",
+      "name": "ObeliskLifecycleNoOp_4E4770",
       "address": "0x004E4770",
       "size": 1,
       "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
-      "purpose": "Return at the obelisk transfer hook for the original game executable.",
+      "purpose": "The original entry returns immediately when called by either ObeliskCreate or the obelisk transfer callback.",
       "direct_call_site": "0x004F7004"
     },
     {
@@ -62215,25 +62271,32 @@
       "purpose": "the exact two NOP alignment bytes separating the AudEventPickup parser from the next parser at 00536830"
     },
     {
-      "name": "parseCreateCallback_536830",
+      "name": "InstallObjectCreateCallbackByName_536830",
       "address": "0x00536830",
       "size": 144,
       "sha256": "2782f3b21ee2edfd96f4b1d4d9e6c36d10285ec8294c5f6cd61daa7c8a054d22",
-      "purpose": "Reads the case-sensitive CREATE token and installs a matching callback. A missing registration leaves the original pointer in place."
+      "purpose": "Resolves the case-sensitive CREATE token against the ten named rows and updates type +0xD8 when a registration matches."
     },
     {
-      "name": "ReadCreateCallbackName_536838",
+      "name": "StoreMatchedCreateHandlerOnType_536891",
+      "address": "0x00536891",
+      "size": 37,
+      "sha256": "a8dd04550175fecafb0722421b737219cae97bd28bcf6bac0ad94cafa7bbd8ed",
+      "purpose": "Stores the selected callback at type +0xD8 when a named row matched, including the zero value for NoCreate."
+    },
+    {
+      "name": "ReadObjectCreateHandlerToken_536838",
       "address": "0x00536838",
       "size": 11,
       "sha256": "22fbe546f6f09f570cbbdc9aa0726b683942f8724eaffc2341f4abace9f22ce1",
-      "purpose": "Reads only the first token of the CREATE attribute using the four CRT whitespace delimiters."
+      "purpose": "Gets the first CREATE argument using the four original ASCII whitespace delimiters."
     },
     {
-      "name": "FindCreateCallbackRegistration_536843",
+      "name": "FindNamedObjectCreateRegistration_536843",
       "address": "0x00536843",
       "size": 78,
       "sha256": "684244309b3e648bfd11190911f4a6095a63e8a07d22e6cd0a8f59f98ef97343",
-      "purpose": "Searches the case-sensitive creation table with a 12-byte stride."
+      "purpose": "Compares the handler token byte for byte with the ten named twelve-byte registration rows."
     },
     {
       "name": "InstallTypeCreateCallback_5368A6",
@@ -62243,11 +62306,11 @@
       "purpose": "Copies the matched creation callback, including the null callback from NoCreate."
     },
     {
-      "name": "ReturnCreateAttributeSuccess_5368B6",
+      "name": "ReportSuccessfulCreateAttributeRead_5368B6",
       "address": "0x005368B6",
       "size": 6,
       "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
-      "purpose": "Returns success from the CREATE attribute with or without a matching name."
+      "purpose": "Returns one whether the table supplied a matching CREATE handler or left the existing pointer in place."
     },
     {
       "name": "ParseDirectionInitComponents_5368C0",
@@ -66073,11 +66136,88 @@
       "purpose": "the exact eleven NOP bytes after automatic monster spell initialization before the next routine at 0054C480"
     },
     {
-      "name": "MonsterCreate_54C480",
+      "name": "InitializeMonsterFromDefinition_54C480",
       "address": "0x0054C480",
       "size": 649,
       "sha256": "2f6598d41788751aba88f47455bad7dd8caa0180c308e2cb7969c57f26e7d054",
-      "purpose": "Original object creation callback registered as MonsterCreate in the row at 005C99B4."
+      "purpose": "Selects the sound and monster definitions and initializes live stats, AI, script function indices, cooldowns and NPC defaults."
+    },
+    {
+      "name": "SetMonsterSoundSetFromTypeName_54C483",
+      "address": "0x0054C483",
+      "size": 28,
+      "sha256": "46c9f9cf8c40ec7011cb715e4012444cefd00b9db13195c0341ad1292faf3c49",
+      "purpose": "Caches the monster update record, resolves the type name, and records the default sound-set pointer."
+    },
+    {
+      "name": "FindMonsterDefinitionForCreatedType_54C49F",
+      "address": "0x0054C49F",
+      "size": 36,
+      "sha256": "d8bdcc4c738781f3f586ebbb323c6df7cb33ada81a61dcb19ad73c5a55e4b54d",
+      "purpose": "Zero-extends the live object type index, stores the looked-up definition, and skips its fields when unavailable."
+    },
+    {
+      "name": "ApplyMonsterDefinitionExperienceHealthAndSpeed_54C4C3",
+      "address": "0x0054C4C3",
+      "size": 92,
+      "sha256": "e730d3272d1115a2f35823a23252642ee065b25837c6465f8f002617b1f404eb",
+      "purpose": "Loads the signed experience and speed DWORDs using x87, stores the three 16-bit health fields, and scales speed by 1/32."
+    },
+    {
+      "name": "ApplyMonsterDefinitionTactics_54C51F",
+      "address": "0x0054C51F",
+      "size": 78,
+      "sha256": "4b849921cb4e810c1ac5125a699300ea579f3222cf48c73d4901ead97260515a",
+      "purpose": "Copies retreat, resume, default status and flee-range fields, enabling three definition switches with byte stores."
+    },
+    {
+      "name": "InitializeMonsterActionsAndBehaviorDefaults_54C56D",
+      "address": "0x0054C56D",
+      "size": 94,
+      "sha256": "037a580158a4eea625f6a6cf29ffcae50993770ea470b6db43880853c5f08f64",
+      "purpose": "Starts the AI stack at idle and initializes sight, follow distance, aggression, casting accuracy, NPC values and health scale."
+    },
+    {
+      "name": "ClearMonsterScriptFunctionIndices_54C5CB",
+      "address": "0x0054C5CB",
+      "size": 60,
+      "sha256": "7ad88220e6e2624334de5baacbf51febe6fafa78ba5c6312c511b02aab660e0f",
+      "purpose": "Writes -1 to ten script function DWORDs while preserving the adjacent execution flags."
+    },
+    {
+      "name": "SetMonsterSpellPowerAndCooldownRanges_54C607",
+      "address": "0x0054C607",
+      "size": 133,
+      "sha256": "cb5053c8960aa481f3468eed4a32aeb6fd51a915dd78a511847250e5efcde8fc",
+      "purpose": "Sets default spell power and computes the inversion, buff, offensive and related cooldown words from the frame rate."
+    },
+    {
+      "name": "SetMonsterDialogDefaultsAndConfigureAutomaticSpells_54C68C",
+      "address": "0x0054C68C",
+      "size": 35,
+      "sha256": "87243de5bb5b08d8a66a7b2bf16ea9ed120af2cff05e740212945b01951c3728",
+      "purpose": "Clears dialog function indices, initializes the polygon sentinel and final cooldown word, then applies type-specific spell defaults."
+    },
+    {
+      "name": "SetDefaultPricesForNewShopkeeper_54C6AF",
+      "address": "0x0054C6AF",
+      "size": 36,
+      "sha256": "576adf84f63f216b48112c814c60b93c3641584f1548266089be95d508b23c9a",
+      "purpose": "Tests the live shopkeeper subclass after automatic spell setup and writes the default buy and sell multipliers."
+    },
+    {
+      "name": "SetDefaultPaletteForNewFemaleMonster_54C6D3",
+      "address": "0x0054C6D3",
+      "size": 35,
+      "sha256": "80a4b5bf927176262692788f8df2714a76539ca8e49a73a62e46af727d21144d",
+      "purpose": "Tests the live female-NPC subclass and fills all six default color entries."
+    },
+    {
+      "name": "ClearMonsterDamageAndReservedActionFields_54C6F6",
+      "address": "0x0054C6F6",
+      "size": 19,
+      "sha256": "41006a5c8f7360120ce03ad0a8ac25bb9f3b21e91d7baa130ec82498f2b98aeb",
+      "purpose": "Clears the damage-carry word and two reserved action words and returns to the caller."
     },
     {
       "name": "nox_xxx_createWeapon_54C710",
@@ -66108,11 +66248,11 @@
       "purpose": "the exact nine NOP bytes after armor creation before the ObeliskCreate routine at 0054CA10"
     },
     {
-      "name": "ObeliskCreate_54CA10",
+      "name": "InitializeObeliskManaAndSynchronization_54CA10",
       "address": "0x0054CA10",
       "size": 39,
       "sha256": "4a49a9184312b9f4a9c0debf4c84c688f94047583bcc106f0772acd3d1a5f561",
-      "purpose": "Original object creation callback registered as ObeliskCreate in the row at 005C99E4."
+      "purpose": "Sets mana to 50, passes the float value 80 to the original no-op, and requests object synchronization."
     },
     {
       "name": "AnimCreate_54CA50",

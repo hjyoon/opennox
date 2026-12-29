@@ -728,6 +728,20 @@ OBJECT_PICKUP_DROP_DISPATCH_WINDOWS = {
                    (0x4ED7DA, 0x4ED80B, "f4e7f6ebd5f4d478f9f75faef0b2ce07b878a064f1600ad2c49fd1abf28f8983")),
     },
 }
+# The THNG reader chooses an attribute parser from its named registrations.
+# CREATE places its selected callback on the type, and each new object calls
+# that type field after restoring the pooled network code.
+OBJECT_CREATION_DISPATCHES = {
+    "attribute_parser": (0x4E32F6, 0x5B82B0, 8, 28, ("type", "archive", "attribute_value"), (
+        (0x4E3220, 0x4E3316, "dbf0f51c574180a2d7f236ebcdaf4efdcdbb432e47f1e2165ed99d3831c2d6fd"),
+        (0x5B82B0, 0x5B8398, "d5ad0dc02458ae46c47e7261c69418177297c0d3df02205c49092200e9ec455c"),
+    )),
+    "create": (0x4E3794, 0x5C99A8, 12, 10, ("object",), (
+        (0x4E3470, 0x4E380C, "86e273b889264c0943e165ac5ae3bb7a1d80e106a57907941b0ee47ac8f506b5"),
+        (0x536830, 0x5368C0, "2782f3b21ee2edfd96f4b1d4d9e6c36d10285ec8294c5f6cd61daa7c8a054d22"),
+        (0x5C99A8, 0x5C9A2C, "64b391852c6ef91463774896a55fccd21f5bc23ce2b6d37faad78d565406b67d"),
+    )),
+}
 # INIT and UPDATE use 16-byte rows and skip the parameter parser when the
 # size field is zero. INIT passes the type, and UPDATE passes the data record.
 OBJECT_INIT_UPDATE_REGISTRATIONS = {
@@ -3225,6 +3239,24 @@ class EntrySearch:
             report[kind] = entry
         return report
 
+    def report_object_creation_dispatches(self):
+        report = {}
+        for kind, (site, table, stride, rows, arguments, windows) in OBJECT_CREATION_DISPATCHES.items():
+            if (self.indirect.get(site) != "call" or
+                    self.indexed_callback_fields.get(table + 4) != (table, stride, rows) or
+                    not self.matches_code_windows(windows)):
+                continue
+            registry = self.image.read(table, rows * stride)
+            targets = {
+                target for offset in range(4, len(registry), stride)
+                if (target := struct.unpack_from("<I", registry, offset)[0])
+            }
+            report[kind] = {
+                "call": address(site), "arguments": list(arguments), "registration_table": address(table),
+                "registered_targets": [address(target) for target in sorted(targets)],
+            }
+        return report
+
     def report_object_init_update_dispatches(self):
         report = {}
         for kind, (offset, table, rows, parser_call, windows) in OBJECT_INIT_UPDATE_REGISTRATIONS.items():
@@ -3375,6 +3407,7 @@ class EntrySearch:
             "object_transfer_dispatches": self.report_object_transfer_dispatches(),
             "object_use_dispatches": self.report_object_use_dispatches(),
             "object_pickup_drop_dispatches": pickup_drop_dispatches,
+            "object_creation_dispatches": self.report_object_creation_dispatches(),
             "object_init_update_dispatches": init_update_dispatches,
             "stock_object_parameter_parser_targets": dict(sorted(stock_object_parameter_parser_targets.items())),
             **{
@@ -3495,6 +3528,7 @@ def main():
     print(f"Object use dispatches: {len(report['object_use_dispatches'].get('context_by_call', ()))}")
     print(f"Object pickup and drop dispatches: "
           f"{sum(len(kind['context_by_call']) for kind in report['object_pickup_drop_dispatches'].values())}")
+    print(f"Object creation and archive attribute dispatches: {len(report['object_creation_dispatches'])}")
     print(f"Object init and update dispatches: "
           f"{sum(len(kind['context_by_call']) for kind in report['object_init_update_dispatches'].values())}")
     print(f"Object parameter parser calls with one stock target: {len(report['stock_object_parameter_parser_targets'])}")

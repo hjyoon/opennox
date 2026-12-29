@@ -52372,9 +52372,39 @@
     {
       "name": "nox_server_checkVictory_509A60",
       "address": "0x00509A60",
-      "size": 461,
-      "sha256": "a6af34648d594d2b37816013d9494c4d849c8bb81a498b0b7434bb1648b353cc",
-      "purpose": "choose team or Player winner using the mode-specific score fields, ignore observer Players, preserve exclusivity and gameplay checks, and send the winner packet"
+      "size": 27,
+      "sha256": "beedd174a781f0599f72450d0ccf4ad750e9ee2cfb356528a8161e8aa92c4531",
+      "purpose": "Chooses the score-limit or Elimination victory check and tail-jumps with the original caller stack."
+    },
+    {
+      "name": "PadScoreLimitVictoryEntry_509A7B",
+      "address": "0x00509A7B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "Five NOP bytes align the score-limit victory routine."
+    },
+    {
+      "name": "CheckScoreLimitVictory_509A80",
+      "address": "0x00509A80",
+      "size": 183,
+      "sha256": "307a4ccef48d0077777840bd4313e6c60f366c9d18498aa78dfcd7efe8cc8ce8",
+      "purpose": "Skips the cooperative team mode, then checks team scores before player scores and reports the first winner.",
+      "tail_jump_site": "0x00509A76"
+    },
+    {
+      "name": "PadEliminationVictoryEntry_509B37",
+      "address": "0x00509B37",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "Nine NOP bytes align the Elimination victory routine."
+    },
+    {
+      "name": "CheckEliminationVictory_509B40",
+      "address": "0x00509B40",
+      "size": 237,
+      "sha256": "28397d45b33609f30ec9d82788e499a9d580f6c80f1f2c53bff33124c8829aea",
+      "purpose": "Finds the remaining Elimination team or player below the death limit and sends the winner after the opponent check.",
+      "tail_jump_site": "0x00509A71"
     },
     {
       "name": "nox_server_checkVictory_509A60_padding",
@@ -69903,9 +69933,39 @@
     {
       "name": "CaptureWinMMStartupTick_55C8D0",
       "address": "0x0055C8D0",
-      "size": 47,
-      "sha256": "e14251d929b96e3fbe84fbf9c91b509094dcba6629858a7f7e38ea2e69907974",
-      "purpose": "Calls timeGetTime and stores the result in the shared timer record at 0x0083AA74. The original CRT array stores this entry at 0x00587008."
+      "size": 5,
+      "sha256": "ec7d2aa54ab353ae3e298f2752ca2bce4eae1ebdb8c1ddeefde03cd044576859",
+      "purpose": "CRT initializer registered at 00587008 that tail-jumps to the startup tick receiver setup."
+    },
+    {
+      "name": "PadWinMMStartupTickReceiver_55C8D5",
+      "address": "0x0055C8D5",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "Eleven NOP bytes align the startup tick receiver setup."
+    },
+    {
+      "name": "PrepareWinMMStartupTickReceiver_55C8E0",
+      "address": "0x0055C8E0",
+      "size": 10,
+      "sha256": "924a8c443274933b7ba09053c130d7503238f7618ac79e93db180638e0985ee9",
+      "purpose": "Passes the shared startup tick record as the ECX receiver before tail-calling the WinMM tick store.",
+      "tail_jump_site": "0x0055C8D0"
+    },
+    {
+      "name": "PadWinMMTickStorageEntry_55C8EA",
+      "address": "0x0055C8EA",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "Six NOP bytes align the WinMM tick store."
+    },
+    {
+      "name": "StoreWinMMTickInRecord_55C8F0",
+      "address": "0x0055C8F0",
+      "size": 15,
+      "sha256": "bfa407a577b64bf49c3c15a9c50e42b048cb87800edf72d9ad40773b211b24d9",
+      "purpose": "Calls timeGetTime and stores the DWORD tick in the record received in ECX before returning that record.",
+      "tail_jump_site": "0x0055C8E5"
     },
     {
       "name": "ReleaseCRTObjectStorage_565830",
@@ -114051,6 +114111,22 @@
         "0x0056A167"
       ],
       "purpose": "Continue with the shared infinity and NaN classification after the alternate result path extracts the exponent."
+    },
+    {
+      "name": "ContinueWindowsIMEWideStringGrowth_5714CD",
+      "address": "0x005714CD",
+      "sites": [
+        "0x005714AB"
+      ],
+      "purpose": "Resumes the original wide-string frame after allocation and clears its exception scope before copying the existing data."
+    },
+    {
+      "name": "ContinueCRTSharedNarrowStringGrowth_5777FD",
+      "address": "0x005777FD",
+      "sites": [
+        "0x005777DB"
+      ],
+      "purpose": "Resumes the original shared narrow-string frame after allocation and checks how many existing bytes to copy."
     }
   ],
   "allow_overlapping_ranges": true

@@ -8,7 +8,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/datapath"
-	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/things"
 	"github.com/opennox/libs/types"
@@ -427,88 +426,6 @@ func (sp *serverSpells) RefreshLocalizedText() {
 	for _, spl := range sp.byID {
 		sp.localizeSpell(spl)
 	}
-}
-
-// FindSpellProjectileTarget_540610 follows the cursor and area search in GAME.EXE 00540610.
-// The cursor gate checks includeSource against both 0 and 1. The area scan accepts any nonzero value.
-func (s *Server) FindSpellProjectileTarget_540610(aimPos *types.Pointf, source Obj, spellFlags things.SpellFlags, radius float32, includeSource int, cursorOwner *Object) *Object {
-	sourceObject := ToObject(source)
-	if cursorOwner != nil && cursorOwner.Class().Has(object.ClassPlayer) && spellFlags.Has(things.SpellOffensive) {
-		if cursorTarget := cursorOwner.UpdateDataPlayer().CursorTarget; cursorTarget != nil {
-			if s.IsEnemyTo(cursorOwner, cursorTarget) && ((includeSource == 1) || (includeSource == 0) && sourceObject != cursorTarget) {
-				return cursorTarget
-			}
-		}
-	}
-	var center types.Pointf
-	if aimPos == nil {
-		if sourceObject == nil {
-			return nil
-		}
-		center = sourceObject.Pos()
-	} else if sourceObject != nil {
-		sourcePos := sourceObject.Pos()
-		if s.MapTraceRay(sourcePos, *aimPos, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
-			center = *aimPos
-		} else {
-			center = sourcePos
-		}
-	} else {
-		center = *aimPos
-	}
-	radiusSquared := radius * radius
-	sourceOwner := sourceObject.FindOwnerChainPlayer()
-	searchBounds := types.Rectf{
-		Min: center.Sub(types.Ptf(radius, radius)),
-		Max: center.Add(types.Ptf(radius, radius)),
-	}
-	var (
-		nearestDistanceSquared float32 = 1e+08
-		nearestTarget          *Object
-	)
-	s.Map.EachObjInRect(searchBounds, func(candidate *Object) bool {
-		if !(includeSource != 0 || sourceObject != candidate) {
-			return true
-		}
-		if !candidate.Class().HasAny(object.MaskTargets) {
-			return true
-		}
-		if candidate.Class().Has(object.ClassMonster) && (candidate.SubClass()&0x8000 != 0) {
-			return true
-		}
-		if candidate.Class().Has(object.ClassPlayer) && candidate.ControllingPlayer().StatusFlags&0x1 != 0 {
-			return true
-		}
-		if candidate.Flags().HasAny(object.FlagDestroyed | object.FlagDead) {
-			return true
-		}
-		if candidate.Class().Has(object.ClassMonster) && (candidate.SubClass()&0x4000 != 0) {
-			return true
-		}
-		candidate.FindOwnerChainPlayer() // FIXME: result unused!
-		if spellFlags.Has(things.SpellOffensive) && !s.IsEnemyTo(sourceObject, candidate) {
-			return true
-		}
-		candidatePos := candidate.Pos()
-		dx := center.X - candidatePos.X
-		dy := center.Y - candidatePos.Y
-		distanceSquared := dy*dy + dx*dx
-		if distanceSquared > radiusSquared {
-			return true
-		}
-		if sourceObject != nil && !s.CanInteract(sourceObject, candidate, 0) {
-			return true
-		}
-		if sourceOwner != nil && !s.CanInteract(sourceOwner, candidate, 0) {
-			return true
-		}
-		if distanceSquared < nearestDistanceSquared {
-			nearestTarget = candidate
-			nearestDistanceSquared = distanceSquared
-		}
-		return true
-	})
-	return nearestTarget
 }
 
 func SummonAllowedForSpell_57AEE0(spellID spell.ID, owner *Object) bool {

@@ -19139,6 +19139,34 @@
       "direct_call_site": "0x0043AA3D"
     },
     {
+      "name": "PrepareGUIFocusLoss_46B511",
+      "address": "0x0046B511",
+      "size": 20,
+      "sha256": "4984d69c331bfa478e5ac681e9741abcee945f4563e5ee83bfe411f4442397e0",
+      "purpose": "Load the focused window and prepare its focus-loss message when installing a different focus target."
+    },
+    {
+      "name": "NotifyFocusLost_46B525",
+      "address": "0x0046B525",
+      "size": 8,
+      "sha256": "a97e5b4123609c8d7b93abdcb6bd809cf8b834963fc9f1f9a97caae198a41327",
+      "purpose": "Dispatch the focus notification with both argument words cleared before updating the focused window slot."
+    },
+    {
+      "name": "AssignGUIFocusAndNotifyNewWindow_46B52D",
+      "address": "0x0046B52D",
+      "size": 29,
+      "sha256": "c75d947c359833303f4dadc4ac7b9d2a2787b2e89f440b7897102bf577e67f9c",
+      "purpose": "Store the new focused window and notify it that it has gained focus."
+    },
+    {
+      "name": "PropagateFocusGainToParents_46B54A",
+      "address": "0x0046B54A",
+      "size": 33,
+      "sha256": "8b30bcb30339c75d4590755a3db3c4a2edee8ced77c47d0ff0a6bd48fc4eb2c0",
+      "purpose": "Follow parent pointers until a parent accepts the focus-gain message or the chain ends."
+    },
+    {
       "name": "UpdateClientCursorAndMouseDispatch_46B740",
       "address": "0x0046B740",
       "size": 2510,
@@ -19147,12 +19175,152 @@
       "direct_call_site": "0x0043E333"
     },
     {
+      "name": "DispatchCapturedMouse_46B7CD",
+      "address": "0x0046B7CD",
+      "size": 194,
+      "sha256": "a65f6e6dccc78dde5499a014803cf4d400c9b6e6607878cc828ee069e86d4a96",
+      "purpose": "Select the normal cursor, find the child inside the captured window, and deliver the four pointer input slots."
+    },
+    {
+      "name": "ChooseCapturedMouseEventPath_46B7F8",
+      "address": "0x0046B7F8",
+      "size": 18,
+      "sha256": "d3b44a1dd3eae182cfefd9304547e23a7d4acf33b297cc20db7d17d5079cd293",
+      "purpose": "Read one pointer state, distinguishing a nonzero event with a picked child from direct capture and held-button delivery."
+    },
+    {
+      "name": "PropagateMouseInputWithinCapture_46B80A",
+      "address": "0x0046B80A",
+      "size": 41,
+      "sha256": "8dab81d35c430e4e57cea451b1c656274265f2363ac9df4883481277672a405d",
+      "purpose": "Call the window input procedure and reread current capture before walking to the parent after a declined event."
+    },
+    {
+      "name": "SendMouseInputToCaptureWithoutChild_46B833",
+      "address": "0x0046B833",
+      "size": 41,
+      "sha256": "82c45bc206c2c0106c71db09a54de92835b3ee46ab257fc7ed75fddb77bad811",
+      "purpose": "Deliver the event directly to the live captured window and clear the input slot when it accepts the event."
+    },
+    {
+      "name": "SendHeldLeftMouseToCapturedChild_46B85C",
+      "address": "0x0046B85C",
+      "size": 28,
+      "sha256": "896a6091fdc796fef8e9be3e51c8b533797d80f6d8cf8d3daa0d41e9eb086086",
+      "purpose": "When the left input slot is empty but the physical button is still held, send the held notification to the picked child."
+    },
+    {
+      "name": "DispatchWindowMouse_46BC6A",
+      "address": "0x0046BC6A",
+      "size": 97,
+      "sha256": "834f281de11eaf8e1b952c9beb878c4552ba914c2fb5f77722fce59a3cbac828",
+      "purpose": "Walk the target and its parent windows for each pending mouse event and consume a state once its event is accepted."
+    },
+    {
+      "name": "RememberAcceptedLeftMousePress_46BCB0",
+      "address": "0x0046BCB0",
+      "size": 13,
+      "sha256": "7a11e878f55768154ec12e8052310cae6584d52ee4433c2f1ef53e4b7889c458",
+      "purpose": "Record the window that accepts a left button press before clearing its event slot."
+    },
+    {
+      "name": "NotifyCursorHoverTransition_46BD31",
+      "address": "0x0046BD31",
+      "size": 110,
+      "sha256": "2d1d88d03ea9287a158cfedf4545f891235bbd8da8d886c44a83c33b0bf04f02",
+      "purpose": "When the pressed window is clear, send leave and enter messages as appropriate and store the new hovered window."
+    },
+    {
+      "name": "CheckWorldCursorMode_46BD9F",
+      "address": "0x0046BD9F",
+      "size": 27,
+      "sha256": "e42d364c5178d2b0e41e7890261fed21a663e00f6fcee4235b83fd29667c5d87",
+      "purpose": "Enter world cursor handling only during gameplay and with its disable flag cleared."
+    },
+    {
+      "name": "WorldCursorWindowHit_46BF0C",
+      "address": "0x0046BF0C",
+      "size": 158,
+      "sha256": "31cacf2a0f9b5fcd373cd83b8f382fcf09858a046028575f0399fa1b27e71410",
+      "purpose": "Scan the window list from front to back, testing closed bounds and the inventory opening before allowing the object cursor."
+    },
+    {
+      "name": "TestInventoryWorldCursorOpenings_46BF4A",
+      "address": "0x0046BF4A",
+      "size": 74,
+      "sha256": "27e5686366893f8cba51154e47a509fbb0dd3004c23854d6bd2bc848b6389368",
+      "purpose": "For the inventory window, test the upper and lower pass-through rectangles against the pointer and retain the pass-through result."
+    },
+    {
+      "name": "CheckWorldCursorWindowOrAncestorHidden_46BF94",
+      "address": "0x0046BF94",
+      "size": 22,
+      "sha256": "ebe86bd7dfebbdd20511ef3c20894e366d914ade2254cbc1e3de382120aebdad",
+      "purpose": "For the first window in the hit order, let the world cursor proceed only when it or an ancestor is hidden."
+    },
+    {
+      "name": "LoadWorldCursorCameraDelta_46BFAA",
+      "address": "0x0046BFAA",
+      "size": 31,
+      "sha256": "6553097f0a1ea64153546052ee2a0e8ea8b6fb72179630340640389d7cc8d0b6",
+      "purpose": "Copy the camera center and subtract the target's coordinates using DWORD arithmetic."
+    },
+    {
+      "name": "WorldCursorDistanceSquared_46BFC9",
+      "address": "0x0046BFC9",
+      "size": 13,
+      "sha256": "b6865fb9bedb4c57a38ff9b9ada120c7eafffff2b88d1d045f04254976b8915d",
+      "purpose": "Multiply both signed coordinate deltas and add their low DWORDs before selecting the world action cursor."
+    },
+    {
       "name": "ReclaimDestroyedGUIWindows_46C200",
       "address": "0x0046C200",
       "size": 149,
       "sha256": "884be0a472ae64a03fe2ccf79d09549e21d98f554fb8b09472893aceccb0bb2e",
       "purpose": "Clears retained window references, sends each deferred window its destroy event and releases the window record.",
       "direct_call_site": "0x0046C105"
+    },
+    {
+      "name": "ClearCaptureForReclaimedWindow_46C215",
+      "address": "0x0046C215",
+      "size": 24,
+      "sha256": "e0dd403683e2faed467007d3484b26da8205767113b5fc695565959d58eb8efa",
+      "purpose": "Save the next window in the reclaim list and clear capture if the current window owns it."
+    },
+    {
+      "name": "ClearFocusForReclaimedWindow_46C22D",
+      "address": "0x0046C22D",
+      "size": 17,
+      "sha256": "3331690f6ea76632db4457f7946880c1256cb2cda60a6885af268e0a09e8a5ac",
+      "purpose": "Clear GUI focus through the ordinary focus helper before reclaiming the focused window."
+    },
+    {
+      "name": "PopReclaimedWindowFromModalStack_46C23E",
+      "address": "0x0046C23E",
+      "size": 24,
+      "sha256": "a715bb1240656000262f6f4df8430785059d4af87082d8772e34870dd1221a6e",
+      "purpose": "Pop the current window from the modal stack when it is at the top."
+    },
+    {
+      "name": "ClearHoverAndPressForReclaimedWindow_46C256",
+      "address": "0x0046C256",
+      "size": 28,
+      "sha256": "fadffe74a55690f157da95f4972e758e887bad89a7ea6922484393e3f082bfb5",
+      "purpose": "Clear matching hovered and pressed window slots before delivering the termination message."
+    },
+    {
+      "name": "FinishWindowDestroy_46C272",
+      "address": "0x0046C272",
+      "size": 10,
+      "sha256": "3d39da2b9420f6ca50e0a975859ba601d3195159b323732723763fc76e4c8651",
+      "purpose": "Send message two with two zero words before returning the window record to its pool."
+    },
+    {
+      "name": "ReturnDestroyedWindowRecord_46C27C",
+      "address": "0x0046C27C",
+      "size": 21,
+      "sha256": "9f10c4e7b4f7b9787d75a2092fa1fe7ead8253d9adf2b8278d8a3401cb849136",
+      "purpose": "Return the window to the allocation pool and move to the saved successor."
     },
     {
       "name": "DrawTopLevelWindowsInLayerOrder_46C2E0",
@@ -69544,11 +69712,39 @@
       "direct_call_site": "0x0054732B"
     },
     {
+      "name": "ServerCursorWorldPosition_54AF57",
+      "address": "0x0054AF57",
+      "size": 42,
+      "sha256": "6cdfc82587529a76f6e0a75c11a7bb9ec4bb84a76d4daff95e34190f795ae6d9",
+      "purpose": "Convert the player's two signed cursor coordinates to binary32 and prepare the one-hundred-unit search circle."
+    },
+    {
+      "name": "FindHighestObjectInServerCursorCircle_54AF81",
+      "address": "0x0054AF81",
+      "size": 34,
+      "sha256": "6f6cc5f06f10a3b2084ce6c70a167bb8731442f74f57d586cf0e10da88616c08",
+      "purpose": "Clear the previous height and target, visit the nearby objects, and return the selected object pointer."
+    },
+    {
       "name": "ConsiderServerCursorObject_54AFB0",
       "address": "0x0054AFB0",
       "size": 786,
       "sha256": "6126f45d7e70b7b88d1229d7156f6f4bb6c343519f250bfcc9af2e285cf5cc21",
       "purpose": "Checks cursor target visibility, ownership restrictions, height, and geometry to select the object under the pointer. Original spatial callback argument at 0054AF72."
+    },
+    {
+      "name": "CursorHitsServerObjectProjection_54B0A6",
+      "address": "0x0054B0A6",
+      "size": 493,
+      "sha256": "8b244512119411a7a424f20a93d4ec3ef8851ad7b02e6af04489b1f51e23b720",
+      "purpose": "Subtract elevation from the object's Y origin and test the pointer against the projected circle or box."
+    },
+    {
+      "name": "RecordServerCursorCandidate_54B293",
+      "address": "0x0054B293",
+      "size": 47,
+      "sha256": "f99e1f606375be2fbdcdc06b75fea01ee2893e8450cb0cd936a74dfe4dddf161",
+      "purpose": "Compare the unspilled projected height with the saved binary32 height and store the new target only on a strict increase."
     },
     {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_54AFF2",

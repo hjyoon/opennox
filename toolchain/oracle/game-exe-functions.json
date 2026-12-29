@@ -72744,6 +72744,13 @@
       "direct_call_site": "0x00555CEB"
     },
     {
+      "name": "selectVQADeferredDrawingFromPlaybackOption_557CC6",
+      "address": "0x00557CC6",
+      "size": 34,
+      "sha256": "c5f0e1b72f32d5ce9c6b1af00670d76d73a11fe6f7ce15f00ce07cf5b9ccf421",
+      "purpose": "Initializes the decoder output flags and requests direct drawing when playback option 15 is clear."
+    },
+    {
       "name": "applyVQAMovieFrameCacheFlagsToDecoderSettings_557D3C",
       "address": "0x00557D3C",
       "size": 60,
@@ -72770,6 +72777,13 @@
       "size": 22,
       "sha256": "4c066af320acca15d1260415d50d50eb2c198ed8d8fe50e18c6c50f70a71f2cb",
       "purpose": "Stores the movie allocator and the display operation callback in adjacent fields of the decoder settings."
+    },
+    {
+      "name": "selectVQAMovieTimelineClock_557E54",
+      "address": "0x00557E54",
+      "size": 34,
+      "sha256": "55dc0a4852d958c32f3cd218b45913b501ce0b2d16b4936344352516028867bd",
+      "purpose": "Uses playback option four to choose between the movie's system clock and its audio clock."
     },
     {
       "name": "storeVQAMoviePresentLockAndPaddingHooks_557ED4",
@@ -74731,6 +74745,27 @@
       "direct_call_site": "0x005584F6"
     },
     {
+      "name": "sampleVQAOptionalFrameTimingCallback_55AF7C",
+      "address": "0x0055AF7C",
+      "size": 18,
+      "sha256": "a0e8c4c7e395e326c18a92c733fb254e221ca351395bc4071e50b6a51fa6f3b6",
+      "purpose": "Uses the optional frame timing callback when installed and returns the missing-sample value otherwise."
+    },
+    {
+      "name": "decodeVQAFrameWithRequestedOutputFlags_55B0F0",
+      "address": "0x0055B0F0",
+      "size": 48,
+      "sha256": "ce6af4e617d5c378edb8a4d5206e3331014fd6a0bbf17c7fbdbfee32306abe5c",
+      "purpose": "Applies the requested output flags before invoking the active frame decoder."
+    },
+    {
+      "name": "decodeVQAFrameBeforeRequestedPresentation_55B212",
+      "address": "0x0055B212",
+      "size": 22,
+      "sha256": "0e59ab722c4f8f47a09da175d07492ae7ecf7780fc2868560c4198bd82eaa913",
+      "purpose": "Marks the pending frame for presentation and invokes the active frame decoder."
+    },
+    {
       "name": "SeekVQADecoderFrame_55B2D0",
       "address": "0x0055B2D0",
       "size": 342,
@@ -75290,6 +75325,20 @@
       "direct_call_site": "0x0055B132"
     },
     {
+      "name": "sendPendingVQAFrameDisplayNotifications_55B983",
+      "address": "0x0055B983",
+      "size": 73,
+      "sha256": "9cfd70732bb86db337202fe9b69e3eacabe187a500cb78b3d01be4f00e1b2b85",
+      "purpose": "Sends display operations four and five for their pending frame flags and clears each flag after dispatch."
+    },
+    {
+      "name": "presentFrameThroughVQAOutputCallback_55B9EA",
+      "address": "0x0055B9EA",
+      "size": 10,
+      "sha256": "867c04e75d396674d8f60161f99d7af692fb4776dc98d8a6607e895fb421607c",
+      "purpose": "Invokes the active frame presentation callback and loads the frame marker for subsequent output accounting."
+    },
+    {
       "name": "FillVQADecoderFrameBuffer_55CB20",
       "address": "0x0055CB20",
       "size": 649,
@@ -75478,6 +75527,13 @@
       "direct_call_site": "0x0055ADF4"
     },
     {
+      "name": "installVQADeferredFrameHandlers_55FCCB",
+      "address": "0x0055FCCB",
+      "size": 22,
+      "sha256": "f67a7c7783b257f4a0b6217b24f49caf8c460432e59c09a04341f218eca42c9c",
+      "purpose": "Installs separate frame decoding and deferred drawing handlers for the decoder output state."
+    },
+    {
       "name": "OpenVQAAudioOutput_561430",
       "address": "0x00561430",
       "size": 161,
@@ -75562,8 +75618,15 @@
       "address": "0x00562BA0",
       "size": 38,
       "sha256": "5401aa934daba7ec429ec3fd5a1a106cb20c2e52837fe7d7d1f78bef2467f537",
-      "purpose": "Converts the current timer callback value to 60 Hz movie units and adds the timeline offset.",
+      "purpose": "Scales the clock callback value by 60, divides by the current clock rate, and adds the timeline offset.",
       "direct_call_site": "0x0055AF63"
+    },
+    {
+      "name": "readVQAPlaybackClock_562BA5",
+      "address": "0x00562BA5",
+      "size": 4,
+      "sha256": "11d40a290c2340ab73fc5e0cba5dd3df09faf75e175da2c5533705e067b59fa1",
+      "purpose": "Reads the active movie clock before applying the timeline rate and offset."
     },
     {
       "name": "DestroyNXZCompressorState_57D150",
@@ -76117,6 +76180,13 @@
       "sha256": "a45f65c810d98fe57098f8d90013eac53be1795f93c18792378f338dae074da0",
       "purpose": "Selects the vector-index or block-command renderer and calls it with the current frame and codebook buffers.",
       "direct_call_site": "0x00560732"
+    },
+    {
+      "name": "drawVQAFrameWithIndexedOrCommandBlocks_55FFE1",
+      "address": "0x0055FFE1",
+      "size": 36,
+      "sha256": "8d60891f933fe58a6b30f5af6913e5ce78b7940e46f7847b297098e80eee046b",
+      "purpose": "Passes the current buffer geometry and data to the indexed or command block renderer selected by the frame flags."
     },
     {
       "name": "DecodeVQAFrameForDeferredDrawing_560030",

@@ -431,6 +431,71 @@ VQA_MOVIE_AUDIO_DESCRIPTOR_SLOTS = {
     0x83A9A0: (0x559F9E, 0x561492, 8, (0x55A27A, 0x55A281, 0x55A5A5)),
     0x83A9A4: (0x559FA7, 0x56149A, 12, (0x55A57D,)),
 }
+# The settings copy publishes the display operation and clock, with two
+# optional hooks left at zero. The game enables option 15 and leaves
+# options 4, 10, 11, and 12 clear, selecting deferred drawing and the
+# standard playback override when its output mode uses an override.
+VQA_DEFAULT_SETTINGS = 0x5D0548
+VQA_DEFAULT_SETTINGS_SIZE = 0x88
+VQA_DEFAULT_SETTINGS_WINDOW = (
+    VQA_DEFAULT_SETTINGS, VQA_DEFAULT_SETTINGS + VQA_DEFAULT_SETTINGS_SIZE,
+    "a14c2ddcbcc981ccdf5a7c89ad7e2139afae2da0c4152571112aace9fe0d1417",
+)
+VQA_MOVIE_OUTPUT_CALLERS = {
+    **VQA_MOVIE_DECODER_CALLERS,
+    0x555430: VQA_MOVIE_STREAM_CALLERS[0x555430],
+    0x556280: VQA_MOVIE_STREAM_CALLERS[0x556280],
+    0x558370: (0x555F7A,),
+    0x5586A0: (0x558605,),
+    0x55A760: (0x557CA7,),
+    0x55AEF0: (0x5584F6, 0x5586B8),
+    0x55B430: (0x558450,),
+    0x55B970: (0x55B132, 0x55B233),
+    0x55FC50: (0x55ADF4,),
+    0x55FE20: (0x55B9D9, 0x5602FE),
+    0x55FF30: (0x560732, 0x560782),
+    0x560080: (0x560036, 0x560766),
+    0x562640: (0x55AF20,),
+    0x562B60: (0x55AF5D, 0x55AFEC, 0x55B40D, 0x560134),
+    0x562BA0: (0x55AF63, 0x55B1ED, 0x55B2A5, 0x560146, 0x560453, 0x562B70),
+}
+VQA_MOVIE_OUTPUT_CALLBACK_REFERENCES = {
+    0x558A20: ("vqa_movie_callbacks", 0x557E4A),
+    0x559DB0: ("vqa_movie_callbacks", VQA_MOVIE_AUDIO_INSTALL),
+    0x560030: ("vqa_frame_callbacks", 0x55FCCB),
+    0x5606D0: ("vqa_frame_callbacks", 0x55FCD5),
+    0x560760: ("vqa_frame_callbacks", 0x55FCE1),
+    0x5607B0: ("vqa_frame_callbacks", 0x55FCEB),
+}
+VQA_MOVIE_OUTPUT_WINDOWS = {
+    **VQA_MOVIE_DECODER_WINDOWS,
+    **{site: VQA_MOVIE_STREAM_WINDOWS[site] for site in (0x555430, 0x556280, 0x5562A0)},
+    0x558230: VQA_MOVIE_FRAME_STREAM_WINDOWS[0x558230],
+    0x559DB0: (0x559E74, "782671407024844ffb6c977dfe97da7d3ca0ccd6178efe00e59f0a80ae094df6"),
+    0x55A760: (0x55A775, "46613d1b62ad511f394294875ba724bb1aba3dafb084004328e93b18eb2563dc"),
+    0x55B970: (0x55BA47, "6cbb10cb4f2e63014ff64caa2ecac5a14400537ed1c652259bcc38805d3aee73"),
+    0x55FC50: (0x560833, "9fa760ca3ec63921c6c35bdc8bf56f033006f295b8200fcae2117efe7a5bd5f8"),
+    0x562640: (0x56276D, "9ec803e7e399bc15e9638ffd1d1f42fdf8346a81d08ae0f7a55b80b546408a1a"),
+    0x562B60: (0x562BC6, "e61272a6add1682ef17b3d4fb89421dd8681f55eba27f8ea644eada0dd0ae7b1"),
+}
+VQA_MOVIE_DISPLAY_CALLS = (
+    0x55B999, 0x55B9BD, 0x55FE7A, 0x55FEF6, 0x55FF61, 0x55FFD3, 0x560017, 0x5602BE, 0x5602E2, 0x56072B,
+)
+VQA_MOVIE_OUTPUT_INSTALLATIONS = {
+    0x557E4A: (0x48, 0x558A20),
+    0x557E6C: (0x50, 0x559C40),
+    0x559DCC: (0x50, 0x55A740),
+}
+# These are the stored targets for the two block formats and the timeline
+# clock. Pixel choices depend on block dimensions, output mode, and flags.
+VQA_MOVIE_OUTPUT_TARGET_CHOICES = {
+    0x55FFF7: (0x55C950, 0x560840, 0x5644B0, 0x564546, 0x564738, 0x564E60, 0x565360),
+    0x55FFFF: (0x55BCB0, 0x560840, 0x563020, 0x563C90, 0x564AC0, 0x564FB0, 0x5654A0),
+    0x562BA6: (0x559C40, 0x55A740),
+}
+# Optional hooks at +0x4C / +0x54, the immediate presentation path, and
+# the output work-surface allocation are dormant in stock movie playback.
+VQA_MOVIE_INACTIVE_OUTPUT_CALLS = (0x55AF84, 0x56031C, 0x560746, 0x56080B, 0x56081C, 0x5626CC, 0x5626EF)
 # Each verified routine branches to the end of an unrolled pixel loop minus
 # the byte length of the operations for (clipped row width & 31) pixels.
 # Jump address: (zero-remainder address, bytes per pixel operation).
@@ -466,6 +531,7 @@ REVIEWED_ABSOLUTE_WRITE_SPANS = (
     (PLATFORM_CLOCK_SLOT, 4), (ADVANCED_SERVER_TAB_SLOT, 4),
     (ADVANCED_SERVER_REFRESH_TABLE, 4 * len(ADVANCED_SERVER_REFRESH_TARGETS)),
     (VQA_PLAYBACK_OPTIONS, 4), (VQA_MOVIE_FRAME_CACHE_MODE, 4),
+    (VQA_DEFAULT_SETTINGS, VQA_DEFAULT_SETTINGS_SIZE),
     *((slot, 4) for slot in VQA_MOVIE_AUDIO_DESCRIPTOR_SLOTS),
 )
 GAME_TAIL_PROOF_WINDOWS = {
@@ -2458,12 +2524,7 @@ class EntrySearch:
             "calls": [address(site) for site in sorted(call_sites) if self.indirect.get(site) == "call"],
         }
 
-    def matches_vqa_zero_filled_global(self, slot, references):
-        if self.reviewed_absolute_writes[slot] or not any(
-            section.writable and section.start + section.size <= slot and
-            slot + 4 <= section.start + section.mapped_size for section in self.image.sections
-        ):
-            return False
+    def matches_vqa_global_references(self, slot, references):
         if any(self.image.read(site, 4) != struct.pack("<I", slot) for site in references):
             return False
         # Reject extra encoded references to the four bytes, including in
@@ -2472,6 +2533,12 @@ class EntrySearch:
         patterns = [struct.pack("<I", option_byte) for option_byte in range(slot, slot + 4)]
         counts = tuple(sum(data.count(pattern) for data in sections) for pattern in patterns)
         return counts == (len(references), 0, 0, 0)
+
+    def matches_vqa_zero_filled_global(self, slot, references):
+        return not self.reviewed_absolute_writes[slot] and any(
+            section.writable and section.start + section.size <= slot and
+            slot + 4 <= section.start + section.mapped_size for section in self.image.sections
+        ) and self.matches_vqa_global_references(slot, references)
 
     def matches_vqa_frame_stream_scope(self):
         if any(self.entries.get(routine) != {"direct_calls": set(callers)}
@@ -2527,6 +2594,39 @@ class EntrySearch:
         return {address(site): address(target) for site, target in sorted(routes.items())
                 if self.indirect.get(site) == "call"}
 
+    def report_vqa_movie_output_dispatch(self):
+        if any(self.entries.get(routine) != {"direct_calls": set(callers)}
+               for routine, callers in VQA_MOVIE_OUTPUT_CALLERS.items()):
+            return {}
+        if any(self.entries.get(routine) != {kind: {site}}
+               for routine, (kind, site) in VQA_MOVIE_OUTPUT_CALLBACK_REFERENCES.items()):
+            return {}
+        windows = ((start, end, digest) for start, (end, digest) in VQA_MOVIE_OUTPUT_WINDOWS.items())
+        if not self.matches_code_windows(windows) or not self.matches_vqa_zero_filled_global(
+            VQA_PLAYBACK_OPTIONS, VQA_PLAYBACK_OPTIONS_REFERENCES,
+        ):
+            return {}
+        installed = self.vqa_callback_installations["vqa_movie_callbacks"]
+        if any(installed.get(site) != proof for site, proof in VQA_MOVIE_OUTPUT_INSTALLATIONS.items()):
+            return {}
+        if (self.reviewed_absolute_writes[VQA_DEFAULT_SETTINGS] or
+                not self.matches_code_windows((VQA_DEFAULT_SETTINGS_WINDOW,)) or
+                not self.matches_vqa_global_references(VQA_DEFAULT_SETTINGS, (0x55A76C,)) or
+                not self.matches_vqa_global_references(VQA_DEFAULT_SETTINGS + 0x14, ())):
+            return {}
+        routes = dict.fromkeys(VQA_MOVIE_DISPLAY_CALLS, installed[0x557E4A][1])
+        routes.update({0x55B115: 0x560030, 0x55B222: 0x560030, 0x55B9EB: 0x5606D0})
+        return {
+            "fixed_calls": {address(site): address(target) for site, target in sorted(routes.items())
+                            if self.indirect.get(site) == "call" and target in self.decoded_instructions},
+            "runtime_targets": {address(site): [address(target) for target in targets]
+                                for site, targets in VQA_MOVIE_OUTPUT_TARGET_CHOICES.items()
+                                if self.indirect.get(site) == "call" and
+                                all(target in self.decoded_instructions for target in targets)},
+            "inactive_calls": [address(site) for site in VQA_MOVIE_INACTIVE_OUTPUT_CALLS
+                               if self.indirect.get(site) == "call"],
+        }
+
     def report(self):
         for start, end in self.code:
             self.walk(start, end)
@@ -2544,6 +2644,7 @@ class EntrySearch:
         vqa_buffer_dispatch = self.report_vqa_movie_buffer_dispatch()
         vqa_stream_dispatches, vqa_inactive_cache_calls = self.report_vqa_movie_input_dispatches()
         vqa_audio_dispatches = self.report_vqa_movie_audio_dispatches()
+        vqa_output_dispatch = self.report_vqa_movie_output_dispatch()
         code_and_data = merge_intervals(self.code + self.data_ranges)
         starts = [start for start, _ in code_and_data]
         entries = []
@@ -2573,7 +2674,9 @@ class EntrySearch:
         fixed_reviewed_branches.update(int(site, 16) for site in vqa_buffer_dispatch.get("calls", ()))
         fixed_reviewed_branches.update(int(site, 16) for site in vqa_stream_dispatches)
         fixed_reviewed_branches.update(int(site, 16) for site in vqa_audio_dispatches)
+        fixed_reviewed_branches.update(int(site, 16) for site in vqa_output_dispatch.get("fixed_calls", ()))
         inactive_stock_branches = {int(site, 16) for site in vqa_inactive_cache_calls}
+        inactive_stock_branches.update(int(site, 16) for site in vqa_output_dispatch.get("inactive_calls", ()))
         register_import_calls = self.verified_register_import_calls()
         decoded_ranges = [(start, start + size) for start, size in self.decoded_instructions.items()]
         return {
@@ -2619,6 +2722,7 @@ class EntrySearch:
             "vqa_movie_stream_dispatches": vqa_stream_dispatches,
             "vqa_inactive_frame_cache_calls": vqa_inactive_cache_calls,
             "vqa_movie_audio_dispatches": vqa_audio_dispatches,
+            "vqa_movie_output_dispatch": vqa_output_dispatch,
             **{
                 f"{kind}_call_targets": {
                     address(site): [address(target) for target in targets]
@@ -2722,6 +2826,9 @@ def main():
     print(f"VQA stock movie stream calls with fixed targets: {len(report['vqa_movie_stream_dispatches'])}")
     print(f"VQA movie input calls inactive in the stock frame cache mode: {len(report['vqa_inactive_frame_cache_calls'])}")
     print(f"VQA stock movie audio calls with fixed targets: {len(report['vqa_movie_audio_dispatches'])}")
+    print(f"VQA stock movie output calls with fixed targets: {len(report['vqa_movie_output_dispatch'].get('fixed_calls', ()))}")
+    print(f"VQA movie output and clock calls with verified choices: {len(report['vqa_movie_output_dispatch'].get('runtime_targets', ()))}")
+    print(f"VQA movie output calls inactive in stock playback: {len(report['vqa_movie_output_dispatch'].get('inactive_calls', ()))}")
     print(f"Raster calls with verified stack targets: {len(report['raster_stack_call_targets'])}")
     print(f"Important sends with verified stack targets: {len(report['important_send_stack_call_targets'])}")
     print(f"Floor stamp dispatches with verified targets: {len(report['floor_draw_register_call_targets']) + len(report['floor_copy_stack_call_targets'])}")

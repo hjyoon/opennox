@@ -2212,6 +2212,37 @@ class VQACallbackTest(unittest.TestCase):
                 self.assertEqual(dispatch, expected)
                 self.assertEqual(inactive, [finder["address"](cache_call)] if case == "stock" else [])
 
+    def test_stock_movie_output_requires_reviewed_callbacks_and_untouched_defaults(self):
+        display_call, clock_call, inactive_call = 0x55B999, 0x562BA6, 0x55AF84
+        defaults = finder["VQA_DEFAULT_SETTINGS"]
+        format_address = finder["address"]
+        for case in ("stock", "unexpected defaults write", "changed display slot", "unverified options"):
+            with self.subTest(case=case):
+                search = finder["EntrySearch"](CodeImage(0x550000, b"\xc3"), {"data": [], "functions": []})
+                installations = search.vqa_callback_installations["vqa_movie_callbacks"]
+                installations.update(finder["VQA_MOVIE_OUTPUT_INSTALLATIONS"])
+                if case == "changed display slot":
+                    installations[0x557E4A] = (0x48, 0x558A24)
+                if case == "unexpected defaults write":
+                    search.reviewed_absolute_writes[defaults].add(0x555555)
+                search.indirect.update(dict.fromkeys((display_call, clock_call, inactive_call), "call"))
+                search.decoded_instructions.update(dict.fromkeys((0x558A20, 0x559C40, 0x55A740), 1))
+
+                with patch.dict(finder["VQA_MOVIE_OUTPUT_CALLERS"], {}, clear=True), \
+                        patch.dict(finder["VQA_MOVIE_OUTPUT_CALLBACK_REFERENCES"], {}, clear=True), \
+                        patch.object(search, "matches_code_windows", return_value=True), \
+                        patch.object(search, "matches_vqa_global_references", return_value=True), \
+                        patch.object(search, "matches_vqa_zero_filled_global", return_value=case != "unverified options"):
+                    dispatch = search.report_vqa_movie_output_dispatch()
+                expected = {}
+                if case == "stock":
+                    expected = {
+                        "fixed_calls": {format_address(display_call): "0x00558A20"},
+                        "runtime_targets": {format_address(clock_call): ["0x00559C40", "0x0055A740"]},
+                        "inactive_calls": [format_address(inactive_call)],
+                    }
+                self.assertEqual(dispatch, expected)
+
     def test_audio_buffer_dispatch_requires_the_reviewed_descriptor_slot_write(self):
         base, slot = 0x0055A200, 0x83A9A0
         source = 0x561492

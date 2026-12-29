@@ -3089,6 +3089,34 @@ class WestwoodEventSinkTableTest(unittest.TestCase):
                 self.assertEqual(report["unresolved_indirect_sites"], {site: "call"})
 
 
+class CRTRuntimeDispatchTest(unittest.TestCase):
+    def test_global_callback_evidence_requires_the_verified_read_of_that_slot(self):
+        base, slot = 0x402000, 0x404000
+        fmt = finder["address"]
+        for source, verified, expected in ((slot, True, True), (slot + 4, True, False), (slot, False, False)):
+            with self.subTest(source=source, verified=verified):
+                code = b"\xa1" + struct.pack("<I", source) + b"\xff\xd0\xc3\xc3"
+                data = struct.pack("<2I", base + 8, 0)
+                image = CodeImage(base, code)
+                image.sections.append(finder["Section"](".data", slot, len(data), len(image.data), False, len(data), True))
+                image.data += data
+                digest = hashlib.sha256(code).hexdigest()
+                manifest = {"data": [], "functions": [{
+                    "name": "runtime_hook", "address": fmt(base), "size": len(code), "sha256": digest,
+                }]}
+                search = finder["EntrySearch"](image, manifest)
+                site = base + 5
+                window = (base, base + len(code), digest if verified else "0" * 64)
+                with patch.dict(search.report.__globals__, {
+                    "CRT_GLOBAL_CALLBACK_WINDOWS": {window: ((site, base, slot, "runtime_hook"),)},
+                }):
+                    report = search.report()
+                self.assertEqual(report["crt_runtime_dispatches"], {fmt(site): {
+                    "callback": "runtime_hook", "slot": fmt(slot), "initial_target": fmt(base + 8),
+                }} if expected else {})
+                self.assertEqual(fmt(site) in report["unresolved_indirect_contexts"], expected)
+
+
 class SectionTransferDispatchTest(unittest.TestCase):
     def test_write_requires_the_registered_callback_column_and_advance_stride(self):
         base, table = 0x402000, 0x404000

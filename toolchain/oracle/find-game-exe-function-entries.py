@@ -1273,6 +1273,71 @@ CLIENT_SAVE_LOAD_TRANSFER_WINDOW = (0x41A480, 0x41A587, "fa07af83ecb3eff0a26c072
 CLIENT_SAVE_TRANSFER_COLUMN = 0x594A88
 CLIENT_SAVE_PREVIEW_TRANSFER = 0x41A0AA
 CLIENT_SAVE_LOAD_TRANSFER = 0x41A52E
+CRT_GLOBAL_CALLBACK_WINDOWS = {
+    (0x40274C, 0x402771, "78c1b07f209c702cd664c5ea6e4ac4e4ce0581288bb4241075e6280f7bc1d55f"): (
+        (0x402768, None, 0x587244, "fatal_error_exit"),
+    ),
+    (0x402A1B, 0x403148, "c3ae99d1685ec24e765e18dbadebf516ae2c40762f24b7e90247d573e4cc32db"): (
+        (0x402DBB, None, 0x587A58, "format_float_for_wide_printf"),
+        (0x402DDC, None, 0x587A64, "force_decimal_point_for_wide_printf"),
+        (0x402DF4, None, 0x587A5C, "trim_float_zeros_for_wide_printf"),
+    ),
+    (0x403724, 0x403751, "fd4c94977ed2559fedd40b64a4452c75408e4ecaddb6445d7216a0c91edf2d65"): (
+        (0x40372D, 0x403724, 0x5D2938, "initialize_floating_point"),
+    ),
+    (0x404044, 0x40407D, "7f4707ac87a9509d13863efd35a74186a3790a3fd957158a768e654435cc5cb6"): (
+        (0x40406F, 0x404065, 0x5D48FC, "runtime_error_banner_hook"),
+    ),
+    (0x40473A, 0x404E5B, "a4a357833d8b4cba930b01e63d07074d59e93dd8fbaf2567a9706bd382c9662c"): (
+        (0x404AE4, None, 0x587A58, "format_float_for_narrow_printf"),
+        (0x404B05, None, 0x587A64, "force_decimal_point_for_narrow_printf"),
+        (0x404B1C, None, 0x587A5C, "trim_float_zeros_for_narrow_printf"),
+    ),
+    (0x405615, 0x405630, "5d200ed17715f82d43cd782c3d0367efab16af8fe90fe65797103c6c03e73364"): (
+        (0x405622, 0x405615, 0x5D4908, "allocation_failure_hook"),
+    ),
+    (0x567CCD, 0x567D60, "bef320aa33c4145e981b50ae31839e7e742edd04aaeb498cce212a4b23af08c1"): (
+        (0x567D18, 0x567D0F, 0x5D293C, "thread_entry_hook"),
+    ),
+    (0x567D60, 0x567D9F, "b5ec84e70138d92f19b70bdf4f66a06ac6c1096713e811de4b01c5245d49b383"): (
+        (0x567D69, 0x567D60, 0x5D2940, "thread_exit_hook"),
+    ),
+    (0x569348, 0x56939E, "55fbcb6cb1fc3f30f213a24c41ab9319c331942449743b40b914240fe698ca22"): (
+        (0x569381, 0x569371, 0x5D2980, "cpp_termination_handler"),
+    ),
+    (0x56A20C, 0x56AC31, "99f7bf12917d10e03e2eb1474db14a4a383428289899d8f6e0248afd800534e2"): (
+        (0x56A63C, None, 0x587A60, "store_scanned_float"),
+    ),
+    (0x56C310, 0x56C356, "bbabf6b781c749c5d6381af575810ad0425462b6c3d28277bd8ecfa807f802c5"): (
+        (0x56C348, None, 0x83AAF4, "previous_unhandled_exception_filter"),
+    ),
+}
+CRT_ARRAY_CALLBACK_WINDOWS = {
+    (0x403773, 0x403818, "2b00cf84b3ba21f3344cbdf23a38a15d84fc03b1a340ceb60ab0454d5f3fb912"): (
+        0x4037CA, 0x4037C4, "registered_exit_callback", {"begin_slot": "0x0085CB70", "end_slot": "0x0085CB6C", "order": "reverse"},
+    ),
+    (0x40382A, 0x403844, "614c2d6418a410ec481cd0421a3de459f2e61b3861c7e2b7906f555cc009c801"): (
+        0x40383B, 0x403835, "runtime_callback_range", {"begin_argument": 0, "end_argument": 1, "order": "forward"},
+    ),
+}
+CRT_THREAD_RECORD_CALLBACKS = {
+    0x567D21: (0x48, "thread_start_routine",
+               (0x567CCD, 0x567D60, "bef320aa33c4145e981b50ae31839e7e742edd04aaeb498cce212a4b23af08c1")),
+    0x569327: (0x60, "thread_termination_handler",
+               (0x5692E7, 0x569348, "8160b994eb3402a73e527e74bf07abb924608d502db9ad830ee7d4879dc2cd06")),
+}
+CRT_FLOAT_FORMAT_INSTALLATION = (0x565D1D, 0x565D55, "8e9ce72dc19dbd0af34330d245bc74258dd71932775c9ec9b7487b5a705bd601")
+CRT_FLOAT_FORMAT_STORES = {
+    0x565D22: None, 0x565D2C: 0x565D1D, 0x565D31: None, 0x565D3B: None,
+}
+CRT_ERROR_DIALOG_WINDOW = (0x4066EE, 0x406777, "c622b5e60e1b9991506482889dd3ce5ab7747684108463ebf56b4b34ace87ffa")
+CRT_ERROR_DIALOG_LIBRARY = 0x4066FB
+# Invocation, target load, resolver name argument, and publication.
+CRT_ERROR_DIALOG_CALLS = {
+    0x406746: (0x40673D, 0x406723, 0x406731),
+    0x406758: (0x40674E, 0x40672B, 0x406738),
+    0x406769: (None, 0x406712, 0x40671C),
+}
 # Each reviewed iterator records its callback argument and the loads that carry it
 # to a two-argument call. Stack depths exclude the caller's return address.
 VISITOR_ARGUMENT_DISPATCHES = {
@@ -1685,6 +1750,18 @@ IAT_VOLATILE_REGISTERS = {"eax", "ecx", "edx"}
 # These routines keep imports across reviewed local calls and COM methods. Verify
 # the complete caller before allowing an unknown callee to preserve them.
 REGISTER_IMPORT_PRESERVATION_WINDOWS = {
+    # The CRT keeps the conversion or lock-release import across allocation,
+    # locale-state updates, and the conversion itself.
+    0x403D1A: (0x403E4C, "4572ca7054881ae343c5f699cd3a5d78d2df203194aec340686d6d2c52cbc04b",
+               (0x403DB6,)),
+    0x404FCB: (0x405028, "c5534897d36f818ab36ceccc7333346b91fcae13ee82320683a7f94f64e66252",
+               (0x404FF2, 0x405004, 0x405015)),
+    0x406DA0: (0x406DF9, "f1d2302c265e69f3fed6b5dbe5e53a0c444116763652fefb869358b69263dd1f",
+               (0x406DC7, 0x406DD6, 0x406DE6)),
+    0x408293: (0x408302, "91f618de6f073a52e69551917b77093e6da953b579dda5468806fea43d770700",
+               (0x4082D2, 0x4082DF, 0x4082EF)),
+    0x408489: (0x4084F7, "f936c0e296925741317e781fd64539da59342043c5d31b8b4d2cce35db79635f",
+               (0x4084B5, 0x4084D9)),
     # The device description search preserves EBX and EBP on the retry path.
     0x43EAD0: (0x43EC0B, "56939d6bc66d18eb3a8eec6ecc761288a9f0577c9cf32726c7613d26119220f3",
                (0x43EB7E,)),
@@ -1717,6 +1794,10 @@ REGISTER_IMPORT_PRESERVATION_WINDOWS = {
                (0x5554A7, 0x5554AE, 0x5554B8, 0x5554C5, 0x5554D2, 0x5554DA)),
     0x555520: (0x5555C5, "0f89885ff397fe61826f7baaa124fe1b72730414a3bc6a4294d835df3d5a412c",
                (0x555530, 0x555541, 0x555559, 0x55556C, 0x555585, 0x555591, 0x5555A3)),
+    0x567153: (0x5671C2, "cce6e8b3c9e36ed449eb43d457b7184e15eca1aabda1794cdf0bc80ee5dc9ff0",
+               (0x567192, 0x56719F, 0x5671AF)),
+    0x56B0A1: (0x56B115, "e04afaa4d339aa471a11bb1a143781a835297b35d3dfcf128f8c13f2c5280f0a",
+               (0x56B0E4, 0x56B0F1, 0x56B101)),
 }
 REGISTER_FLOW_TERMINATORS = {"jmp", "int", "int3", "into", "ud2", "sysenter", "syscall"}
 # The verified CRT copy routines index some of their tables from a biased base.
@@ -4482,6 +4563,83 @@ class EntrySearch:
                 dispatches[address(site)] = records
         return dict(sorted(dispatches.items()))
 
+    def crt_float_format_installations(self):
+        if not self.matches_code_windows((CRT_FLOAT_FORMAT_INSTALLATION,)):
+            return {}
+        installations = {}
+        for site, load in CRT_FLOAT_FORMAT_STORES.items():
+            store = self.instruction(site)
+            if store is None or store.mnemonic != "mov":
+                continue
+            destination, source = store.operands
+            slot = absolute_memory_address(destination)
+            if slot is None or destination.size != 4:
+                continue
+            if load is not None:
+                move = self.instruction(load)
+                if move is None or move.mnemonic != "mov":
+                    continue
+                register, value = move.operands
+                if source.type != X86_OP_REG or register.type != X86_OP_REG or source.reg != register.reg:
+                    continue
+                source = value
+            if source.type == X86_OP_IMM:
+                installations[slot] = {"installation": address(site), "installed_target": address(source.imm & 0xFFFFFFFF)}
+        return installations
+
+    def report_crt_error_dialog_dispatches(self):
+        if not self.matches_code_windows((CRT_ERROR_DIALOG_WINDOW,)):
+            return {}
+        library_push = self.instruction(CRT_ERROR_DIALOG_LIBRARY)
+        library = original_ascii_name(self.image, immediate(library_push)) if library_push and library_push.mnemonic == "push" else None
+        if library is None:
+            return {}
+        dispatches = {}
+        for site, (load, name_push, publication) in CRT_ERROR_DIALOG_CALLS.items():
+            operand = self.indirect_call_source(site, load)
+            if operand is None:
+                continue
+            slot = absolute_memory_address(operand)
+            push, store = self.instruction(name_push), self.instruction(publication)
+            if slot is None or push.mnemonic != "push" or store.mnemonic != "mov":
+                continue
+            destination, source = store.operands
+            name = original_ascii_name(self.image, immediate(push))
+            if (name is not None and destination.size == 4 and absolute_memory_address(destination) == slot
+                    and source.type == X86_OP_REG and source.reg == X86_REG_EAX):
+                dispatches[address(site)] = {
+                    "callback": name, "library": library, "slot": address(slot),
+                    "lookup_name": address(name_push), "publication": address(publication),
+                }
+        return dispatches
+
+    def report_crt_runtime_dispatches(self):
+        float_installations = self.crt_float_format_installations()
+        dispatches = self.report_crt_error_dialog_dispatches()
+        for window, sites in CRT_GLOBAL_CALLBACK_WINDOWS.items():
+            if not self.matches_code_windows((window,)):
+                continue
+            for site, load, slot, role in sites:
+                operand = self.indirect_call_source(site, load)
+                if operand is None or operand.size != 4 or absolute_memory_address(operand) != slot:
+                    continue
+                context = {"callback": role, "slot": address(slot)}
+                if initial := self.image.read(slot, 4):
+                    stock_target, = struct.unpack("<I", initial)
+                    context["initial_target"] = address(stock_target) if stock_target else None
+                context.update(float_installations.get(slot, {}))
+                dispatches[address(site)] = context
+        for window, (site, load, role, bounds) in CRT_ARRAY_CALLBACK_WINDOWS.items():
+            if not self.matches_code_windows((window,)):
+                continue
+            operand = self.indirect_call_source(site, load)
+            if operand is not None and is_base_relative_word(operand, X86_REG_ESI, 0):
+                dispatches[address(site)] = {"callback": role, **bounds}
+        for site, (field, role, window) in CRT_THREAD_RECORD_CALLBACKS.items():
+            if self.matches_code_windows((window,)) and self.calls_indirect_table_slot(site, field):
+                dispatches[address(site)] = {"callback": role, "crt_thread_record_offset": field}
+        return dict(sorted(dispatches.items()))
+
     def report_quest_preview_draw_dispatches(self):
         if not self.matches_code_windows(QUEST_PREVIEW_WINDOWS):
             return {}
@@ -4691,6 +4849,7 @@ class EntrySearch:
             "particle_callback_dispatches": self.report_particle_callback_dispatches(),
             "forwarded_callback_dispatches": self.report_forwarded_callback_dispatches(),
             "section_transfer_dispatches": self.report_section_transfer_dispatches(),
+            "crt_runtime_dispatches": self.report_crt_runtime_dispatches(),
             "quest_preview_draw_dispatches": self.report_quest_preview_draw_dispatches(),
             "stock_object_parameter_parser_targets": dict(sorted(stock_object_parameter_parser_targets.items())),
             **{
@@ -4733,6 +4892,7 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
         "drawable_render_dispatches", "drawable_update_dispatches", "particle_callback_dispatches",
         "forwarded_callback_dispatches",
         "section_transfer_dispatches",
+        "crt_runtime_dispatches",
         *(f"{kind}_call_targets" for kind in reviewed_call_targets),
     )
     for key in site_maps:

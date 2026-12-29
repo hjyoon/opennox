@@ -85,6 +85,13 @@
       "direct_call_site": "0x00402851"
     },
     {
+      "name": "ExitAfterFatalCRTRuntimeError_402768",
+      "address": "0x00402768",
+      "size": 6,
+      "sha256": "a4b67f7110f57bb005e26d230e2b99117f6e1314b0b65e796ade42fad082bcbf",
+      "purpose": "Calls the CRT quick-exit callback with status 255 after reporting the fatal error."
+    },
+    {
       "name": "ExitAfterCRTStartupFailure_402771",
       "address": "0x00402771",
       "size": 36,
@@ -234,6 +241,13 @@
       "direct_call_site": "0x004026E9"
     },
     {
+      "name": "InvokeCRTProcessFloatInitializer_40372D",
+      "address": "0x0040372D",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the optional process floating-point initializer before walking the two initial callback ranges."
+    },
+    {
       "name": "ExitCRTWithStatus_403751",
       "address": "0x00403751",
       "size": 17,
@@ -255,6 +269,13 @@
       "sha256": "2b00cf84b3ba21f3344cbdf23a38a15d84fc03b1a340ceb60ab0454d5f3fb912",
       "purpose": "Acquires the exit lock, handles repeated exit, invokes registered callbacks and the two cleanup ranges, then exits or releases the lock.",
       "direct_call_site": "0x00403759"
+    },
+    {
+      "name": "InvokeRegisteredCRTExitCallback_4037CA",
+      "address": "0x004037CA",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the current non-null registered exit function while traversing the live array in reverse."
     },
     {
       "name": "AcquireCRTExitLock_403818",
@@ -279,6 +300,13 @@
       "sha256": "614c2d6418a410ec481cd0421a3de459f2e61b3861c7e2b7906f555cc009c801",
       "purpose": "Walks a half-open range of four-byte function pointers, calling each nonnull slot in increasing address order.",
       "direct_call_site": "0x00403739"
+    },
+    {
+      "name": "InvokeCRTFunctionRangeEntry_40383B",
+      "address": "0x0040383B",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the current non-null function from the supplied begin-to-end range."
     },
     {
       "name": "HandleWindowsCRTException_403844",
@@ -319,6 +347,13 @@
       "sha256": "4572ca7054881ae343c5f699cd3a5d78d2df203194aec340686d6d2c52cbc04b",
       "purpose": "Obtains the original Windows environment block and converts it to the narrow form consumed by CRT initialization.",
       "direct_call_site": "0x004026D5"
+    },
+    {
+      "name": "ConvertWideCRTEnvironmentBlock_403DCF",
+      "address": "0x00403DCF",
+      "size": 2,
+      "sha256": "7592d0fabc9e647414da30e303ba239e1b6047b0a3d102ac1f3a7223f131eac1",
+      "purpose": "Calls WideCharToMultiByte with the allocated destination after measuring the wide environment block."
     },
     {
       "name": "InitializeCRTFileDescriptors_403E4C",
@@ -69871,6 +69906,13 @@
       "direct_call_site": "0x0044CD41"
     },
     {
+      "name": "ReleaseCRTNarrowUppercaseReader_5671B8",
+      "address": "0x005671B8",
+      "size": 2,
+      "sha256": "7592d0fabc9e647414da30e303ba239e1b6047b0a3d102ac1f3a7223f131eac1",
+      "purpose": "Releases the locale reader counter after the narrow uppercase conversion."
+    },
+    {
       "name": "CheckFileAccess_56728E",
       "address": "0x0056728E",
       "size": 70,
@@ -70032,11 +70074,25 @@
       "purpose": "Install the CRT thread record, run the user routine with its context, and handle normal or exceptional termination."
     },
     {
+      "name": "InvokeCRTThreadEntryHook_567D18",
+      "address": "0x00567D18",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the optional CRT thread-initialization hook after associating the thread record."
+    },
+    {
       "name": "invokeCRTThreadRoutine_567D1A",
       "address": "0x00567D1A",
       "size": 16,
       "sha256": "bf552db893b10650aa38af072dfbe9036b68c6b5c50f938fdf30a0b7394fa35f",
       "purpose": "Call the user routine with its saved context and enter CRT thread cleanup."
+    },
+    {
+      "name": "InvokeCRTThreadStartRoutine_567D21",
+      "address": "0x00567D21",
+      "size": 3,
+      "sha256": "d793456c36a2ae0c7eb6aca9f4cd74d76569a8a4fdc89e6c278843ee7f39cc59",
+      "purpose": "Calls the start routine from the CRT thread record with its saved argument."
     },
     {
       "name": "filterCRTThreadException_567D41",
@@ -70059,6 +70115,13 @@
       "sha256": "b5ec84e70138d92f19b70bdf4f66a06ac6c1096713e811de4b01c5245d49b383",
       "purpose": "Run the thread finalizer, close an owned handle, release the CRT record and exit the Windows thread.",
       "direct_call_site": "0x00567D25"
+    },
+    {
+      "name": "InvokeCRTThreadExitHook_567D69",
+      "address": "0x00567D69",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the optional CRT thread-exit hook before releasing the runtime record."
     },
     {
       "name": "ScanStreamWithFormat_567D9F",
@@ -70233,6 +70296,13 @@
       "size": 70,
       "sha256": "bbabf6b781c749c5d6381af575810ad0425462b6c3d28277bd8ecfa807f802c5",
       "purpose": "Handles the original C++ exception signature through the CRT fatal path. For other cases, checks and calls the previous Windows exception filter if present."
+    },
+    {
+      "name": "InvokePreviousCRTExceptionFilter_56C348",
+      "address": "0x0056C348",
+      "size": 6,
+      "sha256": "2b9b76d51e645b7b95465a4e3b92f6ad594c3675df8b2743dc9692ffaf7f4ba9",
+      "purpose": "Passes the current event to the previous exception filter when the original runtime selects it."
     },
     {
       "name": "InstallCRTUnhandledExceptionFilter_56C356",
@@ -77182,6 +77252,13 @@
       "direct_call_site": "0x00402755"
     },
     {
+      "name": "InvokeCRTRuntimeErrorBannerHook_40406F",
+      "address": "0x0040406F",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the optional banner hook between the first and final runtime error strings."
+    },
+    {
       "name": "SeekCRTDescriptor_4042A5",
       "address": "0x004042A5",
       "size": 101,
@@ -77220,6 +77297,13 @@
       "sha256": "5d200ed17715f82d43cd782c3d0367efab16af8fe90fe65797103c6c03e73364",
       "purpose": "Calls the installed allocation handler with the requested size and returns its boolean result.",
       "direct_call_site": "0x00403591"
+    },
+    {
+      "name": "InvokeCRTAllocationFailureHandler_405622",
+      "address": "0x00405622",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Passes the requested allocation size to the optional handler and interprets a nonzero result as a retry."
     },
     {
       "name": "InitializeCRTSmallBlockHeap_405630",
@@ -77300,6 +77384,27 @@
       "sha256": "c622b5e60e1b9991506482889dd3ce5ab7747684108463ebf56b4b34ace87ffa",
       "purpose": "Resolves the User32 dialog functions and displays the CRT error with the current foreground owner when available.",
       "direct_call_site": "0x0040419C"
+    },
+    {
+      "name": "GetCRTRuntimeDialogActiveWindow_406746",
+      "address": "0x00406746",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Resolves the potential owner of the runtime error dialog using the cached GetActiveWindow address."
+    },
+    {
+      "name": "GetCRTRuntimeDialogPopupWindow_406758",
+      "address": "0x00406758",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the cached GetLastActivePopup procedure for the active window."
+    },
+    {
+      "name": "ShowCRTRuntimeErrorMessageBox_406769",
+      "address": "0x00406769",
+      "size": 6,
+      "sha256": "39755e4de9e9076d12dcf17830851a372e9af7a02c262b1824e46ee64026b68d",
+      "purpose": "Calls the cached MessageBoxA procedure with the owner, text, caption, and flags."
     },
     {
       "name": "LockCRTFileDescriptor_406B38",
@@ -78539,6 +78644,20 @@
       "direct_call_site": "0x004083EB"
     },
     {
+      "name": "MeasureWideCRTEnvironmentEntry_4084AC",
+      "address": "0x004084AC",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Calls WideCharToMultiByte without a destination to obtain the current environment entry size."
+    },
+    {
+      "name": "ConvertWideCRTEnvironmentEntry_4084CE",
+      "address": "0x004084CE",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Calls WideCharToMultiByte with the allocated entry buffer and measured capacity."
+    },
+    {
       "name": "CanUseHighResolutionGameClock_416B80",
       "address": "0x00416B80",
       "size": 37,
@@ -78657,6 +78776,13 @@
       "sha256": "e04afaa4d339aa471a11bb1a143781a835297b35d3dfcf128f8c13f2c5280f0a",
       "purpose": "Uppercases a wide CRT character using the selected locale or the ASCII fast path.",
       "direct_call_site": "0x0056791A"
+    },
+    {
+      "name": "ReleaseCRTWideUppercaseReader_56B10A",
+      "address": "0x0056B10A",
+      "size": 2,
+      "sha256": "7592d0fabc9e647414da30e303ba239e1b6047b0a3d102ac1f3a7223f131eac1",
+      "purpose": "Releases the locale reader counter after the wide uppercase conversion."
     },
     {
       "name": "ReadVQASurfaceConfiguration_555C10",
@@ -80641,12 +80767,54 @@
       "direct_call_site": "0x00402058"
     },
     {
+      "name": "FormatWidePrintfFloatArgument_402DBB",
+      "address": "0x00402DBB",
+      "size": 6,
+      "sha256": "4d9f75523f35bf63a8c2e5ebcc041dd528e56a374d75f893e4da57aff924bfeb",
+      "purpose": "Formats the floating-point argument into a temporary narrow buffer before copying it to wide output."
+    },
+    {
+      "name": "ForceWidePrintfDecimalPoint_402DDC",
+      "address": "0x00402DDC",
+      "size": 6,
+      "sha256": "6a90aa5d33bb0efd58ab8c06a779ef233824bdb43c59e17a53641514b5218f88",
+      "purpose": "Adds the decimal point requested by alternate floating-point formatting with zero precision."
+    },
+    {
+      "name": "TrimWidePrintfFractionZeros_402DF4",
+      "address": "0x00402DF4",
+      "size": 6,
+      "sha256": "330a99c9216d4f1b74d2de3504fa0c4d08ac093491e6976e2eff58d0b31a2f36",
+      "purpose": "Removes unnecessary fractional zeros for ordinary general-format wide output."
+    },
+    {
       "name": "FormatCRTNarrowPrintfArguments_40473A",
       "address": "0x0040473A",
       "size": 1825,
       "sha256": "a4a357833d8b4cba930b01e63d07074d59e93dd8fbaf2567a9706bd382c9662c",
       "purpose": "Processes the narrow CRT printf format states and writes formatted output.",
       "direct_call_site": "0x00565C50"
+    },
+    {
+      "name": "FormatNarrowPrintfFloatArgument_404AE4",
+      "address": "0x00404AE4",
+      "size": 6,
+      "sha256": "4d9f75523f35bf63a8c2e5ebcc041dd528e56a374d75f893e4da57aff924bfeb",
+      "purpose": "Calls the initialized formatter for the narrow floating-point output buffer."
+    },
+    {
+      "name": "ForceNarrowPrintfDecimalPoint_404B05",
+      "address": "0x00404B05",
+      "size": 6,
+      "sha256": "6a90aa5d33bb0efd58ab8c06a779ef233824bdb43c59e17a53641514b5218f88",
+      "purpose": "Adds the decimal point requested by alternate formatting with zero precision."
+    },
+    {
+      "name": "TrimNarrowPrintfFractionZeros_404B1C",
+      "address": "0x00404B1C",
+      "size": 6,
+      "sha256": "330a99c9216d4f1b74d2de3504fa0c4d08ac093491e6976e2eff58d0b31a2f36",
+      "purpose": "Calls the fractional zero trimmer for ordinary general-format narrow output."
     },
     {
       "name": "getDirectDrawRenderSurfaceDC_444F90",
@@ -81438,6 +81606,13 @@
       "direct_call_site": "0x00402CEF"
     },
     {
+      "name": "ReleaseCRTMultibyteConversionReader_40501E",
+      "address": "0x0040501E",
+      "size": 2,
+      "sha256": "7592d0fabc9e647414da30e303ba239e1b6047b0a3d102ac1f3a7223f131eac1",
+      "purpose": "Calls InterlockedDecrement on the locale reader counter after converting a multibyte character to wide form."
+    },
+    {
       "name": "ConvertCRTMultibyteCharacterToWide_405028",
       "address": "0x00405028",
       "size": 201,
@@ -81468,6 +81643,13 @@
       "sha256": "f1d2302c265e69f3fed6b5dbe5e53a0c444116763652fefb869358b69263dd1f",
       "purpose": "Selects the CRT locale lock used when encoding a wide character to the active multibyte code page.",
       "direct_call_site": "0x00404A0E"
+    },
+    {
+      "name": "ReleaseCRTWideConversionReader_406DEF",
+      "address": "0x00406DEF",
+      "size": 2,
+      "sha256": "7592d0fabc9e647414da30e303ba239e1b6047b0a3d102ac1f3a7223f131eac1",
+      "purpose": "Calls InterlockedDecrement on the locale reader counter after converting a wide character to multibyte form."
     },
     {
       "name": "ConvertCRTWideCharacterToMultibyte_406DF9",
@@ -81795,6 +81977,13 @@
       "sha256": "99f7bf12917d10e03e2eb1474db14a4a383428289899d8f6e0248afd800534e2",
       "purpose": "Scans a CRT stream according to the format string and writes the parsed values to argument destinations.",
       "direct_call_site": "0x00567149"
+    },
+    {
+      "name": "StoreScannedCRTFloatArgument_56A63C",
+      "address": "0x0056A63C",
+      "size": 6,
+      "sha256": "00311e444a12a76928c9ada2cd0828562a38d6258194a75fe984a20d34436746",
+      "purpose": "Passes the width selector, destination, and scanned token to the initialized floating-point converter."
     },
     {
       "name": "NormalizeCRTScannedDigit_56AC31",
@@ -82395,6 +82584,13 @@
       "sha256": "91f618de6f073a52e69551917b77093e6da953b579dda5468806fea43d770700",
       "purpose": "Lowercases an ASCII character directly or delegates to locale conversion with the CRT locale lock.",
       "direct_call_site": "0x0056892D"
+    },
+    {
+      "name": "ReleaseCRTLowercaseReader_4082F8",
+      "address": "0x004082F8",
+      "size": 2,
+      "sha256": "7592d0fabc9e647414da30e303ba239e1b6047b0a3d102ac1f3a7223f131eac1",
+      "purpose": "Calls InterlockedDecrement on the locale reader counter after the lowercase conversion."
     },
     {
       "name": "FindCRTNarrowEnvironmentEntry_408926",
@@ -84538,6 +84734,13 @@
       "direct_call_site": "0x005693AF"
     },
     {
+      "name": "InvokeCRTCppTerminationHandler_569381",
+      "address": "0x00569381",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the configured C++ termination handler before the thread termination path."
+    },
+    {
       "name": "DispatchCRTCppCatchHandlers_569439",
       "address": "0x00569439",
       "size": 435,
@@ -85046,6 +85249,13 @@
       "sha256": "8160b994eb3402a73e527e74bf07abb924608d502db9ad830ee7d4879dc2cd06",
       "purpose": "Runs the thread-local CRT termination callback inside structured exception handling, then follows the fatal runtime exit.",
       "tail_jump_site": "0x0056C32E"
+    },
+    {
+      "name": "InvokeCRTThreadTerminationHandler_569327",
+      "address": "0x00569327",
+      "size": 3,
+      "sha256": "f5df7e310116c1e8e63fffd26234bcff1ad3a2cb0a6d92162cf2c3d5c59b1523",
+      "purpose": "Calls the thread-local termination handler before the runtime enters its abort path."
     },
     {
       "name": "DispatchCRTCppCatchAllHandlers_5695EC",

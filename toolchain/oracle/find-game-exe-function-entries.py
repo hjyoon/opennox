@@ -1253,6 +1253,7 @@ GAME_INDEXED_DISPATCHES = {
 THING_ATTRIBUTE_DISPATCH_WINDOW = (0x44CE00, 0x44CEEB, "946fe420609b7ae0338d215e0064a4eff29afbc52bfcee1ffb5c53ce73545581")
 CONSOLE_LEAF_DISPATCH_WINDOW = (0x443A20, 0x443BE2, "af3a410910503e75ace29851b703b5430c4d8bd758a9457b41340c97d91ba0d1")
 PENDING_PACKET_DISPOSAL_SLOT = 0x656EB4
+PENDING_PACKET_DISPOSAL_REFERENCES = (0x420831, 0x420851, 0x4208E0, 0x4208F1, 0x42090E)
 PENDING_PACKET_QUEUE_INITIALIZER = (0x420890, 0x4208E6, "1df04b09c729760d7b5d08151a0e867eba16c7175e82a200c0a51246b5299104")
 PLAYER_PACKET_QUEUE_ALLOCATIONS = (0x40EA10, 0x40EA65, "7dc6c28c94d06af66920a239a75c368a0b142a1277125b799bd9a1a63e9c497d")
 PLAYER_PACKET_QUEUE_ALLOCATION_CALLS = (0x40EA1A, 0x40EA36, 0x40EA56)
@@ -4026,11 +4027,15 @@ class EntrySearch:
         counts = tuple(sum(data.count(pattern) for data in sections) for pattern in patterns)
         return counts == (len(references), 0, 0, 0)
 
-    def matches_vqa_zero_filled_global(self, slot, references):
-        return not self.reviewed_absolute_writes[slot] and any(
+    def is_zero_filled_global_word(self, slot):
+        return any(
             section.writable and section.start + section.size <= slot and
             slot + 4 <= section.start + section.mapped_size for section in self.image.sections
-        ) and self.matches_absolute_global_references(slot, references)
+        )
+
+    def matches_vqa_zero_filled_global(self, slot, references):
+        return (not self.reviewed_absolute_writes[slot] and self.is_zero_filled_global_word(slot)
+                and self.matches_absolute_global_references(slot, references))
 
     def matches_vqa_frame_stream_scope(self):
         if any(self.entries.get(routine) != {"direct_calls": set(callers)}
@@ -5079,11 +5084,15 @@ class EntrySearch:
 
     def report_pending_packet_disposal(self):
         slot = PENDING_PACKET_DISPOSAL_SLOT
+        initializer = PENDING_PACKET_QUEUE_INITIALIZER[0]
         if (not self.matches_code_windows((PENDING_PACKET_QUEUE_INITIALIZER,))
-                or not self.matches_absolute_global_references(slot, (0x420831, 0x420851, 0x4208E0, 0x4208F1, 0x42090E))):
+                or not self.matches_absolute_global_references(slot, PENDING_PACKET_DISPOSAL_REFERENCES)):
             return {}
-        callers = self.entries.get(PENDING_PACKET_QUEUE_INITIALIZER[0])
-        stock_inactive = (callers == {"direct_calls": set(PLAYER_PACKET_QUEUE_ALLOCATION_CALLS)}
+        callers = self.entries.get(initializer)
+        stock_inactive = (self.is_zero_filled_global_word(slot)
+                          and callers == {"direct_calls": set(PLAYER_PACKET_QUEUE_ALLOCATION_CALLS)}
+                          and not self.jumps.get(initializer) and not self.conditional_jumps.get(initializer)
+                          and self.matches_absolute_global_references(initializer, ())
                           and self.matches_code_windows((PLAYER_PACKET_QUEUE_ALLOCATIONS,)))
         dispatches = {}
         for site, (role, window) in PENDING_PACKET_DISPOSAL_DISPATCHES.items():
@@ -5096,6 +5105,9 @@ class EntrySearch:
                 }
                 if stock_inactive:
                     dispatches[address(site)]["stock_callback"] = None
+                    dispatches[address(site)]["stock_initializer_calls"] = [
+                        address(call) for call in PLAYER_PACKET_QUEUE_ALLOCATION_CALLS
+                    ]
         return dispatches
 
     def report_section_transfer_dispatches(self):
@@ -5322,6 +5334,7 @@ class EntrySearch:
         pickup_drop_dispatches = self.report_object_pickup_drop_dispatches()
         init_update_dispatches = self.report_object_init_update_dispatches()
         modifier_effect_dispatches = self.report_modifier_effect_dispatches()
+        pending_packet_disposal_dispatches = self.report_pending_packet_disposal()
         vqa_surface_dispatches = self.report_vqa_movie_surface_dispatches()
         vqa_buffer_dispatch = self.report_vqa_movie_buffer_dispatch()
         vqa_stream_dispatches, vqa_inactive_cache_calls = self.report_vqa_movie_input_dispatches()
@@ -5405,6 +5418,10 @@ class EntrySearch:
         inactive_stock_branches = {int(site, 16) for site in vqa_inactive_cache_calls}
         inactive_stock_branches.update(int(site, 16) for site in vqa_output_dispatch.get("inactive_calls", ()))
         inactive_stock_branches.update(int(site, 16) for site in vqa_inactive_surface_callbacks)
+        inactive_stock_branches.update(
+            int(site, 16) for site, dispatch in pending_packet_disposal_dispatches.items()
+            if "stock_callback" in dispatch and dispatch["stock_callback"] is None
+        )
         register_import_calls = self.verified_register_import_calls()
         decoded_ranges = [(start, start + size) for start, size in self.decoded_instructions.items()]
         report = {
@@ -5485,7 +5502,7 @@ class EntrySearch:
             "iterator_visitor_dispatches": self.report_visitor_dispatches(),
             "menu_animation_dispatches": self.report_menu_animation_dispatches(),
             "registered_game_dispatches": self.report_registered_game_dispatches(),
-            "pending_packet_disposal_dispatches": self.report_pending_packet_disposal(),
+            "pending_packet_disposal_dispatches": pending_packet_disposal_dispatches,
             "window_and_dialog_callbacks": self.report_window_and_dialog_callbacks(),
             "monster_action_dispatches": self.report_monster_action_dispatches(),
             "monster_definition_dispatches": self.report_monster_definition_dispatches(),

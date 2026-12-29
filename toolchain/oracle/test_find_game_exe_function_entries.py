@@ -3270,6 +3270,70 @@ class RegisteredGameDispatchTest(unittest.TestCase):
                 }} if expected else {})
 
 
+class PendingPacketDisposalDispatchTest(unittest.TestCase):
+    def test_stock_inactivity_requires_a_zero_slot_and_only_stock_callers(self):
+        slot, initializer, caller = 0x656EB4, 0x420890, 0x40EA10
+        slot_bytes = struct.pack("<I", slot)
+        call_sites = {0x420830: 0x42084F, 0x4208F0: 0x42090C}
+
+        def branch(site, opcode):
+            return opcode + struct.pack("<i", initializer - (site + 5))
+
+        for case in ("stock", "initialized slot", "extra call", "extra tail jump", "address alias"):
+            with self.subTest(case=case):
+                prefix = b"\x6a\x00\x6a\x01"
+                bodies = {
+                    caller: prefix + branch(caller + len(prefix), b"\xe8") + b"\x83\xc4\x08\xc3",
+                    initializer: b"\x8b\x4c\x24\x08".ljust(0x4208DE - initializer, b"\x90")
+                    + b"\x89\x0d" + slot_bytes + b"\xc3",
+                }
+                for start, site in call_sites.items():
+                    guard = b"\xa1" + slot_bytes + b"\x85\xc0\x74" + bytes([site + 6 - start - 9])
+                    bodies[start] = guard.ljust(site - start, b"\x90") + b"\xff\x15" + slot_bytes + b"\xc3"
+                if case in ("extra call", "extra tail jump"):
+                    alternate = caller + 0x40
+                    opcode = b"\xe8" if case == "extra call" else b"\xe9"
+                    bodies[alternate] = branch(alternate, opcode) + b"\xc3"
+
+                end = max(start + len(body) for start, body in bodies.items())
+                code = bytearray(b"\xcc" * (end - caller))
+                windows = {}
+                for start, body in bodies.items():
+                    code[start - caller:start - caller + len(body)] = body
+                    windows[start] = (start, start + len(body), hashlib.sha256(body).hexdigest())
+                image = CodeImage(caller, bytes(code))
+                data = struct.pack("<I", initializer if case == "address alias" else 0)
+                if case == "initialized slot":
+                    data += struct.pack("<I", 1)
+                image.sections.append(finder["Section"](".data", slot - 4, len(data), len(image.data), False, 8, True))
+                image.data += data
+                fmt = finder["address"]
+                manifest = {"data": [], "functions": [
+                    {"name": f"fixture_{start:X}", "address": fmt(start), "size": end - start, "sha256": digest}
+                    for start, end, digest in windows.values()
+                ]}
+                search = finder["EntrySearch"](image, manifest)
+                with patch.dict(search.report.__globals__, {
+                    "PENDING_PACKET_QUEUE_INITIALIZER": windows[initializer],
+                    "PLAYER_PACKET_QUEUE_ALLOCATIONS": windows[caller],
+                    "PLAYER_PACKET_QUEUE_ALLOCATION_CALLS": (caller + len(prefix),),
+                    "PENDING_PACKET_DISPOSAL_DISPATCHES": {
+                        site: ("test_disposal", windows[start]) for start, site in call_sites.items()
+                    },
+                }):
+                    report = search.report()
+
+                for site in call_sites.values():
+                    row = report["pending_packet_disposal_dispatches"][fmt(site)]
+                    if case == "stock":
+                        self.assertIsNone(row["stock_callback"])
+                        self.assertEqual(row["stock_initializer_calls"], [fmt(caller + len(prefix))])
+                        self.assertNotIn(fmt(site), report["unresolved_indirect_sites"])
+                    else:
+                        self.assertNotIn("stock_callback", row)
+                        self.assertEqual(report["unresolved_indirect_sites"][fmt(site)], "call")
+
+
 class MonsterDefinitionDispatchTest(unittest.TestCase):
     def test_callback_must_come_from_the_cached_monster_definition(self):
         base = 0x402000

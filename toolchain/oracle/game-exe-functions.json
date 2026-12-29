@@ -64521,11 +64521,67 @@
       "direct_call_site": "0x004E861C"
     },
     {
+      "name": "WallDamageCellCenter_534C83",
+      "address": "0x00534C83",
+      "size": 51,
+      "sha256": "d6bb817bca5ff46100265f385a8bdefed7a916f258059594c7814aebfa6a5a39",
+      "purpose": "Subtract damage from the surviving wall health byte and convert the grid coordinates into the center of the cell before checking its brick definition."
+    },
+    {
+      "name": "CreateSurvivingWallHitBrick_534CC5",
+      "address": "0x00534CC5",
+      "size": 39,
+      "sha256": "c47bee90d3c06c1b9cdb98c556f6abbb2140c4b55c5173e98a0fa86fe7515bab",
+      "purpose": "Roll an inclusive brick index, read the corresponding type name, and allocate its object for the wall hit."
+    },
+    {
+      "name": "RollWallDebrisForce_534D15",
+      "address": "0x00534D15",
+      "size": 26,
+      "sha256": "d289433d83b0cd733ca7ad5a8d6c1bdd1a45d3200cbeba714fa0d1044f0f4d8c",
+      "purpose": "Roll the hit force between ten and twenty, spill it to binary32, and pass the same value to the radial force application."
+    },
+    {
+      "name": "PlayBreakableWallHitEffect_534D2F",
+      "address": "0x00534D2F",
+      "size": 47,
+      "sha256": "1b15ec01139e3e5bcd23a40314befa60f646dec0e821a76fade7bd0af0725096",
+      "purpose": "Read the struck wall tile definition and emit the material-specific hit effect before returning zero."
+    },
+    {
       "name": "destroyBreakableWall_534DA0",
       "address": "0x00534DA0",
       "size": 535,
       "sha256": "a85fc81a4ce176fe16cbc103a5def699d898c74dccbb81edbb9563a49691ccaf",
       "purpose": "Looks up the wall, checks breakability, clears its health, and emits break sound and smoke before the debris decision and a magic-wall removal or ordinary break report. PE32 file offset 0x134DA0."
+    },
+    {
+      "name": "ScatterWallDebris_534E61",
+      "address": "0x00534E61",
+      "size": 266,
+      "sha256": "64471e901ec20d176377a801ae7910047862a2e4bdc8e70314b11f94de9db175",
+      "purpose": "Choose a starting brick index and a count of three through six, then cycle through the definition while spawning each available brick with offsets and force."
+    },
+    {
+      "name": "RollWallDebrisPosition_534EE1",
+      "address": "0x00534EE1",
+      "size": 50,
+      "sha256": "d355d842d19f6914475cc50f4991595449c56aec3b81cb57f524d2970b61968e",
+      "purpose": "Draw and store a Y offset between minus two and two, then draw and store an X offset using the same bounds."
+    },
+    {
+      "name": "ApplyDestroyedWallDebrisForce_534F2F",
+      "address": "0x00534F2F",
+      "size": 26,
+      "sha256": "7c17de19537b0d6c3825d091a953ef31d59fbed243a255f34aaf8a5e2dfb99a5",
+      "purpose": "Roll a force between four and ten, spill it to binary32, and apply radial force to the debris object."
+    },
+    {
+      "name": "FinalizeBrokenWall_534F6B",
+      "address": "0x00534F6B",
+      "size": 68,
+      "sha256": "f44936acb28bb0936df823bcee874b30b2ababe2d6f58494f33d1ac87797964c",
+      "purpose": "Reload the magic wall definition and remove magic walls, or mark a normal wall broken and send its destruction notice."
     },
     {
       "name": "DamageWallsInRadius_534FC0",
@@ -64534,6 +64590,55 @@
       "sha256": "92a013f47a9979f7beb198763240526954563db42a335602d1bfb6de13202dbf",
       "purpose": "Scans nearby wall cells, tests range and the line to each wall, and applies damage to eligible walls.",
       "direct_call_site": "0x004E26DE"
+    },
+    {
+      "name": "WallDamageFacingUnit_535001",
+      "address": "0x00535001",
+      "size": 46,
+      "sha256": "bf2f71e920fd93492a5b191512a65506c02b734d7884d1f2aa7d78cb3a9d04bf",
+      "purpose": "Select the facing word from a player or monster, or use its weapon or wand holder when present."
+    },
+    {
+      "name": "WallDamageDirectionEntry_53502F",
+      "address": "0x0053502F",
+      "size": 11,
+      "sha256": "530fe9501514c7637ddc8cfd4e8af9126834a6d57ce2c90b4d55540d55deee53",
+      "purpose": "Use the already sign-extended direction word to select a two-component direction table record."
+    },
+    {
+      "name": "WallWithinDamageRange_53509F",
+      "address": "0x0053509F",
+      "size": 161,
+      "sha256": "b83f0cd4a0d6f8eb8667253583989554f882cdbe7ed72cc84daba219cb9c3afd",
+      "purpose": "Measure distance from the live center and reject cells beyond the radius or below the facing dot-product threshold."
+    },
+    {
+      "name": "WallDamageAxisCenter_5350A7",
+      "address": "0x005350A7",
+      "size": 12,
+      "sha256": "f4423c2495f61865a64a3e0f95948e8c672af39fca2f18034381da9ac75fb226",
+      "purpose": "Scale a grid coordinate by twenty-three and add eleven and one half before subtracting the world center."
+    },
+    {
+      "name": "TraceWallDamageCandidate_535140",
+      "address": "0x00535140",
+      "size": 80,
+      "sha256": "25bb65b2d61c1cf19fee28812abd71cc1fd4db7f30ae73485e05e9fcdd005e35",
+      "purpose": "Reload the current ray origin and trace to the selected cell center using the stored binary32 grid coordinates."
+    },
+    {
+      "name": "AppendWallDamageTargetWithinLimit_5351A8",
+      "address": "0x005351A8",
+      "size": 20,
+      "sha256": "a720d2c8b3b61b6db30d930dbd506732e32babec5a593f9d4b89d891b6f3582a",
+      "purpose": "Keep a qualifying wall cell only while fewer than thirty-two cells are stored, then continue tracing the scan."
+    },
+    {
+      "name": "DamageSelectedWallCells_5351EE",
+      "address": "0x005351EE",
+      "size": 77,
+      "sha256": "5ee5c30aa5178dc335f53054cadb3b78e07c90855ec84f639ddefb57f7a12138",
+      "purpose": "Apply damage to the collected grid cells in order and report whether the scan selected any walls."
     },
     {
       "name": "TraceRayThroughMapWalls_535250",

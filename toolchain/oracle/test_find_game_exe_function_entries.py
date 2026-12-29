@@ -1828,6 +1828,16 @@ class RegisterImportCallTest(unittest.TestCase):
         report = self.report(code, thunk)
         self.assertEqual(report["register_import_calls"], {"0x0040200B": "0x00581004"})
 
+    def test_local_callee_preservation_requires_the_reviewed_code_window(self):
+        code = self.load_ebx(self.slot) + bytes.fromhex("E8 75 00 00 00 FF D3 90 C3")
+        proof = {self.base: (self.base + len(code), hashlib.sha256(code).hexdigest(), (self.base + 6,))}
+        with patch.dict(finder["REGISTER_IMPORT_PRESERVATION_WINDOWS"], proof):
+            verified = self.report(code, b"\xc3")
+            changed = self.report(code[:-2] + b"\x40\xc3", b"\xc3")
+        self.assertEqual(verified["register_import_calls"], {"0x0040200B": "0x00581000"})
+        self.assertEqual(changed["register_import_calls"], {})
+        self.assertEqual(changed["unresolved_indirect_sites"], {"0x0040200B": "call"})
+
     def test_requires_the_same_slot_at_every_reaching_predecessor(self):
         setup = self.load_ebx(self.slot) + b"\x75\x06"
         for second, expected in ((self.slot, {"0x0040200E": "0x00581000"}), (self.slot + 4, {})):

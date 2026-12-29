@@ -65672,12 +65672,33 @@
       "direct_call_site": "0x004B04FD"
     },
     {
+      "name": "restoreCursorAfterVQAMoviePlayback_5554D7",
+      "address": "0x005554D7",
+      "size": 12,
+      "sha256": "924df4ffe0822c9492a8fb8c1141d0a99664f16744d1286143e5e8facbc82e8e",
+      "purpose": "Releases the movie surfaces and restores the cursor using the saved ShowCursor import."
+    },
+    {
       "name": "InitializeMovieDirectSound_555520",
       "address": "0x00555520",
       "size": 165,
       "sha256": "0f89885ff397fe61826f7baaa124fe1b72730414a3bc6a4294d835df3d5a412c",
       "purpose": "Creates the shared DirectSound device for playback, sets its window cooperation level, and reports initialization failure.",
       "direct_call_site": "0x0055546E"
+    },
+    {
+      "name": "setVQADirectSoundCooperativeLevel_555567",
+      "address": "0x00555567",
+      "size": 37,
+      "sha256": "45dd370f3e412063390f7427f4d1ed6aa59b19e120e8f7f37447dd43f5148b40",
+      "purpose": "Locks the Miles service before selecting the normal cooperative level for the movie sound device."
+    },
+    {
+      "name": "releaseVQADirectSoundAfterCooperativeLevelFailure_55558C",
+      "address": "0x0055558C",
+      "size": 38,
+      "sha256": "e326d57f6670981acb85ab5738cbd9b53183550415f5aa6ec88b75e7c0ad440f",
+      "purpose": "Releases the newly created movie sound device on setup failure and clears the stored interface."
     },
     {
       "name": "ReleaseMovieDirectSound_5555D0",
@@ -65772,12 +65793,26 @@
       "direct_call_site": "0x00555A50"
     },
     {
+      "name": "restoreLostVQASurfaceDuringDisposal_5566A1",
+      "address": "0x005566A1",
+      "size": 21,
+      "sha256": "4f5576ae70f3dcacbef916bdd77ef76c7f80440a34df4c4be963e7534c560cb8",
+      "purpose": "Invokes the optional surface-loss callback and restores registered surfaces before retrying disposal."
+    },
+    {
       "name": "LockVQAVideoSurface_556710",
       "address": "0x00556710",
       "size": 265,
       "sha256": "56d2a5d8f00d31a136079ebe8d41edbb8d7898d7f5277eb2dea7cccef8d24c92",
       "purpose": "Locks the movie surface and writes the usable buffer layout to its caller.",
       "direct_call_site": "0x00555EA2"
+    },
+    {
+      "name": "restoreLostVQASurfaceDuringLock_5567A4",
+      "address": "0x005567A4",
+      "size": 25,
+      "sha256": "d8444f8bbb90f8ab540593319519d9b69a9a82318c2c57b785e1abedc343307d",
+      "purpose": "Handles surface loss during locking, restores the registered surfaces and advances the retry count."
     },
     {
       "name": "UnlockVQAVideoSurface_556820",
@@ -72734,6 +72769,13 @@
       "sha256": "b7d1fbc2b2fc3cb77654be426e3faf92f700f4fda34bc457b22c097dc2804e37",
       "purpose": "Restores each registered graphics surface, then reapplies the movie palette or calls the display failure handler.",
       "direct_call_site": "0x005566B1"
+    },
+    {
+      "name": "notifyVQASurfaceRestoreFailure_556C51",
+      "address": "0x00556C51",
+      "size": 15,
+      "sha256": "2aba744bf6cde7e62350b5291ba8d950c55b81243c01af53b77f143c50c0fe83",
+      "purpose": "Notifies the optional recovery callback when an original DirectDraw surface fails restoration."
     },
     {
       "name": "InitializeVQAMovieState_557C70",

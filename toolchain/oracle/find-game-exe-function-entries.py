@@ -496,6 +496,16 @@ VQA_MOVIE_OUTPUT_TARGET_CHOICES = {
 # Optional hooks at +0x4C / +0x54, the immediate presentation path, and
 # the output work-surface allocation are dormant in stock movie playback.
 VQA_MOVIE_INACTIVE_OUTPUT_CALLS = (0x55AF84, 0x56031C, 0x560746, 0x56080B, 0x56081C, 0x5626CC, 0x5626EF)
+VQA_DIRECTDRAW_ERROR_WINDOWS = {
+    0x556650: (0x55670A, "959badda97650127af0b1fe5f7210b9b3bf3ad3d1d1c137be49e75e67f119daa"),
+    0x556710: (0x556819, "56d2a5d8f00d31a136079ebe8d41edbb8d7898d7f5277eb2dea7cccef8d24c92"),
+    0x556C10: (0x556C60, "b7d1fbc2b2fc3cb77654be426e3faf92f700f4fda34bc457b22c097dc2804e37"),
+}
+# Address operands in the reviewed loads, followed by the guarded calls.
+VQA_DIRECTDRAW_ERROR_CALLBACKS = {
+    0x83A980: ((0x5566A2, 0x5567A5), (0x5566AA, 0x5567AD)),
+    0x83A95C: ((0x556C52,), (0x556C5A,)),
+}
 # Each verified routine branches to the end of an unrolled pixel loop minus
 # the byte length of the operations for (clipped row width & 31) pixels.
 # Jump address: (zero-remainder address, bytes per pixel operation).
@@ -532,6 +542,7 @@ REVIEWED_ABSOLUTE_WRITE_SPANS = (
     (ADVANCED_SERVER_REFRESH_TABLE, 4 * len(ADVANCED_SERVER_REFRESH_TARGETS)),
     (VQA_PLAYBACK_OPTIONS, 4), (VQA_MOVIE_FRAME_CACHE_MODE, 4),
     (VQA_DEFAULT_SETTINGS, VQA_DEFAULT_SETTINGS_SIZE),
+    *((slot, 4) for slot in VQA_DIRECTDRAW_ERROR_CALLBACKS),
     *((slot, 4) for slot in VQA_MOVIE_AUDIO_DESCRIPTOR_SLOTS),
 )
 GAME_TAIL_PROOF_WINDOWS = {
@@ -764,6 +775,15 @@ REGISTER_PARTS = {
 }
 REGISTER_FAMILY = {part: full for full, parts in REGISTER_PARTS.items() for part in parts}
 IAT_VOLATILE_REGISTERS = {"eax", "ecx", "edx"}
+# These original movie routines keep imports in EBX, ESI, or EDI across
+# the reviewed local cdecl/thiscall and external COM stdcall calls. Verify
+# the complete caller before allowing an unknown callee to preserve them.
+REGISTER_IMPORT_PRESERVATION_WINDOWS = {
+    0x555430: (0x5554F9, "fb875522882ad4a2e21b5cce276b6d0f0ba84667e92f4abe73717caa93bd0c54",
+               (0x5554A7, 0x5554AE, 0x5554B8, 0x5554C5, 0x5554D2, 0x5554DA)),
+    0x555520: (0x5555C5, "0f89885ff397fe61826f7baaa124fe1b72730414a3bc6a4294d835df3d5a412c",
+               (0x555530, 0x555541, 0x555559, 0x55556C, 0x555585, 0x555591, 0x5555A3)),
+}
 REGISTER_FLOW_TERMINATORS = {"jmp", "int", "int3", "into", "ud2", "sysenter", "syscall"}
 # The verified CRT copy routines index some of their tables from a biased base.
 SEALED_TABLE_FIRST_INDEX = {
@@ -1670,7 +1690,7 @@ class EntrySearch:
         slot = absolute_memory_address(operand)
         return slot if self.is_import_slot(slot) else None
 
-    def import_register_states(self, start, reached, branch_targets):
+    def import_register_states(self, start, reached, branch_targets, preserved_calls):
         # Only follow a closed, decoded flow. An unanalyzed branch can enter
         # the same block without executing the original register load.
         successors = defaultdict(set)
@@ -1708,8 +1728,8 @@ class EntrySearch:
                 slot = self.import_thunks.get(immediate(insn)) or self.import_operand_slot(
                     insn, insn.operands[0], incoming,
                 )
-                if slot:
-                    # Windows x86 imports preserve the nonvolatile general registers.
+                if slot or site in preserved_calls:
+                    # These calls preserve the Windows x86 nonvolatile registers.
                     outgoing = {reg: value for reg, value in outgoing.items() if reg not in IAT_VOLATILE_REGISTERS}
                 else:
                     outgoing = {}
@@ -1724,7 +1744,7 @@ class EntrySearch:
                     pending.append(target)
         return states
 
-    def record_register_import_calls(self, start, reached, branch_targets):
+    def record_register_import_calls(self, start, end, reached, branch_targets):
         calls = [
             insn for site, insn in reached.items()
             if site in self.indirect and insn.mnemonic == "call" and
@@ -1732,7 +1752,12 @@ class EntrySearch:
         ]
         if not calls:
             return
-        states = self.import_register_states(start, reached, branch_targets)
+        preserved_calls = ()
+        if proof := REGISTER_IMPORT_PRESERVATION_WINDOWS.get(start):
+            limit, digest, sites = proof
+            if end == limit and self.matches_code_windows(((start, limit, digest),)):
+                preserved_calls = sites
+        states = self.import_register_states(start, reached, branch_targets, preserved_calls)
         for insn in calls:
             slot = self.import_operand_slot(insn, insn.operands[0], states.get(insn.address, {}))
             self.register_import_observations[insn.address][start].add(slot)
@@ -2345,7 +2370,7 @@ class EntrySearch:
                 if pointer := FUNCTION_POINTER_ARGUMENTS.get(dest):
                     source, argument = pointer
                     self.add_function_pointer_argument(start, va, source, argument, previous, branch_targets)
-        self.record_register_import_calls(start, reached, branch_targets)
+        self.record_register_import_calls(start, end, reached, branch_targets)
 
     def report_renderer_callbacks(self):
         stores_by_slot = defaultdict(dict)
@@ -2627,6 +2652,17 @@ class EntrySearch:
                                if self.indirect.get(site) == "call"],
         }
 
+    def report_vqa_inactive_surface_callbacks(self):
+        windows = ((start, end, digest) for start, (end, digest) in VQA_DIRECTDRAW_ERROR_WINDOWS.items())
+        if not self.matches_code_windows(windows):
+            return {}
+        return {
+            address(site): address(slot)
+            for slot, (references, calls) in VQA_DIRECTDRAW_ERROR_CALLBACKS.items()
+            if self.matches_vqa_zero_filled_global(slot, references)
+            for site in calls if self.indirect.get(site) == "call"
+        }
+
     def report(self):
         for start, end in self.code:
             self.walk(start, end)
@@ -2645,6 +2681,7 @@ class EntrySearch:
         vqa_stream_dispatches, vqa_inactive_cache_calls = self.report_vqa_movie_input_dispatches()
         vqa_audio_dispatches = self.report_vqa_movie_audio_dispatches()
         vqa_output_dispatch = self.report_vqa_movie_output_dispatch()
+        vqa_inactive_surface_callbacks = self.report_vqa_inactive_surface_callbacks()
         code_and_data = merge_intervals(self.code + self.data_ranges)
         starts = [start for start, _ in code_and_data]
         entries = []
@@ -2677,6 +2714,7 @@ class EntrySearch:
         fixed_reviewed_branches.update(int(site, 16) for site in vqa_output_dispatch.get("fixed_calls", ()))
         inactive_stock_branches = {int(site, 16) for site in vqa_inactive_cache_calls}
         inactive_stock_branches.update(int(site, 16) for site in vqa_output_dispatch.get("inactive_calls", ()))
+        inactive_stock_branches.update(int(site, 16) for site in vqa_inactive_surface_callbacks)
         register_import_calls = self.verified_register_import_calls()
         decoded_ranges = [(start, start + size) for start, size in self.decoded_instructions.items()]
         return {
@@ -2723,6 +2761,7 @@ class EntrySearch:
             "vqa_inactive_frame_cache_calls": vqa_inactive_cache_calls,
             "vqa_movie_audio_dispatches": vqa_audio_dispatches,
             "vqa_movie_output_dispatch": vqa_output_dispatch,
+            "vqa_inactive_surface_callbacks": vqa_inactive_surface_callbacks,
             **{
                 f"{kind}_call_targets": {
                     address(site): [address(target) for target in targets]
@@ -2829,6 +2868,7 @@ def main():
     print(f"VQA stock movie output calls with fixed targets: {len(report['vqa_movie_output_dispatch'].get('fixed_calls', ()))}")
     print(f"VQA movie output and clock calls with verified choices: {len(report['vqa_movie_output_dispatch'].get('runtime_targets', ()))}")
     print(f"VQA movie output calls inactive in stock playback: {len(report['vqa_movie_output_dispatch'].get('inactive_calls', ()))}")
+    print(f"VQA surface recovery callbacks inactive in stock playback: {len(report['vqa_inactive_surface_callbacks'])}")
     print(f"Raster calls with verified stack targets: {len(report['raster_stack_call_targets'])}")
     print(f"Important sends with verified stack targets: {len(report['important_send_stack_call_targets'])}")
     print(f"Floor stamp dispatches with verified targets: {len(report['floor_draw_register_call_targets']) + len(report['floor_copy_stack_call_targets'])}")

@@ -2206,6 +2206,45 @@ class VQACallbackTest(unittest.TestCase):
                 self.assertEqual(allocate_site in report["unresolved_indirect_sites"], extra_caller)
                 self.assertIn(finder["address"](allocator + 3), report["unresolved_indirect_sites"])
 
+    def test_movie_allocator_operation_requires_an_unambiguous_argument_and_verified_switch(self):
+        start = 0x560000
+        target = finder["VQA_MOVIE_BUFFER_SELECTOR_WINDOW"][0]
+        install = finder["VQA_MOVIE_BUFFER_INSTALL"]
+        switch = finder["VQA_MOVIE_BUFFER_SWITCH"]
+        table = finder["VQA_MOVIE_BUFFER_TABLE"]
+        destinations = (target + 0x16, target + 0x27, target + 0x38, target + 0x38, target + 0x40)
+        fmt = finder["address"]
+        # Push size, buffer, selector, and decoder before calling the allocator.
+        code = bytes.fromhex("6A 20 6A 00 6A 02 56 FF 56 44 C3")
+        cases = (
+            ("verified", code, 7, True),
+            ("unknown selector", code[:4] + b"\xff\xf0" + code[6:], 7, True),
+            ("skips selector push", b"\x75\x06" + code, 9, True),
+            ("unverified switch", code, 7, False),
+        )
+        for name, body, call_offset, verified_switch in cases:
+            with self.subTest(name=name):
+                search = finder["EntrySearch"](CodeImage(start, body), {"data": [], "functions": []})
+                proof = (start + len(body), hashlib.sha256(body).hexdigest())
+                with patch.dict(finder["VQA_BUFFER_ALLOCATOR_ROUTINES"], {start: proof}):
+                    search.walk(start, start + len(body))
+                search.vqa_callback_installations["vqa_movie_callbacks"][install] = (0x44, target)
+                search.decoded_instructions.update(dict.fromkeys((target, *destinations), 1))
+                search.sealed_tables[table] = destinations
+                if verified_switch:
+                    search.switches.add(switch)
+                with patch.dict(finder["VQA_MOVIE_BUFFER_CALLERS"], {}, clear=True), \
+                        patch.object(search, "matches_code_windows", return_value=True):
+                    report = search.report_vqa_movie_buffer_dispatch()
+                site = fmt(start + call_offset)
+                self.assertEqual(report["calls"], [site])
+                if name == "verified":
+                    self.assertEqual(report["operation_by_call"], {
+                        site: {"selector": 2, "argument_push": fmt(start + 4), "handler": fmt(destinations[0])},
+                    })
+                else:
+                    self.assertFalse(report.get("operation_by_call"))
+
     def test_movie_stream_route_requires_zero_fill_and_only_the_reviewed_option_references(self):
         slot = finder["VQA_PLAYBACK_OPTIONS"]
         frame_mode = finder["VQA_MOVIE_FRAME_CACHE_MODE"]

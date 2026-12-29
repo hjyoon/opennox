@@ -75554,6 +75554,20 @@
       "direct_call_site": "0x005581D9"
     },
     {
+      "name": "ReadVQAHeaderIntoDecoder_55AA19",
+      "address": "0x0055AA19",
+      "size": 34,
+      "sha256": "2b621495873482ab448ffc1bd1afc9c52fc0a71c36b487d908783a9db12a0232",
+      "purpose": "Requires the 42-byte VQHD payload and reads it into the decoder starting at +0xE8."
+    },
+    {
+      "name": "CacheVQAHeaderDimensionsAndTiming_55AA3B",
+      "address": "0x0055AA3B",
+      "size": 49,
+      "sha256": "76b14af594105db14871a1c7771e5ea602785d4206cba0e1bf53b9ec6987e96e",
+      "purpose": "Copies version, frame count, image dimensions and timing fields from the loaded VQHD record."
+    },
+    {
       "name": "selectVQAClockOrAudioOutputFromTrackFlag_55ABB8",
       "address": "0x0055ABB8",
       "size": 32,
@@ -75566,6 +75580,13 @@
       "size": 247,
       "sha256": "35f29c49622af7314a1b0bc4cfed7e47d77a10abb3bbbabd2127a2043e67134b",
       "purpose": "Checks the cache options and index, chooses a buffer size and allocates the optional decoder frame cache."
+    },
+    {
+      "name": "QueryVQABufferBudgetBeforeFrameCaching_55ACF0",
+      "address": "0x0055ACF0",
+      "size": 26,
+      "sha256": "15d5509acdb263287ff2f4542f853f1744a0991b31e780093b1a0a4dbf5dc351",
+      "purpose": "Passes selector 6 and a writable budget result to the movie allocator before evaluating the allocation limit."
     },
     {
       "name": "configureVQAMovieAudioClockWithoutDevice_55AC93",
@@ -77045,6 +77066,62 @@
       "direct_call_site": "0x0055AB68"
     },
     {
+      "name": "ComputeVQACodebookScratchCapacity_5619A2",
+      "address": "0x005619A2",
+      "size": 66,
+      "sha256": "5ab1491a487b17fc36776595143a051b8005a837722a0367684c57a8ccbb4478",
+      "purpose": "Computes the aligned block-count product from VQHD and doubles it for 16-bit pixel modes 1 and 4."
+    },
+    {
+      "name": "CheckVQACompressedCodebookCapacity_5619E4",
+      "address": "0x005619E4",
+      "size": 39,
+      "sha256": "4d798c37b1f4de0987f7abed59266b4ea900d88d538ee0c453097d380c02c783",
+      "purpose": "Rejects a declared compressed capacity above the decoded buffer size and uses that size when the declaration is zero."
+    },
+    {
+      "name": "AllocateExpandedVQACodebookScratch_561A9E",
+      "address": "0x00561A9E",
+      "size": 58,
+      "sha256": "e9f1ed7401e29bc8fd5abf396adaa5500d4fa64b624e5e12ded35ac7fabe246a",
+      "purpose": "Enables decompression scratch, requests its byte capacity using allocator selector 2 and stores the pointer at decoder +0x6F0."
+    },
+    {
+      "name": "RegisterAndAccountForVQACodebookScratch_561AEE",
+      "address": "0x00561AEE",
+      "size": 31,
+      "sha256": "0e44cccbab3010c4baee5dacd69ec11dbca7f730bece2ae28c4566eb76dd0fa9",
+      "purpose": "Passes the new scratch pointer through allocator selector 4 and adds its size to the decoder memory total."
+    },
+    {
+      "name": "AllocateVQACodebookRingRecord_561B1F",
+      "address": "0x00561B1F",
+      "size": 31,
+      "sha256": "da46be5d6325f32185e59107d577eb7f5a164a75730583496a04dab5645468d7",
+      "purpose": "Allocates one header plus a slot for the packed codebook and checks that allocation succeeded."
+    },
+    {
+      "name": "InitializeVQACodebookRingRecord_561B3E",
+      "address": "0x00561B3E",
+      "size": 58,
+      "sha256": "efa6a0a055c06e5f20fd7b4660eacabdf8479fd1767992278f41e8f09c3c52e4",
+      "purpose": "Accounts for the allocation, clears the new record header, and points it at the following payload storage."
+    },
+    {
+      "name": "CloseVQACodebookRing_561B9B",
+      "address": "0x00561B9B",
+      "size": 22,
+      "sha256": "d42c715588382112f10ec3c312b90e557e6cba1b28cdd4cd64aee8b1dbb3db57",
+      "purpose": "Links the final codebook record to the head and the head back to the final record."
+    },
+    {
+      "name": "PublishVQACodebookRingCursors_561BB1",
+      "address": "0x00561BB1",
+      "size": 45,
+      "sha256": "30b962a2fcb7811de4db7547ee24c142f626cd459683c192d9cffb79034dc282",
+      "purpose": "Sets the initial read and write cursors and stores the usable codebook and palette capacities."
+    },
+    {
       "name": "ReleaseVQADecoderBuffers_562120",
       "address": "0x00562120",
       "size": 1311,
@@ -77549,12 +77626,26 @@
       "direct_call_site": "0x0055D082"
     },
     {
-      "name": "ReadVQACBFZCodebook_55F280",
+      "name": "QueueCompressedVQACodebookFromStream_55F280",
       "address": "0x0055F280",
       "size": 121,
       "sha256": "143d6de5f36cea42c0b95109f23e10d3fd65b37928dde083be0d1f0edc15d732",
-      "purpose": "Loads a compressed full VQA codebook into the allocated frame buffer.",
+      "purpose": "Reads the even-aligned compressed bytes into the tail of the current ring slot, records the source offset and advances the ring.",
       "direct_call_site": "0x0055D4B7"
+    },
+    {
+      "name": "ReadCompressedCodebookAtRingBufferTail_55F28F",
+      "address": "0x0055F28F",
+      "size": 44,
+      "sha256": "2089a1bcc69e5128f3eb6b947c454e33764d98cf45f878fb4d48b35a99fd90bd",
+      "purpose": "Subtracts the aligned compressed size from the slot capacity and uses the stream callback to read to that offset."
+    },
+    {
+      "name": "FlagCompressedCodebookAndAdvanceRingCursor_55F2BB",
+      "address": "0x0055F2BB",
+      "size": 54,
+      "sha256": "dac42e61ee2ed906940275e5402e73cf9f5b3d929748921851299c7f38722bdb",
+      "purpose": "Stores the pending compressed codebook flags and offset, publishes the active slot, and advances the write cursor."
     },
     {
       "name": "ReadVQACBP0CodebookPart_55F300",
@@ -77645,11 +77736,25 @@
       "direct_call_site": "0x00560732"
     },
     {
-      "name": "drawVQAFrameWithIndexedOrCommandBlocks_55FFE1",
+      "name": "SelectRawOrExpandedFrameDataAndCodebook_55FF8D",
+      "address": "0x0055FF8D",
+      "size": 43,
+      "sha256": "5f3bcf19876eccc25aa34d521319339a9ff8be45f025330ca640281e1b56ead6",
+      "purpose": "Selects the indexed ring slot or decompressed scratch pointer for each of frame data and codebook."
+    },
+    {
+      "name": "PublishPendingVQAPaletteBeforeDrawing_55FFB8",
+      "address": "0x0055FFB8",
+      "size": 41,
+      "sha256": "aebebab00b82621c3af9accc5f3b053ea73501237d166b2231d8e3c4f4d26629",
+      "purpose": "Clears the palette-pending flag and forwards the palette data to the display callback when present."
+    },
+    {
+      "name": "InvokeVQAFrameDrawerForBlockEncoding_55FFE1",
       "address": "0x0055FFE1",
       "size": 36,
       "sha256": "8d60891f933fe58a6b30f5af6913e5ce78b7940e46f7847b297098e80eee046b",
-      "purpose": "Passes the current buffer geometry and data to the indexed or command block renderer selected by the frame flags."
+      "purpose": "Passes the current codebook, frame data, surface, block counts and pitch to the index or command callback selected by frame flag 0x20."
     },
     {
       "name": "DecodeVQAFrameForDeferredDrawing_560030",
@@ -77777,6 +77882,27 @@
       "size": 929,
       "sha256": "1b5f0d8db7b97b6b72bf7a691a868937d2f60f8f6ba04e8e5020a3e1403dc672",
       "purpose": "Draws packed 4-by-4 blocks for decoder mode 4 from the block-command stream. Registered by the original VQA decoder's context store at 0x0055FD2D."
+    },
+    {
+      "name": "SelectVQA4x4TileCommandHandler_564FEF",
+      "address": "0x00564FEF",
+      "size": 73,
+      "sha256": "2af24c0aac7813d03aa8d838dc054fee738b5e49de7dafff12ed9bb65be20240",
+      "purpose": "Reads the next block word and separates its operation bits from the tile or run operand."
+    },
+    {
+      "name": "SkipUnchangedVQA4x4Tiles_56513D",
+      "address": "0x0056513D",
+      "size": 13,
+      "sha256": "d5add711dfe732354ff1ae98c8db8fc0d855fb01705ca49a51318a39776e9065",
+      "purpose": "Advances the screen pointer past the requested block run without writing tile pixels."
+    },
+    {
+      "name": "CopyOneVQA4x4CodebookTile_56514A",
+      "address": "0x0056514A",
+      "size": 88,
+      "sha256": "ace388a152c45abef8b59af129f210c8c3e5df7b97fc663fe853968592fe8f5f",
+      "purpose": "Uses the tile index to select 32 bytes from the current codebook and writes four 16-bit pixel rows."
     },
     {
       "name": "DrawVQAMode4Packed4x2IndexBlocks_565360",
@@ -78113,6 +78239,27 @@
       "sha256": "dabdda7ed42e7b19fd2a517879ff67fb750cade8433e2383f3dc706d10aa3a3c",
       "purpose": "Expands compressed codebook, palette, and vector-pointer buffers used to draw the current frame.",
       "direct_call_site": "0x00560044"
+    },
+    {
+      "name": "ExpandPendingVQACodebook_56061E",
+      "address": "0x0056061E",
+      "size": 66,
+      "sha256": "32cbde86d50fac561856728e906afc721a63d155e95f06089790d464e60fdbaa",
+      "purpose": "Expands a pending CBFZ payload to the shared scratch buffer or the ring slot using the configured byte limit."
+    },
+    {
+      "name": "ExpandPendingVQAPalette_560660",
+      "address": "0x00560660",
+      "size": 42,
+      "sha256": "c5575bd0135ea3292adf691f1ad27f396f3b9f09e517a54263091753d99c0d12",
+      "purpose": "Expands the compressed palette when the frame marks one pending, records its length, and clears that flag."
+    },
+    {
+      "name": "ExpandPendingVQAFrameCommands_56068A",
+      "address": "0x0056068A",
+      "size": 63,
+      "sha256": "f95796891895a51405e9cd6f047d68dd9a4154ff8258ff4fec58aa5a9afec66f",
+      "purpose": "Expands pending block commands to scratch or to the frame buffer and marks the chosen storage in the frame."
     },
     {
       "name": "DecodeVQAIMAAudioSamples_560881",
@@ -85694,11 +85841,39 @@
       "purpose": "Reads the owning movie state from decoder+0xAC and forwards the decoder operation to the cached input handler."
     },
     {
-      "name": "VQAMovieBufferAllocator_5589B0",
+      "name": "DispatchVQAMovieBufferOperation_5589B0",
       "address": "0x005589B0",
       "size": 78,
       "sha256": "c43dec2db72941f180dbdb5a340390256927a79c15d17ff968e4cdb02636445a",
-      "purpose": "Handles allocation, release, buffer access and invalidation for the game's VQA movie settings."
+      "purpose": "Routes selectors 2 through 6 to CRT allocation, CRT release, returning the existing pointer, or reporting an unlimited budget."
+    },
+    {
+      "name": "AllocateVQAMovieBufferWithCRT_5589C6",
+      "address": "0x005589C6",
+      "size": 17,
+      "sha256": "9dc1fffabec5adc15e664e1f85b7a0c7f12be39bfab8a83fc62aade33db40524",
+      "purpose": "Selector 2 passes the requested byte count to the CRT allocator and returns its pointer."
+    },
+    {
+      "name": "ReleaseVQAMovieBufferWithCRT_5589D7",
+      "address": "0x005589D7",
+      "size": 17,
+      "sha256": "973bb08e37bca926a8a5bd5b6ed528ac4870bdbceeadff1378751d5fa66b8249",
+      "purpose": "Selector 3 passes the original buffer pointer to the CRT release routine."
+    },
+    {
+      "name": "ReturnExistingVQAMovieBuffer_5589E8",
+      "address": "0x005589E8",
+      "size": 8,
+      "sha256": "57e01a096aaa4700be5d359a0b789ab0bc3dd2403acc5cccf9a2a9c7c87650bc",
+      "purpose": "Selectors 4 and 5 return the supplied pointer without reallocating or clearing the buffer."
+    },
+    {
+      "name": "ReportUnlimitedVQAMovieBufferBudget_5589F0",
+      "address": "0x005589F0",
+      "size": 14,
+      "sha256": "25ab1bcd611d10f2e2479aa577a230bc9c29a24b1d3d36d33a22763a9499e795",
+      "purpose": "Selector 6 stores -1 through the budget-result pointer. The common return reports success."
     },
     {
       "name": "dispatchVQAMovieDisplayOperation_558A20",

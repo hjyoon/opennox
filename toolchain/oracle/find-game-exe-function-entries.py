@@ -386,6 +386,11 @@ VQA_MOVIE_BUFFER_LIFETIME_CALLS = {
     0x55A832, 0x55A84A, 0x55A8A6, 0x55A8AF, 0x55AD00, 0x55AD3E, 0x55AD75,
     0x55AEB1, 0x55AEC0, 0x55AEDF, 0x55AEE8,
 }
+VQA_MOVIE_BUFFER_SWITCH = 0x5589BF
+VQA_MOVIE_BUFFER_TABLE = 0x558A00
+VQA_MOVIE_BUFFER_SELECTOR_WINDOW = (
+    0x5589B0, 0x5589C6, "50507b8cd6beed57d8d11a3bd9a9ce0bfb18af9c7001a4111d7c440493878329",
+)
 # The movie's audio operations use the same initialized decoder. The
 # backend retains the two descriptor callbacks and passes that decoder
 # back to them during playback startup and the registered WinMM timer.
@@ -880,7 +885,7 @@ WIN32_CALLBACK_ARGUMENTS = {
     (CRT_INSTALL_UNHANDLED_FILTER, CRT_SET_UNHANDLED_FILTER_SITE):
         (SET_UNHANDLED_EXCEPTION_FILTER_SLOT, "win32_unhandled_exception_filters", 0),
 }
-# Original call setups where the callback argument survives calls, string
+# Original call setups where an argument survives calls, string
 # stores or other operations the general argument walk cannot follow.
 # Each key identifies the routine, call site and zero-based argument. After
 # the digest, a window can list its reviewed internal (source, target) edges.
@@ -922,6 +927,18 @@ REVIEWED_CALLBACK_ARGUMENT_WINDOWS = {
     # _beginthread fills the allocated thread record around the CreateThread
     # arguments. The third argument is the CRT wrapper that invokes the saved user routine.
     (CRT_BEGIN_THREAD, CRT_CREATE_THREAD_SITE, 2): (0x567C76, 0x567C7A, "28f5c06b6d17b1f1b743346e77e70025d932daebd463ef0b537b26f15049a065"),
+    # Decoder creation can branch to the configured allocator after pushing
+    # the selector. The other sites update decoder or chunk fields before calling it.
+    (0x55A7B0, 0x55A832, 1): (0x55A808, 0x55A808, "328ddef51fd5f94d12e020d1843cca7960edbc4314baef75271e70604447ce50",
+                              (0x55A80E, 0x55A832)),
+    (0x55A7B0, 0x55AD00, 1): (0x55ACF7, 0x55ACF7, "1bca99386dcf8c85bf7dc9dea68b9634fbf37172af23578be3ff0169e9f99ac9"),
+    (0x55EAC0, 0x55EB24, 1): (0x55EB17, 0x55EB17, "61992078af9b4796898a6286e6a43a0dc137f494fcd940b6faade979c7acf449"),
+    (0x55EAC0, 0x55EB66, 1): (0x55EB60, 0x55EB60, "35635178f32c41a0238c065ca33e2ebe04530dd11f6e1acfdb38c6a173ec1aa5"),
+    (0x55ECE0, 0x55ED30, 1): (0x55ED23, 0x55ED23, "99a30b5eae0f3406b633b4394c6606a0507871b23319a0b34dfa5b293d8f5be4"),
+    (0x561980, 0x561AC8, 1): (0x561ABF, 0x561ABF, "3efd5367124f124480194ca5e302a84cfe9dac298d0641fd9d50a017a372f9f8"),
+    (0x561980, 0x561C5F, 1): (0x561C50, 0x561C50, "5ad60c7c6a8b819e15e7ec3bb677c1c43786968a6d89b3a6c23dc194ca76a46b"),
+    (0x561980, 0x561EFA, 1): (0x561EF1, 0x561EF1, "b1101181441985ac35202ddf42f988c4ca602f9f37c569caafab4e6ea610fcc8"),
+    (0x561980, 0x561FEC, 1): (0x561FE3, 0x561FE3, "8c65d2232ba7690b97abdb7e66434e2470398f5dcfd4b0ca6367cd7532473d63"),
 }
 # A saved wall spell is associated with its three duration callbacks.
 SAVED_WALL_CALLBACK_STORES = {
@@ -1665,6 +1682,7 @@ class EntrySearch:
         self.drawable_update_installations = {}
         self.vqa_callback_installations = defaultdict(dict)
         self.vqa_buffer_allocator_calls = set()
+        self.vqa_buffer_operation_arguments = {}
         self.callback_stores = {}
         self.jumps = defaultdict(set)
         self.conditional_jumps = defaultdict(set)
@@ -1761,7 +1779,7 @@ class EntrySearch:
                 branch_sites.add(site)
                 self.internal_jump_joins[target].add(site)
 
-    def reviewed_callback_window_push(self, start, call, argument, branch_targets):
+    def reviewed_callback_window_push(self, start, call, argument, branch_targets, *, allow_imm8=False):
         proof = REVIEWED_CALLBACK_ARGUMENT_WINDOWS.get((start, call, argument))
         if proof is None:
             return None
@@ -1780,7 +1798,8 @@ class EntrySearch:
         if code is None or hashlib.sha256(code).hexdigest() != digest:
             return None
         insn = self.instruction(push)
-        return insn if insn is not None and insn.bytes[0] == 0x68 else None
+        opcodes = (0x68, 0x6A) if allow_imm8 else (0x68,)
+        return insn if insn is not None and insn.bytes[0] in opcodes else None
 
     def touches_data(self, start, end):
         index = bisect_left(self.data_starts, end) - 1
@@ -2370,20 +2389,35 @@ class EntrySearch:
             for site, (offset, target) in sorted(self.vqa_callback_installations[kind].items())
         }
 
-    def record_vqa_buffer_allocator_calls(self, start, end, reached):
+    def record_vqa_buffer_allocator_calls(self, start, end, reached, previous, branch_targets):
         proof = VQA_BUFFER_ALLOCATOR_ROUTINES.get(start)
+        lifecycle = start in (VQA_DECODER_OPEN, 0x55AE50)
+        if lifecycle:
+            proof = VQA_MOVIE_DECODER_WINDOWS[start]
         if proof is None or end != proof[0]:
             return
         if hashlib.sha256(self.image.read(start, end - start)).hexdigest() != proof[1]:
             return
         for insn in reached.values():
-            if insn.mnemonic != "call" or insn.operands[0].type != X86_OP_MEM:
+            if insn.mnemonic != "call":
                 continue
-            operand = insn.operands[0]
-            memory = operand.mem
-            if (operand.size == 4 and insn.reg_name(memory.base) == "esi" and
-                    not memory.index and not memory.segment and memory.disp == 0x44):
+            if lifecycle:
+                if insn.address not in VQA_MOVIE_BUFFER_LIFETIME_CALLS:
+                    continue
+            else:
+                operand = insn.operands[0]
+                if operand.type != X86_OP_MEM or operand.size != 4:
+                    continue
+                memory = operand.mem
+                if (insn.reg_name(memory.base) != "esi" or memory.index or memory.segment or memory.disp != 0x44):
+                    continue
                 self.vqa_buffer_allocator_calls.add(insn.address)
+            argument = immediate_callback_push(1, insn.address, previous, branch_targets, self.mapped_data,
+                                               allow_imm8=True)
+            if argument is None:
+                argument = self.reviewed_callback_window_push(start, insn.address, 1, branch_targets, allow_imm8=True)
+            if argument is not None:
+                self.vqa_buffer_operation_arguments[insn.address] = (immediate(argument), argument.address)
 
     def add_cpp_throw_destructor(self, site, previous, branch_targets):
         push = immediate_callback_push(1, site, previous, branch_targets, self.mapped_data)
@@ -2606,7 +2640,7 @@ class EntrySearch:
                 for sources in slots.values():
                     self.indirect_slots.update(sources)
 
-        self.record_vqa_buffer_allocator_calls(start, end, reached)
+        self.record_vqa_buffer_allocator_calls(start, end, reached, previous, branch_targets)
         self.record_reviewed_callback_calls(start, end, reached)
         self.record_spell_accept_callbacks(start, end, reached)
         if audio_installation := AUDIO_VOICE_CALLBACK_WINDOWS.get(start):
@@ -2893,11 +2927,24 @@ class EntrySearch:
         if offset != 0x44 or target not in self.decoded_instructions:
             return {}
         call_sites = self.vqa_buffer_allocator_calls | VQA_MOVIE_BUFFER_LIFETIME_CALLS
-        return {
+        call_sites = sorted(site for site in call_sites if self.indirect.get(site) == "call")
+        dispatch = {
             "target": address(target), "field_offset": offset,
             "installing_write": address(VQA_MOVIE_BUFFER_INSTALL),
-            "calls": [address(site) for site in sorted(call_sites) if self.indirect.get(site) == "call"],
+            "calls": [address(site) for site in call_sites],
         }
+        destinations = self.sealed_tables.get(VQA_MOVIE_BUFFER_TABLE, ())
+        if (target == VQA_MOVIE_BUFFER_SELECTOR_WINDOW[0] and VQA_MOVIE_BUFFER_SWITCH in self.switches and
+                len(destinations) == 5 and self.matches_code_windows((VQA_MOVIE_BUFFER_SELECTOR_WINDOW,))):
+            operations = {}
+            for site in call_sites:
+                selector, push = self.vqa_buffer_operation_arguments.get(site, (0, 0))
+                if 2 <= selector <= 6 and (handler := destinations[selector - 2]) in self.decoded_instructions:
+                    operations[address(site)] = {
+                        "selector": selector, "argument_push": address(push), "handler": address(handler),
+                    }
+            dispatch["operation_by_call"] = operations
+        return dispatch
 
     def matches_absolute_global_references(self, slot, references):
         if any(self.image.read(site, 4) != struct.pack("<I", slot) for site in references):
@@ -3430,6 +3477,7 @@ def main():
     print(f"Clock and server tails with verified choices: {len(report['game_tail_dispatches'])}")
     print(f"VQA movie surface branches with fixed targets: {len(report['vqa_movie_surface_dispatches'])}")
     print(f"VQA stock movie calls using the verified allocator: {len(report['vqa_movie_buffer_dispatch'].get('calls', ()))}")
+    print(f"VQA stock allocator calls with verified operations: {len(report['vqa_movie_buffer_dispatch'].get('operation_by_call', ()))}")
     print(f"VQA stock movie stream calls with fixed targets: {len(report['vqa_movie_stream_dispatches'])}")
     print(f"VQA movie input calls inactive in the stock frame cache mode: {len(report['vqa_inactive_frame_cache_calls'])}")
     print(f"VQA stock movie audio calls with fixed targets: {len(report['vqa_movie_audio_dispatches'])}")

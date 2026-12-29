@@ -9342,6 +9342,21 @@
       "purpose": "the exact seven NOP alignment bytes separating the client shop-interaction sender from the one-byte routine at 0042E8B0"
     },
     {
+      "name": "acceptControlEventTableNoOp_42E8B0",
+      "address": "0x0042E8B0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Returns immediately from the original control-event table handoff.",
+      "direct_call_site": "0x0042E8D0"
+    },
+    {
+      "name": "passControlEventTableToLegacyHook_42E8C0",
+      "address": "0x0042E8C0",
+      "size": 25,
+      "sha256": "3a05c6f1ecf9e902ff6caebdc5d05f009a9303b53f41296ecd4dee6221d223c3",
+      "purpose": "Passes the caller context, the control-event buffer and its associated state to the original no-op hook."
+    },
+    {
       "name": "bindingTitle_42E8E0",
       "address": "0x0042E8E0",
       "size": 121,
@@ -12377,8 +12392,8 @@
     {
       "name": "measureVideoProcessorMHz_444DD0",
       "address": "0x00444DD0",
-      "size": 436,
-      "sha256": "b991e6dbc1d461b816d15e332c0163e8b9bda3a30c5cd6bf678f258ecaa1ac8f",
+      "size": 437,
+      "sha256": "ace3c30aa95ab90827e99c653ae4adfab76f415ee99b224c10a92ab8ca4ee04c",
       "purpose": "Measures the timestamp counter with Windows performance counter samples and rounds to a CPU frequency in MHz."
     },
     {
@@ -13126,8 +13141,8 @@
     {
       "name": "parseThingLightColor_44B250",
       "address": "0x0044B250",
-      "size": 125,
-      "sha256": "51595804e28ba568cabca08e51c964f244e99cd55705a78f0d6a254eb615d53c",
+      "size": 126,
+      "sha256": "f20df795dec1122ea24e34670f1957a054a5ab64464fbb5af3d289ae41198689",
       "purpose": "Requires three signed RGB fields, clamps each at an upper limit of 255 and marks the resulting type color as explicit. PE32 file offset 0x04B250."
     },
     {
@@ -13802,8 +13817,8 @@
     {
       "name": "scheduleBlackScreenFill_44DA60",
       "address": "0x0044DA60",
-      "size": 76,
-      "sha256": "d69c473f4320e033e30c27a2e1be7838802912ef97d78457052b1edfb94dcc94",
+      "size": 77,
+      "sha256": "eab45dbb351fc6236372e8b4f68e4ba0215e3ef96d65ce18b4e041ded3314f3f",
       "purpose": "Queues a retained black fill in the requested layer when no outgoing screen fade is active. PE32 file offset 0x04DA60."
     },
     {
@@ -30527,8 +30542,8 @@
     {
       "name": "drawWeakArrowTail_4B6120",
       "address": "0x004B6120",
-      "size": 194,
-      "sha256": "16199312eca0ace92aab1bb1ba096d7c131b50c66030e6bc606fd6cc6fccb22e",
+      "size": 195,
+      "sha256": "da4e06900fa97ddf97bf66c7f65ce842a52ef92ba2f2e8f6fb94d0b2742b8057",
       "purpose": "Uses the same signed projection, lifetime and alpha as the normal arrow with the fade table at 00714F88. PE32 file offset 0x0B6120."
     },
     {
@@ -52963,8 +52978,8 @@
     {
       "name": "pushMissingMonitorObjectDispatchWord_51687A",
       "address": "0x0051687A",
-      "size": 15,
-      "sha256": "299d7de18482a9c091fdfdcaa74326060bb109b757a84f9175b7482bf4db4376",
+      "size": 16,
+      "sha256": "8484a0c60edf0f4966439aeb54423e2f0c2c789e02e01ce41c33b2b1418315e9",
       "purpose": "Pushes the original saved ECX DWORD when the MONITOR check cannot resolve its script handle. PE32 file offset 0x11687A."
     },
     {
@@ -67195,8 +67210,8 @@
     {
       "name": "closeListeningGameSocket_5546A0",
       "address": "0x005546A0",
-      "size": 76,
-      "sha256": "05f6353236cbcc76d52f153c40d28ebe051432e53493ce1519d5d1bce0a4d759",
+      "size": 77,
+      "sha256": "da9e410b697a5b3a947eab5b00a66db782a0fe0007d89d49350745e475a62ff9",
       "purpose": "The game listener's final close closes the underlying UDP socket, frees the listener stream, unregisters its slot, and releases Winsock."
     },
     {
@@ -75889,6 +75904,13 @@
       "direct_call_site": "0x0056044D"
     },
     {
+      "name": "loadCRTStackExponentForPower_567359",
+      "address": "0x00567359",
+      "size": 9,
+      "sha256": "15a3ed56926f44f4049543c72c416417b75e0dc65d15dbf8fba4d362d52eee82",
+      "purpose": "Loads the exponent from the second double stack argument before entering the x87 power body."
+    },
+    {
       "name": "ComputeCRTX87PowerWithSpecialCases_567362",
       "address": "0x00567362",
       "size": 467,
@@ -78799,6 +78821,13 @@
       "direct_call_site": "0x00578738"
     },
     {
+      "name": "restoreCRTLengthErrorThrowSavedRegister_57F379",
+      "address": "0x0057F379",
+      "size": 1,
+      "sha256": "74cd9ef9c7e15f57bdad73c511462ca65cb674c46c49639c60f1b44650fa1dcb",
+      "purpose": "Compiler-emitted saved-register restore after the noncontinuable length_error throw."
+    },
+    {
       "name": "ConstructCRTLogicError_57F37A",
       "address": "0x0057F37A",
       "size": 100,
@@ -78813,6 +78842,13 @@
       "sha256": "9827f191d80aba3ab9a48c538da500fd5c4899b20f3f037126e55adee452c6d5",
       "purpose": "Constructs and raises the CRT out_of_range exception.",
       "direct_call_site": "0x00570DAB"
+    },
+    {
+      "name": "restoreCRTOutOfRangeThrowSavedRegister_57F5A5",
+      "address": "0x0057F5A5",
+      "size": 1,
+      "sha256": "74cd9ef9c7e15f57bdad73c511462ca65cb674c46c49639c60f1b44650fa1dcb",
+      "purpose": "Compiler-emitted saved-register restore after the noncontinuable out_of_range throw."
     },
     {
       "name": "DestroyCRTOutOfRangeError_57F5A6",
@@ -79756,6 +79792,13 @@
       "sha256": "b49041c40c906d03627285a28e73db85a5aa2afb30c781c280caed2ef99391b4",
       "purpose": "Restores the parent exception chain and saved stack and frame base, then runs the continuation supplied by the catch handler.",
       "direct_call_site": "0x00569818"
+    },
+    {
+      "name": "restoreCRTCatchContinuationSavedRegisters_5664D6",
+      "address": "0x005664D6",
+      "size": 7,
+      "sha256": "78901b609495f17b16fc3ddca954f4f55f35f527a920188c8a4d58a20c517fb6",
+      "purpose": "Compiler-emitted epilogue after the indirect continuation jump, restoring the saved registers and unwinding the callable frame."
     },
     {
       "name": "InvokeCRTCppExceptionObjectDestructor_5664DD",
@@ -81139,6 +81182,13 @@
       "sha256": "cbd1ee8d489a327a9dc7f457215bbb8f6e95e7d0f29b6793b8b8f0d6ca5459d8",
       "purpose": "Shared inventory command block that checks the processing offset and records the action frame before returning success.",
       "tail_jump_site": "0x0051BD3E"
+    },
+    {
+      "name": "extractCRTX87ResultExponent_56A155",
+      "address": "0x0056A155",
+      "size": 20,
+      "sha256": "5d7a20b60c7cfd16489675e6e675bd4caa47abfda70ce97dd96d0d3ee8861225",
+      "purpose": "Spills the x87 result as a double and isolates its exponent before joining the CRT math-result policy."
     },
     {
       "name": "FinalizeCRTX87ArithmeticResult_56A169",
@@ -105177,6 +105227,14 @@
         "0x004D2CB3"
       ],
       "purpose": "Continue the server tick by clearing the request after scheduling its exit map."
+    },
+    {
+      "name": "ClassifyCRTX87ResultExponent_56A17D",
+      "address": "0x0056A17D",
+      "sites": [
+        "0x0056A167"
+      ],
+      "purpose": "Continue with the shared infinity and NaN classification after the alternate result path extracts the exponent."
     }
   ],
   "allow_overlapping_ranges": true

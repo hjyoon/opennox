@@ -1,4 +1,5 @@
 import hashlib
+import json
 from pathlib import Path
 import runpy
 import struct
@@ -10,6 +11,18 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 
 finder = runpy.run_path(str(Path(__file__).with_name("find-game-exe-function-entries.py")))
 callback_push = finder["immediate_callback_push"]
+
+
+class CatalogNamingTest(unittest.TestCase):
+    def test_code_range_names_end_with_their_start_address(self):
+        catalog = json.loads(Path(__file__).with_name("game-exe-functions.json").read_bytes())
+        invalid = []
+        for row in catalog["functions"] + catalog["jump_continuations"]:
+            prefix, separator, suffix = row["name"].rpartition("_")
+            expected = f"{int(row['address'], 16):X}"
+            if not prefix or not separator or suffix.upper().removeprefix("0X").lstrip("0") != expected:
+                invalid.append((row["address"], row["name"]))
+        self.assertEqual(invalid, [])
 
 
 class SpatialCallbackArgumentTest(unittest.TestCase):

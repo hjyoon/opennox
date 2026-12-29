@@ -86316,6 +86316,13 @@
       "direct_call_site": "0x005697D8"
     },
     {
+      "name": "RestoreCRTParentUnwindLink_566513",
+      "address": "0x00566513",
+      "size": 39,
+      "sha256": "a8ceb6fb8655ce349d5857d5f689f58fcd2b4f67e054854854355035d8ae3f42",
+      "purpose": "Clears the unwind flag on the exception record and restores the parent registration link."
+    },
+    {
       "name": "InvokeCRTCppCatchWithFrameRegistration_566570",
       "address": "0x00566570",
       "size": 84,
@@ -86330,6 +86337,13 @@
       "sha256": "a3eafa46e1be1248826b0dd167d82faed70e3c8ad6f5bd3ef6212fdc5e230a4f",
       "purpose": "Builds the translation frame around the thread-local structured exception translator and restores the exception registration when it returns.",
       "direct_call_site": "0x00569613"
+    },
+    {
+      "name": "RestoreCRTTranslatorExceptionLink_566671",
+      "address": "0x00566671",
+      "size": 46,
+      "sha256": "d61429d7f3fc6918590300dae86af1c84e64ea6f3889a52547636930f6ab0edb",
+      "purpose": "Restores the translator's saved exception registration and returns its translation result."
     },
     {
       "name": "CallCRTThreadStructuredExceptionTranslator_566668",
@@ -87446,6 +87460,13 @@
       "sha256": "e09e41465ae6c7d1df3177c5f36e9d8d74ca59f99166bb5262c3a2e2db24d0ec",
       "purpose": "Calls the Windows unwind service with the requested exception frame and the original local continuation.",
       "direct_call_site": "0x004025C6"
+    },
+    {
+      "name": "RestoreCRTGlobalUnwindRegisters_40248C",
+      "address": "0x0040248C",
+      "size": 8,
+      "sha256": "54e7bd1c023712c5a39a638829ad566b2155a91beadb1772880f775660a2ff33",
+      "purpose": "Restores the saved registers and returns from the global RtlUnwind continuation."
     },
     {
       "name": "HandleCRTLocalUnwindCollision_402494",
@@ -114160,6 +114181,23 @@
         "0x005777DB"
       ],
       "purpose": "Resumes the original shared narrow-string frame after allocation and checks how many existing bytes to copy."
+    },
+    {
+      "name": "ReadNextMapgenArchiveEntry_502BD0",
+      "address": "0x00502BD0",
+      "sites": [
+        "0x00502D4C"
+      ],
+      "purpose": "Reads the next entry length using the archive reader's existing stack frame."
+    },
+    {
+      "name": "ReadNextPrefabMergeRecord_504BC8",
+      "address": "0x00504BC8",
+      "sites": [
+        "0x00504C99",
+        "0x00504CAA"
+      ],
+      "purpose": "Reads the next prefab merge record after copying or skipping the preceding payload."
     }
   ],
   "allow_overlapping_ranges": true

@@ -3133,6 +3133,50 @@ class WestwoodEventSinkTableTest(unittest.TestCase):
 
 
 class CRTRuntimeDispatchTest(unittest.TestCase):
+    def test_translator_resume_requires_the_verified_frame_registration(self):
+        base, handler, site = 0x5665E9, 0x56669F, 0x566709
+        registration = finder["CRT_TRANSLATOR_HANDLER_INSTALLATION"]
+        continuation_store = finder["CRT_TRANSLATOR_CONTINUATION_STORE"]
+        continuation = finder["CRT_TRANSLATOR_CONTINUATION"]
+        fmt = finder["address"]
+        for variation in ("stock", "other incoming call", "second stored address", "unnamed continuation"):
+            with self.subTest(variation=variation):
+                code = bytearray(b"\x90" * (site + 3 - base))
+                if variation == "other incoming call":
+                    code[:5] = b"\xe8" + struct.pack("<i", handler - (base + 5))
+                code[registration - base:registration - base + 7] = b"\xc7\x45\xdc" + struct.pack("<I", handler)
+                code[continuation_store - base:continuation_store - base + 7] = (
+                    b"\xc7\x45\xf0" + struct.pack("<I", continuation))
+                code[continuation - base] = 0xC3
+                code[site - base:] = b"\xff\x63\x18"
+                windows = [(base, handler), (handler, site + 3)]
+                if variation != "unnamed continuation":
+                    windows.append((continuation, continuation + 1))
+                if variation == "second stored address":
+                    code.extend(struct.pack("<I", continuation))
+                ranges = [(start, end, hashlib.sha256(code[start - base:end - base]).hexdigest())
+                          for start, end in windows]
+                manifest = {"data": [], "functions": [
+                    {"name": f"fixture_{start:X}", "address": fmt(start), "size": end - start, "sha256": digest}
+                    for start, end, digest in ranges
+                ]}
+                search = finder["EntrySearch"](CodeImage(base, bytes(code)), manifest)
+                search.add_entry(handler, "manual_exception_frame_callbacks", registration)
+                with patch.dict(search.report.__globals__, {
+                    "CRT_THREAD_RECORD_CALLBACKS": {0x566668: (0x68, "translate_structured_exception", ranges[0])},
+                    "CRT_TRANSLATOR_FRAME_WINDOW": ranges[1],
+                }):
+                    report = search.report()
+                dispatch = report["crt_runtime_dispatches"][fmt(site)]
+                self.assertEqual(dispatch["stock_continuation"], fmt(continuation))
+                if variation == "stock":
+                    self.assertEqual(dispatch["fixed_stock_continuation"], fmt(continuation))
+                    self.assertEqual(dispatch["handler_registration"], fmt(registration))
+                    self.assertNotIn(fmt(site), report["unresolved_indirect_sites"])
+                else:
+                    self.assertNotIn("fixed_stock_continuation", dispatch)
+                    self.assertEqual(report["unresolved_indirect_sites"][fmt(site)], "jmp")
+
     def test_global_callback_evidence_requires_the_verified_read_of_that_slot(self):
         base, slot = 0x402000, 0x404000
         fmt = finder["address"]

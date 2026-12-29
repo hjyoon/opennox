@@ -1549,6 +1549,9 @@ CRT_CPP_TAIL_DISPATCHES = {
     ),
 }
 CRT_TRANSLATOR_FRAME_WINDOW = (0x56669F, 0x566714, "fb5c0175f48cd31ea5590a7480a1284ed2606540d8d9eda8772d01a930f41513")
+CRT_TRANSLATOR_HANDLER_INSTALLATION = 0x5665F6
+CRT_TRANSLATOR_CONTINUATION_STORE = 0x566625
+CRT_TRANSLATOR_CONTINUATION = 0x566671
 CRT_CPP_COMPATIBILITY_WINDOW = (0x56939E, 0x569439, "390366b722957c672688dffa7db3c657259255fa293ca514e92d30cbe480a285")
 CRT_PROCESSOR_FEATURE_WINDOW = (0x5688FB, 0x568924, "3f72924ad56a7a4ac8ffaec883c2acccc762091c2df64402c7220251d5df3cef")
 CRT_X87_OPERAND_CLASS_TABLE = 0x5D29AC
@@ -5218,10 +5221,22 @@ class EntrySearch:
         if (self.indirect.get(site) == "jmp" and self.matches_code_windows((
                 CRT_THREAD_RECORD_CALLBACKS[0x566668][2], CRT_TRANSLATOR_FRAME_WINDOW))
                 and is_base_relative_word(self.instruction(site).operands[0], X86_REG_EBX, field)):
-            dispatches[address(site)] = {
+            handler = CRT_TRANSLATOR_FRAME_WINDOW[0]
+            registration = CRT_TRANSLATOR_HANDLER_INSTALLATION
+            continuation_store = CRT_TRANSLATOR_CONTINUATION_STORE
+            continuation = CRT_TRANSLATOR_CONTINUATION
+            context = {
                 "callback": "resume_translator_frame", "continuation_offset": field,
-                "stock_continuation": address(0x566671), "installation": address(0x566625),
+                "stock_continuation": address(continuation), "installation": address(continuation_store),
             }
+            if (self.entries.get(handler) == {"manual_exception_frame_callbacks": {registration}}
+                    and not self.jumps.get(handler) and not self.conditional_jumps.get(handler)
+                    and self.matches_absolute_global_references(handler, (registration + 3,))
+                    and self.matches_absolute_global_references(continuation, (continuation_store + 3,))
+                    and continuation in self.decoded_instructions and continuation in self.names):
+                context["fixed_stock_continuation"] = address(continuation)
+                context["handler_registration"] = address(registration)
+            dispatches[address(site)] = context
         site = 0x56940F
         if self.matches_code_windows((CRT_CPP_COMPATIBILITY_WINDOW,)):
             operand = self.indirect_call_source(site, 0x5693F2)
@@ -5335,6 +5350,7 @@ class EntrySearch:
         init_update_dispatches = self.report_object_init_update_dispatches()
         modifier_effect_dispatches = self.report_modifier_effect_dispatches()
         pending_packet_disposal_dispatches = self.report_pending_packet_disposal()
+        crt_runtime_dispatches = self.report_crt_runtime_dispatches()
         vqa_surface_dispatches = self.report_vqa_movie_surface_dispatches()
         vqa_buffer_dispatch = self.report_vqa_movie_buffer_dispatch()
         vqa_stream_dispatches, vqa_inactive_cache_calls = self.report_vqa_movie_input_dispatches()
@@ -5415,6 +5431,8 @@ class EntrySearch:
         fixed_reviewed_branches.update(int(site, 16) for site in stock_object_parameter_parser_targets)
         fixed_reviewed_branches.update(int(site, 16) for site, entry in modifier_effect_dispatches.items()
                                        if "fixed_target" in entry)
+        fixed_reviewed_branches.update(int(site, 16) for site, entry in crt_runtime_dispatches.items()
+                                       if "fixed_stock_continuation" in entry)
         inactive_stock_branches = {int(site, 16) for site in vqa_inactive_cache_calls}
         inactive_stock_branches.update(int(site, 16) for site in vqa_output_dispatch.get("inactive_calls", ()))
         inactive_stock_branches.update(int(site, 16) for site in vqa_inactive_surface_callbacks)
@@ -5516,7 +5534,7 @@ class EntrySearch:
             "presentation_dispatches": self.report_presentation_dispatches(renderer_installations),
             "forwarded_callback_dispatches": self.report_forwarded_callback_dispatches(),
             "section_transfer_dispatches": self.report_section_transfer_dispatches(),
-            "crt_runtime_dispatches": self.report_crt_runtime_dispatches(),
+            "crt_runtime_dispatches": crt_runtime_dispatches,
             "quest_preview_draw_dispatches": self.report_quest_preview_draw_dispatches(),
             "stock_object_parameter_parser_targets": dict(sorted(stock_object_parameter_parser_targets.items())),
             **{

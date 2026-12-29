@@ -3676,6 +3676,13 @@
       "direct_call_site": "0x00435C16"
     },
     {
+      "name": "CacheLocalizedDefaultTeamNames_417C94",
+      "address": "0x00417C94",
+      "size": 42,
+      "sha256": "b1a8dad2e2aa3e1b61ea63fe75ae70270a48af405d58290a3ec74444694c76fc",
+      "purpose": "Looks up and caches the localized title for each default team color before setting the session team flags."
+    },
+    {
       "name": "RemoveActiveTeams_417CF0",
       "address": "0x00417CF0",
       "size": 9,
@@ -3921,6 +3928,20 @@
       "sha256": "caedfb6e98b2c326dfb0a31ebb70a477c60a8eadcb950fd9e0bcf0c4b2b77834",
       "purpose": "Removes the selected team and conditionally notifies clients.",
       "direct_call_site": "0x0041904A"
+    },
+    {
+      "name": "DetachActivePlayersFromRetiredTeam_418F93",
+      "address": "0x00418F93",
+      "size": 65,
+      "sha256": "d303032556fa00c3f0e52583679b3b3ba0fa7fd17057360a62ca1a2d1bfdf259",
+      "purpose": "Looks up each active player's team membership by network code and detaches memberships that match the team being removed."
+    },
+    {
+      "name": "ClearRetiredTeamRecordAndNotifyServerUI_418FD4",
+      "address": "0x00418FD4",
+      "size": 80,
+      "sha256": "af128ba1593a7ba8952a5c1c73591d9a5871ea41581bc3689fb8e87a2a6b6b39",
+      "purpose": "Clears the retired team's mutable state, decrements the active team count, and updates the host roster and team count label."
     },
     {
       "name": "HasTeamName_4190F0",
@@ -5541,6 +5562,13 @@
       "sha256": "525ba4f2ae88a9d70be4cf173149336b1aeb8b0eb2ad9f6b4e1ccfd25a61987c",
       "purpose": "Initializes the session statistics and emits the initial online report where applicable.",
       "direct_call_site": "0x004D2A23"
+    },
+    {
+      "name": "RebuildWestwoodGameStatsPlayerOrder_4260B8",
+      "address": "0x004260B8",
+      "size": 98,
+      "sha256": "20dcdee103ebec0063468be8538eb7a6bab176b2191e66089342380466f69f9c",
+      "purpose": "Clears active players' stats indices, tracks the host in slot 31 first, then tracks the remaining players in active roster order."
     },
     {
       "name": "FillOnlineSessionStatsHeader_426150",
@@ -8332,6 +8360,13 @@
       "size": 152,
       "sha256": "2d8de717d1cdd59392d9c68bdd774d12c49609686dec56bf123424820f0807f4",
       "purpose": "publish the replacement ball and update live player-unit cameras before delayed deletion of the former ball"
+    },
+    {
+      "name": "RetargetLivePlayerCamerasAfterFlagBallReplacement_41807A",
+      "address": "0x0041807A",
+      "size": 62,
+      "sha256": "f172bad06eac7d06211409164eca40a626fcf4b274d2960d42c3faab1b030965",
+      "purpose": "Visits live player units in roster order, unlocking and then following the replacement ball only when they followed the old one."
     },
     {
       "name": "publishTeamDescriptor_4184D0",
@@ -38306,6 +38341,13 @@
       "purpose": "Caches the two start type indices, scans the world and checks required spawn and objective markers before the team score reset."
     },
     {
+      "name": "LocalizeAndBroadcastMapStartError_4D1C81",
+      "address": "0x004D1C81",
+      "size": 26,
+      "sha256": "65ba2e21b10f6f4d8831579bcea77f6b8a47b8c379660fff8b5d9752104fa419",
+      "purpose": "Looks up the selected map start error, broadcasts the localized line, and returns failure from map validation."
+    },
+    {
       "name": "nox_xxx_resetMapInit_4FC570_call_4D1DEF",
       "address": "0x004D1DEF",
       "size": 5,
@@ -38461,6 +38503,13 @@
       "purpose": "Initializes the intermission once and adds 10000 to the full-width clock, with carry into the high word. PE32 offset 0xD2670."
     },
     {
+      "name": "FinishWestwoodRoundStatsAndRequestListingUpdate_4D26A1",
+      "address": "0x004D26A1",
+      "size": 59,
+      "sha256": "848f669d7a0942eb2c1f0df337266e1b73b6cea27dd38da71bfb798062cb763f",
+      "purpose": "Handles intermission reporting in Westwood mode, skipping the report for Chat and listing updates for a pending new game."
+    },
+    {
       "name": "wait_for_next_round_4D26EE",
       "address": "0x004D26EE",
       "size": 49,
@@ -38480,6 +38529,13 @@
       "size": 67,
       "sha256": "de197e0a4b9cea21cfb4830cfdb1a977b22a984409fd95c8f5da942426349e71",
       "purpose": "Visits each live player unit, drops inventory, requests default items without resetting the completion marker, and publishes pending objects before choosing the map path."
+    },
+    {
+      "name": "GateNextRoundMapSelectionForCooperativeTeamPlay_4D2776",
+      "address": "0x004D2776",
+      "size": 21,
+      "sha256": "223ffbc09e4031d675d374f50867a690d7665c6bda41afaefcbfd49bcfb3304c",
+      "purpose": "Leaves the selected map and reservation unconsumed in cooperative team mode after the round inventory reset."
     },
     {
       "name": "DropPlayerItemsAndRequestRoundDefaults_4D2753",
@@ -38515,6 +38571,13 @@
       "size": 206,
       "sha256": "daa85f7f3dcf39708eca97bbd0a72c3e9c4e9d970231942e658bdacc05ef4de6",
       "purpose": "Original map selection prefers the pending New Game request, then the enabled map rotation, skipping one case-insensitive match with the current map. PE32 offset 0xD278B."
+    },
+    {
+      "name": "SelectNextRoundMapFromCycle_4D281D",
+      "address": "0x004D281D",
+      "size": 60,
+      "sha256": "691d61d69cb2965d65ff4733c220c29e7d6644ce9063e6bf099926ad21e8ceac",
+      "purpose": "Reads a candidate path, skips at most one ASCII case-insensitive match to the current map, and publishes a remaining candidate."
     },
     {
       "name": "checkRoundTransitionBeforeFlagDrop_4D2859",
@@ -41576,6 +41639,13 @@
       "purpose": "Marks readiness, updates arrival protection and observer state, and publishes walls, Quest rank mode, and class stats."
     },
     {
+      "name": "SelectChatHostSetupWindowAfterMapLoad_4DD2A3",
+      "address": "0x004DD2A3",
+      "size": 97,
+      "sha256": "0122857d80739f0b8a869ffc78bd7e2d33e1985bd5c118d72b9c116a146d2c1c",
+      "purpose": "Chooses the connection type dialog, client help, or server options for the Chat host, then sends the player's stat multipliers."
+    },
+    {
       "name": "MarkPlayerMapReadyCall_4DD19D",
       "address": "0x004DD19D",
       "size": 5,
@@ -41785,6 +41855,20 @@
       "purpose": "Refreshes online rules and the friendship state, reports objectives and other match state, and returns the joining unit's network code."
     },
     {
+      "name": "RefreshWestwoodRulesAfterPlayerRosterChange_4DE141",
+      "address": "0x004DE141",
+      "size": 24,
+      "sha256": "546986549968b77792cff8188e820199aa01a9e2f53462721facce4eab65469e",
+      "purpose": "Refreshes match settings and publishes Westwood rules when the connection is in primary Westwood mode."
+    },
+    {
+      "name": "SendObjectiveStatusToJoiningPlayer_4DE15F",
+      "address": "0x004DE15F",
+      "size": 109,
+      "sha256": "7df047a5e8ed67b05d800aea2181d5eced0c397ea9d11c29a785726b4441d120",
+      "purpose": "Sends FlagBall state first when enabled, otherwise sends each active CTF team's flag record to the joining player in team order."
+    },
+    {
       "name": "SendJoiningQuestPeerReportsAndMarkFrame_4DE1EC",
       "address": "0x004DE1EC",
       "size": 121,
@@ -41859,6 +41943,41 @@
       "size": 752,
       "sha256": "45f4beb28330a5a639f26072d99f53d7fc0afbb6a5724d80e343094fa30eb00b",
       "purpose": "disconnect one player, clear native-width unit and update-data state, reset the ordered protection handles, then clear the remaining players' per-client state"
+    },
+    {
+      "name": "ReleaseDepartingPlayerSessionResources_4DE7D0",
+      "address": "0x004DE7D0",
+      "size": 148,
+      "sha256": "602e6ce974274ac81b0bf0406ba9da690ef57db56d047078658e829676817531",
+      "purpose": "Revokes console permission, removes private team and trade state, releases the shop session, clears wall recipient bits, and conditionally clears the roster slot."
+    },
+    {
+      "name": "ClearDepartingPlayerActiveSlotWord_4DE85E",
+      "address": "0x004DE85E",
+      "size": 6,
+      "sha256": "f41f1d4d415edde0db88fd6489c15b813ab79d2139aafbee2d561491aba167e4",
+      "purpose": "Stores zero to the complete active DWORD at player offset 0x82C on the non-client departure path."
+    },
+    {
+      "name": "AnnounceAndRemoveDepartingPlayerUnit_4DE927",
+      "address": "0x004DE927",
+      "size": 62,
+      "sha256": "42da3ad114cf893ef113eef82650a73a3dd90edb10cd24ecc0b0637cd935fce1",
+      "purpose": "Queues the three-byte quit notice for other players, schedules the departing unit for deletion, and clears its roster reference."
+    },
+    {
+      "name": "ClearDepartedSlotQuestPeerReports_4DE965",
+      "address": "0x004DE965",
+      "size": 56,
+      "sha256": "925f5a9305544e1dd54534e2c746206390714b040f7c611679a100adfcef9103",
+      "purpose": "Walks live units and zeroes the four Quest peer-report fields indexed by the departing player's slot."
+    },
+    {
+      "name": "UpdateMatchAfterPlayerDeparture_4DE99D",
+      "address": "0x004DE99D",
+      "size": 78,
+      "sha256": "a6212a422d832e897cac26554f54419774e359ce0f15f6ce9c2cace770b52466",
+      "purpose": "Resets the timer, player and team scores, and sudden death with no opponents, or evaluates a lone Elimination survivor when shutdown is clear."
     },
     {
       "name": "DisconnectPlayerBySlot_4DEAB0",
@@ -49161,6 +49280,13 @@
       "size": 788,
       "sha256": "79804dcf8a9a62a5a42db98e6182ebd8e69c2bfd78cffc636f28103a4d9d9517",
       "purpose": "the exact player-update outer routine that clears destroyed four-slot references, honors destroyed and Quest gates, samples health and emits hurt audio, updates regeneration, camera, synchronization, and counters, dispatches inventory and inner player update, enforces run state, checks Quest secrets, and updates or breaks the harpoon in original order"
+    },
+    {
+      "name": "CheckRemoteQuestGameOverTimeout_4F8169",
+      "address": "0x004F8169",
+      "size": 81,
+      "sha256": "746cb938b55edca771f298972a7b80ece6bc961b6f253fe008eb1bdcabbb3cee",
+      "purpose": "Uses unsigned frame subtraction and a strict elapsed limit to save and disconnect an eliminated non-host Quest player after the grace period."
     },
     {
       "name": "nox_xxx_updatePlayer_4F8100_padding_4F8414",

@@ -126,6 +126,18 @@ PARTICLE_DEFAULT_CALLBACK_WINDOWS = {
     0x4AF990: (0x4AFA33, "a5a11109c3ba1553905b9825ab0b0fe9d9a7796d6df6ba8aa6b2e6d5ffd0b110",
                ((0x4AFA16, 0x80), (0x4AFA20, 0x7C), (0x4AFA27, 0x84))),
 }
+# The window setters and constructor install zero-return defaults for
+# omitted input and message procedures at PE32 offsets 0x174 and 0x178.
+WINDOW_DEFAULT_CALLBACK_WINDOWS = {
+    0x46B2C0: (0x46B2EC, "09ad956fd01c9ba52bbb769e0cc55500eb80a7b8b2addda4d7eb4ec8583adfe1",
+               ((0x46B2DF, 0x178),)),
+    0x46B300: (0x46B32C, "72592d7a20d7d2cec730d05a5e102376632fa11b8fcd926aef254b37092076c2",
+               ((0x46B31F, 0x174),)),
+    0x46B430: (0x46B490, "5b7319fc931eb67613bb2b452c7931e6ba05b3bc4575492a1c120bf029ccb107",
+               ((0x46B44E, 0x174),)),
+    0x46C3E0: (0x46C4D4, "2bae44f54753730ec0cf60fb15d1c5a776bd3c9bf9a513160473729b32971e5f",
+               ((0x46C490, 0x174), (0x46C4B3, 0x178))),
+}
 VQA_DECODER_OPEN = 0x55A7B0
 VQA_DECODER_SETUP = 0x55FC50
 VQA_MOVIE_INITIALIZE = 0x557C70
@@ -1961,6 +1973,8 @@ class EntrySearch:
             self.add_verified_callback_stores("audio_context_callbacks", start, *context_installation, reached)
         if particle_installation := PARTICLE_DEFAULT_CALLBACK_WINDOWS.get(start):
             self.add_verified_callback_stores("particle_default_callbacks", start, *particle_installation, reached)
+        if window_installation := WINDOW_DEFAULT_CALLBACK_WINDOWS.get(start):
+            self.add_verified_callback_stores("window_default_callbacks", start, *window_installation, reached)
         if stream_installation := CLIENT_STREAM_CALLBACK_STORES.get(start):
             self.add_verified_callback_stores("client_stream_callbacks", *stream_installation, reached)
         if ui_installation := UI_ANIMATION_CALLBACK_STORES.get(start):
@@ -2248,6 +2262,7 @@ def main():
     print(f"Initialized global callback addresses: {sum('initial_global_callbacks' in row['references'] for row in entries)}")
     print(f"Register-loaded global callback addresses: {sum('register_global_callbacks' in row['references'] for row in entries)}")
     print(f"Native window procedure addresses: {sum('native_window_procedure_callbacks' in row['references'] for row in entries)}")
+    print(f"Default window procedure addresses: {sum('window_default_callbacks' in row['references'] for row in entries)}")
     print(f"WinMM timer callback addresses: {sum('winmm_timer_callbacks' in row['references'] for row in entries)}")
     print(f"Resolved register branches: {len(report['resolved_register_branches'])}")
     print(f"Register calls with proven DLL import slots: {len(report['register_import_calls'])}")

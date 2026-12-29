@@ -859,6 +859,33 @@ class ParticleDefaultCallbackTest(unittest.TestCase):
                 self.assertEqual(entries, wanted)
 
 
+class WindowDefaultCallbackTest(unittest.TestCase):
+    def test_reads_only_defaults_from_the_verified_window_setup(self):
+        base = 0x00405000
+        targets = (base + 0x100, base + 0x110, base + 0x120)
+        code = b"".join(
+            b"\xc7\x80" + struct.pack("<II", field, target)
+            for field, target in zip((0x174, 0x178, 0x174), targets)
+        ) + b"\xc3"
+        stores = ((base, 0x174), (base + 10, 0x178))
+        proof = (base + len(code), hashlib.sha256(code).hexdigest(), stores)
+        expected = {finder["address"](target): [finder["address"](site)]
+                    for target, (site, _) in zip(targets, stores)}
+        for actual, wanted in ((code, expected), (code[:-1] + b"\xcc", {})):
+            with self.subTest(verified=actual == code):
+                manifest = {"data": [], "functions": [{
+                    "name": "create_window",
+                    "address": finder["address"](base),
+                    "size": len(actual),
+                    "sha256": hashlib.sha256(actual).hexdigest(),
+                }]}
+                with patch.dict(finder["WINDOW_DEFAULT_CALLBACK_WINDOWS"], {base: proof}, clear=True):
+                    report = finder["EntrySearch"](CodeImage(base, actual), manifest).report()
+                defaults = {row["address"]: row["references"]["window_default_callbacks"]
+                            for row in report["entries"] if "window_default_callbacks" in row["references"]}
+                self.assertEqual(defaults, wanted)
+
+
 class WestwoodCOMInterfaceCallTest(unittest.TestCase):
     base = 0x00405000
     load_chat = bytes.fromhex("A1 D0 57 5D 00")

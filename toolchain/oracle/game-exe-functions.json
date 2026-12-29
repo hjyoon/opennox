@@ -11936,6 +11936,13 @@
       "purpose": "Checks the selected map against game settings and prepares the original map transition."
     },
     {
+      "name": "resumeConsoleMapLoadAfterRedirect_441A07",
+      "address": "0x00441A07",
+      "size": 2,
+      "sha256": "88174ba925c5691bff5cf2698a670490725c2f586fd946282b314ea52d9c24ce",
+      "purpose": "The alternate loader jump targets this two-byte NOP immediately before the map-load mode test."
+    },
+    {
       "name": "listConsoleCommandHelp_441B90",
       "address": "0x00441B90",
       "size": 93,
@@ -15533,6 +15540,13 @@
       "size": 273,
       "sha256": "3d7302494def1bc870922fe9393ef0266867cf7ad156f4875b702b2ea66e2592",
       "purpose": "Adds a 0x48-byte roster record containing the ID, material index, resolved color and UTF-16 name. PE32 file offset 0x057230."
+    },
+    {
+      "name": "returnFromServerRosterStub_457340",
+      "address": "0x00457340",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Single-instruction return stub between the server roster records and the next update routine."
     },
     {
       "name": "remapServerRosterTeamID_457350",
@@ -22418,6 +22432,20 @@
       "purpose": "Original client drawable rendering callback registered as PlayerDraw in the row at 005A35E8. Its equipment branches have continuations in the reference executable's optimus section."
     },
     {
+      "name": "continuePlayerDrawAfterAlternateEquipment_4B8658",
+      "address": "0x004B8658",
+      "size": 12,
+      "sha256": "fc619f12254f9def68f17080d1782800fb80c0368bee236db6f12312944df514",
+      "purpose": "Executes the patch-return alignment NOP, reloads the overlay discriminator and removes the argument frame."
+    },
+    {
+      "name": "releasePlayerDrawEquipmentArguments_4B865D",
+      "address": "0x004B865D",
+      "size": 7,
+      "sha256": "41819a07a965db139da25fe0c0466fa0708b865ada246724650182108385e3fa",
+      "purpose": "Loads the saved argument from the existing frame and removes the 48 bytes staged for the equipment calls."
+    },
+    {
       "name": "SelectPlayerBodyFrame_4B8FA0",
       "address": "0x004B8FA0",
       "size": 172,
@@ -23983,11 +24011,25 @@
       "purpose": "the exact PE32 field-94 callback setter, zero-return default, and alignment bytes that preserve a supplied function pointer at window offset 0x178"
     },
     {
+      "name": "defaultWindowMessageProcedure_46B2F0",
+      "address": "0x0046B2F0",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Returns zero for the default window procedure installed at offset 0x178."
+    },
+    {
       "name": "nox_xxx_wndSetWindowProc_46B300_callback_block",
       "address": "0x0046B300",
       "size": 64,
       "sha256": "575bf505615cbba796e1780cc8de2602be4090abe359dab926982662e2aecfc8",
       "purpose": "the exact PE32 field-93 callback setter, zero-return default, and alignment bytes that preserve a supplied function pointer at window offset 0x174"
+    },
+    {
+      "name": "defaultWindowInputProcedure_46B330",
+      "address": "0x0046B330",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Returns zero for the default window procedure installed at offset 0x174."
     },
     {
       "name": "nox_xxx_wndSetDrawFn_46B340_callback_block",
@@ -33026,6 +33068,20 @@
       "purpose": "Inserts the signed crossing after existing equal X values, caps each original 0x80-byte row at 32 crossings, and tracks its first and last occupied rows. PE32 file offset 0x0C5430."
     },
     {
+      "name": "incrementCounterAt5B44A0_4C54D0",
+      "address": "0x004C54D0",
+      "size": 7,
+      "sha256": "e06c07e7b1c6591fdf3948a88fb7a63bfb8507fa497cd892efaa01ceb7c5c8b1",
+      "purpose": "Increments the original signed 32-bit counter initialized to one at 005B44A0."
+    },
+    {
+      "name": "decrementCounterWithFloorAt5B44A0_4C54E0",
+      "address": "0x004C54E0",
+      "size": 26,
+      "sha256": "ffebbcc0a8d983b80c6a38724d40dde08c46187dd97401eea6efc8d64e260a4b",
+      "purpose": "Decrements the original counter at 005B44A0 and restores one when the new signed count is nonpositive."
+    },
+    {
       "name": "drawOutsideSightScanlines_4C5500",
       "address": "0x004C5500",
       "size": 298,
@@ -40571,11 +40627,39 @@
       "purpose": "preserve Door owner expiry and shared feedback cooldown, unlock through the live key state, reproduce the x87 rectangle and direction target, synchronize Quest doors, notify a reloaded shared-key holder, and delayed-delete the key"
     },
     {
-      "name": "door_collision_direction_dispatch_4E8DB8",
-      "address": "0x004E8DB8",
-      "size": 45,
-      "sha256": "c727cd195dc9ec9d0f363c609f066f8e6c99c784d9161efc7c0b297fff96c230",
-      "purpose": "five absolute targets and 25 selector bytes mapping Door directions 0, 8, 16, and 24 to four neighboring tiles and every other in-range value to the no-store default"
+      "name": "offsetDoorTileNegativeXNegativeY_4E8C81",
+      "address": "0x004E8C81",
+      "size": 8,
+      "sha256": "f31be3be48627a9a01bcdbefe440412ce88f6b8e43b3336becef9044fdcc4ca9",
+      "purpose": "Selects the neighboring tile by subtracting one from X and Y for direction 0."
+    },
+    {
+      "name": "offsetDoorTilePositiveXNegativeY_4E8C89",
+      "address": "0x004E8C89",
+      "size": 8,
+      "sha256": "d4127cacc7b20cf4585e8a60a115d26e5dff29f848a112c147098151852e6fc7",
+      "purpose": "Selects the neighboring tile by adding one to X and subtracting one from Y for direction 8."
+    },
+    {
+      "name": "offsetDoorTilePositiveXPositiveY_4E8C91",
+      "address": "0x004E8C91",
+      "size": 3,
+      "sha256": "6b3ce7e9aec4919829b25b7fa37a7201d1aa113850adf37409da1d269a486f1f",
+      "purpose": "Adds one to X and joins the path that adds one to Y for direction 16."
+    },
+    {
+      "name": "offsetDoorTileNegativeXPositiveY_4E8C94",
+      "address": "0x004E8C94",
+      "size": 1,
+      "sha256": "44bd7ae60f478fae1061e11a7739f4b94d1daf917982d33b6fc8a01a63f89c21",
+      "purpose": "Subtracts one from X before the shared addition to Y for direction 24."
+    },
+    {
+      "name": "storeDoorTileWithPositiveYOffset_4E8C95",
+      "address": "0x004E8C95",
+      "size": 9,
+      "sha256": "70d57ee07e0669bc9c0c1378f1c605e83d8b0244b96f77b9b31d3822f457368d",
+      "purpose": "Stores the adjusted X and incremented Y for the two positive-Y cases."
     },
     {
       "name": "nox_xxx_collidePickup_4E8DF0",
@@ -60513,6 +60597,13 @@
       "purpose": "enact banish, observe, idle, guard, escort, and hunt orders with the original eligibility, feedback, sound, and AI-stack mutations"
     },
     {
+      "name": "isObjectAheadOfFacingDirection_533C80",
+      "address": "0x00533C80",
+      "size": 62,
+      "sha256": "440d8d13f0ad332c59b8c4114869d46c507bd34e1810ac6360b3d686bf478677",
+      "purpose": "Returns one for a strictly positive dot product between the first object's facing vector and the displacement toward the second object."
+    },
+    {
       "name": "CalculateMonsterFacingToPoint_533CC0",
       "address": "0x00533CC0",
       "size": 57,
@@ -65884,6 +65975,13 @@
       "purpose": "Unchanged original color-light direction checkpoint: acos; gameplay precision53/chop with CRT acos temporarily selecting nearest; checked static lookup and process math-error policy boundaries are documented in the fixture."
     },
     {
+      "name": "loadCRTAcosStackArgument_566D14",
+      "address": "0x00566D14",
+      "size": 9,
+      "sha256": "43af5506d42d48e02645e4a94b5e7118c961cbb226e8da567b29d5274ed1834a",
+      "purpose": "Passes the address of the binary64 stack argument to the x87 loader before entering the shared arccosine expression."
+    },
+    {
       "name": "ComputeArcCosineFromX87Stack_566D1D",
       "address": "0x00566D1D",
       "size": 174,
@@ -66241,6 +66339,13 @@
       "size": 192,
       "sha256": "19254c50b6f16141cbd7e3955573b9ab238dfa774fa5cba5d117faa4b08b7c64",
       "purpose": "Unchanged original color-light direction checkpoint: CRT-acos-support; gameplay precision53/chop with CRT acos temporarily selecting nearest; checked static lookup and process math-error policy boundaries are documented in the fixture."
+    },
+    {
+      "name": "finishCRTAcosWithX87PrecisionStatus_56A12B",
+      "address": "0x0056A12B",
+      "size": 42,
+      "sha256": "c52b11c2f87cb280a857bc4f1442e274b39ddcfb68cb9167f941f707193e58da",
+      "purpose": "Checks the saved x87 control word and precision flag, then reports the pending precision exception or restores the saved control word before returning."
     },
     {
       "name": "HandleX87NaN_56A0AC",
@@ -76081,6 +76186,13 @@
       "direct_call_site": "0x005700C1"
     },
     {
+      "name": "resumeCRTStackCheckAfterBreakpoint_57F854",
+      "address": "0x0057F854",
+      "size": 9,
+      "sha256": "f32b9c456b2e6ca59aa7d062a20f7d82639ac7782d24c652b124d9bda9dce71a",
+      "purpose": "Restores the registers and stack frame if execution resumes after the CRT stack-check breakpoint."
+    },
+    {
       "name": "seedCRTRandom_401B10",
       "address": "0x00401B10",
       "size": 9,
@@ -76101,6 +76213,13 @@
       "sha256": "0cf62c1034885d424d7e55193bf2522bd698b317197be269b3485550dca75129",
       "purpose": "Processes the Windows startup arguments, initializes the application window, and enters the original game loop.",
       "direct_call_site": "0x0040271F"
+    },
+    {
+      "name": "returnBeforeApplicationExceptionRecovery_401F86",
+      "address": "0x00401F86",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Single RET between the application's cleanup tail branch and the exception recovery sequence."
     },
     {
       "name": "FormatCRTWidePrintfArguments_402A1B",
@@ -76211,6 +76330,27 @@
       "sha256": "a5c14b1283a0dd03991ff225d0b63ba92ce3896471ef9e9a6a4f04cea9675c76",
       "purpose": "Expands the original Format80 data used by VQA codebooks, palette data, and vector-pointer chunks.",
       "direct_call_site": "0x0055F678"
+    },
+    {
+      "name": "returnVQAExpandedByteCount_562D63",
+      "address": "0x00562D63",
+      "size": 12,
+      "sha256": "573926c025a04088ac6f192b3ad6fc0a43153bf2d3b649fb3e08d44eb8ec8588",
+      "purpose": "Subtracts the initial output address from the current output address, then jumps to the shared decoder epilogue."
+    },
+    {
+      "name": "jumpToVQAExpandedByteCount_562E16",
+      "address": "0x00562E16",
+      "size": 5,
+      "sha256": "944b0ed5412149b3220499acae65fc599737b9dfd7b1895fcace12467963800f",
+      "purpose": "Transfers to the common expanded-byte count calculation and epilogue in the Format 80 decoder."
+    },
+    {
+      "name": "restoreVQAExpansionFrame_562E1B",
+      "address": "0x00562E1B",
+      "size": 7,
+      "sha256": "9dc1b7b86f6a28a296030ee84e8156db9e97c2288f117e9c2cd4f7a799fd8556",
+      "purpose": "Restores the Format 80 decoder registers and stack frame and returns the computed output length."
     },
     {
       "name": "DecodeVQAWestwoodAudioSamples_562E30",
@@ -81730,6 +81870,13 @@
       "size": 117,
       "sha256": "fb5c0175f48cd31ea5590a7480a1284ed2606540d8d9eda8772d01a930f41513",
       "purpose": "Handles the structured exception translation frame, forwards ordinary dispatch and resumes through the saved continuation after restoring frame registers."
+    },
+    {
+      "name": "setCRTTranslatorContinueSearchResult_56670C",
+      "address": "0x0056670C",
+      "size": 3,
+      "sha256": "3894788353b339729f027861a2a06c4707e7f90a5bb9d015844f2b5cfa46f902",
+      "purpose": "Loads the continue-search return value immediately ahead of the common translator epilogue."
     },
     {
       "name": "AssignWindowsIMECandidateTextFromANSI_571810",
@@ -107405,6 +107552,22 @@
       "size": 16,
       "sha256": "7866aed2b5b5362cc8f4aea7b01aaaedaa5282ccb29c86e378d6692b2a12eb7c",
       "purpose": "Original 4 destination addresses for the player latency report mode branch at 00554256.",
+      "executable_section": true
+    },
+    {
+      "name": "doorCollisionTileDestinations_4E8DB8",
+      "address": "0x004E8DB8",
+      "size": 20,
+      "sha256": "88965b930fcecb11870356976278f6526edb8092e733f1b680627beb1181ce32",
+      "purpose": "Five branch destinations for the four neighboring door tiles and the default path.",
+      "executable_section": true
+    },
+    {
+      "name": "doorCollisionDirectionSelectors_4E8DCC",
+      "address": "0x004E8DCC",
+      "size": 25,
+      "sha256": "a322987d642741adfaf8b6215f58f7bb7612dd33bca5bec7740ae9e2b9031816",
+      "purpose": "Maps door direction 0 through 24 to the destination indices at 004E8DB8.",
       "executable_section": true
     }
   ],

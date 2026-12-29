@@ -81,8 +81,8 @@ func TestFloorArchiveFootstepsUseTheirWorld_411540(t *testing.T) {
 	check := func(world *Server, unit *server.Object, walk, run sound.ID) {
 		t.Helper()
 		world.Audio.Reset()
-		world.playPlayerFootstep_4F8460(unit, false)
-		world.playPlayerFootstep_4F8460(unit, true)
+		world.playPlayerFootstep_4F8D08(unit, false)
+		world.playPlayerFootstep_4F8D08(unit, true)
 		var events []sound.ID
 		world.Audio.EachEvent(func(ev *server.AudioEvent) { events = append(events, ev.Sound) })
 		if want := []sound.ID{run, walk}; !slices.Equal(events, want) {

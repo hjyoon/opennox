@@ -98,8 +98,8 @@ func updatePlayer_4F8100(unit *server.Object) {
 		update.SpellCastStartFrame = 0
 	}
 	s.enforcePlayerCarryCapacity_4F8420(unit)
-	if runMovement, movedThisTick, processControls := s.updatePlayerActionState_4F8100(unit); processControls {
-		s.processPlayerControls_4F8100(unit, runMovement, movedThisTick)
+	if runMovement, movedThisTick, processControls := s.updatePlayerActionState_4F847B(unit); processControls {
+		s.processPlayerControls_4F850B(unit, runMovement, movedThisTick)
 	}
 	if unit.HasEnchant(server.ENCHANT_RUN) && update.State != server.PlayerStateAttack {
 		setPlayerState_4FA020(unit, server.PlayerStateRun)
@@ -119,7 +119,7 @@ func (s *Server) questGameOverExpired_4F8169(update *server.PlayerUpdateData) bo
 		s.Frame()-eliminatedAt > s.SecToFrames(server.QuestGameOverWaitSeconds)
 }
 
-func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, movedThisTick bool) {
+func (s *Server) processPlayerControls_4F850B(unit *server.Object, runMovement, movedThisTick bool) {
 	update := unit.UpdateDataPlayer()
 	playerData := update.Player
 	orientationOnly := false

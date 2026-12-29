@@ -47805,7 +47805,7 @@
       "purpose": "the exact three NOP bytes separating player inventory strength enforcement from the inner player-update routine at 004F8460"
     },
     {
-      "name": "nox_xxx_playerUpdateInner_prefix_4F8460",
+      "name": "InitializePlayerActionUpdate_4F8460",
       "address": "0x004F8460",
       "size": 59,
       "sha256": "f484a57f17a7673a21cfd733aa9bbc51d6941297cc6c27e9be50baf3564ea272",
@@ -47819,11 +47819,11 @@
       "purpose": "the first exact decoded direct rel32 call from player update to the live custom-waypoint presence test"
     },
     {
-      "name": "nox_xxx_playerUpdateInner_4F8460_segment_01_4F84A0",
+      "name": "FinishIdleWaypointAndShieldCheck_4F84A0",
       "address": "0x004F84A0",
       "size": 150,
       "sha256": "fa4350590e64f7aed5abe0f4adfba2512f18b01918cebb67b0c6133e074e5e05",
-      "purpose": "finish state-thirteen shield recovery, reject chat and invalid shield conditions in original order, normalize idle state flags, and enter the second custom-waypoint test"
+      "purpose": "Finish the idle-state waypoint check, then check chat mode, the equipped shield, incoming missile blocking, and elapsed idle time before raising the shield."
     },
     {
       "name": "hasCurrentPlayerWaypoint_4F9A80_call_4F8536",
@@ -47833,7 +47833,7 @@
       "purpose": "the second exact decoded direct rel32 call from player update to the live custom-waypoint presence test"
     },
     {
-      "name": "nox_xxx_playerUpdateInner_4F8460_segment_02_4F853B",
+      "name": "DispatchPendingControlsAndActionAnimations_4F853B",
       "address": "0x004F853B",
       "size": 717,
       "sha256": "8c44ba89134168a8f9914ee3403c6e6cb7291dd364266f447b4668de7ed24ada",
@@ -47854,7 +47854,7 @@
       "purpose": "the exact decoded direct rel32 call from the original player state-one update path to player attack"
     },
     {
-      "name": "nox_xxx_playerUpdateInner_4F8460_segment_03_4F880D",
+      "name": "FinishPlayerAttackAndAdvanceMovementStates_4F880D",
       "address": "0x004F880D",
       "size": 1499,
       "sha256": "e672ccd7152d01be26a0fc98bf8674c9be3997ef6b9bb6bb7b764faa70ab73d2",
@@ -47868,7 +47868,7 @@
       "purpose": "the sole decoded direct rel32 call from player movement update to custom-waypoint steering"
     },
     {
-      "name": "nox_xxx_playerUpdateInner_4F8460_segment_04_4F8DED",
+      "name": "CheckWaypointAndConfusionForMovement_4F8DED",
       "address": "0x004F8DED",
       "size": 23,
       "sha256": "672b9a718132f81b95cbbd64e5732f34c42e10893143f3e2aa27d770386ce063",
@@ -47882,11 +47882,11 @@
       "purpose": "the first exact decoded direct rel32 call from player movement update to confused-direction calculation"
     },
     {
-      "name": "nox_xxx_playerUpdateInner_4F8460_segment_05_4F8E09",
+      "name": "StoreConfusedDirectionAndAdvancePlayerState_4F8E09",
       "address": "0x004F8E09",
       "size": 693,
       "sha256": "9d7fd1522a092de082792bb70d6727fdafde6e010ba7f8f1e5dd69709f953296",
-      "purpose": "accumulate movement force, emit material-specific footsteps, advance death and observer-state handling, and reach elimination status assignment"
+      "purpose": "Store the confused facing when selected, add movement force, emit walking sounds, and advance death and observer handling through the elimination status call."
     },
     {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_4F90BE",
@@ -47896,11 +47896,11 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
     },
     {
-      "name": "nox_xxx_playerUpdateInner_4F8460_segment_06_4F90C3",
+      "name": "EnterObserverAndTestAutomaticRespawn_4F90C3",
       "address": "0x004F90C3",
       "size": 329,
       "sha256": "756fda21f34e8957921266aaea1961fdac40f11800339f5cda290a36c9a16676",
-      "purpose": "complete elimination observer conversion and camera selection, then scan player controls for manual respawn before the first respawn call"
+      "purpose": "Enter observer mode and select a camera target, scan controls for manual respawn, and follow the automatic-respawn rule through its first respawn call."
     },
     {
       "name": "nox_xxx_playerRespawn_4F7EF0_call_4F920C",
@@ -47910,11 +47910,11 @@
       "purpose": "the exact first decoded direct rel32 call from the original player update path to player respawn"
     },
     {
-      "name": "nox_xxx_playerUpdateInner_4F8460_segment_07_4F9211",
+      "name": "FinishAutomaticRespawnAndStartManualRespawn_4F9211",
       "address": "0x004F9211",
       "size": 32,
       "sha256": "d6a9670b5e15e9c0abce13456d6587cc8b91393fac8f1e85af0977e196962eab",
-      "purpose": "preserve the manual-respawn early return, test server auto-respawn, and enter the automatic respawn call only when enabled"
+      "purpose": "Resume ordinary control handling after automatic respawn, or clear queued controls and start the manual respawn."
     },
     {
       "name": "nox_xxx_playerRespawn_4F7EF0_call_4F9231",
@@ -47924,11 +47924,11 @@
       "purpose": "the exact second decoded direct rel32 call from the original player update path to player respawn"
     },
     {
-      "name": "nox_xxx_playerUpdateInner_4F8460_segment_08_4F9236",
+      "name": "FinishManualRespawnAndAdvanceOtherPlayerActions_4F9236",
       "address": "0x004F9236",
       "size": 534,
       "sha256": "ccd680f9af06d2db7d25e2fe561d857df0d717dcf3a70eb0be4a2f1e89fd175d",
-      "purpose": "finish respawn and observer paths, process orientation and movement controls with spell cancellation and state changes, and gate ordinary attack input through chat and wink handling"
+      "purpose": "Return to control handling after manual respawn, advance jump and other action states, and reach the attack input check."
     },
     {
       "name": "nox_xxx_checkWinkFlags_4F7DF0_call_4F944C",
@@ -47938,7 +47938,7 @@
       "purpose": "the sole decoded direct rel32 call from Player action handling after the chat-mode gate and before ordinary attack input"
     },
     {
-      "name": "nox_xxx_playerUpdateInner_4F8460_segment_09_4F9451",
+      "name": "HandleAttackAndJumpInputAfterWinkCheck_4F9451",
       "address": "0x004F9451",
       "size": 204,
       "sha256": "3d6a7107f8d32bfb8d3f8df54a3ca160ca122b1168a5005be04669deacc9e964",
@@ -47952,7 +47952,7 @@
       "purpose": "the exact decoded direct rel32 call from the jump-input path with stamina cost 90"
     },
     {
-      "name": "nox_xxx_playerUpdateInner_4F8460_segment_10_4F9522",
+      "name": "FinishJumpAndProcessRemainingControls_4F9522",
       "address": "0x004F9522",
       "size": 1022,
       "sha256": "f85f548d7c3ac88dd4035ae935871c3eb7724105983279a12411a0b0a00030df",
@@ -94033,6 +94033,153 @@
       "size": 5419,
       "sha256": "2edbf8b54edfa8576d8f504167492e30e08c00d52519aee07beeba43b0def3cc",
       "purpose": "Processes player input, attack and ability state, stamina, direction and movement during a server tick."
+    },
+    {
+      "name": "DispatchPlayerActionState_4F847B",
+      "address": "0x004F847B",
+      "size": 19,
+      "sha256": "78bd0cd06952dada3d5f16c1d894e138a979694d006117f24b0a3c33b6d5e71c",
+      "purpose": "Read the player action byte and dispatch states zero through thirty-three, sending other values to the control queue check."
+    },
+    {
+      "name": "ProcessPlayerControls_4F850B",
+      "address": "0x004F850B",
+      "size": 31,
+      "sha256": "8af4f1e9e03f5beced435e29660a18793a86d92977b5c2c18cb4627872b50814",
+      "purpose": "Read the player slot and enter the queued control phase only if that slot has pending controls."
+    },
+    {
+      "name": "PlayerActionAnimationFrame_4F8746",
+      "address": "0x004F8746",
+      "size": 7,
+      "sha256": "6b6220bc9ed1878347772b41e8de829de3391283008ef8511351d0aff35e12bc",
+      "purpose": "Subtract the state timer from the world frame and divide the unsigned elapsed DWORD by the animation delay plus one."
+    },
+    {
+      "name": "AdvancePlayerMovement_4F8BC6",
+      "address": "0x004F8BC6",
+      "size": 989,
+      "sha256": "2b89b69f8ad38c04aa0df942f151611c12d98fb3ee33b75d4e1e4bf456349fbe",
+      "purpose": "Evaluate movement permission and inventory load, choose run and walk timing, follow waypoints or add directional force, and emit footsteps."
+    },
+    {
+      "name": "CursorBeyondRunDistance_4F8C4B",
+      "address": "0x004F8C4B",
+      "size": 61,
+      "sha256": "7c47de550212b7fddbe3e4086f75e64426d9660d5a5aa3c5cbff61aa06c70f7e",
+      "purpose": "Subtract the world position from the cursor and test the squared distance unless the player is already in the run state."
+    },
+    {
+      "name": "PlayerFootstepAnimationFrames_4F8CC2",
+      "address": "0x004F8CC2",
+      "size": 70,
+      "sha256": "f87278d315947634f78a66d89d9564136f6994d29ca30ea786a3f794a4d2c46f",
+      "purpose": "Wrap the world frame and object net code as a DWORD, divide the current and previous clocks as unsigned values, and select increasing run frames two and eight."
+    },
+    {
+      "name": "PlayRunningFootstep_4F8D08",
+      "address": "0x004F8D08",
+      "size": 168,
+      "sha256": "fec7f4ce2737beac017fedb495f24693563a554c6e072142fe4e00e047231d80",
+      "purpose": "Read the floor index and material, then enqueue the corresponding running event for the object."
+    },
+    {
+      "name": "RollRunningExertionSound_4F8DB0",
+      "address": "0x004F8DB0",
+      "size": 47,
+      "sha256": "3a72ba3419ffe6d41a0fbe4ad4918f2cdcc26078d5310937390e4e99583d6440",
+      "purpose": "Sample the inclusive range zero through one hundred and emit the running exertion event on zero or one before waypoint steering."
+    },
+    {
+      "name": "AccumulatePlayerMovementForce_4F8E10",
+      "address": "0x004F8E10",
+      "size": 43,
+      "sha256": "d972584a62d00c1679eaaee823090c28f92aadea0541af76e088285e2db28df8",
+      "purpose": "Read the next direction vector and add each speed-scaled component to the current movement force before storing it."
+    },
+    {
+      "name": "SelectWalkingFootstepFrame_4F8E57",
+      "address": "0x004F8E57",
+      "size": 96,
+      "sha256": "7089379261591f9ae3540b955f8abf9d6f7e3175cecca83aa49783867bd25303",
+      "purpose": "Compute unsigned animation remainders for the previous and current frames, then gate walk event frames three and nine on Tread Lightly and the run decision."
+    },
+    {
+      "name": "PlayWalkingFootstep_4F8EB7",
+      "address": "0x004F8EB7",
+      "size": 236,
+      "sha256": "6490b8118a71fb8c61009d0610a14539bafbe355a5e3ccbe124476cbc1f3f152",
+      "purpose": "Read the floor index and material, then enqueue the corresponding walking event before returning to control processing."
+    },
+    {
+      "name": "AdvanceDyingPlayer_4F8FA3",
+      "address": "0x004F8FA3",
+      "size": 94,
+      "sha256": "5469470e025b07750fd0558fbfc96214111759169170a894636460481aa92881",
+      "purpose": "Wait until elapsed unsigned frames exceed one second, then change to the dead action state, clear movement values, and mark the object short and overlapping."
+    },
+    {
+      "name": "DispatchClassicPlayerDeathEvents_4F9001",
+      "address": "0x004F9001",
+      "size": 77,
+      "sha256": "6434fbfdf8a7d116c2dde2ee7fd467f99eb047b4aa05d1e8cdc5033da100d0de",
+      "purpose": "Compare each current script name with the PlayerDeath prefix and reload the table and count as callbacks run."
+    },
+    {
+      "name": "AdvanceDeadPlayer_4F904E",
+      "address": "0x004F904E",
+      "size": 29,
+      "sha256": "07d6e860d4c37b16f6bc0102fea73e1bada833bb5bf79fdc142d734cb641ef63",
+      "purpose": "Test the unsigned time since the death state against half the server tick rate before evaluating respawn and elimination."
+    },
+    {
+      "name": "PlayerReachedEliminationDeathLimit_4F906B",
+      "address": "0x004F906B",
+      "size": 64,
+      "sha256": "5d37ce31550acd978724347f86165a02c54d8fa917608a540d0c10360dc24566",
+      "purpose": "Look up the signed score-limit WORD in Elimination mode and compare it with the signed player death count if the limit is positive."
+    },
+    {
+      "name": "EnterEliminationObserver_4F90AB",
+      "address": "0x004F90AB",
+      "size": 69,
+      "sha256": "675f2ece7e814a5f3a261276e267f4a2f89a00238850345c157111ef35c48788",
+      "purpose": "Select the existing observer route or set eliminated status, enter observer mode, release camera lock, and try the previous target before scanning."
+    },
+    {
+      "name": "SelectEliminationCameraTargets_4F90F0",
+      "address": "0x004F90F0",
+      "size": 80,
+      "sha256": "4929d64f88d7c6e888221f2fee3e42c24da5ffb793dbabad3ecb3f68f56cff93",
+      "purpose": "Walk the live player slots, calling camera follow for non-dead, non-observer units before querying the next slot."
+    },
+    {
+      "name": "SelectExistingObserverCameraTargets_4F9153",
+      "address": "0x004F9153",
+      "size": 80,
+      "sha256": "b82da6c0dcc0e255d4e076016210bb17bb0fcdbfb5baac8f40b8d0f4dbb71ef2",
+      "purpose": "Find eligible camera targets in live slot order after unlocking the camera of a player who was already observing."
+    },
+    {
+      "name": "ChoosePlayerRespawn_4F91A3",
+      "address": "0x004F91A3",
+      "size": 155,
+      "sha256": "7ffb66049028621ba52fd7ddf08c07bd0b4d1c084300247392917656415e87f0",
+      "purpose": "Scan online player controls for an action to clear and respawn, or check the automatic-respawn rule."
+    },
+    {
+      "name": "AdvancePlayerJump_4F923E",
+      "address": "0x004F923E",
+      "size": 166,
+      "sha256": "c6736428a9468a5f42dbaef34ce9b1ee509783429bcf253afd1c1072b23892ca",
+      "purpose": "Divide the elapsed DWORD by the animation period, check live harpoons before setting movement force, then use a signed frame comparison to finish the jump."
+    },
+    {
+      "name": "SetPlayerJumpMovementForce_4F9290",
+      "address": "0x004F9290",
+      "size": 35,
+      "sha256": "033bfc312c4cb10f6efe1472ce883ab069b04fea8317271d05736ed0ecabec47",
+      "purpose": "Double movement speed and overwrite both binary32 movement force components from the current facing vector."
     },
     {
       "name": "ExecutePlayerAbility_4FBB70",

@@ -8,14 +8,15 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
-// updatePlayerActionState_4F8100 is the action-state portion of the original
-// inner update at GAME.EXE 004F8460, PE32 offset 0x0F8460. The caller processes
-// queued controls only when the state permits it.
-func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovement, movedThisTick, processControls bool) {
+// updatePlayerActionState_4F847B starts at the state dispatch in the original
+// inner update at 004F8460. The caller processes queued controls only when
+// the state permits it.
+func (s *Server) updatePlayerActionState_4F847B(unit *server.Object) (runMovement, movedThisTick, processControls bool) {
 	update := unit.UpdateDataPlayer()
 	switch update.State {
 	case server.PlayerStateWalk, server.PlayerStateRun:
@@ -179,10 +180,9 @@ func (s *Server) advancePlayerMovement_4F8BC6(unit *server.Object, update *serve
 		runMovement = true
 		unit.MovementSpeed *= 2
 		frameCount, frameDelay := s.PlayerAnimFrames(server.PlayerAnimRun)
-		runAnimationClock := int(unit.NetCode) + int(noxServer.Frame())
-		runFrame := runAnimationClock / (frameDelay + 1) % frameCount
-		if !(runFrame <= ((runAnimationClock-1)/(frameDelay+1)%frameCount) || runFrame != 2 && runFrame != 8) {
-			s.playPlayerFootstep_4F8460(unit, true)
+		currentFrame, previousFrame := s.playerFootstepAnimationFrames_4F8CC2(unit.NetCode, frameDelay, frameCount)
+		if currentFrame > previousFrame && (currentFrame == 2 || currentFrame == 8) {
+			s.playPlayerFootstep_4F8D08(unit, true)
 		}
 		if s.Rand.Logic.IntClamp(0, 100) <= 1 {
 			s.Audio.EventObj(sound.SoundHumanMaleExertionLight, unit, 0, 0)
@@ -192,22 +192,41 @@ func (s *Server) advancePlayerMovement_4F8BC6(unit *server.Object, update *serve
 		if unit.HasEnchant(server.ENCHANT_CONFUSED) {
 			unit.NextFacingDirection = s.PlayerConfusedDirection4F7A40(unit)
 		}
-		// update force based on direction, speed, etc
-		unit.MovementForce = unit.MovementForce.Add(unit.NextFacingDirection.Vec().Mul(unit.MovementSpeed))
+		accumulatePlayerMovementForce_4F8E10(unit)
 	}
 	if update.State == server.PlayerStateWalk {
 		frameCount, frameDelay := s.PlayerAnimFrames(server.PlayerAnimWalk)
-		walkAnimationClock := int(unit.NetCode) + int(noxServer.Frame())
-		previousWalkFrame := (walkAnimationClock - 1) / (frameDelay + 1) % frameCount
-		walkFrame := walkAnimationClock / (frameDelay + 1) % frameCount
-		if (!s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityTreadLightly) || runMovement) && walkFrame != previousWalkFrame && (walkFrame == 3 || walkFrame == 9) {
-			s.playPlayerFootstep_4F8460(unit, false)
+		currentFrame, previousFrame := s.playerFootstepAnimationFrames_4F8CC2(unit.NetCode, frameDelay, frameCount)
+		if (!s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityTreadLightly) || runMovement) && currentFrame != previousFrame && (currentFrame == 3 || currentFrame == 9) {
+			s.playPlayerFootstep_4F8D08(unit, false)
 		}
 	}
 	return runMovement, movedThisTick
 }
 
-func (s *Server) playPlayerFootstep_4F8460(unit *server.Object, running bool) {
+// playerFootstepAnimationFrames_4F8CC2 uses the unsigned DWORD clock in the
+// run and walk branches at 004F8CC2 and 004F8E57.
+func (s *Server) playerFootstepAnimationFrames_4F8CC2(netCode uint32, frameDelay, frameCount int) (current, previous uint32) {
+	clock := s.Frame() + netCode
+	period := uint32(frameDelay) + 1
+	count := uint32(frameCount)
+	return clock / period % count, (clock - 1) / period % count
+}
+
+// accumulatePlayerMovementForce_4F8E10 adds the scaled direction on the x87
+// stack before storing each component as binary32.
+func accumulatePlayerMovementForce_4F8E10(unit *server.Object) {
+	direction := unit.NextFacingDirection.Vec()
+	speed := float64(unit.MovementSpeed)
+	unit.MovementForce = types.Ptf(
+		legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(direction.X)*speed, float64(unit.MovementForce.X))),
+		legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(direction.Y)*speed, float64(unit.MovementForce.Y))),
+	)
+}
+
+// playPlayerFootstep_4F8D08 shares the tile handling of the run branch and
+// the walk branch at 004F8EB7.
+func (s *Server) playPlayerFootstep_4F8D08(unit *server.Object, running bool) {
 	tiles := s.FloorTiles.Active()
 	tileIndex := legacy.FloorTileAtPointInWorld_411160(s.Server, unit.Pos())
 	if tileIndex < 0 || tileIndex >= len(tiles) {
@@ -333,7 +352,7 @@ func (s *Server) advancePlayerJump_4F923E(unit *server.Object) {
 		}
 	}
 	if !harpooned {
-		unit.MovementForce = unit.FacingDirection.Vec().Mul(2 * unit.MovementSpeed)
+		setPlayerJumpMovementForce_4F9290(unit)
 	}
 	// GAME.EXE 004F92B7 compares the full quotient as a signed DWORD.
 	if int32(jumpFrame) >= int32(frameCount) {
@@ -341,4 +360,15 @@ func (s *Server) advancePlayerJump_4F923E(unit *server.Object) {
 		unit.ObjFlags &^= object.FlagAirborne
 		unit.StateFrame = s.Frame()
 	}
+}
+
+// setPlayerJumpMovementForce_4F9290 doubles the speed before multiplying each
+// facing component and storing it with the original x87 rounding mode.
+func setPlayerJumpMovementForce_4F9290(unit *server.Object) {
+	direction := unit.FacingDirection.Vec()
+	speed := 2 * float64(unit.MovementSpeed)
+	unit.MovementForce = types.Ptf(
+		legacycrt.Float32TowardZero(float64(direction.X)*speed),
+		legacycrt.Float32TowardZero(float64(direction.Y)*speed),
+	)
 }

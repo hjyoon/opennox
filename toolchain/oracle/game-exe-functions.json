@@ -37242,6 +37242,13 @@
       "purpose": "Exit the old map, load the selected map, reposition players and validate objective markers, apply map setup records, restore saved state and migrating monsters, and start the new round."
     },
     {
+      "name": "QuestWarpCutoffReached_4D2075",
+      "address": "0x004D2075",
+      "size": 13,
+      "sha256": "706f6702add6e14edbed2062338236ae4b967e643bdf8fc5bd931bbe0d282297",
+      "purpose": "Compare the Quest stage with the converted cutoff low DWORD as unsigned and disable the warp when the cutoff is reached."
+    },
+    {
       "name": "LoadSelectedServerMap_4D1943",
       "address": "0x004D1943",
       "size": 297,
@@ -38467,6 +38474,83 @@
       "sha256": "959235d6a914dc6eda2a86a79cf14cee7f9fbeae2d1d400b1d12c1ef92276047",
       "purpose": "Initializes the server's Quest game settings, stage rules and map tracking state.",
       "direct_call_site": "0x004CFA79"
+    },
+    {
+      "name": "SetQuestGameModeAndInitialStage_4D6C77",
+      "address": "0x004D6C77",
+      "size": 47,
+      "sha256": "5523be6cd360c52b9740416f8355da689019b9f2e133a1c5451e53aba4097640",
+      "purpose": "Clear the previous mode flags, enable Quest, and reset the stage unless Solo Quest supplies its starting stage."
+    },
+    {
+      "name": "ClearQuestParticipationForAllPlayers_4D6CD7",
+      "address": "0x004D6CD7",
+      "size": 31,
+      "sha256": "aefd4cdc39ae748cb48140c3f2e8f4ec75c6462e7abf4a1e5c04b05dabe560a2",
+      "purpose": "Reset the participation field for every live player unit before doing roster eligibility checks."
+    },
+    {
+      "name": "PrepareQuestParticipant_4D6D06",
+      "address": "0x004D6D06",
+      "size": 132,
+      "sha256": "98918cfeac45f7f279f5461413378c4995806f97b2772b2dd010e3331d32550a",
+      "purpose": "Reset the player's stats, compute participation, notify other players when eligible, initialize the unit, and remove its gold before processing inventory."
+    },
+    {
+      "name": "CheckQuestJoinAndStoreParticipation_4D6D42",
+      "address": "0x004D6D42",
+      "size": 17,
+      "sha256": "364ff95809027e7832b4d16c1f34a0bbdf49d461acd6e23d50eee641696620f2",
+      "purpose": "Call the Quest admission predicate and reload the player from the retained update record before storing the result."
+    },
+    {
+      "name": "ReportEligibleQuestParticipant_4D6D53",
+      "address": "0x004D6D53",
+      "size": 29,
+      "sha256": "fbc50e168b44c5683b0335022819dfb315cd60d0fc7cc694e17799122c4c9df5",
+      "purpose": "Reload the player's participation flag and broadcast its status when the flag is one."
+    },
+    {
+      "name": "PruneQuestStartInventory_4D6D8A",
+      "address": "0x004D6D8A",
+      "size": 83,
+      "sha256": "a5dca5f04c6e7daca1a0de64896bea38e89b5369c1780f943a4a1542f16091ed",
+      "purpose": "Read the next inventory link before deleting long swords, staffs, and armor without one of the retained equipment bits."
+    },
+    {
+      "name": "GiveQuestStartingWeapon_4D6DDD",
+      "address": "0x004D6DDD",
+      "size": 131,
+      "sha256": "7504d49406ec7980db420f204e65d8aaba62dfe3f30c2841e5e76a66fdb61866",
+      "purpose": "Read the class and give warriors a sword, wizards a Sulphorous Flare Wand, and conjurers a bow."
+    },
+    {
+      "name": "AddQuestWandReplenishment_4D6E0D",
+      "address": "0x004D6E0D",
+      "size": 60,
+      "sha256": "d8b4f79817a08638bb180a839ff579ae49d6937c7a580e9e47da6b2257e794c2",
+      "purpose": "Look up Replenishment1 and set the third modifier pointer of the starting wizard wand."
+    },
+    {
+      "name": "ObserveWhenQuestParticipationIsZero_4D6E60",
+      "address": "0x004D6E60",
+      "size": 25,
+      "sha256": "93c9cc5df5b90154fee062a562023a582da415a0b791671be20ad7ea6e2580e4",
+      "purpose": "Reload the player record and switch its unit into observer mode when participation is zero."
+    },
+    {
+      "name": "CreateQuestTeam_4D6E8C",
+      "address": "0x004D6E8C",
+      "size": 132,
+      "sha256": "2bdcf8352ebf9cd5277955e1c96dc1e75d1a755a8136a17b77f9c69c7ecfd473",
+      "purpose": "Reset active teams, create and publish one orange team, then attach each live player's unit when participation is one."
+    },
+    {
+      "name": "AttachEligibleQuestPlayersToTeam_4D6ED7",
+      "address": "0x004D6ED7",
+      "size": 57,
+      "sha256": "1881558827248af53bcdbc987cf41df7e4299800c62d4a7c21ede7225fcea9d3",
+      "purpose": "Read each active unit's current participation value, attach eligible objects to the published Quest team, and then query the next unit."
     },
     {
       "name": "nox_xxx_unitInitPlayer_4EFE80_call_4D6D72",

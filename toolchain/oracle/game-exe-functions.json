@@ -11157,6 +11157,14 @@
       "direct_call_site": "0x0043CE9C"
     },
     {
+      "name": "RequestLocalPlayerFullTimestamp_43CFA0",
+      "address": "0x0043CFA0",
+      "size": 46,
+      "sha256": "da4bec180873e15bb4f5ec6715b090ee9b8c4531cf270011f5357306053cc3d0",
+      "purpose": "Sets the local player's full timestamp status and queues the one-byte request when a local player exists.",
+      "tail_jump_site": "0x0043CF8D"
+    },
+    {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_43CFAD",
       "address": "0x0043CFAD",
       "size": 5,
@@ -14973,6 +14981,14 @@
       "sha256": "992d29b1f714e807b6ada2058678fb87859b06009cacc547d3414ebea23ffb67",
       "purpose": "Destroy the briefing window and release its drawables and other briefing screen state.",
       "direct_call_site": "0x00473895"
+    },
+    {
+      "name": "ReleaseBriefingPreviewDrawables_450620",
+      "address": "0x00450620",
+      "size": 299,
+      "sha256": "a6a46327692f3459dab70d8f2976eab73a8f8a89506d91100c183572660f162c",
+      "purpose": "Clears the briefing preview state and releases the twelve drawable slots in their original order.",
+      "tail_jump_site": "0x00450610"
     },
     {
       "name": "FreeQuestSoulGatePreview_450632",
@@ -22451,6 +22467,14 @@
       "sha256": "e3ccda09ab60893eb1995b5e3db1e6f9cd3787cd11130c9d176523c492bd9452",
       "purpose": "Loads the clothing palette and initializes the name, equipment and color swatches from the selection state.",
       "direct_call_site": "0x004A5D8C"
+    },
+    {
+      "name": "PopulateCharacterNameAndSwatches_4A60D0",
+      "address": "0x004A60D0",
+      "size": 264,
+      "sha256": "02ad9a6004af6d4e425358304744d1af038fc25d9773e2b1c7b68565691a60f5",
+      "purpose": "Copies the profile name to the entry control and updates five palette swatches and five customization controls.",
+      "tail_jump_site": "0x004A60C6"
     },
     {
       "name": "MatchCharacterColorSwatch_4A61E0",
@@ -69897,6 +69921,14 @@
       "size": 26,
       "sha256": "246727ab946e76c3aa26240112deea0cc6059a8ac789687d1c58f874647c7458",
       "purpose": "Passes the shared stream record at 0x0083A1F0 to the zeroing constructor through the static initializer thunk. The original CRT array stores this entry at 0x00587004."
+    },
+    {
+      "name": "ClearGlobalVQAStreamRecord_5569A0",
+      "address": "0x005569A0",
+      "size": 10,
+      "sha256": "8e30123f71c2c2583874b35dc5d5fd22e1a2642567c9e25431e3c32d23545fad",
+      "purpose": "Loads the 88-byte global stream record as the receiver and tail-calls the stream record initializer.",
+      "tail_jump_site": "0x00556990"
     },
     {
       "name": "ClearVQASharedDisplayBinding_5569F0",

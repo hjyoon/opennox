@@ -152,19 +152,25 @@ func initializeColorSelectionControls_4A5E90() int32 {
 	colorSelectName = colorSelectRoot.ChildByID(751)
 	result := int32(legacyWords.colorSelectionUseDefaults_5B0D7C)
 	if result == 0 {
-		base := colorSelectProfile.C()
-		colorSelectName.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventEntrySetText, base, 0))
-		for i, off := range [...]int{71, 68, 74, 77, 80} {
-			group := int32(1)
-			if i == 0 {
-				group = 2
-			}
-			matchCharacterColorSwatch_4A61E0(colorSelectSwatches[i], group, (*[3]byte)(unsafe.Add(base, off)))
+		return populateCharacterNameAndSwatches_4A60D0()
+	}
+	return result
+}
+
+func populateCharacterNameAndSwatches_4A60D0() int32 {
+	base := colorSelectProfile.C()
+	colorSelectName.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventEntrySetText, base, 0))
+	for i, off := range [...]int{71, 68, 74, 77, 80} {
+		group := int32(1)
+		if i == 0 {
+			group = 2
 		}
-		for i := 5; i < len(colorSelectSwatches); i++ {
-			result = int32(uint32(*(*byte)(unsafe.Add(base, 78+i))) << 16)
-			setColorSelectionPacked(colorSelectSwatches[i], uint32(result))
-		}
+		matchCharacterColorSwatch_4A61E0(colorSelectSwatches[i], group, (*[3]byte)(unsafe.Add(base, off)))
+	}
+	var result int32
+	for i := 5; i < len(colorSelectSwatches); i++ {
+		result = int32(uint32(*(*byte)(unsafe.Add(base, 78+i))) << 16)
+		setColorSelectionPacked(colorSelectSwatches[i], uint32(result))
 	}
 	return result
 }

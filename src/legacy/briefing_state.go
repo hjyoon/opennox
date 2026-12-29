@@ -53,6 +53,10 @@ func closeClientBriefingScreen(deleteDrawable func(*client.Drawable) int32) int3
 		state.outer, state.panel = nil, nil
 	}
 	state.active = 0
+	return state.releaseBriefingPreviewDrawables_450620(deleteDrawable)
+}
+
+func (state *briefingStateNative) releaseBriefingPreviewDrawables_450620(deleteDrawable func(*client.Drawable) int32) int32 {
 	state.textSlot = 0
 	state.previewFont = nil
 	var result int32

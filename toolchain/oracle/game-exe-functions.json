@@ -39445,6 +39445,20 @@
       "purpose": "Decode records at the matching simulation frame and dispatch packet, map-start, console and exit opcodes. The dispatch table begins at 004D3850."
     },
     {
+      "name": "ReadReplayConsoleCommandBody_4D36B3",
+      "address": "0x004D36B3",
+      "size": 66,
+      "sha256": "7928a5711b76b6eb5814cc8b4469976cc6ff514301a9c4dd214ed15f653cd8f7",
+      "purpose": "Reads a recorded count of UTF-16 code units, consumes the console command body and passes the resulting text to the console dispatcher."
+    },
+    {
+      "name": "ReadReplayMapStartFilenameAndVersion_4D36FE",
+      "address": "0x004D36FE",
+      "size": 176,
+      "sha256": "22f819c4223bdf794118d5e5a2c589b7d8403fefbea860ca58b79caccce8453b",
+      "purpose": "Reads the map filename and version, publishes the filename and checks the recorded version family before reading the next replay header."
+    },
+    {
       "name": "dispatchReplayFrame_4D359E",
       "address": "0x004D359E",
       "size": 166,
@@ -76358,6 +76372,13 @@
       "purpose": "Flushes existing peer traffic, sends and flushes a server-close notice, decrements the owning listener's open-peer counter, and releases the peer stream."
     },
     {
+      "name": "FlushStagedTrafficAndSendServerCloseNotice_554627",
+      "address": "0x00554627",
+      "size": 31,
+      "sha256": "95a313c300ffe7c18b3f63444fe9699deeafe66758dc1165193499f69e310059",
+      "purpose": "Flushes the selected peer, queues the one-byte server close notice and flushes the notice before peer cleanup."
+    },
+    {
       "name": "closeListeningGameSocket_5546A0",
       "address": "0x005546A0",
       "size": 77,
@@ -76610,6 +76631,13 @@
       "purpose": "Processes the legacy stream datagram, walks its bounded message dispatch and stages replies or receiver notifications."
     },
     {
+      "name": "DrawLegacyStreamKeyForJoin_553B3F",
+      "address": "0x00553B3F",
+      "size": 5,
+      "sha256": "bd36f2055328d8ae767cffb28e9508e6651ee37391ff8ef595ea5c48981eaf7b",
+      "purpose": "Calls the existing game logic random routine to obtain the transport key during a successful legacy connection handshake."
+    },
+    {
       "name": "processClientPing_553359",
       "address": "0x00553359",
       "size": 104,
@@ -76678,6 +76706,20 @@
       "size": 1148,
       "sha256": "c65641bf160fb8b64e5eb29a4d9d79919dd9c1617af0ad6de3016e385c9e2e08",
       "purpose": "Handles password, PONG and normal join branches. The initial reply stages the request sequence and a PONG reply inherits its sockaddr header."
+    },
+    {
+      "name": "CompareConfiguredJoinPassword_55354E",
+      "address": "0x0055354E",
+      "size": 58,
+      "sha256": "990ba1b80b0f1fc0e0a4f36de95c6374b96eddc02ebfce83c044824a34b677ba",
+      "purpose": "Compares the received wide-string password with the configured password and routes a successful comparison to the next configured join step."
+    },
+    {
+      "name": "StartClientJoinLatencyProbe_553942",
+      "address": "0x00553942",
+      "size": 111,
+      "sha256": "4f86ce8d2e904cef8eda206098c85d94b6018a38a9ac27b03d85cf9ad5ae5b7b",
+      "purpose": "Reserves a join ping record, clears its sample counters, saves the sender address and writes the first ping."
     },
     {
       "name": "processLegacyServerCloseBranch_553C6D",

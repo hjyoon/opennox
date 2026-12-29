@@ -861,7 +861,7 @@ func (st *noxWorldNativeState) resumeAfterPlayerSelection() {
 	} else {
 		st.clearSelection()
 	}
-	noxServer.SetUpdateFunc2(noxWorldPoll)
+	noxServer.SetMainLoopCallback_43DE40(noxWorldPoll)
 	setMainMenuLoadingTextHidden_4A24C0(true)
 	setOptionsBackEnabled_4A1BE0(0)
 	gui.FocusMainBg()
@@ -1085,7 +1085,7 @@ func closeNoxWorldNativeState() {
 		}
 	}
 	noxWorldNative = nil
-	noxServer.SetUpdateFunc2(nil)
+	noxServer.SetMainLoopCallback_43DE40(nil)
 }
 
 func destroyServerBrowserWindow_69B518() {
@@ -1285,7 +1285,7 @@ func showServerBrowser_4379F0() int {
 	st.startSlideIn()
 	noxClient.Nox_client_setCursorType(gui.CursorSelect)
 	legacy.ShowPendingWOLDisconnectNotice_43806B()
-	noxServer.SetUpdateFunc2(noxWorldPoll)
+	noxServer.SetMainLoopCallback_43DE40(noxWorldPoll)
 	restoreModalDialog_44A4B0()
 	// GAME.EXE 4379F0 handles request 1 by entering create mode, setting
 	// Quest mode, and clicking map region (408, 239). The native host path
@@ -1526,7 +1526,7 @@ func openLobbyDiscoverySocket_554B40(port int) error {
 		return err
 	}
 	lobbyBroadcast = conn
-	noxClient.SetDrawFunc(clientWaitForLobbyResults)
+	noxClient.SetClientIdleDrawCallback_43DE20(clientWaitForLobbyResults)
 	return nil
 }
 
@@ -1534,7 +1534,7 @@ func stopLobbyDiscovery_554D10() int {
 	if lobbyBroadcast != nil {
 		_ = lobbyBroadcast.Close()
 		lobbyBroadcast = nil
-		noxClient.SetDrawFunc(nil)
+		noxClient.SetClientIdleDrawCallback_43DE20(nil)
 	}
 	return 0
 }

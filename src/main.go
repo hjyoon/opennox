@@ -270,8 +270,8 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	noxServer.SetInitialFrame()
 	noxServer.ResetFrameClock_416D40()
 	noxServer.SetUpdateFunc(nil)
-	noxClient.SetDrawFunc(nil)
-	noxServer.SetUpdateFunc2(nil)
+	noxClient.SetClientIdleDrawCallback_43DE20(nil)
+	noxServer.SetMainLoopCallback_43DE40(nil)
 	noxflags.SetGame(noxflags.GameModeArena)
 	if options.noFrameLimit {
 		useFrameLimit = false

@@ -221,7 +221,7 @@ type Server struct {
 	http      httpService
 	nat       natService
 
-	updateFunc2 func() bool
+	mainLoopCallback_69BA9C func() bool
 
 	// CurrentMapFilename_409B30 supplies the full filename for map transfers.
 	CurrentMapFilename_409B30 func() string
@@ -333,8 +333,14 @@ func (s *Server) SetUpdateFunc(handler func() bool) {
 	s.SetGameTickHandler_43DDF0(handler)
 }
 
-func (s *Server) SetUpdateFunc2(fnc func() bool) {
-	s.updateFunc2 = fnc
+// SetMainLoopCallback_43DE40 sets the lobby or stream callback at 0069BA9C.
+func (s *Server) SetMainLoopCallback_43DE40(callback func() bool) {
+	s.mainLoopCallback_69BA9C = callback
+}
+
+// SetUpdateFunc2 is the existing Go entry point for installing this callback.
+func (s *Server) SetUpdateFunc2(callback func() bool) {
+	s.SetMainLoopCallback_43DE40(callback)
 }
 
 func (s *Server) Update() bool {
@@ -347,14 +353,15 @@ func (s *Server) Update() bool {
 	return true
 }
 
+// RunMainLoopCallback_43E37B dispatches after the client draw stage. A nil
+// callback has the same return value as the original idle function 0043DE10.
+func (s *Server) RunMainLoopCallback_43E37B() bool {
+	return s.mainLoopCallback_69BA9C == nil || s.mainLoopCallback_69BA9C()
+}
+
+// Update2 is the existing Go entry point for running the main loop callback.
 func (s *Server) Update2() bool {
-	if s.updateFunc2 == nil {
-		return true
-	}
-	if !s.updateFunc2() {
-		return false
-	}
-	return true
+	return s.RunMainLoopCallback_43E37B()
 }
 
 func (s *Server) QueueInLoop(ctx context.Context, fnc func()) {

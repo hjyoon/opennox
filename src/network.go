@@ -246,7 +246,7 @@ func (s *Server) openGameListener_4DEBC0(ctx context.Context, port int) error {
 		CheckPass: s.checkJoinPassword_55354E,
 	}
 	s.NetStr.KeyRand = s.generateStreamKey_553B3F
-	s.SetUpdateFunc2(s.checkJoinPingLimits_5521A0)
+	s.SetMainLoopCallback_43DE40(s.checkJoinPingLimits_5521A0)
 	return s.Listen(ctx, options)
 }
 

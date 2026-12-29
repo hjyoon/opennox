@@ -11139,18 +11139,18 @@
       "direct_call_site": "0x00440FFC"
     },
     {
-      "name": "setGameTickHandler_43DDF0",
+      "name": "SetGameTickHandler_43DDF0",
       "address": "0x0043DDF0",
       "size": 29,
       "sha256": "b6284cdaf00a84967f7ad904db32c2b9cbf3b634b672c92bb8ddb049ac386e68",
       "purpose": "Install the tick callback, using the successful idle handler for a null input."
     },
     {
-      "name": "idleGameTickHandler_43DE10",
+      "name": "ReturnSuccessForIdleFrameCallback_43DE10",
       "address": "0x0043DE10",
       "size": 6,
       "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
-      "purpose": "Default game tick returns success."
+      "purpose": "Returns one as the shared no-op for the tick, idle draw and game loop service callbacks."
     },
     {
       "name": "SetClientIdleDrawCallback_43DE20",
@@ -91601,6 +91601,104 @@
       "size": 5,
       "sha256": "4883508ea13dd12019b0a74054aab7f9dac353a3d29e7cdc88fa819aa7abd70c",
       "purpose": "Jumps to the fixed-bank slot allocation loop after the original hook."
+    },
+    {
+      "name": "InstallDefaultFrameCallbacksAtStartup_401134",
+      "address": "0x00401134",
+      "size": 18,
+      "sha256": "2350df3b35dc6faeb5ef5e5ebce6f28489f203ae49f20a82e207bf7cbe6b8322",
+      "purpose": "Passes the zero in EBP to the game tick, idle draw and game loop service setters in that order."
+    },
+    {
+      "name": "StoreGameTickCallbackArgument_43DDF6",
+      "address": "0x0043DDF6",
+      "size": 5,
+      "sha256": "4e431115d85e31106537c86f7b684463ed539ff2ceb31d5d2cd6e02ea6518966",
+      "purpose": "Publishes the supplied first argument in the 0069BA98 game tick slot."
+    },
+    {
+      "name": "InstallDefaultGameTickCallback_43DDFD",
+      "address": "0x0043DDFD",
+      "size": 10,
+      "sha256": "2ba555bdb56c6dbde2cb2caf89b0c0d30bf8124c7013a3919b5a2207c68ac00a",
+      "purpose": "Substitutes the successful idle callback when the game tick argument is null."
+    },
+    {
+      "name": "StoreClientIdleDrawCallbackArgument_43DE26",
+      "address": "0x0043DE26",
+      "size": 5,
+      "sha256": "df2d60645145fe7c8bfead5081806473cb1d8ce064c637edb263ac03fa6b74ba",
+      "purpose": "Publishes the supplied first argument in the 0069BAA0 client idle draw slot."
+    },
+    {
+      "name": "InstallDefaultClientIdleDrawCallback_43DE2D",
+      "address": "0x0043DE2D",
+      "size": 10,
+      "sha256": "0b89dcd514371ed36a00c6017e5fe27f74032418a73eb0269d35035d3a0d4679",
+      "purpose": "Substitutes the successful idle callback when the client idle draw argument is null."
+    },
+    {
+      "name": "StoreMainLoopCallbackArgument_43DE46",
+      "address": "0x0043DE46",
+      "size": 5,
+      "sha256": "a3f8799aa5fc89885ee1d4ad90e251d5c30270d997fd8f06dc6adec8fc1402e3",
+      "purpose": "Publishes the supplied first argument in the 0069BA9C game loop service slot."
+    },
+    {
+      "name": "InstallDefaultMainLoopCallback_43DE4D",
+      "address": "0x0043DE4D",
+      "size": 10,
+      "sha256": "f2671cdbd697597f872c290306b55d75a3c954b72888924ee85a471d3ffef5c5",
+      "purpose": "Substitutes the successful idle callback when the game loop service argument is null."
+    },
+    {
+      "name": "RunGameTickCallback_43E30C",
+      "address": "0x0043E30C",
+      "size": 14,
+      "sha256": "9c8fb2b243cbf2ae6ed55e0c26d1b81840e5af175ee7d1ca8660be6b3e8ea906",
+      "purpose": "Reads the live game tick slot and exits the current loop phase if its callback returns zero."
+    },
+    {
+      "name": "UpdateCursorAndReadBufferedKeys_43E333",
+      "address": "0x0043E333",
+      "size": 21,
+      "sha256": "fa689a9e92b73462ce4750360abd316f3d94347ba3c67fec9b20dc94e318fc20",
+      "purpose": "Updates cursor dispatch and reads the first buffered key after the game tick callback succeeds."
+    },
+    {
+      "name": "DispatchBufferedKeyEvents_43E348",
+      "address": "0x0043E348",
+      "size": 27,
+      "sha256": "53c9d7b0af78acef74649749e49981b1785042c61cd4447d483594356851f8c4",
+      "purpose": "Dispatches each buffered eight-byte key event until the terminating zero type."
+    },
+    {
+      "name": "RunClientIdleDrawCallback_43E363",
+      "address": "0x0043E363",
+      "size": 14,
+      "sha256": "4475a5179fc91f963ff4b53feb1698a58970f829142d70f0c73b7f386bf2b6a4",
+      "purpose": "Reads the live client idle draw slot after cursor and keyboard dispatch, and exits the phase on zero."
+    },
+    {
+      "name": "ClearFrameCallbackActiveBeforeLoopService_43E371",
+      "address": "0x0043E371",
+      "size": 10,
+      "sha256": "80c30b59072be507141975dd62e9cdeb02509fd1f9a16c8919a9f8511640ef47",
+      "purpose": "Clears the frame callback active flag after client drawing succeeds."
+    },
+    {
+      "name": "RunMainLoopCallback_43E37B",
+      "address": "0x0043E37B",
+      "size": 14,
+      "sha256": "ce6890c76b4fc1cb7bf60213ed46285d938dc250edec39d6a7378b60099488c3",
+      "purpose": "Reads the live game loop service slot after client drawing and exits the loop phase on zero."
+    },
+    {
+      "name": "ReturnMenuOrHostLoopFlag_43E898",
+      "address": "0x0043E898",
+      "size": 13,
+      "sha256": "437839b4c7a53867c95b019a54b8099c6df4ed8db7902645a180b64793113064",
+      "purpose": "Returns the shared menu or host continuation word after a loop phase stops and restores the saved registers."
     }
   ],
   "data": [

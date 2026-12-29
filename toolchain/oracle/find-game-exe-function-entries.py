@@ -863,6 +863,22 @@ REVIEWED_RENDERER_WRITE_SLOTS = (
     0x5ACD3C, 0x5ACD40, 0x973F1C, 0x973F54, SPRITE_PIXEL_READER_SLOT,
     0x973F60, 0x973F84, 0x973F8C, 0x975D48,
 )
+GAME_LOOP_IDLE_CALLBACK = 0x43DE10
+GAME_LOOP_CALLBACK_EXIT = 0x43E898
+GAME_LOOP_CALLBACKS = {
+    0x43DDF0: ("game_tick_callbacks", 0x69BA98, 0x43E30C),
+    0x43DE20: ("client_idle_draw_callbacks", 0x69BAA0, 0x43E363),
+    0x43DE40: ("main_loop_callbacks", 0x69BA9C, 0x43E37B),
+}
+# The original startup reaches these PUSH EBP instructions with EBP zero on
+# every incoming edge. Other paths in the same routine use EBP for argv.
+GAME_LOOP_STARTUP_WINDOW = (
+    0x401070, 0x401B06, "c80c3f3611197b16f2efdeb7c3146a04211e7cad23a3a1c35e73dc7999755178",
+)
+GAME_LOOP_STARTUP_ZERO_PUSHES = {
+    0x401135: 0x401134, 0x40113B: 0x40113A, 0x401141: 0x401140,
+    0x401881: 0x401880, 0x4018FF: 0x4018FE,
+}
 REVIEWED_ABSOLUTE_WRITE_SPANS = (
     (PLATFORM_CLOCK_SLOT, 4), (ADVANCED_SERVER_TAB_SLOT, 4),
     (ADVANCED_SERVER_REFRESH_TABLE, 4 * len(ADVANCED_SERVER_REFRESH_TARGETS)),
@@ -886,9 +902,7 @@ FUNCTION_POINTER_ARGUMENTS = {
     0x410640: ("map_wall_callbacks", 0),
     0x426600: ("hash_table_visitor_callbacks", 1),
     0x42EBB0: ("focus_callbacks", 1),
-    0x43DDF0: ("game_tick_callbacks", 0),
-    0x43DE20: ("client_idle_draw_callbacks", 0),
-    0x43DE40: ("main_loop_callbacks", 0),
+    **{setter: (source, 0) for setter, (source, _, _) in GAME_LOOP_CALLBACKS.items()},
     0x44DAB0: ("screen_fade_callbacks", 2),
     0x44DB30: ("screen_fade_callbacks", 2),
     0x46C3E0: ("window_constructor_callbacks", 6),
@@ -1737,6 +1751,7 @@ class EntrySearch:
         self.resolved_register_branches = set()
         self.raster_register_call_slots = {}
         self.renderer_call_slot_observations = defaultdict(set)
+        self.game_loop_argument_pushes = defaultdict(set)
         self.reviewed_absolute_writes = defaultdict(set)
         self.reviewed_call_targets = {kind: {} for kind, *_ in REVIEWED_CALLBACK_CHOICES.values()}
         self.drawable_update_installations = {}
@@ -1917,17 +1932,19 @@ class EntrySearch:
             if push is not None:
                 self.add_entry(immediate(push), source, push.address)
 
-    def add_function_pointer_argument(self, start, site, source, argument, previous, branch_targets):
+    def add_function_pointer_argument(self, start, site, source, argument, previous, branch_targets, *, allow_imm8=False):
         # The light-grid caller keeps its rectangle above the saved
         # registers and outgoing arguments in a 0x24-byte frame.
         frame_local_size = 0
         if (start, site) == (0x468F80, 0x46912B) and self.image.read(start, 6) == bytes.fromhex("55 8B EC 83 EC 24"):
             frame_local_size = 0x24
-        push = immediate_callback_push(argument, site, previous, branch_targets, self.mapped_data, frame_local_size)
+        push = immediate_callback_push(argument, site, previous, branch_targets, self.mapped_data, frame_local_size,
+                                       allow_imm8=allow_imm8)
         if push is None:
-            push = self.reviewed_callback_window_push(start, site, argument, branch_targets)
+            push = self.reviewed_callback_window_push(start, site, argument, branch_targets, allow_imm8=allow_imm8)
         if push is not None:
             self.add_entry(immediate(push), source, push.address)
+        return push
 
     def add_crt_range_callbacks(self, site, previous, branch_targets):
         begin = immediate_callback_push(0, site, previous, branch_targets, self.mapped_data)
@@ -2781,7 +2798,11 @@ class EntrySearch:
                                                            previous, branch_targets)
                 if pointer := FUNCTION_POINTER_ARGUMENTS.get(dest):
                     source, argument = pointer
-                    self.add_function_pointer_argument(start, va, source, argument, previous, branch_targets)
+                    game_loop = dest in GAME_LOOP_CALLBACKS
+                    push = self.add_function_pointer_argument(start, va, source, argument, previous, branch_targets,
+                                                             allow_imm8=game_loop)
+                    if game_loop and push is not None:
+                        self.game_loop_argument_pushes[va].add((push.address, immediate(push)))
         self.record_register_import_calls(start, end, reached, branch_targets)
 
     def report_renderer_callbacks(self):
@@ -2885,6 +2906,55 @@ class EntrySearch:
             "installing_calls": {address(call): address(target) for call, target in sorted(targets.items())},
             "installed_targets": [address(target) for target in sorted(set(targets.values()))],
         }}
+
+    def report_game_loop_callback_dispatches(self):
+        idle = GAME_LOOP_IDLE_CALLBACK
+        if self.image.read(idle, 6) != b"\xb8\x01\x00\x00\x00\xc3" or idle not in self.decoded_instructions:
+            return {}
+        startup_verified = self.matches_code_windows((GAME_LOOP_STARTUP_WINDOW,))
+        dispatches = {}
+        for setter, (source, slot, site) in GAME_LOOP_CALLBACKS.items():
+            slot_bytes = struct.pack("<I", slot)
+            default_write = b"\xc7\x05" + slot_bytes + struct.pack("<I", idle)
+            body = b"\x8b\x44\x24\x04\x85\xc0\xa3" + slot_bytes + b"\x75\x0a" + default_write
+            body += b"\xb8\x01\x00\x00\x00\xc3"
+            exit_branch = b"\x85\xc0\x0f\x84" + struct.pack("<i", GAME_LOOP_CALLBACK_EXIT - (site + 14))
+            if (self.indirect.get(site) != "call" or (setter, setter + len(body)) not in self.code or
+                    self.image.read(setter, len(body)) != body or
+                    self.image.read(site, 14) != b"\xff\x15" + slot_bytes + exit_branch or
+                    not self.matches_absolute_global_references(slot, (setter + 7, setter + 15, site + 2))):
+                continue
+
+            references = self.entries.get(setter, {})
+            callers = references.get("direct_calls", set())
+            if not callers or references.keys() != {"direct_calls"}:
+                continue
+            registrations = {}
+            for call in sorted(callers):
+                observations = self.game_loop_argument_pushes[call]
+                if len(observations) == 1:
+                    push, supplied = next(iter(observations))
+                elif not observations and startup_verified and call in GAME_LOOP_STARTUP_ZERO_PUSHES:
+                    push, supplied = GAME_LOOP_STARTUP_ZERO_PUSHES[call], 0
+                    if push + 1 != call or self.image.read(push, 1) != b"\x55":
+                        continue
+                else:
+                    continue
+                target = supplied or idle
+                if target not in self.decoded_instructions:
+                    continue
+                registrations[address(call)] = {
+                    "argument_push": address(push), "target": address(target), "uses_default": supplied == 0,
+                }
+            if len(registrations) != len(callers):
+                continue
+            dispatches[address(site)] = {
+                "callback_kind": source, "slot": address(slot), "setter": address(setter),
+                "default_target": address(idle), "exit_on_zero": address(GAME_LOOP_CALLBACK_EXIT),
+                "installing_calls": registrations,
+                "installed_targets": sorted({row["target"] for row in registrations.values()}),
+            }
+        return dispatches
 
     def record_reviewed_absolute_writes(self, insn):
         for operand in insn.operands:
@@ -3511,6 +3581,7 @@ class EntrySearch:
             "renderer_callback_installations": renderer_installations,
             "renderer_indirect_calls": renderer_calls,
             "movie_completion_tail_dispatches": self.report_movie_completion_dispatch(),
+            "game_loop_callback_dispatches": self.report_game_loop_callback_dispatches(),
             "game_tail_dispatches": game_tail_dispatches,
             "vqa_movie_surface_dispatches": vqa_surface_dispatches,
             "vqa_movie_buffer_dispatch": vqa_buffer_dispatch,

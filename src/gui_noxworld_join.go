@@ -15,7 +15,7 @@ func startNoxWorldJoin() {
 	// GAME.EXE 0043A016–0043A066 sets 0069B558 after opening the player picker.
 	legacy.SetLobbyJoinPending_69B558(1)
 	legacy.SetClientJoinState_43AF90(legacy.LobbyJoinBrowsing)
-	noxServer.SetUpdateFunc2(noxWorldPollJoin)
+	noxServer.SetMainLoopCallback_43DE40(noxWorldPollJoin)
 }
 
 func noxWorldPollJoin() bool {

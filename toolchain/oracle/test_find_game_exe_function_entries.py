@@ -1876,6 +1876,69 @@ class MovieCompletionDispatchTest(unittest.TestCase):
                 report = finder["EntrySearch"](CodeImage(site, bytes(code)), {"functions": entries, "data": []}).report()
                 self.assertEqual(report["movie_completion_tail_dispatches"], wanted)
 
+class GameLoopCallbackDispatchTest(unittest.TestCase):
+    def report(self, *, unknown_argument=False, additional_slot_write=False, changed_startup=False):
+        setter = 0x43DDF0
+        idle = finder["GAME_LOOP_IDLE_CALLBACK"]
+        slot = 0x69BA98
+        dispatch = 0x43E30C
+        exit_site = finder["GAME_LOOP_CALLBACK_EXIT"]
+        target = 0x43DF20
+        startup = 0x43DE70
+        slot_bytes = struct.pack("<I", slot)
+        blank = bytearray(b"\xcc" * 0x1000)
+        regions = []
+
+        def region(va, data):
+            offset = va - setter
+            blank[offset:offset + len(data)] = data
+            regions.append({"name": finder["address"](va), "address": hex(va), "size": len(data),
+                            "sha256": hashlib.sha256(data).hexdigest()})
+
+        def registration(va, argument):
+            call = va + len(argument)
+            return argument + b"\xe8" + struct.pack("<i", setter - (call + 5)) + b"\x83\xc4\x04\xc3"
+
+        region(setter, (b"\x8b\x44\x24\x04\x85\xc0\xa3" + slot_bytes + b"\x75\x0a\xc7\x05" +
+                        slot_bytes + struct.pack("<I", idle) + b"\xb8\x01\x00\x00\x00\xc3"))
+        region(idle, b"\xb8\x01\x00\x00\x00\xc3")
+        region(target, b"\x31\xc0\xc3")
+        region(0x43DE90, registration(0x43DE90, b"\x50" if unknown_argument else b"\x6a\x00"))
+        region(0x43DEA0, registration(0x43DEA0, b"\x68" + struct.pack("<I", target)))
+        original_startup = registration(startup, b"\x31\xed\x55")
+        region(startup, original_startup if not changed_startup else b"\x09" + original_startup[1:])
+        if additional_slot_write:
+            region(0x43DEB0, b"\x66\xa3" + struct.pack("<I", slot + 2) + b"\xc3")
+        branch = b"\x85\xc0\x0f\x84" + struct.pack("<i", exit_site - (dispatch + 14))
+        region(dispatch, b"\xff\x15" + slot_bytes + branch + b"\xc3")
+        region(exit_site, b"\xc3")
+
+        image = CodeImage(setter, bytes(blank))
+        image.entry = startup
+        startup_window = (startup, startup + len(original_startup), hashlib.sha256(original_startup).hexdigest())
+        globals_ = finder["EntrySearch"].report_game_loop_callback_dispatches.__globals__
+        proof = {"GAME_LOOP_STARTUP_WINDOW": startup_window, "GAME_LOOP_STARTUP_ZERO_PUSHES": {startup + 3: startup + 2}}
+        with patch.dict(globals_, proof):
+            return finder["EntrySearch"](image, {"functions": regions, "data": []}).report()
+
+    def test_maps_registration_arguments_and_the_successful_default(self):
+        report = self.report()
+        site = report["game_loop_callback_dispatches"]["0x0043E30C"]
+        self.assertEqual(site["installed_targets"], ["0x0043DE10", "0x0043DF20"])
+        self.assertEqual(site["exit_on_zero"], "0x0043E898")
+        self.assertEqual(site["installing_calls"], {
+            "0x0043DE73": {"argument_push": "0x0043DE72", "target": "0x0043DE10", "uses_default": True},
+            "0x0043DE92": {"argument_push": "0x0043DE90", "target": "0x0043DE10", "uses_default": True},
+            "0x0043DEA5": {"argument_push": "0x0043DEA0", "target": "0x0043DF20", "uses_default": False},
+        })
+        self.assertEqual(report["unresolved_indirect_sites"]["0x0043E30C"], "call")
+
+    def test_rejects_unknown_registrations_startup_and_alias_writes(self):
+        for change in ("unknown_argument", "changed_startup", "additional_slot_write"):
+            with self.subTest(change=change):
+                self.assertEqual(self.report(**{change: True})["game_loop_callback_dispatches"], {})
+
+
 class RegisterImportCallTest(unittest.TestCase):
     base = 0x00402000
     slot = 0x00581000

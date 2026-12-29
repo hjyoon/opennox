@@ -404,7 +404,7 @@ const (
 	clientLoopGame
 )
 
-func (c *Client) mainloop_43E290() {
+func (c *Client) runClientGameLoop_43E290() {
 	if debugMainloop {
 		log.Printf("mainloop_43E290 (%s)\n", caller(1))
 		defer func() {
@@ -821,7 +821,7 @@ func (c *Client) cmainLoop() {
 		}()
 	}
 	if c.prepareClientMenuLoop() {
-		c.mainloop_43E290()
+		c.runClientGameLoop_43E290()
 	}
 }
 
@@ -963,7 +963,7 @@ func (c *Client) connectToGameServer_43C7B0(host string, port int, playerOptions
 	// GAME.EXE 0043C7D0 and 0043C7DA clear both display latches at stream setup.
 	c.connectionLiveness.disconnectIndicatorActive_69B7EC = false
 	c.connectionLiveness.disconnectDialogActive_69B7F0 = false
-	s.SetUpdateFunc2(s.checkJoinPingLimits_5521A0)
+	s.SetMainLoopCallback_43DE40(s.checkJoinPingLimits_5521A0)
 	conn, err := s.NetStr.NewClient(streamOptions)
 	if err != nil {
 		return err
@@ -1095,7 +1095,7 @@ func enterConnectedGameplay_4017F5() error {
 		return errors.New("nox_xxx_servInitialMapLoad_4D17F0 exit")
 	}
 	if !noxflags.HasGame(noxflags.GameClient) {
-		noxClient.SetDrawFunc(nil)
+		noxClient.SetClientIdleDrawCallback_43DE20(nil)
 	} else {
 		if !noxServer.hasPendingClientMapFlags(noxflags.GameMapDownloadPending) {
 			if mode := noxClient.configuredGameResolution(); mode.X == 0 || mode.Y == 0 {
@@ -1134,7 +1134,7 @@ func beginClientMenuWait_43BFE0() bool {
 		log.Println("gameStateFunc = tickClientMenuWait_43C020")
 	}
 	noxServer.SetUpdateFunc(tickClientMenuWait_43C020)
-	noxClient.SetDrawFunc(nil)
+	noxClient.SetClientIdleDrawCallback_43DE20(nil)
 	if memmap.Uint32(0x587000, skipClientMenuStateSwitchOffset_59D6C0) != 0 {
 		*memmap.PtrUint32(0x587000, skipClientMenuStateSwitchOffset_59D6C0) = 0
 		menuShellActive_69B5B0 = 1

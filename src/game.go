@@ -619,7 +619,7 @@ func initGameSession435CC0() error {
 	} else {
 		c.SendClientEntry_43CB00()
 	}
-	c.SetDrawFunc(c.clientDraw)
+	c.SetClientIdleDrawCallback_43DE20(c.clientDraw)
 	gameSetPlayState(3)
 	c.Objs.LoadError = false
 	sz := videoCanvasSize()

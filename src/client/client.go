@@ -90,7 +90,7 @@ type Client struct {
 	Win        *render.Renderer
 	GUI        *gui.GUI
 	vp         *noxrender.Viewport
-	DrawFunc   func() bool
+	DrawFunc   func() bool // GAME.EXE client idle draw callback at 0069BAA0.
 	Cursor     gui.Cursor
 	CursorPrev gui.Cursor
 	state      gui.State
@@ -278,8 +278,18 @@ func (c *Client) SetMouseBounds(rect image.Rectangle) {
 	c.Inp.SetMouseBounds(rect)
 }
 
-func (c *Client) SetDrawFunc(fnc func() bool) {
-	c.DrawFunc = fnc
+func (c *Client) SetClientIdleDrawCallback_43DE20(callback func() bool) {
+	c.DrawFunc = callback
+}
+
+func (c *Client) SetDrawFunc(callback func() bool) {
+	c.SetClientIdleDrawCallback_43DE20(callback)
+}
+
+// RunClientIdleDrawCallback_43E363 uses the successful idle result when the
+// callback is unset, matching the original no-op at 0043DE10.
+func (c *Client) RunClientIdleDrawCallback_43E363() bool {
+	return c.DrawFunc == nil || c.DrawFunc()
 }
 
 func (c *Client) Strings() *strman.StringManager {

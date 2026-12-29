@@ -226,7 +226,7 @@ func (c *Client) Update() bool {
 	}
 	if !isDedicatedServer {
 		c.frameCallbackActive_699144 = true
-		if c.DrawFunc != nil && !c.DrawFunc() {
+		if !c.RunClientIdleDrawCallback_43E363() {
 			if debugMainloop {
 				gameLog.Println("call_nox_draw_unk1 exit")
 			}
@@ -239,7 +239,7 @@ func (c *Client) Update() bool {
 		timing.draw = now.Sub(mark)
 		mark = now
 	}
-	if !c.srv.Update2() {
+	if !c.srv.RunMainLoopCallback_43E37B() {
 		if debugMainloop {
 			gameLog.Println("server.Update2 exit")
 		}

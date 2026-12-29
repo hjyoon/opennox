@@ -178,7 +178,7 @@ func (s *Server) CloseGameListener_4DEC60() {
 	s.lis.SendServerClose()
 	_ = s.lis.Close()
 	s.Players.SetHost(nil, nil)
-	s.SetUpdateFunc2(nil)
+	s.SetMainLoopCallback_43DE40(nil)
 	s.stopNAT()
 	s.stopHTTP()
 }

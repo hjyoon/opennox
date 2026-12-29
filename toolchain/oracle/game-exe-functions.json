@@ -38152,6 +38152,13 @@
       "purpose": "Clears the migrating monster's damage source, current enemy, preferred enemy and sight count in the existing map-load frame."
     },
     {
+      "name": "ClearMigratingMonsterSightTargetCount_4D1F00",
+      "address": "0x004D1F00",
+      "size": 6,
+      "sha256": "b64eccb9e25f8d9a690a5d96e0d89551f2dc0043b76f226a8c2fc003997d2bc3",
+      "purpose": "zero the active sight target count before the migrating monster resumes an escort action"
+    },
+    {
       "name": "assignMigratingMonsterEscort_4D1F06",
       "address": "0x004D1F06",
       "size": 33,
@@ -43983,11 +43990,18 @@
       "purpose": "report a health-bearing unit as recently damaged when unsigned current-frame minus its damage timestamp is at most one"
     },
     {
-      "name": "nox_xxx_calcDistance_4E6C00",
+      "name": "CalculateObjectCollisionSurfaceDistance_4E6C00",
       "address": "0x004E6C00",
       "size": 212,
       "sha256": "c8be0e36e84bb4acb755b84dd4fbe7cef13e8125956c96879da38e129d81d152",
       "purpose": "compute collision-surface distance from object positions and circle/box extents, preserving asymmetric x87 box comparison and the unordered minimum clamp"
+    },
+    {
+      "name": "SubtractFirstObjectBoxExtentFromDistance_4E6C54",
+      "address": "0x004E6C54",
+      "size": 29,
+      "sha256": "50b6d4c59d3b2021af832961c20f3240bd3e5c3c22ddf96e21bed3c39780e2cd",
+      "purpose": "spill the half-height to binary32, select the larger half-extent, and subtract it from the center-to-center distance"
     },
     {
       "name": "classifyPointDirection_4E6CE0",
@@ -54846,6 +54860,13 @@
       "purpose": "Refreshes monster state and senses, evaluates action conditions and runs the selected action's start and update callbacks."
     },
     {
+      "name": "ApplyMonsterNaturalHealthRecovery_50A6CA",
+      "address": "0x0050A6CA",
+      "size": 100,
+      "sha256": "24b28b859678de2099f16450038855f39e4990846aa848707116e7ea8f59a574",
+      "purpose": "gate recovery on life, elapsed frames and missing HP, calculate the three-minute cadence, and add one point on a matching frame"
+    },
+    {
       "name": "SaveMonsterStackChangeStateBeforeStart_50A746",
       "address": "0x0050A746",
       "size": 13,
@@ -55470,14 +55491,21 @@
       "purpose": "the exact six NOP bytes separating monster-listen insertion from the listener update routine"
     },
     {
-      "name": "nox_xxx_unitListenRoutine_50CDD0",
+      "name": "UpdateMonsterHeardSound_50CDD0",
       "address": "0x0050CDD0",
       "size": 319,
       "sha256": "d7886f69335c3f5dc590595f524cb550044c6064ab20300b7c8cc3212be1c283",
       "purpose": "expire the global MonsterListen list, discard destroyed sources, select the loudest admissible recent event, and emit it using unsigned frame and signed score comparisons"
     },
     {
-      "name": "nox_xxx_unitListenRoutine_50CDD0_padding_50CF0F",
+      "name": "ChooseWhetherToReplaceMonsterHeardSound_50CEE3",
+      "address": "0x0050CEE3",
+      "size": 22,
+      "sha256": "22927bc01a7c4ffc7510a3c5a0d7348eeb7f4ae9f9cac85a565cd6f788ff8563",
+      "purpose": "replace the remembered sound for a newer unsigned frame or greater signed audibility score"
+    },
+    {
+      "name": "MonsterHearingAlignment_50CF0F",
       "address": "0x0050CF0F",
       "size": 1,
       "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
@@ -55673,14 +55701,35 @@
       "purpose": "the exact two NOP bytes separating coarse route advancement from detailed-point movement"
     },
     {
-      "name": "nox_xxx_creatureActuallyMove_50D3B0",
+      "name": "FollowMonsterDetailedPath_50D3B0",
       "address": "0x0050D3B0",
       "size": 493,
       "sha256": "fc62ae5105e1854fb16570d2d01615c95c9e8cd3224e3f3a1f35ef2c16c1579a",
       "purpose": "trace remaining detailed points, select the nearest visible point beyond eight units or the latest visible close point, update facing, and apply running-scaled movement force"
     },
     {
-      "name": "nox_xxx_creatureActuallyMove_50D3B0_padding_50D59D",
+      "name": "AccumulateMonsterPathDeltaSquares_50D4FE",
+      "address": "0x0050D4FE",
+      "size": 14,
+      "sha256": "c00e77abdcb4e8e258d99acfdee506226f06890da9b4054cab6701564fc6bf94",
+      "purpose": "multiply the retained Y delta by its spilled value, square the stored X delta, and add the products in x87 registers"
+    },
+    {
+      "name": "StoreMonsterPathNormalizationDistance_50D50C",
+      "address": "0x0050D50C",
+      "size": 12,
+      "sha256": "ea4d61583fa9a28e9c22fe2f23416c26dfafa74369cc1cf13dab7b2e700a2e32",
+      "purpose": "take the square root, add the original distance bias, and spill the divisor to binary32"
+    },
+    {
+      "name": "NormalizeMonsterPathMovementForce_50D581",
+      "address": "0x0050D581",
+      "size": 18,
+      "sha256": "a45ac021706a94ef8bbb8fa4c77dec981fe8beb45bbf79369591771b71ac2321",
+      "purpose": "divide the speed-scaled X and Y deltas by the stored length and spill both movement force components"
+    },
+    {
+      "name": "MonsterDetailedMovementAlignment_50D59D",
       "address": "0x0050D59D",
       "size": 3,
       "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
@@ -63536,6 +63585,27 @@
       "direct_call_site": "0x0050A72F"
     },
     {
+      "name": "RemoveLostMonsterSightTargets_5282A1",
+      "address": "0x005282A1",
+      "size": 195,
+      "sha256": "93b3c8980616c92ded02340f15d869a3ef8f46f589c9dd01ba8fec3a71f6fa71",
+      "purpose": "scan retained targets in list order, remove dead, imperceptible, distant, or newly occluded targets, and revisit the slot after each compaction"
+    },
+    {
+      "name": "ScheduleNextMonsterSightScan_528437",
+      "address": "0x00528437",
+      "size": 283,
+      "sha256": "83d2ecdab740260e77a330933a8cbf42e0265b60e0ed8f9cfdd7cf0f8fa80bd6",
+      "purpose": "choose the next scan frame from the short random delay, five-second no-enemy delay, or distance-scaled delay"
+    },
+    {
+      "name": "ScaleMonsterSightDelayForDistantEnemy_5284D2",
+      "address": "0x005284D2",
+      "size": 62,
+      "sha256": "f10b7047f50fed39bd89bf12033725e6e459959fe2858321d42f432616b8c2ad",
+      "purpose": "scale the distance beyond sight by five seconds of frames and the remaining search span, truncate it, and add ten frames"
+    },
+    {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_528371",
       "address": "0x00528371",
       "size": 5,
@@ -63579,6 +63649,13 @@
       "sha256": "04d63419d9e41d8b09f92bb31e72ebb6e440bb521732801809e6b61e66496feb",
       "purpose": "Adds the visible target, replaces the farthest target when required, and emits the applicable sight audio and script callback.",
       "direct_call_site": "0x0052879E"
+    },
+    {
+      "name": "ScheduleMonsterEnemyRecognitionSound_528876",
+      "address": "0x00528876",
+      "size": 124,
+      "sha256": "fd8b7657d01c9cffc05c3083675aea240708fb1dc75a7774ec8e67f1db3a31e9",
+      "purpose": "check the cooldown, enemy relationship and zombie death state, read the live recognition sound, and schedule the next sound window"
     },
     {
       "name": "nox_xxx_scriptCallByEventBlock_502490_call_5288FB",
@@ -66322,6 +66399,13 @@
       "direct_call_site": "0x004ED8A0"
     },
     {
+      "name": "ScaleMapRayCoordinateByCellReciprocal_535262",
+      "address": "0x00535262",
+      "size": 14,
+      "sha256": "dbc968b824226514e4b007fc773f6159e5ef92b03978909ff7f13f3cda43b294",
+      "purpose": "multiply the loaded coordinate by the wall-cell reciprocal, spill the product and call the x87 signed-conversion helper"
+    },
+    {
       "name": "ConvertMapTraceEndpointsToCells_535260",
       "address": "0x00535260",
       "size": 75,
@@ -67195,6 +67279,13 @@
       "size": 302,
       "sha256": "1bcda1f865a1796dc2a18a26563629be173198562b8064d0c1000791ad3feae0",
       "purpose": "Reads the observer blindness, invisible target speed and type exceptions, and Bomber restriction for the Tread Lightly ability PE32 file offset 0x136FB0."
+    },
+    {
+      "name": "CheckInvisibleTargetPerception_53701E",
+      "address": "0x0053701E",
+      "size": 192,
+      "sha256": "b4591d1694fd332b71b4df44931d968fd0198c1638ee82d36d1e13a9bbf31963",
+      "purpose": "admit the Quest boss types, normal-mode infravision, Pixie owner infravision, or a fast target, then retain the Bomber stealth gate"
     },
     {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_536FF2",
@@ -69112,6 +69203,13 @@
       "direct_call_site": "0x0054743D"
     },
     {
+      "name": "ScaleMonsterInversionMissileSearchRadius_540945",
+      "address": "0x00540945",
+      "size": 18,
+      "sha256": "150d3414f244c316213ba589b118c6d661617ea2019b5bbca65abc0dc0d66319",
+      "purpose": "halve the binary32 balance range, spill the result, and pass the radius and monster position to the missile scan"
+    },
+    {
       "name": "QueueMonsterSpellCast_540A30",
       "address": "0x00540A30",
       "size": 296,
@@ -69613,14 +69711,21 @@
       "direct_call_site": "0x00504252"
     },
     {
-      "name": "nox_xxx_mobActionMoveTo_5443F0",
+      "name": "UpdateMonsterMoveToAction_5443F0",
       "address": "0x005443F0",
       "size": 463,
       "sha256": "5240dcc4e8a0ad66535a4624f0f09963fabbdd9347c6275db1c671c4aa558c23",
       "purpose": "the complete original MOVE_TO update: ordered speed admission, escort run band, actual path arrival, retained tracked-target pop guard, status-dependent retry and WAIT RNG, and movement audio"
     },
     {
-      "name": "nox_xxx_mobActionMoveTo_5443F0_padding_5445BF",
+      "name": "SelectMonsterEscortRunBand_544434",
+      "address": "0x00544434",
+      "size": 105,
+      "sha256": "eb25261be143bd0988eed64bba5321c7d934a1d0fdbaff7562f65d2c800cf20c",
+      "purpose": "compare squared waypoint distance against the near and far escort thresholds to stop, retain, or start running"
+    },
+    {
+      "name": "MonsterMoveToActionAlignment_5445BF",
       "address": "0x005445BF",
       "size": 1,
       "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
@@ -70132,6 +70237,13 @@
       "size": 97,
       "sha256": "eddf120a52b614981f33db09642e10bc27535b164b93199202131860fd002a61",
       "purpose": "Requires the previous target and passes when no current enemy exists or its center is at least as far from the monster."
+    },
+    {
+      "name": "CompareMonsterDependencyEnemyDistances_546D34",
+      "address": "0x00546D34",
+      "size": 72,
+      "sha256": "0d2a7f822317a8574476efb936dd43a8f1cc7df62de00b96923fbe3df7a7cdde",
+      "purpose": "compute previous-target and current-enemy squared distances with x87 intermediates and accept when the current target is at least as far on ordered inputs"
     },
     {
       "name": "CheckMonsterDependencyUnderAttack_546D7C",
@@ -96392,6 +96504,20 @@
       "size": 2310,
       "sha256": "f63f49844105e6946e8263443779acdfb1345e18e8b74f8f77cfe694d29439e1",
       "purpose": "Searches neighboring tiles, applies map and door conditions and writes the selected path."
+    },
+    {
+      "name": "FilterQueuedPathFrontierCell_50BDFA",
+      "address": "0x0050BDFA",
+      "size": 56,
+      "sha256": "206f8a02fe1027617fe13bf24919a4da34a7375637907eecc087d880c773d635",
+      "purpose": "preserve the next visit before the passability check and unlink a rejected visit after the last retained node"
+    },
+    {
+      "name": "AdvanceFilteredPathFrontier_50C18F",
+      "address": "0x0050C18F",
+      "size": 17,
+      "sha256": "964caa35394dc9bbaa2e3ddaf0b9d6a0f01540c62adec3220a4198302890e1da",
+      "purpose": "replace the head after a leading rejection, remember the accepted tail, and advance using the earlier next pointer"
     },
     {
       "name": "findTradeOfferObjectByNetCode_5100A0",

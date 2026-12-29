@@ -6464,6 +6464,13 @@
       "direct_call_site": "0x0043E32B"
     },
     {
+      "name": "CheckUnsignedClientIdleTickGap_4308DE",
+      "address": "0x004308DE",
+      "size": 22,
+      "sha256": "8af05ab26d8435fe8f8f2abb199363029fc226016f8b104c3403e7ef71f75d34",
+      "purpose": "Subtracts the last input tick from the current tick with DWORD wraparound and checks strictly above 2700."
+    },
+    {
       "name": "GetKeyboardEventBuffer_430940",
       "address": "0x00430940",
       "size": 6,
@@ -14051,6 +14058,20 @@
       "direct_call_site": "0x00438BE4"
     },
     {
+      "name": "ChooseTallModalResourceForDefaultFont_449AA4",
+      "address": "0x00449AA4",
+      "size": 10,
+      "sha256": "7a8d9a0b11602e117a7056a7d550ccbe51c1a1a370c46e049d7741a9fec399ea",
+      "purpose": "Forces resource table slot two when the default font height exceeds ten."
+    },
+    {
+      "name": "LoadModalDialogByLanguageSlot_449AAE",
+      "address": "0x00449AAE",
+      "size": 21,
+      "sha256": "664a3348595b506d47e3cdcaff023b81ec479a665e77e42dbd938acc9b43fe4a",
+      "purpose": "Reads the resource from the selected language table slot and requests that window definition."
+    },
+    {
       "name": "callPreviousModalCancelBeforeReplacement_449A29",
       "address": "0x00449A29",
       "size": 2,
@@ -17038,6 +17059,13 @@
       "purpose": "Resolves SettingsMsg before formatting the supplied map name. Formats all three captions into 006D3B64, 006D3BE4 and 006D3C64 before sending the first caption. Reads the active Gameplay Controls window again for each send. PE32 file offset 0x580E0."
     },
     {
+      "name": "FormatServerOptionsMapCaption_458104",
+      "address": "0x00458104",
+      "size": 5,
+      "sha256": "60daafbbfab0c4985fa9ef0456308e6c44a3b8840b5ce072a4a2d1f614b87fd7",
+      "purpose": "Calls the wide-text formatter with the resolved caption format and the map name."
+    },
+    {
       "name": "rebuildServerOptionMapList_458230",
       "address": "0x00458230",
       "size": 713,
@@ -19619,6 +19647,41 @@
       "sha256": "9e3f4a92be395958afb474fff56e6c3e8fa4a0598058974a6e7f3a6de0f94509",
       "purpose": "Clear related input state and capture, recursively destroy child windows, and unlink the window for release.",
       "direct_call_site": "0x0043AA08"
+    },
+    {
+      "name": "ClearInputReferencesForDestroyedWindow_46C508",
+      "address": "0x0046C508",
+      "size": 99,
+      "sha256": "eb1f2f2fb1bbf5e0f7e6e293fe8254c83d20534469b11bcf9a389e2346af4046",
+      "purpose": "Clears capture, focus, modal stack, hover and pressed-window references before visiting children."
+    },
+    {
+      "name": "ClearFocusForDestroyedWindow_46C51D",
+      "address": "0x0046C51D",
+      "size": 18,
+      "sha256": "604dd9500ba908d59a8811ad54ff47cb6f700d1a901ca40d93bf0861a390383a",
+      "purpose": "Dispatches a focus change to no window when the destroyed window was focused."
+    },
+    {
+      "name": "PopDestroyedWindowFromInputStack_46C52F",
+      "address": "0x0046C52F",
+      "size": 24,
+      "sha256": "2c632ec6ae71b5b73101eeb174cde0f64076f0b525ab63785718a604e81ec936",
+      "purpose": "Pops the input stack if its current entry belongs to the destroyed window."
+    },
+    {
+      "name": "ClearHoverForDestroyedWindow_46C547",
+      "address": "0x0046C547",
+      "size": 18,
+      "sha256": "32e8fa717d59f27afd63b110607dadec2a1ed812281fccf447ecbd3f780a7159",
+      "purpose": "Clears the cursor's hovered-window reference when it matches the destroyed window."
+    },
+    {
+      "name": "ClearPressForDestroyedWindow_46C559",
+      "address": "0x0046C559",
+      "size": 18,
+      "sha256": "539a3eb01db4dbc88d16b6757515fd043575bb3c4cdd520f9fa90a5cb4fa46fa",
+      "purpose": "Clears the pressed-window reference when it matches the destroyed window."
     },
     {
       "name": "DestroyAllGUIWindows_46C5D0",
@@ -27357,6 +27420,34 @@
       "purpose": "Captures the current list and signed width before resolving localized text and its voice reference, then wraps and inserts rows subject to the live capacity."
     },
     {
+      "name": "ChooseNPCDialogRowBreak_47A0AE",
+      "address": "0x0047A0AE",
+      "size": 173,
+      "sha256": "0eb5a86a4361989975e3aa7eb8ba3911383aac0a0c09e962e0ef731dff6be306",
+      "purpose": "Measures the remaining WCHARs, searches backward for a space that fits and otherwise counts the fitting prefix."
+    },
+    {
+      "name": "FindPreviousSpaceForNPCDialogRow_47A0E3",
+      "address": "0x0047A0E3",
+      "size": 29,
+      "sha256": "c7d76c41e0bcd226b4665c7e37a29ce6f2d3c80413e09636439244e58934330d",
+      "purpose": "Scans toward the start of the current text token looking for an ASCII space."
+    },
+    {
+      "name": "MeasureNPCDialogCandidateRow_47A100",
+      "address": "0x0047A100",
+      "size": 68,
+      "sha256": "ce57f398b7ce8ea0b63c84639927178f9ed0bf52b07440b385484090ff0b5f6b",
+      "purpose": "Copies the proposed row prefix, terminates it and measures it before accepting the break."
+    },
+    {
+      "name": "FitNPCDialogRowWithoutSpace_47A144",
+      "address": "0x0047A144",
+      "size": 23,
+      "sha256": "803da18df0cb9cd7856b7ddcac0c1f651ca072e6b483c4c0ec3f6ef463a56244",
+      "purpose": "Calls the WCHAR width-limited prefix helper when no suitable space was found."
+    },
+    {
       "name": "closeNPCDialog_47A1F0",
       "address": "0x0047A1F0",
       "size": 106,
@@ -31315,6 +31406,34 @@
       "purpose": "Handles the first-host dialog activation and applies the selected connection type and network update rate. PE32 file offset 0x09CA60."
     },
     {
+      "name": "AcceptGameConnectionTypeSelection_49CA97",
+      "address": "0x0049CA97",
+      "size": 148,
+      "sha256": "2775be64a8836f5e154d6dbd98e5621843ac6b8703d0ce8189d694032d01b508",
+      "purpose": "Releases modal input, restores the next screen, applies the current list selection and destroys the dialog."
+    },
+    {
+      "name": "ReadConnectionTypeSelectionAfterHelp_49CADA",
+      "address": "0x0049CADA",
+      "size": 31,
+      "sha256": "8ac18410f1d786af9990294af9d1de41aed9239285a50dd3e586ebe962b09710",
+      "purpose": "Finds the live connection list after the next screen is shown and queries its selected row."
+    },
+    {
+      "name": "SetConnectionTypeAndDefaultUpdateRate_49CAF9",
+      "address": "0x0049CAF9",
+      "size": 18,
+      "sha256": "76f9bcb89fbdd5831e23701a873608fe8465e56e327585bd0ce03bd0b921d6b2",
+      "purpose": "Stores the one-based connection type and applies the corresponding first matching update rate."
+    },
+    {
+      "name": "CloseAcceptedConnectionTypeDialog_49CB0B",
+      "address": "0x0049CB0B",
+      "size": 32,
+      "sha256": "f6820f4561791624a92998df8553e8dbfdec885ec5ee871dedd6f25b4c59cb1a",
+      "purpose": "Destroys the current connection dialog, clears its slot and releases focus."
+    },
+    {
       "name": "drawPackedBorder_49CC70",
       "address": "0x0049CC70",
       "size": 184,
@@ -31635,6 +31754,34 @@
       "size": 791,
       "sha256": "ae2087d9b685b421422f65a4cf625af45c3b3db0bccd185c99625c249d903038",
       "purpose": "Single-selection listbox callback with mouse and keyboard tables. The registered entry uses the scalar selection even when the data mode word changes. The arrow and activation keys use exact press and release words."
+    },
+    {
+      "name": "FindSingleListBoxRowAtPointerHeight_4A2A9E",
+      "address": "0x004A2A9E",
+      "size": 64,
+      "sha256": "651e7b455e9c0ec5a14cf614a6142bdc0db6932b89bb209e59bd05431804003a",
+      "purpose": "Tests cumulative row bottoms against the pointer and stops after the lower visible boundary."
+    },
+    {
+      "name": "CheckSingleListBoxBottomOfVisibleRows_4A2AA4",
+      "address": "0x004A2AA4",
+      "size": 22,
+      "sha256": "f98d8b934267d77e7aa3ffd02cdc365478bc2d8ea3f26070f865aedb80f6774c",
+      "purpose": "Combines the viewport height and scroll offset before comparing the previous row bottom."
+    },
+    {
+      "name": "ResolveClickedSingleListSelection_4A2AE5",
+      "address": "0x004A2AE5",
+      "size": 39,
+      "sha256": "64ab92a900f25b2394841e9cfaf644755aed38b50ca6fd8cdb9ac3ca4f1cd71a",
+      "purpose": "Clears the current row on an allowed repeated selection and otherwise stores the valid row."
+    },
+    {
+      "name": "SendSingleListRowSelection_4A2B1D",
+      "address": "0x004A2B1D",
+      "size": 15,
+      "sha256": "0cf90b20e29c2031d477652c9629440524e12b0261277d59a660a7bfb1a284b2",
+      "purpose": "Forwards the final selected row with the original selection window message."
     },
     {
       "name": "advanceSingleListBoxSelection_4A2961",
@@ -31992,6 +32139,13 @@
       "size": 319,
       "sha256": "9dd0b6bc21b75b570e0640fd89b48d7c58889d9766651f625ff05b62f468e25f",
       "purpose": "Writes the palette or default text color and the UTF-16 row buffer. Measures the row with seven pixels of text padding and ten pixels for an owned scrollbar. Stores the height in the low byte before reflow. PE32 file offset 0x0A3AC0."
+    },
+    {
+      "name": "ComputeScrollListBoxRowWrapWidth_4A3ACD",
+      "address": "0x004A3ACD",
+      "size": 14,
+      "sha256": "ef8b06f311b759b08427dae250805951688bb15513ec17f8ea15f8a0db3de684",
+      "purpose": "Subtracts the seven-pixel text margin and ten more pixels when the list owns its scrollbar."
     },
     {
       "name": "storeScrollListBoxLineText_4A3B26",
@@ -33483,6 +33637,13 @@
       "purpose": "Handles horizontal input using the event and key tables. Its direction comes from the installed callback even when the draw style changes. Scene pointers stay native-width in Go. PE32 file offset 0x0B4860."
     },
     {
+      "name": "ScaleSliderThumbOffset_4B49DD",
+      "address": "0x004B49DD",
+      "size": 8,
+      "sha256": "291cba2f1f1c6b48464c56cc09c4aa44e2fb56aead273d534c9b3b8bf4d5e368",
+      "purpose": "Multiplies the relative value by the stored scale and converts the result to the original signed pixel offset."
+    },
+    {
       "name": "clearHorizontalSliderMouseTracking_4B48C2",
       "address": "0x004B48C2",
       "size": 51,
@@ -33670,6 +33831,20 @@
       "size": 396,
       "sha256": "5ba303b55c983fbca6e081715f672fa49c710584478c3f84c9d221e94c20f6b8",
       "purpose": "Handles slider range, signed value changes, focus and track messages along the horizontal axis fixed by the constructor. PE32 file offset 0x0B5010."
+    },
+    {
+      "name": "DivideSliderTrackDistanceByScale_4B50E5",
+      "address": "0x004B50E5",
+      "size": 12,
+      "sha256": "5bc81cb121ab3f08242bd39b79c3f5bdfb8b0a05c503efa40db407306b926d15",
+      "purpose": "Divides the signed cursor offset by the stored binary32 scale before converting to a slider value."
+    },
+    {
+      "name": "StoreSliderPixelsPerValue_4B514C",
+      "address": "0x004B514C",
+      "size": 7,
+      "sha256": "7ae68a37dcc4024972eb6b08283d6bd7f81d225b955b702cca624d2f2d46f085",
+      "purpose": "Divides the available track pixels by the signed value span and stores the binary32 scale."
     },
     {
       "name": "handleHorizontalSliderFocus_4B5038",
@@ -95069,6 +95244,13 @@
       "size": 124,
       "sha256": "836a31782167bbf0bdafb3d0b25c011523ecae47556c2704f462a704ad023d86",
       "purpose": "Releases the character picker and resumes its continuation or dispatches the waiting game route."
+    },
+    {
+      "name": "DispatchFinishedSavedCharacterSelection_4A5104",
+      "address": "0x004A5104",
+      "size": 72,
+      "sha256": "ede5dceefe37f7ab8bd37461d745ea75c01b94008349a53f5e90bdfdb6cd5d99",
+      "purpose": "Closes the offline menu or dispatches the currently selected online connection mode."
     },
     {
       "name": "callCharacterSelectionContinuationAfterSlideOut_4A50F1",

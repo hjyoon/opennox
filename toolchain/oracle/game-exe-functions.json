@@ -11211,6 +11211,13 @@
       "purpose": "Closes the old track and clears the CD path flag before checking the driver, then opens, seeks, sets volume and starts the new track before publishing it."
     },
     {
+      "name": "RetryMilesMusicStreamOnDataPath_43D842",
+      "address": "0x0043D842",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Calls the original Miles stream opener with the fallback path, digital driver and 0x32000-byte buffer request."
+    },
+    {
       "name": "InitMusicPlayback_43D8E0",
       "address": "0x0043D8E0",
       "size": 136,
@@ -14311,6 +14318,13 @@
       "size": 381,
       "sha256": "1fc6d4741f7c4dec3ecd3933402fe909391868ecd397057eaf767548f3259655",
       "purpose": "Reads the borrowed filename after closing the previous stream and uses it for local and CD fallback attempts."
+    },
+    {
+      "name": "RetryMilesDialogStreamOnDataPath_44D7AB",
+      "address": "0x0044D7AB",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Passes the fallback dialog path and 0xC800-byte buffer request to the stream opener before publishing the returned handle."
     },
     {
       "name": "startDialogStream_44D7E0",
@@ -35936,6 +35950,13 @@
       "sha256": "8c6e5bf93f0efd931341814156a040614f8ea0e7475450314c9267dd45e81acd",
       "purpose": "Lists the current map's selectable rule files and updates the options listbox.",
       "direct_call_site": "0x004CED28"
+    },
+    {
+      "name": "ReadNextServerRuleFile_4CEEB0",
+      "address": "0x004CEEB0",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Calls FindNextFileA with the existing search handle and data record before checking the next rule name."
     },
     {
       "name": "drawServerRuleList_4CEED0",
@@ -84929,6 +84950,13 @@
       "direct_call_site": "0x00573AAD"
     },
     {
+      "name": "ForwardIMEWindowMessageToPreviousProcedure_57300F",
+      "address": "0x0057300F",
+      "size": 3,
+      "sha256": "76e65c840e73736ff53074c7156f6a65b42a73f6fecf882bbc652c62f38dbede",
+      "purpose": "Forwards the unhandled message and its current argument words to the previously registered window procedure."
+    },
+    {
       "name": "ApplyWindowsIMECandidatePage_57390B",
       "address": "0x0057390B",
       "size": 199,
@@ -85801,12 +85829,26 @@
       "direct_call_site": "0x00572F3A"
     },
     {
+      "name": "SendConvertedIMECharacterToPreviousProcedure_57287A",
+      "address": "0x0057287A",
+      "size": 3,
+      "sha256": "ed4462fa495e3054bcdebab97d991d35894199420b7661457a246170797effe8",
+      "purpose": "Forwards one UTF-16 unit in message 0x0410 with the original window handle and lParam."
+    },
+    {
       "name": "ConsumeWindowsDBCSCharacterPair_5728C1",
       "address": "0x005728C1",
       "size": 325,
       "sha256": "606fdf57f84c1164f8463299af1086145ee322240222fd65e9ed8ba4baa5b1c2",
       "purpose": "Detects a lead byte, polls for its matching character message and forwards successfully converted UTF-16 input.",
       "direct_call_site": "0x00572F66"
+    },
+    {
+      "name": "SendConvertedDBCSCharacterToPreviousProcedure_5729B7",
+      "address": "0x005729B7",
+      "size": 3,
+      "sha256": "ed4462fa495e3054bcdebab97d991d35894199420b7661457a246170797effe8",
+      "purpose": "Forwards the UTF-16 unit converted from the paired ANSI bytes read for WM_CHAR."
     },
     {
       "name": "DispatchWindowsIMENotification_572AC5",

@@ -219,6 +219,19 @@ MILES_CALLBACK_ARGUMENTS = {
     0x581424: (0,),  # AIL_register_timer
 }
 GWL_WNDPROC = 0xFFFFFFFC
+WINDOWS_IME_SUBCLASS = 0x573A68
+WINDOWS_IME_PROCEDURE_INSTALLATION = (0x57366C, 0x57381A, "bf0372d85bbf8fc101d586034b708ad0f4e81bd146794c15a531abf7d7b3df88")
+WINDOWS_IME_PROCEDURE_DISPATCHES = {
+    (0x5727AC, 0x5728C1, "96743c995397d724fa4e254f8dafaa1ea6819bc882e500dc982f62ccded47a5d"): (
+        0x57287A, X86_REG_ECX, "forward_converted_ime_character", True,
+    ),
+    (0x5728C1, 0x572A06, "606fdf57f84c1164f8463299af1086145ee322240222fd65e9ed8ba4baa5b1c2"): (
+        0x5729B7, X86_REG_ECX, "forward_converted_dbcs_pair", True,
+    ),
+    (0x572E05, 0x57304B, "aac00bf071fc50ce336db8486657943b3ad5bb9df3bad77bbf19741f368d057c"): (
+        0x57300F, X86_REG_EAX, "forward_unhandled_ime_window_message", False,
+    ),
+}
 VQA_FRAME_CALLBACK_OFFSETS = {0x77C, 0x780, 0x784, 0x788}
 # The movie initializer saves four stack arguments as source lock, unlock,
 # frame presentation, and source row-padding callbacks.
@@ -1839,6 +1852,15 @@ IAT_VOLATILE_REGISTERS = {"eax", "ecx", "edx"}
 # These routines keep imports across reviewed local calls and COM methods. Verify
 # the complete caller before allowing an unknown callee to preserve them.
 REGISTER_IMPORT_PRESERVATION_WINDOWS = {
+    # The sound stream retry paths retain the same Miles import while
+    # looking up the configured data path and building the fallback name.
+    0x43D6C0: (0x43D8D1, "0f8ec7affcd17fc80d27902e3b69c97cf552284deb2d8eec9eb8d07f208efeaf",
+               (0x43D799, 0x43D7A6, 0x43D7C8)),
+    0x44D660: (0x44D7DD, "1fc6d4741f7c4dec3ecd3933402fe909391868ecd397057eaf767548f3259655",
+               (0x44D70F, 0x44D731)),
+    # The rule list retains FindNextFileA across name filtering and insertion.
+    0x4CED40: (0x4CEECC, "8c6e5bf93f0efd931341814156a040614f8ea0e7475450314c9267dd45e81acd",
+               (0x4CEE4D, 0x4CEE66, 0x4CEE87, 0x4CEEA2)),
     # The auxiliary image loader keeps SetCurrentDirectoryA across the file
     # and pixel-buffer calls used before restoring the caller's directory.
     0x47A960: (0x47AD3F, "6fb3f385eef8971ac277701fb9824ec954c7271d89f79e08ac14476a67937cd3",
@@ -4099,6 +4121,26 @@ class EntrySearch:
             dispatches[address(site)] = context
         return dispatches
 
+    def report_windows_ime_dispatches(self):
+        base_field = 0x50
+        if (not self.matches_code_windows((WINDOWS_IME_PROCEDURE_INSTALLATION,))
+                or 0x573756 not in self.entries.get(WINDOWS_IME_SUBCLASS, {}).get("native_window_procedure_callbacks", ())):
+            return {}
+        dispatches = {}
+        for window, (site, register, role, converted_text) in WINDOWS_IME_PROCEDURE_DISPATCHES.items():
+            source = self.indirect_call_source(site, None)
+            if (source is None or not is_base_relative_word(source, register, base_field)
+                    or not self.matches_code_windows((window,))):
+                continue
+            dispatches[address(site)] = {
+                "callback": role, "previous_procedure_offset": base_field,
+                "subclass_registration_call": address(0x573761), "installing_write": address(0x573771),
+                "arguments": ["window", "message", "wparam", "lparam"],
+            }
+            if converted_text:
+                dispatches[address(site)]["message"] = "0x0410"
+        return dict(sorted(dispatches.items()))
+
     def report_window_procedure_dispatches(self):
         return {
             address(site): {"procedure": kind, "window_field_offset": offset, "wrapper": address(window[0])}
@@ -5060,6 +5102,7 @@ class EntrySearch:
             "modifier_parser_dispatches": self.report_modifier_parser_dispatches(),
             "modifier_effect_dispatches": modifier_effect_dispatches,
             "window_procedure_dispatches": self.report_window_procedure_dispatches(),
+            "windows_ime_dispatches": self.report_windows_ime_dispatches(),
             "options_audio_checkbox_dispatches": self.report_options_audio_checkbox_dispatches(),
             "iterator_visitor_dispatches": self.report_visitor_dispatches(),
             "menu_animation_dispatches": self.report_menu_animation_dispatches(),
@@ -5112,6 +5155,7 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
         "audio_driver_methods", "audio_object_callbacks", "audio_diagnostic_output_calls",
         "monster_action_dispatches", "quest_preview_draw_dispatches",
         "window_procedure_dispatches", "options_audio_checkbox_dispatches", "iterator_visitor_dispatches",
+        "windows_ime_dispatches",
         "menu_animation_dispatches", "window_and_dialog_callbacks",
         "registered_game_dispatches", "pending_packet_disposal_dispatches",
         "modifier_parser_dispatches", "modifier_effect_dispatches",

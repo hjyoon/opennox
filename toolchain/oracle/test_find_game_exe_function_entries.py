@@ -2788,6 +2788,77 @@ class WestwoodEventSinkTableTest(unittest.TestCase):
         self.assertEqual(self.scan(code, altered, invalid_target), {})
 
 
+class QuestPreviewDrawTest(unittest.TestCase):
+    def test_links_verified_draw_to_the_cache_slot_used_after_placement(self):
+        base, name_address, cache = 0x402000, 0x404000, 0x405000
+        factory = b"\x68" + struct.pack("<I", name_address) + b"\xa3" + struct.pack("<I", cache) + b"\xc3"
+        renderer = base + 0x20
+        fmt = finder["address"]
+        search_class = finder["EntrySearch"]
+        definitions = search_class.report_quest_preview_draw_dispatches.__globals__
+        for read_cache, offset, verified, expected in (
+            (cache, 0x12C, True, True),
+            (cache + 4, 0x12C, True, False),
+            (cache, 0x130, True, False),
+            (cache, 0x12C, False, False),
+        ):
+            with self.subTest(read_cache=read_cache, offset=offset, verified=verified):
+                draw = b"\xe8\x00\x00\x00\x00\xa1" + struct.pack("<I", read_cache)
+                draw += b"\x50\x53\xff\x90" + struct.pack("<I", offset) + b"\xc3"
+                image = CodeImage(base, factory.ljust(renderer - base, b"\xcc") + draw)
+                name = b"QuestGoldChest\0".ljust(64, b"\0")
+                image.sections.append(finder["Section"](".rdata", name_address, len(name), len(image.data), False, len(name)))
+                image.data += name
+                manifest = {"data": [], "functions": [
+                    {"name": label, "address": fmt(start), "size": len(code), "sha256": hashlib.sha256(code).hexdigest()}
+                    for label, start, code in (("factory", base, factory), ("render", renderer, draw))
+                ]}
+                windows = (
+                    (base, base + len(factory), hashlib.sha256(factory).hexdigest()),
+                    (renderer, renderer + len(draw), hashlib.sha256(draw).hexdigest() if verified else "0" * 64),
+                )
+                site = renderer + 12
+                with patch.dict(definitions, {
+                    "QUEST_PREVIEW_WINDOWS": windows,
+                    "QUEST_PREVIEW_CACHE_WRITES": ((base, base + 5),),
+                    "QUEST_PREVIEW_DRAW_CALLS": {site: (renderer, renderer + 5)},
+                }):
+                    report = search_class(image, manifest).report()
+                self.assertEqual(report["quest_preview_draw_dispatches"], {fmt(site): {
+                    "thing": "QuestGoldChest", "cache": fmt(cache), "publication": fmt(base + 5),
+                    "placement_call": fmt(renderer), "cache_reload": fmt(renderer + 5),
+                    "drawable_field_offset": 0x12C, "arguments": ["viewport", "drawable"],
+                }} if expected else {})
+                self.assertEqual(report["unresolved_indirect_sites"], {fmt(site): "call"})
+
+    def test_reads_named_client_draw_records_with_parser_and_draw_addresses(self):
+        base, table = 0x402000, 0x404000
+        parser_code = b"\xff\xd0\xc3\xc3\xc3"
+        body = struct.pack("<12I", table + 48, base + 3, 2, base + 4, table + 56, 0, 0, 0, 0, 0, 0, 0)
+        data = body + b"Sprite\0\0NoDraw\0".ljust(128, b"\0")
+        image = CodeImage(base, parser_code)
+        image.sections.append(finder["Section"](".rdata", table, len(data), len(image.data), False, len(data)))
+        image.data += data
+        fmt = finder["address"]
+        manifest = {"data": [], "functions": [{
+            "name": "parser", "address": fmt(base), "size": len(parser_code), "sha256": hashlib.sha256(parser_code).hexdigest(),
+        }]}
+        search_class = finder["EntrySearch"]
+        definitions = search_class.report_client_thing_draw_registrations.__globals__
+        windows = (
+            (base, base + len(parser_code), hashlib.sha256(parser_code).hexdigest()),
+            (table, table + len(body), hashlib.sha256(body).hexdigest()),
+        )
+        with patch.dict(definitions, {"CLIENT_THING_DRAW_PARSER": base, "CLIENT_THING_DRAW_WINDOWS": windows}):
+            report = search_class(image, manifest).report()
+        self.assertEqual(report["client_thing_draw_registrations"], {
+            "table": fmt(table), "parser_call": fmt(base), "registrations": {
+                "Sprite": {"record": fmt(table), "data_kind": 2, "draw": fmt(base + 3), "parse": fmt(base + 4)},
+                "NoDraw": {"record": fmt(table + 16), "data_kind": 0, "draw": None, "parse": None},
+            },
+        })
+
+
 class SealedSwitchTest(unittest.TestCase):
     def test_requires_the_verified_table_and_mask_for_x87_division(self):
         site = finder["CRT_X87_DIVIDE_BRANCH"]

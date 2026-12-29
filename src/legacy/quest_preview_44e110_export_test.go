@@ -15,6 +15,14 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+func questPreviewSlots44E110() [questPreviewSlotCount]**client.Drawable {
+	var slots [questPreviewSlotCount]**client.Drawable
+	for i := range slots {
+		slots[i] = &questPreviewDrawables[i]
+	}
+	return slots
+}
+
 func preserveQuestPreviewSlots44E110(t *testing.T) [12]**client.Drawable {
 	t.Helper()
 	slots := questPreviewSlots44E110()

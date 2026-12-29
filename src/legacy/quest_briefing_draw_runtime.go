@@ -15,7 +15,6 @@ func questBriefingBlinkSlot44F300() *uint32 {
 }
 
 func questBriefingDrawNativeHooks44F300(draw *gui.WindowData) questBriefingDrawHooks44F300[*noxrender.Viewport, *client.Drawable, unsafe.Pointer, *uint16] {
-	slots := questPreviewSlots44E110()
 	return questBriefingDrawHooks44F300[*noxrender.Viewport, *client.Drawable, unsafe.Pointer, *uint16]{
 		viewport:       func() *noxrender.Viewport { return GetClient().Viewport() },
 		initPreviews:   func() { questPreviewCall44E110() },
@@ -47,7 +46,7 @@ func questBriefingDrawNativeHooks44F300(draw *gui.WindowData) questBriefingDrawH
 		setColor:     setBriefingTextColor,
 		drawText:     drawBriefingText,
 		wrapText:     drawBriefingWrappedText,
-		loadDrawable: func(slot int) *client.Drawable { return *slots[slot] },
+		loadDrawable: func(slot int) *client.Drawable { return questPreviewDrawables[slot] },
 		position: func(vp *noxrender.Viewport, dr *client.Drawable, x, y int32) {
 			// sub_473A10's coordinate rule, expressed in native fields with
 			// the original dword arithmetic instead of writing at dr+12.

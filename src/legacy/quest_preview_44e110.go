@@ -7,18 +7,42 @@ import (
 	"github.com/opennox/opennox/v1/client"
 )
 
+// The slot order follows the original pointer table starting at 0069F980.
+const (
+	questPreviewBeholderGenerator = iota
+	questPreviewGauntletExit
+	questPreviewAnkh
+	questPreviewSoulGate
+	questPreviewSilverKey
+	questPreviewGoldKey
+	questPreviewGoldChest
+	questPreviewGoldPile
+	questPreviewDunMirChest
+	questPreviewWarHammer
+	questPreviewHastePotion
+	questPreviewConjurerSpellBook
+	questPreviewSlotCount
+)
+
 type questPreviewSpec44E110 struct {
 	slot int
 	name string
 }
 
-// Slots follow the extracted C symbols 832492..832536, not PE32 pointer
-// arithmetic. The original factory visits the exit before the generator.
+// The original factory visits the exit before the generator.
 var questPreviewSpecs44E110 = [...]questPreviewSpec44E110{
-	{1, "GauntletExitB"}, {0, "BeholderGenerator"}, {2, "Ankh"},
-	{3, "SoulGate"}, {4, "SilverKey"}, {5, "GoldKey"},
-	{6, "QuestGoldChest"}, {7, "QuestGoldPile"}, {8, "DunMirChest4"},
-	{9, "WarHammer"}, {10, "HastePotion"}, {11, "ConjurerSpellBook"},
+	{questPreviewGauntletExit, "GauntletExitB"},
+	{questPreviewBeholderGenerator, "BeholderGenerator"},
+	{questPreviewAnkh, "Ankh"},
+	{questPreviewSoulGate, "SoulGate"},
+	{questPreviewSilverKey, "SilverKey"},
+	{questPreviewGoldKey, "GoldKey"},
+	{questPreviewGoldChest, "QuestGoldChest"},
+	{questPreviewGoldPile, "QuestGoldPile"},
+	{questPreviewDunMirChest, "DunMirChest4"},
+	{questPreviewWarHammer, "WarHammer"},
+	{questPreviewHastePotion, "HastePotion"},
+	{questPreviewConjurerSpellBook, "ConjurerSpellBook"},
 }
 
 type questPreviewHooks44E110[D, F comparable] struct {
@@ -54,33 +78,24 @@ func questPreview44E110[D, F comparable](h questPreviewHooks44E110[D, F]) D {
 	return last
 }
 
-var questPreviewDrawables [12]*client.Drawable
+// The constructor, renderer and cleanup use the same live drawable cache.
+var questPreviewDrawables [questPreviewSlotCount]*client.Drawable
 
 func questPreviewFontSlot44E110() *unsafe.Pointer { return &briefingStorage.previewFont }
 
-// The constructor, renderer, and cleanup use the same drawable slots.
-func questPreviewSlots44E110() [12]**client.Drawable {
-	var slots [12]**client.Drawable
-	for i := range slots {
-		slots[i] = &questPreviewDrawables[i]
-	}
-	return slots
-}
-
 func questPreviewNativeHooks44E110() questPreviewHooks44E110[*client.Drawable, unsafe.Pointer] {
-	slots := questPreviewSlots44E110()
 	return questPreviewHooks44E110[*client.Drawable, unsafe.Pointer]{
 		loadFont:   func() unsafe.Pointer { return *questPreviewFontSlot44E110() },
 		fontByName: func(name string) unsafe.Pointer { return GetClient().R2().GetFonts().FontPtrByName(name) },
 		storeFont:  func(font unsafe.Pointer) { *questPreviewFontSlot44E110() = font },
-		load:       func(slot int) *client.Drawable { return *slots[slot] },
+		load:       func(slot int) *client.Drawable { return questPreviewDrawables[slot] },
 		thingByName: func(name string) int32 {
 			return int32(GetClient().Cli().Things.IndByID(name))
 		},
 		create: func(typ int32) *client.Drawable {
 			return GetClient().NewDrawableForThing_45A240(int(typ))
 		},
-		store: func(slot int, dr *client.Drawable) { *slots[slot] = dr },
+		store: func(slot int, dr *client.Drawable) { questPreviewDrawables[slot] = dr },
 		mark:  func(dr *client.Drawable) { dr.ObjFlags |= object.Flags(0x1000000) },
 	}
 }

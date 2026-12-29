@@ -785,6 +785,33 @@ MONSTER_ACTION_DISPATCHES = {
     0x50A792: ("start", 0, MONSTER_ACTION_TICK_WINDOW),
     0x50A7B5: ("update", 4, MONSTER_ACTION_TICK_WINDOW),
 }
+# The client THNG parser reads a DRAW name, calls the selected parser and
+# publishes the draw function copied onto the drawable by 0044D13F.
+CLIENT_THING_DRAW_PARSER = 0x44C2CE
+CLIENT_THING_DRAW_WINDOWS = (
+    (0x44C200, 0x44C2E7, "d399ee7202e5a00be9c9f32a667e2b4c22236f98ac60e6896ed5dc3cb3cdcf2b"),
+    (0x5A3528, 0x5A3988, "ab57a447e7ecd80e510bada44c24c711510d4f83d9a820a58dcdaabb553424bb"),
+)
+# Quest briefing looks up each preview by name. The renderer reloads its
+# cache after position mapping and passes the current drawable to its DRAW.
+QUEST_PREVIEW_WINDOWS = (
+    (0x44E110, 0x44E31F, "c8ea9849ea00dca65faa31a0caa13322b31fe3336569fed05b478df9d766d54c"),
+    (0x44F300, 0x450155, "3960a887fd69ab104d5173adadfc3dea92f5b84a28339dda76cb12be108f9bb8"),
+)
+QUEST_PREVIEW_CACHE_WRITES = (
+    (0x44E134, 0x44E147), (0x44E163, 0x44E176), (0x44E18C, 0x44E19F),
+    (0x44E1B5, 0x44E1C8), (0x44E1DE, 0x44E1F1), (0x44E207, 0x44E21A),
+    (0x44E230, 0x44E243), (0x44E259, 0x44E26C), (0x44E282, 0x44E295),
+    (0x44E2AB, 0x44E2BE), (0x44E2D4, 0x44E2E7), (0x44E2FD, 0x44E310),
+)
+QUEST_PREVIEW_DRAW_CALLS = {
+    0x44F47C: (0x44F46D, 0x44F472), 0x44F562: (0x44F556, 0x44F55B),
+    0x44F701: (0x44F6F5, 0x44F6FA), 0x44F7F2: (0x44F7E6, 0x44F7EB),
+    0x44F99A: (0x44F98E, 0x44F993), 0x44F9D0: (0x44F9C4, 0x44F9C9),
+    0x44FA06: (0x44F9FA, 0x44F9FF), 0x44FAF8: (0x44FAEC, 0x44FAF1),
+    0x44FB2E: (0x44FB22, 0x44FB27), 0x44FCD4: (0x44FCC8, 0x44FCCD),
+    0x44FD0A: (0x44FCFE, 0x44FD03), 0x44FD40: (0x44FD34, 0x44FD39),
+}
 # Each verified routine branches to the end of an unrolled pixel loop minus
 # the byte length of the operations for (clipped row width & 31) pixels.
 # Jump address: (zero-remainder address, bytes per pixel operation).
@@ -1231,6 +1258,16 @@ def merge_intervals(intervals):
         else:
             merged.append((start, end))
     return merged
+
+
+def original_ascii_name(image, pointer):
+    raw = image.read(pointer, 64) if pointer else None
+    if raw is None:
+        return None
+    name, terminator, _ = raw.partition(b"\0")
+    if not terminator or not name or not name.isascii():
+        return None
+    return name.decode("ascii")
 
 
 def original_alignment_only(raw):
@@ -3314,6 +3351,56 @@ class EntrySearch:
             }
         return dispatches
 
+    def report_client_thing_draw_registrations(self):
+        if (self.indirect.get(CLIENT_THING_DRAW_PARSER) != "call" or
+                not self.matches_code_windows(CLIENT_THING_DRAW_WINDOWS)):
+            return {}
+        start, end, _ = CLIENT_THING_DRAW_WINDOWS[1]
+        registry = {}
+        rows = struct.iter_unpack("<IIII", self.image.read(start, end - start))
+        for index, (name_pointer, target, kind, parser) in enumerate(rows):
+            if not name_pointer:
+                break
+            name = original_ascii_name(self.image, name_pointer)
+            if name is None or name in registry:
+                return {}
+            registry[name] = {
+                "record": address(start + index * 16), "data_kind": kind,
+                "draw": address(target) if target else None, "parse": address(parser) if parser else None,
+            }
+        return {"table": address(start), "parser_call": address(CLIENT_THING_DRAW_PARSER), "registrations": registry}
+
+    def report_quest_preview_draw_dispatches(self):
+        if not self.matches_code_windows(QUEST_PREVIEW_WINDOWS):
+            return {}
+        cached_types = {}
+        for name_push, publication in QUEST_PREVIEW_CACHE_WRITES:
+            push, store = self.instruction(name_push), self.instruction(publication)
+            if push is None or store is None or push.mnemonic != "push" or store.mnemonic != "mov":
+                continue
+            slot = absolute_memory_address(store.operands[0])
+            name = original_ascii_name(self.image, immediate(push))
+            if slot is not None and name is not None:
+                cached_types[slot] = (name, publication)
+
+        dispatches = {}
+        for site, (placement, reload) in QUEST_PREVIEW_DRAW_CALLS.items():
+            if not self.calls_object_field(site, 0x12C, receiver_argument=1):
+                continue
+            move = self.instruction(reload)
+            if move is None or move.mnemonic != "mov":
+                continue
+            slot = absolute_memory_address(move.operands[1])
+            if slot not in cached_types:
+                continue
+            name, publication = cached_types[slot]
+            dispatches[address(site)] = {
+                "thing": name, "cache": address(slot), "publication": address(publication),
+                "placement_call": address(placement), "cache_reload": address(reload),
+                "drawable_field_offset": 0x12C, "arguments": ["viewport", "drawable"],
+            }
+        return dispatches
+
     def report(self):
         for start, end in self.code:
             self.walk(start, end)
@@ -3442,6 +3529,8 @@ class EntrySearch:
             "object_creation_dispatches": self.report_object_creation_dispatches(),
             "object_init_update_dispatches": init_update_dispatches,
             "monster_action_dispatches": self.report_monster_action_dispatches(),
+            "client_thing_draw_registrations": self.report_client_thing_draw_registrations(),
+            "quest_preview_draw_dispatches": self.report_quest_preview_draw_dispatches(),
             "stock_object_parameter_parser_targets": dict(sorted(stock_object_parameter_parser_targets.items())),
             **{
                 f"{kind}_call_targets": {

@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"reflect"
 	"testing"
+
+	"github.com/opennox/opennox/v1/client"
 )
 
 type questPreviewFixture44E110 struct {
@@ -133,6 +135,39 @@ func TestQuestPreview44E110LiveCachesAndLocalCreatedValue(t *testing.T) {
 		if event == "thing:BeholderGenerator" || event == "create:101" {
 			t.Fatalf("ignored live next cache: %v", f.trace)
 		}
+	}
+}
+
+func TestQuestPreviewCleanup450620ReadsLiveSlots(t *testing.T) {
+	cache, state := questPreviewDrawables, *briefingStorage
+	t.Cleanup(func() {
+		questPreviewDrawables, *briefingStorage = cache, state
+	})
+	*briefingStorage = briefingStateNative{active: 1}
+	var drawables [questPreviewSlotCount]client.Drawable
+	for i := range drawables {
+		questPreviewDrawables[i] = &drawables[i]
+	}
+
+	// 0045063B reads the next slot after the SoulGate release returns.
+	replacement := new(client.Drawable)
+	want := [...]*client.Drawable{
+		&drawables[3], replacement, &drawables[2], &drawables[1], &drawables[4], &drawables[5],
+		&drawables[6], &drawables[7], &drawables[8], &drawables[9], &drawables[10], &drawables[11],
+	}
+	var released int
+	result := closeClientBriefingScreen(func(drawable *client.Drawable) int32 {
+		if released >= len(want) || drawable != want[released] {
+			t.Fatalf("release %d was for the wrong drawable", released)
+		}
+		if released == 0 {
+			questPreviewDrawables[questPreviewBeholderGenerator] = replacement
+		}
+		released++
+		return int32(released + 700)
+	})
+	if released != len(want) || result != 712 || briefingStorage.active != 0 || questPreviewDrawables != [questPreviewSlotCount]*client.Drawable{} {
+		t.Fatalf("cleanup released %d previews, returned %d, and left active=%d or cached previews", released, result, briefingStorage.active)
 	}
 }
 

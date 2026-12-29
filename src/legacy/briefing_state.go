@@ -55,17 +55,20 @@ func closeClientBriefingScreen(deleteDrawable func(*client.Drawable) int32) int3
 	state.active = 0
 	state.textSlot = 0
 	state.previewFont = nil
-	slots := questPreviewSlots44E110()
 	var result int32
-	for _, index := range [...]int{3, 0, 2, 1, 4, 5, 6, 7, 8, 9, 10, 11} {
-		slot := slots[index]
-		if *slot != nil {
-			deleted := deleteDrawable(*slot)
-			if index == 11 {
+	// GAME.EXE 00450620 releases the first four icons in this order, then the rest by slot.
+	for _, slot := range [...]int{
+		questPreviewSoulGate, questPreviewBeholderGenerator, questPreviewAnkh, questPreviewGauntletExit,
+		questPreviewSilverKey, questPreviewGoldKey, questPreviewGoldChest, questPreviewGoldPile,
+		questPreviewDunMirChest, questPreviewWarHammer, questPreviewHastePotion, questPreviewConjurerSpellBook,
+	} {
+		if drawable := questPreviewDrawables[slot]; drawable != nil {
+			deleted := deleteDrawable(drawable)
+			if slot == questPreviewConjurerSpellBook {
 				result = deleted
 			}
 		}
-		*slot = nil
+		questPreviewDrawables[slot] = nil
 	}
 	return result
 }

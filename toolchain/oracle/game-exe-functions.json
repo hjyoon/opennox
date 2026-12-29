@@ -13535,6 +13535,27 @@
       "purpose": "Reads the counted draw name and consumes the aligned archive block before looking up the name, calling its parser, and storing the draw callback. PE32 file offset 0x04C200."
     },
     {
+      "name": "LocateClientThingDrawRegistrationByName_44C24A",
+      "address": "0x0044C24A",
+      "size": 95,
+      "sha256": "17a7e271ad8253cf9768deaaf471b7c601e9a062b582153319b3281cb3901da6",
+      "purpose": "Scans the sixteen-byte client DRAW rows using the counted attribute name with its added NUL terminator."
+    },
+    {
+      "name": "ParseClientThingDrawRegistrationPayload_44C2A9",
+      "address": "0x0044C2A9",
+      "size": 42,
+      "sha256": "2d0c833fffef7a6636c3812a809894dbd2d000c758c6631931455f75ac5a408c",
+      "purpose": "Calls the selected row's parameter parser when present and retains its return value."
+    },
+    {
+      "name": "PublishClientThingDrawCallback_44C2D3",
+      "address": "0x0044C2D3",
+      "size": 20,
+      "sha256": "e763ae0bf2a7fb931515b7fb4fd0f89cf1b45a6da67ad2f9f1ebf41dde4c66dc",
+      "purpose": "Copies the selected DRAW function to the thing record at +0x58 before returning the parser result."
+    },
+    {
       "name": "parseThingSpriteZOffset_44C2F0",
       "address": "0x0044C2F0",
       "size": 42,
@@ -13819,6 +13840,13 @@
       "sha256": "baf79997cee81c91a28ff1ad561dbf2f788ff5b89b8fd3190e2ddc5ef45fe54e",
       "purpose": "Initialize the drawable from its type definition, including its shape, light, and expiration state.",
       "direct_call_site": "0x0045A268"
+    },
+    {
+      "name": "CopyThingDrawBehaviorToDrawable_44D133",
+      "address": "0x0044D133",
+      "size": 36,
+      "sha256": "b4189c54ed8e9860af24b96cdfe74fee52b11c854809cdda2c9133fc5b72d9a7",
+      "purpose": "Copies the thing's weight, draw callback, draw data and initial animation frame into the drawable."
     },
     {
       "name": "calculateScratchBoxesForClientTypeList_44D2C0",
@@ -14191,11 +14219,102 @@
       "direct_call_site": "0x00413900"
     },
     {
-      "name": "initQuestPreviewDrawables_44E110",
+      "name": "InitializeQuestPreviewDrawableCache_44E110",
       "address": "0x0044E110",
       "size": 527,
       "sha256": "c8ea9849ea00dca65faa31a0caa13322b31fe3336569fed05b478df9d766d54c",
-      "purpose": "initialize the default font and twelve Quest preview drawable caches in original order, preserving cache reuse and reapplying each drawable flag at PE32 offset 120"
+      "purpose": "Loads the default font on demand, visits twelve named preview slots and marks each drawable for briefing display."
+    },
+    {
+      "name": "CacheDefaultQuestPreviewFont_44E119",
+      "address": "0x0044E119",
+      "size": 18,
+      "sha256": "7853dbc7c16eaf0aeeebd58871213db9b444b2d67a6c69abb00e05926f381e1e",
+      "purpose": "Looks up and stores the default font when the preview font cache is empty."
+    },
+    {
+      "name": "CacheQuestGauntletExitPreview_44E12B",
+      "address": "0x0044E12B",
+      "size": 47,
+      "sha256": "9f13b1da5ac0a7a9e09d93dcfeef05c0e91d3d858fbcbd2e6ffdf9fb84c64be4",
+      "purpose": "Looks up and creates this named preview when its slot is empty, publishes it and sets the briefing display flag."
+    },
+    {
+      "name": "CacheQuestBeholderGeneratorPreview_44E15A",
+      "address": "0x0044E15A",
+      "size": 41,
+      "sha256": "d42dce098f539c7c4cbf737beb499270589a3955dd3e9fa0ed1435b13f8969c8",
+      "purpose": "Looks up and creates this named preview when its slot is empty, publishes it and sets the briefing display flag."
+    },
+    {
+      "name": "CacheQuestAnkhPreview_44E183",
+      "address": "0x0044E183",
+      "size": 41,
+      "sha256": "062bf23b4f74a913846240203165498ebf8c5b118491a8cd663839f8f3a7a837",
+      "purpose": "Looks up and creates this named preview when its slot is empty, publishes it and sets the briefing display flag."
+    },
+    {
+      "name": "CacheQuestSoulGatePreview_44E1AC",
+      "address": "0x0044E1AC",
+      "size": 41,
+      "sha256": "6f30c9e690fffb8a02e084eb77f0888590d96d94fb3b523d541e67c276f9f598",
+      "purpose": "Looks up and creates this named preview when its slot is empty, publishes it and sets the briefing display flag."
+    },
+    {
+      "name": "CacheQuestSilverKeyPreview_44E1D5",
+      "address": "0x0044E1D5",
+      "size": 41,
+      "sha256": "255490b1f0d5ea7d7444e33038fd65d5154813e18b8f2e3ade82fa9cb1827ffd",
+      "purpose": "Looks up and creates this named preview when its slot is empty, publishes it and sets the briefing display flag."
+    },
+    {
+      "name": "CacheQuestGoldKeyPreview_44E1FE",
+      "address": "0x0044E1FE",
+      "size": 41,
+      "sha256": "2f20b79d938b05bd38918f782b0a20f8e2f4bd92767673d44b843c08841a9a2e",
+      "purpose": "Looks up and creates this named preview when its slot is empty, publishes it and sets the briefing display flag."
+    },
+    {
+      "name": "CacheQuestGoldChestPreview_44E227",
+      "address": "0x0044E227",
+      "size": 41,
+      "sha256": "d7b1cfea6fffc424f3f787707cc76827aebfd02df703547d2e9c87905a6c0ec1",
+      "purpose": "Looks up and creates this named preview when its slot is empty, publishes it and sets the briefing display flag."
+    },
+    {
+      "name": "CacheQuestGoldPilePreview_44E250",
+      "address": "0x0044E250",
+      "size": 41,
+      "sha256": "0936fcfe6a1345450d8be9106f3bbe8f3cc9c9f370dd344b4194a2d962c255e1",
+      "purpose": "Looks up and creates this named preview when its slot is empty, publishes it and sets the briefing display flag."
+    },
+    {
+      "name": "CacheQuestDunMirChestPreview_44E279",
+      "address": "0x0044E279",
+      "size": 41,
+      "sha256": "cdda40ec4a5b85959dd1f2f461bd3a57c00b0c8dc784ee81c034467233a33cac",
+      "purpose": "Looks up and creates this named preview when its slot is empty, publishes it and sets the briefing display flag."
+    },
+    {
+      "name": "CacheQuestWarHammerPreview_44E2A2",
+      "address": "0x0044E2A2",
+      "size": 41,
+      "sha256": "f970c8342190f641f9a561d6937eb2f32cf7ecc6a8ebd073340022f357c3498e",
+      "purpose": "Looks up and creates this named preview when its slot is empty, publishes it and sets the briefing display flag."
+    },
+    {
+      "name": "CacheQuestHastePotionPreview_44E2CB",
+      "address": "0x0044E2CB",
+      "size": 41,
+      "sha256": "13f7fad882a4d294bed630190f761d0799ebc6c0e3fb4d2646863045f321289d",
+      "purpose": "Looks up and creates this named preview when its slot is empty, publishes it and sets the briefing display flag."
+    },
+    {
+      "name": "CacheQuestConjurerSpellBookPreview_44E2F4",
+      "address": "0x0044E2F4",
+      "size": 43,
+      "sha256": "6dc82ca603ba243556ee81c9784f5afd55810f0c4163f3400fb3867842b45b3b",
+      "purpose": "Looks up and creates this named preview when its slot is empty, publishes it and sets the briefing display flag."
     },
     {
       "name": "initQuestPreviewDrawables_44E110_padding_44E31F",
@@ -14292,6 +14411,90 @@
       "purpose": "the complete Quest briefing renderer, including preparation, five outlined title draws, twelve live cached drawable mappings and callbacks, localized text layout branches, and the single unsigned frame load and blinking prompt return"
     },
     {
+      "name": "PositionAndDrawQuestBeholderGeneratorPreview_44F46D",
+      "address": "0x0044F46D",
+      "size": 21,
+      "sha256": "bb1ee4680c0f41043c4db8b73d42a4b9afa84886f25fade232a9d2e894b65575",
+      "purpose": "Maps the icon position into the viewport, reloads its cache slot and calls the drawable's live DRAW callback."
+    },
+    {
+      "name": "PositionAndDrawQuestGauntletExitPreview_44F556",
+      "address": "0x0044F556",
+      "size": 18,
+      "sha256": "e02067d843ce5f8deec553522d24364f5401e13cb5add8f6928aae5c52dca024",
+      "purpose": "Maps the icon position into the viewport, reloads its cache slot and calls the drawable's live DRAW callback."
+    },
+    {
+      "name": "PositionAndDrawQuestSoulGatePreview_44F6F5",
+      "address": "0x0044F6F5",
+      "size": 18,
+      "sha256": "f1bc6c9ed94c8d0c350183fc2185cadfa0f05d27f0e2bd106ebca80720b0c9f9",
+      "purpose": "Maps the icon position into the viewport, reloads its cache slot and calls the drawable's live DRAW callback."
+    },
+    {
+      "name": "PositionAndDrawQuestAnkhPreview_44F7E6",
+      "address": "0x0044F7E6",
+      "size": 18,
+      "sha256": "5f13de934dcbd48d029df46ac8a67f20f6df2358cb144bbd455a15eda8ffd9b7",
+      "purpose": "Maps the icon position into the viewport, reloads its cache slot and calls the drawable's live DRAW callback."
+    },
+    {
+      "name": "PositionAndDrawQuestWarHammerPreview_44F98E",
+      "address": "0x0044F98E",
+      "size": 18,
+      "sha256": "08b5b9aad31eb627b5b29956197817d8c7d307bd147f5e6444380a3bcdccc478",
+      "purpose": "Maps the icon position into the viewport, reloads its cache slot and calls the drawable's live DRAW callback."
+    },
+    {
+      "name": "PositionAndDrawQuestConjurerSpellBookPreview_44F9C4",
+      "address": "0x0044F9C4",
+      "size": 18,
+      "sha256": "6d1adb96f941fab496139307331fe62979f7201fd259686de5e1875607b8c804",
+      "purpose": "Maps the icon position into the viewport, reloads its cache slot and calls the drawable's live DRAW callback."
+    },
+    {
+      "name": "PositionAndDrawQuestHastePotionPreview_44F9FA",
+      "address": "0x0044F9FA",
+      "size": 18,
+      "sha256": "9417e606f7e3544f941d54cee370c258a9d1f5309ab8825625f3191d399a9a57",
+      "purpose": "Maps the icon position into the viewport, reloads its cache slot and calls the drawable's live DRAW callback."
+    },
+    {
+      "name": "PositionAndDrawQuestGoldChestPreview_44FAEC",
+      "address": "0x0044FAEC",
+      "size": 18,
+      "sha256": "b88e13d330e40d09a0975d52dc5e8c3df15a11f614c25ed592956e444227cf23",
+      "purpose": "Maps the icon position into the viewport, reloads its cache slot and calls the drawable's live DRAW callback."
+    },
+    {
+      "name": "PositionAndDrawQuestGoldPilePreview_44FB22",
+      "address": "0x0044FB22",
+      "size": 18,
+      "sha256": "a7ca05ab212cf1cf6cd0b9a8d977eac95e85e4a3173caf920c5ed8a4d4273831",
+      "purpose": "Maps the icon position into the viewport, reloads its cache slot and calls the drawable's live DRAW callback."
+    },
+    {
+      "name": "PositionAndDrawQuestGoldKeyPreview_44FCC8",
+      "address": "0x0044FCC8",
+      "size": 18,
+      "sha256": "78e2b8bf9e7f0131d64f43897a6bfed37d7e45b07eb784cd210898b8802892e9",
+      "purpose": "Maps the icon position into the viewport, reloads its cache slot and calls the drawable's live DRAW callback."
+    },
+    {
+      "name": "PositionAndDrawQuestSilverKeyPreview_44FCFE",
+      "address": "0x0044FCFE",
+      "size": 18,
+      "sha256": "b066e6f0eb37f11b7d24577209a8bee2cb73d035d4a4e9a116e1386f311bf027",
+      "purpose": "Maps the icon position into the viewport, reloads its cache slot and calls the drawable's live DRAW callback."
+    },
+    {
+      "name": "PositionAndDrawQuestDunMirChestPreview_44FD34",
+      "address": "0x0044FD34",
+      "size": 18,
+      "sha256": "0f632aaad56ad16fbaac60944475faccd5c60d418bc1ed61275012ede4ce8b7c",
+      "purpose": "Maps the icon position into the viewport, reloads its cache slot and calls the drawable's live DRAW callback."
+    },
+    {
       "name": "drawQuestBriefing_44F300_padding_450155",
       "address": "0x00450155",
       "size": 11,
@@ -14343,6 +14546,90 @@
       "sha256": "992d29b1f714e807b6ada2058678fb87859b06009cacc547d3414ebea23ffb67",
       "purpose": "Destroy the briefing window and release its drawables and other briefing screen state.",
       "direct_call_site": "0x00473895"
+    },
+    {
+      "name": "FreeQuestSoulGatePreview_450632",
+      "address": "0x00450632",
+      "size": 9,
+      "sha256": "fda6886f018fcd0a52dd51f7e28f7d8e0de477a59a229b9db45a84ece4e837b8",
+      "purpose": "Passes this preview's cached drawable to the release routine when the slot is populated."
+    },
+    {
+      "name": "FreeQuestBeholderGeneratorPreview_45064A",
+      "address": "0x0045064A",
+      "size": 9,
+      "sha256": "e2e46d24ebe645460cc4de6efe6057535e33d813ccaaca2dd7ae53f4bd051809",
+      "purpose": "Passes this preview's cached drawable to the release routine when the slot is populated."
+    },
+    {
+      "name": "FreeQuestAnkhPreview_450662",
+      "address": "0x00450662",
+      "size": 9,
+      "sha256": "7085cb89d51c782867f257fac5ef58e72fb6abb46740e854b3e290b6b0dde8c5",
+      "purpose": "Passes this preview's cached drawable to the release routine when the slot is populated."
+    },
+    {
+      "name": "FreeQuestGauntletExitPreview_45067A",
+      "address": "0x0045067A",
+      "size": 9,
+      "sha256": "34477cfbddeea4c6faa01c073429a37128c4de45aadcd26ba93e39bc9820068e",
+      "purpose": "Passes this preview's cached drawable to the release routine when the slot is populated."
+    },
+    {
+      "name": "FreeQuestSilverKeyPreview_450692",
+      "address": "0x00450692",
+      "size": 9,
+      "sha256": "843b5e270f1093c47a17884805fc18df69321c67808ab49ee86903d3e8364a35",
+      "purpose": "Passes this preview's cached drawable to the release routine when the slot is populated."
+    },
+    {
+      "name": "FreeQuestGoldKeyPreview_4506AA",
+      "address": "0x004506AA",
+      "size": 9,
+      "sha256": "b63fe1216970da560f3f74bf62f425f052f5d0fbcb639836da1df08f4591774a",
+      "purpose": "Passes this preview's cached drawable to the release routine when the slot is populated."
+    },
+    {
+      "name": "FreeQuestGoldChestPreview_4506C2",
+      "address": "0x004506C2",
+      "size": 9,
+      "sha256": "54cddf7e8ac46a702494f4f7d2d7fde5c55a097178251f4f3bd5a8da40180d31",
+      "purpose": "Passes this preview's cached drawable to the release routine when the slot is populated."
+    },
+    {
+      "name": "FreeQuestGoldPilePreview_4506DA",
+      "address": "0x004506DA",
+      "size": 9,
+      "sha256": "0c5c0be76fbc81ebf911a34a7ac56e34ee456c846c9eceb9d97f5d7478003846",
+      "purpose": "Passes this preview's cached drawable to the release routine when the slot is populated."
+    },
+    {
+      "name": "FreeQuestDunMirChestPreview_4506F2",
+      "address": "0x004506F2",
+      "size": 9,
+      "sha256": "b89cde1815064ba8aba8d9019d6f26fdf3691612557ff64244feff20091ad1b2",
+      "purpose": "Passes this preview's cached drawable to the release routine when the slot is populated."
+    },
+    {
+      "name": "FreeQuestWarHammerPreview_45070A",
+      "address": "0x0045070A",
+      "size": 9,
+      "sha256": "0cf42bd0504169172a247553d0668a12a9d31586b01d78b47655d5436ab12124",
+      "purpose": "Passes this preview's cached drawable to the release routine when the slot is populated."
+    },
+    {
+      "name": "FreeQuestHastePotionPreview_450722",
+      "address": "0x00450722",
+      "size": 9,
+      "sha256": "4022895ad589c1c7567e9cbb4005330e9a99b968ce12f0434af224187c6a1e9e",
+      "purpose": "Passes this preview's cached drawable to the release routine when the slot is populated."
+    },
+    {
+      "name": "FreeQuestConjurerSpellBookPreview_45073A",
+      "address": "0x0045073A",
+      "size": 9,
+      "sha256": "c9ad220577c951994e3092ed2ed7bc519af4e208cdb8c4d84724536fe506540a",
+      "purpose": "Passes this preview's cached drawable to the release routine when the slot is populated."
     },
     {
       "name": "CampaignStageForSave_450750",
@@ -16061,6 +16348,34 @@
       "sha256": "728a57883afe7342ee604ab2a7101a482e30696e3cfb190570d013a60cd64362",
       "purpose": "Acquire a drawable slot, bind the object type, and initialize its animation state and frame.",
       "direct_call_site": "0x0045A367"
+    },
+    {
+      "name": "BindNewDrawableToClientThingType_45A262",
+      "address": "0x0045A262",
+      "size": 20,
+      "sha256": "566480dd68dc8a1a50ac70e680bf33adba39f5b400770557233f826d9399a78b",
+      "purpose": "Links the allocated drawable to the requested client thing and returns a failed lookup result immediately."
+    },
+    {
+      "name": "InitializeStaticRandomDrawableFrame_45A276",
+      "address": "0x0045A276",
+      "size": 55,
+      "sha256": "eda408e5c64c3037018a4f4d20e0a79cf2e56ca9d812eb83f02a03733ec9ba6e",
+      "purpose": "When the drawable uses StaticRandomDraw, selects an initial frame from zero through the image count minus one."
+    },
+    {
+      "name": "InitializeSparkOrOrdinaryDrawableFrame_45A2AD",
+      "address": "0x0045A2AD",
+      "size": 61,
+      "sha256": "bcf9f2bf64859f4e653352adac3d6f04dbc9b443640bfadd1de59ab4297c5a6e",
+      "purpose": "Seeds five spark draw types with elevation and vertical speed. Other drawables use initial frame zero."
+    },
+    {
+      "name": "PublishNewDrawableTimingAndVisibility_45A2EA",
+      "address": "0x0045A2EA",
+      "size": 58,
+      "sha256": "b73a4501caff949cb17ca0f785a4599ea06363aa2dee3a5f9f0b644dfbf8446a",
+      "purpose": "Writes both current-frame fields, increments the drawable count and initializes visibility tracking."
     },
     {
       "name": "ReclaimEvictableDrawableSlot_45A330",

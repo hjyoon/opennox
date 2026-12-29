@@ -385,9 +385,10 @@ class SpellAcceptCallbackTest(unittest.TestCase):
             with self.subTest(scenario=scenario):
                 source = code if scenario != "changed code" else code[:-1] + b"\xcc"
                 search = finder["EntrySearch"](CodeImage(base, source), {"functions": [], "data": []})
+                destinations = (base,) * 78
+                search.sealed_tables[base + 0x800] = destinations
                 if scenario != "unknown switch":
-                    search.switches.add(base - 4)
-                search.sealed_tables[base + 0x800] = (base,) * 78
+                    search.switches[base - 4] = destinations
                 proof = {
                     "SPELL_ACCEPT_START": base,
                     "SPELL_ACCEPT_END": base + len(code),
@@ -2269,7 +2270,7 @@ class VQACallbackTest(unittest.TestCase):
                 search.decoded_instructions.update(dict.fromkeys((target, *destinations), 1))
                 search.sealed_tables[table] = destinations
                 if verified_switch:
-                    search.switches.add(switch)
+                    search.switches[switch] = destinations
                 with patch.dict(finder["VQA_MOVIE_BUFFER_CALLERS"], {}, clear=True), \
                         patch.object(search, "matches_code_windows", return_value=True):
                     report = search.report_vqa_movie_buffer_dispatch()
@@ -2797,7 +2798,9 @@ class SealedSwitchTest(unittest.TestCase):
                 code = bytes.fromhex("83 EC 2C 83 E0") + bytes([mask])
                 code += bytes.fromhex("FF 24 85") + struct.pack("<I", table) + b"\xc3" * 64
                 image = CodeImage(start, code)
-                data = b"".join(struct.pack("<I", site + 7 + i) for i in range(rows))
+                targets = tuple(range(site + 7, site + 7 + rows))
+                targets = (targets[2], targets[0], *targets[2:])
+                data = struct.pack(f"<{rows}I", *targets)
                 image.sections.append(finder["Section"](".data", table, len(data), len(image.data),
                                                        False, len(data), True))
                 image.data += data
@@ -2808,6 +2811,9 @@ class SealedSwitchTest(unittest.TestCase):
                               "sha256": hashlib.sha256(data).hexdigest()}],
                 }).report()
                 self.assertEqual(report["resolved_switches"], [finder["address"](site)] if expected else [])
+                self.assertEqual(report["resolved_switch_targets"], {
+                    finder["address"](site): [finder["address"](target) for target in targets],
+                } if expected else {})
                 self.assertEqual(report["unresolved_indirect_sites"], {} if expected else {finder["address"](site): "jmp"})
 
     def test_uses_the_verified_first_index_of_copy_tables(self):

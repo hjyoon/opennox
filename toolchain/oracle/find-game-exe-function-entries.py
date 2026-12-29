@@ -1689,7 +1689,7 @@ class EntrySearch:
         self.sealed_tables = {}
         self.sealed_readonly_data = {}
         self.sealed_msvc_vtables = {}
-        self.switches = set()
+        self.switches = {}
         self.indirect = {}
         self.indexed_callback_fields = {}
         self.indexed_callback_calls = {}
@@ -2639,7 +2639,8 @@ class EntrySearch:
                         if all(inside_code(target) for target in rows):
                             destinations = rows
                     if destinations:
-                        self.switches.add(va)
+                        if self.switches.setdefault(va, destinations) != destinations:
+                            raise ValueError(f"Conflicting switch destinations at {address(va)}")
                         pending.extend(destinations)
                         for target in destinations:
                             branch_targets[target].add(va)
@@ -3407,6 +3408,10 @@ class EntrySearch:
                 for site, (interface, slot, offset) in sorted(self.westwood_com_interface_calls.items())
             },
             "resolved_switches": [address(site) for site in sorted(self.switches)],
+            "resolved_switch_targets": {
+                address(site): [address(target) for target in targets]
+                for site, targets in sorted(self.switches.items())
+            },
             "resolved_register_branches": [address(site) for site in sorted(self.resolved_register_branches)],
             "drawable_update_installations": {
                 address(site): {"offset": offset, "target": address(target)}

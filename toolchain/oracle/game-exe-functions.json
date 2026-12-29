@@ -65635,6 +65635,265 @@
       "direct_call_site": "0x0050A73B"
     },
     {
+      "name": "LocateMonsterDependencyStackSlot_546AAA",
+      "address": "0x00546AAA",
+      "size": 41,
+      "sha256": "2ba6c1ab5dd3751efe31e3ce667478962de478545c4d0e4f90a3b6d6ac40068a",
+      "purpose": "Selects the signed stack slot and clears the previous alternative group when the slot holds an action."
+    },
+    {
+      "name": "DispatchMonsterDependencyByConditionID_546AD3",
+      "address": "0x00546AD3",
+      "size": 22,
+      "sha256": "92c48c209ca16cf60319e4533dd2afba2dd2690e94ceaf4dd34d1cb4705b3328",
+      "purpose": "Uses the condition ID minus 40 to index the 32 original destinations at 00547094."
+    },
+    {
+      "name": "StartMonsterDependencyAlternativeGroup_546AE9",
+      "address": "0x00546AE9",
+      "size": 21,
+      "sha256": "a0fb6651b72df6a4b057bf30225a9bce437ff5241b9059b0241373634b712618",
+      "purpose": "Starts an OR group and clears its accumulated result as the stack is scanned backwards."
+    },
+    {
+      "name": "CheckMonsterDependencyTimeDeadline_546AFE",
+      "address": "0x00546AFE",
+      "size": 21,
+      "sha256": "db94ee0312c433690a6c98a1cf3506ceca7c92beea3ffd44e46786fb360d83d3",
+      "purpose": "Passes when the unsigned expiry frame is strictly later than the current frame."
+    },
+    {
+      "name": "CheckMonsterDependencyObjectFartherThan_546B13",
+      "address": "0x00546B13",
+      "size": 40,
+      "sha256": "728fd7d2eb8d80bccd760ee4da1a2515f90eb172689ed7da58e4420bbe8a31f8",
+      "purpose": "Accepts a present target when its surface distance is strictly above the radius."
+    },
+    {
+      "name": "CheckMonsterDependencyObjectCloserThan_546B3B",
+      "address": "0x00546B3B",
+      "size": 40,
+      "sha256": "58385719b8276db8416d43771201f29e872ea53faad3d33a6249c6d739967940",
+      "purpose": "Compares a present object or enemy against the radius, accepting equality and unordered results."
+    },
+    {
+      "name": "CheckMonsterDependencyLocationFartherThan_546B63",
+      "address": "0x00546B63",
+      "size": 47,
+      "sha256": "99d31db77972333f716093fa3d2badcc24faabbfd746a06064652fd40c9782d2",
+      "purpose": "Passes for a center-to-point distance greater than or equal to the supplied radius."
+    },
+    {
+      "name": "CheckMonsterDependencyLocationCloserThan_546B92",
+      "address": "0x00546B92",
+      "size": 47,
+      "sha256": "15f7f509b2cc09c5f36e8f6146156b7e55d6ccbe383305acdd09df39d52ba028",
+      "purpose": "Passes for a point within or at the supplied radius and for an unordered comparison."
+    },
+    {
+      "name": "CheckMonsterDependencyTargetIsAlive_546BC1",
+      "address": "0x00546BC1",
+      "size": 72,
+      "sha256": "394f2ce88d56d2fd668936dbf7a8f6debfb09013325f683a5869f00452518301",
+      "purpose": "Checks a present unit's health. A failed condition clears its listener's stored sound and delays the sound frame by one second."
+    },
+    {
+      "name": "CheckMonsterDependencyTargetCanBeSeen_546C09",
+      "address": "0x00546C09",
+      "size": 36,
+      "sha256": "849be92a6b3d2b7c0b4483462a89b82eb7670bb390c7fecd469adb4f9022a22a",
+      "purpose": "Passes for a present target when the interaction visibility check succeeds."
+    },
+    {
+      "name": "CheckMonsterDependencyTargetCannotBeSeen_546C2D",
+      "address": "0x00546C2D",
+      "size": 34,
+      "sha256": "4af0a152f65ae975fdab3fc5cfec0058c09fda155bf40827c2837231205b2468",
+      "purpose": "Passes for a present target when the directed sight check fails."
+    },
+    {
+      "name": "CheckMonsterDependencyBlockedLineOfFire_546C4F",
+      "address": "0x00546C4F",
+      "size": 66,
+      "sha256": "bcdfa75f390c3c05123ac4183b8d63a3887eb77066de07e5635e825a309ea5ff",
+      "purpose": "Snapshots both positions and passes when the obstacle trace between the monster and a present target is blocked."
+    },
+    {
+      "name": "CheckMonsterDependencyVisibleEnemy_546C91",
+      "address": "0x00546C91",
+      "size": 19,
+      "sha256": "5c46e3875bd6f7e148d2aed1bfd52ce7f698b13253eb870b9534eeef4820026f",
+      "purpose": "Passes when the monster update record has a current enemy."
+    },
+    {
+      "name": "CheckMonsterDependencyNoVisibleEnemy_546CA4",
+      "address": "0x00546CA4",
+      "size": 19,
+      "sha256": "dfcd4968c55af8a4975aa06e1267eda9c74503810b04a8e69f7c68a8987cf98a",
+      "purpose": "Passes when the current enemy pointer in the update record is null."
+    },
+    {
+      "name": "CheckMonsterDependencyNoVisibleFood_546CB7",
+      "address": "0x00546CB7",
+      "size": 51,
+      "sha256": "5a2b771cdd00917a8ecc4b4a1904f664070eaf64741f16db524ee3dbcce33f43",
+      "purpose": "Searches for edible objects with a radius of 640 in Quest and 250 otherwise. The condition passes when the search returns no object."
+    },
+    {
+      "name": "CheckMonsterDependencyNoRecentSound_546CEA",
+      "address": "0x00546CEA",
+      "size": 49,
+      "sha256": "00f20b829f3493d7b17623edef7a6af695a6e936e2f404678907cbe72931b634",
+      "purpose": "Passes when no sound is remembered or when its unsigned age is at least three seconds."
+    },
+    {
+      "name": "CheckMonsterDependencyNoCloserEnemy_546D1B",
+      "address": "0x00546D1B",
+      "size": 97,
+      "sha256": "eddf120a52b614981f33db09642e10bc27535b164b93199202131860fd002a61",
+      "purpose": "Requires the previous target and passes when no current enemy exists or its center is at least as far from the monster."
+    },
+    {
+      "name": "CheckMonsterDependencyUnderAttack_546D7C",
+      "address": "0x00546D7C",
+      "size": 85,
+      "sha256": "bc0b34588426eafce1b8df6530ce6a5671c1a50274aa64c7f7378192f164f6ba",
+      "purpose": "Refreshes the hit frame when the injured monster was hit by a unit owner, then accepts an unsigned age of at most ten seconds."
+    },
+    {
+      "name": "CheckMonsterDependencyNotUnderAttack_546DD1",
+      "address": "0x00546DD1",
+      "size": 57,
+      "sha256": "9f71b42e37b56669841fe01aa57afe450ca4cc3c6b6a579dceda07f3ff486634",
+      "purpose": "Rejects the condition when the monster is injured and the damage source has a unit owner."
+    },
+    {
+      "name": "CheckMonsterDependencyObjectAtVisibleLocation_546E0A",
+      "address": "0x00546E0A",
+      "size": 112,
+      "sha256": "fa782b1fd630abb022b292dbe35cc9c9f71bb845abddb09b2bcaa6a3dc4919e8",
+      "purpose": "Copies the target's current position after a successful visibility check and traces the stored location. A clear ray with no visible target fails."
+    },
+    {
+      "name": "CheckMonsterDependencyEnchantment_546E7A",
+      "address": "0x00546E7A",
+      "size": 20,
+      "sha256": "4e36de883cc0bce3ae58192dc8b4ef5b8427675cad2d8ceafe7fe90075e34a1d",
+      "purpose": "Passes when the 32-bit condition operand selects a set bit in the monster's buff flags."
+    },
+    {
+      "name": "CheckMonsterDependencyEnemyCloserThan_546E8E",
+      "address": "0x00546E8E",
+      "size": 11,
+      "sha256": "7338246b5600de646a38d83811d9ca353c478b7764fba46e0b40f360d28c1b19",
+      "purpose": "Reads the current enemy and reuses the surface distance check for a closer target."
+    },
+    {
+      "name": "CheckMonsterDependencyEnemyFartherThan_546E99",
+      "address": "0x00546E99",
+      "size": 43,
+      "sha256": "f6a1c80fd8547bc4cdd2c8e5bce98a52b5f3bc13063d40b1e2611695f7724cbb",
+      "purpose": "Passes when no enemy exists or its surface distance is at least the radius."
+    },
+    {
+      "name": "CheckMonsterDependencyHealthBelowResumeLevel_546EC4",
+      "address": "0x00546EC4",
+      "size": 71,
+      "sha256": "ca515c00cc02ddaa4de014b0e1172ba1474f9aefa10b8026d3eb956875cb3612",
+      "purpose": "Compares the current-to-maximum health fraction against the monster's recovery threshold, using a fraction of one when maximum health is zero."
+    },
+    {
+      "name": "CheckMonsterDependencyWaitForWeaponStamina_546F0B",
+      "address": "0x00546F0B",
+      "size": 36,
+      "sha256": "57daecbebad56479768cc9669649ffbb07c2f683b0b86a0b39b7dbb4877427aa",
+      "purpose": "Looks up the requirement for the equipped weapon flags before comparing it with the monster's unsigned stamina byte."
+    },
+    {
+      "name": "CheckMonsterDependencyUnderHostCursor_546F2F",
+      "address": "0x00546F2F",
+      "size": 29,
+      "sha256": "a96f4d5fdd6290f8e85d9cbc6c718e2b9fb92cc39ac95a5887e41e716d9d6ff5",
+      "purpose": "Passes when the host player's cursor points to the evaluating monster."
+    },
+    {
+      "name": "CheckMonsterDependencyNotCornered_546F4C",
+      "address": "0x00546F4C",
+      "size": 14,
+      "sha256": "32e669e8305403c59fccda58456ff0f98c5a1540ae32ac8295a2f5c74ea1d339",
+      "purpose": "Passes when the last movement retry is at least three seconds old."
+    },
+    {
+      "name": "CheckMonsterDependencyLocationIsSafe_546F5A",
+      "address": "0x00546F5A",
+      "size": 44,
+      "sha256": "73f329a8b2c2a715073c79f962328fcfc371c3ed0c1a631c82a1a4c8fb482c39",
+      "purpose": "Starts with a safe location and searches within 50 units for objects that can clear the flag."
+    },
+    {
+      "name": "CheckAndConsumeMonsterDependencyFrustration_546F86",
+      "address": "0x00546F86",
+      "size": 28,
+      "sha256": "3594461380701c2912126e0e3c1cea5741d9ac80f5dc37c1c50ec3f775850c75",
+      "purpose": "Clears the frustration bit and rejects the condition when that bit was set."
+    },
+    {
+      "name": "CheckMonsterDependencyPositionHasNotMoved_546FA2",
+      "address": "0x00546FA2",
+      "size": 26,
+      "sha256": "0496e8552be4b689f97bf82940b7eddb5bbd632eb6ee6c275583ac7b0cca71d9",
+      "purpose": "Compares current and previous coordinates with x87 C3 tests, accepting equality or unordered values on each axis."
+    },
+    {
+      "name": "RejectMonsterDependencyCondition_546FBC",
+      "address": "0x00546FBC",
+      "size": 2,
+      "sha256": "52ee7bc49cb2b8661e54f8103f068838ea4bf5089db7626cad08a85a8a6dce66",
+      "purpose": "Clears the current condition result before the shared group evaluation."
+    },
+    {
+      "name": "CombineMonsterDependencyConditionResult_546FBE",
+      "address": "0x00546FBE",
+      "size": 77,
+      "sha256": "7cdd86216ddc09592cc33d94427e3f26e3c384fba9aef1a8a4ee8f9ec0dc16b7",
+      "purpose": "Records the result of an alternative and examines all preceding condition slots before deciding whether the group passes. The unused visibility conditions enter here with a passing result."
+    },
+    {
+      "name": "LogFailedMonsterDependency_54700B",
+      "address": "0x0054700B",
+      "size": 50,
+      "sha256": "5149a0a699c7f07d4baf1c4c1a59c157f0f1a987120f38b5397e7e1ee99575fd",
+      "purpose": "Reports the failed dependency ID and index before removing the guarded action."
+    },
+    {
+      "name": "PopMonsterActionsThroughFailedDependency_54703D",
+      "address": "0x0054703D",
+      "size": 33,
+      "sha256": "994dedfcde2c4dee10ad93ee37805252132b636c18708d80891a98c833cbac2a",
+      "purpose": "Pops actions until the failed condition is gone or only Idle remains."
+    },
+    {
+      "name": "ResumeMonsterDependencyScanAfterPop_54705E",
+      "address": "0x0054705E",
+      "size": 31,
+      "sha256": "5bd15818408d8d1871caa5f7ef6002de64be258221c0fb4f8773d9b581cc7b01",
+      "purpose": "Loads the new stack index, resets movement and logs the resulting action stack."
+    },
+    {
+      "name": "StepToPreviousMonsterDependencySlot_54707D",
+      "address": "0x0054707D",
+      "size": 15,
+      "sha256": "0f4573868d9e04792d0dc64cf6bf8ad7479b6dec2a0ad965b92d1ac96be5c56d",
+      "purpose": "Decrements the saved scan index and continues while it is nonnegative."
+    },
+    {
+      "name": "FinishMonsterDependencyScan_54708C",
+      "address": "0x0054708C",
+      "size": 8,
+      "sha256": "d51b975539f95131fdbfb1a974fadc23c42decbe3cfce1f0f1164b1d6697efa6",
+      "purpose": "Returns at the end of the stack or when an Uninterruptable condition stops the scan."
+    },
+    {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_546E7F",
       "address": "0x00546E7F",
       "size": 5,
@@ -65656,11 +65915,32 @@
       "purpose": "the exact push-immediate instruction that passes the dangerous-unit predicate to the LOCATION_IS_SAFE circle traversal"
     },
     {
-      "name": "nox_xxx_unitIsDangerous_547120",
+      "name": "ClearSafeLocationForDangerousObject_547120",
       "address": "0x00547120",
       "size": 143,
       "sha256": "51cb7ce11571bda323f68a5fd8da5219d1153fdb96489c88054bc0a1146b6a1c",
-      "purpose": "lazily cache both toxic-cloud type IDs and monotonically reject Fire, toxic-cloud, or Dangerous objects according to the evaluating unit subclass"
+      "purpose": "Clears the safety flag for vulnerable monsters facing fire, toxic clouds or objects in the Dangerous class."
+    },
+    {
+      "name": "RejectMonsterSafeLocationForFire_54714A",
+      "address": "0x0054714A",
+      "size": 35,
+      "sha256": "5d997a977ce326f36a2de3f67e013e5c1d182fcac1161ab551e39b370d0661b3",
+      "purpose": "Clears the location flag near a Fire object unless the evaluating monster qualifies for immunity."
+    },
+    {
+      "name": "CheckMonsterSafeLocationForCloudOrDangerousObject_54716D",
+      "address": "0x0054716D",
+      "size": 43,
+      "sha256": "4998332211536970fec8b84df586a49482639cc0797d194a76f388b4c9fd31fb",
+      "purpose": "Checks both cached toxic-cloud types before rejecting any remaining object with the Dangerous class bit."
+    },
+    {
+      "name": "RejectMonsterSafeLocationForToxicCloud_547198",
+      "address": "0x00547198",
+      "size": 23,
+      "sha256": "96e9f733dc8e60166eaa7cd4cea0f4b5e7c7160d4998c7f92e61816923254938",
+      "purpose": "Checks the evaluating monster's immunity bit before marking a toxic cloud location unsafe."
     },
     {
       "name": "nox_xxx_unitIsDangerous_547120_padding",

@@ -45691,6 +45691,27 @@
       "purpose": "resolve a direct or Player-owned GameBall through its private cache, validate and score its carrier for the opposing team, publish winner effects, then select a GameBallStart marker and reset native ball state, health, ticks, position, status, effects, and motion"
     },
     {
+      "name": "AwardFlagBallGoalToLastCarrier_4EA874",
+      "address": "0x004EA874",
+      "size": 288,
+      "sha256": "7daf3e196b20d532724e808123971295ae0673a0370f4acc076138a43d9e23b8",
+      "purpose": "Checks the last carrier and scoring team, adds the player and team scores, sends the goal effects and reports the winning team if its score reaches the limit."
+    },
+    {
+      "name": "SelectFlagBallReturnMarker_4EA994",
+      "address": "0x004EA994",
+      "size": 149,
+      "sha256": "92e072c7fcaa43b359bae4f26b9de2ecfa882fc0a61039db74ae4d9078135f11",
+      "purpose": "Counts matching start markers, selects one by the original random index and finds that marker in world order."
+    },
+    {
+      "name": "PlaceScoredFlagBallAtStartMarker_4EAA29",
+      "address": "0x004EAA29",
+      "size": 99,
+      "sha256": "0e9fd8ca6ddf0c17d38d00e9a8abd6644e4fa391d4ee0cf7fe92e5d4207af58a",
+      "purpose": "Clears the ball's owner, carrier and team, restores health, moves it to the selected marker, reports its return and clears motion."
+    },
+    {
       "name": "handleFlagBallGoalCollision_4EA800_padding_4EAA94",
       "address": "0x004EAA94",
       "size": 12,
@@ -49051,6 +49072,13 @@
       "purpose": "filter, translate, stage, place, or free a deserialized map object while preserving the two game-mode gates and exact inventory cleanup order"
     },
     {
+      "name": "ReleaseMapObjectRejectedByType_4F3F7A",
+      "address": "0x004F3F7A",
+      "size": 45,
+      "sha256": "8a2b30648b4b7f6e325b947538f8711cfd1b9ebfae9ccd66905df304eceed32b",
+      "purpose": "Releases a rejected map object's linked inventory before releasing the object and returning failure."
+    },
+    {
       "name": "TranslateMapObjectPositionFromWallOrigin_4F3FC2",
       "address": "0x004F3FC2",
       "size": 52,
@@ -49086,6 +49114,13 @@
       "purpose": "serialize or deserialize the pre-v61 object record while preserving legacy position, ID, team, inventory-count, script-owner, and xstatus version gates"
     },
     {
+      "name": "CountEligibleOwnedObjectInLegacyMapRecord_4F43EA",
+      "address": "0x004F43EA",
+      "size": 29,
+      "sha256": "d302f1e39a826f44ee41ea68d31f55220c2f3880cbb55bb4d9e603ae9e743a9d",
+      "purpose": "Counts a linked owned object for the legacy map record when it is not destroyed and its type has a map icon."
+    },
+    {
       "name": "transferLegacyMapObjectID_4F4281",
       "address": "0x004F4281",
       "size": 145,
@@ -49105,6 +49140,13 @@
       "size": 1127,
       "sha256": "56046b79b262d80f1f531da0e0d57d50b37ed70b60668d6c9f6a3613fa008f82",
       "purpose": "serialize or deserialize the common object record while preserving the version prefix, old-format delegation, extended-data admission, native object state, script handler, and frame-delta gates"
+    },
+    {
+      "name": "CountEligibleOwnedObjectInMapRecord_4F4803",
+      "address": "0x004F4803",
+      "size": 28,
+      "sha256": "38ed1ffd711f7ace09a6ef45226736c362afafd3b951e62df97055bb95e38f45",
+      "purpose": "Counts a linked owned object for the map record when it passes the destroy-flag and type-icon checks."
     },
     {
       "name": "TransferMapObjectPickupScriptHandler_4F4919",

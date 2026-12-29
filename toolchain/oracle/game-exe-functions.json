@@ -2683,6 +2683,48 @@
       "direct_call_site": "0x00420876"
     },
     {
+      "name": "allocationDiagnosticsNoOp_414560",
+      "address": "0x00414560",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "An aligned one-instruction return. In the original memory diagnostics helper group."
+    },
+    {
+      "name": "allocationDiagnosticsNoOp_414570",
+      "address": "0x00414570",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "An aligned one-instruction return. In the original memory diagnostics helper group."
+    },
+    {
+      "name": "readAllocationDiagnosticWord_414580",
+      "address": "0x00414580",
+      "size": 6,
+      "sha256": "37e77ccc392f1c42bf35218cca8bd192d8f996031f55292ff69ecc25c2ca1d7c",
+      "purpose": "Returns an allocation diagnostics word at 00626F1C."
+    },
+    {
+      "name": "readAllocationDiagnosticWord_414590",
+      "address": "0x00414590",
+      "size": 6,
+      "sha256": "84b829b3fc82bd76c6794f79b0fb12f8e6d6bc7462b931c5418680d6ca617770",
+      "purpose": "Returns an allocation diagnostics word at 00626F18."
+    },
+    {
+      "name": "readAllocationDiagnosticWord_4145A0",
+      "address": "0x004145A0",
+      "size": 6,
+      "sha256": "3130067f9a120599a9b6d0c64cf259c5e1400c4cf2c38f6843f2e0cdc423b5dc",
+      "purpose": "Returns an allocation diagnostics word at 00626F24."
+    },
+    {
+      "name": "readAllocationDiagnosticWord_4145B0",
+      "address": "0x004145B0",
+      "size": 6,
+      "sha256": "79b30da7f6d20550ef4fe02b2060f96344bd613108f1cfa443b11acd9769c527",
+      "purpose": "Returns an allocation diagnostics word at 00626F20."
+    },
+    {
       "name": "allocateZeroedLegacyMemory_4145C0",
       "address": "0x004145C0",
       "size": 19,
@@ -6396,6 +6438,27 @@
       "size": 14,
       "sha256": "2805cd1ab67e16f789103e2c485bc9b7c1f7ed113e5d7595c752df06631be6d7",
       "purpose": "Report whether the playback audio context exists."
+    },
+    {
+      "name": "returnOneInClientPlaybackCode_431340",
+      "address": "0x00431340",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Returns a constant one."
+    },
+    {
+      "name": "clientPlaybackHelperNoOp_431350",
+      "address": "0x00431350",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "An aligned one-instruction return. In the original client playback helper group."
+    },
+    {
+      "name": "clientPlaybackHelperNoOp_431360",
+      "address": "0x00431360",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "An aligned one-instruction return. In the original client playback helper group."
     },
     {
       "name": "InitTextInputHelper_431370",
@@ -10614,6 +10677,13 @@
       "purpose": "Receive pending data, sample a ping at 2 seconds, service reliable retries and report a Westwood timeout after a nonzero receive timestamp ages past 20 seconds."
     },
     {
+      "name": "setInvertedClientStreamFlag_43CC60",
+      "address": "0x0043CC60",
+      "size": 17,
+      "sha256": "d024252bf9e9adee756d09bef86770793636eb928062e07229ac34f97eca2bbe",
+      "purpose": "Stores one in the original client-stream state slot when the supplied value is zero."
+    },
+    {
       "name": "CloseClientConnection_43CC80",
       "address": "0x0043CC80",
       "size": 25,
@@ -12496,6 +12566,13 @@
       "direct_call_site": "0x0043E2FD"
     },
     {
+      "name": "returnOneInPlatformInputCode_445440",
+      "address": "0x00445440",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Returns a constant one."
+    },
+    {
       "name": "resetCenterMessages_445450",
       "address": "0x00445450",
       "size": 62,
@@ -12508,6 +12585,13 @@
       "size": 144,
       "sha256": "653bb69e0cfd53f67f630bb4fffe9645b66b5cfd631ccedb6794f8b70f3ccd6d",
       "purpose": "Advance the three-entry HUD ring, copy the UTF-16 text and sample one frame and tick rate for a five-second expiry. Echo the input using the localized system format. PE32 file offset 0x045490."
+    },
+    {
+      "name": "centerMessageHelperNoOp_445520",
+      "address": "0x00445520",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "An aligned one-instruction return. Between center-message publication and message line drawing."
     },
     {
       "name": "drawClientMessageLines_445530",
@@ -18875,6 +18959,13 @@
       "direct_call_site": "0x004956C5"
     },
     {
+      "name": "returnImmediately_47D650",
+      "address": "0x0047D650",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "An aligned one-instruction return. Between the sprite extension handler and joystick initialization."
+    },
+    {
       "name": "InitializeWindowsJoystickInput_47D660",
       "address": "0x0047D660",
       "size": 320,
@@ -22612,6 +22703,13 @@
       "direct_call_site": "0x004BD3D7"
     },
     {
+      "name": "cachedAudioSampleID_4BD700",
+      "address": "0x004BD700",
+      "size": 8,
+      "sha256": "0ab58c975af7e630a05fdefb3c97ca72769ce338f968e6b81930ee8a9b8aaedd",
+      "purpose": "Returns the sample ID stored at offset 0x10 in the original cached audio sample."
+    },
+    {
       "name": "AudioSampleBuffer_4BD710",
       "address": "0x004BD710",
       "size": 8,
@@ -25770,6 +25868,20 @@
       "size": 142,
       "sha256": "ea1f298fe928b055e0a3868f15a3961ac558333f25b0690140b8cd095ea7b77b",
       "purpose": "Sets the text color and passes the original wide buffer to width measurement and drawing on an image-backed static label. PE32 file offset 0x08960F."
+    },
+    {
+      "name": "readStaticTextStateWord_4896C0",
+      "address": "0x004896C0",
+      "size": 6,
+      "sha256": "845f067ff6448122c9cd6acac9e7cd1fb8f90fee678ef4777e062fce0621b1be",
+      "purpose": "Returns the static text helper's separate state word at 006F7B20."
+    },
+    {
+      "name": "exchangeStaticTextStateWord_4896D0",
+      "address": "0x004896D0",
+      "size": 16,
+      "sha256": "89cab9cde37218c51c4fb2d7df9fcd5c8da11b4ab0a40a6849b47ee35b07cdbe",
+      "purpose": "Stores a new value in the static text helper's state word and returns the preceding value."
     },
     {
       "name": "releaseStaticTextLineBuffer_4896E0",
@@ -29513,6 +29625,20 @@
       "purpose": "the exact four NOP bytes after the character/save dispatch table and before deletion callback 004A5C70"
     },
     {
+      "name": "readNoxWorldStateWord_4A7F30",
+      "address": "0x004A7F30",
+      "size": 6,
+      "sha256": "a30b60d601898ea20b1ca79ac16daba3cff7ceae6befee3189b0c471b05b8459",
+      "purpose": "Returns the Nox World lobby helper's separate state word at 00713DDC."
+    },
+    {
+      "name": "writeNoxWorldStateWord_4A7F40",
+      "address": "0x004A7F40",
+      "size": 10,
+      "sha256": "c9a482efdd430c131889dae96b050a0ef4b2e85e9e2bc32058ec4cfbaa2ab3de",
+      "purpose": "Stores the supplied value as the Nox World lobby helper's separate state word at 00713DDC."
+    },
+    {
       "name": "handleButtonInput_4A7F50",
       "address": "0x004A7F50",
       "size": 634,
@@ -31577,6 +31703,20 @@
       "sha256": "bb06324d0f96b81bcd4d30bd583476fd172fec1cefe2b33afb0fe38a44cd5c86",
       "purpose": "Returns the signed 16.16 quotient from the fixed-point register arguments.",
       "direct_call_site": "0x004698AF"
+    },
+    {
+      "name": "writeLegacyOptionWord_4C1C80",
+      "address": "0x004C1C80",
+      "size": 10,
+      "sha256": "1e26c8a61d368c98985fdc80c83b9aed84dc8d856e4e26f6c5d9ef55b4e81391",
+      "purpose": "Stores the supplied value as the legacy option word at 005B407C."
+    },
+    {
+      "name": "readLegacyOptionWord_4C1C90",
+      "address": "0x004C1C90",
+      "size": 6,
+      "sha256": "4a9efe486468a4edc59526c7e6b088dd067fb1379f32f7c0888cdc9f982ec502",
+      "purpose": "Returns the legacy option word at 005B407C."
     },
     {
       "name": "SetSummonCommand_4C1CA0",
@@ -36850,6 +36990,13 @@
       "direct_call_site": "0x004DCE12"
     },
     {
+      "name": "questShutdownHelperNoOp_4DCE50",
+      "address": "0x004DCE50",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "An aligned one-instruction return. Between quest shutdown save finalization and stage assignment."
+    },
+    {
       "name": "SetSoloQuestSavedStage_4DCE60",
       "address": "0x004DCE60",
       "size": 10,
@@ -37880,6 +38027,13 @@
       "sha256": "a0279d57da0b7690ddd42315a8e8f55cf8f73375ffcb41a650212fe67d4c9cce",
       "purpose": "Resolve the original damage type name to its enumerated value.",
       "direct_call_site": "0x00412043"
+    },
+    {
+      "name": "damageLookupHelperNoOp_4E0A60",
+      "address": "0x004E0A60",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "An aligned one-instruction return. Between damage-type lookup and projectile reflection."
     },
     {
       "name": "nox_xxx_projectileReflect_4E0A70",
@@ -57152,6 +57306,13 @@
       "direct_call_site": "0x004D9BB4"
     },
     {
+      "name": "playerVitalsHelperNoOp_528180",
+      "address": "0x00528180",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "An aligned one-instruction return. Immediately after the original player vital report."
+    },
+    {
       "name": "nox_xxx_checkIsKillable_528190",
       "address": "0x00528190",
       "size": 49,
@@ -64252,6 +64413,20 @@
       "direct_call_site": "0x0055359E"
     },
     {
+      "name": "returnZeroInLegacyDatagramCode_553D60",
+      "address": "0x00553D60",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Returns a constant zero."
+    },
+    {
+      "name": "returnZeroInLegacyDatagramCode_553D70",
+      "address": "0x00553D70",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Returns a constant zero."
+    },
+    {
       "name": "totalLegacyReceivedDatagramBytes_553D80",
       "address": "0x00553D80",
       "size": 6,
@@ -66159,6 +66334,34 @@
       "purpose": "Map archive boundary for the NXZ size header and compressed payload. PE32 file offset 0x17BDD0."
     },
     {
+      "name": "bothMapArgumentsPresent_57BF20",
+      "address": "0x0057BF20",
+      "size": 25,
+      "sha256": "cd13f6b87be8c117524b9a24fa4dedf16fce404b0e29bc61bb98ef7e7d288f1a",
+      "purpose": "Returns one when both map helper arguments are nonzero and zero otherwise."
+    },
+    {
+      "name": "bothMapArgumentsPresent_57BF40",
+      "address": "0x0057BF40",
+      "size": 25,
+      "sha256": "cd13f6b87be8c117524b9a24fa4dedf16fce404b0e29bc61bb98ef7e7d288f1a",
+      "purpose": "Returns one when both map helper arguments are nonzero and zero otherwise."
+    },
+    {
+      "name": "returnZeroInMapArchiveCode_57BF60",
+      "address": "0x0057BF60",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Returns a constant zero."
+    },
+    {
+      "name": "readMapGroupLifecycleWord_57BF70",
+      "address": "0x0057BF70",
+      "size": 6,
+      "sha256": "dd68e289a34c6f7c30a2a5b7e7c342859ef6e5e6cebbae08f1794c7f76f7d2ad",
+      "purpose": "Returns the word cleared during map-group pool setup, reset and release at 0083C894."
+    },
+    {
       "name": "nextMapGroupIndex_57BF80",
       "address": "0x0057BF80",
       "size": 39,
@@ -66434,6 +66637,13 @@
       "size": 30,
       "sha256": "551a49aa804bee94df1eb444a2e84dc0564ab6391e1efc1749b1f3fef8e0070d",
       "purpose": "Complete30-byte spark arm after shared effect-name lookup, including419AD0 count conversion, full5231B0 call and original epilogue/return. Shared VM/name-lookup prefix remains outside this arm fixture."
+    },
+    {
+      "name": "pointEffectHelperNoOp_5231A0",
+      "address": "0x005231A0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "An aligned one-instruction return. Among the original point effect send helpers."
     },
     {
       "name": "original_complete_spark_explosion_packet_5231B0",
@@ -70934,6 +71144,13 @@
       "size": 82,
       "sha256": "9afa4d4e3ba5ad9c4f820f2a1c13fe538c12832a4558fb0b55713b4129e66dc4",
       "purpose": "Looks up the host slot and waits for map readiness, then restores and removes the pending character save."
+    },
+    {
+      "name": "questShutdownHelperNoOp_4DCD30",
+      "address": "0x004DCD30",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "An aligned one-instruction return. Immediately before the quest shutdown save entry."
     },
     {
       "name": "beginQuestShutdownSaves_4DCD40",
@@ -81940,6 +82157,13 @@
       "purpose": "Stores one as the game frame when the original host flag is set and otherwise stores zero."
     },
     {
+      "name": "readLegacyStartupWord_401060",
+      "address": "0x00401060",
+      "size": 6,
+      "sha256": "0431f115a5de5cd5e19f109f5a307718d386fc508c277fbb4a69e61530f4754c",
+      "purpose": "Returns the original startup word at 005D469C."
+    },
+    {
       "name": "RunGameMainLifecycle_401070",
       "address": "0x00401070",
       "size": 2710,
@@ -83995,6 +84219,13 @@
       "direct_call_site": "0x004682F5"
     },
     {
+      "name": "westwoodPatchHelperNoOp_41E550",
+      "address": "0x0041E550",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "An aligned one-instruction return. Between the patch-pending query and patch progress update."
+    },
+    {
       "name": "storeWestwoodPatchTransferProgress_41E560",
       "address": "0x0041E560",
       "size": 39,
@@ -84033,6 +84264,13 @@
       "sha256": "1fc0327388591fb81ba2324a10014c1b7392c98fcc1d8c5148b2c40b5060d49a",
       "purpose": "Returns the help URL pointer for a known login error code or the default pointer.",
       "direct_call_site": "0x0044AEC2"
+    },
+    {
+      "name": "returnZeroInWestwoodLoginCode_44AAC0",
+      "address": "0x0044AAC0",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Returns a constant zero."
     },
     {
       "name": "handleWestwoodSavedPasswordEditEvent_44AAD0",
@@ -84889,6 +85127,13 @@
       "sha256": "210f982afe752602b7854a04b8964f14654e33f7f3e54cb2ca28ccca150cc244",
       "purpose": "Forwards the private team identifier to the enabled chat service and reports whether the request was accepted.",
       "direct_call_site": "0x0040C3E8"
+    },
+    {
+      "name": "returnOneInWestwoodDirectoryCode_41D5D0",
+      "address": "0x0041D5D0",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Returns a constant one."
     },
     {
       "name": "applyWestwoodPrivateTeamToHostPlayer_41D5E0",
@@ -86168,6 +86413,13 @@
       "size": 6,
       "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
       "purpose": "Return success without applying an effect for SPELL_DETONATE. Reached through the original accepted spell's immediate effect call."
+    },
+    {
+      "name": "returnOneInSpellHandlerCode_52BF10",
+      "address": "0x0052BF10",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Returns a constant one."
     },
     {
       "name": "castRestoreHealth_52BF20",

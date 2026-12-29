@@ -1749,11 +1749,25 @@
       "purpose": "Uses index zero for zero or one CSF variant and draws once from the logic random stream for multiple variants."
     },
     {
+      "name": "SampleLocalizedVariantWithGameLogicRNG_40F288",
+      "address": "0x0040F288",
+      "size": 10,
+      "sha256": "a12c5ab870e83d20dfd6ac379fa8926230a19ef33b0d10b0ad70423f9ad519e2",
+      "purpose": "Calls the original inclusive game-logic sampler for a localization entry with several variants, then joins the text and voice lookup."
+    },
+    {
       "name": "readLocalizedVoiceReference_40F294",
       "address": "0x0040F294",
       "size": 24,
       "sha256": "7e664982c4dd64a26daa512f7d5e69f02e86dfc358c6843d65cbee1e7f6fcd1a",
       "purpose": "Reads the selected record's individual filename pointer into the caller's voice output slot."
+    },
+    {
+      "name": "StoreSelectedLocalizedVoiceReference_40F2A9",
+      "address": "0x0040F2A9",
+      "size": 3,
+      "sha256": "953540ea7fee0899c125d32f6dbefb0713f364b4ebd7267e6f50131d2c756526",
+      "purpose": "Stores the selected variant's optional voice reference through the caller's output pointer."
     },
     {
       "name": "readLocalizedVariantText_40F2AC",
@@ -3341,6 +3355,13 @@
       "size": 18,
       "sha256": "57440c3ef28f86c3533d20b00c5d3ef973293b89d576d05a77834185f1aa282f",
       "purpose": "Clears 42 DWORDs and one final byte at 0062F0D0, establishing the 169-byte published server record boundary. PE32 file offset 0x01650F."
+    },
+    {
+      "name": "ZeroPublishedServerRecordWordsAndTail_416519",
+      "address": "0x00416519",
+      "size": 8,
+      "sha256": "39378bf4cdf7b02140be7dcc8d98698702143569f2afd705bbe6ea99b84aba1a",
+      "purpose": "Zeros 42 DWORDs and the last byte of the published server record before the sentinel fields are restored."
     },
     {
       "name": "serverPerformanceDefaults_41654B",
@@ -12020,6 +12041,13 @@
       "direct_call_site": "0x0043E2D3"
     },
     {
+      "name": "PublishChatMapWelcomeAndBindingHint_43DF81",
+      "address": "0x0043DF81",
+      "size": 90,
+      "sha256": "a079768f4a6e8ef16ad3b17c0aec3ac10383de39109094276c76b7eae0e3ed36",
+      "purpose": "Posts the Chat map entry text, and posts the second message after formatting it with the current chat binding title."
+    },
+    {
       "name": "CheckAnnouncedClientMap_43DECE",
       "address": "0x0043DECE",
       "size": 68,
@@ -16702,6 +16730,13 @@
       "purpose": "the contiguous PE32 server-options spell-list GUI cluster covering construction, draw and event callbacks, paired list geometry and scrolling, spell-mask mutation and refresh, and trailing alignment through 004541CF"
     },
     {
+      "name": "AppendPermittedSpellTitlesAndClasses_4538F8",
+      "address": "0x004538F8",
+      "size": 313,
+      "sha256": "621925151cea3e37d106f10dd60a4db56450ba296d1817b4e725e941fb1ff6af",
+      "purpose": "Visits registered spell IDs in order, applying class and exclusion flags before appending synchronized localized class and spell titles."
+    },
+    {
       "name": "openServerSpellFilter_453850",
       "address": "0x00453850",
       "size": 687,
@@ -16962,6 +16997,13 @@
       "purpose": "Dispatches roster actions after the button press sound, resolves the current roster, clears both selections after Assign, and gates Rename confirmation on the resolved team."
     },
     {
+      "name": "AssignSelectedRosterPlayersToTeam_456930",
+      "address": "0x00456930",
+      "size": 275,
+      "sha256": "f6d6f79bd977ba8f0a7151d28b4a1198bb16fae934e9731a7b0fd76375c2bd0a",
+      "purpose": "Resolves the selected destination team and iterates the selected eligible players to change or create their team membership."
+    },
+    {
       "name": "JoinServerRosterTeam_456BB0",
       "address": "0x00456BB0",
       "size": 335,
@@ -17012,6 +17054,13 @@
       "purpose": "Compares the first whitespace-delimited token of each cached UTF-16 team name with the full lookup name and can remove the first matching record."
     },
     {
+      "name": "MatchRosterTeamNameByStoredNameToken_456F32",
+      "address": "0x00456F32",
+      "size": 59,
+      "sha256": "ccb5b115b6d263a22f25c35e0fe72eb6cb84df5721e5072951282b1288bbd01b",
+      "purpose": "Copies and tokenizes the stored team name, compares it case insensitively with the complete query, and advances the list on a mismatch."
+    },
+    {
       "name": "ResetServerRosterTeams_456FA0",
       "address": "0x00456FA0",
       "size": 97,
@@ -17047,6 +17096,13 @@
       "size": 138,
       "sha256": "25e62df9c5e359dcaf488373abf574b197f6a6b806aa11c715c0787743649b2b",
       "purpose": "Finds the player row by full net code, resolves the palette entry from the last matching team, and stores the current palette color at the corresponding allocated row."
+    },
+    {
+      "name": "WriteRosterPlayerRowPaletteColor_457208",
+      "address": "0x00457208",
+      "size": 34,
+      "sha256": "e2aed3c1f7e089572c14742134c9ba6281f56f98e8011252edf87a5a41dd0dbc",
+      "purpose": "Loads the color through the current palette reference and writes it to the selected roster row."
     },
     {
       "name": "addServerRosterTeam_457230",
@@ -28988,6 +29044,13 @@
       "size": 1250,
       "sha256": "d82644fb428610a821d495e03dc8437b82bee6318d4a988fe4b6531f5bfbfd9d",
       "purpose": "Clears the live player and topic lists before publishing the mode. Selects the localized dialog or vote form and restores the roster by toggling once for each matching vote record."
+    },
+    {
+      "name": "PopulateVotePlayerListForLocalTeam_48CE46",
+      "address": "0x0048CE46",
+      "size": 403,
+      "sha256": "8efa620e3be631ea0bce61af188babc3ebf29683b45a37d526299eb4e1b811da",
+      "purpose": "Populates the player vote menu from the local player's team or the unteamed roster, maintaining the row-to-name list."
     },
     {
       "name": "submitPlayerVoteSelection_48D120",
@@ -91585,6 +91648,20 @@
       "sha256": "49fc3b85e97c76f555cd7fd1b66cfd0178d87cfa2c6edf0a4aaef9616c9bd206",
       "purpose": "Samples frame timing and draws the original performance diagnostics and player transfer statistics.",
       "direct_call_site": "0x0043637B"
+    },
+    {
+      "name": "SamplePerformanceFPSAtFrameDeadline_4365DF",
+      "address": "0x004365DF",
+      "size": 59,
+      "sha256": "6adcb6be6fe33ba1f7bfb5efae61ca601301d7f90a4fdd13c26ccf8f8ea0e439",
+      "purpose": "At the ten-frame sample boundary, reads the millisecond clock and divides 10000 by the unsigned DWORD elapsed time."
+    },
+    {
+      "name": "SampleRosterPlayerTransferStream_4368B4",
+      "address": "0x004368B4",
+      "size": 111,
+      "sha256": "21c56cd4af1f5a224816aa77b1e7e5c488d84a3f91c3a79dc59c15464f2453cb",
+      "purpose": "Uses stream zero for roster slot 31 and the player's slot plus one otherwise, then selects the localized transfer-rate line."
     },
     {
       "name": "DrawPerformanceBandwidthGraph_436970",

@@ -76204,6 +76204,7 @@
       "address": "0x004DCD40",
       "size": 186,
       "sha256": "b6169568c7140c9693b319420f5929dfca6f1694ff474469ff13ed641e804c88",
+      "tail_jump_site": "0x004460DF",
       "purpose": "Closes the session for new joins, saves eligible Quest players and advances through the live roster after each write, send and cleanup."
     },
     {

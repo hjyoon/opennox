@@ -11715,6 +11715,20 @@
       "direct_call_site": "0x004AB663"
     },
     {
+      "name": "EstimateNextServerFrameFromArrivalIntervals_43CCBD",
+      "address": "0x0043CCBD",
+      "size": 161,
+      "sha256": "20076fc030886db0048ec4e75058999fe106f26b900250c3fe58733eec7ef5e5",
+      "purpose": "Checks the mode and signed server update interval, then dispatches a full timestamp for the next frame once the estimated arrival clock is due."
+    },
+    {
+      "name": "PollClientDisconnectIndicatorAndDialogTimers_43CDD8",
+      "address": "0x0043CDD8",
+      "size": 201,
+      "sha256": "abe01cb361ffbe963ef787d1afed39f21d248c0efbefdbe92805d378afee255a",
+      "purpose": "Shows the disconnect indicator after more than two seconds without a datagram. Opens the dialog when both the last datagram and the last warning or Wait action are more than 20 seconds old."
+    },
+    {
       "name": "average_server_timestamp_intervals_43CEB0",
       "address": "0x0043CEB0",
       "size": 143,
@@ -12109,6 +12123,13 @@
       "size": 68,
       "sha256": "9da1c51923fb4d2170c4cebd45853ae6e25916d43e43122d65663b7a5b0843f9",
       "purpose": "Sets the busy cursor, selects the saved solo path or the announced map path, and checks the path against the published map CRC."
+    },
+    {
+      "name": "CheckAnnouncedMapOpenAndCRCStatus_43DEF6",
+      "address": "0x0043DEF6",
+      "size": 28,
+      "sha256": "87ed8f5453c9cdfa636fd2d3237af03e344c82cb7b86fa17203c59658c807ee3",
+      "purpose": "Validates the local announced map and proceeds to map loading only when both its open and matching CRC bits are set."
     },
     {
       "name": "LoadVerifiedClientMap_43DF12",
@@ -24071,6 +24092,13 @@
       "sha256": "2c455d56a9d9883fbd5da000a7d66bfbb0d15fb66b89d112cd11571518225290",
       "purpose": "Requests the current map and services input, rendering and network frames until transfer completes.",
       "direct_call_site": "0x0043E011"
+    },
+    {
+      "name": "PollClientMapDownloadFrame_4AB609",
+      "address": "0x004AB609",
+      "size": 188,
+      "sha256": "ea33fefd22e8fc5d83834116432cd7c2eff91a99fcbc9b2fea1f8978ce2d22c0",
+      "purpose": "Sets the frame period, processes input and messages, sends the initial request and selected keep-alives, and presents the frame before reading the download flag."
     },
     {
       "name": "FinishClientMapDownload_4AB6C5",
@@ -44494,6 +44522,13 @@
       "purpose": "allocate and initialize one important packet, snapshot its recipients and sequence counters, and insert it at the head of the send list"
     },
     {
+      "name": "SkipExcludedPlayerSendWhenNoRecipientsRemain_4E5035",
+      "address": "0x004E5035",
+      "size": 41,
+      "sha256": "9803c92d7e41b1f5c42275bce171b2ea89b63e59bce91f14c26c14f34de9669a",
+      "purpose": "Skips the send when the recipient byte excludes one player and the active recipient mask becomes empty, while treating broadcast as its own mode."
+    },
+    {
       "name": "AllocateImportantPacketPoolByMode_4E506C",
       "address": "0x004E506C",
       "size": 142,
@@ -44541,6 +44576,13 @@
       "size": 125,
       "sha256": "f0c826e5ffdad2ea3d1d3621bea7712bde7eb4f3f2c05c8ad9d9132450ab9a16",
       "purpose": "update or remove queued packets with the same first payload byte, preserving iteration across removals, then send the replacement without sequence generation"
+    },
+    {
+      "name": "SupersedeQueuedImportantPacketsByOpcodeAndRecipient_4E5460",
+      "address": "0x004E5460",
+      "size": 81,
+      "sha256": "d4769d1234ea58196a9c752dd1e7a9076b6778a7cb5d013fac00558ca0d1ed34",
+      "purpose": "Walks queued packets of the requested opcode, removing them for a broadcast or exclusion, or acknowledging them for the selected recipient only."
     },
     {
       "name": "acknowledgeImportantPacket_4E54D0",
@@ -60961,6 +61003,13 @@
       "size": 49,
       "sha256": "eec90022cf48992319ffb61cf5715fcfb2a81e5bf68eb57a14358a27b31c5ece",
       "purpose": "Subtract the unsigned millisecond timestamps, retain the low DWORD of the whole seconds, and calculate the archive byte rate. Uses the archive size when the elapsed seconds are zero. PE32 file offset 0x119B6B."
+    },
+    {
+      "name": "ComputeMapSendElapsedSecondsAndRate_519B83",
+      "address": "0x00519B83",
+      "size": 25,
+      "sha256": "08a40062337da22dc86ec24b62d70816309df0252a2d28ed55c9df3390b4a060",
+      "purpose": "Uses the whole elapsed seconds from the millisecond difference to report bytes per second, with the full byte count for the first second."
     },
     {
       "name": "formatMapTransferCompletion_519BC5",

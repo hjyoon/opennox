@@ -1,6 +1,7 @@
 package opennox
 
 import (
+	"fmt"
 	"math"
 	"testing"
 	"unsafe"
@@ -10,6 +11,51 @@ import (
 
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestEnergyBoltGlyphDamageUsesSavedReceiver(t *testing.T) {
+	s := newSpellBalanceTestServer(t, "LightningRange: 10\n")
+	s.spells.duration.Init(s)
+	rt := s.spells.duration.energyBoltRuntime52E820()
+	staleCallback, liveCallback := unsafe.Pointer(new(byte)), unsafe.Pointer(new(byte))
+	receiver := &server.Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(1, 0), Damage: staleCallback}
+	target := &server.Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(2, 0), Damage: staleCallback}
+	source := &server.Object{}
+	record := &server.DurSpell{GlyphCastMode: 1}
+	calls := 0
+	server.RegisterObjectDamageGo(fmt.Sprintf("EnergyBoltGlyphStale/%p", staleCallback), staleCallback,
+		func(*server.Object, *server.Object, *server.Object, int32, object.DamageType) bool {
+			t.Fatal("the glyph lost the saved receiver or read its callback too early")
+			return false
+		})
+	server.RegisterObjectDamageGo(fmt.Sprintf("EnergyBoltGlyphLive/%p", liveCallback), liveCallback,
+		func(victim, attacker, weapon *server.Object, amount int32, kind object.DamageType) bool {
+			calls++
+			if victim != target || attacker != source || weapon != nil || amount != 37 || kind != object.DamageAirborneElectric {
+				t.Fatalf("damage call = (%p, %p, %p, %d, %v)", victim, attacker, weapon, amount, kind)
+			}
+			return true
+		})
+	rt.ObjectsInCircle = func(_ types.Pointf, _ float32, visit func(*server.Object) bool) { visit(receiver) }
+	readBalance := rt.Balance
+	rt.Balance = func(key string) float32 {
+		if key != "EnergyBoltGlyphDamage" {
+			return readBalance(key)
+		}
+		if rt.Selection.Target != receiver {
+			t.Fatal("damage lookup started before target selection")
+		}
+		rt.Selection.Target = target
+		record.Source = source
+		receiver.Damage = liveCallback
+		return 37.75
+	}
+	rt.PointFX = func(uint8, types.Pointf) {}
+	rt.Audio = func(uint16, *server.Object) {}
+	rt.CastSound = func() uint16 { return 0 }
+	if result := server.SpellEnergyBoltUpdate52E850(record, rt); result != 1 || calls != 1 {
+		t.Fatalf("glyph = %d, calls to the saved receiver's live callback = %d", result, calls)
+	}
+}
 
 func TestChannelBalanceUsesStoredValuesBeforeAddingCarry(t *testing.T) {
 	s := newSpellBalanceTestServer(t, `EnergyBoltDamage: [1.99999999]
@@ -33,7 +79,7 @@ LightningSearchTime: 2.99999999
 		rt.InFront = func(*server.Object, *server.Object) bool { return true }
 		rt.StartRay = func(*server.DurSpell) {}
 		damage := int32(0)
-		rt.Damage = func(_, _ *server.Object, amount int32) { damage = amount }
+		rt.Damage = func(_, _, _ *server.Object, amount int32) { damage = amount }
 		got := server.SpellEnergyBoltUpdate52E850(&record, rt)
 		if got != 0 || damage != 1 || uint32(record.EffectData0) != wantCarry || record.ExpirationFrame != 103 {
 			t.Fatalf("result=%d damage=%d carry=%08x expiry=%d", got, damage, record.EffectData0, record.ExpirationFrame)

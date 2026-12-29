@@ -79,9 +79,9 @@ func TestSpellEnergyBoltUpdate52E850RayTransitions(t *testing.T) {
 			}
 			events = append(events, "stop")
 		},
-		Damage: func(target, source *Object, amount int32) {
-			if source != caster || target != found && target != record.Target {
-				t.Fatalf("damage target/source = %p/%p", target, source)
+		Damage: func(receiver, target, source *Object, amount int32) {
+			if receiver != target || source != caster || target != found && target != record.Target {
+				t.Fatalf("damage receiver/target/source = %p/%p/%p", receiver, target, source)
 			}
 			events = append(events, "damage")
 		},
@@ -133,7 +133,12 @@ func TestSpellEnergyBoltUpdate52E850Glyph(t *testing.T) {
 			visit(far)
 			visit(near)
 		},
-		Damage:    func(target, _ *Object, amount int32) { gotTarget, gotDamage = target, amount },
+		Damage: func(receiver, target, _ *Object, amount int32) {
+			if receiver != near {
+				t.Fatalf("glyph callback receiver = %p, want %p", receiver, near)
+			}
+			gotTarget, gotDamage = target, amount
+		},
 		Audio:     func(uint16, *Object) {},
 		CastSound: func() uint16 { return 77 },
 		PointFX:   func(uint8, types.Pointf) {},
@@ -183,9 +188,9 @@ func TestSpellEnergyBoltUpdate52E850LevelChangesDamageNotTargetCount(t *testing.
 		PositionDelta: func(*Object, *types.Pointf) int32 { return 0 },
 		StartRay:      func(*DurSpell) {},
 		StopRay:       func(*DurSpell, *Object) {},
-		Damage: func(target, source *Object, amount int32) {
-			if source != caster || amount != 2 {
-				t.Fatalf("damage source/amount = %p/%d", source, amount)
+		Damage: func(receiver, target, source *Object, amount int32) {
+			if receiver != target || source != caster || amount != 2 {
+				t.Fatalf("damage receiver/target/source/amount = %p/%p/%p/%d", receiver, target, source, amount)
 			}
 			damaged = append(damaged, target)
 		},

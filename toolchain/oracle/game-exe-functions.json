@@ -59764,18 +59764,18 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting the current-mana getter at 004EEC80"
     },
     {
-      "name": "original_complete_energy_bolt_create_52e820",
+      "name": "CreateEnergyBolt_52E820",
       "address": "0x0052E820",
       "size": 44,
       "sha256": "9380de9c8f11325a0e42a1b1fc014e4bf6e3bb282db215dbe9d4ee2d166fb31f",
       "purpose": "Complete original Lightning create: cancel Chain Lightning for the live caster and emit the duration point FX. Whole root executed under declared services before native public entry port."
     },
     {
-      "name": "nox_xxx_spellCancelDurSpell_4FEB10_call_52E82F",
+      "name": "CancelChainLightningBeforeEnergyBolt_52E82F",
       "address": "0x0052E82F",
       "size": 5,
       "sha256": "2b72bc01ea22c7988cc91f8e14a00df0e2d6b32727b11eb5d9fc7b99888739bf",
-      "purpose": "the exact decoded direct rel32 call from EnergyBolt stop that cancels spell 43 for the non-null stored caster before emitting point effect 130"
+      "purpose": "Cancels the caster's Chain Lightning duration before emitting the initial Energy Bolt point effect."
     },
     {
       "name": "UpdateEnergyBolt_52E850",
@@ -59799,6 +59799,62 @@
       "purpose": "Keeps the object used for the callback lookup and reloads the target and caster after converting accumulated damage."
     },
     {
+      "name": "FindEnergyBoltGlyphTarget_52E8AF",
+      "address": "0x0052E8AF",
+      "size": 79,
+      "sha256": "4aec5c6914f6906b4969a097e0da6f863540af3500db208784cafda9b6de35b6",
+      "purpose": "Initializes the glyph search center and squared radius and enumerates candidates around the cast point."
+    },
+    {
+      "name": "PlayEnergyBoltGlyphImpact_52E936",
+      "address": "0x0052E936",
+      "size": 51,
+      "sha256": "de8ae5972e656eafd415aeb02be438d2436c6a780646d881dae11e750f484910",
+      "purpose": "Caches the selected target for the sound and rereads the target for the lightning point effect after dispatch."
+    },
+    {
+      "name": "FindNearestSustainedEnergyBoltTarget_52EA70",
+      "address": "0x0052EA70",
+      "size": 87,
+      "sha256": "270bf0d79c58fb2dae3e978cffeb4b324f4d9d4f47534100a53d5096159570eb",
+      "purpose": "Resets the nearest-target state around the caster and stores the candidate found by the circle search."
+    },
+    {
+      "name": "AccumulateSustainedEnergyBoltDamage_52EAD0",
+      "address": "0x0052EAD0",
+      "size": 68,
+      "sha256": "2b477a2ce141db715f54a4fb847f6024502c9726dc3e0414d1f86915069e9228",
+      "purpose": "Adds balance damage to the saved carry, truncates the amount, and stores the new carry before comparing ray targets."
+    },
+    {
+      "name": "ReplaceEnergyBoltRay_52EB14",
+      "address": "0x0052EB14",
+      "size": 23,
+      "sha256": "b2fd1c811f1f74f4c62285f199784cd96ad49838084ad5d3053349065aba6d9b",
+      "purpose": "Stops the previous ray when present and starts a ray to the selected target."
+    },
+    {
+      "name": "RememberEnergyBoltRayTarget_52EB71",
+      "address": "0x0052EB71",
+      "size": 26,
+      "sha256": "55b9e6eb01febee7e025d94ce06a1613ff8bc0197f8954fe7ca694fd68daff4a",
+      "purpose": "Stores the live target after the hit and puts a player caster into the channeling state."
+    },
+    {
+      "name": "UpdateEnergyBoltSearchExpiration_52EBC4",
+      "address": "0x0052EBC4",
+      "size": 32,
+      "sha256": "2e943913db6af90cd2b51415952d423b7a380cb56adcb735e459b2df2f65faf9",
+      "purpose": "Converts the balance search time to ticks and adds it to the current frame."
+    },
+    {
+      "name": "ClearEnergyBoltRayWithoutTarget_52EC3B",
+      "address": "0x0052EC3B",
+      "size": 29,
+      "sha256": "38cf0ab04f54cd84da6502de2e42bc3658b51087729e432dcb29ffc985a3eef9",
+      "purpose": "Stops and clears a previous ray when no target is available, then returns zero."
+    },
+    {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_52E87B",
       "address": "0x0052E87B",
       "size": 5,
@@ -59813,11 +59869,11 @@
       "purpose": "the exact decoded direct rel32 call from EnergyBolt that compares its Monster source with the duration spell's stored point"
     },
     {
-      "name": "nox_xxx_netStopRaySpell_4FEF90_call_52EB1A",
+      "name": "StopEnergyBoltRayBeforeChangingTarget_52EB1A",
       "address": "0x0052EB1A",
       "size": 5,
       "sha256": "f8c8903a090ad997aaaa674865ac721416ff2ccaa174df51810da8edf23006ac",
-      "purpose": "the exact decoded direct rel32 call that stops Lightning's prior ray when its target search fails"
+      "purpose": "Stops the existing ray before starting a ray to the newly selected target."
     },
     {
       "name": "nox_xxx_netStartDurationRaySpell_4FF130_call_52EB23",
@@ -59841,14 +59897,14 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting the current-mana getter at 004EEC80"
     },
     {
-      "name": "nox_xxx_netStopRaySpell_4FEF90_call_52EC44",
+      "name": "StopEnergyBoltRayAfterLosingTarget_52EC44",
       "address": "0x0052EC44",
       "size": 5,
       "sha256": "f721073996b045e53eba7dc29a5be325ca48e637f67d68344c6a6c3a78934713",
-      "purpose": "the exact decoded direct rel32 call that stops Lightning's prior ray before starting a ray to a changed target"
+      "purpose": "Stops the existing ray when target search fails. The caller then clears its prior ray target."
     },
     {
-      "name": "original_complete_energy_bolt_candidate_52ec60",
+      "name": "ConsiderEnergyBoltTarget_52EC60",
       "address": "0x0052EC60",
       "size": 194,
       "sha256": "b92d0bf396297136935c94c3b163634a725c949ff6ec7c646dab2415764f87c6",
@@ -88844,11 +88900,11 @@
       "purpose": "Immediate effect selected by original spell acceptance for SPELL_FEAR."
     },
     {
-      "name": "cleanupLightningSpell_52ED30",
+      "name": "ReturnFromEnergyBoltDestroy_52ED30",
       "address": "0x0052ED30",
       "size": 1,
       "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
-      "purpose": "Duration cleanup callback selected by original spell acceptance for SPELL_LIGHTNING."
+      "purpose": "Returns immediately from the destroy callback selected for Lightning."
     },
     {
       "name": "updateShieldSpell_52F650",

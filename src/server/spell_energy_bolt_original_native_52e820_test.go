@@ -346,7 +346,9 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 					}
 					rt.StartRay = func(*DurSpell) { event("start") }
 					rt.StopRay = func(_ *DurSpell, o *Object) { event("stop", idx(o)) }
-					rt.Damage = func(a, b *Object, amount int32) { event("damage", idx(a), idx(b), amount) }
+					rt.Damage = func(_, target, source *Object, amount int32) {
+						event("damage", idx(target), idx(source), amount)
+					}
 					rt.PointFX = func(code uint8, p types.Pointf) {
 						owner := -1
 						if in.Kind != "create" {

@@ -29,7 +29,7 @@ type SpellEnergyBoltRuntime52E820 struct {
 	StartRay        func(*DurSpell)
 	StopRay         func(*DurSpell, *Object)
 	PointFX         func(uint8, types.Pointf)
-	Damage          func(*Object, *Object, int32)
+	Damage          func(receiver, target, source *Object, amount int32)
 	Audio           func(uint16, *Object)
 	CastSound       func() uint16
 	SetPlayerState  func(*Object, PlayerState)
@@ -159,9 +159,11 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 		point := record.CastOrigin
 		s.Center, s.Target, s.Nearest, s.Mode = point, nil, energyBoltSpill52E850(float64(radius)*float64(radius), rt), 1
 		energyBoltEnumerate52EC60(record.Caster, point, radius, rt)
-		if s.Target != nil {
+		if receiver := s.Target; receiver != nil {
+			// 0052E911 saves the receiver's callback field address. The call
+			// reads its value and the current target after the balance lookup.
 			damage := energyBoltConvert52E850(energyBoltSpill52E850(energyBoltBalance52E850("EnergyBoltGlyphDamage", rt), rt), rt)
-			rt.Damage(s.Target, record.Source, damage)
+			rt.Damage(receiver, s.Target, record.Source, damage)
 			// The audio object is cached before cast-sound lookup; FX reloads
 			// the shared selected target after the audio callback.
 			target := s.Target
@@ -212,16 +214,20 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 	// PC53 sum before both FISTP calls. Keep integer-indefinite deterministic.
 	carry := math.Float32frombits(uint32(record.EffectData0))
 	value := energyBoltSpill52E850(energyBoltAdd52E850(energyBoltBalanceLevel52E850(record.Level-1, rt), float64(carry), rt), rt)
-	damage := energyBoltConvert52E850(value, rt)
+	carryDamage := energyBoltConvert52E850(value, rt)
 	target, previous := record.Target, rt.LoadRayTarget(record)
-	record.EffectData0 = int32(math.Float32bits(energyBoltSpill52E850(energyBoltAdd52E850(float64(value), -float64(damage), rt), rt)))
+	record.EffectData0 = int32(math.Float32bits(energyBoltSpill52E850(energyBoltAdd52E850(float64(value), -float64(carryDamage), rt), rt)))
 	if target != previous {
 		if previous != nil {
 			rt.StopRay(record, previous)
 		}
 		rt.StartRay(record)
 	}
-	rt.Damage(record.Target, record.Caster, energyBoltConvert52E850(value, rt))
+	// 0052EB31 saves the receiver before the second conversion. The hit
+	// arguments still come from the live target and caster at 0052EB4B.
+	receiver := record.Target
+	damage := energyBoltConvert52E850(value, rt)
+	rt.Damage(receiver, record.Target, record.Caster, damage)
 	if uint32(record.Target.ObjFlags)&0x8020 != 0 {
 		rt.PointFX(130, record.Target.WorldPosition)
 	}

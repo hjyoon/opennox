@@ -498,8 +498,8 @@ func (sp *spellsDuration) energyBoltRuntime52E820() server.SpellEnergyBoltRuntim
 		PointFX: func(code uint8, pos types.Pointf) {
 			world.SendPointFX_522FF0(netmsg.Op(code), pos)
 		},
-		Damage: func(target, caster *server.Object, amount int32) {
-			target.CallDamage(caster, nil, int(amount), object.DamageAirborneElectric)
+		Damage: func(receiver, target, source *server.Object, amount int32) {
+			server.CallObjectDamage(receiver.Damage, target, source, nil, amount, object.DamageAirborneElectric)
 		},
 		Audio: func(id uint16, target *server.Object) {
 			sp.s.Audio.EventObj(sound.ID(id), target, 0, 0)

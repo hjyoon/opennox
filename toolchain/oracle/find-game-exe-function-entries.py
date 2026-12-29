@@ -3574,7 +3574,7 @@ class EntrySearch:
         inactive_stock_branches.update(int(site, 16) for site in vqa_inactive_surface_callbacks)
         register_import_calls = self.verified_register_import_calls()
         decoded_ranges = [(start, start + size) for start, size in self.decoded_instructions.items()]
-        return {
+        report = {
             "entries": entries,
             "executable_section_coverage": executable_section_coverage(self.image, self.code + self.executable_data),
             "decoded_executable_section_coverage": executable_section_coverage(
@@ -3651,6 +3651,42 @@ class EntrySearch:
             "vqa_audio_buffer_callback_installations": self.vqa_installation_report("vqa_audio_buffer_callbacks"),
             "vqa_buffer_allocator_calls": [address(site) for site in sorted(self.vqa_buffer_allocator_calls)],
         }
+        report["unresolved_indirect_contexts"] = unresolved_indirect_contexts(report, self.reviewed_call_targets)
+        return report
+
+
+def unresolved_indirect_contexts(report, reviewed_call_targets=()):
+    """Point each indirect branch to the report fields that describe its dispatch."""
+    unresolved = report["unresolved_indirect_sites"]
+    contexts = defaultdict(set)
+
+    def associate(source, sites):
+        for site in unresolved.keys() & set(sites):
+            contexts[site].add(source)
+
+    site_maps = (
+        "indexed_callback_calls", "westwood_com_interface_calls", "renderer_indirect_calls",
+        "movie_completion_tail_dispatches", "game_loop_callback_dispatches", "game_tail_dispatches",
+        "vqa_directx_methods", "display_directdraw_methods", "monster_action_dispatches", "quest_preview_draw_dispatches",
+        *(f"{kind}_call_targets" for kind in reviewed_call_targets),
+    )
+    for key in site_maps:
+        associate(key, report.get(key, {}))
+    movie_output = report.get("vqa_movie_output_dispatch", {})
+    associate("vqa_movie_output_dispatch.runtime_targets", movie_output.get("runtime_targets", {}))
+    parser = report.get("client_thing_draw_registrations", {}).get("parser_call")
+    associate("client_thing_draw_registrations.parser_call", (parser,))
+
+    object_contexts = {key: report.get(key, {}) for key in ("object_transfer_dispatches", "object_use_dispatches")}
+    for key in ("object_damage_dispatches", "object_collision_death_dispatches", "object_pickup_drop_dispatches",
+                "object_creation_dispatches", "object_init_update_dispatches"):
+        object_contexts.update((f"{key}.{name}", record) for name, record in report.get(key, {}).items())
+    for context, record in object_contexts.items():
+        for field in ("calls", "context_by_call"):
+            associate(f"{context}.{field}", record.get(field, ()))
+        for field in ("call", "parameter_parser_call"):
+            associate(f"{context}.{field}", (record.get(field),))
+    return {site: sorted(sources) for site, sources in sorted(contexts.items())}
 
 
 def main():
@@ -3768,6 +3804,9 @@ def main():
     print(f"Conditional destinations without a decoded instruction: {len(report['undecoded_conditional_destinations'])}")
     print(f"Resolved switches: {len(report['resolved_switches'])}")
     print(f"Indirect sites without a resolved target: {len(report['unresolved_indirect_sites'])}")
+    print(f"Indirect sites with verified dispatch context: {len(report['unresolved_indirect_contexts'])}")
+    print(f"Indirect sites without verified dispatch context: "
+          f"{len(report['unresolved_indirect_sites']) - len(report['unresolved_indirect_contexts'])}")
 
 
 if __name__ == "__main__":

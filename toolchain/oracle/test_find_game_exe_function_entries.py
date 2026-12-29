@@ -1520,6 +1520,9 @@ class GlobalCallbackTest(unittest.TestCase):
         self.assertEqual(report["unresolved_indirect_sites"], {
             site: "call" for site in report["renderer_indirect_calls"]
         })
+        self.assertEqual(report["unresolved_indirect_contexts"], {
+            site: ["renderer_indirect_calls"] for site in report["renderer_indirect_calls"]
+        })
 
     def test_omits_render_slots_with_unreviewed_or_unverified_constant_writes(self):
         first, second = self.base + 0x100, self.base + 0x200
@@ -1903,6 +1906,27 @@ class MovieCompletionDispatchTest(unittest.TestCase):
                                     "size": len(body), "sha256": hashlib.sha256(body).hexdigest()})
                 report = finder["EntrySearch"](CodeImage(site, bytes(code)), {"functions": entries, "data": []}).report()
                 self.assertEqual(report["movie_completion_tail_dispatches"], wanted)
+
+class UnresolvedIndirectContextsTest(unittest.TestCase):
+    def test_counts_site_evidence_without_counting_callbacks_or_installer_addresses(self):
+        callback, tail, unknown, fixed = ("0x00402000", "0x00402020", "0x00402040", "0x00402060")
+        report = {
+            "unresolved_indirect_sites": {callback: "call", tail: "jmp", unknown: "call"},
+            "indexed_callback_calls": {callback: {"table": "0x00592000"}},
+            "renderer_indirect_calls": {callback: {"installed_targets": [unknown]}, fixed: {"installed_targets": []}},
+            "game_tail_dispatches": {tail: {"installing_calls": {unknown: callback}}},
+            "object_transfer_dispatches": {"context_by_call": {callback: "transfer"}, "registered_targets": [unknown]},
+            "object_creation_dispatches": {"create": {"call": callback, "registered_targets": [unknown]}},
+            "floor_draw_register_call_targets": {callback: [unknown]},
+        }
+        self.assertEqual(finder["unresolved_indirect_contexts"](report, ("floor_draw_register",)), {
+            callback: [
+                "floor_draw_register_call_targets", "indexed_callback_calls", "object_creation_dispatches.create.call",
+                "object_transfer_dispatches.context_by_call", "renderer_indirect_calls",
+            ],
+            tail: ["game_tail_dispatches"],
+        })
+
 
 class GameLoopCallbackDispatchTest(unittest.TestCase):
     def report(self, *, unknown_argument=False, additional_slot_write=False, changed_startup=False):

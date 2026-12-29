@@ -18,6 +18,42 @@ type modifierFloatParameterFrame4235C0 struct {
 	After  [4]uint64
 }
 
+func TestModifierEffectExpressionOriginalDelimiters(t *testing.T) {
+	registry := map[string]modifierEffectRegistration{
+		"DamageMultiplierEffect": {Parse: ModEffectParseFloat},
+		"RegenerationUpdate":     {Parse: ModEffectParseInt},
+	}
+	tests := []struct {
+		expression string
+		floatValue float32
+		intValue   int32
+	}{
+		{expression: "DamageMultiplierEffect 1.5", floatValue: 1.5},
+		{expression: "DamageMultiplierEffect\t1.5", floatValue: 1.5},
+		{expression: "DamageMultiplierEffect=1.5", floatValue: 1.5},
+		{expression: "DamageMultiplierEffect = 1.5", floatValue: 1.5},
+		{expression: "\tDamageMultiplierEffect 1.5", floatValue: 1.5},
+		{expression: "DamageMultiplierEffect", floatValue: -1},
+		{expression: "RegenerationUpdate\t3", intValue: 3},
+		{expression: "RegenerationUpdate=3", intValue: 3},
+		{expression: "RegenerationUpdate = 3", intValue: 3},
+		{expression: "RegenerationUpdate", intValue: -1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.expression, func(t *testing.T) {
+			var effect ModifierEff
+			args := &effect.Attack
+			target := ModParseTarg{Func: &args.Callback, Float: &args.FloatArg, Int: &args.IntArg}
+			if err := parseModifierEffectExpression("test", registry, &effect, target, tt.expression); err != nil {
+				t.Fatal(err)
+			}
+			if args.FloatArg != tt.floatValue || args.IntArg != tt.intValue {
+				t.Fatalf("got float %g and int %d, want float %g and int %d", args.FloatArg, args.IntArg, tt.floatValue, tt.intValue)
+			}
+		})
+	}
+}
+
 func TestModifierFloatParameterOriginal4235C0(t *testing.T) {
 	if strconv.IntSize != 64 {
 		t.Skip("native 64-bit modifier float parameter context")

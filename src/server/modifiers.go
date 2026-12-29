@@ -64,25 +64,25 @@ func (p *ModifierInitData) HasModifiers() bool {
 }
 
 var (
-	modDamageEffects = make(map[string]modFuncs)
-	modDefendEffects = make(map[string]modFuncs)
-	modUpdateEffects = make(map[string]modFuncs)
-	modEngageEffects = make(map[string]modFuncs)
+	modDamageEffects = make(map[string]modifierEffectRegistration)
+	modDefendEffects = make(map[string]modifierEffectRegistration)
+	modUpdateEffects = make(map[string]modifierEffectRegistration)
+	modEngageEffects = make(map[string]modifierEffectRegistration)
 
 	modNativeDamageEffects = make(map[unsafe.Pointer]ModifierAttackFunc)
 	modNativeUpdateEffects = make(map[unsafe.Pointer]func(*ModifierEff, *Object))
 	modNativeEngageEffects = make(map[unsafe.Pointer]func(*ModifierEff, *Object, *Object))
 )
 
-func registerModif(m map[string]modFuncs, name string, fnc unsafe.Pointer, parse ModifierParseFunc) {
-	if _, ok := m[name]; ok {
+func registerModifierEffect(registry map[string]modifierEffectRegistration, name string, callback unsafe.Pointer, parse ModifierParseFunc) {
+	if _, ok := registry[name]; ok {
 		panic("already registered")
 	}
-	m[name] = modFuncs{Func: fnc, Parse: parse}
+	registry[name] = modifierEffectRegistration{Callback: callback, Parse: parse}
 }
 
 func RegisterModifDamageEffect(name string, fnc unsafe.Pointer, parse ModifierParseFunc) {
-	registerModif(modDamageEffects, name, fnc, parse)
+	registerModifierEffect(modDamageEffects, name, fnc, parse)
 }
 
 type ModifierAttackFunc func(effect *ModifierEff, item, owner, target *Object, context unsafe.Pointer)
@@ -115,11 +115,11 @@ func CallModifierAttackEffect(fnc unsafe.Pointer, effect *ModifierEff, item, own
 }
 
 func RegisterModifDefendEffect(name string, fnc unsafe.Pointer, parse ModifierParseFunc) {
-	registerModif(modDefendEffects, name, fnc, parse)
+	registerModifierEffect(modDefendEffects, name, fnc, parse)
 }
 
 func RegisterModifUpdateEffect(name string, fnc unsafe.Pointer, parse ModifierParseFunc) {
-	registerModif(modUpdateEffects, name, fnc, parse)
+	registerModifierEffect(modUpdateEffects, name, fnc, parse)
 }
 
 // RegisterNativeModifUpdateEffect keeps the C identity for a Go item update.
@@ -137,7 +137,7 @@ func callModifierUpdateEffect(fnc unsafe.Pointer, effect *ModifierEff, item *Obj
 }
 
 func RegisterModifEngageEffect(name string, fnc unsafe.Pointer, parse ModifierParseFunc) {
-	registerModif(modEngageEffects, name, fnc, parse)
+	registerModifierEffect(modEngageEffects, name, fnc, parse)
 }
 
 // RegisterNativeModifEngageEffect keeps the C identity for a Go equipment effect.
@@ -513,7 +513,7 @@ func (s *serverModifiers) loadModifierEffectDefinitions_412AE0(category int, rec
 		definition.Color = types.RGB{R: byte(record.Color.R), G: byte(record.Color.G), B: byte(record.Color.B)}
 		for _, callback := range []struct {
 			text       string
-			table      map[string]modFuncs
+			table      map[string]modifierEffectRegistration
 			address    *unsafe.Pointer
 			floatArg   *float32
 			intArg     *int32
@@ -528,7 +528,7 @@ func (s *serverModifiers) loadModifierEffectDefinitions_412AE0(category int, rec
 			{"engage", modEngageEffects, &definition.Engage, &definition.EngageFloatArg, &definition.EngageIntArg, record.Engage},
 			{"engage", modEngageEffects, &definition.Disengage, &definition.DisengageFloatArg, &definition.DisengageIntArg, record.Disengage},
 		} {
-			if err := modParseEffect(callback.text, callback.table, definition, ModParseTarg{callback.address, callback.floatArg, callback.intArg}, callback.expression); err != nil {
+			if err := parseModifierEffectExpression(callback.text, callback.table, definition, ModParseTarg{callback.address, callback.floatArg, callback.intArg}, callback.expression); err != nil {
 				return err
 			}
 		}
@@ -719,29 +719,33 @@ type ModParseTarg struct {
 	Int   *int32
 }
 
-func modParseEffect(text string, table map[string]modFuncs, mod *ModifierEff, p ModParseTarg, v string) error {
-	if v == "" {
+// The four GAME.EXE effect parsers at 00412380, 00412490, 00412580 and
+// 00412670 split the registered name and its parameters on these bytes.
+const modifierEffectDelimiters = " =\n\r\t"
+
+func parseModifierEffectExpression(kind string, registry map[string]modifierEffectRegistration, effect *ModifierEff, target ModParseTarg, expression string) error {
+	if expression == "" {
 		return nil
 	}
-	name, args := v, ""
-	if i := strings.IndexByte(v, ' '); i >= 0 {
-		name = v[:i]
-		args = strings.TrimSpace(v[i+1:])
+	name, args := strings.TrimLeft(expression, modifierEffectDelimiters), ""
+	if i := strings.IndexAny(name, modifierEffectDelimiters); i >= 0 {
+		args = strings.Trim(name[i:], modifierEffectDelimiters)
+		name = name[:i]
 	}
-	e, ok := table[name]
+	registration, ok := registry[name]
 	if !ok {
-		return fmt.Errorf("unsupported %s effect: %q", text, v)
+		return fmt.Errorf("unsupported %s effect: %q", kind, expression)
 	}
-	*p.Func = e.Func
-	if e.Parse != nil && !e.Parse(mod, p, args) {
-		return fmt.Errorf("cannot parse %s effect: %q", text, v)
+	*target.Func = registration.Callback
+	if registration.Parse != nil && !registration.Parse(effect, target, args) {
+		return fmt.Errorf("cannot parse %s effect: %q", kind, expression)
 	}
 	return nil
 }
 
-type modFuncs struct {
-	Func  unsafe.Pointer
-	Parse func(mod *ModifierEff, p ModParseTarg, v string) bool
+type modifierEffectRegistration struct {
+	Callback unsafe.Pointer
+	Parse    ModifierParseFunc
 }
 
 type ModifierParseFunc func(mod *ModifierEff, p ModParseTarg, v string) bool

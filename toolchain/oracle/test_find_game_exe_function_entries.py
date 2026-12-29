@@ -3089,6 +3089,70 @@ class WestwoodEventSinkTableTest(unittest.TestCase):
                 self.assertEqual(report["unresolved_indirect_sites"], {site: "call"})
 
 
+class ModifierDispatchTest(unittest.TestCase):
+    def test_parameter_parser_uses_the_parser_column_of_a_verified_registration(self):
+        base, table = 0x402000, 0x404000
+        fmt = finder["address"]
+        for column, verified in ((8, True), (4, True), (8, False)):
+            with self.subTest(column=column, verified=verified):
+                code = b"\xbd" + struct.pack("<I", table) + bytes((0x8B, 0x45, column)) + b"\xff\xd0\xc3\xc3\xc3"
+                rows = struct.pack("<6I", table + 24, base + 11, base + 12, 0, 0, 0)
+                data = rows + b"RegisteredEffect\0".ljust(64, b"\0")
+                image = CodeImage(base, code)
+                image.sections.append(finder["Section"](".data", table, len(data), len(image.data), False, len(data), True))
+                image.data += data
+                manifest = {
+                    "functions": [{"name": "load", "address": fmt(base), "size": len(code), "sha256": hashlib.sha256(code).hexdigest()}],
+                    "data": [{"name": "table", "address": fmt(table), "size": len(rows), "sha256": hashlib.sha256(rows).hexdigest(),
+                              "callback_table_stride": 12, "callback_table_offsets": [4, 8]}],
+                }
+                search = finder["EntrySearch"](image, manifest)
+                window = (base, base + len(code), hashlib.sha256(code).hexdigest() if verified else "0" * 64)
+                site = base + 8
+                with patch.dict(search.report.__globals__, {
+                    "MODIFIER_PARSER_DISPATCHES": {site: (base, base + 5, window)},
+                }):
+                    report = search.report()
+                expected = {} if column != 8 or not verified else {fmt(site): {
+                    "table": fmt(table), "table_load": fmt(base), "row_size": 12,
+                    "parser_offset": 8, "stock_parsers": {"RegisteredEffect": fmt(base + 12)},
+                }}
+                self.assertEqual(report["modifier_parser_dispatches"], expected)
+                self.assertEqual(fmt(site) in report["unresolved_indirect_contexts"], bool(expected))
+
+    def test_effect_target_is_fixed_only_with_equal_branch_and_verified_callee(self):
+        base, target = 0x402000, 0x402020
+        fmt = finder["address"]
+        for compare_branch, pushed, verifies_callee, describes_effect, fixed in (
+            (0x75, 0x50, True, True, True),
+            (0x74, 0x50, True, True, False),
+            (0x75, 0x50, False, True, False),
+            (0x75, 0x52, True, False, False),
+        ):
+            with self.subTest(compare_branch=compare_branch, pushed=pushed, verifies_callee=verifies_callee):
+                read_and_compare = b"\x8b\x48\x58\x81\xf9" + struct.pack("<I", target)
+                code = read_and_compare + bytes((compare_branch, 3, pushed)) + b"\xff\xd1\xc3"
+                body = code.ljust(target - base, b"\xcc") + b"\xc3"
+                image = CodeImage(base, body)
+                manifest = {"data": [], "functions": [{
+                    "name": "apply", "address": fmt(base), "size": len(body), "sha256": hashlib.sha256(body).hexdigest(),
+                }]}
+                search = finder["EntrySearch"](image, manifest)
+                root_window = (base, base + len(code), hashlib.sha256(code).hexdigest())
+                callee_digest = hashlib.sha256(b"\xc3").hexdigest() if verifies_callee else "0" * 64
+                site = base + 12
+                with patch.dict(search.report.__globals__, {
+                    "MODIFIER_EFFECT_DISPATCHES": {site: ("test", 0x58, base, None, root_window)},
+                    "MODIFIER_EFFECT_TARGET_GUARDS": {site: (base, base + 3, target, ((target, target + 1, callee_digest),))},
+                }):
+                    report = search.report()
+                entry = report["modifier_effect_dispatches"].get(fmt(site))
+                self.assertEqual(entry is not None, describes_effect)
+                if entry is not None:
+                    self.assertEqual(entry.get("fixed_target"), fmt(target) if fixed else None)
+                self.assertEqual(fmt(site) in report["unresolved_indirect_sites"], not fixed)
+
+
 class QuestPreviewDrawTest(unittest.TestCase):
     def test_links_verified_draw_to_the_cache_slot_used_after_placement(self):
         base, name_address, cache = 0x402000, 0x404000, 0x405000

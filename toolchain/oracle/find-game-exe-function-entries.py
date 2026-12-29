@@ -1090,6 +1090,46 @@ OPTIONS_AUDIO_CHECKBOX_SCREENS = {
         0x4ADAD8, (0x4ADB95, 0x4ADC56, 0x4ADD17),
     ),
 }
+# The property tables use 8-byte name/parser rows. Effect parameter parsing
+# selects the third word of a 12-byte name/effect/parser row.
+MODIFIER_PARSER_DISPATCHES = {
+    0x41246C: (0x4123BA, 0x412462, (0x412380, 0x412482, "1e4e4390447d98516c02aad4758ebd25f02d414bff0f4af42f86523b5e04e2f3")),
+    0x41255E: (0x4124CA, 0x412554, (0x412490, 0x412574, "cf176d01fd8d4046cb4e28311bda105a934520a022508bd18b8e8bf5489e12fc")),
+    0x41264E: (0x4125BA, 0x412644, (0x412580, 0x412664, "fd649ffaf34e6d6efd03b5da1a3bf24cbc9fccaebf054958de416996a9f762f4")),
+    0x412720: (0x4126AA, 0x412716, (0x412670, 0x412736, "1f60ce59d055f2cc4a0a3560952d558a0a8438f3825105302983412a24dc75ae")),
+    0x412C2D: (0x412BCB, None, (0x412AE0, 0x412C5F, "49eaffc0ae79293fdf5e28f9da7bf81d8607b0832194de368cec1024d66b1573")),
+    0x412E99: (0x412E30, None, (0x412D40, 0x412EC9, "8a94728d47431931e501966dcfa2605ad9d85bdeb8b61546e80e46830fa36c51")),
+    0x413029: (0x412FC0, None, (0x412ED0, 0x413059, "839dc675f3b542a0cbfc87481e1e4768f9f8d1aeb525618094813c964ad400bc")),
+}
+# The first cdecl argument is the modifier whose field supplies the target.
+# The damage callback pushes it before one intervening stack spill.
+MODIFIER_EFFECT_DISPATCHES = {
+    0x4E0442: ("grip", 0x58, 0x4E042D, None, (0x4E03F0, 0x4E047B, "919c3f4fb8031a9ebf9aebea590e0d6e0f6e5c4db0070ed4b09e5621c30cefa5")),
+    0x4E1383: ("defend_damage", 0x4C, None, 0x4E137E, (0x4E1320, 0x4E13AF, "c857c754eeebeb65ee2d447c562dc9df0d30cb103810f738f4dc120d9a2736df")),
+    0x4E13E4: ("attack_pre_damage", 0x40, 0x4E13D4, None, (0x4E13B0, 0x4E13FC, "c2634c355fc4cabb596c5e9d110cc6b4378e51a02fa8ff8c5c0f48399b1cb75a")),
+    0x4E15C5: ("defend_weapon_durability", 0x4C, 0x4E15B0, None, (0x4E1560, 0x4E164F, "01c730b421118d38a403bdbca258ca82073521b056656a9c84a629fb038d13fa")),
+    0x4E171E: ("defend_equipped_durability", 0x4C, 0x4E1709, None, (0x4E16D0, 0x4E17A5, "b2ad08c5146362def8b854c2da72e48b202c3ba611a005c7530c3213551f6748")),
+    0x4F301A: ("engage", 0x70, 0x4F3010, None, (0x4F2FF0, 0x4F302A, "b400dac22059a2212882af093a60234e54628b64155d153287b99d9ad2c5ab34")),
+    0x4F305A: ("disengage", 0x74, 0x4F3050, None, (0x4F3030, 0x4F306A, "28028510619d12f513ec878bd3c23b7629a07eb283a5edb1ad2b72a871dd46a2")),
+    0x4FA4CE: ("periodic_update", 0x64, 0x4FA4C3, None, (0x4FA490, 0x4FA4E7, "5ab9dcbf90088b250e573d583d580a550a25886bca434b1f4c3fc54a3c643b52")),
+    0x4FA561: ("inversion", 0x58, None, None, (0x4FA4F0, 0x4FA58F, "8bf018e2ff189e5e4f3725004765a960730e7b8d0748a27f6c5a148c0e6967c2")),
+    0x538317: ("attack_pre_hit", 0x34, 0x538307, None, (0x538290, 0x53832F, "49d2ccb16f1678112500f58848bfaa5c23f61a98fdde354c9cfe9c821eb1e9a5")),
+    0x538871: ("attack", 0x28, 0x538864, None, (0x538840, 0x538889, "d65a8817ac550bebdb5b8f19912da8a24f0fec1fbe5acdaf33cf82b4bc4173ff")),
+    0x539F94: ("projectile_speed", 0x28, 0x539F83, None, (0x539F40, 0x539FAC, "b68729483fc60dfc460772773d7ca1a06f7ee6a62195f7d319ef47c306dc099a")),
+}
+MODIFIER_EFFECT_TARGET_GUARDS = {
+    0x4E0442: (0x4E042D, 0x4E0430, 0x4E0480, ()),
+    # The inversion call reloads the field after the owner search. The
+    # complete owner search reads links and flags and performs no writes.
+    0x4FA561: (0x4FA534, 0x4FA53B, 0x4E03D0, (
+        (0x4EC580, 0x4EC5A6, "7e7580cf0eb5c57ba46812b911b2fd4fa3224fc26ee646d777e207b350e91859"),
+    )),
+    0x539F94: (0x539F83, 0x539F86, 0x4E09B0, ()),
+}
+MODIFIER_EFFECT_TABLES = {
+    0x28: 0x58D8A8, 0x34: 0x58D8A8, 0x40: 0x58D8A8,
+    0x4C: 0x58D980, 0x58: 0x58D980, 0x64: 0x58D9E0, 0x70: 0x58DA20, 0x74: 0x58DA20,
+}
 # Each reviewed iterator records its callback argument and the loads that carry it
 # to a two-argument call. Stack depths exclude the caller's return address.
 VISITOR_ARGUMENT_DISPATCHES = {
@@ -3609,33 +3649,110 @@ class EntrySearch:
                 callbacks[address(site)] = context
         return callbacks
 
-    def calls_object_field(self, site, offset, receiver_argument=0, load_site=None):
+    def indirect_call_source(self, site, load_site):
         if self.indirect.get(site) != "call":
+            return None
+        operand = self.instruction(site).operands[0]
+        if load_site is None:
+            return operand
+        # The caller also verifies the window between the target load and use.
+        if operand.type != X86_OP_REG or load_site >= site or load_site not in self.decoded_instructions:
+            return None
+        load = self.instruction(load_site)
+        if load.mnemonic == "mov":
+            destination, source = load.operands
+            if destination.type == X86_OP_REG and destination.reg == operand.reg:
+                return source
+        return None
+
+    def calls_object_field(self, site, offset, receiver_argument=0, load_site=None, *, last_push=None):
+        operand = self.indirect_call_source(site, load_site)
+        if operand is None:
             return False
+        push_end = site if last_push is None else last_push + 1
         for distance in range(1, receiver_argument + 2):
-            push_site = site - distance
+            push_site = push_end - distance
             if self.decoded_instructions.get(push_site) != 1:
                 return False
             push = self.instruction(push_site)
             if push.mnemonic != "push" or push.operands[0].type != X86_OP_REG:
                 return False
-        receiver = push.operands[0].reg
-        operand = self.instruction(site).operands[0]
-        if load_site is not None:
-            # The caller must also verify the window from the load to the call.
-            if operand.type != X86_OP_REG or load_site >= site or load_site not in self.decoded_instructions:
-                return False
-            load = self.instruction(load_site)
-            if load.mnemonic != "mov":
-                return False
-            destination, source = load.operands
-            if destination.type != X86_OP_REG or destination.reg != operand.reg:
-                return False
-            operand = source
-        return (
-            operand.type == X86_OP_MEM and operand.size == 4 and operand.mem.disp == offset
-            and not operand.mem.index and not operand.mem.segment and operand.mem.base == receiver
-        )
+        return is_base_relative_word(operand, push.operands[0].reg, offset)
+
+    def report_modifier_parser_dispatches(self):
+        dispatches = {}
+        for site, (table_load, callback_load, window) in MODIFIER_PARSER_DISPATCHES.items():
+            if not self.matches_code_windows((window,)) or table_load not in self.decoded_instructions:
+                continue
+            table_move = self.instruction(table_load)
+            if table_move.mnemonic != "mov":
+                continue
+            row_register, source = table_move.operands
+            if row_register.type != X86_OP_REG or source.type != X86_OP_IMM:
+                continue
+            stride, offset = (8, 4) if callback_load is None else (12, 8)
+            operand = self.indirect_call_source(site, callback_load)
+            if operand is None or not is_base_relative_word(operand, row_register.reg, offset):
+                continue
+            table = source.imm & 0xFFFFFFFF
+            info = self.indexed_callback_fields.get(table + offset)
+            if info is None or info[:2] != (table, stride):
+                continue
+            parsers = {}
+            for index in range(info[2]):
+                row = table + stride * index
+                name_pointer, = struct.unpack("<I", self.image.read(row, 4))
+                target, = struct.unpack("<I", self.image.read(row + offset, 4))
+                name = original_ascii_name(self.image, name_pointer)
+                if name is None or name in parsers:
+                    break
+                parsers[name] = address(target) if target else None
+            else:
+                dispatches[address(site)] = {
+                    "table": address(table), "table_load": address(table_load), "row_size": stride,
+                    "parser_offset": offset, "stock_parsers": parsers,
+                }
+        return dispatches
+
+    def modifier_effect_guard(self, site, field):
+        load, compare, target, windows = MODIFIER_EFFECT_TARGET_GUARDS[site]
+        if not self.matches_code_windows(windows) or not all(
+            point in self.decoded_instructions for point in (load, compare)
+        ):
+            return None
+        move, test = self.instruction(load), self.instruction(compare)
+        if move.mnemonic != "mov" or test.mnemonic != "cmp":
+            return None
+        register, source = move.operands
+        tested, expected = test.operands
+        receiver = self.instruction(site - 1).operands[0]
+        if (register.type != X86_OP_REG or tested.type != X86_OP_REG or tested.reg != register.reg
+                or expected.type != X86_OP_IMM or expected.imm != target
+                or not is_base_relative_word(source, receiver.reg, field)):
+            return None
+        guard = self.instruction(compare + test.size)
+        if guard is not None and guard.mnemonic == "jne":
+            skip = immediate(guard)
+            if skip is not None and skip > site:
+                return target
+        return None
+
+    def report_modifier_effect_dispatches(self):
+        dispatches = {}
+        for site, (effect, field, load, last_push, window) in MODIFIER_EFFECT_DISPATCHES.items():
+            if not self.matches_code_windows((window,)) or not self.calls_object_field(
+                site, field, load_site=load, last_push=last_push
+            ):
+                continue
+            context = {
+                "effect": effect, "effect_field_offset": field, "registration_table": address(MODIFIER_EFFECT_TABLES[field]),
+            }
+            if site in MODIFIER_EFFECT_TARGET_GUARDS:
+                target = self.modifier_effect_guard(site, field)
+                if target is not None:
+                    context["fixed_target"] = address(target)
+            dispatches[address(site)] = context
+        return dispatches
 
     def report_window_procedure_dispatches(self):
         return {
@@ -4088,6 +4205,7 @@ class EntrySearch:
         game_tail_dispatches = self.report_game_tail_dispatches()
         pickup_drop_dispatches = self.report_object_pickup_drop_dispatches()
         init_update_dispatches = self.report_object_init_update_dispatches()
+        modifier_effect_dispatches = self.report_modifier_effect_dispatches()
         vqa_surface_dispatches = self.report_vqa_movie_surface_dispatches()
         vqa_buffer_dispatch = self.report_vqa_movie_buffer_dispatch()
         vqa_stream_dispatches, vqa_inactive_cache_calls = self.report_vqa_movie_input_dispatches()
@@ -4163,6 +4281,8 @@ class EntrySearch:
             if call is not None and len(candidates) == 1:
                 stock_object_parameter_parser_targets[call] = candidates[0]
         fixed_reviewed_branches.update(int(site, 16) for site in stock_object_parameter_parser_targets)
+        fixed_reviewed_branches.update(int(site, 16) for site, entry in modifier_effect_dispatches.items()
+                                       if "fixed_target" in entry)
         inactive_stock_branches = {int(site, 16) for site in vqa_inactive_cache_calls}
         inactive_stock_branches.update(int(site, 16) for site in vqa_output_dispatch.get("inactive_calls", ()))
         inactive_stock_branches.update(int(site, 16) for site in vqa_inactive_surface_callbacks)
@@ -4234,6 +4354,8 @@ class EntrySearch:
             "object_pickup_drop_dispatches": pickup_drop_dispatches,
             "object_creation_dispatches": self.report_object_creation_dispatches(),
             "object_init_update_dispatches": init_update_dispatches,
+            "modifier_parser_dispatches": self.report_modifier_parser_dispatches(),
+            "modifier_effect_dispatches": modifier_effect_dispatches,
             "window_procedure_dispatches": self.report_window_procedure_dispatches(),
             "options_audio_checkbox_dispatches": self.report_options_audio_checkbox_dispatches(),
             "iterator_visitor_dispatches": self.report_visitor_dispatches(),
@@ -4279,6 +4401,7 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
         "monster_action_dispatches", "quest_preview_draw_dispatches",
         "window_procedure_dispatches", "options_audio_checkbox_dispatches", "iterator_visitor_dispatches",
         "menu_animation_dispatches", "window_and_dialog_callbacks",
+        "modifier_parser_dispatches", "modifier_effect_dispatches",
         *(f"{kind}_call_targets" for kind in reviewed_call_targets),
     )
     for key in site_maps:

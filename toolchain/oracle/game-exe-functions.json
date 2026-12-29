@@ -2201,11 +2201,25 @@
       "purpose": "Original modifier definition property parser registered for ATTACKEFFECT, ATTACKPREHITEFFECT, ATTACKPREDAMAGEEFFECT. Registration rows at 0058E088, 0058E090, 0058E098."
     },
     {
+      "name": "ParseRegisteredAttackModifierArgument_41246C",
+      "address": "0x0041246C",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the selected attack modifier's parameter parser from registration row offset +8 after installing the attack, pre-hit, or pre-damage callback."
+    },
+    {
       "name": "ParseModifierDefendEffect_412490",
       "address": "0x00412490",
       "size": 228,
       "sha256": "cf176d01fd8d4046cb4e28311bda105a934520a022508bd18b8e8bf5489e12fc",
       "purpose": "Original modifier definition property parser registered for DEFENDEFFECT, DEFENDCOLLIDEEFFECT. Registration rows at 0058E0A0, 0058E0A8."
+    },
+    {
+      "name": "ParseRegisteredDefenseModifierArgument_41255E",
+      "address": "0x0041255E",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the selected defense modifier's parameter parser after installing the damage or collision defense callback."
     },
     {
       "name": "ParseModifierEngageOrDisengageEffect_412580",
@@ -2215,11 +2229,25 @@
       "purpose": "Original modifier definition property parser registered for ENGAGEEFFECT, DISENGAGEEFFECT. Registration rows at 0058E0B0, 0058E0B8."
     },
     {
+      "name": "ParseRegisteredEquipmentModifierArgument_41264E",
+      "address": "0x0041264E",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the selected equipment modifier's parameter parser after installing the engage or disengage callback, if the row supplies a parser."
+    },
+    {
       "name": "ParseModifierUpdateEffect_412670",
       "address": "0x00412670",
       "size": 198,
       "sha256": "1f60ce59d055f2cc4a0a3560952d558a0a8438f3825105302983412a24dc75ae",
       "purpose": "Original modifier definition property parser registered for UPDATEEFFECT. Registration rows at 0058E0C0."
+    },
+    {
+      "name": "ParseRegisteredPeriodicModifierArgument_412720",
+      "address": "0x00412720",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the selected periodic update modifier's parameter parser."
     },
     {
       "name": "ParseModifierAllowedWeapons_412740",
@@ -2259,12 +2287,26 @@
       "direct_call_site": "0x00412A5E"
     },
     {
-      "name": "LoadEquipmentDefinitions_412D40",
+      "name": "ApplyRegisteredModifierDefinitionProperty_412C2D",
+      "address": "0x00412C2D",
+      "size": 3,
+      "sha256": "dfae9ea80a9b7f35e3cb177b6e69df0b19a3bd64ce187337dbd2ccb71562e834",
+      "purpose": "Passes the property token, read value and effect definition to the handler selected from the modifier property table."
+    },
+    {
+      "name": "LoadWeaponModifierDefinitions_412D40",
       "address": "0x00412D40",
       "size": 393,
       "sha256": "8a94728d47431931e501966dcfa2605ad9d85bdeb8b61546e80e46830fa36c51",
-      "purpose": "Parses the equipment definitions for one section of the modifier archive.",
+      "purpose": "Reads the weapon section of the modifier archive and dispatches properties using the table shared with the armor loader at 00412ED0.",
       "direct_call_site": "0x004129E0"
+    },
+    {
+      "name": "ApplyRegisteredWeaponDefinitionProperty_412E99",
+      "address": "0x00412E99",
+      "size": 3,
+      "sha256": "dfae9ea80a9b7f35e3cb177b6e69df0b19a3bd64ce187337dbd2ccb71562e834",
+      "purpose": "Dispatches a weapon definition property to the handler selected from the shared equipment property table."
     },
     {
       "name": "FreeModifierDefinitions_413060",
@@ -39904,21 +39946,28 @@
       "purpose": "Original defense effect callback registered as PunctureProneEffect in the row at 0058D9C8. This callback immediately returns."
     },
     {
-      "name": "nox_xxx_inversionEffect_4E03D0",
+      "name": "InversionEffect_4E03D0",
       "address": "0x004E03D0",
       "size": 22,
       "sha256": "fe6639dcaebfa8919164437706cf56e6298ca32a42c741a2fc1e770373922d6f",
       "purpose": "write and return one exactly when the modifier's signed inversion strength at offset 96 is at least one, while leaving the other callback arguments unused"
     },
     {
-      "name": "nox_xxx_unusedCheckGripEffect_4E03F0",
+      "name": "CheckItemGripModifiers_4E03F0",
       "address": "0x004E03F0",
       "size": 139,
       "sha256": "919c3f4fb8031a9ebf9aebea590e0d6e0f6e5c4db0070ed4b09e5621c30cefa5",
       "purpose": "complete two-slot modifier traversal: gate on item class bits 0x03001000, cache the modifier-array base, compare exact Grip callback identity, execute the original Grip body and return early on zero output; the original reuses caller argument three as its loop counter and argument four as callback output"
     },
     {
-      "name": "nox_xxx_gripEffect_4E0480",
+      "name": "InvokeEquippedGripEffect_4E0442",
+      "address": "0x004E0442",
+      "size": 2,
+      "sha256": "a718ee5ed04f90e9b8295213930a9d1dd81229a39ba2b0dea961eef92d879f4b",
+      "purpose": "Invokes the collision defense callback only when its loaded address equals GripEffect at 004E0480."
+    },
+    {
+      "name": "GripEffect_4E0480",
       "address": "0x004E0480",
       "size": 22,
       "sha256": "0ea4bb7047e57a59eaa5ee0ebf55591a37f990c49ab8cde7aae8bafdc3924a9f",
@@ -40206,11 +40255,18 @@
       "purpose": "preserve the signed 30-damage Player gate, full-width private GameBall cache, first matching owned object, clear NoCollide, force 30, clear owner, retain victim carrier history, existing-team versus create-team order and live reads, then sound 926; not Wink's throw or BallStatus operation"
     },
     {
-      "name": "nox_xxx_itemApplyDefendEffect2_4E1320",
+      "name": "ApplyEquippedDefenseDamageModifiers_4E1320",
       "address": "0x004E1320",
       "size": 143,
       "sha256": "c857c754eeebeb65ee2d447c562dc9df0d30cb103810f738f4dc120d9a2736df",
       "purpose": "preserve the inventory head and flags-only equipped gate, cache each item's modifier-slot base once, read slots two and three live, pass an eight-byte damage/type context to each Defend callback with original target/weapon/source order, write returned damage before the next callback, and read the inventory link only after both slots; preserve the incidental DWORD return"
+    },
+    {
+      "name": "InvokeEquippedDefenseDamageEffect_4E1383",
+      "address": "0x004E1383",
+      "size": 3,
+      "sha256": "0a39a3532d15e48fe7ad0241e1510b6dee9c49ae336cf621b205ef56bf87bccf",
+      "purpose": "Invokes the modifier's defense callback with the active item, damage participants and a writable damage context."
     },
     {
       "name": "nox_xxx_itemApplyDefendEffect2_4E1320_padding",
@@ -40220,11 +40276,18 @@
       "purpose": "the exact NOP byte between the equipped-item Defend effect loop and the pre-damage effect procedure at 004E13B0"
     },
     {
-      "name": "nox_xxx_itemApplyPreDamageEffect_4E13B0",
+      "name": "ApplyItemPreDamageModifiers_4E13B0",
       "address": "0x004E13B0",
       "size": 76,
       "sha256": "c2634c355fc4cabb596c5e9d110cc6b4378e51a02fa8ff8c5c0f48399b1cb75a",
       "purpose": "cache the weapon modifier-slot base once without class/flags/HP gates, load all four slots and their AttackPreDmg callback live after each preceding call, pass modifier/weapon/source/target/the same signed DWORD damage address without a helper copy or clamp, and return the exhausted counter zero"
+    },
+    {
+      "name": "InvokeItemPreDamageEffect_4E13E4",
+      "address": "0x004E13E4",
+      "size": 2,
+      "sha256": "a718ee5ed04f90e9b8295213930a9d1dd81229a39ba2b0dea961eef92d879f4b",
+      "purpose": "Invokes the callback from PE32 modifier offset +0x40 with the item, owner, target and damage context."
     },
     {
       "name": "nox_xxx_itemApplyPreDamageEffect_4E13B0_padding",
@@ -45387,11 +45450,18 @@
       "purpose": "the exact seven NOP bytes separating player dequip handling from item engage-effect dispatch at 004F2FF0"
     },
     {
-      "name": "nox_xxx_itemApplyEngageEffect_4F2FF0",
+      "name": "ApplyItemEngageModifiers_4F2FF0",
       "address": "0x004F2FF0",
       "size": 58,
       "sha256": "b400dac22059a2212882af093a60234e54628b64155d153287b99d9ad2c5ab34",
       "purpose": "preserve the single item InitData load, live modifier slots two then three, live engage-callback loads, nil skips, and callback arguments effect, owner, item"
+    },
+    {
+      "name": "InvokeEquippedModifierEngage_4F301A",
+      "address": "0x004F301A",
+      "size": 2,
+      "sha256": "a718ee5ed04f90e9b8295213930a9d1dd81229a39ba2b0dea961eef92d879f4b",
+      "purpose": "Calls the modifier's engage callback with the modifier, item owner and item."
     },
     {
       "name": "nox_xxx_itemApplyEngageEffect_4F2FF0_padding",
@@ -45401,11 +45471,18 @@
       "purpose": "the exact six NOP bytes separating item engage-effect dispatch from item disengage-effect dispatch at 004F3030"
     },
     {
-      "name": "nox_xxx_itemApplyDisengageEffect_4F3030",
+      "name": "ApplyItemDisengageModifiers_4F3030",
       "address": "0x004F3030",
       "size": 58,
       "sha256": "28028510619d12f513ec878bd3c23b7629a07eb283a5edb1ad2b72a871dd46a2",
       "purpose": "preserve the single item InitData load, live modifier slots two then three, live disengage-callback loads, nil skips, and callback arguments effect, owner, item"
+    },
+    {
+      "name": "InvokeEquippedModifierDisengage_4F305A",
+      "address": "0x004F305A",
+      "size": 2,
+      "sha256": "a718ee5ed04f90e9b8295213930a9d1dd81229a39ba2b0dea961eef92d879f4b",
+      "purpose": "Calls the modifier's disengage callback with the modifier, item owner and item."
     },
     {
       "name": "nox_xxx_itemApplyDisengageEffect_4F3030_padding",
@@ -47421,11 +47498,18 @@
       "purpose": "Returns IDLE for unassigned states and values outside the bounded table."
     },
     {
-      "name": "nox_xxx_itemsApplyUpdateEffect_4FA490",
+      "name": "ApplyEquippedPeriodicModifiers_4FA490",
       "address": "0x004FA490",
       "size": 87,
       "sha256": "5ab9dcbf90088b250e573d583d580a550a25886bca434b1f4c3fc54a3c643b52",
       "purpose": "walk equipped native items under mask 0x13001000, cache each modifier array, reload four live update slots and pass the modifier plus equipped item and null context, then reload the current item's next link"
+    },
+    {
+      "name": "InvokeEquippedModifierPeriodicUpdate_4FA4CE",
+      "address": "0x004FA4CE",
+      "size": 2,
+      "sha256": "a718ee5ed04f90e9b8295213930a9d1dd81229a39ba2b0dea961eef92d879f4b",
+      "purpose": "Passes the modifier, item and a trailing zero to the periodic update callback."
     },
     {
       "name": "nox_xxx_itemsApplyUpdateEffect_4FA490_padding",
@@ -47435,11 +47519,18 @@
       "purpose": "the exact nine NOP bytes separating equipped-item update dispatch from inversion-effect lookup"
     },
     {
-      "name": "nox_xxx_checkInversionEffect_4FA4F0",
+      "name": "ApplyEquippedInversionModifiers_4FA4F0",
       "address": "0x004FA4F0",
       "size": 159,
       "sha256": "8bf018e2ff189e5e4f3725004765a960730e7b8d0748a27f6c5a148c0e6967c2",
       "purpose": "scan equipped weapon, armor, and wand-like inventory entries in live order, inspect modifier slots two and three, compare the defend-collide pointer with InversionEffect, perform the projectile parent lookup, and return one only when the effect writes exactly one"
+    },
+    {
+      "name": "InvokeEquippedInversionEffect_4FA561",
+      "address": "0x004FA561",
+      "size": 3,
+      "sha256": "0d92aa50656b6b5a2b08025eaf36fbc4b177f9f3f1c22449e067af2394ae25b1",
+      "purpose": "Calls InversionEffect at 004E03D0 after reading the projectile owner's chain."
     },
     {
       "name": "nox_xxx_playerAddGold_4FA590",
@@ -64427,11 +64518,18 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting inventory insertion at 004F3070"
     },
     {
-      "name": "nox_xxx_playerPreAttackEffects_538290",
+      "name": "ApplyPlayerPreHitModifiers_538290",
       "address": "0x00538290",
       "size": 159,
       "sha256": "49d2ccb16f1678112500f58848bfaa5c23f61a98fdde354c9cfe9c821eb1e9a5",
       "purpose": "cache item modifiers before friendly-fire and buff 23/27 gates, then traverse only two live enchantment pre-hit slots with five callback arguments; subsumes buff calls at 005382D6 and 005382E5"
+    },
+    {
+      "name": "InvokePlayerPreHitModifier_538317",
+      "address": "0x00538317",
+      "size": 2,
+      "sha256": "a718ee5ed04f90e9b8295213930a9d1dd81229a39ba2b0dea961eef92d879f4b",
+      "purpose": "Calls the equipped weapon's pre-hit modifier before the attack is applied to the target."
     },
     {
       "name": "nox_xxx_playerPreAttackEffects_538290_padding",
@@ -64464,11 +64562,18 @@
       "purpose": "Checks melee target eligibility and contact geometry and updates the attack's selected candidate. Original spatial callback argument at 005383A2."
     },
     {
-      "name": "nox_xxx_itemApplyAttackEffect_538840",
+      "name": "ApplyItemAttackModifiers_538840",
       "address": "0x00538840",
       "size": 73,
       "sha256": "d65a8817ac550bebdb5b8f19912da8a24f0fec1fbe5acdaf33cf82b4bc4173ff",
       "purpose": "cache the item modifier array and traverse four live slots, invoking each non-null attack callback with item, owner, null target and attack context, then return zero"
+    },
+    {
+      "name": "InvokeItemAttackModifier_538871",
+      "address": "0x00538871",
+      "size": 2,
+      "sha256": "a718ee5ed04f90e9b8295213930a9d1dd81229a39ba2b0dea961eef92d879f4b",
+      "purpose": "Calls the modifier's attack effect with the item, owner, a null target and the attack context."
     },
     {
       "name": "nox_xxx_itemApplyAttackEffect_538840_padding",
@@ -64542,11 +64647,18 @@
       "purpose": "the exact fifteen NOP alignment bytes separating projectile creation from projectile modifier dispatch at 00539F40"
     },
     {
-      "name": "nox_xxx_shootApplyEffects_539F40",
+      "name": "ApplyProjectileModifiers_539F40",
       "address": "0x00539F40",
       "size": 108,
       "sha256": "b68729483fc60dfc460772773d7ca1a06f7ee6a62195f7d319ef47c306dc099a",
       "purpose": "preserve the original two-slot bow modifier dispatch for recoil transfer and projectile-speed application"
+    },
+    {
+      "name": "InvokeProjectileSpeedModifier_539F94",
+      "address": "0x00539F94",
+      "size": 2,
+      "sha256": "a718ee5ed04f90e9b8295213930a9d1dd81229a39ba2b0dea961eef92d879f4b",
+      "purpose": "Calls the modifier's attack effect only when its loaded address equals ProjectileSpeedEffect at 004E09B0."
     },
     {
       "name": "nox_xxx_shootApplyEffects_539F40_padding",
@@ -71399,7 +71511,7 @@
       "purpose": "Complete closed original attack modifier leaf,32declared finite contexts per function and4raw FP modes retain256total observations. Native output bits, coefficient getter, return-pointer identity and nonoutput-canary regression preserve original startup binary64 multiplication and binary32 store towardzero. Each unchanged native leaf differs in6contexts and passes26controls. No stock table/custom modifier/full transitive caller/campaign failure claim."
     },
     {
-      "name": "original_complete_projectile_speed_4E09B0",
+      "name": "ProjectileSpeedEffect_4E09B0",
       "address": "0x004E09B0",
       "size": 24,
       "sha256": "6b4bd4d0a13b7e79a74040edc638bf03ee643b179abe330ca8004ef422dc1924",
@@ -71420,14 +71532,14 @@
       "purpose": "Version-3 reader preserving the flag byte, row order, linked subtiles and selected-region coordinate transform. PE32 file offset 0x2313F."
     },
     {
-      "name": "original_complete_modifier_float_parameter_4235C0",
+      "name": "ParseModifierFloatArgument_4235C0",
       "address": "0x004235C0",
       "size": 37,
       "sha256": "c739e64a00bd027ba191aa3614e8140ca241038fb08c27eceefd26722eccec14",
       "purpose": "Complete37byte original parameter entry with actual setter, numeric helper and static CRT atof execution.63declared contexts/252raw FP observations, including23stock declarations and8output slots. Only next numeric token lookup is a declared service; no substituted numeric conversion. Existing Go parser differsin36contexts andpasses27controls. Prefix parsing, signedzero, finalfloat32ToZero, finiteoverflow, doubleoverflow, missing/nonnumeric tokens andnonoutputcanaries retained. No original tokenization/thread-locale/fullcaller/overall100 claim."
     },
     {
-      "name": "original_complete_modifier_integer_parameter_423780",
+      "name": "ParseModifierIntegerArgument_423780",
       "address": "0x00423780",
       "size": 38,
       "sha256": "8fc139b2a77ba76c03d226c2d7c5d28ddda2689b31ce0ac24c2a197c92ca2dfd",
@@ -73371,18 +73483,32 @@
       "purpose": "Complete original body entered in independently executed weaponless player EXPLOSION contexts, actual startup PC53/toward-zero plus three FP controls; warm type cache and excluded integer direction/Mode/EquipWear/DefaultHP services are declared. No full callee HP, durability or geometry certificate."
     },
     {
-      "name": "original_item_durability_startup_precision_weapon_durability_complete",
+      "name": "ApplyWeaponDurabilityDamage_4E1560",
       "address": "0x004E1560",
       "size": 239,
       "sha256": "01c730b421118d38a403bdbca258ca82073521b056656a9c84a629fb038d13fa",
       "purpose": "Complete original item durability or converter body entered under actual startup and three controls; cached update and three declared excluded services, no FP substitutions. Complete original weapon4E1560/equipped4E16D0 durability now uses actual startup PC53/toward-zero add/F32spill, real signed419A70 conversion, directed remainder spill, and the update pointer cached before Defend. 600 primary and391 independently declared historical numeric contexts run in four FP controls:3964 runs,7896 complete calls; separate9 exact old converter inputs have36 real419A70 calls. Three excluded services are opaque external Defend integer-pointer effect, DefaultDamage item callback and health report. OpaqueDefend never changes amount or substitutes FP; historical post-Defend FP amount is a declared numeric input, not a stock modifier-body or original callback reachability certificate. Listed NaN/Inf historical shapes only; no broad payload claim. Native full C-owned frames above4GiB preserve nonoutputs. Existing tests retain names, input tables and callback effects; expected numeric/cached-pointer events change only where independently qualified. Zero positive wear must retain original inventory traversal when no HP/report callback can detach an item. Existing world explosion item carry is .4, hence original portion0x41c7ffff produces25/carry0x3ecccc80; only separate zero-carry control produces24. No full HP/network/stock-modifier/invalid-pointer/alias/generalAI/gameplay/overall100 certificate."
     },
     {
-      "name": "original_item_durability_startup_precision_equipped_durability_complete",
+      "name": "InvokeWeaponDurabilityDefenseEffect_4E15C5",
+      "address": "0x004E15C5",
+      "size": 2,
+      "sha256": "a718ee5ed04f90e9b8295213930a9d1dd81229a39ba2b0dea961eef92d879f4b",
+      "purpose": "Passes the weapon durability change by address to the modifier's defense callback."
+    },
+    {
+      "name": "ApplyEquippedItemDurabilityDamage_4E16D0",
       "address": "0x004E16D0",
       "size": 213,
       "sha256": "b2ad08c5146362def8b854c2da72e48b202c3ba611a005c7530c3213551f6748",
       "purpose": "Complete original item durability or converter body entered under actual startup and three controls; cached update and three declared excluded services, no FP substitutions. Complete original weapon4E1560/equipped4E16D0 durability now uses actual startup PC53/toward-zero add/F32spill, real signed419A70 conversion, directed remainder spill, and the update pointer cached before Defend. 600 primary and391 independently declared historical numeric contexts run in four FP controls:3964 runs,7896 complete calls; separate9 exact old converter inputs have36 real419A70 calls. Three excluded services are opaque external Defend integer-pointer effect, DefaultDamage item callback and health report. OpaqueDefend never changes amount or substitutes FP; historical post-Defend FP amount is a declared numeric input, not a stock modifier-body or original callback reachability certificate. Listed NaN/Inf historical shapes only; no broad payload claim. Native full C-owned frames above4GiB preserve nonoutputs. Existing tests retain names, input tables and callback effects; expected numeric/cached-pointer events change only where independently qualified. Zero positive wear must retain original inventory traversal when no HP/report callback can detach an item. Existing world explosion item carry is .4, hence original portion0x41c7ffff produces25/carry0x3ecccc80; only separate zero-carry control produces24. No full HP/network/stock-modifier/invalid-pointer/alias/generalAI/gameplay/overall100 certificate."
+    },
+    {
+      "name": "InvokeEquippedDurabilityDefenseEffect_4E171E",
+      "address": "0x004E171E",
+      "size": 2,
+      "sha256": "a718ee5ed04f90e9b8295213930a9d1dd81229a39ba2b0dea961eef92d879f4b",
+      "purpose": "Passes the equipped item durability change by address to the modifier's defense callback."
     },
     {
       "name": "original_item_durability_startup_precision_signed_DWORD_complete",
@@ -77007,6 +77133,13 @@
       "sha256": "839dc675f3b542a0cbfc87481e1e4768f9f8d1aeb525618094813c964ad400bc",
       "purpose": "Reads armor records, allocates their definitions, and dispatches the recognized modifier properties.",
       "direct_call_site": "0x00412A09"
+    },
+    {
+      "name": "ApplyRegisteredArmorDefinitionProperty_413029",
+      "address": "0x00413029",
+      "size": 3,
+      "sha256": "dfae9ea80a9b7f35e3cb177b6e69df0b19a3bd64ce187337dbd2ccb71562e834",
+      "purpose": "Dispatches an armor definition property to the handler selected from the shared equipment property table."
     },
     {
       "name": "FirstWeaponModifierDefinition_413370",

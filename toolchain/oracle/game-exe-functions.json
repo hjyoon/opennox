@@ -43372,6 +43372,13 @@
       "purpose": "Copies the template fields, initializes collision bounds and prepares the instance-owned callback data before Create. PE32 file offset 0x0E348F."
     },
     {
+      "name": "AllocateObjectHealthAndCopyTypeDefaults_4E3566",
+      "address": "0x004E3566",
+      "size": 39,
+      "sha256": "35f2b5abab0f14b7502a4fa044a0eb960a2ef935b9b34f37e1964f9cf2a1444e",
+      "purpose": "Allocates the twenty-byte instance health record, stores its address, copies the type defaults on success, and exits on allocation failure."
+    },
+    {
       "name": "RestoreObjectNetCodeBeforeCreate_4E3732",
       "address": "0x004E3732",
       "size": 15,
@@ -43580,6 +43587,13 @@
       "size": 140,
       "sha256": "6db46cf814b6eedbb1dc2ed2c6bd966c7ae4341c2cb706aa3574f7472fd98b42",
       "purpose": "derive the NPC localization key from object ID or type ID, strip a namespace prefix and underscores, and load the localized shop display name"
+    },
+    {
+      "name": "BuildAndResolveLocalizedObjectDisplayName_4E3A07",
+      "address": "0x004E3A07",
+      "size": 117,
+      "sha256": "9089b4b7922c5d1a29c122d5d9d1829a8247d3178471d88f4cb97999cde8a1e3",
+      "purpose": "Uses the suffix after the last colon, strips underscores when building the catalog key, and resolves it through localized text."
     },
     {
       "name": "localizedObjectDisplayName_4E39F0_padding_4E3A7C",
@@ -56887,6 +56901,13 @@
       "purpose": "locate the quoted inventory item, subtract its recalculated repair cost, restore durability and eligible charges, report item health, charges, and gold, then play the repair sound"
     },
     {
+      "name": "RestoreShopItemHealthAndCharges_510B44",
+      "address": "0x00510B44",
+      "size": 103,
+      "sha256": "e836bd7712e8a2d5e567d8a09f2b88316e4d0ae711062949aafa5efbe223ae80",
+      "purpose": "Restores and reports item health, then recharges eligible wand types and reports their charge values after a successful recharge."
+    },
+    {
       "name": "repairShopItem_510AE0_padding_510BD9",
       "address": "0x00510BD9",
       "size": 7,
@@ -56914,6 +56935,13 @@
       "sha256": "65527f67a9b319cc83719574ac27cc272833cf4b1c7b72b956b5a43633049533",
       "purpose": "Finds matching inventory items one at a time, removes each before pricing it, credits the sale, and plays a sound after completing the requested quantity.",
       "direct_call_site": "0x0051CDA5"
+    },
+    {
+      "name": "SettleSingleItemInGroupedShopSale_510D5B",
+      "address": "0x00510D5B",
+      "size": 59,
+      "sha256": "a80f4c880b1dd94792a1cce1f7e99c46e60d523cd691ddd176b79083860dd469",
+      "purpose": "Detaches and schedules the item for deletion before calculating its price, crediting the seller, and reporting gold to the live recipient."
     },
     {
       "name": "original_cancel_trade_session_510DC0",
@@ -57034,6 +57062,13 @@
       "size": 297,
       "sha256": "111606369370da11219e0687a9bd86d94281c084fd70fe58a8e805d98d5b3f10",
       "purpose": "Read proposed endpoint positions, compare the unrounded length to the break distance, and apply queued forces subject to the tension-only bit."
+    },
+    {
+      "name": "StoreSpringLengthAndCheckBreakLimit_5113F6",
+      "address": "0x005113F6",
+      "size": 31,
+      "sha256": "cfe9531a08feeb6bebfabc0ffaaa88471646901d68900bcde138697d8c08f1a8",
+      "purpose": "Completes the Euclidean length, stores its binary32 value, and compares the live x87 length against the break threshold before applying force."
     },
     {
       "name": "createConfiguredMapSpring_5114D0",
@@ -64385,6 +64420,13 @@
       "direct_call_site": "0x0052984A"
     },
     {
+      "name": "ReadMonsterShopRewardName_52A8C1",
+      "address": "0x0052A8C1",
+      "size": 118,
+      "sha256": "7a871de56d117d5302f4d1a65333073a731539d2f9fb308a57208d27fa87002e",
+      "purpose": "Reads the length-prefixed reward name, selects the object, ability, or spell catalog using transfer identity, and preserves the existing reward when the name is empty."
+    },
+    {
       "name": "nox_xxx_XFerFieldGuide_4F6390_identity_compare_52A901",
       "address": "0x0052A901",
       "size": 5,
@@ -68037,6 +68079,13 @@
       "direct_call_site": "0x004E9A1A"
     },
     {
+      "name": "CastStoredGlyphSpellsWithLiveSlots_537CDC",
+      "address": "0x00537CDC",
+      "size": 127,
+      "sha256": "c1aebb245773207c0addf401bfee9094865822554803e439dc1c20ddca80d127",
+      "purpose": "Uses the low-byte count, rereads the current spell through flag, caster and power callbacks, and dispatches casts with player power or fixed monster power."
+    },
+    {
       "name": "spellCasterPrecheck_4FD0E0_call_537D04",
       "address": "0x00537D04",
       "size": 5,
@@ -68178,6 +68227,20 @@
       "size": 4642,
       "sha256": "e6b59f144679793825df391d65e710fd6cdb73703b80c2e8045179c6baa13766",
       "purpose": "Complete PE32 player attack, including setup, animation, weapon modifiers, damage and sound. The WarHammer branch at 00539703 stores projected coordinates and damage in gameplay rounding mode before 00539767 computes the quake strength."
+    },
+    {
+      "name": "CalculateWarHammerImpactPoint_539703",
+      "address": "0x00539703",
+      "size": 39,
+      "sha256": "52e722a33f3689472f4c6803e729bf69283f501f51062fdfc422a7e585c63b23",
+      "purpose": "Adds the scaled directional vector to the attacker's coordinates, spilling the two impact components separately to binary32."
+    },
+    {
+      "name": "CalculateAndSendWarHammerQuake_539767",
+      "address": "0x00539767",
+      "size": 28,
+      "sha256": "99bc76f4ee579d7cb86715e3f3c260c485d78231a123da9e3a6888407e5804fc",
+      "purpose": "Scales the attack strength by the float constant, truncates it toward zero, and sends the quake at the attacker position."
     },
     {
       "name": "nox_xxx_playerAttack_538960_padding_539B82",
@@ -69240,6 +69303,13 @@
       "purpose": "Original object use callback registered as ConsumeUse in the row at 005C8DD8."
     },
     {
+      "name": "SelectAndQueuePlayerFoodSound_53EE7B",
+      "address": "0x0053EE7B",
+      "size": 114,
+      "sha256": "2904342554ade55105e6af32bbf18e45dc547054c5f1b04f0e29666a34985958",
+      "purpose": "Chooses the first matching ordinary food, apple, or bottle sound for the player voice and reaches the shared audio dispatch before deletion."
+    },
+    {
       "name": "ConsumeConfuseUse_53EF00",
       "address": "0x0053EF00",
       "size": 98,
@@ -69259,6 +69329,13 @@
       "size": 797,
       "sha256": "06adb58701d42cc762bbf42ca8b127a34aef15058c24114db1ec663a49c56d57",
       "purpose": "Original object use callback registered as PotionUse in the row at 005C8EA8."
+    },
+    {
+      "name": "TruncateScaledPotionHealthAmount_53F008",
+      "address": "0x0053F008",
+      "size": 18,
+      "sha256": "824ef55f4d97bab3f2e00c9c69ad983718da486709d662b2e2dea5639f0c4b43",
+      "purpose": "Spills the class-scaled potion value to binary32 and converts it to a signed integer before restoring health."
     },
     {
       "name": "nox_xxx_playerManaAdd_4EEB80_call_53F0A2",
@@ -69345,12 +69422,26 @@
       "purpose": "Original object use callback registered as WandUse in the row at 005C8E58."
     },
     {
+      "name": "CalculateAndTraceProjectileWandLaunchPoint_53F322",
+      "address": "0x0053F322",
+      "size": 108,
+      "sha256": "6f20f159cd2aff081958c543e8d60bba649237ec863171d37b96ef06b0fe366e",
+      "purpose": "Projects the launch point, adds the caster's velocity, traces to the point, and uses the trace result when the path is blocked."
+    },
+    {
       "name": "CreateWandShot_53F480",
       "address": "0x0053F480",
       "size": 112,
       "sha256": "c7c4c4587c0600e9a345f289eeb838c4fbc8647839e795f996a4916ff9f173b3",
       "purpose": "Creates and places the configured wand projectile and initializes its launch state.",
       "direct_call_site": "0x0053F39D"
+    },
+    {
+      "name": "SetProjectileWandVelocityFromCaster_53F4BB",
+      "address": "0x0053F4BB",
+      "size": 53,
+      "sha256": "2bad8d433e296a1cc51bacb66ac52c60c5837f2175eb7fd381abd4da4e59c487",
+      "purpose": "Stores the directional shot velocity components before adding and storing the two inherited caster velocity components."
     },
     {
       "name": "WandCastUse_53F4F0",
@@ -70958,6 +71049,13 @@
       "size": 355,
       "sha256": "e1cfd34400d6af36ab436f5be94c0474177efa310735c94aa2fabb038e57ef4f",
       "purpose": "the exact co-op under-cursor conversation gate and five-entry AI stack transition inside monster main AI, including the conditional idle audio event"
+    },
+    {
+      "name": "CheckMonsterConversationCursorDistance_5472F9",
+      "address": "0x005472F9",
+      "size": 49,
+      "sha256": "85b316e190979205946c90afd39f1215d4c02c9ed6192263587b7406a2c93c5b",
+      "purpose": "Compares the squared distance from the integer cursor coordinates to the NPC against the conversation threshold before hit testing."
     },
     {
       "name": "nox_xxx_monsterMainAIFn_547210_post_conversation_5473EA",
@@ -97066,6 +97164,13 @@
       "purpose": "Checks the purchase, transfers the item, charges the buyer and refreshes the shop."
     },
     {
+      "name": "SelectQuestPersistentItemForSinglePurchase_510258",
+      "address": "0x00510258",
+      "size": 58,
+      "sha256": "78145539607a30cae28abd5a0adb2e6fc92e81ebeeed85df6b878b6c7ca3df37",
+      "purpose": "Uses the prepared stock object unless Quest purchases a gem or Ankh, in which case it creates a separate instance of that type."
+    },
+    {
       "name": "CastFumble_52C060",
       "address": "0x0052C060",
       "size": 292,
@@ -97671,6 +97776,13 @@
       "size": 684,
       "sha256": "80ea9df71f3b66c15587b993ea368b0f58f9c2013693c3b5444324723e1c9927",
       "purpose": "Immediate effect selected by original spell acceptance for SPELL_GLYPH."
+    },
+    {
+      "name": "RejectBomberCastAtOwnedCountLimit_538070",
+      "address": "0x00538070",
+      "size": 68,
+      "sha256": "e4413214331fab56503d2dc6addcc0e5bddf85282044160ea51db0bfa51de25c",
+      "purpose": "Compares the balance limit with the stored owned count and reports a rejected cast and deletes the temporary object when the limit is reached."
     },
     {
       "name": "seedCRTRandom_540150",

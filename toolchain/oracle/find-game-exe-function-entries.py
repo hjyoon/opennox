@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import struct
 
-from capstone import Cs, CS_ARCH_X86, CS_MODE_32, CS_GRP_CALL, CS_GRP_JUMP, CS_GRP_RET
+from capstone import Cs, CS_AC_WRITE, CS_ARCH_X86, CS_MODE_32, CS_GRP_CALL, CS_GRP_JUMP, CS_GRP_RET
 from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_EBP, X86_REG_ESP
 
 # Zero-based cdecl callback arguments for window loaders and setters.
@@ -243,6 +243,27 @@ VQA_INDEXED_ROW_DISPATCHES = {
 MOVIE_COMPLETION_SETTER = 0x4B0640
 MOVIE_COMPLETION_DISPATCH = 0x4B0605
 MOVIE_COMPLETION_SLOT = 0x714A48
+# The clock selector installs one of the two built-in millisecond providers.
+PLATFORM_CLOCK_TAIL = 0x416BB0
+PLATFORM_CLOCK_SLOT = 0x62F198
+PLATFORM_CLOCK_INSTALLS = {0x416B5C: 0x416BC0, 0x416B6A: 0x416BF0}
+# The tab setup and button paths publish only values 0 through 3. The
+# store at 004BDE4C uses ESI, which is zeroed at 004BDE37.
+ADVANCED_SERVER_REFRESH_TAIL = 0x4BDFC4
+ADVANCED_SERVER_TAB_SLOT = 0x715CF4
+ADVANCED_SERVER_REFRESH_TABLE = 0x5B2F30
+ADVANCED_SERVER_TAB_STORES = {
+    0x4BDC9A: 0, 0x4BDCDC: 1, 0x4BDE1C: 1, 0x4BDE4C: 0, 0x4BDE78: 2, 0x4BDEA8: 3,
+}
+ADVANCED_SERVER_REFRESH_TARGETS = (0, 0x454120, 0x453750, 0x453750)
+GAME_TAIL_PROOF_WINDOWS = {
+    PLATFORM_CLOCK_TAIL: (
+        (0x416B20, 0x416B78, "76b51d1990f6aa0c13c5f82d381f6407cb329028cf4e795c8c5e0fe257a5152b"),
+    ),
+    ADVANCED_SERVER_REFRESH_TAIL: (
+        (0x4BDC10, 0x4BDFCF, "1865dc01f260365320d2cfd532ee9c80c40143a31f0966356c01373d6763377f"),
+    ),
+}
 # Each index is zero-based in the original stack arguments.
 FUNCTION_POINTER_ARGUMENTS = {
     0x40F0F0: ("world_update_packet_callbacks", 1),
@@ -1024,6 +1045,7 @@ class EntrySearch:
         self.resolved_register_branches = set()
         self.raster_register_call_slots = {}
         self.renderer_call_slot_observations = defaultdict(set)
+        self.game_tail_slot_stores = defaultdict(set)
         self.reviewed_call_targets = {kind: {} for kind, *_ in REVIEWED_CALLBACK_CHOICES.values()}
         self.drawable_update_installations = {}
         self.vqa_callback_installations = defaultdict(dict)
@@ -1992,6 +2014,7 @@ class EntrySearch:
                     window is None or hashlib.sha256(window).hexdigest() != digest):
                 vqa_installation = None
         for va, insn in reached.items():
+            self.record_game_tail_store(insn)
             if insn.mnemonic == "mov":
                 self.record_callback_store(insn, previous, branch_targets)
                 self.record_update_callback_store(insn)
@@ -2115,6 +2138,63 @@ class EntrySearch:
             "installed_targets": [address(target) for target in sorted(set(targets.values()))],
         }}
 
+    def record_game_tail_store(self, insn):
+        for operand in insn.operands:
+            if operand.type != X86_OP_MEM or not operand.access & CS_AC_WRITE:
+                continue
+            memory = operand.mem
+            if memory.base or memory.segment:
+                continue
+            start = memory.disp & 0xFFFFFFFF
+            for slot, size in ((PLATFORM_CLOCK_SLOT, 4), (ADVANCED_SERVER_TAB_SLOT, 4),
+                               (ADVANCED_SERVER_REFRESH_TABLE, 4 * len(ADVANCED_SERVER_REFRESH_TARGETS))):
+                if start < slot + size and slot < start + operand.size:
+                    self.game_tail_slot_stores[slot].add(insn.address)
+
+    def matches_game_tail_windows(self, site):
+        if self.indirect.get(site) != "jmp":
+            return False
+        for start, end, digest in GAME_TAIL_PROOF_WINDOWS[site]:
+            code = self.image.read(start, end - start)
+            if code is None or hashlib.sha256(code).hexdigest() != digest:
+                return False
+        return True
+
+    def report_game_tail_dispatches(self):
+        dispatches = {}
+        site, slot = PLATFORM_CLOCK_TAIL, PLATFORM_CLOCK_SLOT
+        if (self.matches_game_tail_windows(site) and
+                self.image.read(site, 6) == b"\xff\x25" + struct.pack("<I", slot) and
+                self.game_tail_slot_stores[slot] == PLATFORM_CLOCK_INSTALLS.keys() and
+                all(self.callback_stores.get(source, ())[:2] == (slot, target)
+                    for source, target in PLATFORM_CLOCK_INSTALLS.items()) and
+                all(target in self.decoded_instructions for target in PLATFORM_CLOCK_INSTALLS.values())):
+            for source, target in PLATFORM_CLOCK_INSTALLS.items():
+                self.add_entry(target, "platform_clock_callbacks", source)
+            dispatches[address(site)] = {
+                "slot": address(slot),
+                "stores": {address(s): address(t) for s, t in PLATFORM_CLOCK_INSTALLS.items()},
+                "targets": [address(t) for t in sorted(set(PLATFORM_CLOCK_INSTALLS.values()))],
+            }
+
+        site, slot, table = ADVANCED_SERVER_REFRESH_TAIL, ADVANCED_SERVER_TAB_SLOT, ADVANCED_SERVER_REFRESH_TABLE
+        targets = ADVANCED_SERVER_REFRESH_TARGETS
+        stores = ADVANCED_SERVER_TAB_STORES
+        if (self.matches_game_tail_windows(site) and self.game_tail_slot_stores[slot] == stores.keys() and
+                not self.game_tail_slot_stores[table] and
+                all(not target or target in self.decoded_instructions for target in targets) and
+                self.image.read(table, 4 * len(targets)) == struct.pack(f"<{len(targets)}I", *targets)):
+            for index, target in enumerate(targets):
+                if target:
+                    self.add_entry(target, "advanced_server_refresh_callbacks", table + 4 * index)
+            dispatches[address(site)] = {
+                "selector_slot": address(slot),
+                "selector_stores": {address(s): t for s, t in stores.items()},
+                "table": address(table),
+                "targets_by_tab": [address(t) if t else None for t in targets],
+            }
+        return dispatches
+
     def report(self):
         for start, end in self.code:
             self.walk(start, end)
@@ -2127,6 +2207,7 @@ class EntrySearch:
             if slot in self.indirect_slots:
                 self.add_entry(target, kind, site)
         renderer_installations, renderer_calls = self.report_renderer_callbacks()
+        game_tail_dispatches = self.report_game_tail_dispatches()
         code_and_data = merge_intervals(self.code + self.data_ranges)
         starts = [start for start, _ in code_and_data]
         entries = []
@@ -2191,6 +2272,7 @@ class EntrySearch:
             "renderer_callback_installations": renderer_installations,
             "renderer_indirect_calls": renderer_calls,
             "movie_completion_tail_dispatches": self.report_movie_completion_dispatch(),
+            "game_tail_dispatches": game_tail_dispatches,
             **{
                 f"{kind}_call_targets": {
                     address(site): [address(target) for target in targets]
@@ -2288,6 +2370,7 @@ def main():
     print(f"Indirect calls with a verified indexed callback table: {len(report['indexed_callback_calls'])}")
     print(f"Indirect renderer branches with verified installed choices: {len(report['renderer_indirect_calls'])}")
     print(f"Movie completion tails with verified installed choices: {len(report['movie_completion_tail_dispatches'])}")
+    print(f"Clock and server tails with verified choices: {len(report['game_tail_dispatches'])}")
     print(f"Raster calls with verified stack targets: {len(report['raster_stack_call_targets'])}")
     print(f"Important sends with verified stack targets: {len(report['important_send_stack_call_targets'])}")
     print(f"Floor stamp dispatches with verified targets: {len(report['floor_draw_register_call_targets']) + len(report['floor_copy_stack_call_targets'])}")

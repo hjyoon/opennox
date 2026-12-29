@@ -7760,6 +7760,20 @@
       "purpose": "selects the high-resolution clock after obtaining its frequency or selects the extended multimedia clock"
     },
     {
+      "name": "installPerformanceCounterClock_416B3B",
+      "address": "0x00416B3B",
+      "size": 47,
+      "sha256": "65ba1b573653e4eec18ecf62dd560b0f367c1c7ab898c4f0a9272f6557a1cd9e",
+      "purpose": "Calibrates the Windows performance counter in ticks per millisecond, stores the 64-bit divisor and selects the high-resolution reader."
+    },
+    {
+      "name": "installMultimediaMillisecondClock_416B6A",
+      "address": "0x00416B6A",
+      "size": 14,
+      "sha256": "6752ccc855a98bf75caa2d5e92b213671620d76a00bd294f164547edd8062b64",
+      "purpose": "Selects the rollover-extending multimedia timer when the original high-resolution clock gate or frequency query fails."
+    },
+    {
       "name": "read_platform_milliseconds_416BB0",
       "address": "0x00416BB0",
       "size": 6,
@@ -22965,6 +22979,13 @@
       "sha256": "4978df6137b5c820b70aed10bcc9ffdf52480d517a7c0630f7a0e0ec4ab8e9e1",
       "purpose": "Apply the advanced filters from the settings record and dispatch to the active tab's refresh callback.",
       "direct_call_site": "0x004BDF7E"
+    },
+    {
+      "name": "dispatchAdvancedServerTabRefresh_4BDFB0",
+      "address": "0x004BDFB0",
+      "size": 23,
+      "sha256": "1ebd1730905bde7c6cde12e2854e3528696540b5b321ce9fec56f2c7b2be049a",
+      "purpose": "Reads the active tab and tail-calls its original refresh routine when the table entry is nonzero."
     },
     {
       "name": "CloseServerPerformanceOptions_4BE610",
@@ -107569,6 +107590,13 @@
       "sha256": "a322987d642741adfaf8b6215f58f7bb7612dd33bca5bec7740ae9e2b9031816",
       "purpose": "Maps door direction 0 through 24 to the destination indices at 004E8DB8.",
       "executable_section": true
+    },
+    {
+      "name": "advancedServerTabRefreshCallbacks_5B2F30",
+      "address": "0x005B2F30",
+      "size": 16,
+      "sha256": "8e4ef987b7344639114534a9119bfb8bac66885610cc218a2e2865686230663f",
+      "purpose": "The General tab has no refresh callback. Spells refreshes the spell list and Weapons and Armor share the object filter refresh callback. PE32 file offset 0x1B2F30."
     }
   ],
   "jump_continuations": [

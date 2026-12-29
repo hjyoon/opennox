@@ -1689,6 +1689,74 @@ class GlobalCallbackTest(unittest.TestCase):
         self.assertEqual(self.scan(code, imported=True, **kwargs), ({}, {}))
 
 
+class GameTailDispatchTest(unittest.TestCase):
+    def store(self, address, value):
+        return b"\xc7\x05" + struct.pack("<II", address, value)
+
+    def report(self, base, body, slot, targets, table=b""):
+        image = CodeImage(base, body)
+        functions = [(base, len(body))]
+        image.sections.append(finder["Section"](".bss", slot, 0, len(image.data), False, 4, True))
+        for target in set(targets) - {0}:
+            # Register the distant stub as a separate decoded destination.
+            if image.section(target) is None:
+                image.sections.append(finder["Section"](".text", target, 1, len(image.data), True, 1))
+                image.data += b"\xc3"
+            functions.append((target, 1))
+        if table:
+            address = finder["ADVANCED_SERVER_REFRESH_TABLE"]
+            image.sections.append(finder["Section"](".data", address, len(table), len(image.data),
+                                                    False, len(table), True))
+            image.data += table
+        manifest = {"data": [], "functions": [{
+            "name": finder["address"](start), "address": finder["address"](start), "size": size,
+            "sha256": hashlib.sha256(image.read(start, size)).hexdigest(),
+        } for start, size in functions]}
+        return finder["EntrySearch"](image, manifest).report()["game_tail_dispatches"]
+
+    def test_clock_tail_requires_the_reviewed_writes(self):
+        site, slot = finder["PLATFORM_CLOCK_TAIL"], finder["PLATFORM_CLOCK_SLOT"]
+        base = site - 0x80
+        stores = {base: base + 0x200, base + 10: base + 0x210}
+        selection = b"".join(self.store(slot, target) for target in stores.values())
+        proof = ((base, base + len(selection), hashlib.sha256(selection).hexdigest()),)
+        expected = {"0x00416BB0": {
+            "slot": finder["address"](slot),
+            "stores": {finder["address"](s): finder["address"](t) for s, t in stores.items()},
+            "targets": [finder["address"](t) for t in stores.values()],
+        }}
+        # An additional write outside the reviewed initializer also
+        # invalidates the installed set, even when it is not a MOV.
+        extra_write = b"\xff\x05" + struct.pack("<I", slot)
+        for extra, wanted in ((b"", expected), (extra_write, {})):
+            with self.subTest(extra=extra):
+                body = (selection + extra).ljust(site - base, b"\x90") + b"\xff\x25" + struct.pack("<I", slot)
+                with patch.dict(finder["PLATFORM_CLOCK_INSTALLS"], stores, clear=True), \
+                        patch.dict(finder["GAME_TAIL_PROOF_WINDOWS"], {site: proof}):
+                    self.assertEqual(self.report(base, body, slot, stores.values()), wanted)
+
+    def test_server_refresh_tail_checks_tab_table_and_writes(self):
+        site, slot = finder["ADVANCED_SERVER_REFRESH_TAIL"], finder["ADVANCED_SERVER_TAB_SLOT"]
+        table, targets = finder["ADVANCED_SERVER_REFRESH_TABLE"], finder["ADVANCED_SERVER_REFRESH_TARGETS"]
+        base = site - 0x50
+        body = self.store(slot, 0)
+        reads = b"\xa1" + struct.pack("<I", slot) + b"\x8b\x04\x85" + struct.pack("<I", table)
+        body += reads.ljust(site - base - len(body), b"\x90") + b"\xff\xe0"
+        proof = ((base, base + len(body), hashlib.sha256(body).hexdigest()),)
+        expected = {finder["address"](site): {
+            "selector_slot": finder["address"](slot),
+            "selector_stores": {finder["address"](base): 0},
+            "table": finder["address"](table),
+            "targets_by_tab": [finder["address"](t) if t else None for t in targets],
+        }}
+        with patch.dict(finder["ADVANCED_SERVER_TAB_STORES"], {base: 0}, clear=True), \
+                patch.dict(finder["GAME_TAIL_PROOF_WINDOWS"], {site: proof}):
+            for entries, wanted in ((targets, expected), (targets[:3] + (0,), {})):
+                with self.subTest(entries=entries):
+                    raw = struct.pack("<4I", *entries)
+                    self.assertEqual(self.report(base, body, slot, targets, table=raw), wanted)
+
+
 class MovieCompletionDispatchTest(unittest.TestCase):
     def test_requires_the_reviewed_setter_and_an_immediate_for_every_caller(self):
         setter = finder["MOVIE_COMPLETION_SETTER"]

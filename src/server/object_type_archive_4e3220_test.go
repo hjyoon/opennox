@@ -76,6 +76,50 @@ func TestReadObjectTypeRecordDiscardsUnterminatedDefinition(t *testing.T) {
 	}
 }
 
+func TestReadObjectTypeRecordDamageCallbackNames(t *testing.T) {
+	const damageName, soundName = "ArchiveDamageFixture", "ArchiveDamageSoundFixture"
+	damage, sound := unsafe.Pointer(new(byte)), unsafe.Pointer(new(byte))
+	RegisterObjectDamage(damageName, damage)
+	RegisterObjectDamageSound(soundName, sound)
+	t.Cleanup(func() {
+		delete(damageFuncs, damageName)
+		delete(damageSoundFuncs, soundName)
+	})
+
+	for _, test := range []struct {
+		attribute string
+		wantError string
+	}{
+		{"DAMAGE = MissingDamageHandler", "unknown damage callback"},
+		{"DAMAGESOUND = MissingDamageSoundHandler", "unknown damage sound callback"},
+		{"DAMAGESOUND = \t", "missing callback name"},
+		{"DAMAGE = " + damageName + "\u00a0extra", "unknown damage callback"},
+	} {
+		t.Run(test.attribute, func(t *testing.T) {
+			var definitions serverObjTypes
+			definitions.init(slog.Default())
+			definitions.Free()
+			t.Cleanup(definitions.Free)
+			record := append(objectTypeRecordText("DamageBinding", test.attribute), 0)
+			err := definitions.ReadObjectTypeRecord(objectTypeRecordFile(t, record))
+			if err == nil || !strings.Contains(err.Error(), test.wantError) {
+				t.Fatalf("error = %v, want %q", err, test.wantError)
+			}
+			if definitions.ByID("DamageBinding") != nil || definitions.Count() != 1 {
+				t.Fatal("definition with an invalid callback was published")
+			}
+			record = append(objectTypeRecordText("DamageBinding", "DAMAGE = "+damageName+" extra", "DAMAGESOUND = "+soundName), 0)
+			if err := definitions.ReadObjectTypeRecord(objectTypeRecordFile(t, record)); err != nil {
+				t.Fatal(err)
+			}
+			typ := definitions.ByInd(1)
+			if typ == nil || typ.Damage != damage || typ.DamageSound != sound {
+				t.Fatalf("registered callbacks were not installed: %v", typ)
+			}
+		})
+	}
+}
+
 func TestCheckTypesValidatesArchiveUpdateBindings(t *testing.T) {
 	const unboundName = "ArchiveUnboundUpdateFixture"
 	RegisterObjectUpdate(unboundName, unsafe.Pointer(new(byte)), 0)

@@ -595,8 +595,10 @@ func (typ *ObjectType) applyObjectTypeDefinition(thg *things.Thing) error {
 	if err := typ.parseUse_5363F0(thg.OnUse); err != nil {
 		return err
 	}
-	if err := typ.parseDamage_536C60(thg.OnDamage); err != nil {
-		return err
+	if thg.OnDamage != nil {
+		if err := typ.parseDamage_536C60(thg.OnDamage.Name); err != nil {
+			return err
+		}
 	}
 	if err := typ.parseDamageSound_536CF0(thg.DamageSound); err != nil {
 		return err
@@ -1355,11 +1357,12 @@ func (t *ObjectType) parseUse_5363F0(d *things.ProcFunc) error {
 	return nil
 }
 
-func (t *ObjectType) parseDamage_536C60(d *things.ProcFunc) error {
-	if d == nil {
-		return nil
+func (t *ObjectType) parseDamage_536C60(name string) error {
+	callback, ok := damageFuncs[name]
+	if !ok {
+		return fmt.Errorf("unknown damage callback %q", name)
 	}
-	t.Damage = damageFuncs[d.Name]
+	t.Damage = callback
 	return nil
 }
 
@@ -1367,7 +1370,11 @@ func (t *ObjectType) parseDamageSound_536CF0(name string) error {
 	if name == "" {
 		return nil
 	}
-	t.DamageSound = damageSoundFuncs[name]
+	callback, ok := damageSoundFuncs[name]
+	if !ok {
+		return fmt.Errorf("unknown damage sound callback %q", name)
+	}
+	t.DamageSound = callback
 	return nil
 }
 

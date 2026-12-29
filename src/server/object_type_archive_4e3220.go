@@ -56,7 +56,6 @@ func (t *ObjectType) readTypeAttributes_4E3220(file *binfile.MemFile) error {
 var serverThingCallbacks = map[string]func(*ObjectType, *things.ProcFunc) error{
 	"COLLIDE": (*ObjectType).parseCollide_536EC0,
 	"CREATE":  (*ObjectType).parseCreate_536830,
-	"DAMAGE":  (*ObjectType).parseDamage_536C60,
 	"DIE":     (*ObjectType).parseDeath_536B80,
 	"DROP":    (*ObjectType).parseDrop_536A20,
 	"INIT":    (*ObjectType).parseInit_536930,
@@ -132,10 +131,19 @@ func (t *ObjectType) parseTypeAttribute(name, value string, file *binfile.MemFil
 			return err
 		}
 		return t.parseDraw_535CD0(draw)
-	case "DAMAGESOUND": // 00536CF0.
-		for handler := range strings.FieldsSeq(value) {
-			return t.parseDamageSound_536CF0(handler)
+	case "DAMAGE", "DAMAGESOUND": // 00536C60 and 00536CF0.
+		const delimiters = " \t\n\r"
+		handler := strings.TrimLeft(value, delimiters)
+		if end := strings.IndexAny(handler, delimiters); end >= 0 {
+			handler = handler[:end]
 		}
+		if handler == "" {
+			return errors.New("missing callback name")
+		}
+		if name == "DAMAGE" {
+			return t.parseDamage_536C60(handler)
+		}
+		return t.parseDamageSound_536CF0(handler)
 	default:
 		if parse := serverThingCallbacks[name]; parse != nil {
 			fields := strings.Fields(value)

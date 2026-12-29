@@ -12134,6 +12134,20 @@
       "purpose": "Emits the shell cursor trail and left-press burst with signed DWORD geometry and ordered cosmetic RNG draws. PE32 file offset 0x03E464."
     },
     {
+      "name": "EmitMenuMouseTrailWithLiveCursorState_43E48E",
+      "address": "0x0043E48E",
+      "size": 352,
+      "sha256": "93e8b171c69b13d8820b2d7425167bf640e0beab4334c2d3e88c94869b5cacfe",
+      "purpose": "Measures signed cursor travel, arms or clears the trail at its thresholds, and emits interpolated sparks using the cosmetic random stream and live coordinates."
+    },
+    {
+      "name": "EmitMenuMousePressBurstAndUpdateLatch_43E5EE",
+      "address": "0x0043E5EE",
+      "size": 266,
+      "sha256": "7b1a239568611f91f167181cb00702e999d88c9fad8cc007a08e1040e734384c",
+      "purpose": "Checks the exact pressed button value, advances the cosmetic random stream, and emits the sound and burst at the live cursor on the first press."
+    },
+    {
       "name": "waitForLegacyGameFrame_43E815",
       "address": "0x0043E815",
       "size": 5,
@@ -13455,6 +13469,20 @@
       "size": 620,
       "sha256": "84fba83217578757441eb13972ccef219d8c50ed9760676adaf0e9273910ec2e",
       "purpose": "Selects an original video preset from the CPU probe, measured frequency and vendor, then applies the chosen viewport cut and legacy color depth."
+    },
+    {
+      "name": "SelectVideoPresetFromProcessorCapabilities_4445C7",
+      "address": "0x004445C7",
+      "size": 116,
+      "sha256": "479e2bdd2ea914c53784c3aeb1ea0084eb45f613f3f1a5f692d36d43ef10bb31",
+      "purpose": "Checks MMX, applies measured-clock thresholds with the original bias, and applies the low-speed non-Intel preset before changing graphics settings."
+    },
+    {
+      "name": "ApplyAutomaticVideoProcessorPreset_44463B",
+      "address": "0x0044463B",
+      "size": 497,
+      "sha256": "edd25ea146dc944422a8509d0e7c83e78f201b46bd8f7ce29e938f40b218bc4c",
+      "purpose": "Applies the selected render profile, updates the floor drawing functions, and handles display depth, resolution and viewport preferences."
     },
     {
       "name": "IsGenuineIntelProcessor_444830",
@@ -15074,6 +15102,20 @@
       "size": 93,
       "sha256": "2e469599ceb369bc6103d913592283a44c93f9fe62ac97fcd0b7af48f87d7fe2",
       "purpose": "Allocates a retained cinema fade. Converts integer height percent to pixels before setting the signed 16.16 step. PE32 file offset 0x04DC40."
+    },
+    {
+      "name": "ComputeCinemaFadeInBarHeightInFixedPoint_44DC57",
+      "address": "0x0044DC57",
+      "size": 31,
+      "sha256": "557a47fed42b17349350e8bb7856e40191bf3d7303146085556ecd78d0042a9c",
+      "purpose": "Multiplies display height by the signed percent, divides by one hundred and forms the 16.16 bar height before the duration division."
+    },
+    {
+      "name": "InitializeCinemaFadeInStepAndCallback_44DC76",
+      "address": "0x0044DC76",
+      "size": 39,
+      "sha256": "45fa808da21063cf8cddc1938c518564e427aab1073c8894ddcd4dbea6b6d039",
+      "purpose": "Divides the fixed bar height by duration and initializes the persistent fade slot, initial value and rectangle drawing callback."
     },
     {
       "name": "FadeOutCinema_44DCA0",
@@ -20009,6 +20051,20 @@
       }
     },
     {
+      "name": "SelectNetworkPerformancePingColorFromUnsignedRTT_470945",
+      "address": "0x00470945",
+      "size": 31,
+      "sha256": "549bc37d6b40e699be4fe1d0c52e9317d33f43ab1ca7c2ab98792cab29e5a041",
+      "purpose": "Divides the unsigned tick measurement into the green, yellow and red latency bands."
+    },
+    {
+      "name": "SetPingCaptionColorAndFormatSignedRTT_47098F",
+      "address": "0x0047098F",
+      "size": 45,
+      "sha256": "814de371809c0cbb0cbd8c41d14f9b982732d19fafc100be34a44101ad34b400",
+      "purpose": "Applies the selected ping text color and prints the same latency word as signed decimal."
+    },
+    {
       "name": "setFPSCounterEnabled_470A50",
       "address": "0x00470A50",
       "size": 10,
@@ -20946,6 +21002,13 @@
       "sha256": "f6c782650035941774bf3bef6ed539a824329027d7757c74e534ab09d5073892",
       "purpose": "Builds the target flags from fullscreen, small-window and engine settings, initializes the target and restores cursor and clip state.",
       "direct_call_site": "0x00430C70"
+    },
+    {
+      "name": "SetWindowedAndSmallWindowRenderTargetFlags_47FD8F",
+      "address": "0x0047FD8F",
+      "size": 18,
+      "sha256": "c02a647642edb701b91820c1837867428aed90a19529bc43afce8988cc931ba4",
+      "purpose": "Sets the windowed surface flag and adds the small-window flags before adding the remaining render-target options."
     },
     {
       "name": "initializePackedPixelConversion_47FEF0",
@@ -27133,6 +27196,13 @@
       "purpose": "Project tracked drawables on the active audio zone, choosing objective outlines, team or fallback colors, and player marker size. PE32 file offset 0x072C4A."
     },
     {
+      "name": "ProjectTrackedMinimapMarkerAtCurrentZoom_472C8C",
+      "address": "0x00472C8C",
+      "size": 51,
+      "sha256": "c745dc53ac7c22968cac3f12fbec97b88000307edf6f1ad4b6eaa1f9f3c92603",
+      "purpose": "Loads the current zoom once, scales both coordinates relative to the map origin with signed DWORD arithmetic, and adds the top offset to Y."
+    },
+    {
       "name": "showGroundCrown_472CF3",
       "address": "0x00472CF3",
       "size": 54,
@@ -28048,6 +28118,13 @@
       "size": 392,
       "sha256": "5c631144f50b0226b819180a07a2591842efb884f4093fbefb795651e01ca408",
       "purpose": "Checks the tile definition's texture requirement and fills the diamond in the circular cache. Uses an unrolled fill when the tile fits before the physical buffer end and a row-by-row fill near the ring boundary. PE32 file offset 0x081770."
+    },
+    {
+      "name": "ReturnFromSolidFloorTileDraw_4818F0",
+      "address": "0x004818F0",
+      "size": 8,
+      "sha256": "e32fa591c71144a6b70a2b92be831b01d75cf8a6f4b257ec0b32d723ccc3f39b",
+      "purpose": "Unwinds the solid tile renderer's local arguments and callee-saved registers. The separately callable no-edge renderer starts at 00481BE0."
     },
     {
       "name": "fillSolidFloorTileAcrossWrap_48180B",
@@ -30444,6 +30521,13 @@
       "size": 2741,
       "sha256": "c5526475955c80c68bf2c2ad1c38996a878c4aeea5f061a5dbf2ecebe3bbb159",
       "purpose": "Dispatches the resolved wall, viewport, door, circular and box spans. Selects the endpoint and visibility conventions for the source kind. PE32 file offset 0x09642C."
+    },
+    {
+      "name": "ProjectSightSpanBoundaryFromFixedTangent_4965E2",
+      "address": "0x004965E2",
+      "size": 27,
+      "sha256": "ee05ad8ba97d8b2161f09a77449bbe657f21aa4f54f712be676ec730fa80a60d",
+      "purpose": "Uses the low signed DWORD of the tangent product, divides toward zero by 4096, and adds the screen center coordinate."
     },
     {
       "name": "trigTableAngle_4965A4",
@@ -36965,6 +37049,13 @@
       "size": 42,
       "sha256": "48ff70f9d059f17a76884086346e0af612a8e83191717e1d20300643c785ec59",
       "purpose": "Flip the requested and active floor setting, select the draw routines and reset the fallback flag."
+    },
+    {
+      "name": "ApplyTexturedFloorPreferenceAndClearMapRequirement_4CB722",
+      "address": "0x004CB722",
+      "size": 29,
+      "sha256": "830e045a28c3a9eb6c646401cb8d0523106ad0f8465ff3ec254ade72dcb20b7e",
+      "purpose": "Stores the selected preference in both floor switches, updates the tile and edge callbacks, and clears the map's temporary texture requirement."
     },
     {
       "name": "toggleVideoTranslucentConsole_4CB73F",
@@ -91868,6 +91959,13 @@
       "sha256": "eb2b38e0174a16e0f11cfb9d085c743eab615460fd3ad19b2ffe9f350becae8e",
       "purpose": "Collect wall and drawable occluders and project their spans into the viewport's sight polygon.",
       "direct_call_site": "0x00475988"
+    },
+    {
+      "name": "MergeSightEdgesAndRebuildScanlineIntersections_497103",
+      "address": "0x00497103",
+      "size": 32,
+      "sha256": "fd6d8a22fc9f6be00bb7e4f90341ccfc1054806e08525d067673009d62ecc550",
+      "purpose": "Merges collinear sight edges, rereads the resulting polygon count, and rebuilds scanline intersections even when the count is zero."
     },
     {
       "name": "ParticleOffsetAtAngle_4AEDA0",

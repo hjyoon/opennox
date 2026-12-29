@@ -54,13 +54,11 @@ func (t *ObjectType) readTypeAttributes_4E3220(file *binfile.MemFile) error {
 }
 
 var serverThingCallbacks = map[string]func(*ObjectType, *things.ProcFunc) error{
-	"CREATE": (*ObjectType).parseCreate_536830,
 	"DROP":   (*ObjectType).parseDrop_536A20,
 	"INIT":   (*ObjectType).parseInit_536930,
 	"PICKUP": (*ObjectType).parsePickup_536710,
 	"UPDATE": (*ObjectType).parseUpdate_536620,
 	"USE":    (*ObjectType).parseUse_5363F0,
-	"XFER":   (*ObjectType).parseXfer_5360A0,
 }
 
 func (t *ObjectType) parseTypeAttribute(name, value string, file *binfile.MemFile) error {
@@ -129,7 +127,7 @@ func (t *ObjectType) parseTypeAttribute(name, value string, file *binfile.MemFil
 			return err
 		}
 		return t.parseDraw_535CD0(draw)
-	case "COLLIDE", "DIE", "DAMAGE", "DAMAGESOUND":
+	case "COLLIDE", "CREATE", "DAMAGE", "DAMAGESOUND", "DIE", "XFER":
 		const delimiters = " \t\n\r"
 		handler := strings.TrimLeft(value, delimiters)
 		var argumentText string
@@ -141,10 +139,15 @@ func (t *ObjectType) parseTypeAttribute(name, value string, file *binfile.MemFil
 			return errors.New("missing callback name")
 		}
 		switch name {
+		case "CREATE":
+			t.parseCreateCallback_536830(handler)
+			return nil
 		case "DAMAGE":
 			return t.parseDamage_536C60(handler)
 		case "DAMAGESOUND":
 			return t.parseDamageSound_536CF0(handler)
+		case "XFER":
+			return t.parseTransferCallback_5360A0(handler)
 		}
 		callback := things.ProcFunc{Name: handler}
 		if argumentText != "" {

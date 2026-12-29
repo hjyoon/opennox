@@ -120,6 +120,56 @@ func TestReadObjectTypeRecordDamageCallbackNames(t *testing.T) {
 	}
 }
 
+func TestReadObjectTypeRecordCreateAndTransferCallbackNames(t *testing.T) {
+	const transferName = "ArchiveTransferFixture"
+	playerCreate, _ := ObjectCreateHandler("PlayerCreate")
+	transfer := unsafe.Pointer(new(byte))
+	RegisterObjectXfer(transferName, transfer)
+	t.Cleanup(func() { delete(xferFuncs, transferName) })
+
+	for _, test := range []struct {
+		name         string
+		attributes   []string
+		wantCreate   unsafe.Pointer
+		wantTransfer unsafe.Pointer
+		wantError    string
+	}{
+		{name: "unregistered create", attributes: []string{"CREATE = UnknownHandler"}},
+		{name: "unregistered create after registered", attributes: []string{"CREATE = PlayerCreate\textra", "CREATE = playercreate"}, wantCreate: playerCreate},
+		{name: "explicitly clear create", attributes: []string{"CREATE = PlayerCreate", "CREATE = NoCreate"}},
+		{name: "nonbreaking space in create name", attributes: []string{"CREATE = PlayerCreate\u00a0extra"}},
+		{name: "registered transfer", attributes: []string{"XFER = " + transferName + "\textra"}, wantTransfer: transfer},
+		{name: "unregistered transfer", attributes: []string{"XFER = UnknownHandler"}, wantError: "unsupported xfer"},
+		{name: "nonbreaking space in transfer name", attributes: []string{"XFER = " + transferName + "\u00a0extra"}, wantError: "unsupported xfer"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			var definitions serverObjTypes
+			definitions.init(slog.Default())
+			definitions.Free()
+			t.Cleanup(definitions.Free)
+			lines := append([]string{"ArchiveCreateTransfer"}, test.attributes...)
+			record := append(objectTypeRecordText(lines...), 0)
+			err := definitions.ReadObjectTypeRecord(objectTypeRecordFile(t, record))
+			if test.wantError != "" {
+				if err == nil || !strings.Contains(err.Error(), test.wantError) {
+					t.Fatalf("error = %v, want %q", err, test.wantError)
+				}
+				if definitions.ByID("ArchiveCreateTransfer") != nil {
+					t.Fatal("definition with an invalid transfer callback was published")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if typ := definitions.ByInd(1); typ == nil || typ.Create != test.wantCreate ||
+				test.wantTransfer != nil && typ.Xfer != test.wantTransfer {
+				t.Fatalf("callback binding mismatch: %v", typ)
+			}
+		})
+	}
+}
+
 func TestReadObjectTypeRecordCollisionAndDeathCallbackNames(t *testing.T) {
 	const collideName, deathName = "ArchiveCollisionFixture", "ArchiveDeathFixture"
 	collide, death := unsafe.Pointer(new(byte)), unsafe.Pointer(new(byte))

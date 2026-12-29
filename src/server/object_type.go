@@ -580,8 +580,8 @@ func (typ *ObjectType) applyObjectTypeDefinition(thg *things.Thing) error {
 	if err := typ.setExtent_535990(thg.Extent); err != nil {
 		return err
 	}
-	if err := typ.parseCreate_536830(thg.OnCreate); err != nil {
-		return err
+	if thg.OnCreate != nil {
+		typ.parseCreateCallback_536830(thg.OnCreate.Name)
 	}
 	if err := typ.parseInit_536930(thg.OnInit); err != nil {
 		return err
@@ -612,8 +612,10 @@ func (typ *ObjectType) applyObjectTypeDefinition(thg *things.Thing) error {
 	if err := typ.parsePickup_536710(thg.OnPickup); err != nil {
 		return err
 	}
-	if err := typ.parseXfer_5360A0(thg.OnXfer); err != nil {
-		return err
+	if thg.OnXfer != nil {
+		if err := typ.parseTransferCallback_5360A0(thg.OnXfer.Name); err != nil {
+			return err
+		}
 	}
 	if err := typ.parseDraw_535CD0(thg.Draw); err != nil {
 		return err
@@ -1181,16 +1183,10 @@ func (t *ObjectType) UpdateDataMonster() *MonsterUpdateData {
 	return (*MonsterUpdateData)(t.UpdateData)
 }
 
-func (t *ObjectType) parseCreate_536830(d *things.ProcFunc) error {
-	if d == nil {
-		return nil
+func (t *ObjectType) parseCreateCallback_536830(name string) {
+	if callback, ok := createFuncs[name]; ok {
+		t.Create = callback
 	}
-	fnc, ok := createFuncs[d.Name]
-	if !ok {
-		return fmt.Errorf("unsupported create func: %q", d.Name)
-	}
-	t.Create = fnc
-	return nil
 }
 
 func (t *ObjectType) parseInit_536930(d *things.ProcFunc) error {
@@ -1448,13 +1444,10 @@ func (s *Server) PickupSound(ind uint16) sound.ID {
 	return sound.ID(v)
 }
 
-func (t *ObjectType) parseXfer_5360A0(d *things.ProcFunc) error {
-	if d == nil {
-		return nil
-	}
-	xfer := xferFuncs[d.Name]
+func (t *ObjectType) parseTransferCallback_5360A0(name string) error {
+	xfer := xferFuncs[name]
 	if xfer == nil {
-		return fmt.Errorf("unsupported xfer: %q", d.Name)
+		return fmt.Errorf("unsupported xfer: %q", name)
 	}
 	t.Xfer = xfer
 	return nil

@@ -7757,6 +7757,13 @@
       "direct_call_site": "0x00401779"
     },
     {
+      "name": "storeClientDefaultName_4357FD",
+      "address": "0x004357FD",
+      "size": 24,
+      "sha256": "1035bed45ace894b9930346bf94b871609ce54f740c98099d14d34f2378138d5",
+      "purpose": "Copies the generated default player name to the client name slot, including its NUL terminator."
+    },
+    {
       "name": "RandomClientName_4358A0",
       "address": "0x004358A0",
       "size": 360,
@@ -7771,6 +7778,41 @@
       "sha256": "6acf774f85836520f59f414867d2b7010712df748175a889c4f1cf27a3dcc4f4",
       "purpose": "Performs the client or host session connection and the initial map handoff.",
       "direct_call_site": "0x004017E8"
+    },
+    {
+      "name": "prepareGameSessionPlayerOptions_435A28",
+      "address": "0x00435A28",
+      "size": 411,
+      "sha256": "9060857b6209b26ae786178f8ed7252591938513e69f4865d0bdf5d59dd321e2",
+      "purpose": "Builds the common player options from the chosen video mode, character profile, installation data, and lobby fields before choosing a connection path."
+    },
+    {
+      "name": "startLocalHostSession_435BCF",
+      "address": "0x00435BCF",
+      "size": 76,
+      "sha256": "cd7f96887c2f0fc7d643e490bf172fc846a5eacfe58e6e3b09d6c053d7b2bb49",
+      "purpose": "Synchronizes replay options, creates local player 31, sets the protocol version and play state, and receives the first local packets."
+    },
+    {
+      "name": "openRemoteGameSession_435C2A",
+      "address": "0x00435C2A",
+      "size": 51,
+      "sha256": "97aaf91758b767eb5dc80df7d36a503d4ce93122071da064900c95d156862f79",
+      "purpose": "Opens a remote connection using the selected endpoint and prepared player options, returning immediately on failure."
+    },
+    {
+      "name": "waitForInitialServerMap_435C5D",
+      "address": "0x00435C5D",
+      "size": 51,
+      "sha256": "f496c94f177756ff47cead4f5a1da29945eaab645f629d9d8a931e0d4c33ec1a",
+      "purpose": "Clears the initial host packet and frame state, waits for map readiness, and reports a map timeout if the wait returns false."
+    },
+    {
+      "name": "checkConnectedServerProtocolVersion_435C90",
+      "address": "0x00435C90",
+      "size": 34,
+      "sha256": "c3d3ce834c24ef51a64f1154e2739a83414a7fdb21286eed42ab136f1dc21fa6",
+      "purpose": "Accepts the original server protocol version or sets the connection's incompatible-version result."
     },
     {
       "name": "createLocalHostPlayer_435BD9",
@@ -7847,6 +7889,34 @@
       "sha256": "ccd4f73e48df250f7ee0debd56adada0d746b30a54a327b4c6a3c77844a50276",
       "purpose": "Releases the state retained by the client session when leaving the game.",
       "direct_call_site": "0x004016C2"
+    },
+    {
+      "name": "clearClientSessionPresentation_43719F",
+      "address": "0x0043719F",
+      "size": 45,
+      "sha256": "41394abf2d52e1724fb86bd8353665a6ffbe0d85bb837f04fa5a667329e56fb1",
+      "purpose": "Releases client icons, roster, HUDs, chat and health overlays, ranking, windows, and active fades before closing the network session."
+    },
+    {
+      "name": "clearClientSessionNetwork_4371CC",
+      "address": "0x004371CC",
+      "size": 93,
+      "sha256": "da6509d4ea4e80e0d1c9c50808310d1799e01be33c3e90e6cc3e4067e1fab64a",
+      "purpose": "Resets the connection, play and receive state, testing the current host flag independently before each host-owned resource cleanup."
+    },
+    {
+      "name": "clearClientConnectionAddressAndReceivers_4371FB",
+      "address": "0x004371FB",
+      "size": 29,
+      "sha256": "b537f3d53b5455e90d7fa2be481d72cb6830ae11bee5ba30588217b241d82185",
+      "purpose": "Restores local game settings and clears the connection address, incoming transfer slot, and receive sequence storage."
+    },
+    {
+      "name": "clearClientSessionTeamsAndPlayerBindings_437229",
+      "address": "0x00437229",
+      "size": 25,
+      "sha256": "67267dba944892e05b659bc2d7f238d1bea0bc7335d39ebb3810a644d1cd4bed",
+      "purpose": "Removes the active teams and clears the local network code and both player bindings."
     },
     {
       "name": "PlayerAnimationBlocksInput_4372B0",
@@ -89160,6 +89230,13 @@
       "direct_call_site": "0x00401F3D"
     },
     {
+      "name": "handleGameConnectionFailure_401822",
+      "address": "0x00401822",
+      "size": 94,
+      "sha256": "b5488dcbb743ad1e426780ebfe1da5523e6c3c374a9913ee62623e656e78f32e",
+      "purpose": "Clears the pending map flag, tears down the host and client according to their flags, resets input, and displays the attempted connection's error."
+    },
+    {
       "name": "UpdateNetXferSendSlots_40B970",
       "address": "0x0040B970",
       "size": 279,
@@ -89577,6 +89654,27 @@
       "size": 210,
       "sha256": "e329eed4b8c454275a0556e3ad4b51ba828bed93eebdc4cfc2ea5cff9f96e89a",
       "purpose": "The successful lobby join callback stores the endpoint and display limit and closes the browser and menu shell."
+    },
+    {
+      "name": "lobbyJoinVideoMaxSize_43B3E1",
+      "address": "0x0043B3E1",
+      "size": 54,
+      "sha256": "1f71a310bc2ef138d66a94d448823f7ff3a5dd3c6840146eda2dbcefccb6d572",
+      "purpose": "Reads the server list record's video limit byte, looks up advertised modes when enabled, and publishes the selected or default maximum."
+    },
+    {
+      "name": "useStockMaximumJoinResolution_43B408",
+      "address": "0x0043B408",
+      "size": 10,
+      "sha256": "6807730d55ab9e563f378e3fd3f5b9ba976c9fd2cf20d6d3a3b2fd1004d935cb",
+      "purpose": "Provides the original 1024 by 768 maximum when the room does not select a known video limit."
+    },
+    {
+      "name": "closeLobbyAfterAcceptingGame_43B41A",
+      "address": "0x0043B41A",
+      "size": 24,
+      "sha256": "6ecf08b44fe43fac3acc57807495d0ba6b0c208c9c5c5df96bfa1fdae1f901a7",
+      "purpose": "Dismisses the active modal, closes the lobby browser, and destroys the menu shell after accepting the room."
     },
     {
       "name": "findDisplayModeByID_43BE80",
@@ -114987,6 +115085,14 @@
         "0x0051B1C6"
       ],
       "purpose": "Reclaims the argument after either resetting the cached player's controls or dispatching an ordinary object update."
+    },
+    {
+      "name": "publishAcceptedRoomVideoMaximum_43B412",
+      "address": "0x0043B412",
+      "sites": [
+        "0x0043B406"
+      ],
+      "purpose": "Publishes the selected display limit or the default using the same call and restores the argument stack."
     }
   ],
   "allow_overlapping_ranges": true

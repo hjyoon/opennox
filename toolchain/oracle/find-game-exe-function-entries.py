@@ -913,6 +913,61 @@ OPTIONS_AUDIO_CHECKBOX_SCREENS = {
         0x4ADAD8, (0x4ADB95, 0x4ADC56, 0x4ADD17),
     ),
 }
+# Each reviewed iterator records its callback argument and the loads that carry it
+# to a two-argument call. Stack depths exclude the caller's return address.
+VISITOR_ARGUMENT_DISPATCHES = {
+    0x410640: (0x410670, "7625828d3b32975c1c22834299f065ae62434a661f6ff1686de626916f02989b", 0, (
+        (0x410661, 0x41064A, 4, "serializable_wall"),
+    )),
+    0x410670: (0x4106A0, "d8d447ecdc2a3a0126b5fea9b7604a212494f872c859453289df6d4f486224cb", 0, (
+        (0x410691, 0x41067A, 4, "broken_wall"),
+    )),
+    0x4E5F00: (0x4E5F3A, "ede3d8c4d43bf74e29a32fa968cda077c5c35ac38a0fb7c50b8478dc4b6e07ee", 0, (
+        (0x4E5F27, 0x4E5F0C, 8, "deleted_object"),
+    )),
+    0x502670: (0x50277E, "4a08c1e8ea6134f4f6f7851b8486c43c4c04605c996da7dd8bf8e4026ed79e1a", 2, (
+        (0x5026CC, 0x5026B7, 16, "script_group_object"),
+        (0x50270C, 0x5026F7, 16, "script_group_waypoint"),
+        (0x502740, 0x502691, 16, "script_group_wall"),
+    )),
+    0x517B70: (0x517C08, "84c4b4afb780f3da406f03b174cc0f5f17710554e7033385b9920f4df5513afb", 1, (
+        (0x517BF5, 0x517B74, 12, "object_in_cell"),
+    )),
+    0x517C10: (0x517DB4, "5f42341fdb696972136b0ced52e4c5ffd74f40ce6c287a3a48750a9998fbb270", 1, (
+        (0x517D63, 0x517C22, 20, "object_in_rectangle"),
+    )),
+    0x517DC0: (0x517EC3, "a1c86e370c9cf03c21b6568c8d4bd13ee6339275c940099cbfa2db113012594d", 1, (
+        (0x517E8D, 0x517DC5, 24, "missile_in_rectangle"),
+    )),
+    0x517F00: (0x517F87, "a83e4165f39c20cc820f392c5e5fa60bf8db27812edda53b5a7e59c913c68306", 1, (
+        (0x517F6A, 0x517F12, 12, "secret_wall_in_rectangle"),
+    )),
+    0x518170: (0x5182CF, "2c68bc41fd554cfbaacedb897604f4bb790a6c47d8509be4d94c39d8257da0d8", 2, (
+        (0x518299, 0x518175, 24, "missile_in_circle"),
+    )),
+    0x5182D0: (0x518437, "938b36ef60cfef3be66c19d2f0ec7facae14b8ff86cc7883be5be4291714842e", 2, (
+        (0x5183FA, 0x5182D5, 24, "active_waypoint_in_circle"),
+    )),
+}
+# The circle wrappers put the caller's visitor in the local rectangle callback
+# context. Each filter takes that context as its second argument.
+VISITOR_CONTEXT_DISPATCHES = {
+    0x518032: (
+        "object_inside_circle",
+        (0x518000, 0x518039, "19862e6e0a63af8e7be61b1d5d6140552d6b178c9ebffa8eb442bb7b5ff7af8f"),
+        (0x517F90, 0x517FF9, "a009d1d0eeabc60140bc9638be9b28135de9b9ab2324b1c471f6918f70552798"),
+        0x517F9F, 0x517FAB, 0x517FE6, 0x518000, 8,
+    ),
+    0x518159: (
+        "object_intersecting_attack_circle",
+        (0x5180B0, 0x518165, "a0d7a262119c6f7914ce1c0df40904b652de67d5d1b59ce9fbb19449478737ae"),
+        (0x518040, 0x5180AC, "c9387db9841d77f239f0a4b9a73b93c191f23304982eb3c2f6545b3d7357fc88"),
+        0x518051, 0x518059, 0x518079, 0x5180C1, 24,
+    ),
+}
+SCRIPT_GROUP_LOOKUP_WINDOW = (
+    0x57C0A0, 0x57C0BC, "8076e9acd5309515b49b292faea45702300146dffba932d5ec4f8704b417b206",
+)
 # The original startup reaches these PUSH EBP instructions with EBP zero on
 # every incoming edge. Other paths in the same routine use EBP for argv.
 GAME_LOOP_STARTUP_WINDOW = (
@@ -943,6 +998,7 @@ GAME_TAIL_PROOF_WINDOWS = {
 FUNCTION_POINTER_ARGUMENTS = {
     0x40F0F0: ("world_update_packet_callbacks", 1),
     0x410640: ("map_wall_callbacks", 0),
+    0x410670: ("map_wall_callbacks", 0),
     0x426600: ("hash_table_visitor_callbacks", 1),
     0x42EBB0: ("focus_callbacks", 1),
     **{setter: (source, 0) for setter, (source, _, _) in GAME_LOOP_CALLBACKS.items()},
@@ -959,6 +1015,8 @@ FUNCTION_POINTER_ARGUMENTS = {
     0x4AFCF0: ("particle_emitter_callbacks", 0),
     MOVIE_COMPLETION_SETTER: ("movie_completion_callbacks", 0),
     0x4BEDE0: ("plasma_segment_callbacks", 6),
+    0x4E5F00: ("deleted_object_visitor_callbacks", 0),
+    0x502670: ("script_group_visitor_callbacks", 2),
     0x517B70: ("spatial_callbacks", 1),  # Single grid cell
     0x517C10: ("spatial_callbacks", 1),  # Objects in a rectangle
     0x517DC0: ("spatial_callbacks", 1),  # Missiles in a rectangle
@@ -967,6 +1025,7 @@ FUNCTION_POINTER_ARGUMENTS = {
     0x517F90: ("spatial_callbacks", 2),  # Objects in a circle
     0x518040: ("spatial_callbacks", 2),  # Objects intersecting a circle
     0x518170: ("spatial_callbacks", 2),  # Missiles in a circle
+    0x5182D0: ("spatial_callbacks", 2),  # Active waypoints in a circle
     0x555000: ("lobby_discovery_callbacks", 0),
     0x56624F: ("comparison_callbacks", 3),  # Sort fixed-width records
     0x56641D: ("comparison_callbacks", 4),  # Binary search of fixed-width records
@@ -1398,6 +1457,11 @@ def absolute_memory_address(operand):
     if memory.base or memory.index or memory.segment:
         return None
     return memory.disp & 0xFFFFFFFF
+
+
+def is_base_relative_word(operand, base, offset):
+    return (operand.type == X86_OP_MEM and operand.size == 4 and operand.mem.base == base
+            and not operand.mem.index and not operand.mem.segment and operand.mem.disp == offset)
 
 
 def register_move_origin(register, insn, previous, branch_targets, *, max_instructions=16):
@@ -1977,6 +2041,31 @@ class EntrySearch:
             if push is not None:
                 self.add_entry(immediate(push), source, push.address)
 
+    def script_group_visitor_push(self, site, previous, branch_targets):
+        """Follow the visitor argument that survives the original group lookup."""
+        result, cleanup, lookup = (previous.get(end) for end in (site, site - 1, site - 4))
+        if (result is None or result.bytes != b"\x50" or cleanup is None or cleanup.bytes != b"\x83\xc4\x04" or
+                lookup is None or lookup.mnemonic != "call" or immediate(lookup) != SCRIPT_GROUP_LOOKUP_WINDOW[0] or
+                not self.matches_code_windows((SCRIPT_GROUP_LOOKUP_WINDOW,))):
+            return None
+        group_id = previous.get(lookup.address)
+        if group_id is not None and group_id.mnemonic == "mov":
+            # Some builtins save a local while the lookup ID, group kind,
+            # visitor and visitor context are on top of the stack.
+            dest = group_id.operands[0]
+            if dest.type != X86_OP_MEM or not is_base_relative_word(dest, X86_REG_ESP, dest.mem.disp) or dest.mem.disp < 16:
+                return None
+            group_id = previous.get(group_id.address)
+        if group_id is None or group_id.mnemonic != "push":
+            return None
+        kind = previous.get(group_id.address)
+        if kind is None or kind.mnemonic != "push" or immediate(kind) not in (0, 1, 2):
+            return None
+        visitor = previous.get(kind.address)
+        if visitor is None or visitor.bytes[0] != 0x68 or any(visitor.address < target <= site for target in branch_targets):
+            return None
+        return visitor
+
     def add_function_pointer_argument(self, start, site, source, argument, previous, branch_targets, *, allow_imm8=False):
         # The light-grid caller keeps its rectangle above the saved
         # registers and outgoing arguments in a 0x24-byte frame.
@@ -1987,6 +2076,8 @@ class EntrySearch:
                                        allow_imm8=allow_imm8)
         if push is None:
             push = self.reviewed_callback_window_push(start, site, argument, branch_targets, allow_imm8=allow_imm8)
+        if push is None and source == "script_group_visitor_callbacks":
+            push = self.script_group_visitor_push(site, previous, branch_targets)
         if push is not None:
             self.add_entry(immediate(push), source, push.address)
         return push
@@ -3355,6 +3446,71 @@ class EntrySearch:
                     break
         return dict(sorted(dispatches.items()))
 
+    def stack_word_load_register(self, site, offset):
+        if site not in self.decoded_instructions:
+            return None
+        insn = self.instruction(site)
+        if insn.mnemonic == "mov":
+            dest, source = insn.operands
+            if dest.type == X86_OP_REG and is_base_relative_word(source, X86_REG_ESP, offset):
+                return dest.reg
+        return None
+
+    def visitor_call_operand(self, site):
+        if self.indirect.get(site) != "call":
+            return None
+        for push_site in (site - 2, site - 1):
+            if self.decoded_instructions.get(push_site) != 1 or self.instruction(push_site).mnemonic != "push":
+                return None
+        call = self.instruction(site)
+        cleanup = site + call.size
+        if self.image.read(cleanup, 3) == b"\x8b\x76\x04":  # Reload the live map node link at 00517BF7.
+            cleanup += 3
+        if self.image.read(cleanup, 3) != b"\x83\xc4\x08":  # Caller discards two arguments.
+            return None
+        return call.operands[0]
+
+    def report_visitor_dispatches(self):
+        dispatches = {}
+        for start, (end, digest, argument, sites) in VISITOR_ARGUMENT_DISPATCHES.items():
+            if not self.matches_code_windows(((start, end, digest),)):
+                continue
+            for site, load, stack_depth, visitor in sites:
+                target = self.visitor_call_operand(site)
+                register = self.stack_word_load_register(load, stack_depth + 4 * (argument + 1))
+                if target is not None and target.type == X86_OP_REG and target.reg == register:
+                    dispatches[address(site)] = {
+                        "visitor": visitor, "iterator": address(start), "callback_argument": argument,
+                        "callback_load": address(load),
+                    }
+
+        for site, (visitor, helper, wrapper, load, store, push, context_load, context_stack_offset) in VISITOR_CONTEXT_DISPATCHES.items():
+            if (not self.matches_code_windows((helper, wrapper)) or
+                    push not in self.entries.get(helper[0], {}).get("spatial_callbacks", ()) or
+                    store not in self.decoded_instructions):
+                continue
+            # Both wrappers allocate 0x20 bytes before loading argument 2
+            # and storing it at +8 in the stack context passed to the helper.
+            context_field = 8
+            argument = 2
+            stored_register = self.stack_word_load_register(load, 0x20 + 4 * (argument + 1))
+            save = self.instruction(store)
+            if save.mnemonic != "mov":
+                continue
+            dest, source = save.operands
+            if (not is_base_relative_word(dest, X86_REG_ESP, context_field) or
+                    source.type != X86_OP_REG or source.reg != stored_register):
+                continue
+            target = self.visitor_call_operand(site)
+            context_register = self.stack_word_load_register(context_load, context_stack_offset)
+            if target is not None and is_base_relative_word(target, context_register, context_field):
+                dispatches[address(site)] = {
+                    "visitor": visitor, "iterator": address(wrapper[0]), "callback_argument": argument,
+                    "callback_load": address(load), "filter": address(helper[0]),
+                    "context_store": address(store), "context_field_offset": context_field,
+                }
+        return dict(sorted(dispatches.items()))
+
     def report_object_damage_dispatches(self):
         if not self.matches_code_windows(OBJECT_DAMAGE_REGISTRATION_WINDOWS):
             return {}
@@ -3719,6 +3875,7 @@ class EntrySearch:
             "object_init_update_dispatches": init_update_dispatches,
             "window_procedure_dispatches": self.report_window_procedure_dispatches(),
             "options_audio_checkbox_dispatches": self.report_options_audio_checkbox_dispatches(),
+            "iterator_visitor_dispatches": self.report_visitor_dispatches(),
             "monster_action_dispatches": self.report_monster_action_dispatches(),
             "client_thing_draw_registrations": self.report_client_thing_draw_registrations(),
             "quest_preview_draw_dispatches": self.report_quest_preview_draw_dispatches(),
@@ -3754,7 +3911,7 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
         "indexed_callback_calls", "westwood_com_interface_calls", "renderer_indirect_calls",
         "movie_completion_tail_dispatches", "game_loop_callback_dispatches", "game_tail_dispatches",
         "vqa_directx_methods", "display_directdraw_methods", "monster_action_dispatches", "quest_preview_draw_dispatches",
-        "window_procedure_dispatches", "options_audio_checkbox_dispatches",
+        "window_procedure_dispatches", "options_audio_checkbox_dispatches", "iterator_visitor_dispatches",
         *(f"{kind}_call_targets" for kind in reviewed_call_targets),
     )
     for key in site_maps:

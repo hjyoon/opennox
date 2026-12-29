@@ -1839,11 +1839,25 @@
       "purpose": "Traverses the wall list at 00611C34 via node offset 0x14 and omits wall flags 0x30. PE32 file offset 0x10640."
     },
     {
+      "name": "callSerializableMapWallVisitor_410661",
+      "address": "0x00410661",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Passes a serializable wall after saving the next list link, followed by the caller's context, to the visitor."
+    },
+    {
       "name": "visitBrokenMapWalls_410670",
       "address": "0x00410670",
       "size": 48,
       "sha256": "d8d447ecdc2a3a0126b5fea9b7604a212494f872c859453289df6d4f486224cb",
       "purpose": "Visit the map wall list, invoking the callback on broken walls with each next link captured before the callback."
+    },
+    {
+      "name": "callBrokenMapWallVisitor_410691",
+      "address": "0x00410691",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Passes a broken wall after saving the next list link, followed by the caller's context, to the visitor."
     },
     {
       "name": "FirstWallInRow_4106A0",
@@ -41145,6 +41159,13 @@
       "purpose": "visit deleted objects whose deletion frame differs from the frame reloaded for that node, passing one signed 32-bit argument and reading the successor after the callback"
     },
     {
+      "name": "callPreviouslyDeletedObjectVisitor_4E5F27",
+      "address": "0x004E5F27",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Passes a deleted object whose deletion frame differs from the current frame, followed by the caller's context, to the visitor."
+    },
+    {
       "name": "removeWizardGlyphs_4E5F40",
       "address": "0x004E5F40",
       "size": 121,
@@ -49579,6 +49600,27 @@
       "purpose": "walk a PE32 map group by expected member kind, invoke a void callback for resolved members, and recurse through subgroup IDs including the wall-case fallthrough"
     },
     {
+      "name": "callScriptGroupObjectVisitor_5026CC",
+      "address": "0x005026CC",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Passes a resolved object listed in the script group, followed by the caller's context, to the visitor."
+    },
+    {
+      "name": "callScriptGroupWaypointVisitor_50270C",
+      "address": "0x0050270C",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Passes a resolved waypoint listed in the script group, followed by the caller's context, to the visitor."
+    },
+    {
+      "name": "callScriptGroupWallVisitor_502740",
+      "address": "0x00502740",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Passes a resolved wall listed in the script group, followed by the caller's context, to the visitor."
+    },
+    {
       "name": "visitScriptGroupObjects_50269C",
       "address": "0x0050269C",
       "size": 65,
@@ -53534,6 +53576,13 @@
       "purpose": "Pops a group index and visits walls using the opening callback at 00511F80. PE32 file offset 0x112010."
     },
     {
+      "name": "passOpenScriptedSecretWallAsGroupVisitor_512017",
+      "address": "0x00512017",
+      "size": 5,
+      "sha256": "64cd52a3f5ccc6b35c355e64d99daaf63db1383831443e92bb6c107974266676",
+      "purpose": "Passes openScriptedSecretWall_511F80 at 0x00511F80 as the third argument of the script group walker, below the temporary group lookup argument."
+    },
+    {
       "name": "closeScriptWall_512040",
       "address": "0x00512040",
       "size": 44,
@@ -53553,6 +53602,13 @@
       "size": 35,
       "sha256": "ca5eaed18ee62812708aea18d1c5015b85d4a90f822875f4a83b8041f2554ca0",
       "purpose": "Pops a group index and visits walls using the closing callback at 00512070. PE32 file offset 0x112100."
+    },
+    {
+      "name": "passCloseScriptedSecretWallAsGroupVisitor_512107",
+      "address": "0x00512107",
+      "size": 5,
+      "sha256": "b997c4282a5b3805c9438e44abcd21a09779d841c839ad43785efa418132f307",
+      "purpose": "Passes closeScriptedSecretWall_512070 at 0x00512070 as the third argument of the script group walker, below the temporary group lookup argument."
     },
     {
       "name": "toggleScriptWall_512130",
@@ -53576,6 +53632,13 @@
       "purpose": "Pops a group index and visits walls using the motion toggle callback at 00512160. PE32 file offset 0x112260."
     },
     {
+      "name": "passToggleScriptedSecretWallAsGroupVisitor_512267",
+      "address": "0x00512267",
+      "size": 5,
+      "sha256": "f0b4980bdd00414da28dab042b7ced03651863a24f24b963231322e2d0ff0001",
+      "purpose": "Passes toggleScriptedSecretWall_512160 at 0x00512160 as the third argument of the script group walker, below the temporary group lookup argument."
+    },
+    {
       "name": "breakScriptWall_512290",
       "address": "0x00512290",
       "size": 44,
@@ -53595,6 +53658,13 @@
       "size": 35,
       "sha256": "ee12da38ec8bf40a3c025ac2bc246b54332f2b97507336f9645319dda5724b60",
       "purpose": "Pops a group index and visits walls using the break callback at 005122C0. PE32 file offset 0x1122F0."
+    },
+    {
+      "name": "passBreakScriptWallTileAsGroupVisitor_5122F7",
+      "address": "0x005122F7",
+      "size": 5,
+      "sha256": "b61d5225ea98bc7e62af0531bfa43b36479c4a49e04d9da128355145d253b1e3",
+      "purpose": "Passes breakScriptWallTile_5122C0 at 0x005122C0 as the third argument of the script group walker, below the temporary group lookup argument."
     },
     {
       "name": "nsSecondTimer_512320",
@@ -53709,6 +53779,13 @@
       "purpose": "Passes the raw group and the leaf at 005126C0 to the object walker with kind 0. PE32 file offset 0x112690."
     },
     {
+      "name": "passEnableScriptGroupMemberAsGroupVisitor_512697",
+      "address": "0x00512697",
+      "size": 5,
+      "sha256": "09772b0e0c1426d77dbdcfe57fb3badae436423eb92f35879f58f2fef920438e",
+      "purpose": "Passes enableScriptGroupMember_5126C0 at 0x005126C0 as the third argument of the script group walker, below the temporary group lookup argument."
+    },
+    {
       "name": "enableScriptGroupMember_5126C0",
       "address": "0x005126C0",
       "size": 12,
@@ -53728,6 +53805,13 @@
       "size": 35,
       "sha256": "1107f69f8a80a8e1f1ee5b467ebdbb54191283fb431444a1f70b88a0a282af63",
       "purpose": "Pops a group ID and visits its waypoint members through the raw group walker with the enable callback at 00512720. PE32 file offset 0x1126F0."
+    },
+    {
+      "name": "passEnableScriptGroupWaypointAsGroupVisitor_5126F7",
+      "address": "0x005126F7",
+      "size": 5,
+      "sha256": "1feb882bf28aeb4a4d5b8296b6fc62da8274adaf78d845ab32d1b0240fc08b25",
+      "purpose": "Passes enableScriptGroupWaypoint_512720 at 0x00512720 as the third argument of the script group walker, below the temporary group lookup argument."
     },
     {
       "name": "enableScriptGroupWaypoint_512720",
@@ -53751,6 +53835,13 @@
       "purpose": "Passes the raw group and the leaf at 00512780 to the object walker with kind 0. PE32 file offset 0x112750."
     },
     {
+      "name": "passDisableScriptGroupMemberAsGroupVisitor_512757",
+      "address": "0x00512757",
+      "size": 5,
+      "sha256": "6af2391d14b3473716d3499147dfea891874c71c6dcfb40ff4b73e060657435f",
+      "purpose": "Passes disableScriptGroupMember_512780 at 0x00512780 as the third argument of the script group walker, below the temporary group lookup argument."
+    },
+    {
       "name": "disableScriptGroupMember_512780",
       "address": "0x00512780",
       "size": 12,
@@ -53770,6 +53861,13 @@
       "size": 35,
       "sha256": "a23fb4d2d7bc7ab8012e6d9c934f6df761e3723cc9d3bc9b97384b58efa0716a",
       "purpose": "Pops a group ID and clears the enabled bit on the waypoint members reached by the original group walker. PE32 file offset 0x1127B0."
+    },
+    {
+      "name": "passDisableScriptGroupWaypointAsGroupVisitor_5127B7",
+      "address": "0x005127B7",
+      "size": 5,
+      "sha256": "6b78eeaaf613fa2bdacb249fa082a125b90ab8d33fa9f104c9c80e835b5c3553",
+      "purpose": "Passes disableScriptGroupWaypoint_5127E0 at 0x005127E0 as the third argument of the script group walker, below the temporary group lookup argument."
     },
     {
       "name": "disableScriptGroupWaypoint_5127E0",
@@ -53793,6 +53891,13 @@
       "purpose": "Passes the raw group and the leaf at 00512840 to the object walker with kind 0. PE32 file offset 0x112810."
     },
     {
+      "name": "passToggleScriptGroupMemberAsGroupVisitor_512817",
+      "address": "0x00512817",
+      "size": 5,
+      "sha256": "c4b361340326c77ee5df956729b5c70cd7f77234df986b558eef6611e8066989",
+      "purpose": "Passes toggleScriptGroupMember_512840 at 0x00512840 as the third argument of the script group walker, below the temporary group lookup argument."
+    },
+    {
       "name": "toggleScriptGroupMember_512840",
       "address": "0x00512840",
       "size": 12,
@@ -53814,6 +53919,13 @@
       "purpose": "Pops a group ID and toggles each resolved waypoint in member order, including repeated occurrences. PE32 file offset 0x112870."
     },
     {
+      "name": "passToggleScriptGroupWaypointAsGroupVisitor_512877",
+      "address": "0x00512877",
+      "size": 5,
+      "sha256": "e43987e1cc7ea5beda3f8310c286191cd8916975d451936a3fdfa23de98412ad",
+      "purpose": "Passes toggleScriptGroupWaypoint_5128A0 at 0x005128A0 as the third argument of the script group walker, below the temporary group lookup argument."
+    },
+    {
       "name": "toggleScriptGroupWaypoint_5128A0",
       "address": "0x005128A0",
       "size": 12,
@@ -53833,6 +53945,13 @@
       "size": 35,
       "sha256": "93fd1f87de6a8d7daafadb2bec89fa5a34192107cb363005cfe4fb24be309505",
       "purpose": "Passes the raw group and the leaf at 00512900 to the object walker with kind 0. PE32 file offset 0x1128D0."
+    },
+    {
+      "name": "passDeleteScriptGroupMemberAsGroupVisitor_5128D7",
+      "address": "0x005128D7",
+      "size": 5,
+      "sha256": "f4893274f1be2461a100738cbd2cde4805da8b991292f9a4ae9ec5f89d36b95b",
+      "purpose": "Passes deleteScriptGroupMember_512900 at 0x00512900 as the third argument of the script group walker, below the temporary group lookup argument."
     },
     {
       "name": "deleteScriptGroupMember_512900",
@@ -53877,11 +53996,11 @@
       "purpose": "Passes the raw group to the walker at 00502670 with callback 00512930 and kind zero. PE32 file offset 0x112990."
     },
     {
-      "name": "nox_xxx_scriptMonsterRoam_512930_entrypoint_512997",
+      "name": "passWanderScriptGroupMonsterAsGroupVisitor_512997",
       "address": "0x00512997",
       "size": 5,
       "sha256": "a1bd4f0776100620651ca97930b814cf63b1fe49e5201c665472fa7d559ccd2a",
-      "purpose": "the sole stored absolute monster-roam callback entrypoint in the Wander server script registration path"
+      "purpose": "Passes nox_xxx_scriptMonsterRoam_512930 at 0x00512930 as the third argument of the script group walker, below the temporary group lookup argument."
     },
     {
       "name": "resolveReservedObjectOperand_5129C0",
@@ -54094,6 +54213,13 @@
       "purpose": "Pops the damage context and group index, resolves the attacking object and the raw group, and passes 00512FE0 to the object walker at 00502670 in group member order. PE32 file offset 0x113010."
     },
     {
+      "name": "passApplyScriptDamageAsGroupVisitor_513049",
+      "address": "0x00513049",
+      "size": 5,
+      "sha256": "ca9d992f3771bed10233f214ed5d0262cb137abdd0d568bfe1770ba385c5e370",
+      "purpose": "Passes applyScriptDamage_512FE0 at 0x00512FE0 as the third argument of the script group walker, below the temporary group lookup argument."
+    },
+    {
       "name": "createScriptObjectMover_513070",
       "address": "0x00513070",
       "size": 107,
@@ -54115,6 +54241,13 @@
       "purpose": "Passes the raw waypoint index and converted speed by context to the 00502670 object-group walk. PE32 file offset 0x113160."
     },
     {
+      "name": "passCreateScriptMoverAsGroupVisitor_513192",
+      "address": "0x00513192",
+      "size": 5,
+      "sha256": "8a51b6502bdae35b4bf128601066c7141bea8a1106f1265aeb0e67ea03a512f0",
+      "purpose": "Passes createScriptMover_5130E0 at 0x005130E0 as the third argument of the script group walker, below the temporary group lookup argument."
+    },
+    {
       "name": "awardScriptSpell_5131C0",
       "address": "0x005131C0",
       "size": 109,
@@ -54127,6 +54260,13 @@
       "size": 77,
       "sha256": "e5443f51afbb2c08f99debd701a6ae31362f2d4e3fe8ca871cd9fcc0c7f7303e",
       "purpose": "Resolves the spell name once and applies callback 00513280 to raw object-group leaves. PE32 file offset 0x113230."
+    },
+    {
+      "name": "passAwardSpellToGroupMemberAsGroupVisitor_51325E",
+      "address": "0x0051325E",
+      "size": 5,
+      "sha256": "a1048068fc153dc42c0c2d34d2bb8d969d452596d90b2e1d1c548a701413398a",
+      "purpose": "Passes awardSpellToGroupMember_513280 at 0x00513280 as the third argument of the script group walker, below the temporary group lookup argument."
     },
     {
       "name": "awardSpellToGroupMember_513280",
@@ -54169,6 +54309,13 @@
       "size": 165,
       "sha256": "6387e0694d10e6517e1561ed0a951abf72c208c1ebe98a523255b057cf205f60",
       "purpose": "Resolves the enchantment and computes the duration once before visiting raw object-group leaves. PE32 file offset 0x1133B0."
+    },
+    {
+      "name": "passApplyScriptEnchantAsGroupVisitor_513433",
+      "address": "0x00513433",
+      "size": 5,
+      "sha256": "4364b8b67489c7734fbb4ce486210244dfc2a5cef0f044344984bddd85076112",
+      "purpose": "Passes applyScriptEnchant_513390 at 0x00513390 as the third argument of the script group walker, below the temporary group lookup argument."
     },
     {
       "name": "groupEnchantFrames_51341D",
@@ -55019,6 +55166,13 @@
       "purpose": "Visits the raw object group through 00502670 with the five-word request and callback 00515680. PE32 file offset 0x115700."
     },
     {
+      "name": "passGuardScriptGroupMonsterAsGroupVisitor_51575E",
+      "address": "0x0051575E",
+      "size": 5,
+      "sha256": "0d78a2063b227df191aacd5a6814f33ae36773265ad39b82854980145ac5e00e",
+      "purpose": "Passes nox_xxx_monsterGoPatrol_515680 at 0x00515680 as the third argument of the script group walker, below the temporary group lookup argument."
+    },
+    {
       "name": "huntScriptObject_515780",
       "address": "0x00515780",
       "size": 32,
@@ -55054,11 +55208,11 @@
       "purpose": "Passes the raw group to 00502670 with callback 005157A0 and kind zero. PE32 file offset 0x1157D0."
     },
     {
-      "name": "nox_xxx_unitHunt_5157A0_entrypoint_5157D7",
+      "name": "passSetScriptGroupMemberToHuntAsGroupVisitor_5157D7",
       "address": "0x005157D7",
       "size": 5,
       "sha256": "3a64eb77d5fe01ac6c63367327bd669818e62fc15d5e1dd49951f823aee3eba3",
-      "purpose": "the push-imm32 instruction embedding the unit-hunt callback entrypoint in the server script registration path"
+      "purpose": "Passes nox_xxx_unitHunt_5157A0 at 0x005157A0 as the third argument of the script group walker, below the temporary group lookup argument."
     },
     {
       "name": "idleScriptObject_515800",
@@ -55096,11 +55250,11 @@
       "purpose": "Passes the raw group to 00502670 with callback 00515820 and kind zero. PE32 file offset 0x115850."
     },
     {
-      "name": "nox_xxx_unitIdle_515820_entrypoint_515857",
+      "name": "passSetScriptGroupMemberToIdleAsGroupVisitor_515857",
       "address": "0x00515857",
       "size": 5,
       "sha256": "47d56ef244d4329b68392fe7af98f5b5776fee558d494d1da6b81e10314169e1",
-      "purpose": "the exact push-imm32 instruction embedding the unit-idle callback entrypoint in the server script registration path"
+      "purpose": "Passes nox_xxx_unitIdle_515820 at 0x00515820 as the third argument of the script group walker, below the temporary group lookup argument."
     },
     {
       "name": "followScriptObject_515880",
@@ -55138,11 +55292,11 @@
       "purpose": "Checks the leader before looking up the raw group and passes it through 00502670 as the callback argument to 005158C0. PE32 file offset 0x115910."
     },
     {
-      "name": "nox_xxx_unitSetFollow_5158C0_entrypoint_51592E",
+      "name": "passSetScriptGroupMemberToFollowAsGroupVisitor_51592E",
       "address": "0x0051592E",
       "size": 5,
       "sha256": "88c2449b8b9b1ccad0d7bbd5e1f90b6e48cc4a59fac82dc248f43d82bfb878af",
-      "purpose": "the sole stored absolute unit-follow callback entrypoint in the FollowGroup server script registration path"
+      "purpose": "Passes nox_xxx_unitSetFollow_5158C0 at 0x005158C0 as the third argument of the script group walker, below the temporary group lookup argument."
     },
     {
       "name": "setScriptObjectAggression_515950",
@@ -55164,6 +55318,13 @@
       "size": 48,
       "sha256": "8a3585c121fd02a3042f13976842577c86dbd23fca0b7550a6f232bb92eceb66",
       "purpose": "Supplies the script aggression word to each raw object-group leaf via 00515980. PE32 file offset 0x1159B0."
+    },
+    {
+      "name": "passSetMonsterScriptAggressionAsGroupVisitor_5159C4",
+      "address": "0x005159C4",
+      "size": 5,
+      "sha256": "9d2dfb6f9d534fda62093f42b1cb2efe606a2107efa5c1cdcfd8e98690354d88",
+      "purpose": "Passes setMonsterScriptAggression_515980 at 0x00515980 as the third argument of the script group walker, below the temporary group lookup argument."
     },
     {
       "name": "scriptMeleeAttackAtPosition_5159E0",
@@ -55194,6 +55355,13 @@
       "purpose": "Passes the two script position words to 00515A30 for each raw object-group leaf. PE32 file offset 0x115AE0."
     },
     {
+      "name": "passOrderScriptGroupMeleeAttackAsGroupVisitor_515B0B",
+      "address": "0x00515B0B",
+      "size": 5,
+      "sha256": "d8a333ea59fdfe751d49c1a9da6a1c9d9182cfb5280c22e3af2435c9f491407a",
+      "purpose": "Passes nox_xxx_monsterActionMelee_515A30 at 0x00515A30 as the third argument of the script group walker, below the temporary group lookup argument."
+    },
+    {
       "name": "scriptMissileAttackAtPosition_515B30",
       "address": "0x00515B30",
       "size": 75,
@@ -55220,6 +55388,13 @@
       "size": 75,
       "sha256": "9f1d3c1f52b4b96eb5da9be641e1be920507af337dc13673a2f4602f6fd5ee5d",
       "purpose": "Passes the two script position words to 00515B80 for each raw object-group leaf. PE32 file offset 0x115BF0."
+    },
+    {
+      "name": "passOrderScriptGroupMissileAttackAsGroupVisitor_515C1B",
+      "address": "0x00515C1B",
+      "size": 5,
+      "sha256": "82752005da67c88f07a1d192b393eef9dc686d1efd468169989fee263cddd054",
+      "purpose": "Passes nox_xxx_monsterMissileAttack_515B80 at 0x00515B80 as the third argument of the script group walker, below the temporary group lookup argument."
     },
     {
       "name": "nox_script_SetRoamFlag_515C40",
@@ -55257,6 +55432,13 @@
       "purpose": "pop the roam byte and group ID, resolve the group, and use the group iterator at 00502670 with expected object kind and the shared setter callback"
     },
     {
+      "name": "passSetMonsterRoamFlagAsGroupVisitor_515CC7",
+      "address": "0x00515CC7",
+      "size": 5,
+      "sha256": "ba2128bcc79fab52f7645649551f609903c3cb1e51cb92ce8fee2487d5808c80",
+      "purpose": "Passes setMonsterRoamFlag_515C80 at 0x00515C80 as the third argument of the script group walker, below the temporary group lookup argument."
+    },
+    {
       "name": "nox_script_SetRoamFlagGroup_515CB0_padding",
       "address": "0x00515CE5",
       "size": 11,
@@ -55292,6 +55474,13 @@
       "purpose": "Passes the raw group to the object walker with callback 00515D30, including a zero callback argument when the target is absent. PE32 file offset 0x115DB0."
     },
     {
+      "name": "passSetScriptGroupFightTargetAsGroupVisitor_515DCA",
+      "address": "0x00515DCA",
+      "size": 5,
+      "sha256": "8c7e2d626c4402ed7a4fcc52bfe40361b753f7d594e17e2f9d849fb682da46a9",
+      "purpose": "Passes nox_xxx_mobSetFightTarg_515D30 at 0x00515D30 as the third argument of the script group walker, below the temporary group lookup argument."
+    },
+    {
       "name": "setScriptObjectRetreatLevel_515DF0",
       "address": "0x00515DF0",
       "size": 46,
@@ -55313,6 +55502,13 @@
       "purpose": "Passes the retreat threshold word to 00515E20 for each raw object-group leaf. PE32 file offset 0x115E50."
     },
     {
+      "name": "passSetMonsterScriptRetreatLevelAsGroupVisitor_515E64",
+      "address": "0x00515E64",
+      "size": 5,
+      "sha256": "09fab62fcef1d96cc489622742232188361e6939612f2c2d7379778ef8e636f7",
+      "purpose": "Passes setMonsterScriptRetreatLevel_515E20 at 0x00515E20 as the third argument of the script group walker, below the temporary group lookup argument."
+    },
+    {
       "name": "setScriptObjectResumeLevel_515E80",
       "address": "0x00515E80",
       "size": 46,
@@ -55332,6 +55528,13 @@
       "size": 48,
       "sha256": "8b5107e54650ffa5c983e4762321cac45bbd9eb63b491c9c3d9f2221b228a499",
       "purpose": "Passes the resume threshold word to 00515EB0 for each raw object-group leaf. PE32 file offset 0x115EE0."
+    },
+    {
+      "name": "passSetMonsterScriptResumeLevelAsGroupVisitor_515EF4",
+      "address": "0x00515EF4",
+      "size": 5,
+      "sha256": "7bd8542cf9fd3cd457ff3666a21cb18abf7763478b15d90aa26469568bd53380",
+      "purpose": "Passes setMonsterScriptResumeLevel_515EB0 at 0x00515EB0 as the third argument of the script group walker, below the temporary group lookup argument."
     },
     {
       "name": "fleeScriptObjectFromTarget_515F10",
@@ -55362,6 +55565,13 @@
       "purpose": "Checks the threat before looking up the raw group, then visits object leaves with a threat pointer and duration DWORD. PE32 file offset 0x116000."
     },
     {
+      "name": "passMakeScriptGroupMemberFleeAsGroupVisitor_516035",
+      "address": "0x00516035",
+      "size": 5,
+      "sha256": "243e1c917c4e78471d90d425b0f78e2753030bdd94bbb69dfd295c4423572bb2",
+      "purpose": "Passes nox_server_scriptFleeFrom_515F70 at 0x00515F70 as the third argument of the script group walker, below the temporary group lookup argument."
+    },
+    {
       "name": "pauseScriptObject_516060",
       "address": "0x00516060",
       "size": 46,
@@ -55382,6 +55592,13 @@
       "size": 48,
       "sha256": "a51115992c3cbe9d61c80e36763042ab9529fa88d12dad4d30c387ba15220138",
       "purpose": "Passes the original frame duration to 00516090 for each raw object-group leaf. PE32 file offset 0x1160F0."
+    },
+    {
+      "name": "passPauseMonsterFromScriptAsGroupVisitor_516104",
+      "address": "0x00516104",
+      "size": 5,
+      "sha256": "2908ab9d53814b070b0bb9922901ed30adf86b14d7c0e9d63dbc87f2ef2a7a66",
+      "purpose": "Passes PauseMonsterFromScript_516090 at 0x00516090 as the third argument of the script group walker, below the temporary group lookup argument."
     },
     {
       "name": "readScriptObjectGold_516120",
@@ -55825,6 +56042,13 @@
       "purpose": "Uses 00502670 to apply callback 00516C90 to raw object-group leaves. PE32 file offset 0x116CB0."
     },
     {
+      "name": "passSetMonsterStayDeadAsGroupVisitor_516CB7",
+      "address": "0x00516CB7",
+      "size": 5,
+      "sha256": "e8f394c45c54e7258fc7361a98353177378feccafd66b4e25236f4ea4b760641",
+      "purpose": "Passes setMonsterStayDead_516C90 at 0x00516C90 as the third argument of the script group walker, below the temporary group lookup argument."
+    },
+    {
       "name": "raiseScriptZombie_516CE0",
       "address": "0x00516CE0",
       "size": 32,
@@ -55844,6 +56068,13 @@
       "size": 35,
       "sha256": "e5e13f822703d29b3a30826c07cb9d77b112520071c03799e8285b41f480e30c",
       "purpose": "Uses 00502670 to apply callback 00516D00 to raw object-group leaves. PE32 file offset 0x116D40."
+    },
+    {
+      "name": "passClearStayDeadAndRaiseMonsterAsGroupVisitor_516D47",
+      "address": "0x00516D47",
+      "size": 5,
+      "sha256": "d2a213cb580600d0aa5fadb1f704453f4fb17f7203eaa4a00aa72bf643d71249",
+      "purpose": "Passes clearStayDeadAndRaiseMonster_516D00 at 0x00516D00 as the third argument of the script group walker, below the temporary group lookup argument."
     },
     {
       "name": "isScriptGameBall_516D70",
@@ -56078,12 +56309,26 @@
       "direct_call_site": "0x0050ACB2"
     },
     {
+      "name": "callObjectInMapCellVisitor_517BF5",
+      "address": "0x00517BF5",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Passes an object from the selected grid cell's overlap list, followed by the caller's context, to the visitor."
+    },
+    {
       "name": "VisitObjectsInRect_517C10",
       "address": "0x00517C10",
       "size": 420,
       "sha256": "5f42341fdb696972136b0ced52e4c5ffd74f40ce6c287a3a48750a9998fbb270",
       "purpose": "Searches the initially selected grid cells, marks each candidate generation, and applies the current rectangle overlap bounds before invoking the callback.",
       "direct_call_site": "0x004E263F"
+    },
+    {
+      "name": "callObjectInRectangleVisitor_517D63",
+      "address": "0x00517D63",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Passes a distinct object whose current bounds intersect the live rectangle, followed by the caller's context, to the visitor."
     },
     {
       "name": "VisitMissilesInRect_517DC0",
@@ -56094,6 +56339,13 @@
       "direct_call_site": "0x00517EEA"
     },
     {
+      "name": "callMissileInRectCellsVisitor_517E8D",
+      "address": "0x00517E8D",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Passes a missile in one of the rectangle's selected cells, followed by the caller's context, to the visitor."
+    },
+    {
       "name": "VisitObjectsAndMissilesInRect_517ED0",
       "address": "0x00517ED0",
       "size": 38,
@@ -56102,12 +56354,33 @@
       "direct_call_site": "0x005190EB"
     },
     {
+      "name": "visitObjectsBeforeMissilesInRect_517EE2",
+      "address": "0x00517EE2",
+      "size": 5,
+      "sha256": "0bc9f0e8ca75ecd2f0473817f40ff2f076146c0cf8e4869868baeeaffc74cb13",
+      "purpose": "Visits objects with the caller's rectangle, visitor and context before starting the missile pass."
+    },
+    {
+      "name": "visitMissilesAfterObjectsInRect_517EEA",
+      "address": "0x00517EEA",
+      "size": 5,
+      "sha256": "dc71d247729b26da3f86bfc98efb9cc80c8eae0510d69cbfee6415edafbd1c8d",
+      "purpose": "Passes the same rectangle and visitor to the missile query after the object callbacks complete."
+    },
+    {
       "name": "VisitSecretWallsInRect_517F00",
       "address": "0x00517F00",
       "size": 135,
       "sha256": "a83e4165f39c20cc820f392c5e5fa60bf8db27812edda53b5a7e59c913c68306",
       "purpose": "Walks the secret-wall list and visits entries inside the world-space rectangle.",
       "direct_call_site": "0x0051918B"
+    },
+    {
+      "name": "callSecretWallInRectangleVisitor_517F6A",
+      "address": "0x00517F6A",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Passes a secret wall whose grid origin is strictly inside the rectangle, followed by the caller's context, to the visitor."
     },
     {
       "name": "VisitObjectsInCircle_517F90",
@@ -56125,6 +56398,13 @@
       "purpose": "Tests a rectangle candidate's position against the squared radius and invokes the caller's visitor when it is inside. Original spatial callback argument at 00517FE6."
     },
     {
+      "name": "callObjectInsideCircleVisitor_518032",
+      "address": "0x00518032",
+      "size": 3,
+      "sha256": "b1f9fc4379b7a31552436d35476a0e6eea84c68c8bb8c0aed16f6f252c7bfcdb",
+      "purpose": "Passes an object whose center passes the strict radius test, followed by the caller's context, to the visitor."
+    },
+    {
       "name": "ScanPlayerAttackCircle_518040",
       "address": "0x00518040",
       "size": 108,
@@ -56140,6 +56420,13 @@
       "purpose": "Tests point, circular, or box geometry against the attack circle before visiting the candidate. Original spatial callback argument at 00518079."
     },
     {
+      "name": "callObjectIntersectingAttackCircleVisitor_518159",
+      "address": "0x00518159",
+      "size": 3,
+      "sha256": "c6880b53b528f72d273547c596995607d621cc462ad22c026d87d1813e0f9a9c",
+      "purpose": "Passes an object whose collision shape passes the attack-circle test, followed by the caller's context, to the visitor."
+    },
+    {
       "name": "VisitMissilesInCircle_518170",
       "address": "0x00518170",
       "size": 351,
@@ -56148,11 +56435,25 @@
       "direct_call_site": "0x0053BB86"
     },
     {
+      "name": "callMissileInCircleVisitor_518299",
+      "address": "0x00518299",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Passes a missile whose position passes the inclusive radius test, followed by the caller's context, to the visitor."
+    },
+    {
       "name": "VisitActiveWaypointsInCircle_5182D0",
       "address": "0x005182D0",
       "size": 359,
       "sha256": "938b36ef60cfef3be66c19d2f0ec7facae14b8ff86cc7883be5be4291714842e",
       "purpose": "Scan the clamped waypoint grid bounds and visit active waypoints within the squared radius, including the boundary."
+    },
+    {
+      "name": "callActiveWaypointInCircleVisitor_5183FA",
+      "address": "0x005183FA",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Passes an active waypoint whose position passes the inclusive radius test, followed by the caller's context, to the visitor."
     },
     {
       "name": "FindNearestWaypointWithDefaultSearchOption_518440",

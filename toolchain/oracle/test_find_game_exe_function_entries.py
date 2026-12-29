@@ -164,6 +164,59 @@ class OptionsAudioCheckboxDispatchTest(unittest.TestCase):
                 self.assertEqual(self.report(**variant)["options_audio_checkbox_dispatches"], {})
 
 
+class IteratorVisitorDispatchTest(unittest.TestCase):
+    def test_requires_the_reviewed_callback_argument_and_two_word_call(self):
+        start, load, site = 0x410000, 0x410004, 0x41000A
+        for offset, call_register, valid in ((0x14, 0xD3, True), (0x18, 0xD3, False), (0x14, 0xD5, False)):
+            with self.subTest(offset=offset, call_register=call_register):
+                code = b"\x83\xec\x08\x53\x8b\x5c\x24" + bytes((offset,))
+                code += b"\x52\x51\xff" + bytes((call_register,)) + b"\x83\xc4\x08\x5b\x83\xc4\x08\xc3"
+                digest = hashlib.sha256(code).hexdigest()
+                manifest = {"data": [], "functions": [{
+                    "name": "iterator", "address": f"0x{start:08X}", "size": len(code), "sha256": digest,
+                }]}
+                proof = {start: (start + len(code), digest, 1, ((site, load, 12, "fixture_visitor"),))}
+                with patch.dict(finder["VISITOR_ARGUMENT_DISPATCHES"], proof, clear=True):
+                    report = finder["EntrySearch"](CodeImage(start, code), manifest).report()
+                expected = {"0x0041000A": {
+                    "visitor": "fixture_visitor", "iterator": "0x00410000", "callback_argument": 1,
+                    "callback_load": "0x00410004",
+                }} if valid else {}
+                self.assertEqual(report["iterator_visitor_dispatches"], expected)
+                self.assertEqual(report["unresolved_indirect_contexts"], {
+                    call: ["iterator_visitor_dispatches"] for call in expected
+                })
+
+    def script_group_report(self, stack_store, *, skip_visitor=False, sealed=True):
+        start, visitor, lookup = 0x510000, 0x510200, 0x57C0A0
+        code = b"\x75\x07" if skip_visitor else b""
+        code += b"\x6a\x00\x68" + struct.pack("<I", visitor)  # Context and visitor.
+        code += b"\x6a\x02\x50\x89\x74\x24" + bytes((stack_store,))  # Kind, lookup ID, and stack local.
+        code += b"\xe8" + struct.pack("<i", lookup - (start + len(code) + 5)) + b"\x83\xc4\x04\x50"
+        code += b"\xe8" + struct.pack("<i", 0x502670 - (start + len(code) + 5)) + b"\x83\xc4\x10\xc3"
+        image = CodeImage(start, code)
+        lookup_body = b"\x31\xc0\xc3"
+        image.sections.append(finder["Section"](".text", lookup, len(lookup_body), len(image.data), True, len(lookup_body)))
+        image.data += lookup_body
+        lookup_window = (lookup, lookup + len(lookup_body), hashlib.sha256(lookup_body).hexdigest() if sealed else "0" * 64)
+        manifest = {"data": [], "functions": [{
+            "name": "visit_group", "address": f"0x{start:08X}", "size": len(code), "sha256": hashlib.sha256(code).hexdigest(),
+        }]}
+        config = finder["EntrySearch"].script_group_visitor_push.__globals__
+        with patch.dict(config, {"SCRIPT_GROUP_LOOKUP_WINDOW": lookup_window}):
+            report = finder["EntrySearch"](image, manifest).report()
+        return {
+            row["address"]: row["references"]["script_group_visitor_callbacks"]
+            for row in report["entries"] if "script_group_visitor_callbacks" in row["references"]
+        }
+
+    def test_follows_only_preserved_group_visitors_across_the_lookup(self):
+        self.assertEqual(self.script_group_report(0x1C), {"0x00510200": ["0x00510002"]})
+        self.assertEqual(self.script_group_report(8), {})
+        self.assertEqual(self.script_group_report(0x1C, skip_visitor=True), {})
+        self.assertEqual(self.script_group_report(0x1C, sealed=False), {})
+
+
 class IteratorCallbackArgumentTest(unittest.TestCase):
     def test_uses_the_callback_argument_instead_of_the_context(self):
         start = 0x00410000

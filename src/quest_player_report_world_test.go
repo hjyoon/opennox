@@ -3,6 +3,7 @@ package opennox
 import (
 	"slices"
 	"testing"
+	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
 
@@ -13,6 +14,42 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestIncomingPlayerKeepsDefaultItemsMarker_4DDF60(t *testing.T) {
+	legacy.InitBlobData()
+	handles.Init()
+	t.Cleanup(handles.Release)
+	consoleCommandTestFlags(t)
+	match := newObserverTestWorld(t)
+	match.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameModeArena
+	t.Cleanup(match.ImportantPackets().ReleaseOwned)
+	match.NetSendPacketXxx = func(int, []byte, *server.Object, int, int) int { return 1 }
+
+	const initName = "IncomingPlayerDefaultItemsTest"
+	callback, _, registered := server.ObjectInitHandler(initName)
+	if !registered {
+		callback = unsafe.Pointer(new(byte))
+		server.RegisterObjectInitGo(initName, callback, func(unit *server.Object) {
+			player := unit.UpdateDataPlayer().Player
+			if player.DefaultItemsInitialized == 0 {
+				player.DefaultItemsInitialized = 1
+			}
+		}, 0)
+	}
+
+	const slot ntype.PlayerInd = 3
+	joining := addObserverTestPlayer(t, match, slot)
+	joining.DefaultItemsInitialized = 71
+	unit := joining.PlayerUnit
+	unit.Init = callback
+	op := netmsg.MSG_INCOMING_CLIENT
+	if n, ok := match.onPacketOp(slot, op, []byte{byte(op)}, joining, unit, unit.UpdateDataPlayer()); n != 1 || !ok {
+		t.Fatalf("join packet consumed %d with success %t", n, ok)
+	}
+	if got := joining.DefaultItemsInitialized; got != 1 {
+		t.Errorf("default items marker after join = %d, want 1", got)
+	}
+}
 
 func TestQuestReportJoinAndExpiryUseTheirMatch_4D7A80(t *testing.T) {
 	legacy.InitBlobData()

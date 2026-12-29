@@ -35280,18 +35280,25 @@
       "purpose": "Ensure a nonzero score limit of fifteen when ladder score and time limits are both absent or when Elimination has no score limit."
     },
     {
-      "name": "original_reset_players_for_map_change_4D22B0",
+      "name": "ResetPlayersForMapTransition_4D22B0",
       "address": "0x004D22B0",
       "size": 265,
       "sha256": "c48f74c3186b28d10b56fcdc3046f5f20202e9802a1919739b692200c5ee90c4",
-      "purpose": "Resets trade and controls, moves Quest counters, and restores player defaults and observer state in live unit order."
+      "purpose": "Clears trade and transient player state for each current unit and reinitializes its default items when the mode and player state require it."
     },
     {
-      "name": "nox_xxx_playerMakeDefItems_4EF7D0_call_4D236B",
+      "name": "ClearMarkerAndInitializeMapTransitionGear_4D2348",
+      "address": "0x004D2348",
+      "size": 43,
+      "sha256": "012d55c4f0187207d965c04d33ccf729a87dd7df841c9bf05840fc0ec9e07f76",
+      "purpose": "Clears Player +0x125C before selecting the restore and keep-inventory arguments for default-item initialization."
+    },
+    {
+      "name": "RequestDefaultItemsDuringMapReset_4D236B",
       "address": "0x004D236B",
       "size": 5,
       "sha256": "0012b960169f5a4d114bb86b77762891e0c53fc7b850556516d787a081a056ed",
-      "purpose": "the exact decoded direct rel32 call from server player-state setup to default-player-item creation"
+      "purpose": "Calls the default-item initializer after clearing the player marker. Map state determines the two policy arguments."
     },
     {
       "name": "original_reset_players_at_round_exit_4D23C0",
@@ -35357,11 +35364,25 @@
       "purpose": "Clears both deadline words, schedules the map transition, clears input slot 12 and unsets the round-ended flag. PE32 offset 0xD271F."
     },
     {
-      "name": "restock_round_player_inventories_4D2748",
+      "name": "DropInventoryAndRequestDefaultsBeforeMapSelection_4D2748",
       "address": "0x004D2748",
       "size": 67,
       "sha256": "de197e0a4b9cea21cfb4830cfdb1a977b22a984409fd95c8f5da942426349e71",
-      "purpose": "Drops and restocks each active player's inventory, then reads the next live player slot. Publishes pending objects before checking the cooperative mode flag. PE32 offset 0xD2748."
+      "purpose": "Visits each live player unit, drops inventory, requests default items without resetting the completion marker, and publishes pending objects before choosing the map path."
+    },
+    {
+      "name": "DropPlayerItemsAndRequestRoundDefaults_4D2753",
+      "address": "0x004D2753",
+      "size": 15,
+      "sha256": "bcb2f5b661b44d72274abae199e3160589d1552355134410d8bea078c803b8e2",
+      "purpose": "Drops the current player's inventory, then asks for default items without clearing the completion marker."
+    },
+    {
+      "name": "PublishPendingObjectsBeforeNextRoundSelection_4D2771",
+      "address": "0x004D2771",
+      "size": 5,
+      "sha256": "7e05e3bac385583dcc312f22e8546df66d646f575cfd28831653809618c3088c",
+      "purpose": "Commits pending world objects after the round-preparation player loop."
     },
     {
       "name": "nox_xxx_dropAllItems_4EDA40_call_4D2754",
@@ -35371,11 +35392,11 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting drop-all-items at 004EDA40"
     },
     {
-      "name": "nox_xxx_playerMakeDefItems_4EF7D0_call_4D275D",
+      "name": "RequestRoundDefaultItemsWithoutClearingMarker_4D275D",
       "address": "0x004D275D",
       "size": 5,
       "sha256": "09b38a07453b938ae9f47fc489f83e85db199e59bb3d538054696ddb1924ce13",
-      "purpose": "the exact decoded direct rel32 call from the active-player reset loop to default-player-item creation"
+      "purpose": "Calls with restoreStats=1 and keepInventory=0 after dropping items. The existing completion marker can still prevent issuing another kit."
     },
     {
       "name": "choose_next_round_map_4D278B",
@@ -38303,11 +38324,25 @@
       "purpose": "the exact immediate PlayerUpdate function-pointer store installed when clearing an observing player"
     },
     {
-      "name": "nox_xxx_netPlayerIncomingServ_4DDF60_prefix",
+      "name": "InitializeAndAnnounceIncomingPlayer_4DDF60",
       "address": "0x004DDF60",
       "size": 473,
       "sha256": "cc4940d70f70a4806c8cae0ec62a778497677251b0a4aa50da7b1b9a4ea9931d",
-      "purpose": "incoming player setup through Quest pending-load write at PE32 +552, its guards, callbacks and team/status synchronization before an already sealed status-call instruction"
+      "purpose": "Resets the joiner's alias and default-item state, calls the unit initializer, and announces the player and current roster."
+    },
+    {
+      "name": "MarkIncomingPlayerReadyAndKeepInitialView_4DE016",
+      "address": "0x004DE016",
+      "size": 36,
+      "sha256": "cb5b256392be783a3a4a80e1d6b47ed72e53cf74540ce4798399dc2ae63c3546",
+      "purpose": "Sets the ready phase after initialization and stores the view position cached before the callback in non-CoopTeam modes."
+    },
+    {
+      "name": "SendMOTDToEligibleIncomingPlayer_4DE03A",
+      "address": "0x004DE03A",
+      "size": 52,
+      "sha256": "0504e1472aa5d65368406e6a3d9f629b2e17349a5c41ff94740ac0731ac54a6e",
+      "purpose": "Sends the MOTD after unit initialization when the option is enabled and the current game is online outside Quest."
     },
     {
       "name": "DispatchJoiningPlayerInitialization_4DDFFF",
@@ -38324,11 +38359,11 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
     },
     {
-      "name": "nox_xxx_netPlayerIncomingServ_4DDF60_suffix",
+      "name": "FinishIncomingPlayerAnnouncements_4DE13E",
       "address": "0x004DE13E",
       "size": 295,
       "sha256": "4148b25f3d310f55f8841f69b169ca7186ff5b8df523b60349551552e78ac26a",
-      "purpose": "incoming player setup after the separately sealed status-call instruction: team objective reports, player IDs and Quest completion tail"
+      "purpose": "Refreshes online rules and the friendship state, reports objectives and other match state, and returns the joining unit's network code."
     },
     {
       "name": "SendJoiningQuestPeerReportsAndMarkFrame_4DE1EC",
@@ -43308,11 +43343,11 @@
       "purpose": "the exact twelve NOP bytes separating player respawn-item creation at 004EF750 from default-player-item creation at 004EF7D0"
     },
     {
-      "name": "nox_xxx_playerMakeDefItems_4EF7D0_prefix",
+      "name": "ResetPlayerRuntimeBeforeDefaultItems_4EF7D0",
       "address": "0x004EF7D0",
       "size": 229,
       "sha256": "cf707c853f47f72a1d4ebd28abc2f5f0f5603585a34d913b58b95ac21df0776e",
-      "purpose": "default-player-item creation through runtime reset immediately before its custom-waypoint cleanup call"
+      "purpose": "Restores requested vital stats and resets transient input, spells, actions and health samples before consulting the inventory-completion marker."
     },
     {
       "name": "clearPlayerWaypoints_4F7950_call_4EF8B5",
@@ -43322,11 +43357,53 @@
       "purpose": "the exact decoded direct rel32 call from default-player-item creation to custom-waypoint cleanup"
     },
     {
-      "name": "nox_xxx_playerMakeDefItems_4EF7D0_suffix",
+      "name": "ProcessDefaultItemsOnlyWhenUninitialized_4EF8BA",
       "address": "0x004EF8BA",
       "size": 884,
       "sha256": "9a9a0f22784f785e7c66aba256544c7c1aaefe336fb01b733551830aebbc8f0a",
-      "purpose": "default-player-item creation after custom-waypoint cleanup through health and mana reporting, optional inventory purge, equipment recreation, and respawn completion"
+      "purpose": "Performs the online object refresh and issues the correct inventory notification or initial gear only when the completion marker is clear."
+    },
+    {
+      "name": "SkipDefaultItemsWhenPlayerAbsentOrInitialized_4EF8E8",
+      "address": "0x004EF8E8",
+      "size": 26,
+      "sha256": "47178a25969064d42436f3c95e26ab0da38534946ffe9a46cb176a8b710b941e",
+      "purpose": "Reloads the player after runtime resets and returns before the health, mana and inventory reports if its completion marker is nonzero."
+    },
+    {
+      "name": "ReportPlayerVitalsBeforeChoosingInventoryPolicy_4EF902",
+      "address": "0x004EF902",
+      "size": 51,
+      "sha256": "9593410e5ac243e6dcc8f656b03feb9f26006a98395b58b8227495ede3bc8720",
+      "purpose": "Reports max health and mana to the current player and selects inventory replacement or preservation."
+    },
+    {
+      "name": "NotifyClientOfDefaultInventoryReplacement_4EF988",
+      "address": "0x004EF988",
+      "size": 8,
+      "sha256": "c74f15fd8777cc609924b32c1bd5d5a93423168ab2f27d3a5ff1f326ee129942",
+      "purpose": "Passes a replacement flag of one to the inventory respawn report before allocating default equipment."
+    },
+    {
+      "name": "IssueWarriorLongswordAndWoodenShield_4EFBBD",
+      "address": "0x004EFBBD",
+      "size": 51,
+      "sha256": "3475b0f6c2bba4416609ee822e8b177c6dcad9da1a9f69beae9d3467c1e515af",
+      "purpose": "Gives a warrior the standard Longsword and WoodenShield when no mode-specific gear branch handled the player."
+    },
+    {
+      "name": "NotifyClientOfRespawnKeepingInventory_4EFC08",
+      "address": "0x004EFC08",
+      "size": 10,
+      "sha256": "fd836c9e6fb1185891f716a5da73549bac9328c54caf686a69700e539c54d2cb",
+      "purpose": "Passes a replacement flag of zero to the respawn report and skips the equipment creation branches."
+    },
+    {
+      "name": "MarkDefaultPlayerItemsInitialized_4EFC12",
+      "address": "0x004EFC12",
+      "size": 20,
+      "sha256": "ef35083e19d9c9f1d646505b3c6556f20967b41f630a6b958d98eec5c7229c62",
+      "purpose": "Reloads the live Player pointer and stores one at +0x125C when the player still exists."
     },
     {
       "name": "nox_xxx_playerMakeDefItems_4EF7D0_padding",
@@ -43392,11 +43469,18 @@
       "purpose": "the exact one NOP byte separating warrior-ability award-all processing at 004EFE10 from player-unit initialization at 004EFE80"
     },
     {
-      "name": "nox_xxx_unitInitPlayer_4EFE80",
+      "name": "InitializePlayerUnitStatsAndInventory_4EFE80",
       "address": "0x004EFE80",
       "size": 135,
       "sha256": "09682bf466ef953d14355ba564fdb5298fecc54952b6d0c42b50f9dcef080541",
-      "purpose": "cache the player's update data, clear all gold, synchronize level, award default scrolls, spells, and warrior abilities through live Player reloads, initialize values, conditionally set Quest starting lives, and return default-item creation's low byte"
+      "purpose": "Resets gold and level state, prepares class and mode data, and requests the default inventory before returning to the join caller."
+    },
+    {
+      "name": "RequestInitialPlayerGearFromUnitInitializer_4EFEF7",
+      "address": "0x004EFEF7",
+      "size": 16,
+      "sha256": "49ebd6079c9ddac493179e3697f332b0270b73c3add496c65b3e53126977b6fa",
+      "purpose": "Requests default items with restoreStats=1 and keepInventory=0 before returning from PlayerInit."
     },
     {
       "name": "nox_xxx_unitInitPlayer_4EFE80_padding",
@@ -45443,18 +45527,32 @@
       "purpose": "the exact thirteen NOP bytes separating weapon stamina-by-type lookup from player respawn at 004F7EF0"
     },
     {
-      "name": "nox_xxx_playerRespawn_4F7EF0_prefix",
+      "name": "ValidateRespawnAndResetDefaultItemsMarker_4F7EF0",
       "address": "0x004F7EF0",
       "size": 105,
       "sha256": "1dec946f9a2bf65a784052c97d1acc8d0e4d3bc8819c35ae55be38ce608d7557",
-      "purpose": "the exact player-respawn prefix through the Quest gate and immediately before its first default-item call"
+      "purpose": "Rejects a missing unit and a blocked Quest respawn, or clears the completion marker and selects whether to preserve Quest inventory."
     },
     {
-      "name": "nox_xxx_playerMakeDefItems_4EF7D0_call_4F7F59",
+      "name": "CheckQuestRespawnBlockBeforeInventoryReset_4F7F10",
+      "address": "0x004F7F10",
+      "size": 37,
+      "sha256": "079baa64464d4233836d307804ed1f113fb46c980f19a251e969c870c281fe28",
+      "purpose": "Checks the Quest respawn gate before the cached player's completion marker is touched."
+    },
+    {
+      "name": "ClearDefaultItemsMarkerForAllowedRespawn_4F7F35",
+      "address": "0x004F7F35",
+      "size": 14,
+      "sha256": "379a4112889b5c4714733219f9e0475c81c8262a890f8e96d9c786c9a89a306e",
+      "purpose": "Clears the cached Player +0x125C when the respawn was permitted and the player pointer is present."
+    },
+    {
+      "name": "ResetQuestStatsKeepingRespawnInventory_4F7F59",
       "address": "0x004F7F59",
       "size": 5,
       "sha256": "382b79276ac41d99c07d39e813c5dbd49081b4b16369b55387d730370458979a",
-      "purpose": "the exact decoded direct rel32 call from the Quest respawn branch to default-player-item creation"
+      "purpose": "Calls the default-item initializer with restoreStats=1 and keepInventory=1 during an allowed Quest respawn."
     },
     {
       "name": "nox_xxx_playerRespawn_4F7EF0_between_default_item_calls",
@@ -45464,11 +45562,11 @@
       "purpose": "the exact Quest-only respawn marker and message path between the two default-item calls"
     },
     {
-      "name": "nox_xxx_playerMakeDefItems_4EF7D0_call_4F7F8B",
+      "name": "ResetStatsAndIssueNonQuestRespawnGear_4F7F8B",
       "address": "0x004F7F8B",
       "size": 5,
       "sha256": "4aa06c69d540479e1e2651fd36694a2f695f9ddfb57706c9e42e06ce1a9dafd5",
-      "purpose": "the exact decoded direct rel32 call from the non-Quest respawn branch to default-player-item creation"
+      "purpose": "Calls the default-item initializer with restoreStats=1 and keepInventory=0 after the respawn path clears the marker."
     },
     {
       "name": "nox_xxx_playerRespawn_4F7EF0_before_player_start_call",
@@ -89180,6 +89278,20 @@
       "size": 449,
       "sha256": "20cd70558497b299b9e7f817f6ceff699758c7aee6fc5c6f1251cd5d81d75f7d",
       "purpose": "Restores player state, default items and the selected player start before resuming play."
+    },
+    {
+      "name": "RequestQuestRespawnWithKeptInventory_4F7F54",
+      "address": "0x004F7F54",
+      "size": 10,
+      "sha256": "58de57a042ef656b7f2ae7750e62c7cd315b5c3322eaabad166f42b36371ea10",
+      "purpose": "Passes restoreStats=1 and keepInventory=1 to the default-item initializer for Quest."
+    },
+    {
+      "name": "RequestNonQuestRespawnWithRebuiltInventory_4F7F86",
+      "address": "0x004F7F86",
+      "size": 13,
+      "sha256": "f9bc3cfe850b2970460e5855b8bdedf21753beccd4c27f599a75aff5189ff457",
+      "purpose": "Passes restoreStats=1 and keepInventory=0 to the default-item initializer for non-Quest modes."
     },
     {
       "name": "UpdatePlayerInputAndMovement_4F8460",

@@ -18,13 +18,7 @@ func Nox_xxx_netPlayerIncomingServ_4DDF60(index int) {
 }
 
 func (q *ImportantPacketQueue) ReceiveIncomingPlayer_4DDF60(world *server.Server, index int, sendMOTD func(ntype.PlayerInd)) {
-	playerIndex := int32(index)
-	q.receiveIncomingPlayer4DDF60(world, playerIndex, sendMOTD)
-	if player := world.Players.ByInd(ntype.PlayerInd(playerIndex)); player != nil {
-		// PlayerInit creates the default items and sets this marker. The
-		// OpenNox session entry clears it again after announcing the join.
-		player.DefaultItemsInitialized = 0
-	}
+	q.receiveIncomingPlayer4DDF60(world, int32(index), sendMOTD)
 }
 
 func receiveIncomingPlayer4DDF60(index int32) int32 {
@@ -98,6 +92,7 @@ func (q *ImportantPacketQueue) receiveIncomingPlayer4DDF60(world *server.Server,
 }
 
 func initializeIncomingPlayer4DDF60(world *server.Server, player *server.Player, position types.Pointf, initialize func()) {
+	// GAME.EXE 004DE006 clears the marker before the initializer can set it again.
 	player.DefaultItemsInitialized = 0
 	initialize()
 	player.JoinPhase = server.PlayerJoinReady

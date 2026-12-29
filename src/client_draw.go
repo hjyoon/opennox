@@ -871,7 +871,7 @@ func (c *Client) accumulateRadialLight_469265(dr *client.Drawable, gridOffset im
 			if distanceSquared > radiusSquared {
 				continue
 			}
-			if contribution, ok := lightCellIntensity_46937E(distanceSquared, intensitySquared, biasedIntensity); ok {
+			if contribution, ok := lightCellIntensity_46936A(distanceSquared, intensitySquared, biasedIntensity); ok {
 				c.accumulateLightCell_4695E0(column, row, dr.LightColor, contribution, dr.SubtractLight != 0)
 			}
 		}
@@ -1497,7 +1497,7 @@ func (c *Client) shadeLightTriangleRows_4697C0(firstEdge, secondEdge []int, ligh
 		dySquared := dy * dy
 		for column := leftColumn; column < rightColumn; column++ {
 			distanceSquared := uint32(dySquared + dx*dx)
-			if contribution, ok := lightCellIntensity_46937E(distanceSquared, intensitySquared, biasedIntensity); ok {
+			if contribution, ok := lightCellIntensity_46936A(distanceSquared, intensitySquared, biasedIntensity); ok {
 				c.accumulateLightCell_4695E0(column, row, lightColor, contribution, false)
 			}
 			dx += common.GridStep
@@ -1506,10 +1506,10 @@ func (c *Client) shadeLightTriangleRows_4697C0(firstEdge, secondEdge []int, ligh
 	}
 }
 
-// lightCellIntensity_46937E is shared by the radial loop at 0046937E
-// and the cone loop at 0046989C. Both divide the scaled DWORD distance
-// unsigned, then reinterpret the biased divisor as signed 16.16.
-func lightCellIntensity_46937E(distanceSquared, intensitySquared, biasedIntensity uint32) (int, bool) {
+// lightCellIntensity_46936A starts with the radial distance scaling at
+// 0046936A. The cone uses the same scale at 0046988C. Both divide the
+// scaled DWORD distance unsigned before the signed 16.16 division.
+func lightCellIntensity_46936A(distanceSquared, intensitySquared, biasedIntensity uint32) (int, bool) {
 	scaledDistance := 66 * distanceSquared * lightDistanceScale_5A9BE8
 	falloff := int32(scaledDistance/intensitySquared + 0x10000)
 	attenuated := uint32(divFixed16_4C1C70(int32(biasedIntensity), falloff))

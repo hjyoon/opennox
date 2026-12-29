@@ -18490,6 +18490,13 @@
       "direct_call_site": "0x00469740"
     },
     {
+      "name": "computeConeLightCellIntensity_469883",
+      "address": "0x00469883",
+      "size": 73,
+      "sha256": "97cf10faf8668218907764f6dab1eba00757a223bca532e4ef210029eda08a72",
+      "purpose": "Computes the grid cell's squared distance and scales, divides, and tests the contribution for the directional light scanline."
+    },
+    {
       "name": "SetMapAmbientColor_469B90",
       "address": "0x00469B90",
       "size": 30,
@@ -27175,6 +27182,13 @@
       "purpose": "Traverses the visible scanline pairs, updates light-cell ramps before shading and duplicates alternating rows in the low-resolution mode. PE32 file offset 0x082305."
     },
     {
+      "name": "copyPreviousFloorSpans_4823CC",
+      "address": "0x004823CC",
+      "size": 87,
+      "sha256": "43ebc0adf542228efb856994f249b83996a525cc0859841e6f085c19fdf51972",
+      "purpose": "Copies the prior framebuffer row only within the current sight crossing pairs on alternating low-resolution floor rows."
+    },
+    {
       "name": "copyLowResolutionFloorRow_48238A",
       "address": "0x0048238A",
       "size": 153,
@@ -27187,6 +27201,20 @@
       "size": 251,
       "sha256": "c269a3af024a4734a21358480021be9db8a7456692c7837acadcfde89232b139",
       "purpose": "Computes a visible span's world start and light-cell column. Refreshes the required ramps unless soft lighting is off, then calls the selected textured span renderer. PE32 file offset 0x082423."
+    },
+    {
+      "name": "updateFloorSpanLightRamps_482469",
+      "address": "0x00482469",
+      "size": 120,
+      "sha256": "eab9dea0777c64cd88d0592167597541cddf3260acb1e29d0bf0940b6f2ceb57",
+      "purpose": "Refreshes stale light ramps for the floor span and the interpolation endpoint beyond its right edge."
+    },
+    {
+      "name": "dispatchTexturedFloorSpan_4824E1",
+      "address": "0x004824E1",
+      "size": 61,
+      "sha256": "42c0f4775aab13b26d1a17ae02836999e3e20f8760e009404b5f75bb2e528fc1",
+      "purpose": "Passes the world position, light cell, row offset, width, and destination to the selected textured floor span renderer."
     },
     {
       "name": "RefreshFloorLightRampWithSelectedRenderer_4824B4",
@@ -73805,6 +73833,55 @@
       "purpose": "Sorts sprites and walls separately, then interleaves wall draws and filtered sprite draws by depth. PE32 file offset 0x075BFB."
     },
     {
+      "name": "sortWorldDrawQueues_475C0F",
+      "address": "0x00475C0F",
+      "size": 30,
+      "sha256": "91fcec1f3d5a64f6757df3e32ba46b14d4da153a29314e469d2400a126e8b74b",
+      "purpose": "Invokes the CRT sort for sprite pointers and prepares and calls the separate sort for wall pointers."
+    },
+    {
+      "name": "nextSpriteDrawY_475C54",
+      "address": "0x00475C54",
+      "size": 13,
+      "sha256": "3a1fc190ac3bd4c241f8ccce7c94ab9763be4ac06186c817a581ea5d44eb8939",
+      "purpose": "Reads the signed Y coordinate of the first sprite and shares the merge path with the empty-queue sentinel."
+    },
+    {
+      "name": "nextWallDrawY_475C6D",
+      "address": "0x00475C6D",
+      "size": 10,
+      "sha256": "87badea8270f42d7c0cb2af6ef1d0efc864747caff1cc561921c54232cfa8032",
+      "purpose": "Calls the wall depth calculation for the next queued wall and places the result in the merge register."
+    },
+    {
+      "name": "selectNextDepthSortedDrawable_475C8E",
+      "address": "0x00475C8E",
+      "size": 59,
+      "sha256": "94e3e2dceab9d3a60dcb10f6c4f85305659425e713e39844be0a32a83530399b",
+      "purpose": "Compares sprite and wall depth, selects the wall on a tie, and advances and refreshes the sprite queue when a sprite is next."
+    },
+    {
+      "name": "canDrawDepthSortedSprite_475CC9",
+      "address": "0x00475CC9",
+      "size": 131,
+      "sha256": "d8a7703e2892b7ba9165212cd82ad3f65321c6c7e20ac83d532d78509d3f4c20",
+      "purpose": "Checks ground Crown visibility and rejects stale remote units except dying or dead monsters and the local player."
+    },
+    {
+      "name": "drawDepthSortedSprite_475D4C",
+      "address": "0x00475D4C",
+      "size": 176,
+      "sha256": "64dc9579925fb9fd4b03b15ba9537778c404caf888293a0646f6c2df063b861b",
+      "purpose": "Calls the sprite renderer and, after an accepted draw, updates sight and frame state and paints the overlay effects and indicators."
+    },
+    {
+      "name": "drawAndAdvanceDepthSortedWall_475E09",
+      "address": "0x00475E09",
+      "size": 62,
+      "sha256": "9ad075b0651406192731f28673317d973f6e9a6b08f3f9c85ace8286d7d790dd",
+      "purpose": "Draws the selected wall, advances its queue, and recomputes the next depth or installs the exhausted-wall sentinel."
+    },
+    {
       "name": "DrawWorldSceneDrawable_475D55",
       "address": "0x00475D55",
       "size": 6,
@@ -75953,6 +76030,13 @@
       "size": 208,
       "sha256": "ca4c14a018c842f75cf63d32e1b6b43b9d782943efcef8f0b4340b10ae7b30d1",
       "purpose": "Selects the floor stamp by display format and walks the pre-floor queue. Draws the back effects, checks sight, stamps the sprite and draws its front effects before updating visibility. PE32 file offset 0x0745F0."
+    },
+    {
+      "name": "drawSpriteShinySpot_47464F",
+      "address": "0x0047464F",
+      "size": 14,
+      "sha256": "b8f9be5eb88558b482092b22f671f0ba5914e53b8a1ea42fa5ff880ced1c6b8a",
+      "purpose": "Tests bit 0x40 in the active sprite's draw attributes before calling the shiny-spot renderer."
     },
     {
       "name": "preFloorSpriteSightGate_474605",
@@ -88351,6 +88435,34 @@
       "size": 1172,
       "sha256": "0f8bc5e2d5f68cdd81e0335dfa83ebada375577cd15a3929dddfd5b1c6761158",
       "purpose": "Apply a visible drawable's light to the grid during the rectangle iteration at 0046912B."
+    },
+    {
+      "name": "accumulateRadialLight_469265",
+      "address": "0x00469265",
+      "size": 444,
+      "sha256": "c9072c464ffcac6f951362b9a6ada02f73aa00e06c7e5a08aaead8c1287b7b96",
+      "purpose": "Clips the radial light bounds to the grid, rejects cells beyond the DWORD radius squared, and accumulates attenuated RGB contributions."
+    },
+    {
+      "name": "lightCellIntensity_46936A",
+      "address": "0x0046936A",
+      "size": 78,
+      "sha256": "8e805a262626eb7a94054e3c9bf1dba4fa4efa7c24a6b19d6e412995fd7dec1c",
+      "purpose": "Scales the squared distance, attenuates the biased intensity, and converts the contribution above the bias into the grid's intensity units."
+    },
+    {
+      "name": "divideRadialLightFalloff_46937E",
+      "address": "0x0046937E",
+      "size": 34,
+      "sha256": "5ff2b88bd3cfa856d87a667f22044e75e93f0b9ed54d00d4fe8d6965fc0755ee",
+      "purpose": "Divides the scaled radial distance as an unsigned DWORD, applies the fixed-point divisor, and compares the remaining intensity with the light bias."
+    },
+    {
+      "name": "accumulateDirectionalLight_469421",
+      "address": "0x00469421",
+      "size": 435,
+      "sha256": "33eb1cb8d939bfeb559b7068c3fad246c122dbe319f01102ff89db05bb0f319a",
+      "purpose": "Computes the axis and both edges of a directional light with wrapped angles and rasterizes its two triangles in order."
     },
     {
       "name": "DrawWorldScene_475810",
@@ -114736,6 +114848,32 @@
         "0x004D20F6"
       ],
       "purpose": "Publishes the selected recovery frame for the loaded map and then resets the frame clock and sudden-death state."
+    },
+    {
+      "name": "recomputeNextWallDepth_475C6C",
+      "address": "0x00475C6C",
+      "sites": [
+        "0x00475E38"
+      ],
+      "purpose": "Pushes the next queued wall before reusing the original wall-depth call."
+    },
+    {
+      "name": "continueWorldDrawMerge_475C77",
+      "address": "0x00475C77",
+      "sites": [
+        "0x00475DF7",
+        "0x00475E04",
+        "0x00475E42"
+      ],
+      "purpose": "Rechecks the sprite and wall counts after completing a draw or changing an exhausted-queue depth."
+    },
+    {
+      "name": "advanceTexturedFloorRow_48251E",
+      "address": "0x0048251E",
+      "sites": [
+        "0x0048241E"
+      ],
+      "purpose": "Advances the light row offset, scanline, and sight crossing pointers after either drawing or copying the current row."
     }
   ],
   "allow_overlapping_ranges": true

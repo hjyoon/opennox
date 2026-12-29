@@ -2024,6 +2024,13 @@ REGISTER_IMPORT_PRESERVATION_WINDOWS = {
                (0x567192, 0x56719F, 0x5671AF)),
     0x56B0A1: (0x56B115, "e04afaa4d339aa471a11bb1a143781a835297b35d3dfcf128f8c13f2c5280f0a",
                (0x56B0E4, 0x56B0F1, 0x56B101)),
+    # The Telnet client loop retains inet_ntoa across input, console logging
+    # and command handling. Its broadcast loop retains send across formatting.
+    0x579190: (0x57934F, "c8575934136b0a040d9713ba12fbfceeafaf28bf7bed8954f7cbde9952da6910",
+               (0x5791C8, 0x579202, 0x579214, 0x579228, 0x57923A, 0x57925E, 0x579278, 0x579286, 0x579290,
+                0x5792C8, 0x5792E2, 0x5792F0, 0x579301)),
+    0x579750: (0x5797D6, "5ef6416d38f7f49791c7c4e2579a86a5327d337a85d15117d5eefc8f89686260",
+               (0x579780,)),
 }
 REGISTER_FLOW_TERMINATORS = {"jmp", "int", "int3", "into", "ud2", "sysenter", "syscall"}
 # The verified CRT copy routines index some of their tables from a biased base.

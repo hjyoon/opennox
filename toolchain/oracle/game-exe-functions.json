@@ -82830,6 +82830,20 @@
       "tail_jump_site": "0x00578FE1"
     },
     {
+      "name": "FormatAcceptedTelnetPeerAddress_57924A",
+      "address": "0x0057924A",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Format the Telnet peer's address with inet_ntoa for the successful login message."
+    },
+    {
+      "name": "FormatRejectedTelnetPeerAddress_5792B4",
+      "address": "0x005792B4",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Format the Telnet peer's address with inet_ntoa for the rejected login message."
+    },
+    {
       "name": "closeTelnetClientSlot_579350",
       "address": "0x00579350",
       "size": 90,
@@ -82868,6 +82882,13 @@
       "sha256": "5ef6416d38f7f49791c7c4e2579a86a5327d337a85d15117d5eefc8f89686260",
       "purpose": "Publishes a console line to the active original Telnet console clients.",
       "direct_call_site": "0x00450BC7"
+    },
+    {
+      "name": "SendTelnetConsoleBroadcast_5797C1",
+      "address": "0x005797C1",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Call Winsock send with the formatted line and CRLF for each connected client that has completed login."
     },
     {
       "name": "CheckCRTDriveRootType_402300",

@@ -15,6 +15,7 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func e2eConsoleInput() string {
@@ -70,9 +71,13 @@ func e2eConsoleListsMaps() bool {
 
 func e2eConsoleListsClass(class object.Class) bool {
 	var entries []string
-	for _, typ := range noxServer.Types.List() {
+	types := noxServer.Types.List()
+	for i := len(types) - 1; i >= 0; i-- {
+		typ := types[i]
 		if typ.Class().Has(class) {
-			entries = append(entries, fmt.Sprintf("%d\t%s\t", typ.Ind(), typ.ID()))
+			if title, found := consoleEquipmentTypeTitle(noxServer, class, typ.ID()); found && title != "" {
+				entries = append(entries, title)
+			}
 		}
 	}
 	if len(entries) == 0 {
@@ -89,6 +94,27 @@ func e2eConsoleListsClass(class object.Class) bool {
 		}
 	}
 	return true
+}
+
+func e2eConsoleListsSpells() bool {
+	lines := strings.Split(e2eConsoleLines(), "\n")
+	// The last valid spell stays visible even when earlier rows leave the list.
+	for id := spell.ID(server.SpellsMax - 1); id > 0; id-- {
+		sp := noxServer.Spells.DefByInd(id)
+		if !sp.IsValid() || sp.Title == "" {
+			continue
+		}
+		units := utf16.Encode([]rune(sp.Title))
+		title := string(utf16.Decode(units[:min(20, len(units))]))
+		cost := fmt.Sprintf("%03d", noxServer.Spells.ManaCost(id, 1))
+		for _, line := range lines {
+			if strings.HasPrefix(line, title) && strings.Contains(line, "\t\t") && strings.Contains(line, cost) {
+				return true
+			}
+		}
+		return false
+	}
+	return false
 }
 
 // Commands enter only through seat text/keyboard events. The observer reads
@@ -164,7 +190,9 @@ func (sc *e2eScenario) CheckConsoleCommands(name string) {
 	sc.consoleCommand("CLEAR", "", func() bool { return e2eConsoleLines() == "" })
 	sc.consoleCommand("LIST USERS", "", func() bool { return strings.Contains(e2eConsoleLines(), noxServer.Players.Host().Name()) })
 	sc.consoleCommand("CLEAR", "", func() bool { return e2eConsoleLines() == "" })
-	sc.consoleCommand("LIST SPELLS", "SPELL_", nil)
+	sc.consoleCommand("LIST SPELLS", "", e2eConsoleListsSpells)
+	sc.consoleCommand("CLEAR", "", func() bool { return e2eConsoleLines() == "" })
+	sc.consoleCommand("LIST SPELLS IDS", "SPELL_", nil)
 	for _, group := range []struct {
 		name  string
 		class object.Class

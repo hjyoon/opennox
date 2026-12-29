@@ -41,7 +41,7 @@ func consoleCommandAt(c *console.Console, path string) *console.Command {
 // Restore commands registered by the console and apply the dedicated-only gates.
 func restoreConsoleCommands(c *console.Console) {
 	for path, fn := range map[string]console.CommandFunc{
-		"list spells": consoleListSpells, "bind": consoleBind_440A50,
+		"bind":     consoleBind_440A50,
 		"log file": consoleLogFile_441870, "log stop": consoleLogStop_4418F0,
 	} {
 		if cmd := consoleCommandAt(c, path); cmd != nil {
@@ -271,21 +271,6 @@ func consoleListMaps(_ context.Context, c *console.Console, _ []string) bool {
 			fmt.Fprintf(&line, "%-20.20s", names[j]+".map")
 		}
 		c.Print(console.ColorRed, line.String())
-	}
-	return true
-}
-
-func consoleListSpells(_ context.Context, c *console.Console, _ []string) bool {
-	if noxServer != nil {
-		for _, sp := range noxServer.Spells.Defs() {
-			state := "X"
-			if !sp.IsValid() {
-				state = "INVALID"
-			} else if sp.Enabled {
-				state = "ok"
-			}
-			c.Printf(console.ColorRed, "%3d\t%-40.40s\t%-40.40q\tcost: %-3d\t%-8s", sp.ID, sp.ID.String(), sp.Title, sp.Def.ManaCost, state)
-		}
 	}
 	return true
 }

@@ -83,13 +83,7 @@ func cmdListEquipmentTypes(c *console.Console, class object.Class) bool {
 		if !typ.Class().Has(class) {
 			continue
 		}
-		var title string
-		var found bool
-		if class == object.ClassArmor {
-			title, found = legacy.ArmorTitleForEquipBit_415E80(s.Armor.ArmorEquipBitForThingID_415DF0(typ.ID()))
-		} else {
-			title, found = legacy.WeaponTitleForEquipBit_4159F0(s.Weapons.WeaponEquipBitForThingID_415910(typ.ID()))
-		}
+		title, found := consoleEquipmentTypeTitle(s, class, typ.ID())
 		if !found {
 			continue
 		}
@@ -102,4 +96,11 @@ func cmdListEquipmentTypes(c *console.Console, class object.Class) bool {
 		c.Print(console.ColorRed, legacy.GoWStringSlice(text[:slices.Index(text[:], 0)]))
 	}
 	return true
+}
+
+func consoleEquipmentTypeTitle(s *Server, class object.Class, thingID string) (string, bool) {
+	if class == object.ClassArmor {
+		return legacy.ArmorTitleForEquipBit_415E80(s.Armor.ArmorEquipBitForThingID_415DF0(thingID))
+	}
+	return legacy.WeaponTitleForEquipBit_4159F0(s.Weapons.WeaponEquipBitForThingID_415910(thingID))
 }

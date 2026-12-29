@@ -2,6 +2,7 @@ package opennox
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -371,17 +372,11 @@ func TestConsoleMuteUsesNativePlayersAndBothMasks(t *testing.T) {
 	}
 }
 
-func TestConsoleSetSpellAndSparseList(t *testing.T) {
-	consoleCommandTestFlags(t)
-	c, output := consoleCommandTestConsole(t)
-	s := NewServer(nil, nil, strman.New())
-	oldServer := noxServer
-	noxServer = s
-	t.Cleanup(func() { s.Close(); noxServer = oldServer })
+func consoleCommandTestReadSpells(t *testing.T, s *Server, defs ...things.Spell) {
+	t.Helper()
 	dir, oldData := t.TempDir(), datapath.Data()
 	datapath.SetData(dir)
 	t.Cleanup(func() { datapath.SetData(oldData) })
-	defs := []things.Spell{{ID: "SPELL_MAGIC_MISSILE", ManaCost: 5, Title: "MagicTitle"}, {ID: spell.ID(132).String(), ManaCost: 9, Title: "BallTitle"}}
 	if err := things.WriteSpellsYAML(filepath.Join(dir, "spells.yml"), defs); err != nil {
 		t.Fatal(err)
 	}
@@ -391,6 +386,117 @@ func TestConsoleSetSpellAndSparseList(t *testing.T) {
 	if err := s.Spells.Read(f, nil, false); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func TestConsoleListSpells441210OriginalRows(t *testing.T) {
+	consoleCommandTestFlags(t)
+	c, output := consoleCommandTestConsole(t)
+	sm := strman.New()
+	s := NewServer(nil, nil, sm)
+	oldServer := noxServer
+	noxServer = s
+	t.Cleanup(func() { s.Close(); noxServer = oldServer })
+
+	// The spell IDs, names, costs and availability match the original x86 run.
+	entries := []strman.Entry{}
+	var definitions []things.Spell
+	for _, input := range []struct {
+		id    spell.ID
+		cost  int
+		title string
+	}{
+		{136, 255, "Final"},
+		{1, 0, "Bolt"},
+		{2, 97, "Invalid"},
+		{9, 5, "가나다라마바사아자차카타파하가나다라⚔️ remainder"},
+		{23, 12, "AAAAAAAAAAAAAAAAAA🙂 truncated"},
+		{43, 9, "Field"},
+		{56, 102, "Empty\x00Tail"},
+	} {
+		key := strman.ID(fmt.Sprintf("SpellName%d", input.id))
+		entries = append(entries, strman.Entry{ID: "speltree.c:" + key, Vals: []strman.Variant{{Str: input.title}}})
+		definitions = append(definitions, things.Spell{ID: input.id.String(), Title: key, ManaCost: input.cost})
+	}
+	consoleCommandTestReadSpells(t, s, definitions...)
+	s.Spells.DefByInd(2).Valid = false
+	s.Spells.Enable(9, false)
+	s.Spells.Enable(43, false)
+
+	for _, test := range []struct {
+		name, format, allowed, disallowed string
+		rows                              []string
+	}{
+		{
+			"English", "%-20.20s\t\tCost:%3.3d, Spell is %s.", "allowed", "not allowed",
+			[]string{
+				"Bolt                \t\tCost:000, Spell is allowed.",
+				"가나다라마바사아자차카타파하가나다라⚔️\t\tCost:005, Spell is not allowed.",
+				"AAAAAAAAAAAAAAAAAA🙂\t\tCost:012, Spell is allowed.",
+				"Field               \t\tCost:009, Spell is not allowed.",
+				"Empty               \t\tCost:102, Spell is allowed.",
+				"Final               \t\tCost:255, Spell is allowed.",
+			},
+		},
+		{
+			"한국어", "%-20.20s\t\t비용:%3.3d, 마법은 %s.", "허용", "허용안됨",
+			[]string{
+				"Bolt                \t\t비용:000, 마법은 허용.",
+				"가나다라마바사아자차카타파하가나다라⚔️\t\t비용:005, 마법은 허용안됨.",
+				"AAAAAAAAAAAAAAAAAA🙂\t\t비용:012, 마법은 허용.",
+				"Field               \t\t비용:009, 마법은 허용안됨.",
+				"Empty               \t\t비용:102, 마법은 허용.",
+				"Final               \t\t비용:255, 마법은 허용.",
+			},
+		},
+		{"missing format", "", "", "", []string{"SpellFmt", "SpellFmt", "SpellFmt", "SpellFmt", "SpellFmt", "SpellFmt"}},
+		{"literal percent", "%%", "", "", []string{"%", "%", "%", "%", "%", "%"}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			catalog := append(slices.Clone(entries),
+				strman.Entry{ID: "ParseCmd.c:allowed", Vals: []strman.Variant{{Str: test.allowed}}},
+				strman.Entry{ID: "ParseCmd.c:disallowed", Vals: []strman.Variant{{Str: test.disallowed}}},
+			)
+			if test.format != "" {
+				catalog = append(catalog, strman.Entry{ID: "ParseCmd.c:SpellFmt", Vals: []strman.Variant{{Str: test.format}}})
+			}
+			data, err := json.Marshal(struct {
+				Entries []strman.Entry `json:"entries"`
+			}{catalog})
+			if err != nil {
+				t.Fatal(err)
+			}
+			path := filepath.Join(t.TempDir(), "spell-list.json")
+			if err := os.WriteFile(path, data, 0600); err != nil {
+				t.Fatal(err)
+			}
+			if err := sm.ReadJSON(path); err != nil {
+				t.Fatal(err)
+			}
+			s.Spells.RefreshLocalizedText()
+			output.lines, output.colors = nil, nil
+			if !consoleCommandTestExec(c, "LIST SPELLS") || !slices.Equal(output.lines, test.rows) {
+				t.Fatalf("output = %q, want %q", output.lines, test.rows)
+			}
+			for _, color := range output.colors {
+				if color != console.ColorRed {
+					t.Fatalf("color = %v, want red", color)
+				}
+			}
+		})
+	}
+}
+
+func TestConsoleSetSpellAndSparseList(t *testing.T) {
+	consoleCommandTestFlags(t)
+	c, output := consoleCommandTestConsole(t)
+	s := NewServer(nil, nil, strman.New())
+	oldServer := noxServer
+	noxServer = s
+	t.Cleanup(func() { s.Close(); noxServer = oldServer })
+	consoleCommandTestReadSpells(t, s,
+		things.Spell{ID: "SPELL_MAGIC_MISSILE", ManaCost: 5, Title: "MagicTitle"},
+		things.Spell{ID: spell.ID(132).String(), ManaCost: 9, Title: "BallTitle"},
+	)
 	for _, input := range []string{`set spell SPELL_MAGIC_MISSILE OFF`, `set spell MagicTitle ON`, `set spell spell_magic_missile off`} {
 		if !consoleCommandTestExec(c, input) {
 			t.Fatalf("rejected %q", input)
@@ -411,7 +517,7 @@ func TestConsoleSetSpellAndSparseList(t *testing.T) {
 	if s.Spells.DefByInd(132).Enabled {
 		t.Fatal("flagball forbidden spell enabled")
 	}
-	consoleCommandTestExec(c, "list spells")
+	consoleCommandTestExec(c, "LIST SPELLS IDS")
 	if got := strings.Join(output.lines, "\n"); !strings.Contains(got, "132\t"+spell.ID(132).String()) {
 		t.Fatalf("sparse list used enumeration instead of spell ID: %q", got)
 	}

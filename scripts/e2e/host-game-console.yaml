@@ -1,5 +1,6 @@
 # Actual F1/TextInput/Enter and F2 macro events, native widgets and state.
 # No direct Exec, synthetic output, rendering overrides or golden rewrites.
+map-profile: arena-stock
 steps:
   - action: slow
     dur: 5ms
@@ -54,6 +55,11 @@ steps:
     dt: 30
     name: settle after help
   - action: click
+    x: 760
+    y: 119
+    name: select an arena map
+  - action: click
+    dt: 10
     x: 700
     y: 380
     name: apply server options

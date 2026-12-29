@@ -25730,11 +25730,102 @@
       "purpose": "Unchanged original color-light direction checkpoint: size; gameplay precision53/chop with CRT acos temporarily selecting nearest; checked static lookup and process math-error policy boundaries are documented in the fixture."
     },
     {
-      "name": "nox_xxx_wndEditProc_487D70",
+      "name": "handleTextEntryInput_487D70",
       "address": "0x00487D70",
-      "size": 1008,
-      "sha256": "dbe513bedc9b2211d47d0399c8084504381cfe5c27ecf90d5f7cc546417a6f66",
-      "purpose": "the exact PE32 entry-field field93 callback, its keyboard and window-event dispatch tables, and alignment through the next draw callback"
+      "size": 732,
+      "sha256": "269b0b811ee4bfef5219a7a7926cd55a3e6bd386a5d3b8e477b66c8ed9dd500a",
+      "purpose": "Handles text entry mouse focus, key navigation, composition, editing and commit using the original method slot. PE32 file offset 0x087D70."
+    },
+    {
+      "name": "dispatchTextEntryKeyInput_487D9A",
+      "address": "0x00487D9A",
+      "size": 43,
+      "sha256": "69b058bceda543b75989e54692d5d9b25b78ac412577267922c56e73e62b4a3d",
+      "purpose": "Reads the key and transition word and routes the bounded key code through the edit control's table."
+    },
+    {
+      "name": "commitTextEntryOnEnter_487DC5",
+      "address": "0x00487DC5",
+      "size": 55,
+      "sha256": "48ccd77009e860d4266681f3e2fcbadc571085f39e822a3c46114ce803a2d73f",
+      "purpose": "Sends the commit event on Enter or keypad Enter when the transition is a press and entry mode permits it."
+    },
+    {
+      "name": "handleTextEntryTabRightDown_487DFC",
+      "address": "0x00487DFC",
+      "size": 30,
+      "sha256": "9b38c4f6f79a043082853ac27e89e6d88bbb716e2a43d4848107c8d5261100d1",
+      "purpose": "Calls the original navigation hook on Tab, Right or Down on key press."
+    },
+    {
+      "name": "handleTextEntryUpLeft_487E1A",
+      "address": "0x00487E1A",
+      "size": 30,
+      "sha256": "70c9df87895e46768b529ac830762c17ac8ac682f991855e6076aa074f3aace8",
+      "purpose": "Calls the other original navigation hook on Up or Left on key press."
+    },
+    {
+      "name": "handleTextEntryCompositionKey_487E87",
+      "address": "0x00487E87",
+      "size": 137,
+      "sha256": "a5d35a90ad2a3adcfe702c780f00421333b264b9a3886446cc46b76c5bf43a5b",
+      "purpose": "Checks the original input language and composition fields before obtaining and displaying the conversion text."
+    },
+    {
+      "name": "mapTextEntryPrintableKey_487F10",
+      "address": "0x00487F10",
+      "size": 29,
+      "sha256": "05df39918d0a936b08b4f9db3928b46010232c3ee928c18b807e47d5a31b1ab9",
+      "purpose": "Maps the key to a character and advances to filtering only for an available character and a key press."
+    },
+    {
+      "name": "appendTextEntryCharacter_487F60",
+      "address": "0x00487F60",
+      "size": 64,
+      "sha256": "87da2fe3bf61ee101fb8316af0b2ce678bcfc3d50033154bbc432d15fa9ef18d",
+      "purpose": "Checks the edit buffer limit before appending the UTF-16 code unit and a terminator."
+    },
+    {
+      "name": "focusTextEntryOnClick_487FA0",
+      "address": "0x00487FA0",
+      "size": 28,
+      "sha256": "eecd65ca99ff5ec455e26ca9464d7e1423f783fafc36296f7438e113601bd59f",
+      "purpose": "Sets the focused bit and requests window focus on the left-button event."
+    },
+    {
+      "name": "focusTextEntryOnMouseEnter_487FBC",
+      "address": "0x00487FBC",
+      "size": 53,
+      "sha256": "5af92a2e6068ceb963ccaabf1cfcfbea73ac31196b5c8bfb8e9f0fbe37baaca2",
+      "purpose": "For mouse-tracking controls sets the state bit, notifies the owner and requests focus."
+    },
+    {
+      "name": "handleTextEntryMouseLeave_487FF1",
+      "address": "0x00487FF1",
+      "size": 46,
+      "sha256": "68d2841ffaea6903bd294aacc1ae39d170ece66bc3b98f89a3b386e2a2311fc3",
+      "purpose": "Clears the tracking bit and sends the owner the leave notification when enabled."
+    },
+    {
+      "name": "sendTextEntryHeldNotification_48801F",
+      "address": "0x0048801F",
+      "size": 28,
+      "sha256": "04d8d13cfa7b3f99311067333aac2a842869ae20a385de0ec0466efb38d4dca2",
+      "purpose": "Notifies the owner of the held event when mouse tracking is enabled."
+    },
+    {
+      "name": "returnTextEntryInputHandled_48803B",
+      "address": "0x0048803B",
+      "size": 10,
+      "sha256": "10293f4bcb643239178b423565356e5027317ad382f2b0953c7434e2933d40d4",
+      "purpose": "Returns one after restoring the input function's registers."
+    },
+    {
+      "name": "returnTextEntryInputUnhandled_488045",
+      "address": "0x00488045",
+      "size": 7,
+      "sha256": "4bce5fc01947287315ad8fcd34361205bd77bc64b9331d215fdfa2ef5c8f2a4d",
+      "purpose": "Returns zero for the unsupported event or key."
     },
     {
       "name": "deleteCommittedEntryUnit_487E38",
@@ -29149,11 +29240,53 @@
       "purpose": "Gates shared shell activations during slides, routes Options and Back or Quit, and requests the click sound after the action before returning zero"
     },
     {
-      "name": "nox_xxx_wndListboxProcWithoutData10_4A28E0",
+      "name": "handleSingleSelectionListBoxInput_4A28E0",
       "address": "0x004A28E0",
-      "size": 1072,
-      "sha256": "3bed9c2700c0a7c6f0900dfccc1c709809db12c7c91bb1624e75807a38e076b7",
+      "size": 791,
+      "sha256": "ae2087d9b685b421422f65a4cf625af45c3b3db0bccd185c99625c249d903038",
       "purpose": "Single-selection listbox callback with mouse and keyboard tables. The registered entry uses the scalar selection even when the data mode word changes. The arrow and activation keys use exact press and release words."
+    },
+    {
+      "name": "advanceSingleListBoxSelection_4A2961",
+      "address": "0x004A2961",
+      "size": 24,
+      "sha256": "130b96a02f55e3eb16a05c7603384236532950650fedb0ca36b56c939683ed59",
+      "purpose": "Shares the advance path between the Down key and the corresponding wheel event. Selects row zero when nothing is selected."
+    },
+    {
+      "name": "handleSingleListBoxUpKey_4A2979",
+      "address": "0x004A2979",
+      "size": 11,
+      "sha256": "f583c5ce09be1b574556ed3056d5f0e0ee56714c92e270c6e0ccc7aa2c49d46a",
+      "purpose": "Requires key transition word two before the same selection path as the corresponding wheel event."
+    },
+    {
+      "name": "retreatSingleListBoxSelection_4A2984",
+      "address": "0x004A2984",
+      "size": 24,
+      "sha256": "7a5ec74aeb483f38926380c0a9ac243b9de04cd913ec424c7236f1c453ac2582",
+      "purpose": "Shares the retreat path between the Up key and the corresponding wheel event. Selects row zero when nothing is selected."
+    },
+    {
+      "name": "handleSingleListBoxLeftKey_4A29BA",
+      "address": "0x004A29BA",
+      "size": 30,
+      "sha256": "d768c539ede3f5adffe6d3669182d8ff305a179b5cc397aaa7bb404106c39aa0",
+      "purpose": "Calls the original left navigation hook on transition word two and consumes the key."
+    },
+    {
+      "name": "returnSingleListBoxInputHandled_4A2BE6",
+      "address": "0x004A2BE6",
+      "size": 10,
+      "sha256": "10293f4bcb643239178b423565356e5027317ad382f2b0953c7434e2933d40d4",
+      "purpose": "Returns one after restoring the input function's registers."
+    },
+    {
+      "name": "returnSingleListBoxInputUnhandled_4A2BF0",
+      "address": "0x004A2BF0",
+      "size": 7,
+      "sha256": "4bce5fc01947287315ad8fcd34361205bd77bc64b9331d215fdfa2ef5c8f2a4d",
+      "purpose": "Returns zero for the unsupported message or key."
     },
     {
       "name": "dispatchSingleListBoxKey_4A290A",
@@ -30752,9 +30885,65 @@
     {
       "name": "handleHorizontalSliderInput_4B4860",
       "address": "0x004B4860",
-      "size": 832,
-      "sha256": "cb2153e2b092fb65f3003b50ce6d7acd0d11dc1b2f179e69790387cd94496e4a",
+      "size": 560,
+      "sha256": "a081c7529a85671cf9388789f209bcdb0ab05364e148605b98ce4c27991a629b",
       "purpose": "Handles horizontal input using the event and key tables. Its direction comes from the installed callback even when the draw style changes. Scene pointers stay native-width in Go. PE32 file offset 0x0B4860."
+    },
+    {
+      "name": "clearHorizontalSliderMouseTracking_4B48C2",
+      "address": "0x004B48C2",
+      "size": 51,
+      "sha256": "6b4d85e4c24c30a0121fabd608fd5362c0714422ba50b1c6db5fe7f6d861f9bf",
+      "purpose": "Restores the idle background and notifies the owner of mouse leave if tracking is enabled."
+    },
+    {
+      "name": "sendHorizontalSliderHeld_4B48F5",
+      "address": "0x004B48F5",
+      "size": 41,
+      "sha256": "1cf371dd175ac5a697538fc44668c21a8e59dd3194e120fc73117564909b694a",
+      "purpose": "Sends the slider's held notification to its owner if tracking is enabled."
+    },
+    {
+      "name": "decreaseHorizontalSliderOnRight_4B499D",
+      "address": "0x004B499D",
+      "size": 97,
+      "sha256": "cebb4d5bc86ef9774172089c6ccbf37c39d171ca1e31ff99450172aa37c83ebf",
+      "purpose": "Subtracts two on Right when permitted, notifies the owner and recomputes the thumb X from the current slider fields."
+    },
+    {
+      "name": "increaseHorizontalSliderOnLeft_4B49FE",
+      "address": "0x004B49FE",
+      "size": 90,
+      "sha256": "f77e8710b09cae4384f66d00209376fd89a5dee84a9afcfa854ed2e04fd30828",
+      "purpose": "Adds two on Left when permitted, notifies the owner and recomputes the thumb X from the current slider fields."
+    },
+    {
+      "name": "handleHorizontalSliderTabDown_4B4A58",
+      "address": "0x004B4A58",
+      "size": 25,
+      "sha256": "816d7ae6ca58a9f8d6c4c3a7a816efbbc750afe2e95a7a4172481416735f8827",
+      "purpose": "Calls the original navigation hook on Tab or Down on key press."
+    },
+    {
+      "name": "handleHorizontalSliderUp_4B4A71",
+      "address": "0x004B4A71",
+      "size": 16,
+      "sha256": "819d4eef6527e25ee3e8b81e67eb670f1f26a230c0db34f3422d068c00134c17",
+      "purpose": "Calls the other original navigation hook on Up on key press."
+    },
+    {
+      "name": "returnHorizontalSliderInputHandled_4B4A81",
+      "address": "0x004B4A81",
+      "size": 9,
+      "sha256": "ad15259af72871d576fa373152dc9b7caeb158262ee0805221c050331e26d3b6",
+      "purpose": "Returns one for a consumed horizontal slider input."
+    },
+    {
+      "name": "returnHorizontalSliderInputUnhandled_4B4A8A",
+      "address": "0x004B4A8A",
+      "size": 6,
+      "sha256": "e0606c6058578bee6018ec16f7461dd067597773e0df240c73df3560b9cf0c7e",
+      "purpose": "Returns zero for an unsupported horizontal slider input."
     },
     {
       "name": "handleHorizontalSliderMouseTracking_4B4889",
@@ -30778,11 +30967,67 @@
       "purpose": "Consumes arrow and Tab states, increments on key 203, decrements on key 205, and positions the thumb after the owner sees the new value. PE32 file offset 0x0B497C."
     },
     {
-      "name": "nox_xxx_wndScrollBoxDraw_4B4BA0_vertical_slider_event_cluster",
+      "name": "handleVerticalSliderInput_4B4BA0",
       "address": "0x004B4BA0",
-      "size": 832,
-      "sha256": "8e4c00d41a173f212df4afccd34604b63af2bc01ef84b8ec01c07acfac3abeb4",
+      "size": 559,
+      "sha256": "cc956a42c426ec7e0c80ca12aa396f8a85ab099011111b1baaa11be759c9fd5b",
       "purpose": "Handles vertical input using the event and key tables. Its direction comes from the installed callback even when the draw style changes. Scene pointers stay native-width in Go. PE32 file offset 0x0B4BA0."
+    },
+    {
+      "name": "clearVerticalSliderMouseTracking_4B4C02",
+      "address": "0x004B4C02",
+      "size": 51,
+      "sha256": "ce78f2d0d28d979bd784be098122f7c1effded28fe9b7ac668e39d88aa5c9a59",
+      "purpose": "Restores the idle background and notifies the owner of mouse leave if tracking is enabled."
+    },
+    {
+      "name": "sendVerticalSliderHeld_4B4C35",
+      "address": "0x004B4C35",
+      "size": 41,
+      "sha256": "1d5b0ec3adbf04fe036ef4eafee1a839d520a94be6bf88d27ad86c97e1e2bd41",
+      "purpose": "Sends the slider's held notification to its owner if tracking is enabled."
+    },
+    {
+      "name": "increaseVerticalSliderOnUp_4B4CDA",
+      "address": "0x004B4CDA",
+      "size": 99,
+      "sha256": "36e2991bda6ee815c884194bf5fc92509b3f8440aa354648cb31a64c4eab6ffc",
+      "purpose": "Adds two on Up when permitted, notifies the owner and computes thumb Y from the remaining range."
+    },
+    {
+      "name": "decreaseVerticalSliderOnDown_4B4D3D",
+      "address": "0x004B4D3D",
+      "size": 90,
+      "sha256": "365a0a9d3aff71e9123bf08c4da73683a7da0888955c6eabcefe58efe8912578",
+      "purpose": "Subtracts two on Down when permitted, notifies the owner and computes thumb Y from the remaining range."
+    },
+    {
+      "name": "handleVerticalSliderTabRight_4B4D97",
+      "address": "0x004B4D97",
+      "size": 25,
+      "sha256": "fd7bf976abc7ef9ee629878acd15dc7a77773c57b5c5f4abbc8f0754705a238c",
+      "purpose": "Calls the original navigation hook on Tab or Right on key press."
+    },
+    {
+      "name": "handleVerticalSliderLeft_4B4DB0",
+      "address": "0x004B4DB0",
+      "size": 16,
+      "sha256": "6ad5eb38cbc7a929a2293fc917f459261615c5a159ed621c0896fa4d3d27b47b",
+      "purpose": "Calls the other original navigation hook on Left on key press."
+    },
+    {
+      "name": "returnVerticalSliderInputHandled_4B4DC0",
+      "address": "0x004B4DC0",
+      "size": 9,
+      "sha256": "ad15259af72871d576fa373152dc9b7caeb158262ee0805221c050331e26d3b6",
+      "purpose": "Returns one for a consumed vertical slider input."
+    },
+    {
+      "name": "returnVerticalSliderInputUnhandled_4B4DC9",
+      "address": "0x004B4DC9",
+      "size": 6,
+      "sha256": "e0606c6058578bee6018ec16f7461dd067597773e0df240c73df3560b9cf0c7e",
+      "purpose": "Returns zero for an unsupported vertical slider input."
     },
     {
       "name": "handleVerticalSliderMouseTracking_4B4BC9",
@@ -31474,9 +31719,100 @@
     {
       "name": "handleServerPerformanceEvent_4BE330",
       "address": "0x004BE330",
-      "size": 721,
-      "sha256": "1c7f8c15e7559a4981ca47dedc2cfccb9546727c22cc5922825fed832667cf27",
-      "purpose": "Handles focus and Return edits, radio and checkbox activation, slider updates and modal close. Includes both control dispatch tables."
+      "size": 658,
+      "sha256": "bbbc4913b3eac82d20748aa03486b1eed46440f412ec43afebdd25008dba4219",
+      "purpose": "Handles focus and Return edits, radio and checkbox activation, slider updates and modal close. PE32 file offset 0x0BE330."
+    },
+    {
+      "name": "commitServerLatencyDelayOnBlur_4BE35C",
+      "address": "0x004BE35C",
+      "size": 138,
+      "sha256": "ee5863c10b0680b5e96932182fe7cb4975ab62c003f4770c01e24026e5c374e2",
+      "purpose": "Locates the field and, on focus loss, parses and stores a nonnegative latency delay for control 2110."
+    },
+    {
+      "name": "dispatchServerPerformanceButton_4BE3E6",
+      "address": "0x004BE3E6",
+      "size": 57,
+      "sha256": "609463a12f213a190ebbbe488837321ccabcca604ef710fb74a94132b06e750d",
+      "purpose": "Looks up the control ID, plays the activation sound and routes its bounded value to the control selector."
+    },
+    {
+      "name": "closeServerPerformanceOnDone_4BE41F",
+      "address": "0x004BE41F",
+      "size": 14,
+      "sha256": "f6e5d14a1a7b26832db432b5045bd35951f2ff65767a642e3a2c201436824d89",
+      "purpose": "Closes the performance window and returns one."
+    },
+    {
+      "name": "toggleServerPlayerSkeletons_4BE42D",
+      "address": "0x004BE42D",
+      "size": 23,
+      "sha256": "a4d90bee662c87bbcbff1ecb2a92a14cfbd1f5c99648894f6d9360da153a3b7c",
+      "purpose": "Toggles bit zero in the published player skeleton setting."
+    },
+    {
+      "name": "toggleServerBroadcastGestures_4BE444",
+      "address": "0x004BE444",
+      "size": 23,
+      "sha256": "191464565cf700b53512cc1beac3d54cdfd9783be4c65cd2798db80cc6feddd1",
+      "purpose": "Toggles bit zero in the published broadcast gestures setting."
+    },
+    {
+      "name": "disableServerLatencyCompensation_4BE45B",
+      "address": "0x004BE45B",
+      "size": 58,
+      "sha256": "331617966e077150a1b31ad20374eda8bf0af1b41c8a3bc7bf2e1b9080d359b1",
+      "purpose": "Disables the delay input, sets mode zero and marks the change for publishing."
+    },
+    {
+      "name": "setServerMinimumLatencyCompensation_4BE495",
+      "address": "0x004BE495",
+      "size": 57,
+      "sha256": "842f7eae5f2ff24ac3527ed433d8418a8b736df3fc025f0df7dd6e3571cfc05a",
+      "purpose": "Disables the delay input, sets mode one and marks the change for publishing."
+    },
+    {
+      "name": "setServerAverageLatencyCompensation_4BE4CE",
+      "address": "0x004BE4CE",
+      "size": 58,
+      "sha256": "ee9f0af705f1eda809f49f25655b692d749af52dbbf95271a3eee56788bde8b9",
+      "purpose": "Disables the delay input, sets mode two and marks the change for publishing."
+    },
+    {
+      "name": "setServerFixedLatencyCompensation_4BE508",
+      "address": "0x004BE508",
+      "size": 58,
+      "sha256": "281f1844457f84e9231b613b25166b7ae3e691049f52a7886685a1fc488f85df",
+      "purpose": "Enables the delay input, sets mode three and marks the change for publishing."
+    },
+    {
+      "name": "dispatchServerPerformanceValueChange_4BE542",
+      "address": "0x004BE542",
+      "size": 12,
+      "sha256": "170c1f42a6e0bd770c792b649a7fadf0e55324cada11585bf307726d1686733f",
+      "purpose": "Routes the slider change and entry commit events."
+    },
+    {
+      "name": "commitServerLatencyDelayOnEnter_4BE54E",
+      "address": "0x004BE54E",
+      "size": 88,
+      "sha256": "6662bf27ddf85bddfdf5feae27976cd8fd76efeffbf874bcf291736dc13b2c04",
+      "purpose": "Reads the event's entry contents, clamps a negative delay to zero and writes control 2110's value."
+    },
+    {
+      "name": "setServerAudioFalloffFromSlider_4BE5A6",
+      "address": "0x004BE5A6",
+      "size": 19,
+      "sha256": "f36122afe1107cc20339cfef27ea42ec04dc1b02bdf03255f5d7461684d62836",
+      "purpose": "Refreshes the audio threshold label and sets the engine fadeout threshold."
+    },
+    {
+      "name": "returnServerPerformanceEventHandled_4BE5B9",
+      "address": "0x004BE5B9",
+      "size": 9,
+      "sha256": "ad15259af72871d576fa373152dc9b7caeb158262ee0805221c050331e26d3b6",
+      "purpose": "Returns one on the common completion path."
     },
     {
       "name": "selectImageAnimationFrame_4BE640",
@@ -106014,6 +106350,238 @@
       "size": 44,
       "sha256": "c2972d0bf652811551d022729e87ba15ea7a2fb233fd888ddafe25d07efe493f",
       "purpose": "Eleven checked wall-direction destinations in the minimap geometry renderer.",
+      "executable_section": true
+    },
+    {
+      "name": "singleListBoxEventDestinations_4A2BF8",
+      "address": "0x004A2BF8",
+      "size": 32,
+      "sha256": "3f0033a366bf96f1bb1169750ba620e249d8b67d72e71c93f938068c7b87aca0",
+      "purpose": "Original branch destination addresses indexed by the adjacent 17-byte selector.",
+      "executable_section": true
+    },
+    {
+      "name": "singleListBoxEventSelectors_4A2C18",
+      "address": "0x004A2C18",
+      "size": 17,
+      "sha256": "196135b95a58c8986daaca3be1ed962fb3c437eb68996ac8e8adaee2bfc41fef",
+      "purpose": "Original unsigned input range 0x5 through 0x15 mapped to indices in the destination table.",
+      "executable_section": true
+    },
+    {
+      "name": "singleListBoxKeyDestinations_4A2C2C",
+      "address": "0x004A2C2C",
+      "size": 24,
+      "sha256": "394b2ed308cb9abeb04be5e098a31a7af3ebe2b7ae83b2b03c80d9dada7bc8cf",
+      "purpose": "Original branch destination addresses indexed by the adjacent 194-byte selector.",
+      "executable_section": true
+    },
+    {
+      "name": "singleListBoxKeySelectors_4A2C44",
+      "address": "0x004A2C44",
+      "size": 194,
+      "sha256": "f8712536237e68125b7826de59e46342243729eed40f2fec813fc1454148daaa",
+      "purpose": "Original unsigned input range 0xf through 0xd0 mapped to indices in the destination table.",
+      "executable_section": true
+    },
+    {
+      "name": "singleListBoxDispatchAlignment_4A2BF7",
+      "address": "0x004A2BF7",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "singleListBoxDispatchAlignment_4A2C29",
+      "address": "0x004A2C29",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "singleListBoxTrailingAlignment_4A2D06",
+      "address": "0x004A2D06",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "textEntryEventDestinations_48804C",
+      "address": "0x0048804C",
+      "size": 24,
+      "sha256": "f23d990722347fe3ba39b48989bd577c6dc41963839f30de625c1a32d67d7392",
+      "purpose": "Original branch destination addresses indexed by the adjacent 15-byte selector.",
+      "executable_section": true
+    },
+    {
+      "name": "textEntryEventSelectors_488064",
+      "address": "0x00488064",
+      "size": 15,
+      "sha256": "38e60d932a26c4c7ca93a04f9a12444420eba535a60d0ee1139d3690cfe599e1",
+      "purpose": "Original unsigned input range 0x7 through 0x15 mapped to indices in the destination table.",
+      "executable_section": true
+    },
+    {
+      "name": "textEntryKeyDestinations_488074",
+      "address": "0x00488074",
+      "size": 24,
+      "sha256": "01f9cfdfdfef707feb69057964f031441a1825d3b41587fcb956fbfd565e8ecf",
+      "purpose": "Original branch destination addresses indexed by the adjacent 211-byte selector.",
+      "executable_section": true
+    },
+    {
+      "name": "textEntryKeySelectors_48808C",
+      "address": "0x0048808C",
+      "size": 211,
+      "sha256": "e7649c349e5e54d038efd467a26b71c6a681a8256395bd2ed76353f23ca1b790",
+      "purpose": "Original unsigned input range 0x1 through 0xd3 mapped to indices in the destination table.",
+      "executable_section": true
+    },
+    {
+      "name": "textEntryDispatchAlignment_488073",
+      "address": "0x00488073",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "textEntryTrailingAlignment_48815F",
+      "address": "0x0048815F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "horizontalSliderEventDestinations_4B4A90",
+      "address": "0x004B4A90",
+      "size": 28,
+      "sha256": "3b915f2f3bb276234d1d9bcbbfe941047f6f460dbeb827df58cf38fbca0a03e6",
+      "purpose": "Original branch destination addresses indexed by the adjacent 17-byte selector.",
+      "executable_section": true
+    },
+    {
+      "name": "horizontalSliderEventSelectors_4B4AAC",
+      "address": "0x004B4AAC",
+      "size": 17,
+      "sha256": "d5469dbba55007d03604e99493ec322cf4ca52fcff6684d24c9bb32f8e4342b3",
+      "purpose": "Original unsigned input range 0x5 through 0x15 mapped to indices in the destination table.",
+      "executable_section": true
+    },
+    {
+      "name": "horizontalSliderKeyDestinations_4B4AC0",
+      "address": "0x004B4AC0",
+      "size": 20,
+      "sha256": "8b318a16012ec3657e6bcdf983a4208045ce8100bb07adfa969d695dea0f8e9c",
+      "purpose": "Original branch destination addresses indexed by the adjacent 194-byte selector.",
+      "executable_section": true
+    },
+    {
+      "name": "horizontalSliderKeySelectors_4B4AD4",
+      "address": "0x004B4AD4",
+      "size": 194,
+      "sha256": "85c6ca72f52706547e2829edba55cc4fd89118609969460db0dec755f5d1d061",
+      "purpose": "Original unsigned input range 0xf through 0xd0 mapped to indices in the destination table.",
+      "executable_section": true
+    },
+    {
+      "name": "horizontalSliderDispatchAlignment_4B4ABD",
+      "address": "0x004B4ABD",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "horizontalSliderTrailingAlignment_4B4B96",
+      "address": "0x004B4B96",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "verticalSliderEventDestinations_4B4DD0",
+      "address": "0x004B4DD0",
+      "size": 28,
+      "sha256": "9729999e26ac545535f1e07a8bf620540d603da0f897a8d8d1f311aa0acffa8b",
+      "purpose": "Original branch destination addresses indexed by the adjacent 17-byte selector.",
+      "executable_section": true
+    },
+    {
+      "name": "verticalSliderEventSelectors_4B4DEC",
+      "address": "0x004B4DEC",
+      "size": 17,
+      "sha256": "d5469dbba55007d03604e99493ec322cf4ca52fcff6684d24c9bb32f8e4342b3",
+      "purpose": "Original unsigned input range 0x5 through 0x15 mapped to indices in the destination table.",
+      "executable_section": true
+    },
+    {
+      "name": "verticalSliderKeyDestinations_4B4E00",
+      "address": "0x004B4E00",
+      "size": 20,
+      "sha256": "4237ffa00fbbdc5b2814c665d17b061da7d2b3784dc359ae908d760602c9cc7d",
+      "purpose": "Original branch destination addresses indexed by the adjacent 194-byte selector.",
+      "executable_section": true
+    },
+    {
+      "name": "verticalSliderKeySelectors_4B4E14",
+      "address": "0x004B4E14",
+      "size": 194,
+      "sha256": "29fda86d91673e8ac9c7bd3267361d9831954f8300895a611ff09bbb393f5762",
+      "purpose": "Original unsigned input range 0xf through 0xd0 mapped to indices in the destination table.",
+      "executable_section": true
+    },
+    {
+      "name": "verticalSliderDispatchAlignment_4B4DCF",
+      "address": "0x004B4DCF",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "verticalSliderDispatchAlignment_4B4DFD",
+      "address": "0x004B4DFD",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "verticalSliderTrailingAlignment_4B4ED6",
+      "address": "0x004B4ED6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "serverPerformanceControlDestinations_4BE5C4",
+      "address": "0x004BE5C4",
+      "size": 32,
+      "sha256": "9b01c37611df22e50cab395b6ceb4da873612b0ebbe1a33a6d5f5744e2231447",
+      "purpose": "Original branch destination addresses indexed by the adjacent 29-byte selector.",
+      "executable_section": true
+    },
+    {
+      "name": "serverPerformanceControlSelectors_4BE5E4",
+      "address": "0x004BE5E4",
+      "size": 29,
+      "sha256": "1b0920fbeb6f32816987da120856c8805de078658b2915f55f7c2014ca89c187",
+      "purpose": "Original unsigned input range 0x836 through 0x852 mapped to indices in the destination table.",
+      "executable_section": true
+    },
+    {
+      "name": "serverPerformanceDispatchAlignment_4BE5C2",
+      "address": "0x004BE5C2",
+      "size": 2,
+      "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
       "executable_section": true
     }
   ],

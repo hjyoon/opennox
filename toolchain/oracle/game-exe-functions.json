@@ -9686,13 +9686,6 @@
       "purpose": "select a color pair by particle kind, allocate or recycle the tail, initialize fixed-point motion, shape, and draw callback state, then link the particle"
     },
     {
-      "name": "nox_client_newScreenParticle_431540_jump_table",
-      "address": "0x00431660",
-      "size": 20,
-      "sha256": "fe0400f035fb71ca704e20b7bd02bd9462b667f486ea297cd50b5ee5066cfcc2",
-      "purpose": "the exact five-entry absolute case-destination table used to select the screen-particle color pair"
-    },
-    {
       "name": "nox_client_newScreenParticle_431540_padding",
       "address": "0x00431674",
       "size": 12,
@@ -11451,13 +11444,6 @@
       "purpose": "Finds a glyph or question mark, counts spacing, and backs up to the last space or to the overflowing glyph when wrapping. PE32 file offset 0x03F8EC."
     },
     {
-      "name": "wrappedMeasurementControlTable_43F9B8",
-      "address": "0x0043F9B8",
-      "size": 40,
-      "sha256": "6ad326bc71dfc909d6e37c9c682d4c3ff798771c6d5fb213115bd220805a6e9b",
-      "purpose": "Embedded branch addresses and byte selectors for measurement tabs, line breaks, spaces and glyphs. PE32 file offset 0x03F9B8."
-    },
-    {
       "name": "FindFittingTextPrefixUTF16_43F9E0",
       "address": "0x0043F9E0",
       "size": 157,
@@ -11499,13 +11485,6 @@
       "size": 38,
       "sha256": "08210bdd02f86f3d7245595e8a608136bd373a5ff904905e915ea8ff54906fe5",
       "purpose": "Moves the hard wrap draw boundary one WCHAR back and paints the preceding range in two-byte units. PE32 file offset 0x03FC29."
-    },
-    {
-      "name": "wrappedDrawingControlTable_43FCD0",
-      "address": "0x0043FCD0",
-      "size": 40,
-      "sha256": "fb4035b3bbe855ded95199338620d6c5bfeccd0994a7c27583111b28ca17c7c9",
-      "purpose": "Embedded branch addresses and byte selectors for drawing tabs, line breaks, spaces and glyphs. PE32 file offset 0x03FCD0."
     },
     {
       "name": "drawHighlightedWrappedText_43FD00",
@@ -13598,13 +13577,6 @@
       "size": 269,
       "sha256": "e36df5dd7cfb77d41d4c10401b925801ec2954b6becfabfa9f90ea69779c9f27",
       "purpose": "Finds the first DRAW registration matching the callback and releases its data according to the registered ownership kind."
-    },
-    {
-      "name": "freeDrawDataJumpTable_44C760",
-      "address": "0x0044C760",
-      "size": 28,
-      "sha256": "ef51dcaca8f3d8e821ec580f304a66f16408505cbd6c8f21c0617e0a89b5da10",
-      "purpose": "Seven PE32 cleanup destinations for DRAW data kinds 2 through 8."
     },
     {
       "name": "freeDirectionalFrames_44C780",
@@ -28749,20 +28721,6 @@
       "purpose": "Append the drawable at 00712988 and increment the transient count at 00712C88. PE32 file offset 0x09C10B."
     },
     {
-      "name": "transientRayDispatchTable_49C128",
-      "address": "0x0049C128",
-      "size": 32,
-      "sha256": "4dc0e8d46f467d7ed2e92257159a4dd829ada7660593fa01b0d927546d9fddc6",
-      "purpose": "Eight absolute PE32 jump targets for the transient ray packet opcodes. PE32 file offset 0x09C128."
-    },
-    {
-      "name": "transientRayOpcodeSelectors_49C148",
-      "address": "0x0049C148",
-      "size": 21,
-      "sha256": "21d50e976fe5e41c4e8ccaea2d3d070f51fc728aa3766c1c14f8727eb1c2b256",
-      "purpose": "Twenty-one byte selectors indexed by the packet opcode minus 125. PE32 file offset 0x09C148."
-    },
-    {
       "name": "duration_ray_create_49C160",
       "address": "0x0049C160",
       "size": 565,
@@ -28803,20 +28761,6 @@
       "size": 34,
       "sha256": "acb037953f2a222f60e7e1f6a7243d03ee5e4973b9dec1739b23b6daa0ed816e",
       "purpose": "Scan the duration list at 00712B08 from slot zero for the first empty slot and store the drawable there when available. PE32 file offset 0x09C36E."
-    },
-    {
-      "name": "duration_ray_jump_table_49C398",
-      "address": "0x0049C398",
-      "size": 36,
-      "sha256": "7749a6f182d5fa3d1e70e6e142432f5a4ce3204e611fb8dec0b00e711b8958bb",
-      "purpose": "the exact original nine-entry duration-ray switch jump table"
-    },
-    {
-      "name": "duration_ray_selectors_49C3BC",
-      "address": "0x0049C3BC",
-      "size": 140,
-      "sha256": "2f15ce672ed65cb1651fe1c0611fe44fd12b191c0b910e2338fa4630646221cc",
-      "purpose": "the exact original duration-ray selector dispatch including CharmRay at selector 2"
     },
     {
       "name": "removeDurationRay_49C450",
@@ -31429,13 +31373,6 @@
       "purpose": "Resolves the direction before the owner, scans whole cells using inclusive plus or minus 10 bounds and creates the cached shield sprite for the original network code. PE32 file offset 0x0B8090."
     },
     {
-      "name": "client_shield_direction_jump_table_4B81B0",
-      "address": "0x004B81B0",
-      "size": 36,
-      "sha256": "8e760ebd877ebb4c27374bd31c9a422437f92bf68b60bba9dd678bcdd88c334d",
-      "purpose": "Nine executable-section table entries selecting the eight shield direction names and the center branch. PE32 file offset 0x0B81B0."
-    },
-    {
       "name": "client_shield_match_cell_4B81E0",
       "address": "0x004B81E0",
       "size": 59,
@@ -32079,13 +32016,6 @@
       "size": 3,
       "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
       "purpose": "the exact three-byte LEA alignment instruction before the item-amount control jump table"
-    },
-    {
-      "name": "handleItemAmountButton_4C01C0_jump_table_4C03C8",
-      "address": "0x004C03C8",
-      "size": 20,
-      "sha256": "3cc8b54b904f9dd7d03d32b6455ff2bada6cde6a3d2981bf2d27671bbd1338f9",
-      "purpose": "the exact five-entry PE32 absolute jump table for item-amount control IDs 3602 through 3606"
     },
     {
       "name": "handleItemAmountButton_4C01C0_padding_4C03DC",
@@ -39780,13 +39710,6 @@
       "purpose": "query one exact object synchronization-data key using type defaults, object fields, class masks, and the original x87 ordered-nonzero height contract"
     },
     {
-      "name": "nox_xxx_objectHasSyncData_4E4C90_dispatch_tables",
-      "address": "0x004E4D90",
-      "size": 40,
-      "sha256": "145ecc2ad9fb5bb3ff3fe064547e2ab3089a904c103ab550f22cfd211b0d2b6a",
-      "purpose": "six absolute jump targets and sixteen selector bytes used by the 0x1 through 0x10 synchronization-key dispatch"
-    },
-    {
       "name": "seedLegacyRandom_4E4DC0",
       "address": "0x004E4DC0",
       "size": 12,
@@ -43007,13 +42930,6 @@
       "purpose": "the exact one NOP byte aligning MonsterGeneratorInit's four-entry absolute balance-key jump table"
     },
     {
-      "name": "nox_xxx_unitInitGenerator_4F0590_jump_table",
-      "address": "0x004F0618",
-      "size": 16,
-      "sha256": "4ef788cdcfb7dfff1722e0c116e9b0ffa5c0bff93a6f4ea2091450d2b1d2bedd",
-      "purpose": "the exact four absolute case destinations selecting high, normal, low, and singular MonsterGenerator balance keys"
-    },
-    {
       "name": "nox_xxx_unitInitGenerator_4F0590_padding",
       "address": "0x004F0628",
       "size": 8,
@@ -43061,27 +42977,6 @@
       "size": 2,
       "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
       "purpose": "the exact two-byte MOV EDI,EDI alignment sequence between reward-marker activation code and its first absolute jump table"
-    },
-    {
-      "name": "nox_server_rewardgen_activateMarker_4F0720_chance_jump_table",
-      "address": "0x004F093C",
-      "size": 16,
-      "sha256": "161701e512b01f77292c3e53244a5eedcac5cbc4260e10ed76d55ca23edab71e",
-      "purpose": "the exact four absolute case destinations for chance modes one through four and their inclusive RNG thresholds 75, 50, 25, and 5"
-    },
-    {
-      "name": "nox_server_rewardgen_activateMarker_4F0720_reward_jump_table",
-      "address": "0x004F094C",
-      "size": 36,
-      "sha256": "d07f69540016a1be1a5c7f9809802356942f0247d86da7be396ae588da76a1f1",
-      "purpose": "the exact nine absolute dispatch destinations for reward category selectors zero through eight, including the default gem destination"
-    },
-    {
-      "name": "nox_server_rewardgen_activateMarker_4F0720_reward_selector_table",
-      "address": "0x004F0970",
-      "size": 128,
-      "sha256": "19275ba87c3b118a3b7619fcc5ee0d8b7f2103b05338ed1de25f6317842454f1",
-      "purpose": "the exact 128-byte selector table that maps weighted one-hot reward bits to the nine-entry absolute reward dispatch table before the next routine at 004F09F0"
     },
     {
       "name": "nox_xxx_rewardSpellBook_4F09F0",
@@ -43175,20 +43070,6 @@
       "purpose": "the exact reward armor creator suffix after its shared selector call, covering live object selection, object creation, modifier-count and category selection, availability promotion, four ordered modifier selections, duplicate-group suppression, attribute application, and return"
     },
     {
-      "name": "nox_xxx_rewardMakeArmor_4F0E80_modifier_count_jump_table",
-      "address": "0x004F14AC",
-      "size": 24,
-      "sha256": "f941e20265428013eb391654e9e48d252191584c9b3d788571858803baab928d",
-      "purpose": "the exact six-entry absolute jump table used after one-hot stage-slot selection to choose the modifier-count RNG range or return the unmodified armor"
-    },
-    {
-      "name": "nox_xxx_rewardMakeArmor_4F0E80_slot_selector_table",
-      "address": "0x004F14C4",
-      "size": 16,
-      "sha256": "1896a8879efc413a12d157ed3421a616ad16a0341d983f8cbd68525789d3a95c",
-      "purpose": "the exact sixteen-byte selector mapping slot values one through sixteen to the six-entry reward armor modifier-count jump table"
-    },
-    {
       "name": "nox_xxx_rewardMakeArmor_4F0E80_padding",
       "address": "0x004F14D4",
       "size": 12,
@@ -43222,20 +43103,6 @@
       "size": 2,
       "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
       "purpose": "the exact two-byte MOV EDI,EDI alignment between reward weapon executable code and its modifier-count jump table"
-    },
-    {
-      "name": "nox_xxx_rewardMakeWeapon_4F14E0_modifier_count_jump_table",
-      "address": "0x004F1C14",
-      "size": 24,
-      "sha256": "062157ab5fd65fcb0a2afe1cb1992425892329551fd69ee4b8c3d57b347182ef",
-      "purpose": "the exact six-entry absolute jump table used after one-hot stage-slot selection to choose the modifier-count RNG range or return the unmodified weapon"
-    },
-    {
-      "name": "nox_xxx_rewardMakeWeapon_4F14E0_slot_selector_table",
-      "address": "0x004F1C2C",
-      "size": 16,
-      "sha256": "1896a8879efc413a12d157ed3421a616ad16a0341d983f8cbd68525789d3a95c",
-      "purpose": "the exact sixteen-byte selector mapping slot values one through sixteen to the six-entry reward weapon modifier-count jump table"
     },
     {
       "name": "nox_xxx_rewardMakeWeapon_4F14E0_padding",
@@ -46654,20 +46521,6 @@
       "purpose": "enforce KOTR, FlagBall, and CTF carrier restrictions, AntiMagic and enablement gates, and exact per-spell summon limits with original cache and helper-call ordering"
     },
     {
-      "name": "nox_xxx_checkPlrCantCastSpell_4FD150_jump_table",
-      "address": "0x004FD3C0",
-      "size": 24,
-      "sha256": "36b94d3104a4e2d1f337757d255fd377bb4c7f52b4da467adfa21bae24b67783",
-      "purpose": "six absolute branch targets used by the spell-ID limit dispatch in 004FD150"
-    },
-    {
-      "name": "nox_xxx_checkPlrCantCastSpell_4FD150_selector_table",
-      "address": "0x004FD3D8",
-      "size": 30,
-      "sha256": "970ef60d891ce23a786ee8eb294aa8b5421b975bf37ed20c54eed0a36022dc63",
-      "purpose": "the exact 30-byte selector table mapping spell IDs 29 through 58 onto the six summon-limit cases"
-    },
-    {
       "name": "nox_xxx_checkPlrCantCastSpell_4FD150_padding",
       "address": "0x004FD3F6",
       "size": 10,
@@ -47269,20 +47122,6 @@
       "size": 3,
       "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
       "purpose": "the exact three-byte LEA ECX,[ECX] alignment between duration-ray executable code and its absolute dispatch table"
-    },
-    {
-      "name": "nox_xxx_netStopRaySpell_4FEF90_jump_table",
-      "address": "0x004FF0D8",
-      "size": 32,
-      "sha256": "14dc08187eb2ef8cf1f4238238e041aaf5e3824736eb4d82d387d2be99a36ef9",
-      "purpose": "the exact eight-entry PE32 absolute dispatch table for ChainLightningBolt, Charm, DrainMana, Lightning, GreaterHeal, ChainLightning, Plasma, and default"
-    },
-    {
-      "name": "nox_xxx_netStopRaySpell_4FEF90_selector_table",
-      "address": "0x004FF0F8",
-      "size": 53,
-      "sha256": "a6c5b1a2c20dc2e3f621c2842dfce0746cf94facd6b6f14430ee6caeab014467",
-      "purpose": "the exact 53-byte selector mapping spell IDs 7 through 59 to the eight duration-ray dispatch slots"
     },
     {
       "name": "nox_xxx_netStopRaySpell_4FEF90_padding",
@@ -48268,13 +48107,6 @@
       "size": 1,
       "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
       "purpose": "the exact one-byte alignment NOP before the AVNT parser's eleven-entry absolute opcode jump table"
-    },
-    {
-      "name": "readAudioEventDefinition_502120_jump_table_5022EC",
-      "address": "0x005022EC",
-      "size": 44,
-      "sha256": "2b2e0af250b3def1db6f4dbe6fb5b1e23ec46c78433408ad46a111c2c2747c53",
-      "purpose": "the exact eleven-entry PE32 absolute jump table dispatching AVNT opcodes zero through ten"
     },
     {
       "name": "readAudioEventDefinition_502120_padding_502318",
@@ -53066,20 +52898,6 @@
       "direct_call_site": "0x005140F4"
     },
     {
-      "name": "scriptEffectArmPointers_514444",
-      "address": "0x00514444",
-      "size": 28,
-      "sha256": "8df19e639b232d7a09c8db29c2da087cc508445fe6a590126db708cb64197ef7",
-      "purpose": "Seven complete arm addresses used by the opcode selector table. PE32 file offset 0x114444."
-    },
-    {
-      "name": "scriptEffectOpcodeSelectors_514460",
-      "address": "0x00514460",
-      "size": 35,
-      "sha256": "b8798833f9eb8075a438b85a461460df63307e81a4433c9e798d568223d826b7",
-      "purpose": "One byte per opcode in the original range 0x81 through 0xA3, selecting one of seven arms. PE32 file offset 0x114460."
-    },
-    {
       "name": "setScriptObjectOwner_514490",
       "address": "0x00514490",
       "size": 43,
@@ -55108,13 +54926,6 @@
       "size": 1,
       "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
       "purpose": "the single NOP between Quest theme initialization and its embedded generator-selector jump table"
-    },
-    {
-      "name": "applyQuestTheme_51A1F0_generator_selector_table_51A4E4",
-      "address": "0x0051A4E4",
-      "size": 16,
-      "sha256": "7367219d94565af93ebb6f1fb150890e1a9eb6c81ca4ef2b4de5b6146cf48a73",
-      "purpose": "the exact four PE32 branch addresses selecting High, Normal, Low, and Singular generator balance keys"
     },
     {
       "name": "applyQuestTheme_51A1F0_padding_51A4F4",
@@ -60679,13 +60490,6 @@
       "size": 3,
       "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
       "purpose": "the exact three-byte alignment NOP preceding the action-to-animation absolute jump table"
-    },
-    {
-      "name": "nox_xxx_mobActionToAnimation_533790_dispatch_tables",
-      "address": "0x005338AC",
-      "size": 83,
-      "sha256": "8a2a0ca5a01271bc5571f25871a025fad421b8c38a9f02e4903bc1679415e5ac",
-      "purpose": "the exact thirteen absolute case destinations and 31 selector bytes mapping AI action IDs 7 through 37 to animation cases"
     },
     {
       "name": "nox_xxx_mobActionToAnimation_533790_padding",
@@ -67913,13 +67717,6 @@
       "purpose": "Pops the selector and reads the selected packed profile DWORD or zero-extended byte, returning zero for selectors above five. PE32 file offset 0x113FA0."
     },
     {
-      "name": "scriptCharacterProfileFieldTargets_514030",
-      "address": "0x00514030",
-      "size": 24,
-      "sha256": "a7d33636d8ef9ed02e571531834c2456cfd0f6e647bf3051ec3f21ad2f0111f6",
-      "purpose": "Six inline jump-table entries in the executable section for packed profile selectors zero through five. PE32 file offset 0x114030."
-    },
-    {
       "name": "turnScriptObjectTowardTarget_514050",
       "address": "0x00514050",
       "size": 91,
@@ -71411,20 +71208,6 @@
       "purpose": "Complete unchanged type predicate entered by original animation selector references:14840 unique contexts/15064 root calls per FPU profile. Actual WORD helper and predicates execute; only dictionary lookup declared. No supplied predicate/index/cache result."
     },
     {
-      "name": "original_animation_selector_native_root_jump_targets_533790",
-      "address": "0x005338AC",
-      "size": 52,
-      "sha256": "fad2b272bded7d15534e7ea3fa78ffc461e310d4279d332155095c3437772d5c",
-      "purpose": "Inline read-only jump/index TABLE in the executable .text section; a code-SECTION range, NOT a function or executed instruction range. All83 table bytes actually read and preserved by original14840-input references. Original animation selector jump/index table: all83 table bytes actually read across14840 unique inputs per profile and preserved unchanged."
-    },
-    {
-      "name": "original_animation_selector_native_root_action_index_533790",
-      "address": "0x005338E0",
-      "size": 31,
-      "sha256": "c2eac6fc5bd14d4c8bb5a132284f6e83bdd6fa4e76dfffc02383337ed8a7dee3",
-      "purpose": "Inline read-only jump/index TABLE in the executable .text section; a code-SECTION range, NOT a function or executed instruction range. All83 table bytes actually read and preserved by original14840-input references. Original animation selector jump/index table: all83 table bytes actually read across14840 unique inputs per profile and preserved unchanged."
-    },
-    {
       "name": "original_complete_NPC_action_animation_533D00",
       "address": "0x00533D00",
       "size": 361,
@@ -71486,13 +71269,6 @@
       "size": 400,
       "sha256": "8b990a74b1546611e9fa56608f562ec1e21b2de1a2ea4056ad449dd7ba16cc4d",
       "purpose": "AnimateDraw body at PE32 offset 0x0BBD60, including signed frame gates, random selection, pending sprite removal and the animation kind read after drawing."
-    },
-    {
-      "name": "animateDrawModeTargets_4BBEF0",
-      "address": "0x004BBEF0",
-      "size": 24,
-      "sha256": "4b97344a5b2e710e5e29f97de99eec3a5fb68dbd41e0e2767066000317d85a0e",
-      "purpose": "Six inline DWORD mode targets in the text section read from 004BBD7A. PE32 file offset 0x0BBEF0."
     },
     {
       "name": "drawConditionalAnimation_4BC930",
@@ -106893,6 +106669,742 @@
       "size": 72,
       "sha256": "7bf1f309e2c09bb1e59adf8c4171d855cb7da82c7d7f053af12007d244440a05",
       "purpose": "Eighteen jump addresses for the original damage amount and armor wear cases 0 through 17.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_40B155",
+      "address": "0x0040B155",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "receivedTransferKindDestinations_40B158",
+      "address": "0x0040B158",
+      "size": 16,
+      "sha256": "228f58ba67742f49673be615dd30b2176bff08fa7184ae8a174c5de3b7c82120",
+      "purpose": "Original 4 destination addresses for the received transfer kind branch at 0040AFAA.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_42E655",
+      "address": "0x0042E655",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "inputLatencyModeDestinations_42E658",
+      "address": "0x0042E658",
+      "size": 16,
+      "sha256": "190188a2c1039a6b38ec6a1cceddd19a1f7c959545cbe53da8c1e5772a41cba6",
+      "purpose": "Original 4 destination addresses for the input latency compensation mode branch at 0042E63D.",
+      "executable_section": true
+    },
+    {
+      "name": "screenParticlePaletteColorDestinations_431660",
+      "address": "0x00431660",
+      "size": 20,
+      "sha256": "fe0400f035fb71ca704e20b7bd02bd9462b667f486ea297cd50b5ee5066cfcc2",
+      "purpose": "Original 5 destination addresses for the screen-particle palette color branch at 0043155E.",
+      "executable_section": true
+    },
+    {
+      "name": "wrappedTextMeasurementControlDestinations_43F9B8",
+      "address": "0x0043F9B8",
+      "size": 16,
+      "sha256": "1ce362fe7069c936edc47ed206ebeabe1f001db79fba87dee1b3a780eb3792bc",
+      "purpose": "Original 4 destination addresses for the wrapped text measurement control branch at 0043F8A7.",
+      "executable_section": true
+    },
+    {
+      "name": "wrappedTextMeasurementControlSelectors_43F9C8",
+      "address": "0x0043F9C8",
+      "size": 24,
+      "sha256": "907b06a603edde8fe628e1a91db42a9b12d7b7baf145d74f88105c0f365b4cd6",
+      "purpose": "Original 24-byte selector for the wrapped text measurement control branch at 0043F8A7.",
+      "executable_section": true
+    },
+    {
+      "name": "wrappedTextDrawingControlDestinations_43FCD0",
+      "address": "0x0043FCD0",
+      "size": 16,
+      "sha256": "f97b1428b5f134f4c1cced03c8e9a8fffa88a076fde9dc48e5c00409e97c9ec8",
+      "purpose": "Original 4 destination addresses for the wrapped text drawing control branch at 0043FB6E.",
+      "executable_section": true
+    },
+    {
+      "name": "wrappedTextDrawingControlSelectors_43FCE0",
+      "address": "0x0043FCE0",
+      "size": 24,
+      "sha256": "907b06a603edde8fe628e1a91db42a9b12d7b7baf145d74f88105c0f365b4cd6",
+      "purpose": "Original 24-byte selector for the wrapped text drawing control branch at 0043FB6E.",
+      "executable_section": true
+    },
+    {
+      "name": "drawableDataReleaseKindDestinations_44C760",
+      "address": "0x0044C760",
+      "size": 28,
+      "sha256": "ef51dcaca8f3d8e821ec580f304a66f16408505cbd6c8f21c0617e0a89b5da10",
+      "purpose": "Original 7 destination addresses for the drawable data release kind branch at 0044C694.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_44D59E",
+      "address": "0x0044D59E",
+      "size": 2,
+      "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "dialogAudioUpdateStateDestinations_44D5A0",
+      "address": "0x0044D5A0",
+      "size": 20,
+      "sha256": "b91b57e634d214ff25a60b68f9b83b6fd0f7d99d4a4d8baecdbafd92dee3398a",
+      "purpose": "Original 5 destination addresses for the dialog audio update state branch at 0044D3C4.",
+      "executable_section": true
+    },
+    {
+      "name": "inventoryDurabilityDescriptionDestinations_463350",
+      "address": "0x00463350",
+      "size": 20,
+      "sha256": "dec82416cc88558bf8ec286e75adf56224b4fc5f3a41fe0333eab95cc707a411",
+      "purpose": "Original 5 destination addresses for the item durability description branch at 00462ADE.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_4745BB",
+      "address": "0x004745BB",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "wallSpriteDirectionDestinations_4745BC",
+      "address": "0x004745BC",
+      "size": 44,
+      "sha256": "3e4f57eeff38a3a1a5f753c817acbb9719951e6bdfd7d2b3e7416e67e1dbc0d7",
+      "purpose": "Original 11 destination addresses for the wall sprite direction branch at 00474058.",
+      "executable_section": true
+    },
+    {
+      "name": "wallDepthDirectionDestinations_476140",
+      "address": "0x00476140",
+      "size": 12,
+      "sha256": "0a69b8357cb6bb10b3dfa918e708cb51eea3d19b0cf6b802d1cae3aa88a9f528",
+      "purpose": "Original 3 destination addresses for the wall depth direction branch at 004760A5.",
+      "executable_section": true
+    },
+    {
+      "name": "wallDepthDirectionSelectors_47614C",
+      "address": "0x0047614C",
+      "size": 13,
+      "sha256": "4fdfa4e3159ff888f86bb84dd7a42906d1a1ef8ea5338ec2d2e9ca82f0158bbf",
+      "purpose": "Original 13-byte selector for the wall depth direction branch at 004760A5.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_488CD5",
+      "address": "0x00488CD5",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "entryCharacterEditingControlDestinations_488CD8",
+      "address": "0x00488CD8",
+      "size": 28,
+      "sha256": "27496a7aa3db30e557ac66fbff6091fe4d6074070bf84d9e10e621a1958cceeb",
+      "purpose": "Original 7 destination addresses for the entry character editing control branch at 00488C48.",
+      "executable_section": true
+    },
+    {
+      "name": "transientRayRoutingOpcodeDestinations_49C128",
+      "address": "0x0049C128",
+      "size": 32,
+      "sha256": "4dc0e8d46f467d7ed2e92257159a4dd829ada7660593fa01b0d927546d9fddc6",
+      "purpose": "Original 8 destination addresses for the transient ray routing opcode branch at 0049BEC9.",
+      "executable_section": true
+    },
+    {
+      "name": "transientRayRoutingOpcodeSelectors_49C148",
+      "address": "0x0049C148",
+      "size": 21,
+      "sha256": "21d50e976fe5e41c4e8ccaea2d3d070f51fc728aa3766c1c14f8727eb1c2b256",
+      "purpose": "Original 21-byte selector for the transient ray routing opcode branch at 0049BEC9.",
+      "executable_section": true
+    },
+    {
+      "name": "durationRayRoutingOpcodeDestinations_49C398",
+      "address": "0x0049C398",
+      "size": 36,
+      "sha256": "7749a6f182d5fa3d1e70e6e142432f5a4ce3204e611fb8dec0b00e711b8958bb",
+      "purpose": "Original 9 destination addresses for the duration ray routing opcode branch at 0049C2EE.",
+      "executable_section": true
+    },
+    {
+      "name": "durationRayRoutingOpcodeSelectors_49C3BC",
+      "address": "0x0049C3BC",
+      "size": 140,
+      "sha256": "2f15ce672ed65cb1651fe1c0611fe44fd12b191c0b910e2338fa4630646221cc",
+      "purpose": "Original 140-byte selector for the duration ray routing opcode branch at 0049C2EE.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_4A0265",
+      "address": "0x004A0265",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "noxWorldResultInsertionOrderDestinations_4A0268",
+      "address": "0x004A0268",
+      "size": 40,
+      "sha256": "4597cf4df4bc172566b8c1fbcf4e170d8ded25d744e4c0e71acecb3b61869f23",
+      "purpose": "Original 10 destination addresses for the Nox World result insertion order branch at 004A0063.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_4A0317",
+      "address": "0x004A0317",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "noxWorldSortControlDestinations_4A0318",
+      "address": "0x004A0318",
+      "size": 20,
+      "sha256": "308e73c7c64e2a4a5e813e3435975e5f4af9a8ce05e1c7e1a98d1ec16582a0ce",
+      "purpose": "Original 5 destination addresses for the Nox World sort control branch at 004A029E.",
+      "executable_section": true
+    },
+    {
+      "name": "listBoxControlEventDestinations_4A3A24",
+      "address": "0x004A3A24",
+      "size": 28,
+      "sha256": "c7a91f85d68054c1b92c077b9f4de270c45cf6d7a6405e5f19244e291fd07837",
+      "purpose": "Original 7 destination addresses for the list box control event branch at 004A3328.",
+      "executable_section": true
+    },
+    {
+      "name": "listBoxDataMessageDestinations_4A3A40",
+      "address": "0x004A3A40",
+      "size": 40,
+      "sha256": "f1192e4b10640853fbc6419129158a74adb93c090b6d7eff6e175dd0bed6aed2",
+      "purpose": "Original 10 destination addresses for the list box data message branch at 004A36FB.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_4A3A68",
+      "address": "0x004A3A68",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "clientShieldDirectionDestinations_4B81B0",
+      "address": "0x004B81B0",
+      "size": 36,
+      "sha256": "8e760ebd877ebb4c27374bd31c9a422437f92bf68b60bba9dd678bcdd88c334d",
+      "purpose": "Original 9 destination addresses for the client shield direction branch at 004B80AC.",
+      "executable_section": true
+    },
+    {
+      "name": "animatedSpriteDrawModeDestinations_4BBEF0",
+      "address": "0x004BBEF0",
+      "size": 24,
+      "sha256": "4b97344a5b2e710e5e29f97de99eec3a5fb68dbd41e0e2767066000317d85a0e",
+      "purpose": "Original 6 destination addresses for the animated sprite draw mode branch at 004BBD7A.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_4BDD8B",
+      "address": "0x004BDD8B",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "advancedServerActiveTabDestinations_4BDD8C",
+      "address": "0x004BDD8C",
+      "size": 16,
+      "sha256": "27a9fbbff3bfdeac22d5dfcda547c1a2e1a6b1a03fd0e9b9a56dc086eb8b602a",
+      "purpose": "Original 4 destination addresses for the advanced server active tab branch at 004BDD1A.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_4BDD9C",
+      "address": "0x004BDD9C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_4BDEFE",
+      "address": "0x004BDEFE",
+      "size": 2,
+      "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "advancedServerControlDestinations_4BDF00",
+      "address": "0x004BDF00",
+      "size": 24,
+      "sha256": "b1a5532495d585a2d30dc3bca1eedad1dfdd566835b280f6d2e28f2f33b97e27",
+      "purpose": "Original 6 destination addresses for the advanced server control branch at 004BDDFB.",
+      "executable_section": true
+    },
+    {
+      "name": "advancedServerControlSelectors_4BDF18",
+      "address": "0x004BDF18",
+      "size": 20,
+      "sha256": "384921c750f2ba2187fbf5f5921ea7e39b13c53ccab0b2fccf834574895dfa98",
+      "purpose": "Original 20-byte selector for the advanced server control branch at 004BDDFB.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_4BDF2C",
+      "address": "0x004BDF2C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_4BE2AE",
+      "address": "0x004BE2AE",
+      "size": 2,
+      "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "serverPerformanceLatencyRadioDestinations_4BE2B0",
+      "address": "0x004BE2B0",
+      "size": 16,
+      "sha256": "9c3e02b1eee0d5f8801b8f716a934323e42ae10a5e449389308c1791fd87c5ae",
+      "purpose": "Original 4 destination addresses for the server performance latency radio selection branch at 004BE1C8.",
+      "executable_section": true
+    },
+    {
+      "name": "inventoryItemAmountControlDestinations_4C03C8",
+      "address": "0x004C03C8",
+      "size": 20,
+      "sha256": "3cc8b54b904f9dd7d03d32b6455ff2bada6cde6a3d2981bf2d27671bbd1338f9",
+      "purpose": "Original 5 destination addresses for the inventory item amount control branch at 004C020A.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_4C3F89",
+      "address": "0x004C3F89",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "gameKeyCaptureEventDestinations_4C3F8C",
+      "address": "0x004C3F8C",
+      "size": 28,
+      "sha256": "4d1153418bfea82010ef2e9e2c3eecbb736c22f2b2614874896b30fe0401a682",
+      "purpose": "Original 7 destination addresses for the in-game keyboard capture event branch at 004C3EC4.",
+      "executable_section": true
+    },
+    {
+      "name": "gameKeyCaptureEventSelectors_4C3FA8",
+      "address": "0x004C3FA8",
+      "size": 16,
+      "sha256": "1be0b4ec7ca1e955c1274db3d4f959053fe0e5a39ebcd08c91a62df5d97b06a5",
+      "purpose": "Original 16-byte selector for the in-game keyboard capture event branch at 004C3EC4.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_4C3FB8",
+      "address": "0x004C3FB8",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_4C7836",
+      "address": "0x004C7836",
+      "size": 2,
+      "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "sprite16RunOpcodeDestinations_4C7838",
+      "address": "0x004C7838",
+      "size": 28,
+      "sha256": "f3290503d4275da4f870cf13825619f7e02c8d5c0ce58a3f5fadd19ba7337323",
+      "purpose": "Original 7 destination addresses for the 16-bit sprite run opcode branch at 004C7693.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_4CC249",
+      "address": "0x004CC249",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "menuKeyCaptureEventDestinations_4CC24C",
+      "address": "0x004CC24C",
+      "size": 28,
+      "sha256": "182996d1d576dae6220c5cdf98e2140d82ae84f56211f62e2047c1af556173de",
+      "purpose": "Original 7 destination addresses for the menu keyboard capture event branch at 004CC184.",
+      "executable_section": true
+    },
+    {
+      "name": "menuKeyCaptureEventSelectors_4CC268",
+      "address": "0x004CC268",
+      "size": 16,
+      "sha256": "1be0b4ec7ca1e955c1274db3d4f959053fe0e5a39ebcd08c91a62df5d97b06a5",
+      "purpose": "Original 16-byte selector for the menu keyboard capture event branch at 004CC184.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_4CC278",
+      "address": "0x004CC278",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "objectSyncFieldDestinations_4E4D90",
+      "address": "0x004E4D90",
+      "size": 24,
+      "sha256": "35634299a076f5425f353582d3d38705aa028ad0235cdbdf5f6d491c761b0fca",
+      "purpose": "Original 6 destination addresses for the object synchronization field branch at 004E4CC5.",
+      "executable_section": true
+    },
+    {
+      "name": "objectSyncFieldSelectors_4E4DA8",
+      "address": "0x004E4DA8",
+      "size": 16,
+      "sha256": "1896a8879efc413a12d157ed3421a616ad16a0341d983f8cbd68525789d3a95c",
+      "purpose": "Original 16-byte selector for the object synchronization field branch at 004E4CC5.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_4F0315",
+      "address": "0x004F0315",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterInitializationActionDestinations_4F0318",
+      "address": "0x004F0318",
+      "size": 24,
+      "sha256": "d32b25d2fcaa16a216e88f364ac0eb0de33a4cce8aee6b24ff7ead28ed48b2b2",
+      "purpose": "Original 6 destination addresses for the monster initialization action branch at 004F016E.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterInitializationActionSelectors_4F0330",
+      "address": "0x004F0330",
+      "size": 36,
+      "sha256": "4fb5a5d71c2aaacf2db62932224b230fd70e802b2b1cf6fe0d4dd63ac3fea202",
+      "purpose": "Original 36-byte selector for the monster initialization action branch at 004F016E.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_4F0354",
+      "address": "0x004F0354",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "generatorInitializationModeDestinations_4F0618",
+      "address": "0x004F0618",
+      "size": 16,
+      "sha256": "4ef788cdcfb7dfff1722e0c116e9b0ffa5c0bff93a6f4ea2091450d2b1d2bedd",
+      "purpose": "Original 4 destination addresses for the generator initialization mode branch at 004F05AE.",
+      "executable_section": true
+    },
+    {
+      "name": "rewardMarkerChanceGroupDestinations_4F093C",
+      "address": "0x004F093C",
+      "size": 16,
+      "sha256": "161701e512b01f77292c3e53244a5eedcac5cbc4260e10ed76d55ca23edab71e",
+      "purpose": "Original 4 destination addresses for the reward marker chance group branch at 004F0768.",
+      "executable_section": true
+    },
+    {
+      "name": "rewardMarkerCategoryDestinations_4F094C",
+      "address": "0x004F094C",
+      "size": 36,
+      "sha256": "d07f69540016a1be1a5c7f9809802356942f0247d86da7be396ae588da76a1f1",
+      "purpose": "Original 9 destination addresses for the reward marker category branch at 004F0888.",
+      "executable_section": true
+    },
+    {
+      "name": "rewardMarkerCategorySelectors_4F0970",
+      "address": "0x004F0970",
+      "size": 128,
+      "sha256": "19275ba87c3b118a3b7619fcc5ee0d8b7f2103b05338ed1de25f6317842454f1",
+      "purpose": "Original 128-byte selector for the reward marker category branch at 004F0888.",
+      "executable_section": true
+    },
+    {
+      "name": "rewardArmorModifierCountDestinations_4F14AC",
+      "address": "0x004F14AC",
+      "size": 24,
+      "sha256": "f941e20265428013eb391654e9e48d252191584c9b3d788571858803baab928d",
+      "purpose": "Original 6 destination addresses for the reward armor modifier count branch at 004F0FA8.",
+      "executable_section": true
+    },
+    {
+      "name": "rewardArmorModifierCountSelectors_4F14C4",
+      "address": "0x004F14C4",
+      "size": 16,
+      "sha256": "1896a8879efc413a12d157ed3421a616ad16a0341d983f8cbd68525789d3a95c",
+      "purpose": "Original 16-byte selector for the reward armor modifier count branch at 004F0FA8.",
+      "executable_section": true
+    },
+    {
+      "name": "rewardWeaponModifierCountDestinations_4F1C14",
+      "address": "0x004F1C14",
+      "size": 24,
+      "sha256": "062157ab5fd65fcb0a2afe1cb1992425892329551fd69ee4b8c3d57b347182ef",
+      "purpose": "Original 6 destination addresses for the reward weapon modifier count branch at 004F166A.",
+      "executable_section": true
+    },
+    {
+      "name": "rewardWeaponModifierCountSelectors_4F1C2C",
+      "address": "0x004F1C2C",
+      "size": 16,
+      "sha256": "1896a8879efc413a12d157ed3421a616ad16a0341d983f8cbd68525789d3a95c",
+      "purpose": "Original 16-byte selector for the reward weapon modifier count branch at 004F166A.",
+      "executable_section": true
+    },
+    {
+      "name": "spellAdmissionCaseDestinations_4FD3C0",
+      "address": "0x004FD3C0",
+      "size": 24,
+      "sha256": "36b94d3104a4e2d1f337757d255fd377bb4c7f52b4da467adfa21bae24b67783",
+      "purpose": "Original 6 destination addresses for the spell admission case branch at 004FD2F3.",
+      "executable_section": true
+    },
+    {
+      "name": "spellAdmissionCaseSelectors_4FD3D8",
+      "address": "0x004FD3D8",
+      "size": 30,
+      "sha256": "970ef60d891ce23a786ee8eb294aa8b5421b975bf37ed20c54eed0a36022dc63",
+      "purpose": "Original 30-byte selector for the spell admission case branch at 004FD2F3.",
+      "executable_section": true
+    },
+    {
+      "name": "raySpellCleanupOpcodeDestinations_4FF0D8",
+      "address": "0x004FF0D8",
+      "size": 32,
+      "sha256": "14dc08187eb2ef8cf1f4238238e041aaf5e3824736eb4d82d387d2be99a36ef9",
+      "purpose": "Original 8 destination addresses for the ray spell cleanup opcode branch at 004FEFD4.",
+      "executable_section": true
+    },
+    {
+      "name": "raySpellCleanupOpcodeSelectors_4FF0F8",
+      "address": "0x004FF0F8",
+      "size": 53,
+      "sha256": "a6c5b1a2c20dc2e3f621c2842dfce0746cf94facd6b6f14430ee6caeab014467",
+      "purpose": "Original 53-byte selector for the ray spell cleanup opcode branch at 004FEFD4.",
+      "executable_section": true
+    },
+    {
+      "name": "audioEventDefinitionFieldDestinations_5022EC",
+      "address": "0x005022EC",
+      "size": 44,
+      "sha256": "2b2e0af250b3def1db6f4dbe6fb5b1e23ec46c78433408ad46a111c2c2747c53",
+      "purpose": "Original 11 destination addresses for the audio event definition field branch at 00502189.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_5068CD",
+      "address": "0x005068CD",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "voteSubmissionTypeDestinations_5068D0",
+      "address": "0x005068D0",
+      "size": 16,
+      "sha256": "8d3fec451b066f05007b45f2ff204392125b9a3afcf87441ede82e82d78909e2",
+      "purpose": "Original 4 destination addresses for the vote submission type branch at 00506887.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_506CE5",
+      "address": "0x00506CE5",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "voteWithdrawalTypeDestinations_506CE8",
+      "address": "0x00506CE8",
+      "size": 16,
+      "sha256": "b01f180780d6c368476c8987a7dc6f3c4563cd3c4c502c1f80cb02a4f5839f7a",
+      "purpose": "Original 4 destination addresses for the vote withdrawal type branch at 00506CA7.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_506CF8",
+      "address": "0x00506CF8",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "voteUpdateTypeDestinations_506F6C",
+      "address": "0x00506F6C",
+      "size": 16,
+      "sha256": "68acff78e008eae3c042c4601de7946e4fa7639bc6eda8cd3fe57f4cde12af83",
+      "purpose": "Original 4 destination addresses for the vote update type branch at 00506F44.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_506F7C",
+      "address": "0x00506F7C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterScriptCallbackEventDestinations_50959C",
+      "address": "0x0050959C",
+      "size": 44,
+      "sha256": "347516600175e83ad76a24f4ae927a10fdc7f8eb3aae146505a72dea5c9feddf",
+      "purpose": "Original 11 destination addresses for the monster script callback event branch at 00509257.",
+      "executable_section": true
+    },
+    {
+      "name": "generatorScriptCallbackEventDestinations_5095C8",
+      "address": "0x005095C8",
+      "size": 16,
+      "sha256": "ff629dedb9e5c2eec9b86332c620901c0c73b0b8cdf80b37d068a77c4e2091c7",
+      "purpose": "Original 4 destination addresses for the generator script callback event branch at 005094BE.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_5095D8",
+      "address": "0x005095D8",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "scriptCharacterProfileFieldDestinations_514030",
+      "address": "0x00514030",
+      "size": 24,
+      "sha256": "a7d33636d8ef9ed02e571531834c2456cfd0f6e647bf3051ec3f21ad2f0111f6",
+      "purpose": "Original 6 destination addresses for the script character profile field branch at 00513FB2.",
+      "executable_section": true
+    },
+    {
+      "name": "scriptEffectOpcodeDestinations_514444",
+      "address": "0x00514444",
+      "size": 28,
+      "sha256": "8df19e639b232d7a09c8db29c2da087cc508445fe6a590126db708cb64197ef7",
+      "purpose": "Original 7 destination addresses for the script effect opcode branch at 005142FA.",
+      "executable_section": true
+    },
+    {
+      "name": "scriptEffectOpcodeSelectors_514460",
+      "address": "0x00514460",
+      "size": 35,
+      "sha256": "b8798833f9eb8075a438b85a461460df63307e81a4433c9e798d568223d826b7",
+      "purpose": "Original 35-byte selector for the script effect opcode branch at 005142FA.",
+      "executable_section": true
+    },
+    {
+      "name": "questThemeGeneratorModeDestinations_51A4E4",
+      "address": "0x0051A4E4",
+      "size": 16,
+      "sha256": "7367219d94565af93ebb6f1fb150890e1a9eb6c81ca4ef2b4de5b6146cf48a73",
+      "purpose": "Original 4 destination addresses for the Quest theme generator mode branch at 0051A2CE.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterActionAnimationDestinations_5338AC",
+      "address": "0x005338AC",
+      "size": 52,
+      "sha256": "fad2b272bded7d15534e7ea3fa78ffc461e310d4279d332155095c3437772d5c",
+      "purpose": "Original 13 destination addresses for the monster action animation branch at 005337C7.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterActionAnimationSelectors_5338E0",
+      "address": "0x005338E0",
+      "size": 31,
+      "sha256": "c2eac6fc5bd14d4c8bb5a132284f6e83bdd6fa4e76dfffc02383337ed8a7dee3",
+      "purpose": "Original 31-byte selector for the monster action animation branch at 005337C7.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_54EB7F",
+      "address": "0x0054EB7F",
+      "size": 1,
+      "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "generatorRuntimeSpawnRateDestinations_54EB80",
+      "address": "0x0054EB80",
+      "size": 20,
+      "sha256": "d7c2c09e6f3719b172d11879d4b5a338a4a197bbbfe1aa1df585db72afe3a0f0",
+      "purpose": "Original 5 destination addresses for the generator runtime spawn-rate tier branch at 0054EA6C.",
+      "executable_section": true
+    },
+    {
+      "name": "inlineDispatchAlignment_54EB94",
+      "address": "0x0054EB94",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "moverUpdateStateDestinations_54F990",
+      "address": "0x0054F990",
+      "size": 16,
+      "sha256": "d297933ada825090676b0a21a5f0e6060049170bd16a2f43dbd0efd48a5b0fc9",
+      "purpose": "Original 4 destination addresses for the Mover update state branch at 0054F7CA.",
+      "executable_section": true
+    },
+    {
+      "name": "playerLatencyReportModeDestinations_554278",
+      "address": "0x00554278",
+      "size": 16,
+      "sha256": "7866aed2b5b5362cc8f4aea7b01aaaedaa5282ccb29c86e378d6692b2a12eb7c",
+      "purpose": "Original 4 destination addresses for the player latency report mode branch at 00554256.",
       "executable_section": true
     }
   ],

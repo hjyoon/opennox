@@ -1,0 +1,148 @@
+package main
+
+import (
+	"debug/pe"
+	"errors"
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"io/fs"
+	"path/filepath"
+	"strconv"
+	"strings"
+)
+
+type goSourceVerification struct {
+	MainAddresses    int
+	LibraryAddresses int
+	LegacyAliases    int
+	DataAddresses    int
+}
+
+func verifyGoFunctionAddresses(root string, manifest *codeManifest, image *pe.File, starts map[uint64]struct{}) (*goSourceVerification, error) {
+	base, _ := parseCodeAddress(manifest.ImageBase)
+	mainAddresses, libraryAddresses := make(map[uint64]struct{}), make(map[uint64]struct{})
+	aliases, data := make(map[uint64]struct{}), make(map[uint64]struct{})
+	var missing []error
+	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() && (entry.Name() == "testdata" || entry.Name() == ".git") {
+			return filepath.SkipDir
+		}
+		if !entry.Type().IsRegular() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+			return nil
+		}
+		rel, err := filepath.Rel(root, path)
+		if err != nil {
+			return err
+		}
+		rel = filepath.ToSlash(rel)
+		positions := token.NewFileSet()
+		file, err := parser.ParseFile(positions, path, nil, parser.SkipObjectResolution)
+		if err != nil {
+			return err
+		}
+		named := mainAddresses
+		if strings.HasPrefix(rel, "third_party/") {
+			named = libraryAddresses
+		}
+		for _, declaration := range file.Decls {
+			function, ok := declaration.(*ast.FuncDecl)
+			if !ok {
+				continue
+			}
+			name := function.Name.Name
+			address, ok := goFunctionAddress(name)
+			if !ok {
+				continue
+			}
+			if _, ok := starts[address]; ok {
+				named[address] = struct{}{}
+				continue
+			}
+			if !fileBackedExecutableAddress(image, base, address) {
+				continue
+			}
+			switch {
+			case isExecutableDataAddress(manifest.Data, address):
+				data[address] = struct{}{}
+			case isLegacyGoAddressAlias(manifest.Functions, rel, name, address):
+				aliases[address] = struct{}{}
+			default:
+				missing = append(missing, fmt.Errorf("%s:%d: %s has unregistered executable address 0x%08X",
+					rel, positions.Position(function.Name.Pos()).Line, name, address))
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("read Go source: %w", err)
+	}
+	if len(missing) != 0 {
+		return nil, errors.Join(missing...)
+	}
+	if len(mainAddresses)+len(libraryAddresses) == 0 {
+		return nil, fmt.Errorf("no declarations with registered original code addresses in %s", root)
+	}
+	return &goSourceVerification{
+		MainAddresses:    len(mainAddresses),
+		LibraryAddresses: len(libraryAddresses),
+		LegacyAliases:    len(aliases),
+		DataAddresses:    len(data),
+	}, nil
+}
+
+func goFunctionAddress(name string) (uint64, bool) {
+	separator := strings.LastIndexByte(name, '_')
+	if separator < 0 || len(name)-separator-1 < 6 || len(name)-separator-1 > 8 {
+		return 0, false
+	}
+	address, err := strconv.ParseUint(name[separator+1:], 16, 32)
+	return address, err == nil
+}
+
+func fileBackedExecutableAddress(image *pe.File, base, address uint64) bool {
+	for _, section := range image.Sections {
+		start := base + uint64(section.VirtualAddress)
+		if section.Characteristics&pe.IMAGE_SCN_MEM_EXECUTE != 0 && address >= start && address < start+uint64(section.Size) {
+			return true
+		}
+	}
+	return false
+}
+
+func isExecutableDataAddress(records []codeRecord, address uint64) bool {
+	for _, record := range records {
+		if !record.ExecutableSection {
+			continue
+		}
+		start, _ := parseCodeAddress(record.Address)
+		if address >= start && address < start+uint64(record.Size) {
+			return true
+		}
+	}
+	return false
+}
+
+func isLegacyGoAddressAlias(records []codeRecord, file, symbol string, address uint64) bool {
+	// These published Go names retain historic addresses inside instructions.
+	var original string
+	switch {
+	case file == "legacy/wall.go" && symbol == "nox_server_wallNextByY_4106B0":
+		original = "FirstWallInRow_4106A0"
+	case file == "legacy/gui_escape_menu_native.go" && symbol == "nox_xxx_quitMenuCanAutoSave_445830":
+		original = "LoadEscapeMenu_445790"
+	default:
+		return false
+	}
+	for _, record := range records {
+		start, _ := parseCodeAddress(record.Address)
+		if record.Name == original && address > start && address < start+uint64(record.Size) {
+			return true
+		}
+	}
+	return false
+}

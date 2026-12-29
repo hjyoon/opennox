@@ -104,13 +104,14 @@ func run(args []string, stdout io.Writer) error {
 		root := fs.String("root", "", "Nox data directory")
 		manifestPath := fs.String("manifest", "", "sealed GAME.EXE code-range manifest")
 		oracleManifestPath := fs.String("oracle-manifest", "", "sealed full-tree oracle manifest")
+		goSource := fs.String("go-source", "", "Go source directory to check for registered original addresses")
 		if err := fs.Parse(args[1:]); err != nil {
 			return err
 		}
 		if fs.NArg() != 0 || *root == "" || *manifestPath == "" || *oracleManifestPath == "" {
 			return errors.New("code-verify requires -root, -manifest, and -oracle-manifest")
 		}
-		result, err := verifyCodeOracle(*root, *manifestPath, *oracleManifestPath)
+		result, err := verifyCodeOracle(*root, *manifestPath, *oracleManifestPath, *goSource)
 		if err != nil {
 			return err
 		}
@@ -130,6 +131,12 @@ func run(args []string, stdout io.Writer) error {
 		if result.WindowCallbackEntries != 0 {
 			fmt.Fprintf(stdout, "verified %d distinct callback starts by original window registrations\n", result.WindowCallbackEntries)
 		}
+		if result.GoSource != nil {
+			fmt.Fprintf(stdout, "verified %d named original addresses in Go and %d in bundled libraries\n",
+				result.GoSource.MainAddresses, result.GoSource.LibraryAddresses)
+			fmt.Fprintf(stdout, "classified legacy ABI aliases (%d) and executable-section data addresses (%d)\n",
+				result.GoSource.LegacyAliases, result.GoSource.DataAddresses)
+		}
 		return nil
 
 	default:
@@ -138,7 +145,7 @@ func run(args []string, stdout io.Writer) error {
 }
 
 func usageError() error {
-	return errors.New("usage: noxoracle seal -root DIR -out FILE -id ID | noxoracle verify -root DIR -manifest FILE | noxoracle code-verify -root DIR -manifest FILE -oracle-manifest FILE")
+	return errors.New("usage: noxoracle seal -root DIR -out FILE -id ID | noxoracle verify -root DIR -manifest FILE | noxoracle code-verify -root DIR -manifest FILE -oracle-manifest FILE [-go-source DIR]")
 }
 
 func scanTree(root, id, rootName string) (*manifest, error) {

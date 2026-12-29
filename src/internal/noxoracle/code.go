@@ -68,9 +68,10 @@ type codeVerification struct {
 	CallbackTables        int
 	CallbackEntries       int
 	WindowCallbackEntries int
+	GoSource              *goSourceVerification
 }
 
-func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerification, error) {
+func verifyCodeOracle(root, manifestPath, oracleManifestPath, goSource string) (*codeVerification, error) {
 	m, err := readCodeManifest(manifestPath)
 	if err != nil {
 		return nil, err
@@ -193,6 +194,14 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerif
 				return nil, fmt.Errorf("%s at %s, jump site %s: %w", continuation.Name, continuation.Address, value, err)
 			}
 		}
+		functionStarts[target] = struct{}{}
+	}
+	var source *goSourceVerification
+	if goSource != "" {
+		source, err = verifyGoFunctionAddresses(goSource, m, f, functionStarts)
+		if err != nil {
+			return nil, err
+		}
 	}
 	return &codeVerification{
 		OracleID:              m.OracleID,
@@ -204,6 +213,7 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerif
 		CallbackTables:        callbackTables,
 		CallbackEntries:       len(callbackStarts),
 		WindowCallbackEntries: len(windowCallbackStarts),
+		GoSource:              source,
 	}, nil
 }
 

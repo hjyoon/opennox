@@ -9979,6 +9979,20 @@
       "purpose": "Transfers the object type table and selects the client name lookup only when the client flag is set and the host flag is clear. PE32 file offset 0x028B30."
     },
     {
+      "name": "ResolveMapObjectTypeNameAndRegisterCode_428C64",
+      "address": "0x00428C64",
+      "size": 78,
+      "sha256": "fe386502bcf02f23d2433c389b164ed105841e830ef13228720e44ee92f5740a",
+      "purpose": "Terminates the just-read type name, looks up its index in the appropriate catalog, and associates that index with the file code."
+    },
+    {
+      "name": "SelectMapObjectTOCTypeCatalog_428C75",
+      "address": "0x00428C75",
+      "size": 47,
+      "sha256": "703caab191101caaf6507a6cfe2d63720f05d72041962efaba66e1b69aa5f1d3",
+      "purpose": "Uses the client drawable catalog only in client-only mode and uses the server object type catalog in all other roles."
+    },
+    {
       "name": "nox_server_mapRWPolygons_428CD0",
       "address": "0x00428CD0",
       "size": 1315,
@@ -38222,6 +38236,13 @@
       "purpose": "Resolves object extent IDs from map debug records, then links spring endpoints or initializes a sentry globe's angle and rotation rate."
     },
     {
+      "name": "ApplyMapDebugSentryAngles_4D1D81",
+      "address": "0x004D1D81",
+      "size": 60,
+      "sha256": "93a04c18f3155ab6236b8af575cde4962d72d2663c891bccf4eb19fca069396c",
+      "purpose": "Stores the initial and current sentry direction and derives its angular step from the next field and ticks per second."
+    },
+    {
       "name": "RestoreMapEntryState_4D1DD0",
       "address": "0x004D1DD0",
       "size": 165,
@@ -48379,6 +48400,13 @@
       "purpose": "filter, translate, stage, place, or free a deserialized map object while preserving the two game-mode gates and exact inventory cleanup order"
     },
     {
+      "name": "TranslateMapObjectPositionFromWallOrigin_4F3FC2",
+      "address": "0x004F3FC2",
+      "size": 52,
+      "sha256": "bdb0bd555f0bfd8bf0d1fdcb5a047e31d16a79bde686ccb1d0975f68eb139f76",
+      "purpose": "Rebases both object coordinates from the source wall origin to the placement origin before publishing the object."
+    },
+    {
       "name": "nox_xxx_servMapLoadPlaceObj_4F3F50_padding_4F4094",
       "address": "0x004F4094",
       "size": 12,
@@ -48426,6 +48454,13 @@
       "size": 1127,
       "sha256": "56046b79b262d80f1f531da0e0d57d50b37ed70b60668d6c9f6a3613fa008f82",
       "purpose": "serialize or deserialize the common object record while preserving the version prefix, old-format delegation, extended-data admission, native object state, script handler, and frame-delta gates"
+    },
+    {
+      "name": "TransferMapObjectPickupScriptHandler_4F4919",
+      "address": "0x004F4919",
+      "size": 20,
+      "sha256": "b64fdb02079d99dba2e92b2d54d075e30fffd856b21738399077a9b3dc21b717",
+      "purpose": "Transfers the pickup script through its object slot and context, stopping the object record when the transfer fails."
     },
     {
       "name": "transferMapObjectID_4F4713",
@@ -53855,6 +53890,20 @@
       "purpose": "Read or write the signed version and count, transfer each length-prefixed key and value with their NUL bytes, and add eligible records to the head of the host list."
     },
     {
+      "name": "WriteMapDebugRecordList_50610D",
+      "address": "0x0050610D",
+      "size": 179,
+      "sha256": "2b866b9e1ede3062739404dc8aa8f75eda6ecec01b8024f96ac48b8804e411f3",
+      "purpose": "Counts map debug records and writes each length-prefixed, NUL-terminated string in the current traversal order."
+    },
+    {
+      "name": "ReadMapDebugRecordList_5061C0",
+      "address": "0x005061C0",
+      "size": 137,
+      "sha256": "d02ae59257bf6a4b68b2daa8a7fbb367d52094b2fda1b9ee65ae59939823db28",
+      "purpose": "Reads the count and length-prefixed strings, registering records when running as a host outside map generation."
+    },
+    {
       "name": "transferMapDebugData_5060D0_padding_506257",
       "address": "0x00506257",
       "size": 9,
@@ -53876,11 +53925,25 @@
       "purpose": "Counts and writes published waypoints in list order with the optional map region and x87 qword-to-low-DWORD coordinate conversion. PE32 file offset 0x1062A5."
     },
     {
+      "name": "TestWaypointWithinMapSaveRegion_5062BF",
+      "address": "0x005062BF",
+      "size": 42,
+      "sha256": "a12c09db1aaba2bcdc22bb8e30e7aec778c7146fdac2a67e71f184b9a92b9418",
+      "purpose": "Converts a waypoint's two coordinates to signed integer low words and tests the point against the wall-defined map region."
+    },
+    {
       "name": "readMapWaypoints_506427",
       "address": "0x00506427",
       "size": 676,
       "sha256": "f60d54414a283a25e2f11c8e11876b9c55a9b0938a14df15ee82cad5490c7a02",
       "purpose": "Reads versioned waypoint records, applies region translation if requested, allocates a staging or pending waypoint and stores connection indices and masks. PE32 file offset 0x106427."
+    },
+    {
+      "name": "AllocateWaypointForMapSection_50657B",
+      "address": "0x0050657B",
+      "size": 62,
+      "sha256": "e298072a9a76082b6be59cb197aa91df701d748773d840006c6b683a9fedcc42",
+      "purpose": "Stages a waypoint for a generated map or allocates a pending waypoint for normal map loading."
     },
     {
       "name": "decodeLegacyWaypointCoordinates_50647D",
@@ -60893,6 +60956,20 @@
       "purpose": "In the existing world-update frame, advances wall motion, queues nearby collisions, runs decay and victory, and returns from the world tick."
     },
     {
+      "name": "PositionTimedSecretWallReturnSound_51B669",
+      "address": "0x0051B669",
+      "size": 74,
+      "sha256": "18a6925aff7884ae5cfce325869a43d8b55f6d9e14bc19c1f418c069f519417b",
+      "purpose": "Sets the timed wall's returning state and prepares its integer-centered close sound position and wall type."
+    },
+    {
+      "name": "BuildMovingSecretWallCollisionRectangle_51B753",
+      "address": "0x0051B753",
+      "size": 116,
+      "sha256": "7b6baee249321c539cb1fe6d66230d4b845d156fc612f4229963a50844172cd1",
+      "purpose": "Builds the local rectangle for checking objects that overlap a moving secret wall."
+    },
+    {
       "name": "integrateMissileMotion_51B810",
       "address": "0x0051B810",
       "size": 68,
@@ -61955,6 +62032,13 @@
       "sha256": "d93f1adf96911edd03648c4f49f1bc3eae4be4949af0069cfa65358fa4b3f291",
       "purpose": "Serializes map objects that exist only on the client during the map object transfer.",
       "direct_call_site": "0x00504E86"
+    },
+    {
+      "name": "StoreClientOnlyDrawableHalfPixelPosition_51DF2C",
+      "address": "0x0051DF2C",
+      "size": 15,
+      "sha256": "d0d3fd6d861810297532b6798c614702cb4056eb507a71fb2053082b6a8d3076",
+      "purpose": "Stores the computed half-pixel X coordinate and adds the same offset to the integer Y coordinate."
     },
     {
       "name": "WriteMapObjectAndInventory_51DF90",
@@ -70783,6 +70867,13 @@
       "size": 177,
       "sha256": "09d20eb49334ad101a9ef326b499063c395883118427c547208dc568a3554c59",
       "purpose": "look up the contacted wall, admit secret walls and monster/player class bits, change a closed touch-enabled secret record to opening with delay zero, then emit its tile's open sound at both signed wrapped grid centers"
+    },
+    {
+      "name": "CalculateSecretWallContactSoundCenter_548170",
+      "address": "0x00548170",
+      "size": 37,
+      "sha256": "6afe7bd969cca49bf40e7bfb394a13384f761aa4f22e300467f922acd2dc45f2",
+      "purpose": "Applies half-tile offsets to the contact-open sound position and prepares the wall type for sound lookup."
     },
     {
       "name": "openSecretWallOnContact_548100_padding_5481B1",

@@ -117,10 +117,11 @@ func (obj *Object) monsterPushActionWithReset50A260(act ai.ActionType, file stri
 		}
 	}
 	ud.AIStackIndex++
+	entry := &ud.AIStack[ud.AIStackIndex]
 	// Original 0050A30F/0050A311 overwrite only the action and start flag.
 	// Arguments in a reused slot survive until the caller explicitly sets them.
-	ud.AIStack[ud.AIStackIndex].Action = uint32(act)
-	ud.AIStack[ud.AIStackIndex].Started = 0
+	entry.Action = uint32(act)
+	entry.Started = 0
 	if reset == nil {
 		obj.MonsterActionReset()
 	} else {
@@ -130,7 +131,8 @@ func (obj *Object) monsterPushActionWithReset50A260(act ai.ActionType, file stri
 		ai.Log.Printf("%d: PushActionStack( %s(#%d), %s ), result: (%s:%d)\n", s.Frame(), obj, obj.NetCode, act, file, line)
 	}
 	s.AI.StackChanged = true
-	return ud.AIStackHead()
+	// GAME.EXE 0050A34A returns the slot saved before reset at 0050A30C.
+	return entry
 }
 
 func (obj *Object) MonsterPopAction() int {

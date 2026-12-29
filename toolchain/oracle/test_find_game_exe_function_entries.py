@@ -251,6 +251,43 @@ class IndexedCallbackTableTest(unittest.TestCase):
                 self.assertEqual(report["indexed_callback_calls"], expected)
                 self.assertEqual(report["unresolved_indirect_sites"], {site: "call"})
 
+    def test_reports_monster_action_targets_only_for_the_reviewed_call_and_table_slot(self):
+        base, table, rows = 0x402000, 0x5BFEC8, 3
+        code = b"\xc1\xe1\x04\x56\xff\x91" + struct.pack("<I", table + 4) + b"\xc3"
+        site = base + 4
+        digest = hashlib.sha256(code).hexdigest()
+        first_target, last_target = base + len(code), base + len(code) + 1
+        content = struct.pack("<12I", 0, first_target, 0, 0, 0, 0, 0, 0, 0, last_target, 0, 0)
+        image = CodeImage(base, code + b"\xc3\xc3")
+        image.sections.append(finder["Section"](".data", table, len(content), len(image.data), False, len(content), True))
+        image.data += content
+        caller = {"name": "tick_action", "address": finder["address"](base), "size": len(code), "sha256": digest}
+        record = {
+            "name": "actions", "address": finder["address"](table), "size": len(content),
+            "sha256": hashlib.sha256(content).hexdigest(), "callback_table_stride": 16,
+            "callback_table_indexed": True, "callback_table_offsets": [0, 4, 8, 12],
+        }
+        search_class = finder["EntrySearch"]
+        globals_ = search_class.report_monster_action_dispatches.__globals__
+        expected = {finder["address"](site): {
+            "table": finder["address"](table), "slots": rows, "stride": 16, "field_offset": 4,
+            "phase": "update", "arguments": ["monster"],
+            "targets_by_action": {"0": finder["address"](first_target), "2": finder["address"](last_target)},
+        }}
+        for field, window_digest, data, valid in (
+            (4, digest, [record], True),
+            (8, digest, [record], False),
+            (4, "0" * 64, [record], False),
+            (4, digest, [], False),
+        ):
+            with self.subTest(field=field, window_digest=window_digest, has_table=bool(data)), patch.dict(globals_, {
+                "MONSTER_ACTION_TABLE": (table, 16, rows),
+                "MONSTER_ACTION_DISPATCHES": {site: ("update", field, (base, base + len(code), window_digest))},
+            }):
+                report = search_class(image, {"functions": [caller], "data": data}).report()
+                self.assertEqual(report["monster_action_dispatches"], expected if valid else {})
+                self.assertEqual(report["unresolved_indirect_sites"], {finder["address"](site): "call"})
+
     def test_recognizes_named_twelve_byte_rows_through_lea_and_sib_scaling(self):
         base, table = 0x402000, 0x594A08
         labels = table + 36

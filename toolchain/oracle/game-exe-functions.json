@@ -50970,11 +50970,32 @@
       "purpose": "the exact eleven NOP bytes separating whole-stack lookup from monster action-state reset at 0050A110"
     },
     {
-      "name": "nox_xxx_monsterActionReset_50A110",
+      "name": "ResetMonsterPathAndAnimationForAction_50A110",
       "address": "0x0050A110",
       "size": 76,
       "sha256": "e934deff9da1ef3f864c9b0d1311caf34bbca6fa55fce6b967d8b2717741ebc2",
-      "purpose": "clear transient monster action state and reset the two action timestamps to the current frame"
+      "purpose": "Clears the monster's path and animation progress and writes the current frame to both movement reset fields."
+    },
+    {
+      "name": "ClearMonsterActionAnimationProgress_50A11C",
+      "address": "0x0050A11C",
+      "size": 18,
+      "sha256": "2e317c1dbe7a27de73030d68a60e7a17295b5ee1f6cd693544bcd1924615d02d",
+      "purpose": "Clears the animation frame, frame ticks and completion bytes."
+    },
+    {
+      "name": "ClearMonsterActionPathPositions_50A12E",
+      "address": "0x0050A12E",
+      "size": 21,
+      "sha256": "d0de026eb75db7fdbbb0f53979b51bb40c4499a04fc88b21412902bab13dfa19",
+      "purpose": "Zeros the next indices and lengths of both movement paths."
+    },
+    {
+      "name": "StampMonsterActionResetFrames_50A143",
+      "address": "0x0050A143",
+      "size": 25,
+      "sha256": "f53f70ac7c8555cab0d21fa76edae080dd61721d732dd042787af037ddfa8a15",
+      "purpose": "Loads the current frame separately for each of the two movement reset fields."
     },
     {
       "name": "nox_xxx_monsterActionReset_50A110_padding",
@@ -50984,11 +51005,39 @@
       "purpose": "the exact four NOP bytes separating action-state reset from action pop at 0050A160"
     },
     {
-      "name": "nox_xxx_monsterPopAction_50A160",
+      "name": "PopMonsterActionAndConditions_50A160",
       "address": "0x0050A160",
       "size": 254,
       "sha256": "ee66ba2252e2ca8c081333746483a1971e93993b0a6e7871b50c6c21139201f3",
-      "purpose": "end and pop the current monster action, remove its condition records, reset action state, and restore idle on an empty stack"
+      "purpose": "Ends the started action, discards the head and its preceding conditions, resets movement and installs Idle if the stack is empty."
+    },
+    {
+      "name": "EndStartedMonsterStackHead_50A1B1",
+      "address": "0x0050A1B1",
+      "size": 56,
+      "sha256": "29e328f49ee045c7b2732b96221a6570d093ae4ba2e70bf586e32045057ebdd1",
+      "purpose": "Calls the table's End function for an active noncondition with a nonzero start flag and a populated callback."
+    },
+    {
+      "name": "MarkChangedAndDropMonsterStackHead_50A1E9",
+      "address": "0x0050A1E9",
+      "size": 31,
+      "sha256": "7f1be3ac29009ec4118ef9d7e67ae970d6632b063476415e47ae043438f4095a",
+      "purpose": "Sets the change flag and decrements the signed stack index after any End callback."
+    },
+    {
+      "name": "DiscardPrecedingMonsterActionConditions_50A208",
+      "address": "0x0050A208",
+      "size": 45,
+      "sha256": "344eb726a3643764c41894d95c73819832c07e0eff5210a0db38758265cd1d77",
+      "purpose": "Walks back across consecutive condition rows until the next action or the empty stack."
+    },
+    {
+      "name": "ResetMonsterAfterPopAndRestoreIdle_50A235",
+      "address": "0x0050A235",
+      "size": 41,
+      "sha256": "822d15ef2c71b29f69f28d3f452917bf3372aefed58e164375a431f8866d3200",
+      "purpose": "Resets movement, returns the remaining signed index and restores Idle in slot zero when empty."
     },
     {
       "name": "nox_xxx_monsterPopAction_50A160_padding",
@@ -50998,11 +51047,60 @@
       "purpose": "the exact two NOP bytes separating action pop from action push at 0050A260"
     },
     {
-      "name": "nox_xxx_monsterPushAction_50A260",
+      "name": "PushMonsterActionAndReturnInsertedSlot_50A260",
       "address": "0x0050A260",
       "size": 251,
       "sha256": "57094128eed5b5381ff87acf1036254f807a481fd2f3448cf95d57a7fea1ed05",
-      "purpose": "gate on monster class and stack capacity, cancel the live non-condition action when needed, push a new action, reset state, and log diagnostics"
+      "purpose": "Cancels the started head when appropriate, stores the new action and start flag, and returns the inserted slot saved across movement reset."
+    },
+    {
+      "name": "RejectFullMonsterActionStack_50A27C",
+      "address": "0x0050A27C",
+      "size": 18,
+      "sha256": "924786582edae3a236a2c191a87e3fe686a823c3d450b0f7813f591a4466a3de",
+      "purpose": "Rejects a push when the current stack index equals the last slot, 23."
+    },
+    {
+      "name": "AllowOnlyDyingOverDeadMonsterAction_50A28E",
+      "address": "0x0050A28E",
+      "size": 29,
+      "sha256": "541f6aeec330de2362e1b3e4aae3aa87a1d15f6d546bb84f49f51a5a955793da",
+      "purpose": "Allows an empty stack or a push over a live base action, and accepts only Dying when the base action is Dead."
+    },
+    {
+      "name": "CheckReplaceableIdleMonsterAction_50A2AB",
+      "address": "0x0050A2AB",
+      "size": 23,
+      "sha256": "9ebd60d56d67dfb87689205cad7033bea5734e769b9f6cd406d18c466f00c65d",
+      "purpose": "Selects the current slot and replaces it directly when it is Idle in slot zero."
+    },
+    {
+      "name": "CancelStartedMonsterStackHead_50A2C2",
+      "address": "0x0050A2C2",
+      "size": 43,
+      "sha256": "deceb26d6014758aaa092698d16a8e9f29340860bef76c5eed62ac7963465329",
+      "purpose": "Calls the registered Cancel function only for a started noncondition with a populated callback."
+    },
+    {
+      "name": "PrepareEmptyMonsterActionStack_50A2ED",
+      "address": "0x0050A2ED",
+      "size": 7,
+      "sha256": "7da097e34ae7c08db21c1497ec7e7b1f468851ce4987b0d5d05a2f680f18fb1d",
+      "purpose": "Sets the stack index to minus one before installing its first action."
+    },
+    {
+      "name": "SaveAndInitializeInsertedMonsterActionSlot_50A2F4",
+      "address": "0x0050A2F4",
+      "size": 41,
+      "sha256": "d0961233453a4029e03bde4aaa49d9f04a157e046a5b75cdc183b109b003be5d",
+      "purpose": "Increments the live stack index, saves the new slot address, writes the action and clears the start flag before reset."
+    },
+    {
+      "name": "LogMonsterActionPushAndReturnSavedSlot_50A31D",
+      "address": "0x0050A31D",
+      "size": 62,
+      "sha256": "4c8a800d177dec437b3501cd8a410b78aedd37617525ca71db8bbeb865a041e3",
+      "purpose": "Logs the action push, sets the changed flag and returns the address saved before reset."
     },
     {
       "name": "nox_xxx_monsterPushAction_50A260_padding",
@@ -51061,11 +51159,53 @@
       "purpose": "the original MonsterDie suffix after the already sealed drop-all-items call through the next function boundary at 0050A850"
     },
     {
-      "name": "MonsterUpdate_50A5C0",
+      "name": "UpdateMonsterAndDispatchCurrentAction_50A5C0",
       "address": "0x0050A5C0",
       "size": 652,
       "sha256": "47d666496c792c6788a340391bf27b3b3e47c7d08995db0f1d5289b225aaa511",
-      "purpose": "Original server object update callback registered as MonsterUpdate in the row at 005C90B8."
+      "purpose": "Refreshes monster state and senses, evaluates action conditions and runs the selected action's start and update callbacks."
+    },
+    {
+      "name": "SaveMonsterStackChangeStateBeforeStart_50A746",
+      "address": "0x0050A746",
+      "size": 13,
+      "sha256": "0ea230458bead63632fb788c034e8af943b037e0503bd11b63a01b714ed1ce77",
+      "purpose": "Captures the current stack change flag after sight, MainAI, dependencies and animation updates."
+    },
+    {
+      "name": "CacheMonsterActionAndReadStartFlag_50A753",
+      "address": "0x0050A753",
+      "size": 35,
+      "sha256": "64a3e54eae83ac3c71a1d076805d3c1a9502e12810985243bb80db06a91f9996",
+      "purpose": "Reads the current signed stack index, saves the selected action ID and checks the slot's start flag."
+    },
+    {
+      "name": "StartMonsterActionAndRecheckStackChanges_50A776",
+      "address": "0x0050A776",
+      "size": 45,
+      "sha256": "6628888e938ff6ad0bf58f9a153f620286b721e44ea1108025a3ab8349898c94",
+      "purpose": "Sets the start flag and calls the action's Start handler, selecting a new head if the callback changed the stack."
+    },
+    {
+      "name": "RecoverCarriedMonsterStackChangeState_50A7A3",
+      "address": "0x0050A7A3",
+      "size": 14,
+      "sha256": "06cc445af19723d711ee8a871aa689b2d605da4d6131968f7191ec0b20b4ba5e",
+      "purpose": "Restores the stack change flag captured before Start when the last check did not detect a new change."
+    },
+    {
+      "name": "UpdateSelectedMonsterActionFromTable_50A7B1",
+      "address": "0x0050A7B1",
+      "size": 10,
+      "sha256": "4acdec1f324e863accf6bb0adaf12d09923dac8ee433ba14f0ede9ed161ff59c",
+      "purpose": "Invokes Update using the action ID saved at the last stack head selection."
+    },
+    {
+      "name": "LogMonsterActionStackChangesAfterUpdate_50A7BB",
+      "address": "0x0050A7BB",
+      "size": 26,
+      "sha256": "d318f6d99407d604a841bb7f745fd01f4c77de90dd5809c6b8113f86091d16d0",
+      "purpose": "Checks the post-update change flag and prints the stack only when it changed."
     },
     {
       "name": "nox_xxx_updateNPCAnimData_50A850",

@@ -87,3 +87,37 @@ func TestMonsterPushAction50A260IdleReplacementAndPartialArguments(t *testing.T)
 		})
 	}
 }
+
+func TestMonsterPushAction50A260ReturnsInsertedSlotAfterReset(t *testing.T) {
+	for _, nextHead := range []int8{-1, 0, 2} {
+		t.Run(fmt.Sprintf("head_%d", nextHead), func(t *testing.T) {
+			s := unitIdleTestServer515820(t)
+			unit := monsterActionTestObject50A910(t)
+			unit.serverHandle = s.handle
+			update := unit.UpdateDataMonster()
+			update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_HUNT), Args: [4]uintptr{37}}
+			update.AIStack[1] = AIStackItem{Args: [4]uintptr{46, 47}, Started: 1}
+			update.AIStack[2] = AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{59}}
+			update.AIStackIndex = 0
+			before := update.AIStack
+			want := AIStackItem{Action: uint32(ai.ACTION_MOVE_TO), Args: before[1].Args}
+
+			got := unit.monsterPushActionWithReset50A260(ai.ACTION_MOVE_TO, "fixture", 0, nil, func() {
+				if update.AIStackIndex != 1 || update.AIStack[1] != want {
+					t.Fatalf("slot before reset = %#v at %d, want %#v at 1", update.AIStack[1], update.AIStackIndex, want)
+				}
+				update.AIStackIndex = nextHead
+			})
+			if got != &update.AIStack[1] || update.AIStackIndex != nextHead || !s.AI.StackChanged {
+				t.Fatalf("push returned slot %p, head at %d, changed %v; want slot %p and head at %d", got, update.AIStackIndex, s.AI.StackChanged, &update.AIStack[1], nextHead)
+			}
+			got.SetArgs(uint32(71))
+			want.Args[0] = 71
+			before[1] = want
+			if update.AIStack != before {
+				t.Fatal("setting the pushed action's argument changed another slot")
+			}
+			runtime.KeepAlive(unit)
+		})
+	}
+}

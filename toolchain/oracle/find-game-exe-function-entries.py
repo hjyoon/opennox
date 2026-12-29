@@ -776,6 +776,15 @@ OBJECT_INIT_UPDATE_DISPATCH_WINDOWS = {
 # calling through Object +0x2B0, so verify the entire instruction window.
 OBJECT_JOIN_INIT_CALL = (0x4DE010,
                          (0x4DDFFF, 0x4DE016, "0e53dc6d23592260fc23d904059409763f7f5d9736af21c41392a35013776611"))
+# Each action ID selects a row containing its start, update, end and cancel handlers.
+MONSTER_ACTION_TABLE = (0x5BFEC8, 16, 38)
+MONSTER_ACTION_TICK_WINDOW = (0x50A746, 0x50A7BB, "f7ee1b21778c55f002df7cea528bb319eedfb23f0d2453369334abe1e8fad28d")
+MONSTER_ACTION_DISPATCHES = {
+    0x50A1E4: ("end", 8, (0x50A1B1, 0x50A1E9, "29e328f49ee045c7b2732b96221a6570d093ae4ba2e70bf586e32045057ebdd1")),
+    0x50A2E6: ("cancel", 12, (0x50A2C2, 0x50A2ED, "deceb26d6014758aaa092698d16a8e9f29340860bef76c5eed62ac7963465329")),
+    0x50A792: ("start", 0, MONSTER_ACTION_TICK_WINDOW),
+    0x50A7B5: ("update", 4, MONSTER_ACTION_TICK_WINDOW),
+}
 # Each verified routine branches to the end of an unrolled pixel loop minus
 # the byte length of the operations for (clipped row width & 31) pixels.
 # Jump address: (zero-remainder address, bytes per pixel operation).
@@ -3286,6 +3295,24 @@ class EntrySearch:
             report[kind] = entry
         return report
 
+    def report_monster_action_dispatches(self):
+        table, stride, rows = MONSTER_ACTION_TABLE
+        dispatches = {}
+        for site, (phase, field, window) in MONSTER_ACTION_DISPATCHES.items():
+            proof = {"table": address(table), "slots": rows, "stride": stride, "field_offset": field}
+            if self.indexed_callback_calls.get(site) != proof or not self.matches_code_windows((window,)):
+                continue
+            registry = self.image.read(table, rows * stride)
+            targets_by_action = {}
+            for action in range(rows):
+                target, = struct.unpack_from("<I", registry, action * stride + field)
+                if target:
+                    targets_by_action[str(action)] = address(target)
+            dispatches[address(site)] = {
+                **proof, "phase": phase, "arguments": ["monster"], "targets_by_action": targets_by_action,
+            }
+        return dispatches
+
     def report(self):
         for start, end in self.code:
             self.walk(start, end)
@@ -3409,6 +3436,7 @@ class EntrySearch:
             "object_pickup_drop_dispatches": pickup_drop_dispatches,
             "object_creation_dispatches": self.report_object_creation_dispatches(),
             "object_init_update_dispatches": init_update_dispatches,
+            "monster_action_dispatches": self.report_monster_action_dispatches(),
             "stock_object_parameter_parser_targets": dict(sorted(stock_object_parameter_parser_targets.items())),
             **{
                 f"{kind}_call_targets": {

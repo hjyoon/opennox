@@ -11437,11 +11437,11 @@
       "purpose": "Reads the old smoothing word and stores the new setting for the bitmap glyph renderer. PE32 file offset 0x03F670."
     },
     {
-      "name": "drawSingleLineTextForPixelMode_43F690",
+      "name": "DrawBitmapCodeUnitForPixelMode_43F690",
       "address": "0x0043F690",
       "size": 67,
       "sha256": "bc074c4c36fb0b6b8df90554ddf1b2cacf17981650c6f2fcb7179e35b029f4bd",
-      "purpose": "Return X with text drawing disabled. Otherwise choose the requested or default font and call the active pixel-mode text function; return zero if neither font exists."
+      "purpose": "Selects the supplied or default font, sets the tab origin and dispatches one UTF-16 code unit to the current glyph renderer. Returns its new pen position."
     },
     {
       "name": "drawSingleLineText_43F6E0",
@@ -11564,11 +11564,11 @@
       "purpose": "Searches the original bitmap font range table for a UTF-16 unit and returns its record offset. PE32 file offset 0x03FE30."
     },
     {
-      "name": "drawBitmapGlyph_43FE90",
+      "name": "DrawPackedBitmapGlyph_43FE90",
       "address": "0x0043FE90",
       "size": 1218,
       "sha256": "0cfcd53ff59fc0089edf065553c3128f8535b4a376c128209fd57b31eef22a24",
-      "purpose": "Writes packed RGB555 from a one-bit FNT mask, advances the pen, and optionally smooths and repaints the glyph. PE32 file offset 0x03FE90."
+      "purpose": "Looks up a UTF-16 code unit and writes packed 16-bit pixels from its FNT mask. Handles tab stops, missing glyph ink, clipping, optional filtering and the new pen position."
     },
     {
       "name": "smoothClippedTextGlyph_440156",
@@ -29534,11 +29534,11 @@
       "purpose": "Writes whole color pairs from the clipped origin and a low word at the end of odd RGB555 rows. PE32 file offset 0x09D270."
     },
     {
-      "name": "dimRGB555Rectangle_49D770",
+      "name": "DimRGB555RectangleMMX_49D770",
       "address": "0x0049D770",
       "size": 261,
       "sha256": "b04659c00ed69b2408f66d6649f2c1925633ffbd0ee8fc766cac3e56797ee4cc",
-      "purpose": "Halves RGB555 component intensities using an initial four-pixel group and the original one-, two- and three-pixel tails. PE32 file offset 0x09D770."
+      "purpose": "Dims packed RGB555 rectangles using the four-pixel MMX path."
     },
     {
       "name": "smoothBitmapGlyph_49E060",
@@ -71668,11 +71668,11 @@
       "purpose": "Blacks out the world or plays a one-frame white flash. Both paths leave the background color black and mark viewport margins dirty. PE32 file offset 0x0759E5."
     },
     {
-      "name": "blendHalfRectangle_49D540",
+      "name": "BlendPackedRectangleHalfOpacityMMX_49D540",
       "address": "0x0049D540",
       "size": 314,
       "sha256": "800b11da620babc87a748663a021992658c59daff19297f20cc5cb7afc0ba2b9",
-      "purpose": "Blends a partial rectangle at half opacity in the original RGB555 MMX path. The unsigned blue difference contributes an unmasked result. PE32 file offset 0x09D540."
+      "purpose": "Blends packed RGB555 rows at fixed half opacity using MMX. Each row starts with the low word of the primitive color pair."
     },
     {
       "name": "drawWorldFloor_475AB3",
@@ -91699,6 +91699,293 @@
       "size": 13,
       "sha256": "437839b4c7a53867c95b019a54b8099c6df4ed8db7902645a180b64793113064",
       "purpose": "Returns the shared menu or host continuation word after a loop phase stops and restores the saved registers."
+    },
+    {
+      "name": "InstallPackedBitmapGlyphRenderer_43F1D2",
+      "address": "0x0043F1D2",
+      "size": 10,
+      "sha256": "5ca9fca383f07b75c806cff4c30a94c5e628b499b623519520bf6fc46d0a1089",
+      "purpose": "Pixel mode one installs the packed 16-bit glyph renderer 0043FE90."
+    },
+    {
+      "name": "InstallIndexedBitmapGlyphRenderer_43F1DE",
+      "address": "0x0043F1DE",
+      "size": 10,
+      "sha256": "4f48309ca031e331037f2e96f3fa8220e26e1b883dcbd4915d117f47701f243f",
+      "purpose": "Pixel mode zero installs the indexed glyph renderer 00440360."
+    },
+    {
+      "name": "DrawSingleBitmapCodeUnit_43F6C9",
+      "address": "0x0043F6C9",
+      "size": 6,
+      "sha256": "42dfee7295687e6963d480993d5fee00017c30e9eee64dd7f9a25e7257b321a1",
+      "purpose": "Reads the glyph slot after setting the tab origin and returns the callback's pen position."
+    },
+    {
+      "name": "DrawBitmapGlyphBeforeExplicitBreak_43FB91",
+      "address": "0x0043FB91",
+      "size": 6,
+      "sha256": "42dfee7295687e6963d480993d5fee00017c30e9eee64dd7f9a25e7257b321a1",
+      "purpose": "Reads the glyph slot to paint a pending UTF-16 unit while flushing a line at a carriage return or line feed."
+    },
+    {
+      "name": "DrawBitmapGlyphBeforeAutomaticWrap_43FC42",
+      "address": "0x0043FC42",
+      "size": 6,
+      "sha256": "42dfee7295687e6963d480993d5fee00017c30e9eee64dd7f9a25e7257b321a1",
+      "purpose": "Reads the glyph slot to paint the pending range chosen by the last-space or hard-wrap boundary."
+    },
+    {
+      "name": "DrawRemainingWrappedBitmapGlyph_43FCAD",
+      "address": "0x0043FCAD",
+      "size": 6,
+      "sha256": "42dfee7295687e6963d480993d5fee00017c30e9eee64dd7f9a25e7257b321a1",
+      "purpose": "Reads the glyph slot while flushing the final pending line after reaching the terminator."
+    },
+    {
+      "name": "DrawBitmapGlyphInSingleLine_44081E",
+      "address": "0x0044081E",
+      "size": 6,
+      "sha256": "42dfee7295687e6963d480993d5fee00017c30e9eee64dd7f9a25e7257b321a1",
+      "purpose": "Reads the glyph slot for each ordinary UTF-16 code unit after skipping carriage returns and line feeds."
+    },
+    {
+      "name": "InstallPackedRectangleRowFill_49CB6A",
+      "address": "0x0049CB6A",
+      "size": 10,
+      "sha256": "c2ba0adcebc9358cf337a6e9e59a86ff505a8f681c83ef689d08880fc9f2d16a",
+      "purpose": "Publishes fillPackedPixelRows_49D270 in the rectangle operation slot 007131FC."
+    },
+    {
+      "name": "InstallPackedMMXHalfOpacityRectangleBlend_49CB7D",
+      "address": "0x0049CB7D",
+      "size": 10,
+      "sha256": "3260dde24e100a2324ac8581dfc05c6bf89d9367e54c5cdd58fae63641af4aea",
+      "purpose": "Publishes BlendPackedRectangleHalfOpacityMMX_49D540 in the rectangle operation slot 007131F0."
+    },
+    {
+      "name": "InstallPackedMMXRectangleDimming_49CB87",
+      "address": "0x0049CB87",
+      "size": 5,
+      "sha256": "e316a506254aeac857f53dfe67238d476b7863f9029b386eccf67cfb0dc880b2",
+      "purpose": "Publishes DimRGB555RectangleMMX_49D770 in the rectangle operation slot 00713204."
+    },
+    {
+      "name": "InstallPackedMMXRectangleBrightnessRemap_49CB8C",
+      "address": "0x0049CB8C",
+      "size": 5,
+      "sha256": "b22ff37fee049a84ddc0644577aaa0a53e06f722694352c92c80a676e4550f29",
+      "purpose": "Publishes DimRGB555RectangleMMX_49D770 in the rectangle operation slot 0071320C."
+    },
+    {
+      "name": "InstallPackedMMXRectangleColorAddition_49CB91",
+      "address": "0x0049CB91",
+      "size": 10,
+      "sha256": "74270fd07e958be0eb64bf6f2bfa69143a84f36c2d204e7967100e32133e2ae7",
+      "purpose": "Publishes addColorToPackedRectangleMMX_49D9A0 in the rectangle operation slot 007131F8."
+    },
+    {
+      "name": "InstallPackedMMXRectangleColorSubtraction_49CB9B",
+      "address": "0x0049CB9B",
+      "size": 10,
+      "sha256": "f10257806e05babc52174c08e9a5ab442a8e3337ae93b9f2c3ffaf646562024b",
+      "purpose": "Publishes SubtractColorFromPackedRectangleMMX_49DC70 in the rectangle operation slot 00713208."
+    },
+    {
+      "name": "InstallPackedMMXTextRectangleSmoothing_49CBA5",
+      "address": "0x0049CBA5",
+      "size": 10,
+      "sha256": "be5ea2e47247c412cdd61ba85d27468c9d0af1fd57aca0bdc8556ec1dde156b5",
+      "purpose": "Publishes smoothBitmapGlyph_49E060 in the rectangle operation slot 007131F4."
+    },
+    {
+      "name": "InstallPackedMMXPixelSpanFill_49CBAF",
+      "address": "0x0049CBAF",
+      "size": 10,
+      "sha256": "200d8b4574d8ca602831466d6d06bbd6c704de7169166d24ee6cf967992b323d",
+      "purpose": "Publishes fillRGB555FloorSpan_49E3C0 in the rectangle operation slot 00713200."
+    },
+    {
+      "name": "InstallPackedScalarHalfOpacityRectangleBlend_49CBC4",
+      "address": "0x0049CBC4",
+      "size": 10,
+      "sha256": "62fc814b6a0f69b8204e194119e4f8020aee107f19f2ffacfdd9f237a990e4d1",
+      "purpose": "Publishes BlendPackedRectangleHalfOpacityScalar_49D370 in the rectangle operation slot 007131F0."
+    },
+    {
+      "name": "InstallPackedScalarRectangleDimming_49CBCE",
+      "address": "0x0049CBCE",
+      "size": 5,
+      "sha256": "e316a506254aeac857f53dfe67238d476b7863f9029b386eccf67cfb0dc880b2",
+      "purpose": "Publishes DimRGB555RectangleScalar_49D6F0 in the rectangle operation slot 00713204."
+    },
+    {
+      "name": "InstallPackedScalarRectangleBrightnessRemap_49CBD3",
+      "address": "0x0049CBD3",
+      "size": 5,
+      "sha256": "b22ff37fee049a84ddc0644577aaa0a53e06f722694352c92c80a676e4550f29",
+      "purpose": "Publishes DimRGB555RectangleScalar_49D6F0 in the rectangle operation slot 0071320C."
+    },
+    {
+      "name": "InstallPackedScalarRectangleColorAddition_49CBD8",
+      "address": "0x0049CBD8",
+      "size": 10,
+      "sha256": "721e367a4b4d66def21f649c9d24f6dc3c346da75c56d291db4f7224e9d04295",
+      "purpose": "Publishes addColorToPackedRectangleScalar_49D8E0 in the rectangle operation slot 007131F8."
+    },
+    {
+      "name": "InstallPackedScalarRectangleColorSubtraction_49CBE2",
+      "address": "0x0049CBE2",
+      "size": 10,
+      "sha256": "1231d7e442cc1add6c3f71896fa0e57c09ef901de6d210d46694a14511b8e339",
+      "purpose": "Publishes SubtractColorFromPackedRectangleScalar_49DBB0 in the rectangle operation slot 00713208."
+    },
+    {
+      "name": "InstallPackedScalarTextRectangleSmoothing_49CBEC",
+      "address": "0x0049CBEC",
+      "size": 10,
+      "sha256": "be5ea2e47247c412cdd61ba85d27468c9d0af1fd57aca0bdc8556ec1dde156b5",
+      "purpose": "Publishes smoothBitmapGlyph_49E060 in the rectangle operation slot 007131F4."
+    },
+    {
+      "name": "InstallPackedScalarPixelSpanFill_49CBF6",
+      "address": "0x0049CBF6",
+      "size": 10,
+      "sha256": "200d8b4574d8ca602831466d6d06bbd6c704de7169166d24ee6cf967992b323d",
+      "purpose": "Publishes fillRGB555FloorSpan_49E3C0 in the rectangle operation slot 00713200."
+    },
+    {
+      "name": "InstallIndexedRectangleRowFill_49CC06",
+      "address": "0x0049CC06",
+      "size": 10,
+      "sha256": "a25f21f2e2979c2b5286bd4fc46e0210714c95430bfe8d7137aec82f23e254f8",
+      "purpose": "Publishes FillIndexedRectangle_49D1E0 in the rectangle operation slot 007131FC."
+    },
+    {
+      "name": "InstallIndexedRectangleDimming_49CC10",
+      "address": "0x0049CC10",
+      "size": 10,
+      "sha256": "eb1c8c93d47ecd0ea413bcb30aedb440a60cd5bac34cba8b6a53833a02c6900c",
+      "purpose": "Publishes RemapIndexedRectanglePixels_49D680 in the rectangle operation slot 00713204."
+    },
+    {
+      "name": "InstallIndexedRectangleBrightnessRemap_49CC1A",
+      "address": "0x0049CC1A",
+      "size": 10,
+      "sha256": "808296916aca7552a05e3d63a1cda90d9db1cf878ed74fdb6d62f9de7b5dfe67",
+      "purpose": "Publishes remapIndexedRectangleBrightness_49D880 in the rectangle operation slot 0071320C."
+    },
+    {
+      "name": "InstallIndexedRectangleColorAddition_49CC24",
+      "address": "0x0049CC24",
+      "size": 10,
+      "sha256": "c1fcfb0515bffd6528235e3b7a5c0dfed914aec6944cdccbe52efaf70f9b7ad5",
+      "purpose": "Publishes addColorToIndexedRectangle_49DA90 in the rectangle operation slot 007131F8."
+    },
+    {
+      "name": "InstallIndexedRectangleColorSubtraction_49CC2E",
+      "address": "0x0049CC2E",
+      "size": 10,
+      "sha256": "562695346ffb804efd884d00eb25e5723bc2d7360d7b2c81301ef7ebc7e2f3e0",
+      "purpose": "Publishes SubtractColorFromIndexedRectangle_49DB20 in the rectangle operation slot 00713208."
+    },
+    {
+      "name": "InstallIndexedTextRectangleSmoothing_49CC38",
+      "address": "0x0049CC38",
+      "size": 10,
+      "sha256": "f724aa7740329547056ab062563441051b7fa6b7613dcfee8c348e1bfece0fe1",
+      "purpose": "Publishes SmoothIndexedRectangleEdges_49DD60 in the rectangle operation slot 007131F4."
+    },
+    {
+      "name": "InstallIndexedPixelSpanFill_49CC42",
+      "address": "0x0049CC42",
+      "size": 10,
+      "sha256": "b23215f5be1faecb0c40961350deb82a64ba87034eb5f0c8f4d0a969ac78ebfd",
+      "purpose": "Publishes FillIndexedPixelSpan_49E380 in the rectangle operation slot 00713200."
+    },
+    {
+      "name": "FillPreparedRectangleRows_49CEF9",
+      "address": "0x0049CEF9",
+      "size": 6,
+      "sha256": "8f1f17dcb68019096cb5802719204ce02bed8e62392066791f5bd567884e34c3",
+      "purpose": "Uses the display-mode callback for the prepared rectangle, either clipped or supplied directly."
+    },
+    {
+      "name": "DimClippedRectangle_49CF7D",
+      "address": "0x0049CF7D",
+      "size": 6,
+      "sha256": "fb857ab74e9be4cecb3b26605a7c0f76ea3605c4fba6187b8909e2defc0eefda",
+      "purpose": "Dispatches the clipped origin and recomputed dimensions through the rectangle dimming slot."
+    },
+    {
+      "name": "DimUnclippedRectangle_49CF9F",
+      "address": "0x0049CF9F",
+      "size": 6,
+      "sha256": "fb857ab74e9be4cecb3b26605a7c0f76ea3605c4fba6187b8909e2defc0eefda",
+      "purpose": "Dispatches the original origin and dimensions through the rectangle dimming slot."
+    },
+    {
+      "name": "AdjustClippedRectangleBrightness_49D01D",
+      "address": "0x0049D01D",
+      "size": 6,
+      "sha256": "254de07b9cb96c438db2f7ea9aeb6b0a9c16575ac9f8de6621251fc06a168b66",
+      "purpose": "Dispatches the clipped origin and recomputed dimensions through the rectangle brightness remap slot."
+    },
+    {
+      "name": "AdjustUnclippedRectangleBrightness_49D03F",
+      "address": "0x0049D03F",
+      "size": 6,
+      "sha256": "254de07b9cb96c438db2f7ea9aeb6b0a9c16575ac9f8de6621251fc06a168b66",
+      "purpose": "Dispatches the original origin and dimensions through the rectangle brightness remap slot."
+    },
+    {
+      "name": "AddColorToClippedRectangle_49D0BD",
+      "address": "0x0049D0BD",
+      "size": 6,
+      "sha256": "16409ffb73df0ae0af34ccf3486eab87fc6ee0a13235140e1dba32ab94972a18",
+      "purpose": "Dispatches the clipped origin and recomputed dimensions through the saturating color-addition slot."
+    },
+    {
+      "name": "AddColorToUnclippedRectangle_49D0DF",
+      "address": "0x0049D0DF",
+      "size": 6,
+      "sha256": "16409ffb73df0ae0af34ccf3486eab87fc6ee0a13235140e1dba32ab94972a18",
+      "purpose": "Dispatches the original origin and dimensions through the saturating color-addition slot."
+    },
+    {
+      "name": "SubtractColorFromClippedRectangle_49D15D",
+      "address": "0x0049D15D",
+      "size": 6,
+      "sha256": "8ff1279b8c7d09992c860d215d1b7cc6d817ad652b7115d0206e4a2bedb74845",
+      "purpose": "Dispatches the clipped origin and recomputed dimensions through the color-subtraction slot."
+    },
+    {
+      "name": "SubtractColorFromUnclippedRectangle_49D17F",
+      "address": "0x0049D17F",
+      "size": 6,
+      "sha256": "8ff1279b8c7d09992c860d215d1b7cc6d817ad652b7115d0206e4a2bedb74845",
+      "purpose": "Dispatches the original origin and dimensions through the color-subtraction slot."
+    },
+    {
+      "name": "SmoothTextRectangleForPixelMode_49D1A9",
+      "address": "0x0049D1A9",
+      "size": 6,
+      "sha256": "3003b606c65b2e7ad8c3048d907902655c37fc9fc1f38e2ddbcbdb2f21355c59",
+      "purpose": "Reads the installed rectangle smoother with the foreground, origin, width and height."
+    },
+    {
+      "name": "FillPixelSpanForPixelMode_49D1CF",
+      "address": "0x0049D1CF",
+      "size": 6,
+      "sha256": "fedbe338bdf03a562c0b6f7c7f523ed6e555e17172389e629b9d268a27580cef",
+      "purpose": "Reads the selected span filler with the destination, packed color and count."
+    },
+    {
+      "name": "BlendPackedRectangleAtHalfOpacity_49D28F",
+      "address": "0x0049D28F",
+      "size": 6,
+      "sha256": "e8dd43f9d33750276a14760b99dd83d900b430744a5456de5cf2a4a2ac03bb10",
+      "purpose": "Reads the packed blend callback when the rectangle draw data enables blending."
     }
   ],
   "data": [

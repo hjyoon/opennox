@@ -880,12 +880,14 @@ var noxMemmap = []struct {
 	{0x5D4594, 1304328, 4, "dword_5d4594_1304328"},                           // 0x712C9C
 	{0x5D4594, 1305680, 4, "dword_5d4594_1305680"},                           // 0x7131E4
 	{0x5D4594, 1305684, 4, "dword_5d4594_1305684"},                           // 0x7131E8
+	{0x5D4594, 1305692, 4, "blendRectangleHalfOpacityCallback_7131F0"},       // 0x7131F0
 	{0x5D4594, 1305696, 4, "smoothTextRectCallback_7131F4"},                  // 0x7131F4
-	{0x5D4594, 1305700, 4, "dword_5d4594_1305700"},                           // 0x7131F8
-	{0x5D4594, 1305708, 4, "func_5D4594_1305708"},                            // 0x713200
-	{0x5D4594, 1305712, 4, "dword_5d4594_1305712"},                           // 0x713204
-	{0x5D4594, 1305716, 4, "dword_5d4594_1305716"},                           // 0x713208
-	{0x5D4594, 1305720, 4, "dword_5d4594_1305720"},                           // 0x71320C
+	{0x5D4594, 1305700, 4, "addRectangleColorCallback_7131F8"},               // 0x7131F8
+	{0x5D4594, 1305704, 4, "fillRectangleRowsCallback_7131FC"},               // 0x7131FC
+	{0x5D4594, 1305708, 4, "fillPixelSpanCallback_713200"},                   // 0x713200
+	{0x5D4594, 1305712, 4, "dimRectangleCallback_713204"},                    // 0x713204
+	{0x5D4594, 1305716, 4, "subtractRectangleColorCallback_713208"},          // 0x713208
+	{0x5D4594, 1305720, 4, "adjustRectangleBrightnessCallback_71320C"},       // 0x71320C
 	{0x5D4594, 1305724, 4, "dword_5d4594_1305724"},                           // 0x713210
 	{0x5D4594, 1305748, 4, "dword_5d4594_1305748"},                           // 0x713228
 	{0x5D4594, 1305788, 4, "dword_5d4594_1305788"},                           // 0x713250

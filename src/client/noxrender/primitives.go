@@ -525,7 +525,7 @@ func (r *NoxRender) DrawRectFilledOpaquePacked(x, y, w, h int, word uint32) {
 		return
 	}
 	if !fullScreen && d.IsAlphaEnabled() {
-		r.blendHalfRectangle_49D540(rect, word)
+		r.blendPackedRectangleHalfOpacity_49D540(rect, word)
 		return
 	}
 	// Adjacent tight rows may be filled together when the word phase repeats.
@@ -541,7 +541,7 @@ func (r *NoxRender) DrawRectFilledOpaquePacked(x, y, w, h int, word uint32) {
 
 // GAME.EXE 0049D549 repeats both source words in the MMX register and
 // starts each row with the low word at the clipped left edge.
-func (r *NoxRender) blendHalfRectangle_49D540(rect image.Rectangle, source uint32) {
+func (r *NoxRender) blendPackedRectangleHalfOpacity_49D540(rect image.Rectangle, source uint32) {
 	pix := r.PixBuffer()
 	first, end := rect.Min.X-pix.Rect.Min.X, rect.Max.X-pix.Rect.Min.X
 	for y := rect.Min.Y; y < rect.Max.Y; y++ {

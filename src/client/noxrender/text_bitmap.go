@@ -86,7 +86,7 @@ func (r *NoxRender) drawBitmapText_4407F0(face *noxfont.Font, text textRun, pos 
 			glyphInk = r.missingBitmapGlyphInk_4408A0(ink)
 		}
 		origin := image.Pt(pos.X, baseline-glyph.Rect.Dy())
-		r.drawBitmapGlyph_43FE90(glyph, origin, clip, glyphInk)
+		r.drawPackedBitmapGlyph_43FE90(glyph, origin, clip, glyphInk)
 		pos.X += glyph.Rect.Dx() + 1 + r.text.extraGlyphAdvance
 	}
 	return pos.X
@@ -101,9 +101,9 @@ func (r *NoxRender) missingBitmapGlyphInk_4408A0(ink uint16) uint16 {
 	return ink
 }
 
-// drawBitmapGlyph_43FE90 paints a glyph, smooths the framebuffer, and repaints its strokes.
+// drawPackedBitmapGlyph_43FE90 paints the packed pixels and repaints after optional smoothing.
 // GAME.EXE PE32 file offset 0x03FE90.
-func (r *NoxRender) drawBitmapGlyph_43FE90(glyph *noxfont.Bitmap, origin image.Point, clip image.Rectangle, ink uint16) {
+func (r *NoxRender) drawPackedBitmapGlyph_43FE90(glyph *noxfont.Bitmap, origin image.Point, clip image.Rectangle, ink uint16) {
 	bounds := image.Rectangle{Min: origin, Max: origin.Add(glyph.Rect.Size())}
 	visible := bounds.Intersect(clip)
 	if visible.Empty() {

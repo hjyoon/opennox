@@ -1540,6 +1540,34 @@ class GlobalCallbackTest(unittest.TestCase):
                 self.assertEqual(report["renderer_indirect_calls"], {})
                 self.assertFalse(any("renderer_slot_callbacks" in row["references"] for row in report["entries"]))
 
+    def test_sealed_selector_requires_the_original_window_and_all_slot_references(self):
+        first, second = self.base + 0x100, self.base + 0x200
+        selector = b"\x90" + self.store(self.data, first) + self.store(self.data, second)
+        call = b"\xff\x15" + struct.pack("<I", self.data) + b"\xc3"
+        window = (self.base, self.base + len(selector), hashlib.sha256(selector).hexdigest())
+        references = (self.base + 3, self.base + 13, self.base + len(selector) + 2)
+        with patch.dict(finder["REVIEWED_RENDERER_SELECTOR_REFERENCES"], {self.data: (window, references)}), \
+                patch.dict(finder["REVIEWED_RENDERER_SLOT_STORES"], {self.data: {self.base + 1: first, self.base + 11: second}}):
+            report = self.report(selector + call)
+            self.assertIn("0x00402015", report["renderer_indirect_calls"])
+            for code in (b"\x40" + selector[1:] + call, selector + call + b"\x68" + struct.pack("<I", self.data + 1)):
+                with self.subTest(code=code.hex()):
+                    report = self.report(code)
+                    self.assertEqual(report["renderer_indirect_calls"], {})
+
+    def test_register_held_renderer_target_is_published_into_two_slots(self):
+        target = self.base + 0x100
+        first, second = struct.pack("<I", self.data), struct.pack("<I", self.data + 4)
+        load = b"\xb8" + struct.pack("<I", target)
+        code = load + b"\xa3" + first + b"\xa3" + second + b"\xff\x15" + first + b"\xff\x15" + second + b"\xc3"
+        stores = {self.data: {self.base + 5: target}, self.data + 4: {self.base + 10: target}}
+        with patch.dict(finder["REVIEWED_RENDERER_SLOT_STORES"], stores):
+            report = self.report(code)
+        self.assertEqual(report["renderer_indirect_calls"], {
+            "0x0040200F": {"slots": ["0x00713000"], "installed_targets": ["0x00402100"]},
+            "0x00402015": {"slots": ["0x00713004"], "installed_targets": ["0x00402100"]},
+        })
+
     def test_requires_reviewed_initial_renderer_and_rejects_other_writes(self):
         initial, selected = self.base + 0x100, self.base + 0x200
         install = self.store(self.data, selected)

@@ -72723,6 +72723,13 @@
       "direct_call_site": "0x00555CEB"
     },
     {
+      "name": "installVQAMovieBufferAndDisplayHandlers_557E3E",
+      "address": "0x00557E3E",
+      "size": 22,
+      "sha256": "4c066af320acca15d1260415d50d50eb2c198ed8d8fe50e18c6c50f70a71f2cb",
+      "purpose": "Stores the movie allocator and the display operation callback in adjacent fields of the decoder settings."
+    },
+    {
       "name": "storeVQAMoviePresentLockAndPaddingHooks_557ED4",
       "address": "0x00557ED4",
       "size": 23,
@@ -72751,6 +72758,13 @@
       "sha256": "cb0653f09179b1fb0cbf29aa683908a231d087d3ed013996e1105f1168b6105e",
       "purpose": "Opens the stream decoder and retains the frame count, video mode, width and height read from its metadata.",
       "direct_call_site": "0x00555D3D"
+    },
+    {
+      "name": "openVQADecoderFromMovieSettings_5581C4",
+      "address": "0x005581C4",
+      "size": 26,
+      "sha256": "1b1f1de7f90092f86c895e41bc85d22e29a921043c02e5722b46e7a5decb095c",
+      "purpose": "Passes the movie's input name, embedded settings and decoder result slot to the original decoder opener."
     },
     {
       "name": "SelectVQAIndexedPlaybackRange_558230",
@@ -74026,6 +74040,34 @@
       "sha256": "9773da71e38704474568c19e0e2948fe7be9f52b22dfb10188072457840e2343",
       "purpose": "Opens and validates the movie stream, prepares decoder state, and publishes the initialized decoder handle.",
       "direct_call_site": "0x005581D9"
+    },
+    {
+      "name": "allocateVQADecoderWithDefaultBufferHandler_55A7FE",
+      "address": "0x0055A7FE",
+      "size": 52,
+      "sha256": "1b6e662c214c8afa8b3ab12409ca7e9afebc7d5b844be2c545a931034af70d4c",
+      "purpose": "Reads the optional buffer callback and uses the built-in allocator to create and initialize a context when none is supplied."
+    },
+    {
+      "name": "allocateVQADecoderWithSettingsBufferHandler_55A832",
+      "address": "0x0055A832",
+      "size": 27,
+      "sha256": "024b4e7c4d4dcd2e58e3047ca4b91cf19f0a84bcda5669ae2d3e805b30ceae17",
+      "purpose": "Uses the settings callback to allocate the decoder context and initialize the reserved memory."
+    },
+    {
+      "name": "copyVQADecoderSettingsAndDefaultAllocator_55A84D",
+      "address": "0x0055A84D",
+      "size": 47,
+      "sha256": "7b02c521436dbb600eec767716b49a443a766bd2709c6cc4fdb80ad24b8b0ff9",
+      "purpose": "Clears the decoder, copies 34 settings DWORDs to offset 0x40 and supplies the built-in allocator if the copied slot is zero."
+    },
+    {
+      "name": "defaultVQADecoderInputCallback_55A87C",
+      "address": "0x0055A87C",
+      "size": 13,
+      "sha256": "eebbc6b9fb119667b65bde2802c39943b2e62ea4d98126bc3ae791f7ccbf0913",
+      "purpose": "Supplies the original file input callback when the copied input slot is zero."
     },
     {
       "name": "DestroyVQADecoderContext_55AE50",

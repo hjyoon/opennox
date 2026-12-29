@@ -2110,6 +2110,46 @@ class VQACallbackTest(unittest.TestCase):
             self.assertEqual(self.report(start, code[:-1] + b"\xcc")["vqa_buffer_allocator_calls"], [])
             self.assertEqual(self.report(start + 0x10, code)["vqa_buffer_allocator_calls"], [])
 
+    def test_fixed_movie_allocator_requires_the_reviewed_decoder_callers(self):
+        constructor, install = finder["VQA_MOVIE_INITIALIZE"], finder["VQA_MOVIE_BUFFER_INSTALL"]
+        base, allocator, target = constructor - 0x20, 0x558740, 0x5589B0
+        install_code = b"\xc7\x85" + struct.pack("<II", 0x240, target)
+        allocator_call = install + len(install_code)
+
+        def call(site, target):
+            return struct.pack("<Bi", 0xE8, target - (site + 5)) + b"\xc3"
+
+        setup = b"\x90" * (install - constructor) + install_code + call(allocator_call, allocator)
+        # The second indirect call reads the file slot and keeps its own target.
+        allocate = bytes.fromhex("FF 56 44 FF 56 40 C3")
+        windows = {site: (site + len(body), hashlib.sha256(body).hexdigest())
+                   for site, body in ((constructor, setup), (allocator, allocate))}
+        callers = {constructor: (base,), allocator: (allocator_call,)}
+        allocate_site = finder["address"](allocator)
+        expected = {
+            "target": finder["address"](target), "field_offset": 0x44,
+            "installing_write": finder["address"](install), "calls": [allocate_site],
+        }
+        for extra_caller, wanted in ((False, expected), (True, {})):
+            with self.subTest(extra_caller=extra_caller):
+                bodies = {base: call(base, constructor), constructor: setup, allocator: allocate, target: b"\xc3"}
+                if extra_caller:
+                    bodies[base + 8] = call(base + 8, allocator)
+                code = bytearray(b"\xcc" * (target + 1 - base))
+                functions = []
+                for address, body in bodies.items():
+                    code[address - base:address - base + len(body)] = body
+                    functions.append({"name": finder["address"](address), "address": finder["address"](address),
+                                      "size": len(body), "sha256": hashlib.sha256(body).hexdigest()})
+                with patch.dict(finder["VQA_MOVIE_BUFFER_CALLERS"], callers, clear=True), \
+                        patch.dict(finder["VQA_MOVIE_BUFFER_WINDOWS"], windows, clear=True), \
+                        patch.dict(finder["VQA_BUFFER_ALLOCATOR_ROUTINES"], {allocator: windows[allocator]}):
+                    image = CodeImage(base, bytes(code))
+                    report = finder["EntrySearch"](image, {"data": [], "functions": functions}).report()
+                self.assertEqual(report["vqa_movie_buffer_dispatch"], wanted)
+                self.assertEqual(allocate_site in report["unresolved_indirect_sites"], extra_caller)
+                self.assertIn(finder["address"](allocator + 3), report["unresolved_indirect_sites"])
+
 
 class WestwoodEventSinkTableTest(unittest.TestCase):
     start = 0x402000

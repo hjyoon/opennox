@@ -242,6 +242,37 @@ VQA_BUFFER_ALLOCATOR_ROUTINES = {
     0x561980: (0x56211F, "6789beb8f6770241852247cafe95b3bfd4ce77d891693d6f71efd41d02e5e9ef"),
     0x562120: (0x56263F, "6228b16dfb7a4ca7cab6198172b4115a81f50cd990bec822902b80f30fcce3da"),
 }
+# The stock movie path passes its own settings to the decoder, which
+# copies the allocator into its live slot. Check all recorded entry
+# references before assigning a fixed target in the shared routines.
+VQA_MOVIE_BUFFER_INSTALL = 0x557E40
+VQA_MOVIE_BUFFER_CALLERS = {
+    0x555C40: (0x5554C5,),
+    VQA_MOVIE_INITIALIZE: (VQA_MOVIE_SURFACE_SETUP_CALL,),
+    0x5581C0: (0x555D3D,),
+    0x5586D0: (0x555FB9,),
+    VQA_DECODER_OPEN: (0x5581D9,),
+    0x55AE50: (0x5586E4, 0x55A910, 0x55A94C, 0x55A96C, 0x55ABE0, 0x55ABF6,
+               0x55AC56, 0x55AD4F, 0x55ADD2, 0x55AE28),
+    0x561980: (0x55AB68,),
+    0x562120: (0x55AEC7, 0x561AD9, 0x561C70, 0x561EA5, 0x561F0B, 0x561F77,
+               0x561FFD, 0x56204B, 0x5620BE, 0x5620D4),
+}
+VQA_MOVIE_BUFFER_WINDOWS = {
+    0x555C40: VQA_MOVIE_SURFACE_WINDOWS[0x555C40],
+    VQA_MOVIE_INITIALIZE: VQA_MOVIE_SURFACE_WINDOWS[VQA_MOVIE_INITIALIZE],
+    0x5581C0: (0x55822C, "cb0653f09179b1fb0cbf29aa683908a231d087d3ed013996e1105f1168b6105e"),
+    0x5586D0: (0x55870A, "03b36863a7edfea5162691c29f371eb3ced4b4001e09c4bc50af2edd69e392e2"),
+    VQA_DECODER_OPEN: (0x55AE4D, "9773da71e38704474568c19e0e2948fe7be9f52b22dfb10188072457840e2343"),
+    0x55AE50: (0x55AEF0, "7ed9976ec8f79a886c41457cc16064cb0f21bdb101c75c9cc7f1a1fb5343a642"),
+    **VQA_BUFFER_ALLOCATOR_ROUTINES,
+}
+# The opening routine uses the settings pointer, then EBP = decoder+0x40.
+# The closing routine keeps the same decoder in ESI.
+VQA_MOVIE_BUFFER_LIFETIME_CALLS = {
+    0x55A832, 0x55A84A, 0x55A8A6, 0x55A8AF, 0x55AD00, 0x55AD3E, 0x55AD75,
+    0x55AEB1, 0x55AEC0, 0x55AEDF, 0x55AEE8,
+}
 # Each verified routine branches to the end of an unrolled pixel loop minus
 # the byte length of the operations for (clipped row width & 31) pixels.
 # Jump address: (zero-remainder address, bytes per pixel operation).
@@ -2244,6 +2275,26 @@ class EntrySearch:
             }
         return dispatches
 
+    def report_vqa_movie_buffer_dispatch(self):
+        if any(self.entries.get(routine) != {"direct_calls": set(callers)}
+               for routine, callers in VQA_MOVIE_BUFFER_CALLERS.items()):
+            return {}
+        windows = ((start, end, digest) for start, (end, digest) in VQA_MOVIE_BUFFER_WINDOWS.items())
+        if not self.matches_code_windows(windows):
+            return {}
+        install = self.vqa_callback_installations["vqa_movie_callbacks"].get(VQA_MOVIE_BUFFER_INSTALL)
+        if install is None:
+            return {}
+        offset, target = install
+        if offset != 0x44 or target not in self.decoded_instructions:
+            return {}
+        call_sites = self.vqa_buffer_allocator_calls | VQA_MOVIE_BUFFER_LIFETIME_CALLS
+        return {
+            "target": address(target), "field_offset": offset,
+            "installing_write": address(VQA_MOVIE_BUFFER_INSTALL),
+            "calls": [address(site) for site in sorted(call_sites) if self.indirect.get(site) == "call"],
+        }
+
     def report(self):
         for start, end in self.code:
             self.walk(start, end)
@@ -2258,6 +2309,7 @@ class EntrySearch:
         renderer_installations, renderer_calls = self.report_renderer_callbacks()
         game_tail_dispatches = self.report_game_tail_dispatches()
         vqa_surface_dispatches = self.report_vqa_movie_surface_dispatches()
+        vqa_buffer_dispatch = self.report_vqa_movie_buffer_dispatch()
         code_and_data = merge_intervals(self.code + self.data_ranges)
         starts = [start for start, _ in code_and_data]
         entries = []
@@ -2284,6 +2336,7 @@ class EntrySearch:
             site for calls in self.reviewed_call_targets.values() for site, targets in calls.items() if len(targets) == 1
         }
         fixed_reviewed_branches.update(int(site, 16) for site in vqa_surface_dispatches)
+        fixed_reviewed_branches.update(int(site, 16) for site in vqa_buffer_dispatch.get("calls", ()))
         register_import_calls = self.verified_register_import_calls()
         decoded_ranges = [(start, start + size) for start, size in self.decoded_instructions.items()]
         return {
@@ -2325,6 +2378,7 @@ class EntrySearch:
             "movie_completion_tail_dispatches": self.report_movie_completion_dispatch(),
             "game_tail_dispatches": game_tail_dispatches,
             "vqa_movie_surface_dispatches": vqa_surface_dispatches,
+            "vqa_movie_buffer_dispatch": vqa_buffer_dispatch,
             **{
                 f"{kind}_call_targets": {
                     address(site): [address(target) for target in targets]
@@ -2424,6 +2478,7 @@ def main():
     print(f"Movie completion tails with verified installed choices: {len(report['movie_completion_tail_dispatches'])}")
     print(f"Clock and server tails with verified choices: {len(report['game_tail_dispatches'])}")
     print(f"VQA movie surface branches with fixed targets: {len(report['vqa_movie_surface_dispatches'])}")
+    print(f"VQA stock movie calls using the verified allocator: {len(report['vqa_movie_buffer_dispatch'].get('calls', ()))}")
     print(f"Raster calls with verified stack targets: {len(report['raster_stack_call_targets'])}")
     print(f"Important sends with verified stack targets: {len(report['important_send_stack_call_targets'])}")
     print(f"Floor stamp dispatches with verified targets: {len(report['floor_draw_register_call_targets']) + len(report['floor_copy_stack_call_targets'])}")

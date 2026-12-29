@@ -7,6 +7,8 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/libs/types"
+
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -14,6 +16,21 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestFloorViewportProbeTruncatesLikeGAMEEXE_475A7B(t *testing.T) {
+	for _, test := range []struct {
+		center image.Point
+		want   types.Pointf
+	}{
+		{image.Pt(767, 841), types.Ptf(767, 841)},
+		{image.Pt(-21, 58), types.Ptf(-21, 58)},
+		{image.Pt(0x1000003, -0x1000003), types.Ptf(0x1000002, -0x1000002)},
+	} {
+		if got := floorProbePoint_475A7B(test.center); got != test.want {
+			t.Errorf("floor probe at %v = %v, want %v", test.center, got, test.want)
+		}
+	}
+}
 
 func TestFloorImageTableOwnership(t *testing.T) {
 	previousTiles, previousCache := *floorTileStorage, floorCache

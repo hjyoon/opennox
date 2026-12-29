@@ -74603,6 +74603,174 @@
       "purpose": "Selects the wall sprite and visible spans, samples flat or gradient lighting, draws with the configured wall mode and updates exploration. Includes the light direction jump table at 004745BC. PE32 file offset 0x073C10."
     },
     {
+      "name": "CheckWallSpriteDrawPass_473C36",
+      "address": "0x00473C36",
+      "size": 12,
+      "sha256": "bbf1dc9d781c6631e7533a8c27f42a5df7df166ba9d69881dcd96422aa648685",
+      "purpose": "Check the wall's current draw-pass bit before reading its projection and visible segments."
+    },
+    {
+      "name": "WallCellScreenPosition_473C42",
+      "address": "0x00473C42",
+      "size": 53,
+      "sha256": "d7c20641ea6a65e464ef1dbcd71d2a2a95dfbaf18270fda9f8f2174d52c86680",
+      "purpose": "Scale the unsigned wall cell coordinates by twenty-three, subtract the world origin, and add the screen origin."
+    },
+    {
+      "name": "ResolveWallSightDirection_473C77",
+      "address": "0x00473C77",
+      "size": 29,
+      "sha256": "05502b439fd70615cbf19a959d78ad1d4fcd8556b41e17ccd35bb0bd9b437b5f",
+      "purpose": "Select the drawing direction from the visible-segment mask, falling back to the wall record when the table returns minus one."
+    },
+    {
+      "name": "SelectWindowWallSpriteDirection_473C94",
+      "address": "0x00473C94",
+      "size": 39,
+      "sha256": "096e107c8030a521c82678bdea004467b2640aae2516bab4fefd6ded30dd6ec0",
+      "purpose": "Substitute the window sprite direction for the two straight wall directions when the window flag is set."
+    },
+    {
+      "name": "ClipWallSpriteToSight_473CBB",
+      "address": "0x00473CBB",
+      "size": 732,
+      "sha256": "faa4fbf0713f931d6e20cba853c94babd8b2df42dabc9e1c0c2f5f1365dcefb9",
+      "purpose": "Select the visible horizontal extent and sprite direction, with separate clipping rules for paired arrow segments."
+    },
+    {
+      "name": "WallClipSegmentEndpoints_473CD4",
+      "address": "0x00473CD4",
+      "size": 49,
+      "sha256": "97feb62630c680d5f5272869ece1c4f92eaee0e0c0269e4e4827758471a1311a",
+      "purpose": "Read a direction's signed endpoint offsets, translate both points by the wall cell position, and preserve the first pair for clipping."
+    },
+    {
+      "name": "ClipSingleWallSegment_473D1E",
+      "address": "0x00473D1E",
+      "size": 44,
+      "sha256": "a278392ff5d185499caa5450555f474d05f0eeb85e4c6653f3bf038ae1668ef1",
+      "purpose": "Clip a whole segment with the current screen limits and return early when it is hidden."
+    },
+    {
+      "name": "ClipFirstHorizontalWallArrowHalf_473D4A",
+      "address": "0x00473D4A",
+      "size": 68,
+      "sha256": "62c822c93e01da79957216c5d07aff3022d12e04c9e3b48701700da0b5695fd0",
+      "purpose": "Use the first half's endpoint X values as limits and require a visible interval of at least three pixels."
+    },
+    {
+      "name": "ClipSecondHorizontalWallArrowHalf_473D8E",
+      "address": "0x00473D8E",
+      "size": 114,
+      "sha256": "93933a2cb4b54f992f01611c4a47e9c6321f1cc6f1530830cb1125672debd31d",
+      "purpose": "Load the second half's endpoints, translate them, and apply the same minimum visible width."
+    },
+    {
+      "name": "SelectClippedHorizontalWallArrowSprite_473E00",
+      "address": "0x00473E00",
+      "size": 210,
+      "sha256": "a48db9824ff66d67cee84998a042637234434c43dfd2bb1c22b67e6ce7057e29",
+      "purpose": "Select a partial sprite when only one half is visible, or merge both half intervals and expand at the outer edges."
+    },
+    {
+      "name": "ClipFirstVerticalWallArrowHalf_473ED2",
+      "address": "0x00473ED2",
+      "size": 49,
+      "sha256": "f8e8b64d448f30c033f2abd24bfd151a2be19df0e876fee7bef5088cd2565d1c",
+      "purpose": "Clip the first arrow segment against the screen limits and use its endpoint as the left limit when it is hidden."
+    },
+    {
+      "name": "ClipSecondVerticalWallArrowHalf_473F03",
+      "address": "0x00473F03",
+      "size": 116,
+      "sha256": "7e14494caa7a00c742c2f36aa9b1187378d30dab9cc2f08c76f8ec20793f3220",
+      "purpose": "Clip the second arrow segment against the resulting limits and constrain the first segment if the second is hidden."
+    },
+    {
+      "name": "ClearWallDrawPassForEmptyClip_473F7F",
+      "address": "0x00473F7F",
+      "size": 24,
+      "sha256": "9209b162f079a27ec735ac9cd59a1ebcc8682c3ac0c42bb0f40cd2595666a5a4",
+      "purpose": "Clear the current wall visibility and draw-pass state when the visible horizontal interval is empty."
+    },
+    {
+      "name": "SelectWallSpriteStyle_473F97",
+      "address": "0x00473F97",
+      "size": 167,
+      "sha256": "8bf10c9fc3924ddb74e4539648b5a29052619316072894e7ab72d06d0078100e",
+      "purpose": "Derive the sprite variant, front-wall rendering style, and depth-sorted translucency exemption."
+    },
+    {
+      "name": "ChooseWallLightingMode_47403E",
+      "address": "0x0047403E",
+      "size": 13,
+      "sha256": "c05029ce143c02d30d8e18d698247479c76f2ad460d42d1cb8b13a109dd8676f",
+      "purpose": "Send flat lighting to the single center sample and gradient lighting to the visible direction's two samples."
+    },
+    {
+      "name": "WallLightSampleEndpoints_47404B",
+      "address": "0x0047404B",
+      "size": 728,
+      "sha256": "d00b502885dda15aec96634f25f73c3b560e638d348814bddbeead4a4b6b4806",
+      "purpose": "Select two world-space light positions by visible direction and read their color values through the current sampler."
+    },
+    {
+      "name": "PrepareGradientWallSprite_474323",
+      "address": "0x00474323",
+      "size": 83,
+      "sha256": "33d401af267f7b8f9c25eef8d853c70957cddec8d3aa49b35072c12f50cf8d99",
+      "purpose": "Read the wall sprite offset and apply the first light sample with the gradient path's fifty-one pixel inset."
+    },
+    {
+      "name": "PrepareTranslucentGradientWall_474376",
+      "address": "0x00474376",
+      "size": 105,
+      "sha256": "c2e14233995b163dde842aea2449302d5b7abca740a4bf5c6f8bd22b133ee686",
+      "purpose": "Install horizontal clipping, enable half alpha, and set front-wall interlacing before ordinary sprite drawing."
+    },
+    {
+      "name": "DrawOpaqueGradientWallSprite_4743DF",
+      "address": "0x004743DF",
+      "size": 76,
+      "sha256": "2cce46ed77a66b88ac5010b5237d932b3a5fbd04caeb068fd35944808f29b90d",
+      "purpose": "Fetch the selected wall image and dispatch the gradient rasterizer with both samples and the horizontal clip."
+    },
+    {
+      "name": "SampleWallCellCenterLight_47442B",
+      "address": "0x0047442B",
+      "size": 51,
+      "sha256": "b481232eaf9e1769b07b5d35cba3030cb94bb2501de18a4822912de40f573941",
+      "purpose": "Sample flat lighting at the wall cell center with an eleven-unit offset on each world axis."
+    },
+    {
+      "name": "PrepareFlatLitWallSprite_47445E",
+      "address": "0x0047445E",
+      "size": 95,
+      "sha256": "4f1cf745b6e34468b5ba2bdaed4d7eb7126a63cd5119d747ca0bd0e65b4cdd39",
+      "purpose": "Read the sprite offset, place the flat-lit wall with a fifty pixel inset, and install the sampled light and clip limits."
+    },
+    {
+      "name": "FinishWallSpriteDrawPass_474596",
+      "address": "0x00474596",
+      "size": 22,
+      "sha256": "f0e7cb34d59e8e77c1875a62c17ea4c9006a1c1eea72ad9ef603a08e52a708e4",
+      "purpose": "Restore normal color multiplication and clear the current wall visibility and draw flags after drawing."
+    },
+    {
+      "name": "ClearWallDrawPass_4745A5",
+      "address": "0x004745A5",
+      "size": 7,
+      "sha256": "5e43771615ba15fc7995fa127ac6a4162ac7237c23f5406886fd0171ff42655f",
+      "purpose": "Clear the recorded visible segments and write back the masked draw flags."
+    },
+    {
+      "name": "MarkWallExplored_4745AC",
+      "address": "0x004745AC",
+      "size": 7,
+      "sha256": "ef1682f9024493807ed6f0a3ef9882b608ad237476eccaf3493c03763e3cb8b8",
+      "purpose": "Set the explored field after the selected wall drawing path completes."
+    },
+    {
       "name": "DrawWallWithSelectedRasterizer_47441D",
       "address": "0x0047441D",
       "size": 6,
@@ -89318,6 +89486,27 @@
       "sha256": "adf5f4f166b8e6b796ebc39b4b01cbeadf1229858ada71a15ace87aec3e0ba64",
       "purpose": "Complete world draw routine, including viewport setup, sight polygon, lights, floor and queued world layers.",
       "direct_call_site": "0x00436350"
+    },
+    {
+      "name": "CanDrawFloorAtViewportCenter_475A67",
+      "address": "0x00475A67",
+      "size": 61,
+      "sha256": "c0d806a479322db958629ee5dab30fed1202fbfef51b09a94fb6e94fc428a787",
+      "purpose": "Check the floor rendering engine flag and sample the camera center, suppressing the floor when the tile is absent or has index two hundred fifty-five."
+    },
+    {
+      "name": "FloorProbePoint_475A7B",
+      "address": "0x00475A7B",
+      "size": 27,
+      "sha256": "3a6d852e0f9275d8aea281ce75c26d19383b95aa855bdac7baff02c413e2f648",
+      "purpose": "Convert the camera's signed DWORD coordinates with the x87 store mode and query the floor tile under that point."
+    },
+    {
+      "name": "PrepareQueuesAfterFloorProbe_475AA4",
+      "address": "0x00475AA4",
+      "size": 15,
+      "sha256": "23796c54db61dcfdcb9f6034ad7c493ebd5620e144bc061ede1b5bea77425feb",
+      "purpose": "Apply the motion-based draw quality and build the world draw queues before selecting whether to draw the floor."
     },
     {
       "name": "RefreshWorldLightsWithSelectedRenderer_475A61",

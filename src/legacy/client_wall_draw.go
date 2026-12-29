@@ -13,6 +13,7 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -259,7 +260,16 @@ func CanDrawFloorAtViewportCenter_475A67(viewport *noxrender.Viewport) int {
 	if noxflags.HasEngine(noxflags.EngineNoFloorRendering) {
 		return 0
 	}
-	center := types.Pointf{X: float32(int32(viewport.World.Max.X)), Y: float32(int32(viewport.World.Max.Y))}
+	center := floorProbePoint_475A7B(viewport.World.Max)
 	tileIndex := tileFromPointInWorld411160(&center, activeFloorWorld())
 	return bool2int(tileIndex != 255 && tileIndex != -1)
+}
+
+// floorProbePoint_475A7B stores the signed camera coordinates using the
+// original startup x87 rounding mode before calling the floor tile lookup.
+func floorProbePoint_475A7B(center image.Point) types.Pointf {
+	return types.Ptf(
+		legacycrt.Float32TowardZero(float64(int32(center.X))),
+		legacycrt.Float32TowardZero(float64(int32(center.Y))),
+	)
 }

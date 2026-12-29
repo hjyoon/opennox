@@ -80836,6 +80836,20 @@
       "direct_call_site": "0x0057D10E"
     },
     {
+      "name": "allocateNXZEncoderSymbolWorkspace_57DF1F",
+      "address": "0x0057DF1F",
+      "size": 30,
+      "sha256": "5febb2a7b959109a3016aa651906dfbd77bf5ddfb3464d9437c40357e3a05346",
+      "purpose": "Allocates the symbol count storage and the 274-entry codeword workspace and initializes the block interval."
+    },
+    {
+      "name": "copyInitialNXZEncoderCodewords_57DF3D",
+      "address": "0x0057DF3D",
+      "size": 22,
+      "sha256": "1308d852cfee95866ff5e4d477ee7834b6b2511507061621564493b3de814a13",
+      "purpose": "Installs the output workspace and copies all 274 packed initial codewords to it before the first compressed block."
+    },
+    {
       "name": "InitializeNXZDecoderTables_57E8A0",
       "address": "0x0057E8A0",
       "size": 112,
@@ -95519,6 +95533,13 @@
     }
   ],
   "data": [
+    {
+      "name": "initialNXZEncoderCodewords_5D38C8",
+      "address": "0x005D38C8",
+      "size": 1096,
+      "sha256": "07f60ffc8786c3aaf003be4ce98c0ca2ffe23628213d0971bfcbd167583f3bce",
+      "purpose": "Initial NXZ encoder codewords indexed by symbol. Each of the 274 records contains the bit count and right-aligned codeword as two little-endian WORDs."
+    },
     {
       "name": "staticTextNavigationKeyTable_489488",
       "address": "0x00489488",

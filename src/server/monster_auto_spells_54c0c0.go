@@ -32,8 +32,8 @@ func monsterAutoSpells54C0C0(
 	typeInd uint16,
 	kind monsterAutoSpellsKind54C0C0,
 	update *MonsterUpdateData,
-	fps uint16,
-	quest bool,
+	tickRate func() uint32,
+	isQuest func() bool,
 ) uint16 {
 	ret := typeInd
 	switch kind {
@@ -41,20 +41,22 @@ func monsterAutoSpells54C0C0(
 		update.SpellPower = 2
 		update.SpellFlags[spell.SPELL_INVERSION] = 0x08000000
 		update.InversionCooldownMin = 0
-		update.InversionCooldownMax = fps >> 1
+		update.InversionCooldownMax = uint16(tickRate() >> 1)
 		update.SpellFlags[spell.SPELL_CONFUSE] = 0x20000000
-		update.OffensiveSpellCooldownMin = 3 * fps
+		update.OffensiveSpellCooldownMin = uint16(3 * tickRate())
+		maxOffensiveRate := tickRate()
 		update.RelatedSpellCooldownMin = 0
-		update.OffensiveSpellCooldownMax = 5 * fps
+		update.OffensiveSpellCooldownMax = uint16(5 * maxOffensiveRate)
 		update.SpellFlags[spell.SPELL_PIXIE_SWARM] = 0x40000000
 		update.SpellFlags[spell.SPELL_METEOR] = 0x40000000
+		maxRelatedRate := tickRate()
 		update.SpellFlags[spell.SPELL_PUSH] = 0x80000000
-		update.RelatedSpellCooldownMax = 3 * fps
-		update.RetreatSpellCooldownMin = fps
-		ret = fps
+		update.RelatedSpellCooldownMax = uint16(3 * maxRelatedRate)
+		update.RetreatSpellCooldownMin = uint16(tickRate())
+		lastRate := tickRate()
 		setMonsterAutoSpellsInitialized54C0C0(update)
-		update.RetreatSpellCooldownMax = 3 * fps
-		return ret
+		update.RetreatSpellCooldownMax = uint16(3 * lastRate)
+		return uint16(lastRate)
 	case monsterAutoSpellsWizard54C0C0:
 		update.SpellPower = 3
 		update.SpellFlags[spell.SPELL_COUNTERSPELL] = 0x08000000
@@ -70,7 +72,7 @@ func monsterAutoSpells54C0C0(
 	case monsterAutoSpellsBeholder54C0C0:
 		update.SpellPower = 3
 		update.SpellFlags[spell.SPELL_LIGHTNING] = 0x40000000
-		if !quest {
+		if !isQuest() {
 			update.SpellFlags[spell.SPELL_BLINK] = 0x80000000
 			ret = 0
 		} else {
@@ -93,13 +95,13 @@ func monsterAutoSpells54C0C0(
 		update.SpellFlags[spell.SPELL_COUNTERSPELL] = 0x08000000
 		update.SpellFlags[spell.SPELL_INVERSION] = 0x08000000
 		update.SpellFlags[spell.SPELL_SHOCK] = 0x10000000
-		update.RelatedSpellCooldownMin = 3 * fps
+		update.RelatedSpellCooldownMin = uint16(3 * tickRate())
+		lastRate := tickRate()
 		update.SpellFlags[spell.SPELL_FORCE_OF_NATURE] = 0x40000000
 		update.SpellFlags[spell.SPELL_INVISIBILITY] = 0x80000000
-		ret = fps
 		setMonsterAutoSpellsInitialized54C0C0(update)
-		update.RelatedSpellCooldownMax = 5 * fps
-		return ret
+		update.RelatedSpellCooldownMax = uint16(5 * lastRate)
+		return uint16(lastRate)
 	case monsterAutoSpellsDemon54C0C0:
 		update.SpellPower = 3
 		update.SpellFlags[spell.SPELL_COUNTERSPELL] = 0x08000000
@@ -159,11 +161,13 @@ func (s *Server) MonsterAutoSpells54C0C0(unit *Object) uint16 {
 	if unit == nil {
 		return 0
 	}
+	update := unit.UpdateDataMonster()
+	typeInd := unit.TypeInd
 	return monsterAutoSpells54C0C0(
-		unit.TypeInd,
-		s.monsterAutoSpellsKind54C0C0(unit.TypeInd),
-		unit.UpdateDataMonster(),
-		uint16(s.TickRate()),
-		noxflags.HasGame(noxflags.GameModeQuest),
+		typeInd,
+		s.monsterAutoSpellsKind54C0C0(typeInd),
+		update,
+		s.TickRate,
+		func() bool { return s.GameFlags.Flags_5D53A4.Has(noxflags.GameModeQuest) },
 	)
 }

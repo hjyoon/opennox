@@ -83,21 +83,23 @@ func (s *Server) InitializeMonsterCreationState54C480(
 	update.ScriptEndOfWaypoint.Func = -1
 	update.ScriptLostEnemy.Func = -1
 
-	tickRate := s.TickRate()
 	update.SpellPower = 1
 	update.InversionCooldownMin = 0
-	update.InversionCooldownMax = uint16(tickRate / 2)
-	update.SelfBuffCooldownMin = uint16(tickRate * 3)
-	update.SelfBuffCooldownMax = uint16(tickRate * 10)
-	update.OffensiveSpellCooldownMin = uint16(tickRate * 3)
-	update.OffensiveSpellCooldownMax = uint16(tickRate * 6)
+	update.InversionCooldownMax = uint16(s.TickRate() >> 1)
+	update.SelfBuffCooldownMin = uint16(s.TickRate() * 3)
+	update.SelfBuffCooldownMax = uint16(s.TickRate() * 10)
+	update.OffensiveSpellCooldownMin = uint16(s.TickRate() * 3)
+	rate := s.TickRate()
 	update.RelatedSpellCooldownMin = 0
-	update.RelatedSpellCooldownMax = uint16(tickRate * 3)
+	update.OffensiveSpellCooldownMax = uint16(rate * 6)
+	rate = s.TickRate()
 	update.RetreatSpellCooldownMin = 0
-	update.RetreatSpellCooldownMax = uint16(tickRate * 6)
+	update.RelatedSpellCooldownMax = uint16(rate * 3)
+	rate = s.TickRate()
 	update.DialogStartFunc = -1
 	update.DialogEndFunc = -1
 	update.CurrentPolygonID = 0xDEADFACE
+	update.RetreatSpellCooldownMax = uint16(rate * 6)
 	configureSpells(monster)
 	if monster.SubClass().AsMonster().Has(object.MonsterShopkeeper) {
 		// GAME.EXE 0054C6BF and 0054C6C9 write the shop pricing defaults.

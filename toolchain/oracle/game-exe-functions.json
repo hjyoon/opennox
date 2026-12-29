@@ -59376,12 +59376,54 @@
       "purpose": "the exact single NOP byte separating monster transfer from its spawn-default helper at 00529BC0"
     },
     {
-      "name": "InitializeSpellcasterMonsterOnSpawn_529BC0",
+      "name": "RestoreMonsterDefinitionDefaultsFromMap_529BC0",
       "address": "0x00529BC0",
       "size": 275,
       "sha256": "5018bddf938930417f1d91a94f4d040754c848914e4806eb6843bc4d64fee192",
-      "purpose": "Initializes the applicable spellcaster fields and spells when restoring a monster.",
+      "purpose": "Restores health, status and thresholds according to the saved mode bytes, then reloads the type's default spells when requested.",
       "direct_call_site": "0x00529ACE"
+    },
+    {
+      "name": "RestoreMonsterBaseHealthWhenRequested_529BEB",
+      "address": "0x00529BEB",
+      "size": 51,
+      "sha256": "935a9046881dbf0813e2a340db5cb8011110aac9fe4d2cec76da7a2327e6399b",
+      "purpose": "Checks the high option byte and, when clear, restores the current, maximum and baseline health words."
+    },
+    {
+      "name": "ApplyFullMonsterDefinitionStatusWhenRequested_529C1E",
+      "address": "0x00529C1E",
+      "size": 27,
+      "sha256": "1d605c7045ac9d68dc27cc5d823fd49c44ae06cd3ac6a97489eda274e918d8e2",
+      "purpose": "Copies the entire definition status DWORD when the low restore option byte is exactly one."
+    },
+    {
+      "name": "MergeDefaultMonsterStatusWithSavedOverrides_529C39",
+      "address": "0x00529C39",
+      "size": 77,
+      "sha256": "a0dbcda97edcf70c8b231db62f67a4bc6ff1ad02899dc6757cf24f9e91b8b72e",
+      "purpose": "Iterates 22 status bits and applies the definition while retaining the original set of saved per-monster overrides."
+    },
+    {
+      "name": "DisableHealingOptionsWithoutMonsterSpellcasting_529C86",
+      "address": "0x00529C86",
+      "size": 20,
+      "sha256": "566ab7c6737652e3fc7c5358403d91758966e776ca28999798bf2bf4f87d9802",
+      "purpose": "Clears both healing status bits when the restored status disallows casting."
+    },
+    {
+      "name": "RestoreMonsterDefinitionRetreatAndResumeThresholds_529C9A",
+      "address": "0x00529C9A",
+      "size": 34,
+      "sha256": "206887cf7a172eb5294182f1326b6e8ca7ba87fa2a359121fcfa15b5e89fee4c",
+      "purpose": "Copies the retreat and resume values independently when the corresponding low option byte is one."
+    },
+    {
+      "name": "RestoreMonsterAutomaticSpellsWhenRequested_529CBC",
+      "address": "0x00529CBC",
+      "size": 20,
+      "sha256": "88fec3c3c04a4466b40f373be5b0d8d9b0696db1b850c29ce10fbc4650d689ba",
+      "purpose": "Calls the default spell initializer only when the low byte of the saved option is exactly one."
     },
     {
       "name": "TransferMonsterActionState_529CE0",
@@ -66122,18 +66164,116 @@
       "direct_call_site": "0x0054B4F7"
     },
     {
-      "name": "nox_xxx_monsterAutoSpells_54C0C0",
+      "name": "AssignMonsterDefaultSpellsByType_54C0C0",
       "address": "0x0054C0C0",
       "size": 949,
       "sha256": "6def04004c6433999d65fea66b34a1c7390df0e8e423c940df1e4b313f7655ba",
-      "purpose": "initialize the exact type-specific spell masks, cooldown words, casting mode, Quest beholder branch, and low-byte initialized flag for supported caster monsters"
+      "purpose": "Resolves the supported type IDs, applies their spell categories and cooldowns, and sets the low byte of the default-spell marker."
     },
     {
-      "name": "nox_xxx_monsterAutoSpells_54C0C0_padding",
+      "name": "CacheDefaultSpellMonsterTypeIndices_54C0D9",
+      "address": "0x0054C0D9",
+      "size": 138,
+      "sha256": "2006bd36ac65e8d42c4e8efe39ad8b62bab93f0cbadc5453f0a794fcbec30e91",
+      "purpose": "Resolves the nine named monster types and saves their indices when the Lich cache entry is zero."
+    },
+    {
+      "name": "SelectUrchinShamanSpellPresetFromTypeIndex_54C163",
+      "address": "0x0054C163",
+      "size": 20,
+      "sha256": "1c2b2e7199e388af223d271111b83e1f89c829ade27d8427eb3e48b00a86c907",
+      "purpose": "Zero-extends the unit type word and dispatches to the Urchin Shaman preset on an exact match."
+    },
+    {
+      "name": "AssignUrchinShamanInversionAndOffensiveSpells_54C177",
+      "address": "0x0054C177",
+      "size": 110,
+      "sha256": "8bc0f7bdd352649acae1d73b94d9f98aade1849497d97518cfb9fec8dca4c475",
+      "purpose": "Sets power, the Inversion, Confuse, Pixie Swarm and Meteor spell flags, and the initial offensive and related cooldown fields."
+    },
+    {
+      "name": "SetUrchinShamanRelatedAndRetreatCooldowns_54C1E5",
+      "address": "0x0054C1E5",
+      "size": 63,
+      "sha256": "8a07256c3e08cf3115eb0aac62f0012fb109839b527069c38db41ed6569779ae",
+      "purpose": "Adds Push, reads the three remaining frame-rate values separately, writes the marker, and returns the low word of the last rate."
+    },
+    {
+      "name": "SelectSharedWizardAndWhiteWizardSpellPreset_54C224",
+      "address": "0x0054C224",
+      "size": 24,
+      "sha256": "abd5a995301cf94006860df1ad90c85adfaa3cf1ab1766abf9be0cff7fb03514",
+      "purpose": "Tests the cached Wizard and WizardWhite indices and sends both to the same preset writes."
+    },
+    {
+      "name": "AssignBeholderLightningAndTestQuestMode_54C244",
+      "address": "0x0054C244",
+      "size": 41,
+      "sha256": "9d2cdbcf47d1ffc01b260b442933280af2331a3b7c0d0238c070df5c9b21643c",
+      "purpose": "Sets Lightning and power before querying the Quest flag, which skips the Blink store when set."
+    },
+    {
+      "name": "EnableBeholderBlinkOutsideQuest_54C26D",
+      "address": "0x0054C26D",
+      "size": 20,
+      "sha256": "8dd76951e60ceb70a0c1f783d55d86b1229bb2f81aa9015559437a2b92a684b1",
+      "purpose": "Adds Blink and records the default-spell marker when the Quest flag test returns zero."
+    },
+    {
+      "name": "AssignLichDefaultSpells_54C289",
+      "address": "0x0054C289",
+      "size": 97,
+      "sha256": "ba39dba5bfbdc19f709c83692d402aa116907f35855b79af374288cc53dfd6de",
+      "purpose": "Sets the Lich's power and the original defensive, weakening, offensive and escape spell flags."
+    },
+    {
+      "name": "AssignLichLordSpellsAndRelatedCooldowns_54C2F2",
+      "address": "0x0054C2F2",
+      "size": 97,
+      "sha256": "f762a40f82edbcb4ea28084a078aaa6f26d03f5ed6e7d9818d01e3e67d4a691f",
+      "purpose": "Sets the Lich Lord's spell flags and reads separate frame-rate values for the related spell cooldown words."
+    },
+    {
+      "name": "AssignDemonDefaultSpells_54C35B",
+      "address": "0x0054C35B",
+      "size": 67,
+      "sha256": "4b4113ff914ab98bc3c5ef4f2c568ad38aed0d11a7271967f2eb3405591cf130",
+      "purpose": "Sets the Demon's casting power and preserves the original Counterspell, Stun, Fireball, Cleansing Flame and Invisibility roles."
+    },
+    {
+      "name": "AssignGreenWizardDefaultSpells_54C3A6",
+      "address": "0x0054C3A6",
+      "size": 73,
+      "sha256": "fc9077ddde74f28603472694d8fae34252b56935fffb03cfb4f6c948c9b5ca29",
+      "purpose": "Sets the green wizard's casting power and the original flags for Inversion, Confuse, Pixie Swarm, Poison, Magic Missile and Blink."
+    },
+    {
+      "name": "AssignWillOWispChainLightning_54C3F7",
+      "address": "0x0054C3F7",
+      "size": 30,
+      "sha256": "a5ca1b157634d7578c51a05635a5905d38efe96483b91a34d04ee8ef952dfd40",
+      "purpose": "Enables Chain Lightning, updates spell power, and returns the original type word."
+    },
+    {
+      "name": "AssignWizardAndWhiteWizardDefaultSpells_54C415",
+      "address": "0x0054C415",
+      "size": 86,
+      "sha256": "8fb59891a52445174f076e2cd487abd3020eccba89f07f1f27e449bed197aa7a",
+      "purpose": "Assigns the shared Wizard and WizardWhite casting power and offensive, defensive and retreat spells."
+    },
+    {
+      "name": "MarkMonsterDefaultSpellsAndReturn_54C46B",
+      "address": "0x0054C46B",
+      "size": 10,
+      "sha256": "7ab5f4086a87b27c3c81f6b0ad7bcb41cb32f08c17452e78f8fea10c3a798115",
+      "purpose": "Sets the low byte of the default-spell marker and preserves the original return register."
+    },
+    {
+      "name": "MonsterDefaultSpellAlignment_54C475",
       "address": "0x0054C475",
       "size": 11,
       "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
-      "purpose": "the exact eleven NOP bytes after automatic monster spell initialization before the next routine at 0054C480"
+      "purpose": "The eleven original alignment bytes between monster spell presets and the MonsterCreate callback."
     },
     {
       "name": "InitializeMonsterFromDefinition_54C480",
@@ -100420,6 +100560,13 @@
       "sha256": "d2318e107179b4ca46b45c3587c6e70db5f8f9679a731845d1684fc009e717f9",
       "purpose": "Original monster death action registration table with 5 named rows and a terminating zero row. Original reference at 00549168.",
       "callback_table_stride": 8
+    },
+    {
+      "name": "DefaultSpellMonsterTypeNames_5CDCE0",
+      "address": "0x005CDCE0",
+      "size": 98,
+      "sha256": "fcc66bb4a40821e82c4efdb35ed396f3f858b7585f281581aea16f52eb600d9f",
+      "purpose": "The nine NUL-terminated names passed to the original monster type-index lookups by the default spell initializer."
     },
     {
       "name": "weapon_create_type_modifier_and_balance_keys",

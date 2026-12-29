@@ -13343,6 +13343,13 @@
       "direct_call_site": "0x00438BE4"
     },
     {
+      "name": "callPreviousModalCancelBeforeReplacement_449A29",
+      "address": "0x00449A29",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the current dialog cancellation handler before installing the replacement dialog state."
+    },
+    {
       "name": "HandleModalDialogKey_449BE0",
       "address": "0x00449BE0",
       "size": 67,
@@ -18560,6 +18567,13 @@
       "direct_call_site": "0x0046C2FE"
     },
     {
+      "name": "callWindowDrawBeforeDrawingChildren_46C395",
+      "address": "0x0046C395",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the window draw procedure before drawing its border and child windows."
+    },
+    {
       "name": "CreateGUIWindow_46C3E0",
       "address": "0x0046C3E0",
       "size": 244,
@@ -21809,6 +21823,13 @@
       "direct_call_site": "0x004A0CBD"
     },
     {
+      "name": "callSelectedWindowPropertyParser_4A0F38",
+      "address": "0x004A0F38",
+      "size": 3,
+      "sha256": "dfae9ea80a9b7f35e3cb177b6e69df0b19a3bd64ce187337dbd2ccb71562e834",
+      "purpose": "Parses the current property through the matching name and parser entry in the window definition table."
+    },
+    {
       "name": "ParseWidgetDataField_4A10A0",
       "address": "0x004A10A0",
       "size": 923,
@@ -21823,6 +21844,13 @@
       "sha256": "9a586fc07f4840c7c95a3b88cb99c05835ecfc76e97fc3f31e1c026592228f65",
       "purpose": "Creates a window or widget from the parsed bounds, style and options and assigns its window ID.",
       "direct_call_site": "0x004A0FFA"
+    },
+    {
+      "name": "callParentWindowNewChildMessage_4A14E0",
+      "address": "0x004A14E0",
+      "size": 6,
+      "sha256": "a0e47afc6ec73976e46b9aaa2babdbf37ec834007ba152e11e1d903d61c70602",
+      "purpose": "Sends event 22 and the child ID to the parent window after the child receives its ID."
     },
     {
       "name": "PeekParentWindow_4A14F0",
@@ -25073,6 +25101,13 @@
       "size": 5,
       "sha256": "7a7b1c2719c630a1a743e29c73c9de8432ca9552d5120cb7fb520fe30bec8d0a",
       "purpose": "the first decoded direct cursor-update call to the window hidden-ancestor predicate at 0046C2A0"
+    },
+    {
+      "name": "callSelectedWindowTooltip_46BD07",
+      "address": "0x0046BD07",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Passes the selected window, drawing data, and pointer position to its tooltip procedure."
     },
     {
       "name": "nox_xxx_cursorUpdate_46B740_call_wnd_46BF99",
@@ -33201,6 +33236,13 @@
       "purpose": "the exact PE32 item-amount cancel path that gates on active state, clamps amount, builds icon-relative position, invokes the five-argument cancel callback, and closes the dialog"
     },
     {
+      "name": "callItemAmountCancelHandler_4BFED6",
+      "address": "0x004BFED6",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Passes the selected quantity and item context to the cancellation callback before closing the amount picker."
+    },
+    {
       "name": "nox_gui_itemAmount_init_4BFEF0",
       "address": "0x004BFEF0",
       "size": 316,
@@ -33222,6 +33264,13 @@
       "purpose": "the exact PE32 item-amount draw path for alpha background, tagged or untagged base, item placement and draw callback, and selected up, down, yes, and no overlays"
     },
     {
+      "name": "callItemAmountPreviewDrawableDraw_4C00BC",
+      "address": "0x004C00BC",
+      "size": 6,
+      "sha256": "82b765744de01894269a40b7c02671e55eb9a793794e1c535fc93d8059274b29",
+      "purpose": "Draws the selected item through its drawable procedure with the amount dialog viewport."
+    },
+    {
       "name": "drawItemAmountDialog_4C0030_padding_4C01BA",
       "address": "0x004C01BA",
       "size": 6,
@@ -33234,6 +33283,13 @@
       "size": 517,
       "sha256": "d383ce700c68a4a6ea2191b14293943d9a69c9ce14a3a77cf7e9fcb7f995d164",
       "purpose": "the exact PE32 item-amount control dispatcher for active message 16391, sound 766, increment, decrement, accept IDs 3604 and 3606, cancel ID 3605, amount clamping, price updates, callback order, and close order"
+    },
+    {
+      "name": "callItemAmountConfirmHandler_4C02A2",
+      "address": "0x004C02A2",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Passes the selected quantity and item context to the confirmation callback before closing the amount picker."
     },
     {
       "name": "handleItemAmountButton_4C01C0_alignment_4C03C5",
@@ -88179,6 +88235,20 @@
       }
     },
     {
+      "name": "callModalConfirmAfterOwnerNotification_449D15",
+      "address": "0x00449D15",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the current confirm handler after the dialog owner handles the control event."
+    },
+    {
+      "name": "callModalCancelAfterOwnerNotification_449D67",
+      "address": "0x00449D67",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the current cancel handler after the dialog owner handles the control event."
+    },
+    {
       "name": "handleWestwoodLoginWindowEvent_44AB30",
       "address": "0x0044AB30",
       "size": 1075,
@@ -91023,6 +91093,13 @@
       "purpose": "Releases the two main-menu animations and root window before calling the saved continuation."
     },
     {
+      "name": "callMainMenuContinuationAfterSlideOut_4A1DA9",
+      "address": "0x004A1DA9",
+      "size": 2,
+      "sha256": "dbbb9d94ac78020db261961edf777d7c842eb70ae1a35a6301b9bf261c1d6e76",
+      "purpose": "Dispatches the saved main menu continuation after freeing both animations and the root window."
+    },
+    {
       "name": "finishClassSelectionSlideOut_4A49A0",
       "address": "0x004A49A0",
       "size": 38,
@@ -91030,11 +91107,25 @@
       "purpose": "Releases the class-selection animation and window before calling the saved continuation."
     },
     {
+      "name": "callClassSelectionContinuationAfterSlideOut_4A49BD",
+      "address": "0x004A49BD",
+      "size": 2,
+      "sha256": "dbbb9d94ac78020db261961edf777d7c842eb70ae1a35a6301b9bf261c1d6e76",
+      "purpose": "Dispatches the saved class selection continuation after animation and window teardown."
+    },
+    {
       "name": "finishCharacterSelectionSlideOut_4A50D0",
       "address": "0x004A50D0",
       "size": 124,
       "sha256": "836a31782167bbf0bdafb3d0b25c011523ecae47556c2704f462a704ad023d86",
       "purpose": "Releases the character picker and resumes its continuation or dispatches the waiting game route."
+    },
+    {
+      "name": "callCharacterSelectionContinuationAfterSlideOut_4A50F1",
+      "address": "0x004A50F1",
+      "size": 2,
+      "sha256": "dbbb9d94ac78020db261961edf777d7c842eb70ae1a35a6301b9bf261c1d6e76",
+      "purpose": "Dispatches the saved character selection continuation when a callback was installed."
     },
     {
       "name": "finishColorSelectionSlideOut_4A6C90",

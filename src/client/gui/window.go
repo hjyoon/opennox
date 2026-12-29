@@ -713,7 +713,7 @@ func (win *Window) Destroy() {
 	win.GUI().destroyWindow(win)
 }
 
-func (win *Window) drawRecursive() bool {
+func (win *Window) drawWindowAndChildren_46C370() bool {
 	if win.isNilOrDead() {
 		return false
 	}
@@ -726,7 +726,7 @@ func (win *Window) drawRecursive() bool {
 	}
 
 	for sub := win.LastChildPtr; sub != nil; sub = sub.Prev() {
-		sub.drawRecursive()
+		sub.drawWindowAndChildren_46C370()
 	}
 	return true
 }

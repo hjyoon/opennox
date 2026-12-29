@@ -297,19 +297,19 @@ func (g *GUI) Draw() {
 	// back layer (background and some UI parts)
 	for win := g.head; win != nil; win = win.Next() {
 		if win.GetFlags().Has(StatusBelow) {
-			win.drawRecursive()
+			win.drawWindowAndChildren_46C370()
 		}
 	}
 	// middle layer
 	for win := g.head; win != nil; win = win.Next() {
 		if win.GetFlags().HasNone(StatusBelow | StatusAbove) {
-			win.drawRecursive()
+			win.drawWindowAndChildren_46C370()
 		}
 	}
 	// front layer
 	for win := g.head; win != nil; win = win.Next() {
 		if win.GetFlags().Has(StatusAbove) {
-			win.drawRecursive()
+			win.drawWindowAndChildren_46C370()
 		}
 	}
 }

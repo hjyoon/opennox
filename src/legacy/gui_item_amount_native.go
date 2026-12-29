@@ -77,7 +77,7 @@ func nox_gui_itemAmount_init_4BFEF0() C.int { return C.int(Nox_gui_itemAmount_in
 
 //export sub_4C0030
 func sub_4C0030(win *nox_window, draw unsafe.Pointer) C.int {
-	return C.int(drawItemAmount(asWindow(win)))
+	return C.int(drawItemAmountDialog_4C0030(asWindow(win)))
 }
 
 //export sub_4C01C0

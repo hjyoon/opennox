@@ -85,7 +85,7 @@ func TestWindowBorderSpritesAgainstGameEXE(t *testing.T) {
 		if tc.Caption {
 			draw.SetText("Nox")
 		}
-		win.drawRecursive()
+		win.drawWindowAndChildren_46C370()
 		totalCalls += len(calls)
 		if !slices.Equal(calls, tc.Calls) {
 			differences++

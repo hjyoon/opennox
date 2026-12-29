@@ -1154,12 +1154,44 @@ MENU_ANIMATION_DISPATCH_PROOFS = {
     0x43C4DE: ((0x43C380, 0x43C4F1, "654555470939335bed8a974cdf4dfe666aa822433fad3b93d8fef9f4817166ab"), 0x38, 0x43C4D4, 0x69B600),
     0x447BE7: ((0x447BD0, 0x447BF0, "0b660f938f1dddbc9782aaadbabe4f9b83af63ae28a083d5db0ea259677e83d7"), 0x34, 0x447BD7, 0x69EDE4),
     0x44AAA8: ((0x44AA70, 0x44AAB1, "af2560b40285dcaeae6c3cfaf1b2450dc01122ea37e499a2699f8eb648f8806f"), 0x34, 0x44AA77, 0x69F0B8),
+    0x4A1DA9: ((0x4A1D80, 0x4A1DB2, "5db76a807a5a4b7ede44fe292e644a818203e07d8275d73ea045bf644b8998e3"), 0x34, 0x4A1D87, 0x713840),
+    0x4A49BD: ((0x4A49A0, 0x4A49C6, "c29554e4ee1e8fb53b6cf2e0b93c7fb09f61574beca394e500bc8f61646c1d24"), 0x34, 0x4A49A7, 0x7139E8),
+    0x4A50F1: ((0x4A50D0, 0x4A514C, "836a31782167bbf0bdafb3d0b25c011523ecae47556c2704f462a704ad023d86"), 0x34, 0x4A50D7, 0x7139F8),
     0x4A6D0F: ((0x4A6C90, 0x4A6D18, "7586a9513420b47b83325bf00ad13de80f7b88c12573961c7a5ab242439ec183"), 0x34, 0x4A6C97, 0x713B50),
     0x4AA4B9: ((0x4AA490, 0x4AA4C2, "96cab249623c771d7f6a0ed7282c11b8a35875e211b2119d4fbb45bb94457fd7"), 0x34, 0x4AA497, 0x7141A0),
     0x4AAA59: ((0x4AAA10, 0x4AAA62, "7afcf38e5e9fb7e15975b1ce820bc094c5d2e00e8db56debf20d54f5b0dc14d0"), 0x34, 0x4AAA17, 0x7141C0),
     0x4AB0DD: ((0x4AB0C0, 0x4AB0E6, "37e8661ac04c4927f69f37ea6ad4af74e9ae2d928ae33a16137b9c7b9e298190"), 0x34, 0x4AB0C7, 0x7141C0),
     0x4CBBD9: ((0x4CBBB0, 0x4CBBE2, "436cf427ea73ae7437dcc77006c5581deb1dbecaa4e87c76ad6ff8db039ca559"), 0x34, 0x4CBBB7, 0x748144),
 }
+# These dialogs keep the supplied confirmation and cancellation procedures
+# in shared slots. The original branches load the slot at response time.
+MODAL_RESPONSE_WINDOW = (0x449CA0, 0x449DD1, "34d8ec24b6893ada3765a284baec97df3f11e3e3b9ac6609210102a987b1c439")
+DIALOG_CALLBACK_DISPATCHES = {
+    0x449A29: ("cancel_replaced_modal", 0x69F09C, 0x449A20,
+               (0x449A10, 0x449BDE, "fe129c27a66efd3ba58be992ebe1c676e53c668a2fd599566761947c954fa138")),
+    0x449D15: ("confirm_modal", 0x69F0A0, 0x449D09, MODAL_RESPONSE_WINDOW),
+    0x449D67: ("cancel_modal", 0x69F09C, 0x449D5B, MODAL_RESPONSE_WINDOW),
+    0x4BFED6: ("cancel_item_amount", 0x716650, 0x4BFEAA,
+               (0x4BFE40, 0x4BFEF0, "8f0d2aff77c8214cd879225a63660cfdefc1f0f220be337a0099369de1c8ebbf")),
+    0x4C02A2: ("confirm_item_amount", 0x71668C, 0x4C0275,
+               (0x4C01C0, 0x4C03C5, "d383ce700c68a4a6ea2191b14293943d9a69c9ce14a3a77cf7e9fcb7f995d164")),
+}
+WINDOW_DISPLAY_AND_CREATION_DISPATCHES = {
+    0x46BD07: ("window_tooltip", 0x180, 0x46BCF3,
+               (0x46BCD3, 0x46BD31, "608cd7776d69858c00520d2b63e7bd37781e568afae80efafa43bad5696c98fd")),
+    0x46C395: ("window_draw", 0x17C, 0x46C386,
+               (0x46C370, 0x46C3D9, "3b607e814c43a715181528f88cfb1128e34260a9fc49128efde47008b446aa34")),
+    0x4A14E0: ("notify_parent_of_new_child", 0x178, None,
+               (0x4A1440, 0x4A14EF, "9a586fc07f4840c7c95a3b88cb99c05835ecfc76e97fc3f31e1c026592228f65")),
+}
+ITEM_AMOUNT_PREVIEW_DRAW_WINDOW = (
+    0x4C0030, 0x4C01BA, "75eec8f9a1603c8c8fb67ec564a80bad018ab3fc97caa4781590d1d83f812cac",
+)
+WINDOW_PROPERTY_PARSER_TABLE = (0x5AFBB8, 0x5AFC50, "826478a0757a09c80f80d606752dd7661c1d1fdde5f9d31a7adb895e1e10486b")
+WINDOW_PROPERTY_DISPATCH_WINDOWS = (
+    (0x4A0D80, 0x4A109E, "90589ac066464bb871bc1782e3f04a1be02363a77ab9265f1a9cd938c10ad491"),
+    WINDOW_PROPERTY_PARSER_TABLE,
+)
 SCRIPT_GROUP_LOOKUP_WINDOW = (
     0x57C0A0, 0x57C0BC, "8076e9acd5309515b49b292faea45702300146dffba932d5ec4f8704b417b206",
 )
@@ -3719,6 +3751,39 @@ class EntrySearch:
             }
         return dict(sorted(dispatches.items()))
 
+    def report_window_and_dialog_callbacks(self):
+        callbacks = {}
+        for site, (role, slot, load, window) in DIALOG_CALLBACK_DISPATCHES.items():
+            if (self.indirect.get(site) != "call" or load not in self.decoded_instructions
+                    or not self.matches_code_windows((window,))):
+                continue
+            operand = self.instruction(site).operands[0]
+            insn = self.instruction(load)
+            if insn.mnemonic != "mov" or operand.type != X86_OP_REG:
+                continue
+            register, source = insn.operands
+            if (register.type == X86_OP_REG and register.reg == operand.reg and source.size == 4
+                    and absolute_memory_address(source) == slot):
+                callbacks[address(site)] = {"callback": role, "callback_slot": address(slot)}
+
+        for site, (role, field, load, window) in WINDOW_DISPLAY_AND_CREATION_DISPATCHES.items():
+            if self.matches_code_windows((window,)) and self.calls_object_field(site, field, load_site=load):
+                callbacks[address(site)] = {"callback": role, "window_field_offset": field}
+
+        if self.matches_code_windows((ITEM_AMOUNT_PREVIEW_DRAW_WINDOW,)) and self.calls_indirect_table_slot(0x4C00BC, 0x12C):
+            callbacks[address(0x4C00BC)] = {
+                "callback": "item_amount_preview_draw", "drawable_slot": address(0x7166EC), "drawable_field_offset": 0x12C,
+            }
+
+        if self.matches_code_windows(WINDOW_PROPERTY_DISPATCH_WINDOWS) and self.calls_indirect_table_slot(0x4A0F38, 4):
+            start, end, _ = WINDOW_PROPERTY_PARSER_TABLE
+            rows = struct.iter_unpack("<II", self.image.read(start, end - start))
+            callbacks[address(0x4A0F38)] = {
+                "callback": "parse_window_property", "table": address(start), "row_size": 8,
+                "stock_targets": [address(target) for _, target in rows if target],
+            }
+        return dict(sorted(callbacks.items()))
+
     def visitor_call_operand(self, site):
         if self.indirect.get(site) != "call":
             return None
@@ -4173,6 +4238,7 @@ class EntrySearch:
             "options_audio_checkbox_dispatches": self.report_options_audio_checkbox_dispatches(),
             "iterator_visitor_dispatches": self.report_visitor_dispatches(),
             "menu_animation_dispatches": self.report_menu_animation_dispatches(),
+            "window_and_dialog_callbacks": self.report_window_and_dialog_callbacks(),
             "monster_action_dispatches": self.report_monster_action_dispatches(),
             "client_thing_draw_registrations": self.report_client_thing_draw_registrations(),
             "quest_preview_draw_dispatches": self.report_quest_preview_draw_dispatches(),
@@ -4212,7 +4278,7 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
         "audio_driver_methods", "audio_object_callbacks", "audio_diagnostic_output_calls",
         "monster_action_dispatches", "quest_preview_draw_dispatches",
         "window_procedure_dispatches", "options_audio_checkbox_dispatches", "iterator_visitor_dispatches",
-        "menu_animation_dispatches",
+        "menu_animation_dispatches", "window_and_dialog_callbacks",
         *(f"{kind}_call_targets" for kind in reviewed_call_targets),
     )
     for key in site_maps:

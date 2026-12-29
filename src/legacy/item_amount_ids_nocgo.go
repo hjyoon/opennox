@@ -25,6 +25,6 @@ func init() {
 		return 0
 	})
 	gui.RegisterWindowDrawC(itemAmountProc.draw, func(win *gui.Window, _ *gui.WindowData) int {
-		return int(drawItemAmount(win))
+		return int(drawItemAmountDialog_4C0030(win))
 	})
 }

@@ -201,7 +201,7 @@ func Nox_gui_itemAmount_init_4BFEF0() int {
 	return 1
 }
 
-func drawItemAmount(win *gui.Window) int32 {
+func drawItemAmountDialog_4C0030(win *gui.Window) int32 {
 	render := GetClient().R2()
 	render.DrawRectFilledAlpha(0, 0, int(clientDisplayStorageNative.width), int(clientDisplayStorageNative.height))
 	off := win.Offs()

@@ -72,6 +72,34 @@ CLIENT_STREAM_CALLBACK_STORES = {
     0x43C7B0: (0x43C7F5, 0x43C807, "c63acb46b97dd93a18840f8950913f1fbbc363738f37100d617cc3bf6a5f87d2",
                ((0x43C7F9, 0x34),)),
 }
+GAME_STREAM_CALLBACK_SETUP = (0x553000, 0x5531BB, "bfd8953b6eae5854839e208326a6e79979b62091f710a2374fcf3868657622d0")
+GAME_STREAM_CALLBACK_FIELDS = {
+    0x8C: (0x20, 0x553D60, "writable_buffer", "capacity"),
+    0x90: (0x24, 0x553D70, "message", "length"),
+}
+GAME_STREAM_CALLBACK_WINDOWS = {
+    (0x551EB0, 0x551F81, "edd9d205b3f2781b4ab959201a75ebdd3742519798f1769ce37c1e49e8736baa"): (
+        (0x551F6B, X86_REG_EDX, 0x90, "deliver_client_accept"),
+    ),
+    (0x5528B0, 0x552A73, "951735d837b12ff98658c02530925e176a11b2b3f49c7f96800ff0ed944bc7c2"): (
+        (0x5529AC, X86_REG_ESI, 0x8C, "poll_game_stream_send_buffer"),
+    ),
+    (0x552A80, 0x552E6F, "ed8f43e1d0f21bcdd6613d1141cc89aba8637776482c33800d5adc3fa3dd30ce"): (
+        (0x552DB2, X86_REG_EBP, 0x90, "notify_receive_sequence"),
+        (0x552E0D, X86_REG_EBP, 0x90, "deliver_game_stream_payload"),
+    ),
+    (0x553210, 0x553CA2, "91ce2f6ebc410af01824cb5d1896eb18d5da4418aa6d364bbdffb2989de07fa0"): (
+        (0x553338, X86_REG_EBX, 0x90, "notify_accept_sequence"),
+        (0x553371, X86_REG_EBX, 0x90, "notify_client_ping"),
+        (0x5533FA, X86_REG_EBX, 0x90, "deliver_round_trip_measurement"),
+        (0x553507, X86_REG_EBX, 0x90, "deliver_peer_transfer_speed"),
+        (0x553522, X86_REG_EBX, 0x90, "deliver_stream_transfer_speed"),
+        (0x553C14, X86_REG_EBX, 0x90, "deliver_client_close_acknowledgment"),
+        (0x553C85, X86_REG_EBX, 0x90, "deliver_server_close_acknowledgment"),
+    ),
+}
+LOBBY_DISCOVERY_RECEIVE_WINDOW = (0x554D70, 0x554FBD, "0f3bff4be3186af06cad0bd937e0ce0573ca6e6e8b59d0a6945aef72d1772142")
+LOBBY_DISCOVERY_CALLBACK_SETTER = (0x555000, 0x55500A, "86a31631d6b94d2ab2112d416d74e6335f1a034b1bee1cae901b21394bfba474")
 # The seven initializers assign the draw callback at +0x18 in a fade slot.
 # The layer loop at 0044DA28 calls that field with the slot as its argument.
 SCREEN_FADE_DRAW_STORES = {
@@ -1981,6 +2009,13 @@ REGISTER_IMPORT_PRESERVATION_WINDOWS = {
     # while retaining DeleteFileA across both the restore and the player loop.
     0x4FC6D0: (0x4FC948, "70d63a081945be0f994a0debacd0fd6d5db50c014c42a5982b175c5d4318cf62",
                (0x4FC803, 0x4FC81E, 0x4FC836, 0x4FC84F, 0x4FC86F, 0x4FC892, 0x4FC898)),
+    # The client retains htons while obtaining a local port and reuses bind
+    # on the address-in-use retry. Discovery keeps recvfrom across the drain.
+    0x554760: (0x5549E4, "5a257b0c62f1946805dd1de3fbee5b233fe7cded111ad134e3cf73b7c7d36b4d",
+               (0x554898,)),
+    0x554D70: (*LOBBY_DISCOVERY_RECEIVE_WINDOW[1:],
+               (0x554E4F, 0x554EC5, 0x554ED9, 0x554EE3, 0x554EF0, 0x554EFE, 0x554F11,
+                0x554F18, 0x554F25, 0x554F30, 0x554F55, 0x554F5F, 0x554F6A)),
     0x555430: (0x5554F9, "fb875522882ad4a2e21b5cce276b6d0f0ba84667e92f4abe73717caa93bd0c54",
                (0x5554A7, 0x5554AE, 0x5554B8, 0x5554C5, 0x5554D2, 0x5554DA)),
     0x555520: (0x5555C5, "0f89885ff397fe61826f7baaa124fe1b72730414a3bc6a4294d835df3d5a412c",
@@ -4135,6 +4170,44 @@ class EntrySearch:
                     }
         return dict(sorted(callbacks.items()))
 
+    def report_game_stream_callbacks(self):
+        if not self.matches_code_windows((GAME_STREAM_CALLBACK_SETUP,)):
+            return {}
+        callbacks = {}
+        for window, sites in GAME_STREAM_CALLBACK_WINDOWS.items():
+            if not self.matches_code_windows((window,)):
+                continue
+            for site, stream, offset, role in sites:
+                operand = self.indirect_call_source(site, None)
+                if operand is None or not is_base_relative_word(operand, stream, offset):
+                    continue
+                option, default, buffer, size = GAME_STREAM_CALLBACK_FIELDS[offset]
+                callbacks[address(site)] = {
+                    "callback": role, "stream_offset": offset, "options_offset": option,
+                    "default_target": address(default),
+                    "arguments": ["peer_slot", buffer, size, "context"],
+                }
+        return dict(sorted(callbacks.items()))
+
+    def report_lobby_discovery_delivery(self):
+        site, slot = 0x554EC5, 0x83A19C
+        if not self.matches_code_windows((LOBBY_DISCOVERY_RECEIVE_WINDOW, LOBBY_DISCOVERY_CALLBACK_SETTER)):
+            return {}
+        operand = self.indirect_call_source(site, None)
+        if operand is None or absolute_memory_address(operand) != slot:
+            return {}
+        targets = [
+            address(target) for target, references in sorted(self.entries.items())
+            if references.get("lobby_discovery_callbacks")
+        ]
+        if not targets:
+            return {}
+        return {address(site): {
+            "callback": "deliver_lobby_discovery_listing", "slot": address(slot),
+            "setter": address(LOBBY_DISCOVERY_CALLBACK_SETTER[0]), "registered_targets": targets,
+            "arguments": ["host", "port", "listing_name", "datagram"],
+        }}
+
     def report_instant_spell_dispatch(self):
         call = self.indirect_call_source(SPELL_ACCEPT_INSTANT_CALL, None)
         table = self.sealed_tables.get(SPELL_ACCEPT_JUMP_TABLE, ())
@@ -5262,6 +5335,8 @@ class EntrySearch:
             "westwood_connection_point_methods": westwood_connection_point_methods,
             "westwood_service_methods": westwood_service_methods,
             "westwood_service_callbacks": self.report_westwood_service_callbacks(),
+            "game_stream_callbacks": self.report_game_stream_callbacks(),
+            "lobby_discovery_delivery": self.report_lobby_discovery_delivery(),
             "westwood_event_sink_add_refs": westwood_event_sink_add_refs,
             "westwood_event_sink_inactive_queries": westwood_event_sink_inactive_queries,
             "object_damage_dispatches": self.report_object_damage_dispatches(),
@@ -5326,6 +5401,7 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
     site_maps = (
         "indexed_callback_calls", "westwood_com_interface_calls", "westwood_connection_point_methods",
         "westwood_service_methods", "westwood_service_callbacks",
+        "game_stream_callbacks", "lobby_discovery_delivery",
         "westwood_event_sink_add_refs", "westwood_event_sink_inactive_queries", "renderer_indirect_calls",
         "movie_completion_tail_dispatches", "game_loop_callback_dispatches", "game_tail_dispatches",
         "vqa_directx_methods", "display_directdraw_methods", "directinput_methods",

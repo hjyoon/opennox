@@ -69460,18 +69460,18 @@
       "direct_call_site": "0x0055359E"
     },
     {
-      "name": "returnZeroInLegacyDatagramCode_553D60",
+      "name": "DefaultGameStreamSendPoll_553D60",
       "address": "0x00553D60",
       "size": 3,
       "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
-      "purpose": "Returns a constant zero."
+      "purpose": "Produce no outgoing bytes when the stream has no send-poll callback."
     },
     {
-      "name": "returnZeroInLegacyDatagramCode_553D70",
+      "name": "DefaultGameStreamReceive_553D70",
       "address": "0x00553D70",
       "size": 3,
       "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
-      "purpose": "Returns a constant zero."
+      "purpose": "Ignore incoming messages when the stream has no receive callback."
     },
     {
       "name": "totalLegacyReceivedDatagramBytes_553D80",
@@ -72577,6 +72577,13 @@
       "purpose": "The normal client close branch emits the local close acknowledgment, resets the receiving stream's RTT record, retires any reservation, and closes the departing stream."
     },
     {
+      "name": "DeliverGameStreamClientCloseAcknowledgment_553C14",
+      "address": "0x00553C14",
+      "size": 6,
+      "sha256": "43c5c4fa6e8227d2c07adbe14cf09d762e638f1424f278a0e613e773a66397ca",
+      "purpose": "Deliver the client-close acknowledgment before clearing timing state and releasing the peer."
+    },
+    {
       "name": "sendServerCloseAndReleasePeer_5545B0",
       "address": "0x005545B0",
       "size": 234,
@@ -72631,6 +72638,13 @@
       "size": 82,
       "sha256": "480345470d1cbfa8dd40d7f2864f7f7a1a255166e3315098ad51a5307825d800",
       "purpose": "Refresh the accepted sequence, acknowledge earlier reliable packets and notify the receiver."
+    },
+    {
+      "name": "NotifyGameStreamAcceptSequence_553338",
+      "address": "0x00553338",
+      "size": 6,
+      "sha256": "43c5c4fa6e8227d2c07adbe14cf09d762e638f1424f278a0e613e773a66397ca",
+      "purpose": "Notify the receiver after adopting the accepted sequence."
     },
     {
       "name": "advanceStreamReceiveBatch_553345",
@@ -72808,6 +72822,20 @@
       "purpose": "Reads the UDP datagram and stages the sender sockaddr in an independent reply buffer before dispatch and send."
     },
     {
+      "name": "NotifyGameStreamReceiveSequence_552DB2",
+      "address": "0x00552DB2",
+      "size": 6,
+      "sha256": "9fc62cb0a2d672eb82007977c096cffaa01588ddd3b88b7b88618ed3a179ac01",
+      "purpose": "Deliver the local sequence notification before forwarding the game payload."
+    },
+    {
+      "name": "DeliverGameStreamPayload_552E0D",
+      "address": "0x00552E0D",
+      "size": 6,
+      "sha256": "9fc62cb0a2d672eb82007977c096cffaa01588ddd3b88b7b88618ed3a179ac01",
+      "purpose": "Pass the application bytes, byte count, and receiving peer context to the stream receiver."
+    },
+    {
       "name": "processLegacyStreamDatagram_553210",
       "address": "0x00553210",
       "size": 2706,
@@ -72822,11 +72850,25 @@
       "purpose": "Notify the receiver and stage a pong using the received clock value."
     },
     {
+      "name": "NotifyGameStreamClientPing_553371",
+      "address": "0x00553371",
+      "size": 6,
+      "sha256": "43c5c4fa6e8227d2c07adbe14cf09d762e638f1424f278a0e613e773a66397ca",
+      "purpose": "Notify the receiver of a client ping before staging the pong reply."
+    },
+    {
       "name": "processClientPong_5533C1",
       "address": "0x005533C1",
       "size": 113,
       "sha256": "87e9d5ab5638d442276c1b3f5c51ceef65cb787b754fcfff5b8e91c34db432e7",
       "purpose": "Confirm the pending ping, update the elapsed time and report the current stream clock."
+    },
+    {
+      "name": "DeliverGameStreamRoundTripMeasurement_5533FA",
+      "address": "0x005533FA",
+      "size": 6,
+      "sha256": "43c5c4fa6e8227d2c07adbe14cf09d762e638f1424f278a0e613e773a66397ca",
+      "purpose": "Deliver the elapsed round-trip time using the receiving stream or peer context."
     },
     {
       "name": "processPeerRoundTripReport_553432",
@@ -72850,6 +72892,20 @@
       "purpose": "Report transfer speed via the receiver callback when the timing state is active."
     },
     {
+      "name": "DeliverGameStreamPeerTransferSpeed_553507",
+      "address": "0x00553507",
+      "size": 6,
+      "sha256": "43c5c4fa6e8227d2c07adbe14cf09d762e638f1424f278a0e613e773a66397ca",
+      "purpose": "Report the calculated transfer speed using the peer context on the listening stream."
+    },
+    {
+      "name": "DeliverGameStreamTransferSpeed_553522",
+      "address": "0x00553522",
+      "size": 6,
+      "sha256": "43c5c4fa6e8227d2c07adbe14cf09d762e638f1424f278a0e613e773a66397ca",
+      "purpose": "Report the calculated transfer speed using the connected stream context."
+    },
+    {
       "name": "handleJoinProbeDispatch_553535",
       "address": "0x00553535",
       "size": 1148,
@@ -72862,6 +72918,13 @@
       "size": 43,
       "sha256": "8ab132cbed148be93db327954c6a68b187e1559676992a86f7f424f5089372b3",
       "purpose": "Deliver the local server-close acknowledgement and release the receiving socket."
+    },
+    {
+      "name": "DeliverGameStreamServerCloseAcknowledgment_553C85",
+      "address": "0x00553C85",
+      "size": 6,
+      "sha256": "43c5c4fa6e8227d2c07adbe14cf09d762e638f1424f278a0e613e773a66397ca",
+      "purpose": "Deliver the server-close acknowledgment before closing the receiving stream."
     },
     {
       "name": "finishLegacyStreamMessage_553C98",
@@ -79563,6 +79626,13 @@
       "sha256": "951735d837b12ff98658c02530925e176a11b2b3f49c7f96800ff0ed944bc7c2",
       "purpose": "Flushes pending game packets for the selected stream peer and records their byte counts.",
       "direct_call_site": "0x0040EE41"
+    },
+    {
+      "name": "PollGameStreamSendBuffer_5529AC",
+      "address": "0x005529AC",
+      "size": 6,
+      "sha256": "8275af5236d1c499df8b06b55e02845f21a52233109488d990a4376f7065bddc",
+      "purpose": "Ask the peer's send-poll callback to fill the available tail of its send buffer."
     },
     {
       "name": "findReplacedObserverReservation_5541D0",
@@ -91962,6 +92032,13 @@
       "direct_call_site": "0x00552D25"
     },
     {
+      "name": "DeliverClientAcceptPayload_551F6B",
+      "address": "0x00551F6B",
+      "size": 6,
+      "sha256": "d9785fec7b20a3414414a95eb837686d396b5aa1bf2d9b0b024b0e3346db0b52",
+      "purpose": "Forward the application part of the accepted client reply after storing completed handshake state."
+    },
+    {
       "name": "setGameStreamPacketDropThreshold_552010",
       "address": "0x00552010",
       "size": 10,
@@ -91986,12 +92063,47 @@
       "direct_call_site": "0x0043C81D"
     },
     {
+      "name": "EncodeGameStreamBindPort_5548B9",
+      "address": "0x005548B9",
+      "size": 2,
+      "sha256": "7592d0fabc9e647414da30e303ba239e1b6047b0a3d102ac1f3a7223f131eac1",
+      "purpose": "Convert the initial local UDP port to network byte order."
+    },
+    {
+      "name": "BindGameStreamSocket_5548D9",
+      "address": "0x005548D9",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Bind the client UDP socket to the selected local port."
+    },
+    {
+      "name": "EncodeNextGameStreamBindPort_5548EF",
+      "address": "0x005548EF",
+      "size": 2,
+      "sha256": "7592d0fabc9e647414da30e303ba239e1b6047b0a3d102ac1f3a7223f131eac1",
+      "purpose": "Convert the next local port to network byte order when the previous address was already in use."
+    },
+    {
       "name": "receiveLobbyDiscoveryDatagrams_554D70",
       "address": "0x00554D70",
       "size": 589,
       "sha256": "0f3bff4be3186af06cad0bd937e0ce0573ca6e6e8b59d0a6945aef72d1772142",
       "purpose": "Reads the lobby UDP socket and dispatches discovery results or join-status updates.",
       "direct_call_site": "0x00554FF2"
+    },
+    {
+      "name": "ReceiveLobbyDiscoveryDatagram_554E15",
+      "address": "0x00554E15",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Use Winsock recvfrom to read the next lobby datagram and its source address."
+    },
+    {
+      "name": "DeliverLobbyDiscoveryListing_554EC5",
+      "address": "0x00554EC5",
+      "size": 6,
+      "sha256": "5d2073c8ea5bed629248e972aa1c4388ba78e7edef50be75de66102167561e6b",
+      "purpose": "Call the registered discovery receiver with the host, host-order port, listing name, and datagram."
     },
     {
       "name": "sendLobbySocketDatagram_555010",

@@ -3264,6 +3264,33 @@ class MonsterDefinitionDispatchTest(unittest.TestCase):
                     self.assertNotIn(fmt(site), report["unresolved_indirect_contexts"])
 
 
+class GameStreamCallbackDispatchTest(unittest.TestCase):
+    def test_send_poll_requires_the_verified_stream_field_and_setup(self):
+        base = 0x402000
+        fmt = finder["address"]
+        for scenario in ("verified", "receive field", "changed setup"):
+            with self.subTest(scenario=scenario):
+                offset = 0x90 if scenario == "receive field" else 0x8C
+                code = b"\xff\x96" + struct.pack("<I", offset) + b"\xc3"
+                digest = hashlib.sha256(code).hexdigest()
+                window = (base, base + len(code), digest)
+                setup_digest = hashlib.sha256(code + b"\x90").hexdigest() if scenario == "changed setup" else digest
+                manifest = {"data": [], "functions": [{
+                    "name": "flush", "address": fmt(base), "size": len(code), "sha256": digest,
+                }]}
+                search = finder["EntrySearch"](CodeImage(base, code), manifest)
+                with patch.dict(search.report.__globals__, {
+                    "GAME_STREAM_CALLBACK_SETUP": (base, base + len(code), setup_digest),
+                    "GAME_STREAM_CALLBACK_WINDOWS": {window: ((base, finder["X86_REG_ESI"], 0x8C, "send_poll"),)},
+                }):
+                    report = search.report()
+                self.assertEqual(report["game_stream_callbacks"], {fmt(base): {
+                    "callback": "send_poll", "stream_offset": 0x8C, "options_offset": 0x20,
+                    "default_target": fmt(0x553D60), "arguments": ["peer_slot", "writable_buffer", "capacity", "context"],
+                }} if scenario == "verified" else {})
+                self.assertEqual(fmt(base) in report["unresolved_indirect_contexts"], scenario == "verified")
+
+
 class ForwardedCallbackDispatchTest(unittest.TestCase):
     def test_callback_argument_must_match_the_decoded_frame_slot(self):
         base = 0x402000

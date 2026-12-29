@@ -58527,6 +58527,97 @@
       "direct_call_site": "0x004D2A85"
     },
     {
+      "name": "applyPlayerEquipmentAndUpdateCursorTargets_51B107",
+      "address": "0x0051B107",
+      "size": 52,
+      "sha256": "7567e68be8798dd5734df19e8fd76bb187ddc679dcd7ea8ac38b61e0abe1aa0e",
+      "purpose": "Walks the live player units, applies periodic equipment effects, and stores the cursor target in the update record captured before the effect."
+    },
+    {
+      "name": "applyEquipmentBeforeResolvingCursorTarget_51B114",
+      "address": "0x0051B114",
+      "size": 30,
+      "sha256": "0a441d4b782c50b9fdf0397ff87599622be710417f0f31a1347420680a3351ab",
+      "purpose": "Caches the player update pointer before equipment effects, writes the cursor lookup result to that record, and requests the next live player."
+    },
+    {
+      "name": "updateUpdatableObjectsAndQueueCollisions_51B13B",
+      "address": "0x0051B13B",
+      "size": 653,
+      "sha256": "46e0c24552eba4070fdf31003d07b8009bc406ebf8d0c6d8b89746449dbd0985",
+      "purpose": "Runs the non-missile update pass, queues moving objects for collisions, and leaves or unlists objects that have come to rest."
+    },
+    {
+      "name": "replaceDestroyedObjectDamageSource_51B160",
+      "address": "0x0051B160",
+      "size": 46,
+      "sha256": "f49f6f02ac156149d68beb63188e32272aa4d514a05eb827ad95910dcb0a9d84",
+      "purpose": "Replaces a destroyed damage source with its live owner when available, or clears the source."
+    },
+    {
+      "name": "applyPostUpdateSyncFallAndHealthBaseline_51B1D4",
+      "address": "0x0051B1D4",
+      "size": 41,
+      "sha256": "18f99792258e97f1e8309e822fb2679a5f821f6155b480d32ef606afa20c2cb8",
+      "purpose": "Syncs objects whose current class is monster, updates fall state, and copies current health into the baseline field."
+    },
+    {
+      "name": "updateMissilesAndCommitMovement_51B3C8",
+      "address": "0x0051B3C8",
+      "size": 114,
+      "sha256": "d6f1826c48b642193560ea2a5683ba29e969902dccc1f78da3d01c193ce97db6",
+      "purpose": "Iterates active missiles, dispatches their update, fall, integration, and collision operations, then commits motion and reindexes each missile."
+    },
+    {
+      "name": "commitMissileFacingPositionAndIndex_51B3FC",
+      "address": "0x0051B3FC",
+      "size": 47,
+      "sha256": "cac4b52f1ca3f0049fdf10ac35ffe7ca3ef636aa3e552901361312529e09874f",
+      "purpose": "Commits proposed facing and position, saves the displaced position, clears movement force, and updates the spatial index."
+    },
+    {
+      "name": "resolveWorldCollisionsAfterMissiles_51B43A",
+      "address": "0x0051B43A",
+      "size": 5,
+      "sha256": "fd9d24513f533e64c1a1423d1ec77b9ce15912dbc74daaec3061a53c6e0b549c",
+      "purpose": "Invokes the queued collision solver between missile updates and the ordinary unit movement and status pass."
+    },
+    {
+      "name": "commitUnitMovementAndTickStatuses_51B43F",
+      "address": "0x0051B43F",
+      "size": 409,
+      "sha256": "86fa7b356560076a8d7522fe2971acf736f3a8cd1dfbffc1ade063a4f39c4319",
+      "purpose": "Walks the current updatable objects after collisions, commits motion and speed, decays status stacks, updates buffs, and applies periodic poison damage."
+    },
+    {
+      "name": "commitMovementAndRefreshSpeed_51B453",
+      "address": "0x0051B453",
+      "size": 138,
+      "sha256": "c3fa8a8d9c8dc66634e7d6638c076326044436065de7405951b78e6934402efa",
+      "purpose": "Commits position and facing, clears force, caps the slow stacks used to calculate speed, and applies the active slow enchantment multiplier."
+    },
+    {
+      "name": "tickSlowAndPoisonDecay_51B4DD",
+      "address": "0x0051B4DD",
+      "size": 99,
+      "sha256": "68826087f9d34d233c18e433b7a0645cf7c1940c84d195b4904081d503ec1ac9",
+      "purpose": "Decrements the shared signed status timer, removes a slow stack and living poison stack on expiry, then restores the interval."
+    },
+    {
+      "name": "applyPoisonTickDamage_51B546",
+      "address": "0x0051B546",
+      "size": 127,
+      "sha256": "458fa3d2456bd36415336780bffd6de8b527f9e3a783377f449b808a103b656d",
+      "purpose": "Checks living health and poison level, selects damage by game mode, and dispatches damage after the grace and interval checks."
+    },
+    {
+      "name": "checkPoisonDamageFrame_51B57D",
+      "address": "0x0051B57D",
+      "size": 57,
+      "sha256": "c57cc0dae9cb7332c17198a6cbaeba14f01cf29ed1097221271d1903c048ff61",
+      "purpose": "Samples the server frame once for the unsigned grace-period difference and the poison level's damage interval."
+    },
+    {
       "name": "SelectWorldObjectUpdateCallback_51B18E",
       "address": "0x0051B18E",
       "size": 16,
@@ -58553,6 +58644,20 @@
       "size": 449,
       "sha256": "60c87072fa40bd2bdc51b7cb025d4bc7d0ee8f5ddfaa3789e4ba1ec5eabf5637",
       "purpose": "test force, velocity, displacement and elevation against the rest interval and either quiesce the object or enqueue its collisions"
+    },
+    {
+      "name": "stopObjectAndUnlistWhenIdle_51B364",
+      "address": "0x0051B364",
+      "size": 70,
+      "sha256": "dfc2255da2e0c2d06a886ed52f3295328fe11a3be019cc16e853dba3c58ef7fa",
+      "purpose": "Clears force and horizontal velocity, raises to zero, restores the current position as the proposed position, and unlists objects without callbacks."
+    },
+    {
+      "name": "queueMovingObjectAndClearStillFlag_51B3AA",
+      "address": "0x0051B3AA",
+      "size": 20,
+      "sha256": "efd4e9dd65a64d19501e05c07f70b7418067b84fbf9448b39f97633b555ae218",
+      "purpose": "Queues a moving object for collision resolution before clearing its still flag."
     },
     {
       "name": "dispatchProjectileCollision_537770_call_51B3F7",
@@ -114874,6 +114979,14 @@
         "0x0048241E"
       ],
       "purpose": "Advances the light row offset, scanline, and sight crossing pointers after either drawing or copying the current row."
+    },
+    {
+      "name": "finishWorldObjectUpdateOrControlReset_51B1D1",
+      "address": "0x0051B1D1",
+      "sites": [
+        "0x0051B1C6"
+      ],
+      "purpose": "Reclaims the argument after either resetting the cached player's controls or dispatching an ordinary object update."
     }
   ],
   "allow_overlapping_ranges": true

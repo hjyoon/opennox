@@ -24563,6 +24563,13 @@
       "purpose": "Tests the first overhead enchant and lazily initializes and draws its SpinningSkull sprite."
     },
     {
+      "name": "DrawPlayerSpinningSkullOnCanvas_4B87B3",
+      "address": "0x004B87B3",
+      "size": 153,
+      "sha256": "388b1f3d9e8f8ac658f59f2b75cb62d5128bfb0277b611e4f33acfc254602a7d",
+      "purpose": "prepare the temporary canvas viewport, allocate an enabled skull if needed, and draw it fifty pixels above the carrier"
+    },
+    {
       "name": "DrawPlayerSpinningSkull_4B8843",
       "address": "0x004B8843",
       "size": 6,
@@ -24575,6 +24582,13 @@
       "size": 173,
       "sha256": "125302307ca2b4fc4e2ee8718f16fa1a74ca7e3022d66e2ba9481412720037e1",
       "purpose": "Tests the second overhead enchant and lazily initializes and draws its SpinningCrown sprite."
+    },
+    {
+      "name": "DrawPlayerSpinningCrownOnCanvas_4B885F",
+      "address": "0x004B885F",
+      "size": 154,
+      "sha256": "933dbb4ca49ae539e011f96d277a37a61720a11c5f07e5c141ad98e00107daff",
+      "purpose": "prepare the temporary canvas viewport, allocate an enabled crown if needed, and draw it fifty pixels above the carrier"
     },
     {
       "name": "DrawPlayerSpinningCrown_4B88F0",
@@ -24603,6 +24617,27 @@
       "size": 1773,
       "sha256": "b37bfd7d1170077857580a1eacbda9b69a1781500b5e651833d685747da63f7b",
       "purpose": "Original client drawable rendering callback registered as PlayerDraw in the row at 005A35E8. Its equipment branches have continuations in the reference executable's optimus section."
+    },
+    {
+      "name": "PrepareCarriedFlagCanvasViewport_4B835D",
+      "address": "0x004B835D",
+      "size": 82,
+      "sha256": "97b88918e48eb06ca3f05df005dc4d21cffbe177c2f08e5bdc96701aa5f38ca1",
+      "purpose": "construct a viewport covering the game canvas with zero origins and resolve the cached flag drawable when needed"
+    },
+    {
+      "name": "CopyCarriedFlagAppearance_4B83DC",
+      "address": "0x004B83DC",
+      "size": 11,
+      "sha256": "5214bd39879eed6287c74cffe24f7ad0011057847c42e015a7cb870d9f9f2452",
+      "purpose": "copy the five appearance DWORDs from the first matching equipment record and restore the outer player reference"
+    },
+    {
+      "name": "PlaceAndDrawPlayerCarriedFlag_4B83E7",
+      "address": "0x004B83E7",
+      "size": 62,
+      "sha256": "bac02361105a0857c3700e3e1634e1d64b24dfa8a39988e0ebb3687385a6b9de",
+      "purpose": "translate the carrier through the camera with an offset of 15,-25 and draw the flag with the temporary canvas viewport"
     },
     {
       "name": "DrawPlayerCarriedFlag_4B841C",
@@ -24836,6 +24871,27 @@
       "size": 782,
       "sha256": "dbd62ac93e8762f520268c8c5108403c24cadee1c98bfc4343fe997c28c01266",
       "purpose": "Original client drawable rendering callback registered as MonsterDraw in the row at 005A35B8."
+    },
+    {
+      "name": "ApplyMonsterDrawFacingDelay_4BC1A9",
+      "address": "0x004BC1A9",
+      "size": 91,
+      "sha256": "eb3192d35221ef9a9344d0763c54d7b1e4436542e36a6dac66a917b604853c72",
+      "purpose": "hold the previously accepted direction until a quarter-second of frames has elapsed, leaving attack and defense animations alone"
+    },
+    {
+      "name": "PrepareGhostBodyVisibilityAndTint_4BC243",
+      "address": "0x004BC243",
+      "size": 163,
+      "sha256": "8eaf10bd3c1b917ca5cfbfa01c446ee45aa4b4ae64a6ba2ffc248d94d216eaf9",
+      "purpose": "check the Ghost type, select the Infravision tint and preparation alpha, or suppress the body when the viewer is outside the original range"
+    },
+    {
+      "name": "ProjectMonsterAllyMarker_4BC428",
+      "address": "0x004BC428",
+      "size": 53,
+      "sha256": "eeeb295706359ff60e65245cca23f7e52355ef4731567c78add8a33a76aa3e75",
+      "purpose": "convert the monster position to screen coordinates and subtract its signed elevation and twice the truncated upper bound"
     },
     {
       "name": "AdvanceMonsterIdleLook_4BC490",
@@ -28918,6 +28974,27 @@
       "size": 22626,
       "sha256": "7fed9800bfaad285ca0ce570784579748bc889efcc11cc48f68736c36ce3f84c",
       "purpose": "Complete original client packet dispatcher body through both returns, excluding trailing switch tables. The actual receiver CALL494EAF enters this body under the observed original startup chop context; represented ManaBomb packets execute the original stack probe, connected query, balance/converter and RNG."
+    },
+    {
+      "name": "AttenuateSentryRayImpactSoundByDistance_492254",
+      "address": "0x00492254",
+      "size": 71,
+      "sha256": "27678d53b8d00d3ff830aecadaa15915861fd2ada84d81c9fe9ad5207872f054",
+      "purpose": "convert the squared distance with the original square root and play the impact sound with distance-scaled volume inside 600 units"
+    },
+    {
+      "name": "InitializeSentryRayImpactSpark_492355",
+      "address": "0x00492355",
+      "size": 131,
+      "sha256": "10720e8e24d79f79f7b5726cc5b4a8fffcdd7f25b130009b528dde06704014bd",
+      "purpose": "write the fixed-point position, sample angle, speed and lifetime, reread both frame timestamps, and activate the spark"
+    },
+    {
+      "name": "StoreGreenZapPacketPayload_492074",
+      "address": "0x00492074",
+      "size": 32,
+      "sha256": "57198477e3d8c727afa4f53a0b3563ed14c25adc77f6c9dc6dffefe522e85efd",
+      "purpose": "write the ray kind, both endpoint DWORDs and the zero-extended lifetime before consuming the eleven-byte packet"
     },
     {
       "name": "checkFullServerTimestampOpcode_48EAD5",
@@ -33763,6 +33840,13 @@
       "purpose": "Writes the type-8 sprite header and RGB565 runs with signed 16.16 gradients and truncated square-root row widths."
     },
     {
+      "name": "CalculateParticleSpriteChannelGradients_4B08AF",
+      "address": "0x004B08AF",
+      "size": 212,
+      "sha256": "0b434f14b7ee892ae154980c2058eefda5f7578ef6d40834e17ce115dcededab",
+      "purpose": "calculate the three fixed-point edge colors and signed row increments from edge intensity, center intensity and radius"
+    },
+    {
       "name": "drawFilledDisc_4B0BC0",
       "address": "0x004B0BC0",
       "size": 361,
@@ -34155,6 +34239,20 @@
       "purpose": "Uses an unsigned palette quotient after a DWORD shift. Applies the blue light with a fresh tick rate, then draws the packed palette word at alpha 128. PE32 file offset 0x0B5E10."
     },
     {
+      "name": "ProjectMagicTailEndpoints_4B5E34",
+      "address": "0x004B5E34",
+      "size": 64,
+      "sha256": "e19a98c47c9485fe306e9ea9a86839bfc3ae781bcddac6ebdc0970f169d52064",
+      "purpose": "convert both tail coordinates with the viewport origin and sprite elevation before testing the remaining lifetime"
+    },
+    {
+      "name": "DrawTranslucentMagicTailSegment_4B5EDD",
+      "address": "0x004B5EDD",
+      "size": 59,
+      "sha256": "73ed1f14deb6b5f72ca13ce42249b64f2ee2e2c540738acefd5d6cd7237f50d8",
+      "purpose": "set the packed palette color, draw between both raster points with alpha 128, and disable alpha after drawing"
+    },
+    {
       "name": "drawMagicMissileTail_4B5F30",
       "address": "0x004B5F30",
       "size": 273,
@@ -34302,6 +34400,20 @@
       "purpose": "Lazily resolves the ArrowTailLink type before the signed DWORD distance test. Writes the endpoint after allocation, updates the source anchor after activation, reads one third of the live tick rate and returns SlaveDraw. PE32 file offset 0x0B7920."
     },
     {
+      "name": "CheckArrowTravelForNewTailSegment_4B7959",
+      "address": "0x004B7959",
+      "size": 23,
+      "sha256": "23dac32ad42369ba454564c0a54a9028b77484760cf5080c17a44806705fb76d",
+      "purpose": "compare squared displacement against 200 before entering the trail allocation call"
+    },
+    {
+      "name": "SpawnAndScheduleArrowTrailSegment_4B7970",
+      "address": "0x004B7970",
+      "size": 72,
+      "sha256": "496a39f758770c59b8a143acbb6443b41bdcb1a40052f2a7e8b0507293e100ea",
+      "purpose": "allocate the tail drawable, set its live endpoint, activate it, and refresh the source anchor before scheduling expiry"
+    },
+    {
       "name": "drawWeakArrowWithTail_4B79D0",
       "address": "0x004B79D0",
       "size": 171,
@@ -34433,6 +34545,20 @@
       "size": 1047,
       "sha256": "f5d3eb7b66c8b8cec76784cf0b1f1e1e3d34a075491a57511650bbe387ac545c",
       "purpose": "Load the NPC record and character materials, select and draw the animated body, order equipment by direction and wire state, draw the top effects and tracked HP and reset material slots zero through five. PE32 file offset 0x0B9050."
+    },
+    {
+      "name": "DrawNPCSpinningSkullInActiveViewport_4B9304",
+      "address": "0x004B9304",
+      "size": 109,
+      "sha256": "4549979a7de837ca6de3337c87e2cc72f109283ca43232b11506f37745eb0b7d",
+      "purpose": "resolve the skull drawable and draw the NPC status effect through the active game viewport"
+    },
+    {
+      "name": "DrawNPCSpinningCrownInActiveViewport_4B9380",
+      "address": "0x004B9380",
+      "size": 109,
+      "sha256": "ebb41864d6c7658d50bf8c74ba1599a7dbfc33a05fda344a3df368e5f687e247",
+      "purpose": "resolve the crown drawable and draw the NPC status effect through the active game viewport"
     },
     {
       "name": "orderClientNPCEquipmentLayers_4B925F",
@@ -35953,11 +36079,25 @@
       "direct_call_site": "0x004BC6E3"
     },
     {
+      "name": "ChooseSpriteWorldLightSample_4C49F0",
+      "address": "0x004C49F0",
+      "size": 49,
+      "sha256": "5ace78882f1cd5dbd2adc8237e5d39b12d6866b1218b42ac3b6f660ba0725eed",
+      "purpose": "use full-brightness RGB for selected objects and enabled light sprites, otherwise sample the current world position"
+    },
+    {
       "name": "applySpriteFade_4C4AD8",
       "address": "0x004C4AD8",
       "size": 259,
       "sha256": "e3d034dcd0578dcd9bd309fee80d5d90c5483c2914849718f96df53c2547a55c",
       "purpose": "Load unsigned elapsed frames and a signed tick rate, compute and truncate the x87 alpha, and apply the Ghost cap or translucent half alpha. PE32 file offset 0x0C4AD8."
+    },
+    {
+      "name": "CalculateFadingSpriteAlpha_4C4AE8",
+      "address": "0x004C4AE8",
+      "size": 82,
+      "sha256": "be4e1b1b51dfe03c97732e7b9774692c13f233345206fe02baa2865bdaa62dee",
+      "purpose": "subtract elapsed frames from a one-second fade at the current tick rate and convert the clamped alpha with the original x87 operations"
     },
     {
       "name": "GhostCameraAlpha_4C4EC0",
@@ -37060,6 +37200,13 @@
       "purpose": "Caches the Spark type, samples a signed DWORD motion delta, rolls angle jitter before the native direction calculation, and samples the lifetime before reading the game frame. PE32 file offset 0x0CCEA0."
     },
     {
+      "name": "WrapFireballTrailDirection_4CCFCB",
+      "address": "0x004CCFCB",
+      "size": 47,
+      "sha256": "31b069174a8d0a65017f113b627a4da4f997006aee94616d7f489f00d9f862c9",
+      "purpose": "determine the movement direction, add the cosmetic offset and reduce the signed angle to one byte"
+    },
+    {
       "name": "updateFireballLevelFourDrawable_4CD090",
       "address": "0x004CD090",
       "size": 42,
@@ -37130,6 +37277,13 @@
       "purpose": "Caches the Spark, Puff and MagicMissileTailLink types, reloads the signed spark count after each attempt, and uses DWORD interpolation and live frame reads before advancing the tail. PE32 file offset 0x0CD9E0."
     },
     {
+      "name": "SetMagicMissileSparkLifetime_4CDB0A",
+      "address": "0x004CDB0A",
+      "size": 41,
+      "sha256": "ca920e583e7e1682419c9b79d41bc61638c472056b2475bf6e9dfaa30c90a820",
+      "purpose": "sample cosmetic lifetime first and read the current frame separately for expiry and the start timestamp"
+    },
+    {
       "name": "updateSparkleTrailDrawable_4CDBF0",
       "address": "0x004CDBF0",
       "size": 392,
@@ -37142,6 +37296,20 @@
       "size": 508,
       "sha256": "bd79edb8b637668cdfa683efe4c29d61c31a8ca24fc6ea1f42b82e045fb52e48",
       "purpose": "Advances the MagicTailLink before the four BlueSpark samples. Reads the source position after a successful spark allocation and rolls the particle lifetime before reading the game frame. PE32 file offset 0x0CDD80."
+    },
+    {
+      "name": "CalculateMagicProjectileFrameDisplacement_4CDE1F",
+      "address": "0x004CDE1F",
+      "size": 24,
+      "sha256": "57cacb8464e59416ed52f1f72e69478f22be1932eda7e5c1d12dab3240098a9c",
+      "purpose": "subtract the previous drawable coordinates from the current pair using DWORD arithmetic"
+    },
+    {
+      "name": "SpawnBlueSparkTrailAlongMagicProjectile_4CDE52",
+      "address": "0x004CDE52",
+      "size": 290,
+      "sha256": "ed47536b81f0ab8428e80af5b8df7fd4a9b70c140a1511943dc960b054011e05",
+      "purpose": "make four evenly spaced allocation attempts with the original random offsets, colors, frame stamps, and elevation"
     },
     {
       "name": "updateDeathBallThreeSparks_4CDF80",

@@ -11530,6 +11530,55 @@
       "direct_call_site": "0x0043E2D3"
     },
     {
+      "name": "CheckAnnouncedClientMap_43DECE",
+      "address": "0x0043DECE",
+      "size": 68,
+      "sha256": "9da1c51923fb4d2170c4cebd45853ae6e25916d43e43122d65663b7a5b0843f9",
+      "purpose": "Sets the busy cursor, selects the saved solo path or the announced map path, and checks the path against the published map CRC."
+    },
+    {
+      "name": "LoadVerifiedClientMap_43DF12",
+      "address": "0x0043DF12",
+      "size": 57,
+      "sha256": "7c6cc999fd79c447a53c566dad5fb8b1dd982ee718cb6961d00610e0444692d8",
+      "purpose": "Services audio before and after reading the locally available map and forwards read failure to the map error report."
+    },
+    {
+      "name": "CompleteLocalClientMapLoad_43DF4B",
+      "address": "0x0043DF4B",
+      "size": 39,
+      "sha256": "e287f9f1576a39cc6a7b15b7b8fdf6788d7e828bd57de525e236283548670b6c",
+      "purpose": "Marks the host player ready or sends the remote ready message, then enables the connected client state."
+    },
+    {
+      "name": "RunClientMapTransfer_43E011",
+      "address": "0x0043E011",
+      "size": 37,
+      "sha256": "a7e191171ef6d442d8f4f2fdf6b4f5b91c8d8c4d10a37c1b2f0a0412d784bf25",
+      "purpose": "Runs the native transfer dialog and enters the downloaded-map load on success. Cancellation or failure clears the change and download flags and returns zero."
+    },
+    {
+      "name": "ShowReadOnlyMapOverwriteWarning_43E05B",
+      "address": "0x0043E05B",
+      "size": 106,
+      "sha256": "51acdb6e0835418f2b6b264ec6af4abf7c9ceeeaa5c9385f8aaa99cd01139112",
+      "purpose": "Clears pending map flags, hides the gameplay HUD, draws the backdrop and opens the overwrite warning with its accept and cancel callbacks."
+    },
+    {
+      "name": "LoadDownloadedClientMap_43E0D4",
+      "address": "0x0043E0D4",
+      "size": 116,
+      "sha256": "bd3e41b87a7469d4f8e03daff81560b3e3547bd1caf00870fa0df11f774e90e8",
+      "purpose": "Dismisses the transfer backdrop, suppresses world drawing and fades as needed, and reads the downloaded map before the ready response or shared load error path."
+    },
+    {
+      "name": "CompleteDownloadedClientMapLoad_43E148",
+      "address": "0x0043E148",
+      "size": 86,
+      "sha256": "fc06c8172dbaedc7802c8854f0577a6ed46b26c7d97105ee597c4c6329943aa3",
+      "purpose": "Marks the host or remote client ready, enables the connected state, then clears pending transfer flags before returning success."
+    },
+    {
       "name": "clientMapFilenameForLoad_43DED8",
       "address": "0x0043DED8",
       "size": 21,
@@ -22904,6 +22953,13 @@
       "direct_call_site": "0x0043E011"
     },
     {
+      "name": "FinishClientMapDownload_4AB6C5",
+      "address": "0x004AB6C5",
+      "size": 78,
+      "sha256": "8f791c7a62d68ab160e9960451c984c7ca67bba0046625855e654559cf506992",
+      "purpose": "Closes the transfer window, returns zero on failure and supplies the default screen size when success finds an unset width."
+    },
+    {
       "name": "LoadClientTeamBaseDrawable_4ACE00",
       "address": "0x004ACE00",
       "size": 236,
@@ -27912,6 +27968,27 @@
       "purpose": "Complete original client packet dispatcher body through both returns, excluding trailing switch tables. The actual receiver CALL494EAF enters this body under the observed original startup chop context; represented ManaBomb packets execute the original stack probe, connected query, balance/converter and RNG."
     },
     {
+      "name": "ReceiveMapDownloadOffer_4929C4",
+      "address": "0x004929C4",
+      "size": 50,
+      "sha256": "b04b2dd135af146ffb9f7ae7b042cbaf9a7245c471aa40d24acf221169108c69",
+      "purpose": "Passes the announced archive size and name to the receiver. A failed start sends cancellation and clears the transfer result flags. The packet cursor advances by 88 bytes."
+    },
+    {
+      "name": "ReceiveMapDownloadBlock_4929F6",
+      "address": "0x004929F6",
+      "size": 39,
+      "sha256": "eacef8bc8b107f6214c28512695562e7d5f14536733ac264d1d42abb7f0def3d",
+      "purpose": "Passes the block number, payload and byte count to the receiver, then rereads the packet length and advances the stream cursor."
+    },
+    {
+      "name": "ReceiveMapDownloadAbort_492A1D",
+      "address": "0x00492A1D",
+      "size": 34,
+      "sha256": "c1a601a00170683df72de73c310fc881faccdca23c8c3e3a7c067885ed7aea24",
+      "purpose": "Passes the abort reason to archive cleanup, clears the in-progress and load-result flags, and advances the packet cursor by two bytes."
+    },
+    {
       "name": "nox_xxx_playerUnsetStatus_417530_call_48EB09",
       "address": "0x0048EB09",
       "size": 5,
@@ -31978,6 +32055,13 @@
       "size": 56,
       "sha256": "754bea818dc9dbdd956ba10c96e6c46d0dfb4537d37eb3659f810774ad141e2c",
       "purpose": "Load the unsigned written byte count and signed expected byte count, then divide and multiply by 100 in the startup x87 context. PE32 file offset 0x0AB92F."
+    },
+    {
+      "name": "ScaleWrittenMapBytesToProgress_4AB955",
+      "address": "0x004AB955",
+      "size": 18,
+      "sha256": "7ae878f875ea18161349d2a7dd5c99e66d261a6a7b8b1b11380072f4e36babda",
+      "purpose": "Divides the written byte count by the signed total using the x87 frame, scales it by 100 and branches to the progress display while the transfer remains incomplete."
     },
     {
       "name": "completeUDPMapDownload_4AB969",
@@ -114471,6 +114555,38 @@
         "0x0042E3D4"
       ],
       "purpose": "Advances the pending record after a local effect and loops within the saved host or client range."
+    },
+    {
+      "name": "VerifyClientMapPathCRC_43DEED",
+      "address": "0x0043DEED",
+      "sites": [
+        "0x0043DEE6"
+      ],
+      "purpose": "Uses either selected path and the published map CRC, then tests the file-open and CRC-match flags in the existing map-change frame."
+    },
+    {
+      "name": "ConnectClientAfterLocalMapReady_43DF6B",
+      "address": "0x0043DF6B",
+      "sites": [
+        "0x0043DF64"
+      ],
+      "purpose": "Resumes after the local or remote ready notification and enables the connected client state."
+    },
+    {
+      "name": "ReportClientMapLoadFailure_43E127",
+      "address": "0x0043E127",
+      "sites": [
+        "0x0043DF46"
+      ],
+      "purpose": "Accepts the filename and error text arguments from either load path, reports the map load failure and marks the drawable load error if the report returns."
+    },
+    {
+      "name": "ConnectClientAfterDownloadedMapReady_43E168",
+      "address": "0x0043E168",
+      "sites": [
+        "0x0043E161"
+      ],
+      "purpose": "Resumes after the downloaded map's ready notification and clears the transfer flags after enabling the connected client state."
     }
   ],
   "allow_overlapping_ranges": true

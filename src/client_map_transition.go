@@ -191,15 +191,15 @@ func (c *Client) finishClientMapDownload_4AB6C5(transferErr error) (bool, error)
 		mode.Y = noxDefaultHeight
 		videoUpdateGameMode(mode)
 	}
-	if err := c.loadDownloadedClientMap_43E011(); err != nil {
+	if err := c.loadDownloadedClientMap_43E0D4(); err != nil {
 		return false, err
 	}
 	return true, nil
 }
 
-// loadDownloadedClientMap_43E011 installs the downloaded map before sending
+// loadDownloadedClientMap_43E0D4 installs the downloaded map before sending
 // the same ready response used when loading a map from disk.
-func (c *Client) loadDownloadedClientMap_43E011() error {
+func (c *Client) loadDownloadedClientMap_43E0D4() error {
 	legacy.Nox_xxx_gui_43E1A0(0)
 	if !noxflags.HasEngine(noxflags.EngineNoRendering) {
 		c.Log.Info("fade after map download")

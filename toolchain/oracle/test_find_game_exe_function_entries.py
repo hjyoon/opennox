@@ -2668,6 +2668,43 @@ class VQACallbackTest(unittest.TestCase):
                 self.assertEqual(report["display_directdraw_methods"], expected)
                 self.assertEqual(report["unresolved_indirect_sites"], {call: "call"})
 
+    def test_directinput_distinguishes_factory_and_device_with_the_same_offset(self):
+        start, factory, device = 0x47D900, 0x6F7A2C, 0x6F7A34
+        body = bytes.fromhex("8B 08 50 FF 51 0C C3")
+        code = b"\xa1" + struct.pack("<I", factory) + body
+        second = start + len(code)
+        code += b"\xa1" + struct.pack("<I", device) + body
+        calls = {finder["address"](site + 8): "call" for site in (start, second)}
+        windows = ((start, start + len(code), hashlib.sha256(code).hexdigest()),)
+        methods = {
+            "IDirectInputA": {0x0C: ("CreateDevice", (start + 8,))},
+            "IDirectInputDeviceA": {0x0C: ("GetCapabilities", (second + 8,))},
+        }
+        redirected = code[:second - start + 1] + struct.pack("<I", factory) + body
+        for image_code, verified in ((code, True), (redirected, False)):
+            with self.subTest(verified=verified):
+                image = CodeImage(start, image_code)
+                size = second - start
+                manifest = {"data": [], "functions": [
+                    {"name": name, "address": finder["address"](site), "size": size,
+                     "sha256": hashlib.sha256(image.read(site, size)).hexdigest()}
+                    for name, site in (("create_mouse_device", start), ("read_mouse_capabilities", second))
+                ]}
+                search = finder["EntrySearch"](image, manifest)
+                with patch.dict(finder["DIRECTINPUT_METHOD_CALLS"], methods, clear=True), \
+                        patch.dict(finder["DIRECTINPUT_CREATION_THUNKS"], {}, clear=True), \
+                        patch.dict(search.report.__globals__, {"DIRECTINPUT_WINDOWS": windows}):
+                    report = search.report()
+                expected = {
+                    finder["address"](site): {"interface": interface, "method": method, "vtable_offset": 0x0C}
+                    for interface, offsets in methods.items()
+                    for method, (site,) in offsets.values()
+                } if verified else {}
+                self.assertEqual(report["directinput_methods"], expected)
+                self.assertEqual(report["unresolved_indirect_sites"], calls)
+                self.assertEqual(report["unresolved_indirect_contexts"],
+                                 {site: ["directinput_methods"] for site in expected})
+
     def test_audio_buffer_dispatch_requires_the_reviewed_descriptor_slot_write(self):
         base, slot = 0x0055A200, 0x83A9A0
         source = 0x561492

@@ -609,6 +609,35 @@ DISPLAY_DIRECTDRAW_METHOD_CALLS = {
         0x80: ("Unlock", (0x48A6B9, 0x48A6FB)),
     },
 }
+# DirectInputCreateA publishes separate factories for the mouse and keyboard.
+# Both initializers pass version 0x300 and use the device pointers returned for
+# GUID_SysMouse and GUID_SysKeyboard in the acquisition and polling paths.
+DIRECTINPUT_CREATION_THUNKS = {0x56E180: 0x581024}
+DIRECTINPUT_WINDOWS = (
+    (0x47D8B0, 0x47D8BC, "af41697d4465c44b84be1900d3dad08878925d09db0075f996cec9a01fcf22f6"),
+    (0x47D8C0, 0x47D8CC, "7593ee90d3595dd056cc3b4d1d7aecc34e1b74c246a35f8ba8766cb194e59254"),
+    (0x47D8D0, 0x47DA6B, "4b91b3f8978a7bb125c6ba815aee965a7dad8460820ff7cc74bc63bb8b4ffb56"),
+    (0x47DB20, 0x47DBBB, "cca4ddd7c52f169392e23fcc6b00bf9d7a8f262b1a57180668871af568a0c22c"),
+    (0x47FA80, 0x47FB0A, "6029aa2d03aef31c0b6de7085df9d67d217d999394662115c183d7e391666e0e"),
+    (0x47FB10, 0x47FCB4, "f2cfeeb69fa29f8dee97a65bbf3fc7a7cc1873a3e05ad9402f59b7b4676dc246"),
+    (0x47FCC0, 0x47FCD7, "202abc6583d14455c8f8095a37f9422072afd92db44b7a5e74ed9d538b0851d7"),
+    (0x584020, 0x584040, "d203a15c18bfdcc9621dfdfc25fa6ae74ef8b825e3d9154056fcb3661fa3fd33"),
+)
+DIRECTINPUT_METHOD_CALLS = {
+    "IDirectInputA": {
+        0x08: ("Release", (0x47FCD3,)),
+        0x0C: ("CreateDevice", (0x47D915, 0x47FB65)),
+    },
+    "IDirectInputDeviceA": {
+        0x0C: ("GetCapabilities", (0x47DA1F,)),
+        0x18: ("SetProperty", (0x47D998, 0x47FC3F)),
+        0x1C: ("Acquire", (0x47D8C8, 0x47D9DE, 0x47DB9F, 0x47FAF6, 0x47FC71)),
+        0x20: ("Unacquire", (0x47D8B8, 0x47FCC8)),
+        0x28: ("GetDeviceData", (0x47DB66, 0x47FAB4)),
+        0x2C: ("SetDataFormat", (0x47D9BC, 0x47FB9C)),
+        0x34: ("SetCooperativeLevel", (0x47D946, 0x47FBDD)),
+    },
+}
 # THNG initializes both callbacks, replaces them through the case-sensitive
 # table lookups, and copies the selected functions into each new object.
 OBJECT_DAMAGE_REGISTRATION_WINDOWS = (
@@ -3826,6 +3855,9 @@ class EntrySearch:
         display_directdraw_methods = self.report_directx_methods(
             DISPLAY_DIRECTDRAW_WINDOWS, DIRECTDRAW_CREATION_THUNKS, DISPLAY_DIRECTDRAW_METHOD_CALLS,
         )
+        directinput_methods = self.report_directx_methods(
+            DIRECTINPUT_WINDOWS, DIRECTINPUT_CREATION_THUNKS, DIRECTINPUT_METHOD_CALLS,
+        )
         code_and_data = merge_intervals(self.code + self.data_ranges)
         starts = [start for start, _ in code_and_data]
         entries = []
@@ -3920,6 +3952,7 @@ class EntrySearch:
             "vqa_inactive_surface_callbacks": vqa_inactive_surface_callbacks,
             "vqa_directx_methods": vqa_directx_methods,
             "display_directdraw_methods": display_directdraw_methods,
+            "directinput_methods": directinput_methods,
             "object_damage_dispatches": self.report_object_damage_dispatches(),
             "object_collision_death_dispatches": self.report_object_collision_death_dispatches(),
             "object_transfer_dispatches": self.report_object_transfer_dispatches(),
@@ -3965,7 +3998,8 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
     site_maps = (
         "indexed_callback_calls", "westwood_com_interface_calls", "renderer_indirect_calls",
         "movie_completion_tail_dispatches", "game_loop_callback_dispatches", "game_tail_dispatches",
-        "vqa_directx_methods", "display_directdraw_methods", "monster_action_dispatches", "quest_preview_draw_dispatches",
+        "vqa_directx_methods", "display_directdraw_methods", "directinput_methods",
+        "monster_action_dispatches", "quest_preview_draw_dispatches",
         "window_procedure_dispatches", "options_audio_checkbox_dispatches", "iterator_visitor_dispatches",
         "menu_animation_dispatches",
         *(f"{kind}_call_targets" for kind in reviewed_call_targets),
@@ -4083,6 +4117,7 @@ def main():
     print(f"VQA surface recovery callbacks inactive in stock playback: {len(report['vqa_inactive_surface_callbacks'])}")
     print(f"VQA DirectX calls with a verified interface method: {len(report['vqa_directx_methods'])}")
     print(f"Display DirectDraw calls with a verified interface method: {len(report['display_directdraw_methods'])}")
+    print(f"DirectInput calls with a verified interface method: {len(report['directinput_methods'])}")
     print(f"Object damage and damage sound dispatches: "
           f"{sum(len(kind['calls']) for kind in report['object_damage_dispatches'].values())}")
     print(f"Object collision and death dispatches: "

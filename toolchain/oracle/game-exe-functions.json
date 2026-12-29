@@ -19508,6 +19508,20 @@
       "direct_call_site": "0x004306C3"
     },
     {
+      "name": "callDirectInputReadMouseEvent_47DB66",
+      "address": "0x0047DB66",
+      "size": 3,
+      "sha256": "f47f051da114a8a78fdc5bc47c27a1c67203da35fca2e0d4c0dbed98fec697e5",
+      "purpose": "Original IDirectInputDeviceA::GetDeviceData call at vtable offset 0x28. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callDirectInputReacquireMouseAfterReadError_47DB9F",
+      "address": "0x0047DB9F",
+      "size": 3,
+      "sha256": "7e5f9278f537d4fc39d0ddde6b3a875648f7af814bd33a8ee48675c41cdda8a9",
+      "purpose": "Original IDirectInputDeviceA::Acquire call at vtable offset 0x1C. The Windows interface supplies the runtime target."
+    },
+    {
       "name": "InitializeDirectInputKeyboard_47FB10",
       "address": "0x0047FB10",
       "size": 420,
@@ -19516,12 +19530,61 @@
       "direct_call_site": "0x00430191"
     },
     {
+      "name": "callDirectInputCreateKeyboardDevice_47FB65",
+      "address": "0x0047FB65",
+      "size": 3,
+      "sha256": "d3b201c5a5ca0719499a2a43ed927bcbd5c5a565c9a1c88107904c9993ed492f",
+      "purpose": "Original IDirectInputA::CreateDevice call at vtable offset 0x0C. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callDirectInputSetKeyboardDataFormat_47FB9C",
+      "address": "0x0047FB9C",
+      "size": 3,
+      "sha256": "dc280322442fbf62676e094acdf05fca3804c787d084d05868e7fd7769691e77",
+      "purpose": "Original IDirectInputDeviceA::SetDataFormat call at vtable offset 0x2C. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callDirectInputSetKeyboardCooperativeLevel_47FBDD",
+      "address": "0x0047FBDD",
+      "size": 3,
+      "sha256": "828a3c78e8abeef49a664315ca0745daf509997ce592ff6f57d0017253c54ce8",
+      "purpose": "Original IDirectInputDeviceA::SetCooperativeLevel call at vtable offset 0x34. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callDirectInputSetKeyboardBufferSize_47FC3F",
+      "address": "0x0047FC3F",
+      "size": 3,
+      "sha256": "7cc4e828db8a71776257a995a724eb5d0aa937a060107cf7a56e447d5e5a5f0b",
+      "purpose": "Original IDirectInputDeviceA::SetProperty call at vtable offset 0x18. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callDirectInputAcquireKeyboardAtStartup_47FC71",
+      "address": "0x0047FC71",
+      "size": 3,
+      "sha256": "353f025e59b18bf70b2917f7a75dbd3b6886b9b04f05e1926b215558068eafeb",
+      "purpose": "Original IDirectInputDeviceA::Acquire call at vtable offset 0x1C. The Windows interface supplies the runtime target."
+    },
+    {
       "name": "ReleaseDirectInputKeyboard_47FCC0",
       "address": "0x0047FCC0",
       "size": 23,
       "sha256": "202abc6583d14455c8f8095a37f9422072afd92db44b7a5e74ed9d538b0851d7",
       "purpose": "Unacquire the keyboard device and release the DirectInput interface.",
       "direct_call_site": "0x00430210"
+    },
+    {
+      "name": "callDirectInputKeyboardUnacquire_47FCC8",
+      "address": "0x0047FCC8",
+      "size": 3,
+      "sha256": "686d78440475c68371e7d0e2763607174ede64a329cfee50bf1e6c468e85c54e",
+      "purpose": "Original IDirectInputDeviceA::Unacquire call at vtable offset 0x20. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callDirectInputReleaseKeyboardFactory_47FCD3",
+      "address": "0x0047FCD3",
+      "size": 3,
+      "sha256": "26b2e640e58d2c708a4b3194d3e4597fd6f263be00d9d8826507a86e4c564458",
+      "purpose": "Original IDirectInputA::Release call at vtable offset 0x08. The Windows interface supplies the runtime target."
     },
     {
       "name": "RegisterDisplayMode_47FCE0",
@@ -25947,6 +26010,48 @@
       "purpose": "the exact original Windows DirectInput mouse initialization body; on a nonnegative GetCapabilities HRESULT it stores the low BYTE of dwButtons at 006F7A3C before publishing the mouse-present DWORD at 006F7A28; provenance for the native input capability adapter, not a claim to emulate COM initialization"
     },
     {
+      "name": "callDirectInputCreateMouseDevice_47D915",
+      "address": "0x0047D915",
+      "size": 3,
+      "sha256": "d3b201c5a5ca0719499a2a43ed927bcbd5c5a565c9a1c88107904c9993ed492f",
+      "purpose": "Original IDirectInputA::CreateDevice call at vtable offset 0x0C. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callDirectInputSetMouseCooperativeLevel_47D946",
+      "address": "0x0047D946",
+      "size": 3,
+      "sha256": "828a3c78e8abeef49a664315ca0745daf509997ce592ff6f57d0017253c54ce8",
+      "purpose": "Original IDirectInputDeviceA::SetCooperativeLevel call at vtable offset 0x34. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callDirectInputSetMouseBufferSize_47D998",
+      "address": "0x0047D998",
+      "size": 3,
+      "sha256": "d7588cc4cdbae2c50ecff52ea1f96897271652bf93a594b181128b8104434f60",
+      "purpose": "Original IDirectInputDeviceA::SetProperty call at vtable offset 0x18. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callDirectInputSetMouseDataFormat_47D9BC",
+      "address": "0x0047D9BC",
+      "size": 3,
+      "sha256": "97399edecbc3e7a9e23f73ad8488d0821309182cce57dd7d8e6d1812a942ec7c",
+      "purpose": "Original IDirectInputDeviceA::SetDataFormat call at vtable offset 0x2C. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callDirectInputAcquireMouseAtStartup_47D9DE",
+      "address": "0x0047D9DE",
+      "size": 3,
+      "sha256": "353f025e59b18bf70b2917f7a75dbd3b6886b9b04f05e1926b215558068eafeb",
+      "purpose": "Original IDirectInputDeviceA::Acquire call at vtable offset 0x1C. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callDirectInputGetMouseCapabilities_47DA1F",
+      "address": "0x0047DA1F",
+      "size": 3,
+      "sha256": "d3b201c5a5ca0719499a2a43ed927bcbd5c5a565c9a1c88107904c9993ed492f",
+      "purpose": "Original IDirectInputDeviceA::GetCapabilities call at vtable offset 0x0C. The Windows interface supplies the runtime target."
+    },
+    {
       "name": "nox_input_mouseInit_47D8D0_padding",
       "address": "0x0047DA6B",
       "size": 5,
@@ -26008,6 +26113,20 @@
       "size": 138,
       "sha256": "6029aa2d03aef31c0b6de7085df9d67d217d999394662115c183d7e391666e0e",
       "purpose": "Reads one DirectInput record, writes its scan byte, press or release state and sequence, and marks a successful device reacquisition for another read."
+    },
+    {
+      "name": "callDirectInputReadKeyboardEvent_47FAB4",
+      "address": "0x0047FAB4",
+      "size": 3,
+      "sha256": "f47f051da114a8a78fdc5bc47c27a1c67203da35fca2e0d4c0dbed98fec697e5",
+      "purpose": "Original IDirectInputDeviceA::GetDeviceData call at vtable offset 0x28. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callDirectInputReacquireKeyboardAfterReadError_47FAF6",
+      "address": "0x0047FAF6",
+      "size": 3,
+      "sha256": "7e5f9278f537d4fc39d0ddde6b3a875648f7af814bd33a8ee48675c41cdda8a9",
+      "purpose": "Original IDirectInputDeviceA::Acquire call at vtable offset 0x1C. The Windows interface supplies the runtime target."
     },
     {
       "name": "seedCapsLockAtKeyboardStartup_47FC9B",
@@ -31595,12 +31714,26 @@
       "direct_call_site": "0x004B03D8"
     },
     {
+      "name": "callDirectInputMouseUnacquire_47D8B8",
+      "address": "0x0047D8B8",
+      "size": 3,
+      "sha256": "686d78440475c68371e7d0e2763607174ede64a329cfee50bf1e6c468e85c54e",
+      "purpose": "Original IDirectInputDeviceA::Unacquire call at vtable offset 0x20. The Windows interface supplies the runtime target."
+    },
+    {
       "name": "acquireDirectInputMouse_47D8C0",
       "address": "0x0047D8C0",
       "size": 12,
       "sha256": "7593ee90d3595dd056cc3b4d1d7aecc34e1b74c246a35f8ba8766cb194e59254",
       "purpose": "Calls the initialized DirectInput mouse device's Acquire method and returns its result after movie playback.",
       "direct_call_site": "0x004B05A0"
+    },
+    {
+      "name": "callDirectInputMouseAcquire_47D8C8",
+      "address": "0x0047D8C8",
+      "size": 3,
+      "sha256": "7e5f9278f537d4fc39d0ddde6b3a875648f7af814bd33a8ee48675c41cdda8a9",
+      "purpose": "Original IDirectInputDeviceA::Acquire call at vtable offset 0x1C. The Windows interface supplies the runtime target."
     },
     {
       "name": "runQueuedMoviePlayback_4B0340",

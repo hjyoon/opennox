@@ -37769,6 +37769,97 @@
       "direct_call_site": "0x004D2A45"
     },
     {
+      "name": "CheckMatchTimeLimitAndRoundEnd_4D2DBD",
+      "address": "0x004D2DBD",
+      "size": 23,
+      "sha256": "833c0d1c35db058c6603f41e37c73faf7ca47542a9ab7ff62b8c0598f39e4a36",
+      "purpose": "Process the round time limit and skip the remaining match tick when the round has ended."
+    },
+    {
+      "name": "UpdateOnlineMatchRules_4D2DD4",
+      "address": "0x004D2DD4",
+      "size": 61,
+      "sha256": "31781570806f4bccbb43c639dd84852769d76cebee1df70e1eccbabc212d297d",
+      "purpose": "Expire online access-list entries, reread the match mode, and check the camping rule outside Chat."
+    },
+    {
+      "name": "UpdateEliminationMatch_4D2E28",
+      "address": "0x004D2E28",
+      "size": 266,
+      "sha256": "072420c7bac0c8926b6bb41cac8606e501438907351068453414132c5f7ff3a1",
+      "purpose": "Apply the grace-period observer rules and consider the sudden death countdown after the first positive death count."
+    },
+    {
+      "name": "ResetEliminationObserverRulesDuringGrace_4D2E41",
+      "address": "0x004D2E41",
+      "size": 10,
+      "sha256": "8458c36883857122ef68c71e4306c2b06d7ce96d7d26c65c39d2c8ed47469c96",
+      "purpose": "Clear the observer-rule latch while the round is inside the grace period."
+    },
+    {
+      "name": "FindFirstPlayerWithPositiveDeathCount_4D2E6D",
+      "address": "0x004D2E6D",
+      "size": 41,
+      "sha256": "786a2919a9eae4b38cc657e12e68294f8a5eda77ec6b8eed8f76a054cb6eff78",
+      "purpose": "Iterate active players and stop on the first strictly positive signed death count."
+    },
+    {
+      "name": "MaybeStartEliminationCountdown_4D2EA3",
+      "address": "0x004D2EA3",
+      "size": 143,
+      "sha256": "62322568e8c02cc54b8ac2e74f829b27ca6713910dc93bb345338aa2a82e498b",
+      "purpose": "Select the team or individual elimination threshold and start the countdown when the selected condition is met."
+    },
+    {
+      "name": "CheckEliminationTeamsForCountdown_4D2EB1",
+      "address": "0x004D2EB1",
+      "size": 66,
+      "sha256": "807ea212adcbbdc259068b38f3be2a9fbde14d1ed56ea6bd4fda8e8d153d92f2",
+      "purpose": "Compare the byte team count with the threshold and search active teams for one with exactly one remaining player."
+    },
+    {
+      "name": "CheckIndividualEliminationCountdown_4D2EFF",
+      "address": "0x004D2EFF",
+      "size": 26,
+      "sha256": "86ac3e4c095acc9d3e04b30797f25dbe7f31f8be15dbd0b33f18848f7dbdb208",
+      "purpose": "Count the remaining participants and select the sudden death countdown when the count is below the threshold."
+    },
+    {
+      "name": "StartEliminationCountdown_4D2F19",
+      "address": "0x004D2F19",
+      "size": 25,
+      "sha256": "4a0ca58d5bf8a5d0177f352fb5a5b2f0e2c07d9c689a016634137c70438c9654",
+      "purpose": "Read the balance value, spill it to binary32, convert it to whole seconds, and install the countdown and announcement."
+    },
+    {
+      "name": "UpdateMatchLatencyReports_4D2F32",
+      "address": "0x004D2F32",
+      "size": 91,
+      "sha256": "d09c947191be5d8fb7ef4cec60eea47f064c89909573b8242697b9a5afff09bf",
+      "purpose": "Announce a pending latency compensation setting and report player latency when the elapsed clock passes half a second."
+    },
+    {
+      "name": "ReportLatencyAfterHalfSecond_4D2F53",
+      "address": "0x004D2F53",
+      "size": 58,
+      "sha256": "bfd4f258a9a4c479760249b6eb837e9d677856e8f91defc524789376e1d77a93",
+      "purpose": "Subtract the two DWORD timestamps as one unsigned 64-bit clock, then report and store the current tick when more than five hundred milliseconds have passed."
+    },
+    {
+      "name": "UpdateNearestChatTeams_4D2F8D",
+      "address": "0x004D2F8D",
+      "size": 56,
+      "sha256": "e8a77a00313cd26de85fb94ee31691cc51101542ef899d95c75d8928f48b3ab1",
+      "purpose": "Assign players by proximity only in ordinary Chat with an active team and Auto-Assign cleared."
+    },
+    {
+      "name": "AdvanceQuestMatchTick_4D2FC5",
+      "address": "0x004D2FC5",
+      "size": 42,
+      "sha256": "8fa6af8d8da0084d4c6bbf6077b67966a118cb18c408751678f878a5906c85a8",
+      "purpose": "In Quest mode recover observers, check exit and warp rules, poll shutdown saves, and tail-call the participant report expiry."
+    },
+    {
       "name": "ApplyEliminationObserverRules_4D2FF0",
       "address": "0x004D2FF0",
       "size": 90,
@@ -40742,6 +40833,27 @@
       "size": 384,
       "sha256": "cc7d68b360e9bd112a684200d5e04e333f5c541d723075c9b9ec01e1c88face7",
       "purpose": "Uses unsigned elapsed frames with a 90-second map-load budget and a 30-second ready-player budget before scheduling packets."
+    },
+    {
+      "name": "PlayerConnectionTimedOut_4DECA1",
+      "address": "0x004DECA1",
+      "size": 44,
+      "sha256": "d1724c1b2c6da78afb0767088056d3e6369683092d060c52bdf16c925378d02e",
+      "purpose": "Compare unsigned elapsed frames with thirty seconds for a map-ready player or ninety seconds while the map is loading."
+    },
+    {
+      "name": "DisconnectTimedOutPlayer_4DECCD",
+      "address": "0x004DECCD",
+      "size": 70,
+      "sha256": "c27cca0d9dda282eb85740918a746f1fde6e4ed294b8a9901f0c0ce3098d8afb",
+      "purpose": "Broadcast the timed-out player code, queue the timeout notice to that connection, and disconnect the player slot with reason three."
+    },
+    {
+      "name": "DisconnectPendingKick_4DED13",
+      "address": "0x004DED13",
+      "size": 36,
+      "sha256": "754e8d1755c89444f69cec50e5d2a453b92dcb45fa8fbb97afb236851db03c12",
+      "purpose": "Test the pending-kick status bit and disconnect that player slot with reason four."
     },
     {
       "name": "FlushRemotePlayerOnServerUpdateBoundary_4DEDA9",
@@ -58320,6 +58432,41 @@
       "purpose": "Assembles timestamps, height, observer/player updates, visibility, wall, sentry, and audio reports in order."
     },
     {
+      "name": "CheckOutOfViewCullFrame_5191AB",
+      "address": "0x005191AB",
+      "size": 13,
+      "sha256": "16a50e24d23e547bff56cce91b6f005948212e9adb677c9e9fb3ecc16e4320b1",
+      "purpose": "Test the frame counter's cull scheduling bit before scanning the world lists."
+    },
+    {
+      "name": "CullWorldObjectsOutsideView_5191B8",
+      "address": "0x005191B8",
+      "size": 272,
+      "sha256": "0975de7b4e9e5abfbe344381cbee4b45ed26ec4692c42430487eedccf5f0aa7f",
+      "purpose": "Walk the world object and missile lists, skip persistent and tracked objects, and invalidate the recipient's known bit after an out-of-view notice."
+    },
+    {
+      "name": "ObjectBoundsOutsideView_51920A",
+      "address": "0x0051920A",
+      "size": 68,
+      "sha256": "4bd444092ba27c2abce0ed37959dc55646f1a4b8b1a106fc0d1f9a9ab7355830",
+      "purpose": "Compare both collision-box axes with the view rectangle using the original x87 comparisons, including their unordered results."
+    },
+    {
+      "name": "NotifyRecipientOfOutOfViewObject_51924E",
+      "address": "0x0051924E",
+      "size": 64,
+      "sha256": "6db61f91965b5a8b9b2f0f0026af7781b8bba413fc810a5c24c707efc88621b3",
+      "purpose": "For a recipient with the known bit set, send an out-of-sight report, mark the object pending, and clear the known bit."
+    },
+    {
+      "name": "BeginMissileCullPass_5192A0",
+      "address": "0x005192A0",
+      "size": 22,
+      "sha256": "1aaa94a973426335e90173b95d61c03ca4f97a64a5e00cc3d595a5421273db38",
+      "purpose": "Start the missile list after the world object list and finish after the second pass."
+    },
+    {
       "name": "CheckPlayerTimestampUpdateInterval_518F35",
       "address": "0x00518F35",
       "size": 43,
@@ -58381,6 +58528,41 @@
       "size": 590,
       "sha256": "26e7eeddc206c1a029fff0f989e2acc358d0cbe1dfd5518e6337ac74527baeb9",
       "purpose": "Complete590-byte object visibility/update dispatcher; unchanged-original5918contexts/5930calls perFPU and4separatefaults. NativecachedUpdate/reloadedPlayer, byte/publication separation, callbackmutations, senderprecedence and livepostcallmasks. All13child bodies remain declared service boundaries."
+    },
+    {
+      "name": "ObjectVisibilityWord_5194D6",
+      "address": "0x005194D6",
+      "size": 85,
+      "sha256": "ff829d33e5630910e5cd7bf239f9159cc275275dbc38ad63ad3522216e5ddf7c",
+      "purpose": "Save the recipient and object positions as ray endpoints, then decide visibility from the persistent class, minimap tracking, or wall sight trace."
+    },
+    {
+      "name": "SendObjectNoLongerVisible_51952B",
+      "address": "0x0051952B",
+      "size": 74,
+      "sha256": "3f05d3677a38b75eb2b6b2ae61d558a9262d9ec85621c9a1567e196215b85453",
+      "purpose": "Notify a recipient who knew the object, distinguishing units from other objects, and update the pending and known masks."
+    },
+    {
+      "name": "PrepareVisibleObjectBaseline_519575",
+      "address": "0x00519575",
+      "size": 48,
+      "sha256": "9eefa9d2b8a3efc3a022e52cf98b935b53c2e01b9d52cd26e4d5cb6feff13f12",
+      "purpose": "Prime the recipient baseline fields for an object becoming known and skip known client-ballistic objects."
+    },
+    {
+      "name": "SendVisibleObjectState_5195A5",
+      "address": "0x005195A5",
+      "size": 127,
+      "sha256": "41025c19eee70a56727fa646e59bff364dc35a23d8183aabe5879f7347a17309",
+      "purpose": "Choose the immobile, complex monster, player, phantom, or simple sender from the current class word."
+    },
+    {
+      "name": "FinishObjectReportsAndKnownState_519624",
+      "address": "0x00519624",
+      "size": 50,
+      "sha256": "9851b53a340a27a9e78f86c2e248de8354952c46d076989ebdbb69082047a49d",
+      "purpose": "Publish special reports, then update pending and known recipient bits when the ordinary object report was accepted."
     },
     {
       "name": "syncSecretWallOpenState_519660",

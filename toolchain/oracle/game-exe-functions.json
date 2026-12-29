@@ -36124,11 +36124,67 @@
       "purpose": "Publish pending world state, resolve the requested map, extract a missing MAP from NXZ, load its stream and initial script, apply non-editor rules, and remember the last successful name."
     },
     {
+      "name": "ResolveRequestedServerMap_4CF617",
+      "address": "0x004CF617",
+      "size": 189,
+      "sha256": "9a8c402be8b30fc14ea78e518eea5fabd359446b9544e570cdef37320d5addc9",
+      "purpose": "Selects the last successfully loaded name for #return, or generates a named prefab map for an area request before normal path construction."
+    },
+    {
+      "name": "BuildServerMapPath_4CF6D4",
+      "address": "0x004CF6D4",
+      "size": 168,
+      "sha256": "daaa11312acce21469906b7482934012ca9a7af7eaf141f5a81d0b64cc2bca86",
+      "purpose": "Copies a qualified Windows map path or combines a bare map name with its map directory."
+    },
+    {
+      "name": "EnsureServerMapFile_4CF77C",
+      "address": "0x004CF77C",
+      "size": 161,
+      "sha256": "4937529e23e0299fd58c17659e0cda5cd45dda998237e74e4a29114fc89dae87",
+      "purpose": "Checks for the selected map file and expands its archive when the map is missing. The archive stem ends at the first dot of the original path."
+    },
+    {
+      "name": "OpenAndReadServerMap_4CF84A",
+      "address": "0x004CF84A",
+      "size": 150,
+      "sha256": "adae2f6fd70160368f982582ecdb30633937809192fc4a5555a5c632e507e0d0",
+      "purpose": "Opens the map stream, reads its header, publishes the version's CRC, reads the map sections and runs the startup script before closing a successful stream."
+    },
+    {
+      "name": "ReturnServerMapOpenFailure_4CF856",
+      "address": "0x004CF856",
+      "size": 12,
+      "sha256": "b1d222de8ef01a4dbb4deff1cbd3cab87c3e8fca0e091f2770a639913b5cac9a",
+      "purpose": "Restores the existing loader frame and returns zero on the shared file preparation or open failure path."
+    },
+    {
+      "name": "ApplyLoadedServerMapRules_4CF8E0",
+      "address": "0x004CF8E0",
+      "size": 100,
+      "sha256": "f5a06ee74554e437d00f9444d3441f07cd3ad0644359489f886c60af5d9f7ff7",
+      "purpose": "Applies the map mode outside the editor, publishes rules on the online connection, clears sudden death and loads the map rule file."
+    },
+    {
+      "name": "StoreLastLoadedServerMapName_4CF944",
+      "address": "0x004CF944",
+      "size": 49,
+      "sha256": "1107645b0514f682d562b400f530a2c81eb6f5117df5cc7a13e24b03ac9b8feb",
+      "purpose": "Records the resolved map name after a successful load for later #return requests, then returns success."
+    },
+    {
       "name": "applyServerMapMode_4CF990",
       "address": "0x004CF990",
       "size": 659,
       "sha256": "2140052a924287c0cb952065cce078bf82159a835fdcecef9d2e3f0e5a7cadf7",
       "purpose": "Refresh MapInfo, restore or initialize campaign and Quest state, and select the appropriate Chat or competitive rules and objectives."
+    },
+    {
+      "name": "ApplyCompetitiveMapMode_4CFAEB",
+      "address": "0x004CFAEB",
+      "size": 312,
+      "sha256": "a1cf4581b9067ca98946f405f24424a4ca389b8e7cd75c615ce3ebae173a2675",
+      "purpose": "Selects a supported competitive mode and initializes its flags, ball, crowns or elimination rules as required by the selected mode."
     },
     {
       "name": "RemoveMapCrowns_4CFC30",
@@ -36588,6 +36644,34 @@
       "purpose": "Reset the departing map and live player records, forward the 32-bit preservation mode to the original object and spell services, and clear old floor, collision and map service state."
     },
     {
+      "name": "ResetPlayersForDepartingMap_4D136A",
+      "address": "0x004D136A",
+      "size": 115,
+      "sha256": "e0ab097d35ddc7dd6ed36ebf044f73b152b093d4e2b77d95a102250bcc07aab8",
+      "purpose": "Clears the players' old waypoints, wall collision, freeze, zap and trade state, then resets the player-bot update where present."
+    },
+    {
+      "name": "DrainDepartingMapObjects_4D13DD",
+      "address": "0x004D13DD",
+      "size": 33,
+      "sha256": "f4b0340fc3edc616e31f2f937c93f0bb872a3f4469fd02233de482f649dbb9b3",
+      "purpose": "Publishes and deletes pending objects with the supplied mode and repeats after spell and destruction callbacks leave more work."
+    },
+    {
+      "name": "ResetSurvivingMapUnits_4D13FE",
+      "address": "0x004D13FE",
+      "size": 189,
+      "sha256": "e7fb5a15e89186a7b520233c411c1b3a5bc98a5ba1a35803d046639d7b2a00ad",
+      "purpose": "Clears damage sources, migrating monsters' script callbacks and hearing state, and surviving pixies' targets."
+    },
+    {
+      "name": "ClearDepartingMapServices_4D14DD",
+      "address": "0x004D14DD",
+      "size": 179,
+      "sha256": "7d57f7e047b0c2dea68d3d1f36a1c8c16891882a4650a02f4b0e2b076c2f4881",
+      "purpose": "Clears the two floor lists per cell and releases map-owned walls, waypoints, collision, decay, debug, group, trade and sentry state."
+    },
+    {
       "name": "cancelDurationSpellsForMapTransition_4FCEB0_call_coop_4D134E",
       "address": "0x004D134E",
       "size": 5,
@@ -36771,6 +36855,55 @@
       "size": 2304,
       "sha256": "f713bc0a55938f9bce50706d1b49ce308e9303a4d32e37be5d0ec4f4f4fab1a6",
       "purpose": "Exit the old map, load the selected map, reposition players and validate objective markers, apply map setup records, restore saved state and migrating monsters, and start the new round."
+    },
+    {
+      "name": "LoadSelectedServerMap_4D1943",
+      "address": "0x004D1943",
+      "size": 297,
+      "sha256": "51966b1bbb7ff178d1f482fe74c9548beb795073ad89ea86b33a5212e0915f4d",
+      "purpose": "Loads the pending solo save or selected map and, for online play, handles rule snapshots and competitive timers around the load."
+    },
+    {
+      "name": "RespawnPlayersForMap_4D1A9A",
+      "address": "0x004D1A9A",
+      "size": 235,
+      "sha256": "59c96217c8332344170fff7e7ff2caf1d27ac391838ea579388ee50df4ecd91e",
+      "purpose": "Iterates the player units, finds the appropriate map start, places each unit and resets and reports its map-entry scores."
+    },
+    {
+      "name": "ApplyMapDebugObjects_4D1CBF",
+      "address": "0x004D1CBF",
+      "size": 273,
+      "sha256": "e2cf2804549d74127091441ca0b440862d67d970aad80c7f22e0f72bb1289f2a",
+      "purpose": "Resolves object extent IDs from map debug records, then links spring endpoints or initializes a sentry globe's angle and rotation rate."
+    },
+    {
+      "name": "RestoreMapEntryState_4D1DD0",
+      "address": "0x004D1DD0",
+      "size": 165,
+      "sha256": "b614b8f154ff44c816c8c0fa70d63a46fe0d70a82bb04b48a82af0593c8dc6df",
+      "purpose": "Clears the pending map request, updates journal state, restores a saved solo map when requested, and consumes any pending entry waypoint."
+    },
+    {
+      "name": "RelocateMigratingMonsters_4D1E75",
+      "address": "0x004D1E75",
+      "size": 287,
+      "sha256": "a85171ee7fd171f2258a82d00f3808034eb92e5ffbcbabd1ca4633738d441fc2",
+      "purpose": "Moves qualifying migrating monsters near their owners, primes their escort actions, handles the legacy owner pixie-target branch and consumes the relocation flag."
+    },
+    {
+      "name": "InitializeLoadedMapObjectives_4D1F94",
+      "address": "0x004D1F94",
+      "size": 238,
+      "sha256": "909dbcac952607625266a34bd07787e0d08cf60ce72717c2246149b369d2951d",
+      "purpose": "Clears transition marks on both object lists, assigns team crowns and advances Quest map objectives and stage state."
+    },
+    {
+      "name": "FinishCampaignMapLoad_4D2082",
+      "address": "0x004D2082",
+      "size": 84,
+      "sha256": "de71835d858620418404dd32512055dd2096bf219da13af1865923f7515d448f",
+      "purpose": "Saves a newly loaded campaign map when the pending load flag permits it, consumes that flag and starts the campaign entry pause."
     },
     {
       "name": "checkServerMapFileLoadResult_4D1A6C",
@@ -114587,6 +114720,22 @@
         "0x0043E161"
       ],
       "purpose": "Resumes after the downloaded map's ready notification and clears the transfer flags after enabling the connected client state."
+    },
+    {
+      "name": "ResetDepartingMapSpellWalls_4D1365",
+      "address": "0x004D1365",
+      "sites": [
+        "0x004D1356"
+      ],
+      "purpose": "Resumes at the magic wall reset after either spell cancellation mode and continues with player cleanup."
+    },
+    {
+      "name": "PublishQuestObserverRecoveryFrame_4D20F9",
+      "address": "0x004D20F9",
+      "sites": [
+        "0x004D20F6"
+      ],
+      "purpose": "Publishes the selected recovery frame for the loaded map and then resets the frame clock and sudden-death state."
     }
   ],
   "allow_overlapping_ranges": true

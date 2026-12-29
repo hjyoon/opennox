@@ -1784,6 +1784,13 @@
       "purpose": "Opens the CSF catalog, allocates the label and variant tables, and sorts the full label table with the original case-insensitive comparator at 0040F4C1. PE32 file offset 0x00F300."
     },
     {
+      "name": "SortLoadedLocalizedCatalogEntries_40F4C1",
+      "address": "0x0040F4C1",
+      "size": 5,
+      "sha256": "472695c4c274145038106b31add9c3da1e3a44f7f42a0088d1f1e698dffefc04",
+      "purpose": "Sorts the loaded label table before binary lookup chooses an entry for a localized key."
+    },
+    {
       "name": "readCSFHeader_40F7A0",
       "address": "0x0040F7A0",
       "size": 138,
@@ -1796,6 +1803,13 @@
       "size": 806,
       "sha256": "24c5cbcb8312d40cab06234d2928562ba7dec00f3d7407cfcac2df15ed54dcae",
       "purpose": "Reads label entries and text/voice alternatives in file order. Decodes the scrambled tags while retaining plaintext tags, and preserves the terminating zeroes. PE32 file offset 0x00F830."
+    },
+    {
+      "name": "DecodeCSFStringEntryText_40FA0A",
+      "address": "0x0040FA0A",
+      "size": 33,
+      "sha256": "071a4fc61e838961cb170b5f7e5231bd7bdc15d3df304c78f8489d17758c04fd",
+      "purpose": "Decodes the wide text of the encoded CSF string entries before the catalog normalizes spaces."
     },
     {
       "name": "allocateLocalizedVoiceReference_40FABA",
@@ -10370,6 +10384,13 @@
       "size": 356,
       "sha256": "d08f63d6c07e0fed148dd4cbcb101764c5de17b604c2ef7eb5074856c4d19694",
       "purpose": "Allocates the animation descriptor and frame table, reads the delay and playback name, resolves frames in archive order and installs the descriptor in the row. PE32 file offset 0x02F7DF."
+    },
+    {
+      "name": "ParseNamedImagePlaybackKind_42F865",
+      "address": "0x0042F865",
+      "size": 58,
+      "sha256": "313ee89c25f51e2a14b485115cb64e9e2e52e44d48c65243a60a3e229af768a5",
+      "purpose": "Matches the named image playback token to OneShot or Loop and otherwise takes the image-resource error exit."
     },
     {
       "name": "loadNamedImage_42F970",
@@ -33679,6 +33700,27 @@
       "size": 367,
       "sha256": "4bd2f9d638f51fe8a21684eed977b7608a18800ffd0e83cb8e04d8894b7b3e8e",
       "purpose": "Write the expected block or append a copy to the pending list, then drain matching entries in one pass before updating progress. PE32 file offset 0x0AB7C0."
+    },
+    {
+      "name": "WriteExpectedMapDownloadBlock_4AB7F2",
+      "address": "0x004AB7F2",
+      "size": 46,
+      "sha256": "e59fe2962876d8fc4d179249f3d05070e8d68f4061954f20d9caccba448c713f",
+      "purpose": "Writes the expected block to the open download archive and advances the next sequence number and byte count."
+    },
+    {
+      "name": "QueueOutOfOrderMapDownloadBlock_4AB820",
+      "address": "0x004AB820",
+      "size": 110,
+      "sha256": "ea2cbb74ef6c87c1dde2a3131d9e4e79d71db8e5518f939c7279f761d1a3b469",
+      "purpose": "Copies a block that is not yet expected into the pending download list, keeping the arrival order."
+    },
+    {
+      "name": "DrainPendingMapDownloadBlocksOnce_4AB88E",
+      "address": "0x004AB88E",
+      "size": 161,
+      "sha256": "83aa0bb780ad12ac651880d7b063dcf70a755e6bc0bc23da8a62183804b1475f",
+      "purpose": "Walks the pending list once in arrival order, writing and unlinking a block when its sequence number is the next expected one."
     },
     {
       "name": "scaleMapDownloadProgress_4AB92F",
@@ -67650,6 +67692,13 @@
       "size": 973,
       "sha256": "671d32cd1103ba840289a556b036e48863d56ab61dd3d589bc10317214c501b2",
       "purpose": "Reads monster and player animation timing and skips other draw types using the archive size. PE32 file offset 0x135CD0."
+    },
+    {
+      "name": "FindServerAnimationTimingIndex_535F51",
+      "address": "0x00535F51",
+      "size": 85,
+      "sha256": "915d18f1bc9e6953f0df8527527f8cba06ab4cb00485cfb013b7c99e9c8a2de6",
+      "purpose": "Finds the exact token in the ordered server animation timing table and rejects a token absent from the table."
     },
     {
       "name": "parseTransferCallback_5360A0",

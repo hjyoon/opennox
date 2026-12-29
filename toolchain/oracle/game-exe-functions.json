@@ -11481,6 +11481,20 @@
       "direct_call_site": "0x0043ED98"
     },
     {
+      "name": "callVoiceSourceRefillForMilesBuffer_43EE71",
+      "address": "0x0043EE71",
+      "size": 6,
+      "sha256": "e9149bd0be9f1e6d0b3201b956b6622e47ca1c1a73fd5cdd44b69e6cbb98c851",
+      "purpose": "Replenishes the voice source before copying bytes to the Miles buffer."
+    },
+    {
+      "name": "callVoiceRestartAfterEmptyRefill_43EE85",
+      "address": "0x0043EE85",
+      "size": 6,
+      "sha256": "2f5c93e9bff01c2cda0b32e4af5770cf167025ab409624a1278a165a079abf74",
+      "purpose": "Runs the voice restart callback when a refill leaves the source empty."
+    },
+    {
       "name": "ApplyAudioVoiceMix_43F060",
       "address": "0x0043F060",
       "size": 110,
@@ -20034,6 +20048,13 @@
       "direct_call_site": "0x0043E9D0"
     },
     {
+      "name": "callAudioContextRefreshDuringService_486F18",
+      "address": "0x00486F18",
+      "size": 6,
+      "sha256": "bcd030b803d5dfd0c5ed03e4a472cbc7631f926a8306aa0f6b1174974ff0572e",
+      "purpose": "Calls the refresh procedure on each active audio context."
+    },
+    {
       "name": "InitializeAudioRuntime_486F30",
       "address": "0x00486F30",
       "size": 74,
@@ -20058,12 +20079,26 @@
       "direct_call_site": "0x00486FA7"
     },
     {
+      "name": "callAudioDeviceCreateMethod_48700B",
+      "address": "0x0048700B",
+      "size": 3,
+      "sha256": "c979b96e847b0c88faef392f544140835e7ad6d91fa35582582580ff4b1a9316",
+      "purpose": "Calls the selected audio class method to initialize the new device."
+    },
+    {
       "name": "FreeAudioDevice_487030",
       "address": "0x00487030",
       "size": 30,
       "sha256": "034937b25e9b84a7a165d6d39aed57b483e5e894bce742f172697acab28e61a3",
       "purpose": "Invoke the device shutdown callback and release the device record.",
       "direct_call_site": "0x0048701A"
+    },
+    {
+      "name": "callAudioDeviceDestroyMethod_487039",
+      "address": "0x00487039",
+      "size": 3,
+      "sha256": "22558207d1d705fcbda49d89be5b34ebe09d409878b0bf88e6819b7724e29e96",
+      "purpose": "Calls the audio class cleanup method before releasing the device."
     },
     {
       "name": "LinkAudioDevice_487050",
@@ -20137,12 +20172,26 @@
       "direct_call_site": "0x0048718C"
     },
     {
+      "name": "callAudioDeviceOpenContextMethod_48728C",
+      "address": "0x0048728C",
+      "size": 3,
+      "sha256": "1e37edea36c00a197009d39eac381f15c795d62b2ba91e59439912194abf8b96",
+      "purpose": "Opens the new playback context through its device class."
+    },
+    {
       "name": "FreeAudioDeviceContext_4872C0",
       "address": "0x004872C0",
       "size": 69,
       "sha256": "ba5d2ffd803812d117ee84db5a5bf1e083ecec7412ffa8aa9b0761f91bacf039",
       "purpose": "Destroy the context's voices, release the device resources, and free the context record.",
       "direct_call_site": "0x0048729B"
+    },
+    {
+      "name": "callAudioDeviceCloseContextMethod_4872D4",
+      "address": "0x004872D4",
+      "size": 3,
+      "sha256": "686d78440475c68371e7d0e2763607174ede64a329cfee50bf1e6c468e85c54e",
+      "purpose": "Closes the playback context after releasing its voices."
     },
     {
       "name": "LinkAudioContext_487310",
@@ -20166,6 +20215,13 @@
       "size": 456,
       "sha256": "bcdd46221ba56474fc421ac05e292a57ba309e980879fd3f0c94cd007df21bce",
       "purpose": "Applies the refresh interval, updates mix timers and playing voices, and clears the timer update flags."
+    },
+    {
+      "name": "callAudioVoiceApplyMixMethod_48754C",
+      "address": "0x0048754C",
+      "size": 3,
+      "sha256": "686d78440475c68371e7d0e2763607174ede64a329cfee50bf1e6c468e85c54e",
+      "purpose": "Applies refreshed gain, pan, and rate through the voice method table."
     },
     {
       "name": "SetAudioContextPlaybackFormat_487590",
@@ -20321,11 +20377,60 @@
       "purpose": "Call the audio context's refresh handler with the same context and return its result."
     },
     {
+      "name": "callAudioContextRefreshWithResult_487A65",
+      "address": "0x00487A65",
+      "size": 6,
+      "sha256": "ad0a6adf413b3a32c0b7cfe1e8dad42c459c45b6b3f0ebe94b46144f5f650bea",
+      "purpose": "Forwards an explicit context refresh and returns its result."
+    },
+    {
       "name": "PrintAudioContextVoiceDiagnostics_487A70",
       "address": "0x00487A70",
       "size": 321,
       "sha256": "6679deef308cc86a5b1c29379d5fa68279cc8b646d56979e70e48e323715f351",
       "purpose": "Send the device name, refresh timing, and a table of the context's voices to a caller-provided print callback."
+    },
+    {
+      "name": "emitAudioDeviceDiagnosticHeader_487A85",
+      "address": "0x00487A85",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Passes the diagnostic header to the output callback supplied by the caller."
+    },
+    {
+      "name": "emitAudioDiagnosticDeviceAndContextIndex_487AB2",
+      "address": "0x00487AB2",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Sends the formatted device name and context index to the diagnostic callback."
+    },
+    {
+      "name": "emitAudioContextRefreshStatistics_487ADD",
+      "address": "0x00487ADD",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Sends the refresh interval and timing counters to the diagnostic callback."
+    },
+    {
+      "name": "emitAudioVoiceDiagnosticColumnTitles_487AF3",
+      "address": "0x00487AF3",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Sends the voice column titles to the diagnostic callback."
+    },
+    {
+      "name": "emitAudioVoiceDiagnosticRow_487B85",
+      "address": "0x00487B85",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Sends a formatted voice row during the diagnostic enumeration."
+    },
+    {
+      "name": "emitAudioDiagnosticFooter_487BA2",
+      "address": "0x00487BA2",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Sends the diagnostic footer after enumerating active voices."
     },
     {
       "name": "AllocateContiguousAudioBuffer_487BC0",
@@ -23622,12 +23727,26 @@
       "direct_call_site": "0x00487767"
     },
     {
+      "name": "callAudioVoiceCreateMethod_4BD777",
+      "address": "0x004BD777",
+      "size": 3,
+      "sha256": "6c859319848ff999b0fdd114fa0556e9f88f5e5868b7f4ae40af7ff42b1885db",
+      "purpose": "Sets up the sample backing the new voice through its driver methods."
+    },
+    {
       "name": "FreeAudioVoice_4BD7A0",
       "address": "0x004BD7A0",
       "size": 26,
       "sha256": "3e4514b022558b17c9d8978433cc0b007ccdb7ab1705981e54f2f0a7e57ed500",
       "purpose": "Calls the voice driver's destroy method and frees its record.",
       "direct_call_site": "0x004BD786"
+    },
+    {
+      "name": "callAudioVoiceDestroyMethod_4BD7AC",
+      "address": "0x004BD7AC",
+      "size": 3,
+      "sha256": "3bf4b917424b527784120e40e040cc1709ac317c24237f69f8dad8bee50a4fde",
+      "purpose": "Releases the sample resources before freeing the voice."
     },
     {
       "name": "ResetAudioVoice_4BD7C0",
@@ -23662,6 +23781,20 @@
       "direct_call_site": "0x00452431"
     },
     {
+      "name": "callAudioVoiceStopMethod_4BDA92",
+      "address": "0x004BDA92",
+      "size": 3,
+      "sha256": "f3ffc33ece9cd2f95c93944e9948ce93ba3ebb0cc02c396713028a1cd440967e",
+      "purpose": "Stops the playing or paused driver voice."
+    },
+    {
+      "name": "callAudioVoiceStopHook_4BDAA3",
+      "address": "0x004BDAA3",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Invokes the optional owner stop hook before clearing the source buffer."
+    },
+    {
       "name": "ReserveAudioVoice_4BDB20",
       "address": "0x004BDB20",
       "size": 14,
@@ -23684,6 +23817,13 @@
       "sha256": "22a70a4682c953094830d7b7df7aadf48e15efebdf6d8aaf4aadd3d5f29b9530",
       "purpose": "Checks the playback flags and buffer, updates the timers and invokes the driver play method.",
       "direct_call_site": "0x004524D6"
+    },
+    {
+      "name": "callAudioVoiceStartMethod_4BDB79",
+      "address": "0x004BDB79",
+      "size": 3,
+      "sha256": "d3b201c5a5ca0719499a2a43ed927bcbd5c5a565c9a1c88107904c9993ed492f",
+      "purpose": "Invokes the driver start method before publishing successful playback."
     },
     {
       "name": "AttachAudioVoiceBuffer_4BDB90",
@@ -91002,6 +91142,13 @@
       "purpose": "Dispatches the voice refill callback or advances to the next linked sample chunk."
     },
     {
+      "name": "callAudioVoiceRefillHook_4BD8D3",
+      "address": "0x004BD8D3",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the optional owner refill hook and checks its result."
+    },
+    {
       "name": "restartAudioVoice_4BD940",
       "address": "0x004BD940",
       "size": 102,
@@ -91009,11 +91156,32 @@
       "purpose": "Updates the repeat count, selects the buffer and calls the restart notification and device procedure when applicable."
     },
     {
+      "name": "callAudioVoiceRestartHook_4BD986",
+      "address": "0x004BD986",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the optional owner restart hook after changing the source buffer."
+    },
+    {
+      "name": "callAudioVoiceRestartMethod_4BD99C",
+      "address": "0x004BD99C",
+      "size": 3,
+      "sha256": "4c97cee563b8e8a99442ab944470bd09f368928857813d6fd8d5f9ea99cd748e",
+      "purpose": "Calls the driver restart method when the voice still has a source buffer."
+    },
+    {
       "name": "finishAudioVoice_4BD9B0",
       "address": "0x004BD9B0",
       "size": 67,
       "sha256": "274d17888cf9b9774927bb11c5c01d25f4f00bb49224b6e8600ae8cfb3b6c1c9",
       "purpose": "Clears the buffer, active flags and repeat count, resets the mix timers and forwards the finish callback result."
+    },
+    {
+      "name": "callAudioVoiceEndHook_4BD9E8",
+      "address": "0x004BD9E8",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Returns the optional end hook's status after resetting the voice."
     },
     {
       "name": "getAudioVoiceKindOverrideFlag_4BDA00",
@@ -91046,12 +91214,26 @@
       "direct_call_site": "0x004879EC"
     },
     {
+      "name": "callAudioVoicePauseMethod_4BDADA",
+      "address": "0x004BDADA",
+      "size": 3,
+      "sha256": "388fd07494ff8b8a4e82602278da834858158bb410fe587ab37a5e51f9afc453",
+      "purpose": "Invokes the driver pause method before publishing the paused flag."
+    },
+    {
       "name": "resumeAudioVoice_4BDAF0",
       "address": "0x004BDAF0",
       "size": 44,
       "sha256": "fa72dc0f92b167ab31a8fcaa0dfa7cd62a483c056c78b589d29be561ee8bc8e3",
       "purpose": "Calls the device resume procedure for a paused voice and changes its paused flag to playing.",
       "direct_call_site": "0x00487A3C"
+    },
+    {
+      "name": "callAudioVoiceResumeMethod_4BDB02",
+      "address": "0x004BDB02",
+      "size": 3,
+      "sha256": "22558207d1d705fcbda49d89be5b34ebe09d409878b0bf88e6819b7724e29e96",
+      "purpose": "Invokes the driver resume method before restoring the playing flag."
     },
     {
       "name": "findNewestMonsterEscortTarget_50AA90",
@@ -91267,6 +91449,13 @@
       "purpose": "Reads the sample record from Miles user data, dispatches the finish callback once and sets the completion flag after the callback."
     },
     {
+      "name": "callVoiceFinishFromMilesEndNotification_43EDCB",
+      "address": "0x0043EDCB",
+      "size": 6,
+      "sha256": "0f62ad17403880cdfa157859ebfa503dd6c8cee8f580c7037909973e27e48a32",
+      "purpose": "Runs the voice finish callback when Miles reports the end of a sample."
+    },
+    {
       "name": "RefillAudioSampleAtBufferEnd_43EDE0",
       "address": "0x0043EDE0",
       "size": 23,
@@ -91279,6 +91468,13 @@
       "size": 52,
       "sha256": "fdfc5886c7166b6d88f5a7c8548b5f03c543ff283d39120d0c570c338dcc2d19",
       "purpose": "Ends the Miles sample and sends the finish notification if the sample callback has not already sent it."
+    },
+    {
+      "name": "callVoiceFinishAfterEndingMilesSample_43EFF0",
+      "address": "0x0043EFF0",
+      "size": 6,
+      "sha256": "0f62ad17403880cdfa157859ebfa503dd6c8cee8f580c7037909973e27e48a32",
+      "purpose": "Runs the voice finish callback after explicitly ending a sample."
     },
     {
       "name": "PauseAudioVoice_43F010",

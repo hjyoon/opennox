@@ -120,6 +120,73 @@ AUDIO_CONTEXT_CALLBACK_WINDOWS = {
     0x4871C0: (0x487250, "43ae520c55c13ae8afac718d2222e52c97e89e779e6c47282f200a0f1efa1b17",
                ((0x487246, 0xD8),)),
 }
+# The startup routine registers the Miles descriptor. A device stores that
+# descriptor, and copies the voice method table into its playback contexts.
+AUDIO_DRIVER_DISPATCH_WINDOWS = (
+    (0x4311F0, 0x43126E, "444c0bbfe10820da3e50d4cfbffc7f620890f5e957eda0f81b678c8573f9fc2c"),
+    (0x486FA0, 0x486FDF, "ccea759e45cd22eac70a17bb7390d1cd5958473b905d56e6b23d2de2b962846c"),
+    (0x486FE0, 0x48702C, "f07ae6118e4cbf2c76b82f995258eb35eaa0aa8daf1ba7579dcce927bcbbf599"),
+    (0x487030, 0x48704E, "034937b25e9b84a7a165d6d39aed57b483e5e894bce742f172697acab28e61a3"),
+    (0x4871C0, 0x4872B1, "9d0627ac0447b5dc608eb30bb002b5d3542012f27b5c3044935f7fc71936b859"),
+    (0x4872C0, 0x487305, "ba5d2ffd803812d117ee84db5a5bf1e083ecec7412ffa8aa9b0761f91bacf039"),
+    (0x4873C0, 0x487588, "bcdd46221ba56474fc421ac05e292a57ba309e980879fd3f0c94cd007df21bce"),
+    (0x4BD720, 0x4BD798, "b906fa4bec49554825e725548f90b9d2dc15b0b71b37e1488ce748f0858a7a8d"),
+    (0x4BD7A0, 0x4BD7BA, "3e4514b022558b17c9d8978433cc0b007ccdb7ab1705981e54f2f0a7e57ed500"),
+    (0x4BD940, 0x4BD9A6, "4409fa6907d4f23b225997b9482a4c1b5e2200752f5107e601b65437d6df3ddf"),
+    (0x4BDA80, 0x4BDAB4, "203da3662d09b3b39f1378762e9223a3e9f5728e07b326183103b3b59004a818"),
+    (0x4BDAC0, 0x4BDAEB, "1a24967db75e752f1d774bb22dba46b931fef108d54a0e1fbe2cc39ca5839c98"),
+    (0x4BDAF0, 0x4BDB1C, "fa72dc0f92b167ab31a8fcaa0dfa7cd62a483c056c78b589d29be561ee8bc8e3"),
+    (0x4BDB40, 0x4BDB8E, "22a70a4682c953094830d7b7df7aadf48e15efebdf6d8aaf4aadd3d5f29b9530"),
+    (0x59DF00, 0x59DF54, "db23366b02b3dbcf3a4b7466d6ce8bff55af3e6f14310d99a84c08dd343ded6a"),
+)
+AUDIO_DRIVER_DISPATCHES = {
+    0x59DF28: {
+        0x48700B: ("device_create", 0x14),
+        0x487039: ("device_destroy", 0x18),
+        0x48728C: ("context_open", 0x1C),
+        0x4872D4: ("context_close", 0x20),
+    },
+    0x59DF00: {
+        0x48754C: ("voice_apply_mix", 0x20),
+        0x4BD777: ("voice_create", 0x04),
+        0x4BD7AC: ("voice_destroy", 0x08),
+        0x4BD99C: ("voice_restart", 0x24),
+        0x4BDA92: ("voice_stop", 0x10),
+        0x4BDADA: ("voice_pause", 0x14),
+        0x4BDB02: ("voice_resume", 0x18),
+        0x4BDB79: ("voice_start", 0x0C),
+    },
+}
+AUDIO_OBJECT_CALLBACK_DISPATCH_WINDOWS = (
+    (0x43EDB0, 0x43EDDF, "a66a305e890a9f715f4793f91bf47dee4ee9273edebfa21b9745b773922237ad"),
+    (0x43EE00, 0x43EFC8, "bb048ebccbb3c4ed2076c559352a490087f1f6db12a0827d727d42f325c375a4"),
+    (0x43EFD0, 0x43F004, "fdfc5886c7166b6d88f5a7c8548b5f03c543ff283d39120d0c570c338dcc2d19"),
+    (0x452580, 0x45263A, AUDIO_VOICE_CALLBACK_WINDOWS[0x452580][1]),
+    (0x486EF0, 0x486F2A, "5aa9a5926d7790d00f77bef5c5f22f931bed09cf5b5155bffd196a6836a925a1"),
+    (0x4871C0, 0x487250, AUDIO_CONTEXT_CALLBACK_WINDOWS[0x4871C0][1]),
+    (0x487A60, 0x487A6F, "7fc29cae82bebe0d129a8f2301e3950975d6cdb307f21a376e59ad9f518d6e6a"),
+    (0x4BD7C0, 0x4BD7EB, AUDIO_VOICE_CALLBACK_WINDOWS[0x4BD7C0][1]),
+    (0x4BD8C0, 0x4BD936, "d3821f3a48ea5a9ab9428b2f9738e558bbcaa3b6604853232bdb8ca1a524e571"),
+    (0x4BD940, 0x4BD9A6, "4409fa6907d4f23b225997b9482a4c1b5e2200752f5107e601b65437d6df3ddf"),
+    (0x4BD9B0, 0x4BD9F3, "274d17888cf9b9774927bb11c5c01d25f4f00bb49224b6e8600ae8cfb3b6c1c9"),
+    (0x4BDA80, 0x4BDAB4, "203da3662d09b3b39f1378762e9223a3e9f5728e07b326183103b3b59004a818"),
+)
+# Kind, object offset, register load when used, and the stock installation
+# instruction when the default target can be named.
+AUDIO_OBJECT_CALLBACK_DISPATCHES = {
+    0x43EDCB: ("voice_finish", 0x11C, None, 0x4BD7E1),
+    0x43EE71: ("voice_refill", 0x114, None, 0x4BD7CC),
+    0x43EE85: ("voice_restart", 0x118, None, 0x4BD7D7),
+    0x43EFF0: ("voice_finish", 0x11C, None, 0x4BD7E1),
+    0x486F18: ("context_refresh", 0xD8, None, 0x487246),
+    0x487A65: ("context_refresh", 0xD8, None, 0x487246),
+    0x4BD8D3: ("voice_on_refill", 0x88, 0x4BD8C8, None),
+    0x4BD986: ("voice_on_restart", 0x8C, 0x4BD978, 0x452610),
+    0x4BD9E8: ("voice_on_end", 0x90, 0x4BD9DA, 0x452620),
+    0x4BDAA3: ("voice_on_stop", 0x94, 0x4BDA98, 0x452630),
+}
+AUDIO_DIAGNOSTIC_WINDOW = (0x487A70, 0x487BB1, "6679deef308cc86a5b1c29379d5fa68279cc8b646d56979e70e48e323715f351")
+AUDIO_DIAGNOSTIC_CALLBACK_CALLS = (0x487A85, 0x487AB2, 0x487ADD, 0x487AF3, 0x487B85, 0x487BA2)
 # The default particle constructor installs draw, update, and expiration
 # procedures in a newly allocated slot. The body also covers the failure exit.
 PARTICLE_DEFAULT_CALLBACK_WINDOWS = {
@@ -3472,13 +3539,43 @@ class EntrySearch:
         for interface, offsets in method_calls.items():
             for offset, (method, sites) in offsets.items():
                 for site in sites:
-                    if self.indirect.get(site) != "call":
-                        continue
-                    operand = self.instruction(site).operands[0]
-                    if (operand.type == X86_OP_MEM and operand.size == 4 and operand.mem.base and
-                            not operand.mem.index and not operand.mem.segment and operand.mem.disp == offset):
+                    if self.calls_indirect_table_slot(site, offset):
                         methods[address(site)] = {"interface": interface, "method": method, "vtable_offset": offset}
         return dict(sorted(methods.items()))
+
+    def calls_indirect_table_slot(self, site, offset):
+        if self.indirect.get(site) != "call":
+            return False
+        operand = self.instruction(site).operands[0]
+        return (operand.type == X86_OP_MEM and operand.mem.base != 0
+                and is_base_relative_word(operand, operand.mem.base, offset))
+
+    def report_audio_driver_methods(self):
+        if not self.matches_code_windows(AUDIO_DRIVER_DISPATCH_WINDOWS):
+            return {}
+        methods = {}
+        for table, sites in AUDIO_DRIVER_DISPATCHES.items():
+            for site, (role, offset) in sites.items():
+                if self.calls_indirect_table_slot(site, offset):
+                    target, = struct.unpack("<I", self.image.read(table + offset, 4))
+                    methods[address(site)] = {
+                        "method": role, "table": address(table), "table_offset": offset, "stock_target": address(target),
+                    }
+        return dict(sorted(methods.items()))
+
+    def report_audio_object_callbacks(self):
+        if not self.matches_code_windows(AUDIO_OBJECT_CALLBACK_DISPATCH_WINDOWS):
+            return {}
+        callbacks = {}
+        for site, (kind, offset, load, installation) in AUDIO_OBJECT_CALLBACK_DISPATCHES.items():
+            if self.calls_object_field(site, offset, load_site=load):
+                context = {"callback": kind, "object_offset": offset}
+                if installation is not None:
+                    store = self.instruction(installation)
+                    context["stock_installation"] = address(installation)
+                    context["stock_target"] = address(store.operands[1].imm & 0xFFFFFFFF)
+                callbacks[address(site)] = context
+        return callbacks
 
     def calls_object_field(self, site, offset, receiver_argument=0, load_site=None):
         if self.indirect.get(site) != "call":
@@ -3959,6 +4056,11 @@ class EntrySearch:
             westwood_event_sink_inactive_queries = [
                 address(site) for site in WESTWOOD_EVENT_SINK_QUERY_CALLBACKS if self.indirect.get(site) == "call"
             ]
+        audio_diagnostic_output_calls = []
+        if self.matches_code_windows((AUDIO_DIAGNOSTIC_WINDOW,)):
+            audio_diagnostic_output_calls = [
+                address(site) for site in AUDIO_DIAGNOSTIC_CALLBACK_CALLS if self.indirect.get(site) == "call"
+            ]
         code_and_data = merge_intervals(self.code + self.data_ranges)
         starts = [start for start, _ in code_and_data]
         entries = []
@@ -4054,6 +4156,9 @@ class EntrySearch:
             "vqa_directx_methods": vqa_directx_methods,
             "display_directdraw_methods": dict(sorted(display_directdraw_methods.items())),
             "directinput_methods": directinput_methods,
+            "audio_driver_methods": self.report_audio_driver_methods(),
+            "audio_object_callbacks": self.report_audio_object_callbacks(),
+            "audio_diagnostic_output_calls": audio_diagnostic_output_calls,
             "westwood_connection_point_methods": westwood_connection_point_methods,
             "westwood_event_sink_add_refs": westwood_event_sink_add_refs,
             "westwood_event_sink_inactive_queries": westwood_event_sink_inactive_queries,
@@ -4104,6 +4209,7 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
         "westwood_event_sink_add_refs", "westwood_event_sink_inactive_queries", "renderer_indirect_calls",
         "movie_completion_tail_dispatches", "game_loop_callback_dispatches", "game_tail_dispatches",
         "vqa_directx_methods", "display_directdraw_methods", "directinput_methods",
+        "audio_driver_methods", "audio_object_callbacks", "audio_diagnostic_output_calls",
         "monster_action_dispatches", "quest_preview_draw_dispatches",
         "window_procedure_dispatches", "options_audio_checkbox_dispatches", "iterator_visitor_dispatches",
         "menu_animation_dispatches",
@@ -4227,6 +4333,8 @@ def main():
     print(f"VQA DirectX calls with a verified interface method: {len(report['vqa_directx_methods'])}")
     print(f"Display DirectDraw calls with a verified interface method: {len(report['display_directdraw_methods'])}")
     print(f"DirectInput calls with a verified interface method: {len(report['directinput_methods'])}")
+    print(f"Audio driver, object and diagnostic dispatches with context: "
+          f"{len(report['audio_driver_methods']) + len(report['audio_object_callbacks']) + len(report['audio_diagnostic_output_calls'])}")
     print(f"Object damage and damage sound dispatches: "
           f"{sum(len(kind['calls']) for kind in report['object_damage_dispatches'].values())}")
     print(f"Object collision and death dispatches: "

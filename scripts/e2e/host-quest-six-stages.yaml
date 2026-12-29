@@ -78,6 +78,19 @@ screen-references:
       sound-effects: inactive
     frames:
       "Quest sequence stage 5 gameplay": 3ff5ddbfe89ee292c8b71d526935f472b5a2554fe185df316c190e8dc0c8e913
+      "Quest sequence stage 6 gameplay": da82b54c1ab1129c1861599a2ed37aaa873d9769f0273ec9d18f4cae9a34e7ce
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: g_swamp
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
+      sound-effects: inactive
+    frames:
+      "Quest sequence stage 5 score": a67106373d2f0469dd49da07c446b87781601ad2f29cbb0e0dc50dc750fd75d3
+      "Quest sequence stage 5 gameplay": 5020629ef95fe78769bc362ec0581cb24744ab5e2bc897c135500ea6c0f536b1
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
     environment:

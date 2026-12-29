@@ -632,7 +632,7 @@ func TestMissileActionsOriginalGo532540(t *testing.T) {
 							result = 1
 						}
 					} else if row.Entry == 0x532610 {
-						if monsterActionMissileUpdate532610(u, monsterActionMissileUpdateHooks532610{audio: rt.AudioEvent, playerAttack: rt.PlayerAttack, newObject: rt.NewObjectByTypeID, trace: rt.MapTraceRay, createAt: rt.CreateObjectAt, delayedDelete: rt.DelayedDelete, pop: pop}) {
+						if updateMonsterMissileAction_532610(u, monsterActionMissileUpdateHooks532610{audio: rt.AudioEvent, playerAttack: rt.PlayerAttack, newObject: rt.NewObjectByTypeID, trace: rt.MapTraceRay, createAt: rt.CreateObjectAt, delayedDelete: rt.DelayedDelete, pop: pop}) {
 							result = 1
 						}
 					} else {

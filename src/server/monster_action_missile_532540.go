@@ -58,10 +58,10 @@ type monsterActionMissileUpdateHooks532610 struct {
 	pop           func() int
 }
 
-// monsterProjectileLead533080 restores GAME.EXE 00533080. Inputs originate as
+// predictMissileTargetPosition_533080 restores GAME.EXE 00533080. Inputs originate as
 // binary32 values, while x87 intermediates use precision53 / ToZero until
 // each output coordinate is stored back to binary32.
-func monsterProjectileLead533080(unit, target *Object, speed float32) types.Pointf {
+func predictMissileTargetPosition_533080(unit, target *Object, speed float32) types.Pointf {
 	var output types.Pointf
 	MonsterProjectileLead533080(unit, target, speed, &output)
 	return output
@@ -71,10 +71,10 @@ func monsterMissileTrajectory532610(unit, projectile *Object, targetPos types.Po
 	return monsterMissileTrajectoryNative532610(unit, projectile, targetPos)
 }
 
-// monsterActionMissileUpdate532610 restores GAME.EXE 00532610. Invalid action
+// updateMonsterMissileAction_532610 restores GAME.EXE 00532610. Invalid action
 // metadata is contained by completing the action instead of dereferencing a
 // stale PE32 pointer or leaving a permanently stuck native action.
-func monsterActionMissileUpdate532610(unit *Object, hooks monsterActionMissileUpdateHooks532610) bool {
+func updateMonsterMissileAction_532610(unit *Object, hooks monsterActionMissileUpdateHooks532610) bool {
 	if unit == nil || unit.UpdateData == nil {
 		return false
 	}

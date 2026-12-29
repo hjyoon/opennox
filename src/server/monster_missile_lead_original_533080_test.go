@@ -110,7 +110,7 @@ func TestMissileLeadOriginalGo533080(t *testing.T) {
 				if nativeAvailable {
 					result = uintptr(unsafe.Pointer(native.MonsterProjectileLeadNative533080(&unit.Value, &target.Value, math.Float32frombits(row.Speed), &out.Value)))
 				} else {
-					out.Value = monsterProjectileLead533080(&unit.Value, &target.Value, math.Float32frombits(row.Speed))
+					out.Value = predictMissileTargetPosition_533080(&unit.Value, &target.Value, math.Float32frombits(row.Speed))
 					result = uintptr(unsafe.Pointer(&target.Value))
 				}
 				if result != uintptr(unsafe.Pointer(&target.Value)) {

@@ -79,11 +79,12 @@ func (s *SpellDef) GetOffSound() sound.ID { // nox_xxx_spellGetAud44_424800(...,
 	return s.OffSound
 }
 
-func (s *SpellDef) GetAudio(snd int) sound.ID { // nox_xxx_spellGetAud44_424800
+// GetAudio selects the cast, activation or deactivation slot from GAME.EXE 00424800.
+func (s *SpellDef) GetAudio(slot int) sound.ID {
 	if s == nil {
 		return 0
 	}
-	switch snd {
+	switch slot {
 	case 0:
 		return s.CastSound
 	case 1:

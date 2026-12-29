@@ -136,7 +136,7 @@ func TestMonsterProjectileLeadAndTrajectory532610(t *testing.T) {
 	// Unchanged original532610/533080 execution at the gameplay FPCW0xe3f.
 	// The former approximate values used nearest rounding instead of ToZero.
 	// See testdata/monster_missile_existing_test_original_532610.json.
-	lead := monsterProjectileLead533080(unit, target, projectile.MovementSpeed)
+	lead := predictMissileTargetPosition_533080(unit, target, projectile.MovementSpeed)
 	wantLead := types.Ptf(math.Float32frombits(0x431cf1bb), math.Float32frombits(0x42c70e44))
 	if lead != wantLead {
 		t.Fatalf("lead = %v, want original %v", lead, wantLead)
@@ -168,10 +168,10 @@ func TestMonsterActionMissileUpdate532610CreatesPredictedProjectile(t *testing.T
 	sounds[11] = 1111
 	update.SoundSet = unsafe.Pointer(&sounds[0])
 	projectile := &Object{MovementSpeed: 12, FacingDirection: 17, NextFacingDirection: 18}
-	lead := monsterProjectileLead533080(unit, target, projectile.MovementSpeed)
+	lead := predictMissileTargetPosition_533080(unit, target, projectile.MovementSpeed)
 	wantSpawn, wantVelocity, wantTraceTo := monsterMissileTrajectory532610(unit, projectile, lead)
 	var events []string
-	handled := monsterActionMissileUpdate532610(unit, monsterActionMissileUpdateHooks532610{
+	handled := updateMonsterMissileAction_532610(unit, monsterActionMissileUpdateHooks532610{
 		newObject: func(id string) *Object {
 			if id != "TestMissile" {
 				t.Fatalf("projectile ID = %q", id)
@@ -225,7 +225,7 @@ func TestMonsterActionMissileUpdate532610BlockedTraceDeletesButStillSounds(t *te
 	projectile := &Object{MovementSpeed: 8, HorizontalVelocity: types.Ptf(7, 9)}
 	_, _, wantTraceTo := monsterMissileTrajectory532610(unit, projectile, types.Ptf(90, 70))
 	var events []string
-	handled := monsterActionMissileUpdate532610(unit, monsterActionMissileUpdateHooks532610{
+	handled := updateMonsterMissileAction_532610(unit, monsterActionMissileUpdateHooks532610{
 		newObject: func(string) *Object { events = append(events, "new"); return projectile },
 		trace: func(from, to types.Pointf, flags MapTraceFlags) bool {
 			if from != unit.WorldPosition || to != wantTraceTo || flags != 5 {
@@ -264,7 +264,7 @@ func TestMonsterActionMissileUpdate532610AllocationFailureStillSoundsAndComplete
 	sounds[11] = 1111
 	update.SoundSet = unsafe.Pointer(&sounds[0])
 	var events []string
-	handled := monsterActionMissileUpdate532610(unit, monsterActionMissileUpdateHooks532610{
+	handled := updateMonsterMissileAction_532610(unit, monsterActionMissileUpdateHooks532610{
 		newObject: func(string) *Object { events = append(events, "new"); return nil },
 		trace: func(types.Pointf, types.Pointf, MapTraceFlags) bool {
 			t.Fatal("nil projectile was traced")
@@ -295,7 +295,7 @@ func TestMonsterActionMissileUpdate532610NPCUsesTypedPlayerAttack(t *testing.T) 
 			unit.ObjSubClass = object.SubClass(object.MonsterNPC)
 			called := false
 			popped := false
-			handled := monsterActionMissileUpdate532610(unit, monsterActionMissileUpdateHooks532610{
+			handled := updateMonsterMissileAction_532610(unit, monsterActionMissileUpdateHooks532610{
 				playerAttack: func(got *Object) int {
 					if got != unit {
 						t.Fatalf("attack unit = %p", got)
@@ -326,7 +326,7 @@ func TestMonsterActionMissileUpdate532610ContainsInvalidMetadata(t *testing.T) {
 			unit := missileMonsterTestObject532540(t)
 			tc.setup(unit.UpdateDataMonster())
 			popped := false
-			handled := monsterActionMissileUpdate532610(unit, monsterActionMissileUpdateHooks532610{
+			handled := updateMonsterMissileAction_532610(unit, monsterActionMissileUpdateHooks532610{
 				newObject: func(string) *Object { t.Fatal("invalid metadata allocated projectile"); return nil },
 				pop:       func() int { popped = true; return 0 },
 			})

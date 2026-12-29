@@ -8551,18 +8551,20 @@
       "purpose": "Writes the full score word at Team +0x34 before any publication of team message 8. PE32 file offset 0x019090."
     },
     {
-      "name": "original_native_melee_532130_complete_419130",
+      "name": "HasAssignedObjectTeam_419130",
       "address": "0x00419130",
       "size": 22,
       "sha256": "41313a5dafb3324237e5551ace40bfb0699f3249265415874542b797fbad8671",
-      "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 21 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+      "purpose": "Checks for a membership record and returns whether its team ID byte at offset 4 is nonzero.",
+      "direct_call_site": "0x00533303"
     },
     {
-      "name": "original_native_melee_532130_complete_419150",
+      "name": "CompareAssignedObjectTeams_419150",
       "address": "0x00419150",
       "size": 43,
       "sha256": "5f02aebd3ad51a28e9998e8d2164c7668913951c21caa0f34d501ea3bd8ae4d2",
-      "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 26 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+      "purpose": "Compares the team ID bytes for two membership records and requires a nonzero ID on both sides.",
+      "direct_call_site": "0x00533287"
     },
     {
       "name": "nox_xxx_createAtImpl_4191D0",
@@ -9650,11 +9652,12 @@
       "purpose": "Reads the counted spell name, mana, price, phonemes, icons, flags, localization keys and sound references. PE32 file offset 0x024460."
     },
     {
-      "name": "original_native_melee_532130_complete_424800",
+      "name": "LookupSpellSoundBySlot_424800",
       "address": "0x00424800",
       "size": 22,
       "sha256": "d3b720a50d8b2fe83fe58806a928dec58c4d6eed34596ab3365390dd6d508394",
-      "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 22 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+      "purpose": "Reads the requested sound ID in the indexed spell resource record. The cast, activation and deactivation slots are 0, 1 and 2.",
+      "direct_call_site": "0x004F39D9"
     },
     {
       "name": "findEnchantIDByName_424880",
@@ -66821,11 +66824,11 @@
       "purpose": "the ACTION_MELEE_ATTACK start prefix through the complete 32-bit weapon-flag load immediately before the stamina lookup call"
     },
     {
-      "name": "original_native_melee_532130_complete_532130",
+      "name": "StartMonsterMeleeAction_532130",
       "address": "0x00532130",
       "size": 608,
       "sha256": "6723c9371cf6af87afecbbb8c0305855a31d10ddabee3683b896657844ccf463",
-      "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 600 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+      "purpose": "Handles melee cooldown and action admission, checks the equipped attack and nearby blockers, and prepares the attack state. Registered in the monster action table."
     },
     {
       "name": "nox_xxx_weaponGetStaminaByType_4F7E80_call_5321A5",
@@ -66842,11 +66845,11 @@
       "purpose": "the remainder of ACTION_MELEE_ATTACK start after the stamina lookup, preserving the stamina-byte comparison, animation, sound, and dependency-stack behavior"
     },
     {
-      "name": "original_native_melee_532130_complete_532390",
+      "name": "SelectNearestForwardMeleeBlocker_532390",
       "address": "0x00532390",
       "size": 176,
       "sha256": "30557bd8dc8d0b0af82c46c58092dd560181d620e431ca1b866677c20b393eef",
-      "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 161 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+      "purpose": "Filters candidates by class and object flags, then updates the selected blocker when it is nearer and within the forward dot-product threshold."
     },
     {
       "name": "UpdateMonsterMeleeAction_532440",
@@ -66877,11 +66880,11 @@
       "purpose": "the ACTION_MISSILE_ATTACK update prefix through the complete MonsterNPC admission branch immediately before its player-attack call"
     },
     {
-      "name": "original_native_missile_532540_complete_532610",
+      "name": "UpdateMonsterMissileAction_532610",
       "address": "0x00532610",
       "size": 496,
       "sha256": "cbf7aa5e1136e0808c8883ec417635d15cbd13669a0ec5a02d56c3eb96b6193c",
-      "purpose": "Unchanged complete original byte interval entered in4150 missile inputs per FPU profile; 486 interval bytes execute. Original stack, RNG, trajectory and prediction run without substituted results. Declared allocation/trace/create/delete/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+      "purpose": "Updates the ranged action, handling the player-style attack branch or the projectile trajectory, placement and shot audio. Registered in the monster action table."
     },
     {
       "name": "nox_xxx_playerAttack_538960_call_532627",
@@ -67002,18 +67005,20 @@
       "purpose": "the exact decoded direct rel32 call from monster action handling to the script callback dispatcher at 00502490"
     },
     {
-      "name": "original_native_missile_532540_complete_533080",
+      "name": "PredictMissileTargetPosition_533080",
       "address": "0x00533080",
       "size": 64,
       "sha256": "1aa0090f3d9bded2c626084381c21b52dbc357d735a3ea6353e4fa423ef6ca68",
-      "purpose": "Unchanged complete original byte interval entered in4150 missile inputs per FPU profile; 64 interval bytes execute. Original stack, RNG, trajectory and prediction run without substituted results. Declared allocation/trace/create/delete/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+      "purpose": "Divides the attacker-to-target distance by projectile speed and advances both target coordinates by its velocity over that flight time.",
+      "direct_call_site": "0x005326AD"
     },
     {
-      "name": "original_native_melee_532130_complete_5330C0",
+      "name": "CheckObjectHostility_5330C0",
       "address": "0x005330C0",
       "size": 672,
       "sha256": "64890e042692773518b002a99c5954958327e6ccdbb0d07ced2c66af3fa0642b",
-      "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 474 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+      "purpose": "Determines hostility from the object classes, ownership and teams, game mode and cached monster type predicates.",
+      "direct_call_site": "0x00532242"
     },
     {
       "name": "populateEnemyTypeIndices_5330C9",
@@ -67214,11 +67219,12 @@
       "direct_call_site": "0x00509F7C"
     },
     {
-      "name": "original_native_melee_532130_complete_5341D0",
+      "name": "RemoveInvisibilityAndInvulnerability_5341D0",
       "address": "0x005341D0",
       "size": 26,
       "sha256": "929115030ba9af8d1d4856a835fab3bd56dc5489e70e18844fc98fbb635977b3",
-      "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 26 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+      "purpose": "Removes invisibility first and invulnerability second from the same unit.",
+      "direct_call_site": "0x00532322"
     },
     {
       "name": "nox_xxx_spellBuffOff_4FF5B0_call_5341D8",
@@ -67390,11 +67396,12 @@
       "purpose": "the exact decoded direct rel32 call that restores a zombie's HP after its get-up actions and audio are queued"
     },
     {
-      "name": "original_native_melee_532130_complete_534B10",
+      "name": "IsObjectFish_534B10",
       "address": "0x00534B10",
       "size": 73,
       "sha256": "b6121ba199077a638afecd8bbea32c3b962e9ada0123cc88f74c92dde1de94a3",
-      "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 34 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+      "purpose": "Initializes the cached fish type pair on first use and checks the object type against both entries.",
+      "direct_call_site": "0x005331AC"
     },
     {
       "name": "populateFishTypeIndices_534B19",
@@ -67404,18 +67411,20 @@
       "purpose": "When the FishSmall index at 00833E74 is zero, refreshes FishBig at 00833E70, then FishSmall. PE32 file offset 0x134B19."
     },
     {
-      "name": "original_native_melee_532130_complete_534B60",
+      "name": "IsObjectRat_534B60",
       "address": "0x00534B60",
       "size": 47,
       "sha256": "709a0fab91466b0b4a869ccb99daa2fabe401e610c27c068a208d32ee14f4d72",
-      "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 29 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+      "purpose": "Initializes the cached Rat type and compares it with the object type.",
+      "direct_call_site": "0x005331CE"
     },
     {
-      "name": "original_native_melee_532130_complete_534B90",
+      "name": "IsObjectGreenFrog_534B90",
       "address": "0x00534B90",
       "size": 47,
       "sha256": "c9d15d0ca8669ddfe8c10f525bba732cb74044e1325e1adba4f0c5a7032bc4ae",
-      "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 29 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+      "purpose": "Initializes the cached GreenFrog type and compares it with the object type.",
+      "direct_call_site": "0x005331BD"
     },
     {
       "name": "DamageWallAtGridCell_534BC0",
@@ -100952,11 +100961,11 @@
       "purpose": "exact binary32 0.5 velocity scale followed by direction scale 40.743664 and tau 6.2831855 consumed by 004E9770 and 00509ED0; the leading half also scales the selected box extent in 004EE2A0, monster field 332 in 004F0040, and the inclusive zero-through-200 slot RNG result in 004F0B60"
     },
     {
-      "name": "original_native_melee_532130_blocker_forward_dot_limit",
+      "name": "MeleeBlockerForwardDotThreshold_58350C",
       "address": "0x0058350C",
       "size": 4,
       "sha256": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57",
-      "purpose": "Exact file-backed operand read by unchanged original melee/blocker/RNG code. Runtime BSS globals and initialized resource/type caches are not fabricated as file data."
+      "purpose": "Binary32 facing threshold compared against the projected direction to a potential melee blocker."
     },
     {
       "name": "player_value_init_radius_add",
@@ -101302,11 +101311,11 @@
       "purpose": "Original binary32 65.05382537841797 operand (0x42821B8F, exact 0x1.04371ep+6f), read by REA-decoded FADD instructions at 00524CA7 and 00524D9B in irregular fill producer 00524B50."
     },
     {
-      "name": "original_native_melee_532130_cooldown_range_multiplier",
+      "name": "MeleeCooldownDependencyRangeScale_583D3C",
       "address": "0x00583D3C",
       "size": 4,
       "sha256": "2817a2b3ce848459dce7da01a0c7ca38abecd4441cf8da0a0b4dd8769d66da31",
-      "purpose": "Exact file-backed operand read by unchanged original melee/blocker/RNG code. Runtime BSS globals and initialized resource/type caches are not fabricated as file data."
+      "purpose": "Binary32 scale applied to the melee attack range while inserting the wait action and its proximity dependency."
     },
     {
       "name": "monster_dodge_distance_epsilon",
@@ -107087,11 +107096,11 @@
       "purpose": "the exact FistSpeed key whose negated value sets the falling velocity"
     },
     {
-      "name": "original_native_melee_532130_query_radius",
+      "name": "MeleeBlockerSearchRadius_5C6D0C",
       "address": "0x005C6D0C",
       "size": 4,
       "sha256": "0c05e73c2748cbfd2e38c0afaf9cb594f78e14fefa3c24190ebc121d45dbee4f",
-      "purpose": "Exact file-backed operand read by unchanged original melee/blocker/RNG code. Runtime BSS globals and initialized resource/type caches are not fabricated as file data."
+      "purpose": "Binary32 radius used to bound the melee blocker search and initialize the nearest-candidate distance."
     },
     {
       "name": "fishBigTypeName_5C7708",

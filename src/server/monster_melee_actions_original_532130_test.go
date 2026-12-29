@@ -761,7 +761,7 @@ func (f *meleeFixture532130) executeExistingOrNative() uintptr {
 	}
 	defer func() { aiActions = old }()
 	if f.row.Entry == 0x532130 {
-		monsterActionMeleeStart532130(u, monsterActionMeleeStartHooks532130{
+		startMonsterMeleeAction_532130(u, monsterActionMeleeStartHooks532130{
 			frame: f.srv.Frame, tickRate: f.srv.TickRate, random: f.srv.Rand.Logic.IntClamp,
 			audio: runtime.AudioEvent, buffOff: runtime.BuffOff, weaponStamina: WeaponStaminaByType4F7E80,
 			eachInRect: runtime.EachInRect, isEnemy: runtime.IsEnemy, pop: u.MonsterPopAction,

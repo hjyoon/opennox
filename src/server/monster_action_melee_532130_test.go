@@ -53,7 +53,7 @@ func TestMonsterActionMeleeStart532130AttackStateAndOrder(t *testing.T) {
 	sounds[6] = 606
 	update.SoundSet = unsafe.Pointer(&sounds[0])
 	var events []string
-	handled := monsterActionMeleeStart532130(unit, monsterActionMeleeStartHooks532130{
+	handled := startMonsterMeleeAction_532130(unit, monsterActionMeleeStartHooks532130{
 		frame: func() uint32 { return 100 },
 		random: func(minimum, maximum int) int {
 			if minimum != 20 || maximum != 30 {
@@ -98,7 +98,7 @@ func TestMonsterActionMeleeStart532130CooldownStack(t *testing.T) {
 	update.NextAttackFrame = 150
 	var actions []ai.ActionType
 	var pushed []*AIStackItem
-	handled := monsterActionMeleeStart532130(unit, monsterActionMeleeStartHooks532130{
+	handled := startMonsterMeleeAction_532130(unit, monsterActionMeleeStartHooks532130{
 		frame:  func() uint32 { return 100 },
 		random: func(int, int) int { t.Fatal("cooldown branch used RNG"); return 0 },
 		push: func(action ai.ActionType, args ...any) *AIStackItem {
@@ -139,7 +139,7 @@ func TestMonsterActionMeleeStart532130NPCFriendlyHammerAvoidsBlocker(t *testing.
 	var actions []ai.ActionType
 	var pushed []*AIStackItem
 	popped := 0
-	handled := monsterActionMeleeStart532130(unit, monsterActionMeleeStartHooks532130{
+	handled := startMonsterMeleeAction_532130(unit, monsterActionMeleeStartHooks532130{
 		frame: func() uint32 {
 			frame := frames[0]
 			frames = frames[1:]
@@ -215,7 +215,7 @@ func TestMonsterActionMeleeStart532130NPCEnemyStillAttacks(t *testing.T) {
 	sounds[6] = 606
 	update.SoundSet = unsafe.Pointer(&sounds[0])
 	buffs, audio := 0, 0
-	handled := monsterActionMeleeStart532130(unit, monsterActionMeleeStartHooks532130{
+	handled := startMonsterMeleeAction_532130(unit, monsterActionMeleeStartHooks532130{
 		frame:         func() uint32 { return 40 },
 		random:        func(minimum, maximum int) int { return 25 },
 		weaponStamina: WeaponStaminaByType4F7E80,

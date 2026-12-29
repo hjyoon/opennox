@@ -57,10 +57,10 @@ func monsterMeleeFriendlyBlocker532390(unit *Object, eachInRect func(types.Rectf
 	return (*Object)(selected)
 }
 
-// monsterActionMeleeStart532130 restores GAME.EXE 00532130, including the
+// startMonsterMeleeAction_532130 restores GAME.EXE 00532130, including the
 // NPC stamina and friendly-hammer avoidance path that cannot safely execute
 // through the original PE32 callback on a native-width build.
-func monsterActionMeleeStart532130(unit *Object, hooks monsterActionMeleeStartHooks532130) bool {
+func startMonsterMeleeAction_532130(unit *Object, hooks monsterActionMeleeStartHooks532130) bool {
 	if unit == nil || unit.UpdateData == nil || hooks.frame == nil || hooks.random == nil || hooks.push == nil {
 		return false
 	}

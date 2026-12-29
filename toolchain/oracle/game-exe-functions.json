@@ -4124,6 +4124,34 @@
       "direct_call_site": "0x0040AFE3"
     },
     {
+      "name": "OpenReceivedCharacterBodyForWriting_41C996",
+      "address": "0x0041C996",
+      "size": 45,
+      "sha256": "602f1821f75fbc1cc5599954bce80aeca31ace51003f51a300a54d25acf4e8d5",
+      "purpose": "Opens and publishes the client save file and returns failure when it cannot be opened."
+    },
+    {
+      "name": "ConfigureOpenedCharacterSaveFile_41C9C3",
+      "address": "0x0041C9C3",
+      "size": 43,
+      "sha256": "a35d32f1bf62d5a86caf346d8d484bc8c8922b549aac4ae4e54249bbf8c071dc",
+      "purpose": "Configures the opened save stream and logs a file-setup failure before returning."
+    },
+    {
+      "name": "WriteReceivedCharacterBodyLowWordLength_41C9EE",
+      "address": "0x0041C9EE",
+      "size": 43,
+      "sha256": "f0c6b3f243c41f726d0d21df02b6d09a310d3970aeb7d8cda7ff25c38262f493",
+      "purpose": "Writes the received bytes using the payload length's low WORD."
+    },
+    {
+      "name": "CloseReceivedCharacterBodyFile_41CA19",
+      "address": "0x0041CA19",
+      "size": 11,
+      "sha256": "897a154c832369480cec5fccdb100dd358f6fb3e429da47084e3bf5e121d4056",
+      "purpose": "Closes the file before processing the local client sections."
+    },
+    {
       "name": "CopyServerPlayerSaveWire_41CAC0",
       "address": "0x0041CAC0",
       "size": 312,
@@ -40602,6 +40630,69 @@
       "sha256": "ec8a30f083e9e12ae78752792102eedea9f240abf6d70bed0611a668b2e973b5",
       "purpose": "Load the named campaign save and restore its world and player state.",
       "direct_call_site": "0x004DB7B1"
+    },
+    {
+      "name": "ReserveRestoredCoopObjectScriptIDs_4DB8BD",
+      "address": "0x004DB8BD",
+      "size": 21,
+      "sha256": "21627e6a8d2dcb7da51a1a9c20d9a3674b0e1e5d769ab2a9bb41d0112516d686",
+      "purpose": "Reads the first saved object script ID and resets the allocation sequence to match."
+    },
+    {
+      "name": "MarkCoopSavedMapRestore_4DB8D2",
+      "address": "0x004DB8D2",
+      "size": 14,
+      "sha256": "edd666f98ba617a5e140ff73816853d5b74f909683216b64e98344ff34e1a06d",
+      "purpose": "Sets both the pending restore and saved map selection before restoring the host."
+    },
+    {
+      "name": "RestoreCoopHostServerSections_4DB8E0",
+      "address": "0x004DB8E0",
+      "size": 29,
+      "sha256": "addec7f4846b19c5d661bb071ed746096b6c0f89891c0ed1ea47b7fcdef5e594",
+      "purpose": "Restores the host player's server sections and returns if the restore fails."
+    },
+    {
+      "name": "PrepareClientForRestoredCoopGame_4DB8FD",
+      "address": "0x004DB8FD",
+      "size": 10,
+      "sha256": "3628c77b23df62feb8cacd0a63f8bda62252ae974c438f44a8958d2feeadee9a",
+      "purpose": "Prepares the gameplay quickbar and meters before choosing the restored map."
+    },
+    {
+      "name": "SelectRestoredCoopMapName_4DB907",
+      "address": "0x004DB907",
+      "size": 35,
+      "sha256": "163f9956a43055e1b94a6534a2e0ca92e1a6eb0c76de166950f851570e56742d",
+      "purpose": "Uses the restored host's save map name to set the current map filename."
+    },
+    {
+      "name": "SetRestoredCoopMapPathAndScheduleTransition_4DB92A",
+      "address": "0x004DB92A",
+      "size": 38,
+      "sha256": "24f76bec250600ee81400d0157b2e239955d6700dce7ef81760988f2b62c1c74",
+      "purpose": "Builds the saved map path and schedules the transition using the saved filename."
+    },
+    {
+      "name": "RestoreCoopClientSectionsAfterMapSelection_4DB950",
+      "address": "0x004DB950",
+      "size": 34,
+      "sha256": "5f6bfdd254222ff587a132682ef4ba8366cc4121a3679d6d5704134e11a07195",
+      "purpose": "Clears the black screen and restores client player sections after scheduling the map."
+    },
+    {
+      "name": "ClearPreviousCoopGameMessages_4DB972",
+      "address": "0x004DB972",
+      "size": 15,
+      "sha256": "ef14865a9671896b48ffdb7e3815495920c3d99ecc701dc93a42808e34160d50",
+      "purpose": "Clears the console, centered messages and chat when client restore succeeds."
+    },
+    {
+      "name": "AnnounceRestoredCoopGame_4DB981",
+      "address": "0x004DB981",
+      "size": 48,
+      "sha256": "b8fc98d52a248016b86729a39f9de80d65f8912d5edb7ff0d4820363a33ebedc",
+      "purpose": "Looks up and broadcasts the game-loaded message before returning success."
     },
     {
       "name": "DeleteMapUnitsAndCoopPixies_4DB9C0",
@@ -78705,6 +78796,97 @@
       "size": 472,
       "sha256": "fefe43fb2442ac924477b7e53b6a5e0982896caf2edb188e1b2421ce8716b5a1",
       "purpose": "Dispatches completed character transfers and shares the original scratch save path between the deferred Quest host and immediate guest restore."
+    },
+    {
+      "name": "WriteClientReceivedCharacterSave_40AFD3",
+      "address": "0x0040AFD3",
+      "size": 21,
+      "sha256": "131d8d1c78f7066d336a37ef90ddb5a932f24703fd209df17f6be346547bb232",
+      "purpose": "Passes the received character body and size to the client save writer."
+    },
+    {
+      "name": "DispatchQuestClientSaveCompletion_40AFE8",
+      "address": "0x0040AFE8",
+      "size": 52,
+      "sha256": "035f39ebe42e18f5220e58fcff923fe0d1ad6dfc1661ff0d5a85f1764dfa5efb",
+      "purpose": "Checks Quest mode and chooses shutdown or acknowledgement after the write attempt."
+    },
+    {
+      "name": "CheckQuestQuitAfterReceivedSave_40AFF9",
+      "address": "0x0040AFF9",
+      "size": 22,
+      "sha256": "40575871eab73dd41ac6af34ef9b51e0bcb32346a884308548c3cf47db31a592",
+      "purpose": "Checks the pending Quest quit request and exits after dispatching shutdown when set."
+    },
+    {
+      "name": "AcknowledgeReceivedQuestCharacter_40B00F",
+      "address": "0x0040B00F",
+      "size": 13,
+      "sha256": "408a75c3d3e7d8d05ce3108753aa8c7e07c84acdc98ffc949dd9c5ca0451f505",
+      "purpose": "Sends the normal Quest save acknowledgement and returns."
+    },
+    {
+      "name": "FinishWaitingNonQuestSaveExit_40B01C",
+      "address": "0x0040B01C",
+      "size": 54,
+      "sha256": "c30a02b4d9cf51fd3cda925e9490fc1437b641dc22b63448b52858a36fde908d",
+      "purpose": "Exits the game loop and clears the start frame when both exit wait and all server acknowledgements are ready."
+    },
+    {
+      "name": "WriteTemporaryServerCharacterSave_40B052",
+      "address": "0x0040B052",
+      "size": 110,
+      "sha256": "5e5a57a46f654885c4fb825de9904790e3fe5b275e9628fadfa0584ee7e5a840",
+      "purpose": "Builds the server temporary save path, writes the received body and handles write failure."
+    },
+    {
+      "name": "HandleFailedServerCharacterSaveWrite_40B088",
+      "address": "0x0040B088",
+      "size": 56,
+      "sha256": "413317e8c1559b3d9eaf053494177ca1309fa328607b1c64f5e480d2a1c67670",
+      "purpose": "Disconnects a non-host Quest participant if the server could not write the received save."
+    },
+    {
+      "name": "CheckDeferredQuestHostCharacterRestore_40B0C0",
+      "address": "0x0040B0C0",
+      "size": 42,
+      "sha256": "58ce2901595cd6b7905fb5d62114616376fe29db26ef47ba3678db8dd5271685",
+      "purpose": "Checks the selected Quest mode and the sender's slot after the temporary file was written."
+    },
+    {
+      "name": "DeferReceivedQuestHostCharacterRestore_40B0D5",
+      "address": "0x0040B0D5",
+      "size": 21,
+      "sha256": "fb5577bbc30eadb2f91c7f48007328cb3af56c8cf819d2be4aed3411e46ea11b",
+      "purpose": "Publishes the temporary path for the Quest host's later ready check."
+    },
+    {
+      "name": "RestoreReceivedServerCharacterAndCheckQuest_40B0EA",
+      "address": "0x0040B0EA",
+      "size": 35,
+      "sha256": "912807bfbf3209df9d5b5d3ad713dd78b0b19ee26999a50858ef5cfb4d44b8f9",
+      "purpose": "Loads the server player sections, then rereads Quest mode to choose post-restore handling."
+    },
+    {
+      "name": "ClearReceivedQuestPlayerSavePending_40B10D",
+      "address": "0x0040B10D",
+      "size": 41,
+      "sha256": "4bbc34ef5e6fd580c19d1e03ace64703b359d002296c8dcf1fc4eb4652547288",
+      "purpose": "Finds the restored player and clears the unit's save-pending status when it exists."
+    },
+    {
+      "name": "DisconnectAfterFailedQuestCharacterRestore_40B136",
+      "address": "0x0040B136",
+      "size": 11,
+      "sha256": "cb50c1cfb51567f2d1f711a3f27b98fc3538027e4742fe61d48b0bf03133f5d3",
+      "purpose": "Disconnects the Quest participant after a failed automatic restore."
+    },
+    {
+      "name": "DeleteUsedServerCharacterSave_40B141",
+      "address": "0x0040B141",
+      "size": 20,
+      "sha256": "d14d95519939f1039558c7bc979f3b0932458c5b36609d36618c7772beaced9e",
+      "purpose": "Deletes the temporary save after the immediate server restore and unwinds the transfer call."
     },
     {
       "name": "writeReceivedPlayerSave_41CD70",

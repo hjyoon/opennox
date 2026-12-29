@@ -7006,7 +7006,7 @@
       "address": "0x00433C20",
       "size": 164,
       "sha256": "37121fa6947f1a7f9e9f28cb97f330f115c9c1ea55f34b70a5edf9d7c8bb0abf",
-      "purpose": "Releases the original renderer's palette-related resources and clears the applied palette flag.",
+      "purpose": "Releases the DirectDraw gamma and palette interfaces in that order, frees palette resources, and clears the applied palette flag.",
       "direct_call_site": "0x00444C7B"
     },
     {
@@ -7239,6 +7239,13 @@
       "direct_call_site": "0x00433BF5"
     },
     {
+      "name": "callDirectDrawUpdateRenderPaletteEntries_4348F7",
+      "address": "0x004348F7",
+      "size": 3,
+      "sha256": "d7588cc4cdbae2c50ecff52ea1f96897271652bf93a594b181128b8104434f60",
+      "purpose": "Original IDirectDrawPalette::SetEntries call at vtable offset 0x18. The Windows interface supplies the runtime target."
+    },
+    {
       "name": "restoreSavedRenderPalette_434950",
       "address": "0x00434950",
       "size": 59,
@@ -7305,6 +7312,20 @@
       "sha256": "a00ff83ac1f2ee4dc200b7f6b907da8b998dc86eb603b598d84ed434effd3c3f",
       "purpose": "Builds the entry array and creates the DirectDraw palette for an eligible display mode.",
       "direct_call_site": "0x00433ACB"
+    },
+    {
+      "name": "callDirectDrawCreateRenderPalette_434FFA",
+      "address": "0x00434FFA",
+      "size": 3,
+      "sha256": "388fd07494ff8b8a4e82602278da834858158bb410fe587ab37a5e51f9afc453",
+      "purpose": "Original IDirectDraw::CreatePalette call at vtable offset 0x14. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callDirectDrawSetRenderSurfacePalette_435019",
+      "address": "0x00435019",
+      "size": 3,
+      "sha256": "2ab5d06e28b0fa07a2a1de85f72a3b2a02156592e82c751b9353833fdedfa330",
+      "purpose": "Original IDirectDrawSurface::SetPalette call at vtable offset 0x7C. The Windows interface supplies the runtime target."
     },
     {
       "name": "RebuildSortedRenderPalette_435040",
@@ -7374,28 +7395,56 @@
       "purpose": "Decodes the low 16-bit word using the current render mode masks and shifts."
     },
     {
-      "name": "ReadDirectDrawCapabilities_4352E0",
+      "name": "AcquireDirectDrawGammaControl_4352E0",
       "address": "0x004352E0",
       "size": 158,
       "sha256": "69f30b16f594fe74ecec9c8e9b0011b45189e483e666a9bfc361fb1952df2945",
-      "purpose": "Queries the display driver's capability records and passes them to the active renderer callback.",
+      "purpose": "Checks gamma support in the hardware and emulation capability records and queries the primary surface for IDirectDrawGammaControl.",
       "direct_call_site": "0x00433BFA"
     },
     {
-      "name": "ReleaseRenderPaletteInterface_435380",
+      "name": "callDirectDrawGetGammaCapabilities_435333",
+      "address": "0x00435333",
+      "size": 3,
+      "sha256": "74c3b18b1439216f30659646508573b6f57bd0c16648700e8fa3762d22de22ac",
+      "purpose": "Original IDirectDraw::GetCaps call at vtable offset 0x2C. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callDirectDrawQuerySurfaceGammaControl_435363",
+      "address": "0x00435363",
+      "size": 2,
+      "sha256": "c2563793d5cbb06c7eac73f07b2c001cf79a816829fe20bfbf8f82550bd89317",
+      "purpose": "Original IDirectDrawSurface::QueryInterface call at vtable offset 0x00. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "ReleaseDirectDrawGammaControl_435380",
       "address": "0x00435380",
       "size": 25,
       "sha256": "ff282deb9080a5646d9486f8ad7fc4038e1bbeca1184186972f4ac35c3f4a46b",
-      "purpose": "Releases and clears the supplied original COM interface during palette teardown.",
+      "purpose": "Releases the gamma control interface stored at 00699C04 and clears its slot.",
       "direct_call_site": "0x00433C2B"
     },
     {
-      "name": "ReleaseSecondaryRenderPaletteInterface_4353A0",
+      "name": "callDirectDrawReleaseGammaControl_43538E",
+      "address": "0x0043538E",
+      "size": 3,
+      "sha256": "b1f9fc4379b7a31552436d35476a0e6eea84c68c8bb8c0aed16f6f252c7bfcdb",
+      "purpose": "Original IDirectDrawGammaControl::Release call at vtable offset 0x08. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "ReleaseDirectDrawPalette_4353A0",
       "address": "0x004353A0",
       "size": 25,
       "sha256": "ff282deb9080a5646d9486f8ad7fc4038e1bbeca1184186972f4ac35c3f4a46b",
-      "purpose": "Releases and clears the second original COM interface during palette teardown.",
+      "purpose": "Releases the render palette interface stored at 00699700 and clears its slot.",
       "direct_call_site": "0x00433C35"
+    },
+    {
+      "name": "callDirectDrawReleaseRenderPalette_4353AE",
+      "address": "0x004353AE",
+      "size": 3,
+      "sha256": "b1f9fc4379b7a31552436d35476a0e6eea84c68c8bb8c0aed16f6f252c7bfcdb",
+      "purpose": "Original IDirectDrawPalette::Release call at vtable offset 0x08. The Windows interface supplies the runtime target."
     },
     {
       "name": "ReadWin32SystemPalette_4353C0",
@@ -20825,6 +20874,13 @@
       "sha256": "458ebd0e2ceded6c1e1f773064891b08c9ed80ab7e7466dc38c4e4542fad6039",
       "purpose": "Returns the display to a system surface where available, releases cursor confinement, and displays the Windows message.",
       "direct_call_site": "0x0048A5A8"
+    },
+    {
+      "name": "callDirectDrawFlipToGDISurfaceForModeError_48C94C",
+      "address": "0x0048C94C",
+      "size": 3,
+      "sha256": "f47f051da114a8a78fdc5bc47c27a1c67203da35fca2e0d4c0dbed98fec697e5",
+      "purpose": "Original IDirectDraw::FlipToGDISurface call at vtable offset 0x28. The Windows interface supplies the runtime target."
     },
     {
       "name": "setObserverStatusIconHidden_48CA70",
@@ -79843,11 +79899,25 @@
       "purpose": "Call the current DirectDraw surface's GetDC method at vtable offset 0x44 and return the output device context."
     },
     {
+      "name": "callDirectDrawGetRenderSurfaceDC_444FA9",
+      "address": "0x00444FA9",
+      "size": 3,
+      "sha256": "2ff71352a9743aae6ad7d4250a787a3e93afcd2df57e47deefe6359272c9aaf4",
+      "purpose": "Original IDirectDrawSurface::GetDC call at vtable offset 0x44. The Windows interface supplies the runtime target."
+    },
+    {
       "name": "releaseDirectDrawRenderSurfaceDC_444FC0",
       "address": "0x00444FC0",
       "size": 25,
       "sha256": "2949417fbb9a5452e6c01a6c92b7cf8ce106a4c47c78d720ae0910e95d80da3b",
       "purpose": "Pass a non-null device context to the current DirectDraw surface's ReleaseDC at vtable offset 0x68."
+    },
+    {
+      "name": "callDirectDrawReleaseRenderSurfaceDC_444FD5",
+      "address": "0x00444FD5",
+      "size": 3,
+      "sha256": "9945d139567a016e9abb78474e5b0451d53e3a0aa18eb2ff9c4ea294aeb7d2bb",
+      "purpose": "Original IDirectDrawSurface::ReleaseDC call at vtable offset 0x68. The Windows interface supplies the runtime target."
     },
     {
       "name": "WinMainContinueSearchExceptionFilter_444FE0",
@@ -81783,11 +81853,32 @@
       "purpose": "Copies the original DirectDraw surface using SRCCOPY and runs the success callbacks."
     },
     {
+      "name": "callDirectDrawBlitBackBuffer_4AD1BB",
+      "address": "0x004AD1BB",
+      "size": 3,
+      "sha256": "388fd07494ff8b8a4e82602278da834858158bb410fe587ab37a5e51f9afc453",
+      "purpose": "Original IDirectDrawSurface::Blt call at vtable offset 0x14. The Windows interface supplies the runtime target."
+    },
+    {
       "name": "CopyConvertedPixelsToLockedBackBuffer_4AD1E0",
       "address": "0x004AD1E0",
       "size": 191,
       "sha256": "f284a0aeb9ff2962d0d113285e164d0a1d9f4c95542cd09d459d502520e10fec",
       "purpose": "Shifts each source word by one while copying pixels to the locked surface and advances the copy counter."
+    },
+    {
+      "name": "callDirectDrawLockBackBufferForPixelCopy_4AD216",
+      "address": "0x004AD216",
+      "size": 3,
+      "sha256": "a01525de5b1fe3ea03977730521b5bfe65af786a390f6e75c5884cce6049e9a8",
+      "purpose": "Original IDirectDrawSurface::Lock call at vtable offset 0x64. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callDirectDrawUnlockBackBufferAfterPixelCopy_4AD28C",
+      "address": "0x004AD28C",
+      "size": 6,
+      "sha256": "94d45b36ab9aefce92dd30ae7905e4d64fb5a86dd620be5c7636952b1ffc1a9f",
+      "purpose": "Original IDirectDrawSurface::Unlock call at vtable offset 0x80. The Windows interface supplies the runtime target."
     },
     {
       "name": "CopyPixelsToDirectBackBuffer_4AD2A0",
@@ -86570,12 +86661,19 @@
       "direct_call_site": "0x0042E105"
     },
     {
-      "name": "ApplyVideoGammaToPalette_434B60",
+      "name": "ApplyDisplayGamma_434B60",
       "address": "0x00434B60",
       "size": 349,
       "sha256": "10dd70b5e9fac29eb866828d9f6b6362026722c3e736ebcd9c38c9d6fefd0390",
-      "purpose": "Build a gamma correction table, then apply it through the active original palette or display handler.",
+      "purpose": "Builds a three-channel gamma ramp and applies it through the indexed palette or IDirectDrawGammaControl.",
       "direct_call_site": "0x0042E10D"
+    },
+    {
+      "name": "callDirectDrawApplyGammaRamp_434C99",
+      "address": "0x00434C99",
+      "size": 3,
+      "sha256": "0f817dc307181f07cbeb2e53fc5fbea7994e15eb1aaeca586a8ed774c4d0741e",
+      "purpose": "Original IDirectDrawGammaControl::SetGammaRamp call at vtable offset 0x10. The Windows interface supplies the runtime target."
     },
     {
       "name": "ConfigureScreenshotCapture_46D750",

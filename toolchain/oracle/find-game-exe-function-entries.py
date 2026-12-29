@@ -609,6 +609,48 @@ DISPLAY_DIRECTDRAW_METHOD_CALLS = {
         0x80: ("Unlock", (0x48A6B9, 0x48A6FB)),
     },
 }
+# The capability check queries IID_IDirectDrawGammaControl on the primary
+# surface. The indexed palette is created separately. Their Release wrappers
+# have identical bodies and get different interface slots from 00433C20.
+DISPLAY_DIRECTDRAW_AUXILIARY_WINDOWS = (
+    (0x433C20, 0x433CC4, "37121fa6947f1a7f9e9f28cb97f330f115c9c1ea55f34b70a5edf9d7c8bb0abf"),
+    (0x4348C0, 0x43491D, "096081a610e07d067ab834077a965c85b77dde92df9c2c4c2a96acf1e6fa9b97"),
+    (0x434B60, 0x434CBD, "10dd70b5e9fac29eb866828d9f6b6362026722c3e736ebcd9c38c9d6fefd0390"),
+    (0x434FB0, 0x435035, "a00ff83ac1f2ee4dc200b7f6b907da8b998dc86eb603b598d84ed434effd3c3f"),
+    (0x4352E0, 0x43537E, "69f30b16f594fe74ecec9c8e9b0011b45189e483e666a9bfc361fb1952df2945"),
+    (0x435380, 0x435399, "ff282deb9080a5646d9486f8ad7fc4038e1bbeca1184186972f4ac35c3f4a46b"),
+    (0x4353A0, 0x4353B9, "ff282deb9080a5646d9486f8ad7fc4038e1bbeca1184186972f4ac35c3f4a46b"),
+    (0x444F90, 0x444FB2, "d36b894000d80698d1ea4cc4390fd06b0edd8062e99fc74a8a2379568ff7f6ef"),
+    (0x444FC0, 0x444FD9, "2949417fbb9a5452e6c01a6c92b7cf8ce106a4c47c78d720ae0910e95d80da3b"),
+    (0x48C940, 0x48C97B, "458ebd0e2ceded6c1e1f773064891b08c9ed80ab7e7466dc38c4e4542fad6039"),
+    (0x4AD180, 0x4AD1D1, "154700ff1300971adae3bf8be789f21902fab2c13f8018b41e7aa15f14a82a6e"),
+    (0x4AD1E0, 0x4AD29F, "f284a0aeb9ff2962d0d113285e164d0a1d9f4c95542cd09d459d502520e10fec"),
+    (0x584080, 0x584090, "629cd7bf5f5f01c18da652416c45ee34d80102132db2a9b3ebd220099060aa69"),
+)
+DISPLAY_DIRECTDRAW_AUXILIARY_METHOD_CALLS = {
+    "IDirectDraw": {
+        0x14: ("CreatePalette", (0x434FFA,)),
+        0x28: ("FlipToGDISurface", (0x48C94C,)),
+        0x2C: ("GetCaps", (0x435333,)),
+    },
+    "IDirectDrawPalette": {
+        0x08: ("Release", (0x4353AE,)),
+        0x18: ("SetEntries", (0x4348F7,)),
+    },
+    "IDirectDrawGammaControl": {
+        0x08: ("Release", (0x43538E,)),
+        0x10: ("SetGammaRamp", (0x434C99,)),
+    },
+    "IDirectDrawSurface": {
+        0x00: ("QueryInterface", (0x435363,)),
+        0x14: ("Blt", (0x4AD1BB,)),
+        0x44: ("GetDC", (0x444FA9,)),
+        0x64: ("Lock", (0x4AD216,)),
+        0x68: ("ReleaseDC", (0x444FD5,)),
+        0x7C: ("SetPalette", (0x435019,)),
+        0x80: ("Unlock", (0x4AD28C,)),
+    },
+}
 # DirectInputCreateA publishes separate factories for the mouse and keyboard.
 # Both initializers pass version 0x300 and use the device pointers returned for
 # GUID_SysMouse and GUID_SysKeyboard in the acquisition and polling paths.
@@ -3855,6 +3897,11 @@ class EntrySearch:
         display_directdraw_methods = self.report_directx_methods(
             DISPLAY_DIRECTDRAW_WINDOWS, DIRECTDRAW_CREATION_THUNKS, DISPLAY_DIRECTDRAW_METHOD_CALLS,
         )
+        display_directdraw_methods.update(self.report_directx_methods(
+            DISPLAY_DIRECTDRAW_WINDOWS + DISPLAY_DIRECTDRAW_AUXILIARY_WINDOWS,
+            DIRECTDRAW_CREATION_THUNKS,
+            DISPLAY_DIRECTDRAW_AUXILIARY_METHOD_CALLS,
+        ))
         directinput_methods = self.report_directx_methods(
             DIRECTINPUT_WINDOWS, DIRECTINPUT_CREATION_THUNKS, DIRECTINPUT_METHOD_CALLS,
         )
@@ -3951,7 +3998,7 @@ class EntrySearch:
             "vqa_movie_output_dispatch": vqa_output_dispatch,
             "vqa_inactive_surface_callbacks": vqa_inactive_surface_callbacks,
             "vqa_directx_methods": vqa_directx_methods,
-            "display_directdraw_methods": display_directdraw_methods,
+            "display_directdraw_methods": dict(sorted(display_directdraw_methods.items())),
             "directinput_methods": directinput_methods,
             "object_damage_dispatches": self.report_object_damage_dispatches(),
             "object_collision_death_dispatches": self.report_object_collision_death_dispatches(),

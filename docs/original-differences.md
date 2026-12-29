@@ -1829,6 +1829,7 @@
 | Q451 순회 콜백의 반환값 | 검증한 벽·개체·투사체·스크립트 그룹의 간접 호출은 콜백의 반환값이 0이어도 순회를 계속한다. | 기존 Go API의 `EachMapWall_410640`, `EachObjInRect`, `EachMissileInRect` 등은 bool이 false면 해당 순회를 끝낼 수 있다. 원본 호환 경로는 방문 순서와 반환값 무시 계약을 사용한다. 스크립트 그룹 순환 방지는 Q419에 기록했다. [원본 호출 경로](../toolchain/oracle/README.md#맵-검색과-스크립트-그룹-방문-콜백) |
 | Q452 색상 깊이를 바꾼 뒤 Options 종료 | `004AAA31`은 게임과 메뉴의 색상 깊이를 비교한다. 게임 16비트와 메뉴 8비트를 넣은 원본 시험에서 메뉴 값을 16으로 갱신하고 `00699184`에 1을 썼으며, 이 호출에서 다음 화면 콜백을 건너뛰었다. | 기존 Go는 Q448의 RGB555 렌더링을 사용하며 Options 창을 정리한 뒤 저장한 다음 화면 콜백을 실행한다. [Go의 Options 종료](../src/gui_options.go#L435) · [원본 슬라이드 검증](../toolchain/oracle/README.md#메뉴-슬라이드의-시작과-완료-콜백) |
 | Q453 DirectInput 버퍼와 장치 재획득 | 마우스와 키보드는 각 장치에 256개 레코드 버퍼를 설정한다. 마우스는 읽기 결과가 `0x8007000C` 또는 `0x8007001E`일 때, 키보드는 `0x8007001E`일 때만 Acquire를 호출한다. Acquire가 0 또는 1이면 이번 읽기에 `0xFF` 재시도 표시를 남긴다. `0047FCC0`은 키보드 장치를 해제하고 키보드용 팩터리의 참조를 풀어 준다. | 기존 Go는 SDL 또는 Headless가 전달한 이벤트를 게임 입력으로 사용한다. 포커스 변경은 이벤트로 전달되며, 키보드 회귀 시험은 원본의 재시도 표시를 입력이 도착하지 않은 경우로 대조한다. [Go 입력 처리기](../src/client/input/input.go#L310) · [원본 키보드 대조](../src/client/input/keyboard_poll_test.go#L59) |
+| Q454 화면 감마의 범위와 적용 위치 | `00434B60`은 정수 단계 1~10으로 세 채널의 256개 값을 계산한다. 인덱스 화면은 팔레트에 적용한다. 다른 화면 모드에서는 기본 표면에서 획득한 DirectDraw 감마 인터페이스에 램프를 보낸다. | 기존 Go Options는 0.1~3.0 범위의 감마를 SDL 화면에 넘겨 OpenGL 셰이더에서 RGB를 보정한다. [Go 감마 범위와 적용](../src/video.go#L212) · [OpenGL 셰이더](../src/third_party/opennox-libs/client/seat/opengl/shaders/screen.frag) |
 
 ## 검증 기록을 읽을 때
 

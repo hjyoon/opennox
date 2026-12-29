@@ -48,7 +48,7 @@ func TestServerTimestampHistoryFollowsTheReceivingClient(t *testing.T) {
 			} else {
 				packet := [3]byte{byte(netmsg.MSG_TIMESTAMP)}
 				binary.LittleEndian.PutUint16(packet[1:], uint16(frame))
-				if got := peer.client.receiveShortServerTimestamp_48EB1E(packet[:], &timestamps); got != len(packet) {
+				if got := peer.client.receiveShortServerTimestamp_48EB27(packet[:], &timestamps); got != len(packet) {
 					t.Fatalf("short timestamp consumed %d bytes, want %d", got, len(packet))
 				}
 			}

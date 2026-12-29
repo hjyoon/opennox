@@ -28164,6 +28164,97 @@
       "purpose": "Complete original client packet dispatcher body through both returns, excluding trailing switch tables. The actual receiver CALL494EAF enters this body under the observed original startup chop context; represented ManaBomb packets execute the original stack probe, connected query, balance/converter and RNG."
     },
     {
+      "name": "checkFullServerTimestampOpcode_48EAD5",
+      "address": "0x0048EAD5",
+      "size": 10,
+      "sha256": "c1a4566b18e23a5c3da45c7b2f23404e316e6692232fc5243c6cc0ebdf82e047",
+      "purpose": "Initializes the timestamp validity register and branches to the short timestamp opcode check if this is not the full form."
+    },
+    {
+      "name": "receiveFullServerTimestamp_48EADF",
+      "address": "0x0048EADF",
+      "size": 63,
+      "sha256": "57c9df4ce1a783a7a189602d3b397ce16d38ac79051922f3bade31d7a220d32b",
+      "purpose": "Stores the full server frame and quarter, clears the local player's full-timestamp wait bit, and records the arrival time."
+    },
+    {
+      "name": "checkShortServerTimestampOpcode_48EB1E",
+      "address": "0x0048EB1E",
+      "size": 9,
+      "sha256": "1d0e5f67b9e6184fe42ffbe2154b13cfe060e72567855834fcd028bf986e9076",
+      "purpose": "Dispatches the short timestamp form and forwards the alternate opcode to the simulated timestamp handler."
+    },
+    {
+      "name": "receiveShortServerTimestamp_48EB27",
+      "address": "0x0048EB27",
+      "size": 189,
+      "sha256": "3e35c71ca34fbb0391ea81e52e4443334935106b1f25f8900fe60b73085f3a4c",
+      "purpose": "Records the short timestamp in the current datagram, handles the wait for a full timestamp, and reconstructs and applies eligible server frames."
+    },
+    {
+      "name": "reconstructShortServerFrameAndQuarter_48EB41",
+      "address": "0x0048EB41",
+      "size": 68,
+      "sha256": "fddd7dafe44367f6cce9b0b929bcb698babe449f466e59a30728ffa778d03000",
+      "purpose": "Combines the received low word with the current frame cycle, advances the quarter on the expected transition, and rejects a backward frame."
+    },
+    {
+      "name": "publishEligibleShortServerFrame_48EB85",
+      "address": "0x0048EB85",
+      "size": 57,
+      "sha256": "88ebec761d4a9df2421f61d6c0edb28c3838da06d591d0fddf6bde41eb78754a",
+      "purpose": "Publishes the new world frame on an eligible remote update and stores the reconstructed frame in the datagram state for pending acknowledgments."
+    },
+    {
+      "name": "recordAcceptedServerFrameArrival_48EBBE",
+      "address": "0x0048EBBE",
+      "size": 38,
+      "sha256": "16aac7049a6b281d6f274e84b9d6e710146b4c24de8f6cf03867a4d980f32172",
+      "purpose": "Adds gaps above a one-frame advance to the frame statistics and records the accepted timestamp arrival."
+    },
+    {
+      "name": "receiveSimulatedServerTimestamp_48EBE4",
+      "address": "0x0048EBE4",
+      "size": 39,
+      "sha256": "5015d80ddefecc6115b70345c0ac84be08b3160b2237f859b9c5235d7e9ac3dd",
+      "purpose": "Reads the previous short timestamp in the datagram and uses it when it is strictly below the last applied frame plus the received interval."
+    },
+    {
+      "name": "acknowledgeServerImportantPacket_48FA25",
+      "address": "0x0048FA25",
+      "size": 90,
+      "sha256": "50e458c6e208e699d0f52692d9cb3128a22479e62ed655d2717a80723239752f",
+      "purpose": "Chooses the consumed packet length by host role and, when connected, acknowledges the inline or reconstructed frame."
+    },
+    {
+      "name": "queueServerImportantAcknowledgment_48FA42",
+      "address": "0x0048FA42",
+      "size": 54,
+      "sha256": "b602c36ae93745a5a3cd2fcba368a3683c54efab5183f97d4b1eb057a1499e14",
+      "purpose": "Writes the acknowledgment opcode and native DWORD frame and inserts the five-byte message into the sender's client queue."
+    },
+    {
+      "name": "useReconstructedFrameForImportantAck_48FA5E",
+      "address": "0x0048FA5E",
+      "size": 8,
+      "sha256": "ee0c61573f638ce4e317357d50d3ca0483e8640321115415b60dd111d32f2c75",
+      "purpose": "Copies the frame reconstructed for this datagram into the remote client's acknowledgment payload."
+    },
+    {
+      "name": "receiveServerUpdateInterval_49045A",
+      "address": "0x0049045A",
+      "size": 35,
+      "sha256": "0bf78e17874c07c0e56afcb78db87dc64e730a1fda42f47ac5e7334610b0ba46",
+      "purpose": "Checks the connection before applying the unsigned interval byte and consumes the rate message."
+    },
+    {
+      "name": "recordRejectedServerTimestamp_49429D",
+      "address": "0x0049429D",
+      "size": 24,
+      "sha256": "74cbac914e3ce15c07af6a52f5e1ccfe9838ceaa8b0aaa276b79e6407b254f7d",
+      "purpose": "Decrements the frame gap counter, increments the rejected timestamp counter, and falls through to completion of the datagram."
+    },
+    {
       "name": "ReceiveMapDownloadOffer_4929C4",
       "address": "0x004929C4",
       "size": 50,
@@ -115221,6 +115312,22 @@
         "0x0043BBBB"
       ],
       "purpose": "Appends the selected localized room availability text before sending the final column value."
+    },
+    {
+      "name": "checkReconstructedFrameMonotonicity_48EB7F",
+      "address": "0x0048EB7F",
+      "sites": [
+        "0x0048EB7B"
+      ],
+      "purpose": "Checks the unsigned reconstructed frame against the previous one after handling quarter transitions."
+    },
+    {
+      "name": "sendPreparedImportantAck_48FA66",
+      "address": "0x0048FA66",
+      "sites": [
+        "0x0048FA5C"
+      ],
+      "purpose": "Sends the acknowledgment from the common buffer after either selecting the inline host frame or reusing the remote frame."
     }
   ],
   "allow_overlapping_ranges": true

@@ -110,7 +110,7 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 	case netmsg.MSG_SIMULATED_TIMESTAMP:
 		return c.receiveSimulatedServerTimestamp_48EBE4(data, timestamps)
 	case netmsg.MSG_TIMESTAMP:
-		return c.receiveShortServerTimestamp_48EB1E(data, timestamps)
+		return c.receiveShortServerTimestamp_48EB27(data, timestamps)
 	case netmsg.MSG_RATE_CHANGE:
 		return c.receiveServerUpdateInterval_49045A(data)
 	case netmsg.MSG_GAME_SETTINGS, netmsg.MSG_GAME_SETTINGS_2, netmsg.MSG_UPDATE_GUI_GAME_SETTINGS:

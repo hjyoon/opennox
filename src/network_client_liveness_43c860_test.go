@@ -209,10 +209,10 @@ func TestClientNetworkDiagnosticsFollowTheirConnection(t *testing.T) {
 	first.srv.SetFrame(100)
 	second.srv.SetFrame(200)
 	var timestamps clientDatagramTimestamps48EA70
-	if got := first.receiveShortServerTimestamp_48EB1E([]byte{byte(netmsg.MSG_TIMESTAMP), 105, 0}, &timestamps); got != 3 {
+	if got := first.receiveShortServerTimestamp_48EB27([]byte{byte(netmsg.MSG_TIMESTAMP), 105, 0}, &timestamps); got != 3 {
 		t.Fatalf("accepted timestamp consumed %d bytes, want 3", got)
 	}
-	if got := second.receiveShortServerTimestamp_48EB1E([]byte{byte(netmsg.MSG_TIMESTAMP), 199, 0}, &timestamps); got != 0 {
+	if got := second.receiveShortServerTimestamp_48EB27([]byte{byte(netmsg.MSG_TIMESTAMP), 199, 0}, &timestamps); got != 0 {
 		t.Fatalf("rejected timestamp consumed %d bytes, want 0", got)
 	}
 

@@ -95,7 +95,7 @@ func TestJoinIdentityAndTimestampsFollowTheirClient(t *testing.T) {
 	}
 	other.srv.SetFrame(100)
 	short := [3]byte{byte(netmsg.MSG_TIMESTAMP), 101, 0}
-	if got := other.receiveShortServerTimestamp_48EB1E(short[:], new(clientDatagramTimestamps48EA70)); got != 0 || other.srv.Frame() != 100 {
+	if got := other.receiveShortServerTimestamp_48EB27(short[:], new(clientDatagramTimestamps48EA70)); got != 0 || other.srv.Frame() != 100 {
 		t.Errorf("separate client awaiting a full timestamp consumed %d bytes and reached frame %d", got, other.srv.Frame())
 	}
 	if got := other.receiveFullServerTimestamp_48EADF(full[:], new(clientDatagramTimestamps48EA70)); got != len(full) || otherPlayer.StatusFlags != 0 {

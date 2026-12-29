@@ -81,9 +81,9 @@ func (c *Client) receiveFullServerTimestamp_48EADF(packet []byte, timestamps *cl
 	return 1 + read
 }
 
-// receiveShortServerTimestamp_48EB1E reconstructs the frame relative to the
-// current cycle. GAME.EXE PE32 file offset 0x8EB1E.
-func (c *Client) receiveShortServerTimestamp_48EB1E(packet []byte, timestamps *clientDatagramTimestamps48EA70) int {
+// receiveShortServerTimestamp_48EB27 reconstructs the frame relative to the
+// current cycle after the opcode check. GAME.EXE PE32 file offset 0x8EB27.
+func (c *Client) receiveShortServerTimestamp_48EB27(packet []byte, timestamps *clientDatagramTimestamps48EA70) int {
 	var timestamp noxnet.MsgTimestamp
 	read, err := timestamp.Decode(packet[1:])
 	if err != nil {

@@ -65720,11 +65720,25 @@
       "direct_call_site": "0x005554C5"
     },
     {
+      "name": "readVQAWholeFileCacheOption_555C6D",
+      "address": "0x00555C6D",
+      "size": 20,
+      "sha256": "7ed999ae20aaecf812a8dce34457b450d22aeb26e3bacbfad82a0a1ba07110d3",
+      "purpose": "Starts with clear movie flags and sets the whole-file cache bit if playback option zero is enabled."
+    },
+    {
       "name": "initializeVQAMovieWithGameSurfaceCallbacks_555CD1",
       "address": "0x00555CD1",
       "size": 31,
       "sha256": "4f6202f9cf54a9f6b87391f4c216f16472f85fa88aae8ffa13ae0a982598e50c",
       "purpose": "Passes the game's four source surface callbacks, the movie settings and the selected input to the original movie constructor."
+    },
+    {
+      "name": "openVQAWholeFileCacheWhenEnabled_555D05",
+      "address": "0x00555D05",
+      "size": 14,
+      "sha256": "2af48f5b34e4552c64bf0db28df1881b402a88ee76f6c2e0c0d6e5dba499b90a",
+      "purpose": "Tests the saved whole-file cache bit before reading the movie into memory."
     },
     {
       "name": "EnableVQAPlaybackOption_556280",
@@ -72723,6 +72737,13 @@
       "direct_call_site": "0x00555CEB"
     },
     {
+      "name": "installVQAMovieStreamOrWholeFileCacheInput_557E20",
+      "address": "0x00557E20",
+      "size": 30,
+      "sha256": "f055b4ca99f2aa86fc3f98476a7920d379f675baec6e91136804f993d0cfd452",
+      "purpose": "Installs the stream or whole-file cache input in the decoder settings according to the movie flags."
+    },
+    {
       "name": "storeVQAMovieAudioOperationCallback_557E88",
       "address": "0x00557E88",
       "size": 10,
@@ -75254,6 +75275,20 @@
       "sha256": "76c248636095062d5ec509093fdd3d8f63b0f313630e2057804bf2aa46ca9385",
       "purpose": "Uses the VQA frame index and file callback to load data into the next decoder frame buffer.",
       "direct_call_site": "0x0055B01D"
+    },
+    {
+      "name": "installVQAFrameCacheInput_55CD4B",
+      "address": "0x0055CD4B",
+      "size": 27,
+      "sha256": "f544ffc1ea1e46c8dfc13e5a90df73896e8d9dfd17f00c9c897a2cafc52e9632",
+      "purpose": "Sets the relative cache read position and temporarily replaces the current decoder input with the frame cache reader."
+    },
+    {
+      "name": "restoreVQADecoderInputAfterFrameCache_55CD9A",
+      "address": "0x0055CD9A",
+      "size": 7,
+      "sha256": "11cebf6320d79754ef11ead5c2eefa009e617dd4db39fcdce56536ab54fa6a04",
+      "purpose": "Restores the saved decoder input callback after the frame cache read."
     },
     {
       "name": "IsVQAIndexedRangeStart_55D8C0",

@@ -14,10 +14,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func asWallS(p *server.Wall) *Wall {
-	return (*Wall)(unsafe.Pointer(p))
-}
-
 func (s *Server) getWallGroupByID(id string) *script.WallGroup {
 	g := s.MapGroups.GroupByID(id, server.MapGroupWalls)
 	if g == nil {
@@ -31,7 +27,7 @@ func (s *Server) getWallGroupByID(id string) *script.WallGroup {
 			X: it.IndexOrWallX(),
 			Y: it.WallGridY(),
 		}); wl != nil {
-			list = append(list, asWallS(wl))
+			list = append(list, s.wallForScript(wl))
 		}
 	}
 	return script.NewWallGroup(id, list...)
@@ -46,10 +42,7 @@ func (w *Wall) C() unsafe.Pointer {
 }
 
 func (w *Wall) S() *server.Wall {
-	if w == nil {
-		return nil
-	}
-	return (*server.Wall)(unsafe.Pointer(w))
+	return (*server.Wall)(w)
 }
 
 func (w *Wall) String() string {
@@ -81,19 +74,41 @@ func (w *Wall) Flags() wall.Flags {
 	return w.S().Flags()
 }
 
+// Server returns the active server for an unbound native wall view.
 func (w *Wall) Server() *Server {
-	return noxServer // TODO
+	return noxServer
 }
 
-func (w *Wall) Def() *server.WallDef {
-	if w == nil {
+func (w *Wall) Def() *server.WallDef { return w.Server().wallForScript(w.S()).Def() }
+
+// Enable closes or opens the wall in the active server.
+func (w *Wall) Enable(close bool) { w.Server().wallForScript(w.S()).Enable(close) }
+
+func (w *Wall) Toggle() bool { return w.Server().wallForScript(w.S()).Toggle() }
+
+func (w *Wall) Destroy() { w.Server().wallForScript(w.S()).Destroy() }
+
+// scriptWall pairs the native wall view with the world that issued the handle.
+type scriptWall struct {
+	*Wall
+	world *Server
+}
+
+func (s *Server) wallForScript(tile *server.Wall) scriptWall {
+	return scriptWall{Wall: (*Wall)(tile), world: s}
+}
+
+func (w scriptWall) Server() *Server { return w.world }
+
+func (w scriptWall) Def() *server.WallDef {
+	if w.Wall == nil {
 		return nil
 	}
-	return w.Server().Walls.DefinitionSlot_410D40(int(w.TileIndex))
+	return w.world.Walls.DefinitionSlot_410D40(int(w.TileIndex))
 }
 
-// Enable or disable (close or open) the wall.
-func (w *Wall) Enable(close bool) {
+// Enable closes or opens the wall.
+func (w scriptWall) Enable(close bool) {
 	if close {
 		w.closeScriptedSecretWall_512070()
 	} else {
@@ -101,14 +116,14 @@ func (w *Wall) Enable(close bool) {
 	}
 }
 
-func (w *Wall) Toggle() bool {
+func (w scriptWall) Toggle() bool {
 	w.toggleScriptedSecretWall_512160()
 	return w.IsEnabled()
 }
 
 // openScriptedSecretWall_511F80 starts motion toward the open state.
 // GAME.EXE PE32 file offset 0x111F80.
-func (w *Wall) openScriptedSecretWall_511F80() {
+func (w scriptWall) openScriptedSecretWall_511F80() {
 	if !w.WallFlags.Has(wall.FlagSecret) {
 		return
 	}
@@ -118,17 +133,16 @@ func (w *Wall) openScriptedSecretWall_511F80() {
 	}
 	if secret.State != server.SecretWallOpen && secret.State != server.SecretWallOpening {
 		secret.State = server.SecretWallOpening
-		s := w.Server()
-		if s.Walls.NoWallSounds {
+		if w.world.Walls.NoWallSounds {
 			return
 		}
-		s.PlaySecretWallMotionSound(w.S(), true, secret.MotionSoundCenter_548170())
+		w.world.PlaySecretWallMotionSound(w.S(), true, secret.MotionSoundCenter_548170())
 	}
 }
 
 // closeScriptedSecretWall_512070 starts motion toward the closed state.
 // GAME.EXE PE32 file offset 0x112070.
-func (w *Wall) closeScriptedSecretWall_512070() {
+func (w scriptWall) closeScriptedSecretWall_512070() {
 	if !w.WallFlags.Has(wall.FlagSecret) {
 		return
 	}
@@ -138,17 +152,16 @@ func (w *Wall) closeScriptedSecretWall_512070() {
 	}
 	if secret.State != server.SecretWallClosed && secret.State != server.SecretWallClosing {
 		secret.State = server.SecretWallClosing
-		s := w.Server()
-		if s.Walls.NoWallSounds {
+		if w.world.Walls.NoWallSounds {
 			return
 		}
-		s.PlaySecretWallMotionSound(w.S(), false, secret.MotionSoundCenter_548170())
+		w.world.PlaySecretWallMotionSound(w.S(), false, secret.MotionSoundCenter_548170())
 	}
 }
 
 // toggleScriptedSecretWall_512160 reverses the requested direction of motion.
 // GAME.EXE PE32 file offset 0x112160.
-func (w *Wall) toggleScriptedSecretWall_512160() {
+func (w scriptWall) toggleScriptedSecretWall_512160() {
 	if !w.WallFlags.Has(wall.FlagSecret) {
 		return
 	}
@@ -161,8 +174,8 @@ func (w *Wall) toggleScriptedSecretWall_512160() {
 
 // Destroy forwards the wall's live grid bytes (PE32 +0x05 and +0x06) to
 // the break service, as at GAME.EXE 005122C0, PE32 file offset 0x1122C0.
-func (w *Wall) Destroy() {
-	w.Server().destroyBreakableWall_534DA0(w.GridPos())
+func (w scriptWall) Destroy() {
+	w.world.destroyBreakableWall_534DA0(w.GridPos())
 }
 
 // SendWallAndDoorState_4DF1E0 initializes map state when the client is ready.

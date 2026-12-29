@@ -235,6 +235,7 @@ func e2eMinimapWallRaster(grid image.Point, direction byte, visible bool, label 
 // used by map scripts; natural wall updates must complete both animations.
 func (sc *e2eScenario) CheckWallSwitchMinimap(direction int, name string) {
 	f := &e2eSecretWallTouchFixture{}
+	var handle scriptWall
 	sc.addWhen(0, name+" select stock wall", 1200, func() bool {
 		return noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil
 	}, func() {
@@ -256,6 +257,7 @@ func (sc *e2eScenario) CheckWallSwitchMinimap(direction int, name string) {
 				continue
 			}
 			f.wall, f.secret, f.before = w, s, *s
+			handle = noxServer.wallForScript(w)
 			f.grid, f.direction, f.tile = w.GridPos(), w.Direction, w.TileIndex
 			f.center, f.start, f.end, f.normal = center, start, end, normal
 			break
@@ -280,7 +282,7 @@ func (sc *e2eScenario) CheckWallSwitchMinimap(direction int, name string) {
 	sc.add(0, name+" closed baseline", func() { check(1, true, "closed") })
 	for cycle := 0; cycle < 2; cycle++ {
 		sc.add(1, fmt.Sprintf("%s cycle%d open", name, cycle), func() {
-			asWallS(f.wall).Enable(false)
+			handle.Enable(false)
 			check(4, true, fmt.Sprintf("cycle%d opening", cycle))
 		})
 		sc.addWhen(1, fmt.Sprintf("%s cycle%d opened", name, cycle), 180, func() bool {
@@ -299,7 +301,7 @@ func (sc *e2eScenario) CheckWallSwitchMinimap(direction int, name string) {
 			sc.addWhen(2, name+" map visible", 120, func() bool { return minimapVisible_473670() != 0 }, func() { check(3, false, "reopened minimap") })
 		}
 		sc.add(1, fmt.Sprintf("%s cycle%d close", name, cycle), func() {
-			asWallS(f.wall).Enable(true)
+			handle.Enable(true)
 			check(2, false, fmt.Sprintf("cycle%d closing", cycle))
 		})
 		sc.addWhen(1, fmt.Sprintf("%s cycle%d closed", name, cycle), 180, func() bool {

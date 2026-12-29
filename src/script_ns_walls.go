@@ -28,7 +28,7 @@ func (s noxScriptNS) Wall(x int, y int) ns.WallObj {
 	if w == nil {
 		return nil
 	}
-	return asWallS(w)
+	return s.s.wallForScript(w)
 }
 
 func (s noxScriptNS) WallGroupByHandle(h ns.WallGroupHandle) ns.WallGroupObj {
@@ -79,7 +79,7 @@ func (s noxScriptNS) FindWalls(iter func(it ns.WallObj) bool, conditions ...ns.W
 	filter := wallAND(conditions)
 	cnt := 0
 	search(func(it *server.Wall) bool {
-		wl := asWallS(it)
+		wl := s.s.wallForScript(it)
 		if !filter.Matches(wl) {
 			return true // find next match
 		}
@@ -149,6 +149,6 @@ func (g nsWallGroup) Destroy() {
 func (g nsWallGroup) EachWall(recursive bool, fnc func(obj ns.WallObj) bool) {
 	// TODO: recursive parameter is unused; remove from interface?
 	server.EachWallRecursive(g.s.Server, g.g, func(wl *server.Wall) bool {
-		return fnc(asWallS(wl))
+		return fnc(g.s.wallForScript(wl))
 	})
 }

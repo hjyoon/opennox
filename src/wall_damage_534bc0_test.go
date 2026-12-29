@@ -20,19 +20,10 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func TestWallAudioNames_40AF50(t *testing.T) {
-	s := &Server{Server: server.New(nil, nil, strman.New())}
-	t.Cleanup(s.Close)
-	if s.Walls.InitHigh() == 0 {
-		t.Fatal("cannot initialize the map wall grid")
-	}
-	t.Cleanup(s.Walls.Free)
-	t.Cleanup(s.Walls.ClearBreakable)
-	s.Walls.ResetDefs()
-	loadTestWallDefinition(t, s, "StoneWall")
+func loadTestWallAudio(t *testing.T, s *Server, ids ...sound.ID) {
+	t.Helper()
 	s.Audio.Init(s.Server)
 	t.Cleanup(s.Audio.Free)
-	ids := []sound.ID{sound.SoundLock, sound.SoundSecretWallOpen, sound.SoundSecretWallClose, sound.SoundWallDestroyed}
 	wire := appendAudioU32(nil, uint32(len(ids)))
 	for _, id := range ids {
 		wire = appendAudioString8(wire, id.String())
@@ -52,6 +43,19 @@ func TestWallAudioNames_40AF50(t *testing.T) {
 	if !s.Audio.ReadAUD(file) {
 		t.Fatal("cannot load the wall audio fixture")
 	}
+}
+
+func TestWallAudioNames_40AF50(t *testing.T) {
+	s := &Server{Server: server.New(nil, nil, strman.New())}
+	t.Cleanup(s.Close)
+	if s.Walls.InitHigh() == 0 {
+		t.Fatal("cannot initialize the map wall grid")
+	}
+	t.Cleanup(s.Walls.Free)
+	t.Cleanup(s.Walls.ClearBreakable)
+	s.Walls.ResetDefs()
+	loadTestWallDefinition(t, s, "StoneWall")
+	loadTestWallAudio(t, s, sound.SoundLock, sound.SoundSecretWallOpen, sound.SoundSecretWallClose, sound.SoundWallDestroyed)
 
 	type emission struct {
 		id  sound.ID

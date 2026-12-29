@@ -27,6 +27,9 @@ type Frame struct {
 	Audio [][2]int16
 }
 
+// GAME.EXE 0055ABB8 tests the first VQHD flag before opening audio output.
+const vqaAudioTrackFlag = 1
+
 type MoviePlayer struct {
 	queue        chan *Frame
 	movie        *movies.VqaFile
@@ -116,6 +119,9 @@ func NewPlayerWithSkipInput(file io.ReadSeekCloser, mvSeat seat.Seat, audioDrv a
 	if err != nil {
 		return nil, err
 	}
+	if vqa.Header.Fps == 0 {
+		return nil, errors.New("movie frame rate is zero")
+	}
 
 	rend, err := render.New(mvSeat)
 	if err != nil {
@@ -124,17 +130,18 @@ func NewPlayerWithSkipInput(file io.ReadSeekCloser, mvSeat seat.Seat, audioDrv a
 	queue := make(chan *Frame, vqa.Header.Fps*2)
 	stop := make(chan struct{})
 
-	// Consuming dangling errors
-	openal.Err()
-
-	audioSrc := audioDrv.AllocateSample()
-
-	if audioSrc == 0 {
-		rend.Close()
-		if err := openal.Err(); err != nil {
-			return nil, err
+	var audioSrc ail.Sample
+	if vqa.Header.VideoFlags&vqaAudioTrackFlag != 0 {
+		// Consume any prior audio error before allocating the movie source.
+		openal.Err()
+		audioSrc = audioDrv.AllocateSample()
+		if audioSrc == 0 {
+			rend.Close()
+			if err := openal.Err(); err != nil {
+				return nil, err
+			}
+			return nil, errors.New("movie audio source is unavailable")
 		}
-		return nil, errors.New("movie audio source is unavailable")
 	}
 
 	oldInputs := mvSeat.ReplaceInputs(nil)
@@ -181,16 +188,15 @@ func (player *MoviePlayer) Close() {
 		// Decode may be blocked on the file; close it before joining. The audio
 		// worker must finish before its source and every allocated buffer go away.
 		player.workers.Wait()
-		player.audioSrc.Stop()
-
-		// Detach the source before deleting its possibly queued buffers.
-		player.audioSrc.Release()
-		if len(player.audioBuffers) > 0 {
-			player.audioBuffers.Delete()
+		if player.audioSrc != 0 {
+			player.audioSrc.Stop()
+			// Detach the source before deleting its possibly queued buffers.
+			player.audioSrc.Release()
+			if len(player.audioBuffers) > 0 {
+				player.audioBuffers.Delete()
+			}
+			_ = openal.Err()
 		}
-
-		// Consuming dangling errors
-		_ = openal.Err()
 
 		player.renderer.Close()
 		player.seat.ReplaceInputs(player.oldInputs)
@@ -223,7 +229,10 @@ func (player *MoviePlayer) Play() {
 	// Input only requests cancellation. Cleanup follows worker completion,
 	// including early returns before the audio worker has started.
 	defer player.Close()
-	// TODO: if we got no audio, we could probably still keep displaying frames...
+	if player.audioSrc == 0 {
+		player.playSilent()
+		return
+	}
 	// Note that the frame delays are all calculated based on sound position
 	audioSrc := player.audioSrc.GetSource()
 	if audioSrc == nil {
@@ -382,5 +391,45 @@ loop:
 		player.renderer.CopyBuffer(nextFrame.Image)
 		samplesWithCommitedFrames += len(nextFrame.Audio)
 		currentFrame++
+	}
+}
+
+// GAME.EXE switches to the system clock when the movie has no audio track.
+func (player *MoviePlayer) playSilent() {
+	frameTimer := time.NewTimer(0)
+	defer frameTimer.Stop()
+	inputTicker := time.NewTicker(time.Second / 60)
+	defer inputTicker.Stop()
+
+	var frames <-chan *Frame
+	var start time.Time
+	presented := 0
+	fps := time.Duration(player.movie.Header.Fps)
+	player.seat.InputTick()
+	for {
+		select {
+		case <-player.stop:
+			return
+		case <-inputTicker.C:
+			player.seat.InputTick()
+		case <-frameTimer.C:
+			frames = player.queue
+		case frame, ok := <-frames:
+			if !ok {
+				return
+			}
+			select {
+			case <-player.stop:
+				return
+			default:
+			}
+			if start.IsZero() {
+				start = time.Now()
+			}
+			player.renderer.CopyBuffer(frame.Image)
+			presented++
+			frames = nil
+			frameTimer.Reset(time.Until(start.Add(time.Duration(presented) * time.Second / fps)))
+		}
 	}
 }

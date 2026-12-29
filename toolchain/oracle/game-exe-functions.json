@@ -74098,6 +74098,13 @@
       "direct_call_site": "0x005581D9"
     },
     {
+      "name": "selectVQAClockOrAudioOutputFromTrackFlag_55ABB8",
+      "address": "0x0055ABB8",
+      "size": 32,
+      "sha256": "c04a60d5755d192c48c7c8024f1414eab7d66f29e820a608f1ebbd4840863647",
+      "purpose": "Clears the request to open audio output when the VQA header has no audio track and selects the no-audio clock path."
+    },
+    {
       "name": "allocateVQAIndexedFrameCacheWhenEnabled_55ACA7",
       "address": "0x0055ACA7",
       "size": 247,

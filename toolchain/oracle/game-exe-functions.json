@@ -29641,9 +29641,93 @@
     {
       "name": "handleButtonInput_4A7F50",
       "address": "0x004A7F50",
-      "size": 634,
-      "sha256": "2e2ba95bd25945ff0862ec0a9723dd4126a8b5c3420437dd37a4bb750fbf38f9",
-      "purpose": "Dispatches button mouse and key input, including the event and key tables. Enter and Space release only for state word 1."
+      "size": 373,
+      "sha256": "15c1d2cd467d9e480f7c4021569aee4e37d57b45c93851ed9b8184f2e13ccc8c",
+      "purpose": "Dispatches button mouse and key input, through the adjacent event and key tables. Enter and Space release only for state word 1."
+    },
+    {
+      "name": "handleButtonMouseEnter_4A7F70",
+      "address": "0x004A7F70",
+      "size": 61,
+      "sha256": "4289ca4df4b0b65d06a7802598c8fe77025bd838d561dbd281e08941bdd03c08",
+      "purpose": "Updates the highlight for eligible buttons, notifies the owner and calls the hover helper."
+    },
+    {
+      "name": "handleButtonMouseLeave_4A7FAD",
+      "address": "0x004A7FAD",
+      "size": 66,
+      "sha256": "9f71275ce3807c26164823f724fed3e1dd445fc50afc2398cd9fdf9ad61f077f",
+      "purpose": "Clears the highlight and the pressed state, forwarding the mouse leave when enabled."
+    },
+    {
+      "name": "sendButtonHeldEvent_4A7FEF",
+      "address": "0x004A7FEF",
+      "size": 34,
+      "sha256": "98acf2c0a6e15eeb8567116d0841b95deb14f77e90da039b824c73217286d864",
+      "purpose": "Forwards the mouse position to the button owner's held event."
+    },
+    {
+      "name": "setButtonPressedState_4A8011",
+      "address": "0x004A8011",
+      "size": 20,
+      "sha256": "d976f3b200731667155b8182933dd4148b22d9197bd8448ee484ff731fc81157",
+      "purpose": "Sets the button's pressed bit and reports the input handled."
+    },
+    {
+      "name": "handleButtonMouseRelease_4A8025",
+      "address": "0x004A8025",
+      "size": 21,
+      "sha256": "58dd199e9fdb10661bf55bdb1524092edff51b758db6a48b780c29315ffeccc4",
+      "purpose": "Requires the pressed bit before forwarding activation with the packed mouse position."
+    },
+    {
+      "name": "dispatchButtonKeyInput_4A803A",
+      "address": "0x004A803A",
+      "size": 29,
+      "sha256": "7a00dd242a8970097c754b0eaed9baac956cde3b266b6bb48536a291ebbe50b8",
+      "purpose": "Selects the navigation or activation branch for the original key code."
+    },
+    {
+      "name": "handleButtonActivationKey_4A8057",
+      "address": "0x004A8057",
+      "size": 19,
+      "sha256": "e292ef30174de667dd333a693703ae0ede6522f419229086662c1437fa16fc75",
+      "purpose": "Sets the pressed bit or activates a pressed button on key release."
+    },
+    {
+      "name": "activateButtonAndClearPress_4A806A",
+      "address": "0x004A806A",
+      "size": 33,
+      "sha256": "f9cb54b973df09fb459a0a87f44d782c956f02547b714a287113ecc392733ec6",
+      "purpose": "Sends activation to the owner and then clears the button's live pressed bit."
+    },
+    {
+      "name": "handleButtonTabRightDown_4A808B",
+      "address": "0x004A808B",
+      "size": 27,
+      "sha256": "16846993bf1cb27df3ef7cfa16a5ff3af7f476414d2fdeb52f39a3b90e610819",
+      "purpose": "Invokes the optional keyboard hook on event word 2 for Tab, Right or Down."
+    },
+    {
+      "name": "handleButtonUpLeft_4A80A6",
+      "address": "0x004A80A6",
+      "size": 20,
+      "sha256": "0b338cc117244e32b4a4214ddd63769b71ca7bd61091df29a8ab42679be2cc20",
+      "purpose": "Invokes the other optional keyboard hook on event word 2 for Up or Left."
+    },
+    {
+      "name": "returnHandledButtonInput_4A80BA",
+      "address": "0x004A80BA",
+      "size": 7,
+      "sha256": "64af0c9e859eadb7f4e1646f7cd4c8f82d8cd126aaa076afd173e72b11aaea29",
+      "purpose": "Returns one for the accepted input event."
+    },
+    {
+      "name": "returnUnhandledButtonInput_4A80C1",
+      "address": "0x004A80C1",
+      "size": 4,
+      "sha256": "ee0819e8ce47b5aa9bd7c4675a3d0fa205ff5f7508ffac58dd48dbaab1aa5da0",
+      "purpose": "Returns zero for the unsupported or rejected event."
     },
     {
       "name": "drawPlainButton_4A81D0",
@@ -29676,9 +29760,86 @@
     {
       "name": "handleRadioButtonInput_4A84E0",
       "address": "0x004A84E0",
-      "size": 758,
-      "sha256": "47c23870b66856be5ef4f1c2af64c5987830f8137ae1a1d299287872dcebe9c5",
-      "purpose": "Dispatches radio button input, including the event and key tables. Keyboard selection requires state word 2 and toggles the live bit after notifying the owner."
+      "size": 500,
+      "sha256": "c5190bf7a698c810ba649719f6d3565b0ec3fc3eb700979f845490c68da24359",
+      "purpose": "Dispatches radio button input, through the adjacent event and key tables. Keyboard selection requires state word 2 and toggles the live bit after notifying the owner."
+    },
+    {
+      "name": "handleRadioButtonMouseEnter_4A8501",
+      "address": "0x004A8501",
+      "size": 61,
+      "sha256": "0723e4f552ee583d1c78ff5251d5bebf7559b40eb4b878097718492070fa8080",
+      "purpose": "Highlights eligible radio buttons and sends the hover notification."
+    },
+    {
+      "name": "handleRadioButtonMouseLeave_4A853E",
+      "address": "0x004A853E",
+      "size": 56,
+      "sha256": "5404cac594fa6697ff86eab18d787aa46bfc9829c3d2337d973d263e12985b7c",
+      "purpose": "Clears the highlight and forwards the leave notification when enabled."
+    },
+    {
+      "name": "sendRadioButtonHeldEvent_4A8576",
+      "address": "0x004A8576",
+      "size": 35,
+      "sha256": "23392d71d70a0c5f59a9424609238eafa86e192134dee44ecc26949eb5b934c6",
+      "purpose": "Forwards the held event and packed mouse position to the owner."
+    },
+    {
+      "name": "selectRadioButtonFromMouse_4A8599",
+      "address": "0x004A8599",
+      "size": 102,
+      "sha256": "c8a0c64724c1ed72a6078fdbb3fd67a174e3a647896b362397dc87b19b5c8678",
+      "purpose": "Notifies the owner, clears matching sibling selections and sets the live selected bit."
+    },
+    {
+      "name": "checkHighlightedSelectedRadioButton_4A85FF",
+      "address": "0x004A85FF",
+      "size": 8,
+      "sha256": "9bfa1c270b16d744cc1949d995ffd018e248b02c812fe673cdad88e7efee7d31",
+      "purpose": "Accepts a repeated mouse release if the selected radio button remains highlighted."
+    },
+    {
+      "name": "returnUnhandledRadioButtonInput_4A8607",
+      "address": "0x004A8607",
+      "size": 5,
+      "sha256": "45e7291aa97420ba94a7ff70b4a3f8ae125874ce2ad1a23f440674e70974c81f",
+      "purpose": "Restores registers and returns zero for a rejected radio button event."
+    },
+    {
+      "name": "dispatchRadioButtonKeyInput_4A860C",
+      "address": "0x004A860C",
+      "size": 29,
+      "sha256": "7f5a24ed57c3fd719b1fc441240c26dc98a468067db5592cdd6a6d650ab3227e",
+      "purpose": "Selects a bounded key branch from the original radio button key table."
+    },
+    {
+      "name": "selectRadioButtonFromActivationKey_4A8629",
+      "address": "0x004A8629",
+      "size": 115,
+      "sha256": "88f04b3ad730c9fa353968d21fbc21e465b7471bc52073d21a61f053612b82fe",
+      "purpose": "On key word 2, notifies the owner of an unselected button and updates the group and live bit."
+    },
+    {
+      "name": "handleRadioButtonTabRightDown_4A869C",
+      "address": "0x004A869C",
+      "size": 28,
+      "sha256": "273db7f7858dfd49ce02cf2f86d554cdd199f6673336f7b1b5b182cbe0253070",
+      "purpose": "Invokes the optional keyboard hook for Tab, Right or Down on event word 2."
+    },
+    {
+      "name": "handleRadioButtonUpLeft_4A86B8",
+      "address": "0x004A86B8",
+      "size": 20,
+      "sha256": "71a66b47f8b535dbe46aaa648f549cf4fb20fd3c445595d7b9170c3325956de3",
+      "purpose": "Invokes the other optional keyboard hook for Up or Left on event word 2."
+    },
+    {
+      "name": "returnHandledRadioButtonInput_4A86CC",
+      "address": "0x004A86CC",
+      "size": 8,
+      "sha256": "e40ceaa2b4254664aa6349907b5abbdf8803f437c0cc4ca588cf37a5c80188a3",
+      "purpose": "Restores registers and returns one for an accepted radio button event."
     },
     {
       "name": "drawPlainRadioButton_4A8820",
@@ -29711,9 +29872,86 @@
     {
       "name": "checkboxInputProc_4A8C00",
       "address": "0x004A8C00",
-      "size": 598,
-      "sha256": "4248fd2522b643a48946d12a3d7fedda426c194a465972e57e4a9777a1ee459d",
-      "purpose": "Dispatches checkbox mouse and key input, including the event and key tables. Keyboard selection requires state word 2."
+      "size": 337,
+      "sha256": "65ad1b335f3832588b36d76310c4a254976bf46ccbaf7cf7c69cb46c861e5688",
+      "purpose": "Dispatches checkbox mouse and key input, through the adjacent event and key tables. Keyboard selection requires state word 2."
+    },
+    {
+      "name": "handleCheckboxMouseEnter_4A8C20",
+      "address": "0x004A8C20",
+      "size": 61,
+      "sha256": "27a4d764fe43847dc1e6fec2bfaf67d957826831a659a96bddd39fd4633f260a",
+      "purpose": "Sets the checkbox highlight and notifies the owner when hover is enabled."
+    },
+    {
+      "name": "handleCheckboxMouseLeave_4A8C5D",
+      "address": "0x004A8C5D",
+      "size": 55,
+      "sha256": "9fbc08543b8e891c2c48b04159dc3c502191b73f994da75f159ca291275b8e16",
+      "purpose": "Removes the highlight and forwards an enabled mouse-leave event."
+    },
+    {
+      "name": "sendCheckboxHeldEvent_4A8C94",
+      "address": "0x004A8C94",
+      "size": 34,
+      "sha256": "b3f313c3954520debb7c8493e4284b43668b8bc1a2678b1328f9eff6c5cece2a",
+      "purpose": "Sends the packed mouse position with the held event."
+    },
+    {
+      "name": "handleCheckboxMouseRelease_4A8CB6",
+      "address": "0x004A8CB6",
+      "size": 19,
+      "sha256": "9b1139bf9545488214faeb7cfa9b526afb1f8b2444d7542be2db47c43b21ce02",
+      "purpose": "Checks the checkbox highlight before activation from the mouse."
+    },
+    {
+      "name": "activateCheckboxAndToggleSelection_4A8CC9",
+      "address": "0x004A8CC9",
+      "size": 34,
+      "sha256": "cdc040bfe73b103500c6ef5266673ea5eb912a6f1987d1fd34bd0f4f56cf5029",
+      "purpose": "Notifies the owner and then toggles the current selected bit."
+    },
+    {
+      "name": "dispatchCheckboxKeyInput_4A8CEB",
+      "address": "0x004A8CEB",
+      "size": 29,
+      "sha256": "510d66302a041588ffb4af04ed5133963877c985bd3dc9466059edd1ddebeaf8",
+      "purpose": "Uses the original key selectors to choose activation, keyboard hook or rejection."
+    },
+    {
+      "name": "handleCheckboxActivationKey_4A8D08",
+      "address": "0x004A8D08",
+      "size": 15,
+      "sha256": "447029ec04d0f5afa0e0039a57551c7ee9808b0bc5e740220bd914bb9afe8465",
+      "purpose": "Routes key word 2 to the shared activation code with a zero mouse position."
+    },
+    {
+      "name": "handleCheckboxTabRightDown_4A8D17",
+      "address": "0x004A8D17",
+      "size": 27,
+      "sha256": "a5d08605592d30651b1a19d49fcb0f3d5e468e27cfee5553210d80bd22b609aa",
+      "purpose": "Invokes the optional keyboard hook on event word 2 for Tab, Right or Down."
+    },
+    {
+      "name": "handleCheckboxUpLeft_4A8D32",
+      "address": "0x004A8D32",
+      "size": 20,
+      "sha256": "13f47c668f3be62002dfaed09d6b7d6bd9da4d0648b6c2cff3c50c210a819e8a",
+      "purpose": "Invokes the other optional keyboard hook for Up or Left on event word 2."
+    },
+    {
+      "name": "returnHandledCheckboxInput_4A8D46",
+      "address": "0x004A8D46",
+      "size": 7,
+      "sha256": "64af0c9e859eadb7f4e1646f7cd4c8f82d8cd126aaa076afd173e72b11aaea29",
+      "purpose": "Returns one and restores the caller's saved register."
+    },
+    {
+      "name": "returnUnhandledCheckboxInput_4A8D4D",
+      "address": "0x004A8D4D",
+      "size": 4,
+      "sha256": "ee0819e8ce47b5aa9bd7c4675a3d0fa205ff5f7508ffac58dd48dbaab1aa5da0",
+      "purpose": "Returns zero and restores the caller's saved register."
     },
     {
       "name": "drawPlainCheckbox_4A8EA0",
@@ -105177,6 +105415,142 @@
       "size": 8,
       "sha256": "81b6745f15f00b99965bf53e8f5b033e3e0ccc97e5f4a76c2d06eb3d3e3323e5",
       "purpose": "Eight-byte tag between the local scope notification and structured exception dispatch routines.",
+      "executable_section": true
+    },
+    {
+      "name": "buttonInputEventDestinations_4A80C8",
+      "address": "0x004A80C8",
+      "size": 28,
+      "sha256": "0760554ce7a5e9ebdd356d15a300d3da45182a05b40d0d6a8a308b841990e3c0",
+      "purpose": "Original buttonInput event branch destinations, indexed by the adjacent byte selector.",
+      "executable_section": true
+    },
+    {
+      "name": "buttonInputEventSelectors_4A80E4",
+      "address": "0x004A80E4",
+      "size": 17,
+      "sha256": "d5469dbba55007d03604e99493ec322cf4ca52fcff6684d24c9bb32f8e4342b3",
+      "purpose": "Maps the original buttonInput event range 5 through 21 to bounded destination indices.",
+      "executable_section": true
+    },
+    {
+      "name": "buttonInputKeyDestinations_4A80F8",
+      "address": "0x004A80F8",
+      "size": 16,
+      "sha256": "8e93645363a1e3f443b5bca917e371f49bca5873025bb6b554f0cf141ce9d0fa",
+      "purpose": "Original buttonInput key branch destinations, indexed by the adjacent byte selector.",
+      "executable_section": true
+    },
+    {
+      "name": "buttonInputKeySelectors_4A8108",
+      "address": "0x004A8108",
+      "size": 194,
+      "sha256": "ab0f773f164a857dd6a101d8451bd245f3f8dbbca84ce78b89c4449392dd951c",
+      "purpose": "Maps the original buttonInput key range 15 through 208 to bounded destination indices.",
+      "executable_section": true
+    },
+    {
+      "name": "buttonInputCodeTableAlignment_4A80C5",
+      "address": "0x004A80C5",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "buttonInputSelectorAlignment_4A80F5",
+      "address": "0x004A80F5",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "radioButtonInputEventDestinations_4A86D4",
+      "address": "0x004A86D4",
+      "size": 28,
+      "sha256": "709ed156ae39215e6dfeac40b4b0b8af4d23b24b8190c8d09cce0e74d93ce0e3",
+      "purpose": "Original radioButtonInput event branch destinations, indexed by the adjacent byte selector.",
+      "executable_section": true
+    },
+    {
+      "name": "radioButtonInputEventSelectors_4A86F0",
+      "address": "0x004A86F0",
+      "size": 17,
+      "sha256": "d5469dbba55007d03604e99493ec322cf4ca52fcff6684d24c9bb32f8e4342b3",
+      "purpose": "Maps the original radioButtonInput event range 5 through 21 to bounded destination indices.",
+      "executable_section": true
+    },
+    {
+      "name": "radioButtonInputKeyDestinations_4A8704",
+      "address": "0x004A8704",
+      "size": 16,
+      "sha256": "c77b151681ed45e326ed661d2bec8342b36b4a90bff4639b4a15efc1764a5ff1",
+      "purpose": "Original radioButtonInput key branch destinations, indexed by the adjacent byte selector.",
+      "executable_section": true
+    },
+    {
+      "name": "radioButtonInputKeySelectors_4A8714",
+      "address": "0x004A8714",
+      "size": 194,
+      "sha256": "ab0f773f164a857dd6a101d8451bd245f3f8dbbca84ce78b89c4449392dd951c",
+      "purpose": "Maps the original radioButtonInput key range 15 through 208 to bounded destination indices.",
+      "executable_section": true
+    },
+    {
+      "name": "radioButtonInputSelectorAlignment_4A8701",
+      "address": "0x004A8701",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "checkboxInputEventDestinations_4A8D54",
+      "address": "0x004A8D54",
+      "size": 28,
+      "sha256": "76e31d7584d6a1131308c762cdf068062aaf47ed757910b7c95eaba041269a26",
+      "purpose": "Original checkboxInput event branch destinations, indexed by the adjacent byte selector.",
+      "executable_section": true
+    },
+    {
+      "name": "checkboxInputEventSelectors_4A8D70",
+      "address": "0x004A8D70",
+      "size": 17,
+      "sha256": "d5469dbba55007d03604e99493ec322cf4ca52fcff6684d24c9bb32f8e4342b3",
+      "purpose": "Maps the original checkboxInput event range 5 through 21 to bounded destination indices.",
+      "executable_section": true
+    },
+    {
+      "name": "checkboxInputKeyDestinations_4A8D84",
+      "address": "0x004A8D84",
+      "size": 16,
+      "sha256": "0e9f9809e44efab265bcf9e3fdb1a29fdce83dffaf8a1aec69e03a1652d86710",
+      "purpose": "Original checkboxInput key branch destinations, indexed by the adjacent byte selector.",
+      "executable_section": true
+    },
+    {
+      "name": "checkboxInputKeySelectors_4A8D94",
+      "address": "0x004A8D94",
+      "size": 194,
+      "sha256": "ab0f773f164a857dd6a101d8451bd245f3f8dbbca84ce78b89c4449392dd951c",
+      "purpose": "Maps the original checkboxInput key range 15 through 208 to bounded destination indices.",
+      "executable_section": true
+    },
+    {
+      "name": "checkboxInputCodeTableAlignment_4A8D51",
+      "address": "0x004A8D51",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
+      "executable_section": true
+    },
+    {
+      "name": "checkboxInputSelectorAlignment_4A8D81",
+      "address": "0x004A8D81",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "Original instruction alignment between the executable body and its jump table.",
       "executable_section": true
     }
   ],

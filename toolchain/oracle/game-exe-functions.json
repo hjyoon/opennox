@@ -8299,11 +8299,11 @@
       "purpose": "Loads the first inventory object for the list-based save path or advances to the equipment records when empty."
     },
     {
-      "name": "checkQuestInventoryWriteEligibility_41AEDB",
+      "name": "CheckLinkedInventoryItemEligibility_41AEDB",
       "address": "0x0041AEDB",
       "size": 30,
       "sha256": "97eaff106ebfc559ea29a8d97d8bb2038e8c1db019aeacbb773b96100da4c65f",
-      "purpose": "In Quest mode checks whether the current object belongs in the saved inventory list."
+      "purpose": "Rechecks the Quest bit before encoding a linked inventory item."
     },
     {
       "name": "writeSavedInventoryItemTypeAndPayload_41AEF9",
@@ -8311,6 +8311,13 @@
       "size": 83,
       "sha256": "6163fda03f88ed38170997bec6d0c018c1c6865361b4328ec45bb71c0755f9e4",
       "purpose": "Writes the byte-sized type-name length, its bytes and the object transfer payload."
+    },
+    {
+      "name": "WriteLinkedInventoryItemPayload_41AF38",
+      "address": "0x0041AF38",
+      "size": 20,
+      "sha256": "238b165637adbe37875e8c344d5195dc9ec872dbd33b20d46e12eddfc2be3151",
+      "purpose": "Transfers the linked inventory item with no map rectangle and tests the transfer result."
     },
     {
       "name": "advanceSavedInventoryWrite_41AF4C",
@@ -8348,6 +8355,13 @@
       "purpose": "Reads and terminates the saved type name, creates that object and invokes its payload transfer routine."
     },
     {
+      "name": "ReadSavedInventoryItemPayload_41B0F7",
+      "address": "0x0041B0F7",
+      "size": 20,
+      "sha256": "0096a526eeb05d7cb74c42e5765096f328b4f10c71b7c0868913094d2cc38115",
+      "purpose": "Transfers the newly allocated item from a character save before restoring its placement."
+    },
+    {
       "name": "validateRestoredQuestInventoryObject_41B10B",
       "address": "0x0041B10B",
       "size": 40,
@@ -8383,11 +8397,11 @@
       "purpose": "Publishes the saved inventory completion for the player's slot and returns one."
     },
     {
-      "name": "transferSaveInventory_part1_41AC30",
+      "name": "TransferPlayerInventorySaveSection_41AC30",
       "address": "0x0041AC30",
       "size": 69,
       "sha256": "25d68aa1e3e97e590eed59dfc9233890161ecdbc2cd4343d9e3e101aa7c5aeef",
-      "purpose": "player inventory transfer entry, native update-data cache provenance, Glyph cache, and read-only level synchronization setup before the already sealed direct call"
+      "purpose": "Transfers the character inventory section, including the item records, equipment and final Quest limit check."
     },
     {
       "name": "syncPlayerLevel_4EF140_call_41AC75",
@@ -8404,6 +8418,13 @@
       "purpose": "version-3 inventory payload through the first saved equipped-item lookup, ending immediately before its direct call"
     },
     {
+      "name": "CountPlayerInventoryItemByMode_41AD7C",
+      "address": "0x0041AD7C",
+      "size": 35,
+      "sha256": "5b17ffb99f59ebc23d28594ceb7cc9ea67eef752ee8d0e633010e46105d8c925",
+      "purpose": "Reads the current Quest bit and updates the saved item count for eligible inventory."
+    },
+    {
       "name": "nox_xxx_equipedItemByCode_4F7920_call_41AE34",
       "address": "0x0041AE34",
       "size": 5,
@@ -8416,6 +8437,13 @@
       "size": 746,
       "sha256": "7afef892e676f1020852bab03f024dbdc917fcf08fb97d19e554ecf3bd5d27d1",
       "purpose": "player inventory transfer after saved equipped-item lookup through Quest object recreation immediately before the sole direct call to item eligibility at 004F2590"
+    },
+    {
+      "name": "WriteGridInventoryItemPayload_41AE84",
+      "address": "0x0041AE84",
+      "size": 20,
+      "sha256": "a8b17e3f1e242e6d68b273edfdc54c4a30eacaf89cd213ccf180836a76258265",
+      "purpose": "Passes the item selected by the inventory grid and a null context to its transfer callback."
     },
     {
       "name": "questItemEligible_4F2590_call_41B123",
@@ -8472,6 +8500,13 @@
       "size": 392,
       "sha256": "6a482c118d3e8c0ae29e6b9c0cf529008fab32005fd4844145acfa201a6a5bda",
       "purpose": "Quest secondary weapon, quiver, Quest IDs, and trap count between the player-equip wrapper and inventory-limit calls"
+    },
+    {
+      "name": "CheckQuestLimitsAfterInventoryTransfer_41B34E",
+      "address": "0x0041B34E",
+      "size": 30,
+      "sha256": "da49591b68b7498dfc52396144f0a6ad452d2d2611501337d08a72c9e16b81b3",
+      "purpose": "Reads Quest mode after all item transfers and returns failure if the current inventory exceeds the Quest limits."
     },
     {
       "name": "checkQuestInventoryLimits_4F2C30_call_41B360",
@@ -34547,6 +34582,13 @@
       "purpose": "Read the wall grid origin, section names and lengths, dispatch known sections, and transfer older named objects before the separately sealed placement call."
     },
     {
+      "name": "ReadNamedMapObjectPayload_4CFD7B",
+      "address": "0x004CFD7B",
+      "size": 16,
+      "sha256": "8ea68cf67a5daa496570b609c2e103175f215c516a17a7a494a4d48f98f10b14",
+      "purpose": "Invokes the transfer callback with a null region for an older named map record."
+    },
+    {
       "name": "readMapWallGridOrigin_4CFCEE",
       "address": "0x004CFCEE",
       "size": 30,
@@ -34666,6 +34708,13 @@
       "size": 765,
       "sha256": "0b070bc62a12186e26005a6545cadc54d32dcc849e89174c29cfd062a3964f6f",
       "purpose": "Validate the positive starting extent and the fourth argument's header ID, read the wall origin and prefab regions, transfer sections and objects, then complete pending waypoint and object placement."
+    },
+    {
+      "name": "ReadStandalonePrefabObjectPayload_4D0410",
+      "address": "0x004D0410",
+      "size": 19,
+      "sha256": "99a9f7f3fd061603a537267c859c207e359851f1846e90fc1fc8d67c5deff2f0",
+      "purpose": "Passes the standalone prefab rectangle to the new object's transfer callback."
     },
     {
       "name": "placeStandaloneMapgenPrefabObject_4D042A",
@@ -44582,11 +44631,18 @@
       "purpose": "the exact four NOP bytes separating the fixed RNG seed wrapper at 004F3E20 from inventory transfer at 004F3E30"
     },
     {
-      "name": "nox_xxx_xfer_4F3E30",
+      "name": "ReadAndAttachMapInventoryObjects_4F3E30",
       "address": "0x004F3E30",
       "size": 287,
       "sha256": "60625f0c7189fdd6aaae7204a2df3ab683c20c3875835872cf69da88fdd78bd2",
-      "purpose": "read and attach a counted sequence of recursively serialized inventory objects using name or object-TOC type lookup"
+      "purpose": "Reads counted inventory item records by type name or map type code and prepends each transferred item to its owner."
+    },
+    {
+      "name": "ReadNestedInventoryItemPayload_4F3EE5",
+      "address": "0x004F3EE5",
+      "size": 15,
+      "sha256": "30da5e80eda3c91dea7883ac89fc9cc44f79099d2b9d1c08779f5d8b483287a9",
+      "purpose": "Transfers a child item's data before linking it into the owner's inventory."
     },
     {
       "name": "nox_xxx_xfer_4F3E30_padding",
@@ -45023,11 +45079,18 @@
       "purpose": "serialize or deserialize the PE32 ToxicCloud object contract, including its four-byte duration and optional inventory"
     },
     {
-      "name": "nox_xxx_XFerMonsterGen_4F7130",
+      "name": "TransferMonsterGeneratorMapObject_4F7130",
       "address": "0x004F7130",
       "size": 917,
       "sha256": "860acd7ca9191f27e8141b4df751aac2a8a5d17d07fd3ec7489539fb84669ba9",
-      "purpose": "serialize or deserialize the complete PE32 MonsterGenerator object contract, including three four-slot prototype groups, four script handlers, normal and Quest spawn selectors, counters, frame state, and optional inventory"
+      "purpose": "Transfers a MonsterGenerator record, its spawn settings, scripts, templates and optional inventory."
+    },
+    {
+      "name": "ReadMonsterGeneratorTemplatePayload_4F73D8",
+      "address": "0x004F73D8",
+      "size": 20,
+      "sha256": "c71ec0e0091ed231e4b565618e4f6194299a20c26f797625c7f7b7258ee0930a",
+      "purpose": "Transfers the reconstructed generator template with no map context before storing its slot."
     },
     {
       "name": "nox_xxx_XFerMonsterGen_4F7130_padding",
@@ -49103,11 +49166,18 @@
       "purpose": "the thirteen NOP bytes before mapgenSaveMap at 00503830"
     },
     {
-      "name": "nox_xxx_mapgenSaveMap_503830_before_place_call",
+      "name": "ReadAreaMapPrefabBeforeObjectPlacement_503830",
       "address": "0x00503830",
       "size": 668,
       "sha256": "21df660d75b7081002d358007c4fb991c742190accaf390b7b537685aaf76fa9",
-      "purpose": "mapgenSaveMap selection, AreaMap record parsing, section dispatch, and object decode before the separately sealed place-object call at 00503ACC"
+      "purpose": "Reads the selected AreaMap record and dispatches named sections and object transfers up to the placement call."
+    },
+    {
+      "name": "ReadAreaMapObjectWithRegion_503AB2",
+      "address": "0x00503AB2",
+      "size": 19,
+      "sha256": "3cf0131b180d98dfc7baffb91b862f6f0baac7c8a64b5173dde1a62168a5d63b",
+      "purpose": "Transfers the new AreaMap object with the rectangle later used for placement."
     },
     {
       "name": "nox_xxx_servMapLoadPlaceObj_4F3F50_call_503ACC",
@@ -49423,6 +49493,13 @@
       "size": 665,
       "sha256": "ba45639f1d20f090a748209edb4779d209e798ba836853e8a13aafa193131d12",
       "purpose": "Original map section transfer callback registered as ObjectData in the row at 00598290."
+    },
+    {
+      "name": "ReadObjectDataRecordWithOptionalRegion_504F00",
+      "address": "0x00504F00",
+      "size": 31,
+      "sha256": "181338c7817ea4c5c46622fd6c5eb18c4effcfcb325ac2eccdec0fa18520bd81",
+      "purpose": "Passes the local rectangle when a region was supplied and a null context otherwise."
     },
     {
       "name": "nox_xxx_servMapLoadPlaceObj_4F3F50_call_504F37",
@@ -56953,6 +57030,13 @@
       "sha256": "a3939d29114c86320ae999d21c6bf4ebe4de6558ab8f1bf90eae7fa3f68322de",
       "purpose": "Writes the object record and, when required, the records for its inventory contents.",
       "direct_call_site": "0x004F7310"
+    },
+    {
+      "name": "WriteMapObjectPayloadBeforeInventory_51DFC8",
+      "address": "0x0051DFC8",
+      "size": 18,
+      "sha256": "a437fe6b849539936a33891c5d11d76247ef3dd893412297e7a97a1e85938a35",
+      "purpose": "Invokes the object's transfer callback inside the section and stops if it returns zero."
     },
     {
       "name": "nox_xxx_mapSaveMap_51E010",

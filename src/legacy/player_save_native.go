@@ -537,11 +537,11 @@ func playerInventoryWriteNative41AC30(cf *cryptfile.CryptFile, unit *server.Obje
 		return err
 	}
 	present := !(noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeQuest))
-	if err := cf.WriteU8(byte(bool2int(present))); err != nil || !present {
-		if err == nil {
-			playerInventoryNotifyLoaded41AC30(pl.PlayerInd)
-		}
+	if err := cf.WriteU8(byte(bool2int(present))); err != nil {
 		return err
+	}
+	if !present {
+		return finishPlayerInventoryWrite_41B34E(unit, ud)
 	}
 	if !noxflags.HasGame(noxflags.GameModeCoop) && !noxflags.HasGame(noxflags.GameModeQuest) {
 		return fmt.Errorf("inventory section requires cooperative or quest mode")
@@ -621,10 +621,20 @@ func playerInventoryWriteNative41AC30(cf *cryptfile.CryptFile, unit *server.Obje
 	if err := cf.WriteU8(byte(ud.ActiveGlyphCount)); err != nil {
 		return err
 	}
-	if quest && GetServer().S().QuestInventoryLimits4F2C30(unit) == 0 {
+	return finishPlayerInventoryWrite_41B34E(unit, ud)
+}
+
+// Both the omitted and populated inventory sections finish at GAME.EXE
+// 0041B34E, which reads live game flags and the entry update's player link.
+func finishPlayerInventoryWrite_41B34E(unit *server.Object, entryUpdate *server.PlayerUpdateData) error {
+	if noxflags.HasGame(noxflags.GameModeQuest) && GetServer().S().QuestInventoryLimits4F2C30(unit) == 0 {
 		return fmt.Errorf("quest inventory exceeds GAME.EXE item limits")
 	}
-	playerInventoryNotifyLoaded41AC30(pl.PlayerInd)
+	player := entryUpdate.Player
+	if player == nil {
+		return fmt.Errorf("player update has no live Player link for inventory notification")
+	}
+	playerInventoryNotifyLoaded41AC30(player.PlayerInd)
 	return nil
 }
 

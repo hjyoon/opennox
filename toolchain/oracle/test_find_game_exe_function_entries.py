@@ -2441,6 +2441,54 @@ class ObjectCollisionDispatchTest(unittest.TestCase):
                     self.assertEqual(report["unresolved_indirect_sites"][finder["address"](site)], "call")
 
 
+class ObjectTransferDispatchTest(unittest.TestCase):
+    def test_classifies_only_verified_context_arguments(self):
+        start, table = 0x402000, 0x5C1000
+        plain = bytes.fromhex("6A 00 56 FF 96 C0 02 00 00")
+        region = bytes.fromhex("8D 4C 24 48 51 56 FF 96 C0 02 00 00")
+        plain_site, region_site = start + 3, start + len(plain) + 6
+        region_window = (start + len(plain), start + len(plain) + len(region), hashlib.sha256(region).hexdigest())
+        registration = struct.pack("<IIII", table + 16, start, 0, 0)
+        table_window = (table, table + len(registration), hashlib.sha256(registration).hexdigest())
+        registration_proof = (table, 1, (table_window,))
+        definitions = finder["EntrySearch"].report_object_transfer_dispatches.__globals__
+        cases = (
+            (plain, region, True, {plain_site: "null", region_site: "region_bounds"}),
+            (b"\x6a\x01" + plain[2:], region, True, {region_site: "region_bounds"}),
+            (plain, region[:3] + b"\x4c" + region[4:], True, {plain_site: "null"}),
+            (plain, region, False, {}),
+        )
+        for plain_code, region_code, verified_table, expected in cases:
+            with self.subTest(plain=plain_code.hex(), region=region_code.hex(), verified=verified_table):
+                code = plain_code + region_code + b"\xc3"
+                image = CodeImage(start, code)
+                data = registration + b"TransferFixture\0"
+                image.sections.append(finder["Section"](".rdata", table, len(data), len(image.data), False, len(data)))
+                image.data += data
+                record = {"name": "xfer table", "address": hex(table), "size": len(registration),
+                          "sha256": hashlib.sha256(registration).hexdigest()}
+                if verified_table:
+                    record["callback_table_stride"] = 8
+                manifest = {
+                    "functions": [{"name": "fixture", "address": hex(start), "size": len(code),
+                                   "sha256": hashlib.sha256(code).hexdigest()}],
+                    "data": [record],
+                }
+                with patch.dict(definitions, {
+                    "OBJECT_TRANSFER_REGISTRATION": registration_proof,
+                    "OBJECT_TRANSFER_NULL_PUSH_CALLS": (plain_site,),
+                    "OBJECT_TRANSFER_CONTEXT_WINDOWS": {region_site: ("region_bounds", region_window)},
+                }):
+                    report = finder["EntrySearch"](image, manifest).report()
+                dispatch = report["object_transfer_dispatches"]
+                self.assertEqual(dispatch.get("context_by_call", {}),
+                                 {finder["address"](site): context for site, context in expected.items()})
+                if verified_table:
+                    self.assertEqual(dispatch["registered_targets"], [finder["address"](start)])
+                for site in (plain_site, region_site):
+                    self.assertEqual(report["unresolved_indirect_sites"][finder["address"](site)], "call")
+
+
 class WestwoodEventSinkTableTest(unittest.TestCase):
     start = 0x402000
     table = 0x584000

@@ -664,6 +664,22 @@ OBJECT_COLLISION_DEATH_REGISTER_CALLS = {
         0x53B924: (0x53B910, 0x53B933, "10bd553df30da37b4f19124bb585b05f0f73b78dba8503ee5fa8a8d05ccb9bf0"),
     },
 }
+# The THNG transfer parser installs a table entry in the object type. Object
+# creation copies that pointer to the live object at +0x2C0.
+OBJECT_TRANSFER_REGISTRATION = (0x5C8B48, 28, (
+    (0x4E3627, 0x4E3633, "918a2481633a30f6425a784742313d3c2aedbc1e9a05e4d817a81306c3987501"),
+    (0x5360A0, 0x53612E, "f7a4f9b388d5485a6826c5f4feab226a9fa64e5bce9450e279258ba01c786969"),
+    (0x5C8B48, 0x5C8C30, "216ebd8273a45927a9cf1733172f8ef413e8a983e71292a1d02cfe2a3c27d242"),
+))
+OBJECT_TRANSFER_NULL_PUSH_CALLS = (0x41AE87, 0x41AF3B, 0x41B0FA, 0x4CFD7E, 0x4F73DB, 0x51DFCB)
+# Nested inventory pushes a zeroed register. The two prefab callers pass a
+# rectangle, and ObjectData passes its rectangle only when a region is present.
+OBJECT_TRANSFER_CONTEXT_WINDOWS = {
+    0x4F3EE7: ("null", (0x4F3E30, 0x4F3F4F, "60625f0c7189fdd6aaae7204a2df3ab683c20c3875835872cf69da88fdd78bd2")),
+    0x4D0416: ("region_bounds", (0x4D0410, 0x4D0423, "99a9f7f3fd061603a537267c859c207e359851f1846e90fc1fc8d67c5deff2f0")),
+    0x503AB8: ("region_bounds", (0x503AB2, 0x503AC5, "3cf0131b180d98dfc7baffb91b862f6f0baac7c8a64b5173dde1a62168a5d63b")),
+    0x504F12: ("optional_region_bounds", (0x504F00, 0x504F1F, "181338c7817ea4c5c46622fd6c5eb18c4effcfcb325ac2eccdec0fa18520bd81")),
+}
 # Each verified routine branches to the end of an unrolled pixel loop minus
 # the byte length of the operations for (clipped row width & 31) pixels.
 # Jump address: (zero-remainder address, bytes per pixel operation).
@@ -2999,6 +3015,30 @@ class EntrySearch:
             report[kind] = entry
         return report
 
+    def report_object_transfer_dispatches(self):
+        offset = 0x2C0
+        table, rows, windows = OBJECT_TRANSFER_REGISTRATION
+        if (self.indexed_callback_fields.get(table + 4) != (table, 8, rows) or
+                not self.matches_code_windows(windows)):
+            return {}
+        contexts = {
+            site: "null" for site in OBJECT_TRANSFER_NULL_PUSH_CALLS
+            if self.calls_object_field(site, offset) and self.decoded_instructions.get(site - 3) == 2
+            and self.image.read(site - 3, 2) == b"\x6a\x00"
+        }
+        contexts.update({
+            site: context for site, (context, window) in OBJECT_TRANSFER_CONTEXT_WINDOWS.items()
+            if self.calls_object_field(site, offset) and self.matches_code_windows((window,))
+        })
+        registry = self.image.read(table, rows * 8)
+        return {
+            "object_field_offset": offset,
+            "arguments": ["object", "context"],
+            "registration_table": address(table),
+            "registered_targets": sorted({address(target) for _, target in struct.iter_unpack("<II", registry) if target}),
+            "context_by_call": {address(site): context for site, context in sorted(contexts.items())},
+        }
+
     def report(self):
         for start, end in self.code:
             self.walk(start, end)
@@ -3108,6 +3148,7 @@ class EntrySearch:
             "display_directdraw_methods": display_directdraw_methods,
             "object_damage_dispatches": self.report_object_damage_dispatches(),
             "object_collision_death_dispatches": self.report_object_collision_death_dispatches(),
+            "object_transfer_dispatches": self.report_object_transfer_dispatches(),
             **{
                 f"{kind}_call_targets": {
                     address(site): [address(target) for target in targets]
@@ -3221,6 +3262,7 @@ def main():
           f"{sum(len(kind['calls']) for kind in report['object_damage_dispatches'].values())}")
     print(f"Object collision and death dispatches: "
           f"{sum(len(kind['calls']) for kind in report['object_collision_death_dispatches'].values())}")
+    print(f"Object transfer dispatches: {len(report['object_transfer_dispatches'].get('context_by_call', ()))}")
     print(f"Raster calls with verified stack targets: {len(report['raster_stack_call_targets'])}")
     print(f"Important sends with verified stack targets: {len(report['important_send_stack_call_targets'])}")
     print(f"Floor stamp dispatches with verified targets: {len(report['floor_draw_register_call_targets']) + len(report['floor_copy_stack_call_targets'])}")

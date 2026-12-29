@@ -12,9 +12,9 @@ type WaveOverride struct {
 	FormatFlags uint32
 }
 
-// ReadWaveOverride_486C60 leaves the file at the sample data, using the
+// ReadWaveOverride_486C5E leaves the file at the sample data, using the
 // original bank reader's chunk lengths and block-alignment fields.
-func ReadWaveOverride_486C60(wav io.ReadSeeker) (WaveOverride, bool) {
+func ReadWaveOverride_486C5E(wav io.ReadSeeker) (WaveOverride, bool) {
 	var header [12]byte
 	if _, err := io.ReadFull(wav, header[:]); err != nil || string(header[:4]) != "RIFF" || string(header[8:]) != "WAVE" {
 		return WaveOverride{}, false

@@ -34,7 +34,7 @@ const (
 	mapgenPreviousScriptPathOffset_97CBC0 = 0x97CBC0 - 0x973F18
 	mapgenMergedScriptPathOffset_97D3C0   = 0x97D3C0 - 0x973F18
 
-	mapgenPlacedScriptCountOffset_97CB40  = 0x97CB40 - 0x973F18 // 00503E11 increments it before script qualification.
+	mapgenPlacedScriptCountOffset_97CB40  = 0x97CB40 - 0x973F18 // 00503E1E stores the incremented count before script qualification.
 	mapgenScriptMergeStartedOffset_75ADF0 = 0x75ADF0 - 0x5D4594 // 00503E41 selects the merge path after the first script.
 
 	mapgenPreviousScriptSuffix_5B73B4 = "\\oldObj.obj"

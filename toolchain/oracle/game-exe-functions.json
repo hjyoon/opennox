@@ -20304,6 +20304,13 @@
       "direct_call_site": "0x004BD4AA"
     },
     {
+      "name": "ReadWaveOverride_486C5E",
+      "address": "0x00486C5E",
+      "size": 274,
+      "sha256": "90e12cb5b6dfd7fa9db2bd72fd038ccd310b37c61b476db26fad003b588de035",
+      "purpose": "Validates the RIFF/WAVE header, reads fmt and data chunks using their declared lengths, and stores the override's payload position, byte count, rate and PCM flags."
+    },
+    {
       "name": "ReadAudioBankSampleBytes_486DB0",
       "address": "0x00486DB0",
       "size": 78,
@@ -51057,6 +51064,13 @@
       "size": 897,
       "sha256": "e8c4daa5620c3f4eb82068b5e0b26a863c9d91147658962ad95a0c0be241ce88",
       "purpose": "generated-map coordinate, tile, wall and object placement, pending script-ID clearing, and completion bookkeeping"
+    },
+    {
+      "name": "FinishPlacedMapgenScript_503E0F",
+      "address": "0x00503E0F",
+      "size": 139,
+      "sha256": "4aad7c57ff45744ad2ad16ca678fbf4208dcb89b23f46cc4550c6ecf61d69d22",
+      "purpose": "Increments the placed-script count, qualifies callback IDs and rewrites coordinates, then renames the first script or merges later scripts into it."
     },
     {
       "name": "placeGeneratedMapRegion_503B30_padding_503EB1",
@@ -114198,6 +114212,14 @@
         "0x00504CAA"
       ],
       "purpose": "Reads the next prefab merge record after copying or skipping the preceding payload."
+    },
+    {
+      "name": "AdvanceMapgenPlacementOrdinal_503E9A",
+      "address": "0x00503E9A",
+      "sites": [
+        "0x00503E68"
+      ],
+      "purpose": "Advances the placement ordinal and returns success using the existing placement frame."
     }
   ],
   "allow_overlapping_ranges": true

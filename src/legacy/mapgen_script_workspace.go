@@ -71,12 +71,12 @@ type mapgenPlaceScriptOps503B30 struct {
 }
 
 func mapgenFinishScriptPayload503B30(delta [2]int32, ops mapgenPlaceScriptOps503B30) {
-	finishPlacedMapgenScript_503E11(delta, legacyMapgenScriptPaths, int32(legacyWords.mapgenPlacementOrdinal_97CB44),
+	finishPlacedMapgenScript_503E0F(delta, legacyMapgenScriptPaths, int32(legacyWords.mapgenPlacementOrdinal_97CB44),
 		memmap.PtrUint32(0x973F18, mapgenPlacedScriptCountOffset_97CB40),
 		memmap.PtrUint32(0x5D4594, mapgenScriptMergeStartedOffset_75ADF0), ops)
 }
 
-func finishPlacedMapgenScript_503E11(delta [2]int32, paths func() mapgenScriptPaths, ordinal int32, count, mergeStarted *uint32, ops mapgenPlaceScriptOps503B30) {
+func finishPlacedMapgenScript_503E0F(delta [2]int32, paths func() mapgenScriptPaths, ordinal int32, count, mergeStarted *uint32, ops mapgenPlaceScriptOps503B30) {
 	*count++
 	ops.qualify(ordinal, delta[0], delta[1])
 	ops.rewrite(paths().current, delta)
@@ -133,7 +133,7 @@ func mapgenFinishScriptPayloadInWorld_503B30(delta [2]int32, world *server.Serve
 		return
 	}
 	qualify := func(ordinal, x, y int32) { scriptCallbackQualifyInWorld_542BF0(ordinal, x, y, world) }
-	finishPlacedMapgenScript_503E11(delta, func() mapgenScriptPaths { return paths }, int32(script.PlacementOrdinal),
+	finishPlacedMapgenScript_503E0F(delta, func() mapgenScriptPaths { return paths }, int32(script.PlacementOrdinal),
 		&script.PlacedCount, &script.MergeStarted, mapgenPlaceScriptOps503B30{
 			qualify: qualify,
 			rewrite: func(current string, offset [2]int32) bool {

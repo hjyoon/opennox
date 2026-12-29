@@ -93,7 +93,7 @@ func selectAudioBankEntry_486B60(bankPtr unsafe.Pointer, index int32) int32 {
 	}
 	wav := binfile.NewFile(f)
 	bank.overrideFile = legacy.NewFileHandle(wav)
-	format, ok := sound.ReadWaveOverride_486C60(wav)
+	format, ok := sound.ReadWaveOverride_486C5E(wav)
 	if !ok {
 		legacy.Nox_fs_close(bank.overrideFile)
 		bank.overrideFile = nil

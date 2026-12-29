@@ -130,6 +130,9 @@ func sub_4106A0(gridY32 int32) unsafe.Pointer {
 	return GetServer().S().Walls.IndexByY(gridY).C()
 }
 
+// nox_server_wallNextByY_4106B0 preserves the legacy C entry for the row link
+// at Wall +0x18 in PE32. The stock 004106B0 is inside the row-head lookup.
+//
 //export nox_server_wallNextByY_4106B0
 func nox_server_wallNextByY_4106B0(wallPtr unsafe.Pointer) unsafe.Pointer {
 	if wallPtr == nil {

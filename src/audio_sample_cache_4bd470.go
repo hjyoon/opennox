@@ -41,7 +41,7 @@ func (bank *nativeAudioBank) openWaveOverride_486B60(entry *nativeAudioBankEntry
 	if err != nil {
 		return nil, sound.WaveOverride{}
 	}
-	info, ok := sound.ReadWaveOverride_486C60(file)
+	info, ok := sound.ReadWaveOverride_486C5E(file)
 	if !ok {
 		_ = file.Close()
 		return nil, sound.WaveOverride{}

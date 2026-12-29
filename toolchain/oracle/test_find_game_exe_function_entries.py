@@ -3150,6 +3150,31 @@ class SectionTransferDispatchTest(unittest.TestCase):
                 self.assertEqual(fmt(call) in report["unresolved_indirect_contexts"], expected)
 
 
+class PresentationDispatchTest(unittest.TestCase):
+    def test_reports_the_record_field_only_from_the_verified_fade_slot(self):
+        base = 0x404000
+        fmt = finder["address"]
+        for displacement, verified, expected in ((0x14, True, True), (0x18, True, False), (0x14, False, False)):
+            with self.subTest(displacement=displacement, verified=verified):
+                # EDI points at the countdown, four bytes into the fade slot.
+                code = b"\xff\x57" + bytes([displacement]) + b"\xc3"
+                digest = hashlib.sha256(code).hexdigest()
+                manifest = {"data": [], "functions": [{
+                    "name": "fade_slot", "address": fmt(base), "size": len(code), "sha256": digest,
+                }]}
+                window = (base, base + len(code), digest if verified else "0" * 64)
+                search = finder["EntrySearch"](CodeImage(base, code), manifest)
+                with patch.dict(search.report.__globals__, {
+                    "PRESENTATION_RECORD_CALLBACK_WINDOWS": {
+                        window: ((base, None, finder["X86_REG_EDI"], 0x14, 0x18, "draw_fade_slot"),),
+                    },
+                }):
+                    report = search.report()
+                records = {fmt(base): {"callback": "draw_fade_slot", "callback_field_offset": 0x18}}
+                self.assertEqual(report["presentation_dispatches"], records if expected else {})
+                self.assertEqual(fmt(base) in report["unresolved_indirect_contexts"], expected)
+
+
 class ForwardedCallbackDispatchTest(unittest.TestCase):
     def test_callback_argument_must_match_the_decoded_frame_slot(self):
         base = 0x402000

@@ -9805,11 +9805,25 @@
       "purpose": "Clears the shared focus-loss word before dispatching registered gain callbacks and ignores duplicate gain notifications."
     },
     {
+      "name": "CallWindowFocusGainHandler_42ED52",
+      "address": "0x0042ED52",
+      "size": 3,
+      "sha256": "e70595db4065d7df19722012c42db1632a8732a611ed297e3567345d7c96d636",
+      "purpose": "Uses the 20-byte focus-gain record at the current array index and passes its stored DWORD argument."
+    },
+    {
       "name": "dispatchWindowFocusLoss_42ED70",
       "address": "0x0042ED70",
       "size": 78,
       "sha256": "272483d673d6a6fc5365db89c8dd1aa9444386321f1363f2940277cf9f87e9d0",
       "purpose": "Dispatches registered loss callbacks before setting the shared focus-loss word and ignores duplicate loss notifications."
+    },
+    {
+      "name": "CallWindowFocusLossHandler_42ED9E",
+      "address": "0x0042ED9E",
+      "size": 3,
+      "sha256": "e70595db4065d7df19722012c42db1632a8732a611ed297e3567345d7c96d636",
+      "purpose": "Uses the 20-byte focus-loss record and passes its argument before the dispatcher marks the window unfocused."
     },
     {
       "name": "freeVideoBag_42F4D0",
@@ -14361,6 +14375,20 @@
       "purpose": "Walks the four fade slots at 0069F418 with flags and layer mask, draws before decrementing, and invokes a completed fade callback after clearing its active flags. PE32 file offset 0x04D9F0."
     },
     {
+      "name": "DrawActiveFadeSlot_44DA28",
+      "address": "0x0044DA28",
+      "size": 3,
+      "sha256": "f6d29baa21ea9ad6d072410fcdfd885d2b69dca512912eb92a29b39493c4fffb",
+      "purpose": "Calls the registered draw routine at slot offset 0x18 with the entire fade slot before reading the frame countdown."
+    },
+    {
+      "name": "CompleteElapsedFadeSlot_44DA4F",
+      "address": "0x0044DA4F",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the completion routine from slot offset 0x14 after clearing the nonretained fade's active and layer flags."
+    },
+    {
       "name": "scheduleBlackScreenFill_44DA60",
       "address": "0x0044DA60",
       "size": 77,
@@ -14373,6 +14401,13 @@
       "size": 116,
       "sha256": "a41181071df60ca9054a457060b80746c38d6ca3b50f3a798b4f5b92d3bd7a8a",
       "purpose": "Completes immediately if world drawing is already suppressed. Otherwise replaces the incoming fade and divides FF0000 by the duration for its signed 16.16 step. PE32 file offset 0x04DAB0."
+    },
+    {
+      "name": "CompleteFadeInWhenWorldDrawIsSuppressed_44DAC7",
+      "address": "0x0044DAC7",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Immediately calls the completion function supplied as the third argument if world drawing is already suppressed with value 1."
     },
     {
       "name": "FadeOutScreen_44DB30",
@@ -14488,6 +14523,13 @@
       "sha256": "cb7b5a7d0d32d62353a02bf34200557aa863203f2a091c49ce92faed07c563a3",
       "purpose": "Clears matching active fade slots before running their completion callbacks.",
       "direct_call_site": "0x0044DAD2"
+    },
+    {
+      "name": "CompleteStoppedFadeSlot_44DFBB",
+      "address": "0x0044DFBB",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the selected fade's completion function after clearing that slot's active bit."
     },
     {
       "name": "FindActiveScreenFadeByDrawCallback_44DFD0",
@@ -26486,6 +26528,20 @@
       "purpose": "Opens the source PCX and applicable optional alpha and material masks, selects the tile or sprite encoder, and marks the image type with the separate-storage bit. PE32 file offset 0x07A960."
     },
     {
+      "name": "RestoreDirectoryAfterAuxFloorEncodeFailure_47AA77",
+      "address": "0x0047AA77",
+      "size": 2,
+      "sha256": "dbbb9d94ac78020db261961edf777d7c842eb70ae1a35a6301b9bf261c1d6e76",
+      "purpose": "Invokes SetCurrentDirectoryA with the original working directory after freeing an unsuccessful floor-image conversion."
+    },
+    {
+      "name": "RestoreDirectoryAfterAuxImageRead_47AD2D",
+      "address": "0x0047AD2D",
+      "size": 2,
+      "sha256": "dbbb9d94ac78020db261961edf777d7c842eb70ae1a35a6301b9bf261c1d6e76",
+      "purpose": "Invokes SetCurrentDirectoryA with the original working directory after closing the auxiliary PCX stream on the common return path."
+    },
+    {
       "name": "encodeAuxFloorTexture_47AD60",
       "address": "0x0047AD60",
       "size": 455,
@@ -26960,6 +27016,13 @@
       "size": 251,
       "sha256": "c269a3af024a4734a21358480021be9db8a7456692c7837acadcfde89232b139",
       "purpose": "Computes a visible span's world start and light-cell column. Refreshes the required ramps unless soft lighting is off, then calls the selected textured span renderer. PE32 file offset 0x082423."
+    },
+    {
+      "name": "RefreshFloorLightRampWithSelectedRenderer_4824B4",
+      "address": "0x004824B4",
+      "size": 6,
+      "sha256": "1b2510d5955b43efcb8963f433bf9db8a486840ad8a423e1bb26870ecf3ebe27",
+      "purpose": "Passes the grid sample coordinates to the floor-light ramp routine for the active renderer."
     },
     {
       "name": "visibleFloorRequiresTextures_482570",
@@ -33362,6 +33425,13 @@
       "purpose": "Adds the input tick offset at 32-bit width. Divides by delay plus one, using a signed remainder for looping and a signed terminal comparison for one-shot completion. Calls OnEnd before reading the terminal frame handle. PE32 file offset 0x0BE640."
     },
     {
+      "name": "CompleteOneShotImageAnimation_4BE6BE",
+      "address": "0x004BE6BE",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the animation's completion routine with the owning image reference before reading the last frame handle."
+    },
+    {
       "name": "drawCurrentImageAnimationFrame_4BE6D0",
       "address": "0x004BE6D0",
       "size": 58,
@@ -34641,6 +34711,20 @@
       "size": 47,
       "sha256": "2de5f337275738a27f51d629232ba252d3d0107823006a9f424d9763562ffcdc",
       "purpose": "Dispatches the circle to the active alpha or opaque rasterizer. PE32 file offset 0x0B0B90."
+    },
+    {
+      "name": "DrawCircleWithSelectedBlendRoutine_4B0BAB",
+      "address": "0x004B0BAB",
+      "size": 6,
+      "sha256": "1e82c9bc2a18af994fbd8794cde9ce2b18a37adc3963b75ccbf6060e48959c48",
+      "purpose": "Passes the center and radius to the alpha-blended circle routine selected for the active pixel format."
+    },
+    {
+      "name": "DrawCircleWithSelectedOpaqueRoutine_4B0BB5",
+      "address": "0x004B0BB5",
+      "size": 6,
+      "sha256": "a4ba09316f3abd1d7fc2778d1f560e10cbf0b55b80d8662de9b2f83152eee096",
+      "purpose": "Passes the center and radius to the opaque circle routine selected for the active pixel format."
     },
     {
       "name": "drawAlphaCircleRGB555_4B2480",
@@ -73195,6 +73279,13 @@
       "purpose": "Selects the wall sprite and visible spans, samples flat or gradient lighting, draws with the configured wall mode and updates exploration. Includes the light direction jump table at 004745BC. PE32 file offset 0x073C10."
     },
     {
+      "name": "DrawWallWithSelectedRasterizer_47441D",
+      "address": "0x0047441D",
+      "size": 6,
+      "sha256": "8e0cb3581150bea17b711a8123e36d5a614fc5d4cfc0bf45b4646772c839e67c",
+      "purpose": "Sends the wall sprite and clipping and light arguments to the rasterizer selected for the active display format."
+    },
+    {
       "name": "shadeWallSpanMMX_480700",
       "address": "0x00480700",
       "size": 347,
@@ -80861,6 +80952,13 @@
       "direct_call_site": "0x0043E795"
     },
     {
+      "name": "DeliverScheduledFramebufferSamples_46D936",
+      "address": "0x0046D936",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the routine installed by the capture configuration with its saved context after sampling the requested pixels."
+    },
+    {
       "name": "VQAMFCRangeNeedsAdditionalSlot_55EC10",
       "address": "0x0055EC10",
       "size": 207,
@@ -82684,11 +82782,25 @@
       "purpose": "Draws the cursor's run-encoded sprite to a packed 16-bit surface."
     },
     {
+      "name": "DrawPackedCursorColorRun_48C2E1",
+      "address": "0x0048C2E1",
+      "size": 4,
+      "sha256": "73242b5a206d64ee3d0f468348ad5e44fd768a92fdb56bbb92fb56852f2655a0",
+      "purpose": "Calls the selected RGB555 copy or tint routine for a color run using the current source, destination and pixel count."
+    },
+    {
       "name": "DrawIndexedCursorSpriteRuns_48C320",
       "address": "0x0048C320",
       "size": 256,
       "sha256": "849eca6bb0e6695cd715874146504fc6f72099c458c6a810ea6faddace293c5f",
       "purpose": "Draws the cursor's run-encoded sprite to an indexed 8-bit surface."
+    },
+    {
+      "name": "DrawIndexedCursorColorRun_48C3F3",
+      "address": "0x0048C3F3",
+      "size": 4,
+      "sha256": "73242b5a206d64ee3d0f468348ad5e44fd768a92fdb56bbb92fb56852f2655a0",
+      "purpose": "Calls the selected indexed-color copy routine for a color run using the current source, destination and pixel count."
     },
     {
       "name": "FillIndexedRectangle_49D1E0",
@@ -87504,6 +87616,13 @@
       "sha256": "adf5f4f166b8e6b796ebc39b4b01cbeadf1229858ada71a15ace87aec3e0ba64",
       "purpose": "Complete world draw routine, including viewport setup, sight polygon, lights, floor and queued world layers.",
       "direct_call_site": "0x00436350"
+    },
+    {
+      "name": "RefreshWorldLightsWithSelectedRenderer_475A61",
+      "address": "0x00475A61",
+      "size": 6,
+      "sha256": "dea6c6c589cfb4376a0178220ea812db3694445ca1b7f14ee1ace53f32a24829",
+      "purpose": "Passes the viewport to the light-grid routine selected by the current wall renderer."
     },
     {
       "name": "SampleParticlePointNearOrigin_48C650",

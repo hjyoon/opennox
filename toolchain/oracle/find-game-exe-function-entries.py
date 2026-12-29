@@ -11,7 +11,7 @@ from pathlib import Path
 import struct
 
 from capstone import Cs, CS_AC_WRITE, CS_ARCH_X86, CS_MODE_32, CS_GRP_CALL, CS_GRP_JUMP, CS_GRP_RET
-from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_EAX, X86_REG_EBP, X86_REG_ECX, X86_REG_ESI, X86_REG_ESP
+from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_EAX, X86_REG_EBP, X86_REG_ECX, X86_REG_EDI, X86_REG_ESI, X86_REG_ESP
 
 # Zero-based cdecl callback arguments for window loaders and setters.
 WINDOW_CALLBACK_ARGUMENTS = {
@@ -1039,6 +1039,9 @@ SPRITE_PIXEL_READER_REFERENCES = (
 BITMAP_GLYPH_DRAW_SLOT = 0x69BAD4
 BITMAP_GLYPH_SELECTOR = (0x43F1C0, 0x43F1E8, "e5ab08742d4f27f51729a76dbfd9632479a87cb9280c8fa192c94a1c4f96ca8d")
 RECTANGLE_RENDERER_SELECTOR = (0x49CB50, 0x49CC52, "bfc42bbd4b07514d50a233b52e64c34741fc231cfff7e5eeed6091c2cbe175e5")
+WALL_RENDERER_SELECTOR = (0x430CC0, 0x430D3E, "22c7e7aefd036ec7fedeecc00c93b36580a08fdd11386ea6e281bf1d7562130e")
+CIRCLE_RENDERER_SELECTOR = (0x4B0B30, 0x4B0B71, "3e6bd54ce3daa5099f57f04d2c3b05c23ac5bfafba7309d1a520f7454a597107")
+CURSOR_RENDERER_SELECTOR = (0x48B1F0, 0x48B342, "81441b797125355412e0294a5e5d10c399e4cd9bf1a296eb921fbcb6e586357d")
 REVIEWED_RECTANGLE_SLOT_STORES = {
     0x7131F0: {0x49CB7D: 0x49D540, 0x49CBC4: 0x49D370},  # Half-opacity blend is packed-only.
     0x7131F4: {0x49CBA5: 0x49E060, 0x49CBEC: 0x49E060, 0x49CC38: 0x49DD60},
@@ -1062,6 +1065,13 @@ REVIEWED_RENDERER_SELECTOR_REFERENCES = {
     0x713204: (RECTANGLE_RENDERER_SELECTOR, (0x49CB88, 0x49CBCF, 0x49CC12, 0x49CF7F, 0x49CFA1)),
     0x713208: (RECTANGLE_RENDERER_SELECTOR, (0x49CB9D, 0x49CBE4, 0x49CC30, 0x49D15F, 0x49D181)),
     0x71320C: (RECTANGLE_RENDERER_SELECTOR, (0x49CB8D, 0x49CBD4, 0x49CC1C, 0x49D01F, 0x49D041)),
+    0x975D2C: (WALL_RENDERER_SELECTOR, (0x430CEA, 0x430D9B, 0x47441F)),
+    0x975D30: (WALL_RENDERER_SELECTOR, (0x430CD6, 0x430D87, 0x475A63)),
+    0x975D40: (WALL_RENDERER_SELECTOR, (0x430CCC, 0x430D7D, 0x4824B6)),
+    0x714C64: (CIRCLE_RENDERER_SELECTOR, (0x4B0B49, 0x4B0B63, 0x4B0BAD)),
+    0x714C68: (CIRCLE_RENDERER_SELECTOR, (0x4B0B3F, 0x4B0B59, 0x4B0BB7)),
+    0x6F7C34: (CURSOR_RENDERER_SELECTOR, (0x48B2CA, 0x48B2E9, 0x48C26A, 0x48C38A)),
+    0x6F7C40: (CURSOR_RENDERER_SELECTOR, (0x48B2C0, 0x48B2E4, 0x48C274, 0x48C394)),
 }
 REVIEWED_RENDERER_WRITE_SLOTS = (
     0x5ACD3C, 0x5ACD40, 0x973F1C, 0x973F54, SPRITE_PIXEL_READER_SLOT,
@@ -1220,6 +1230,9 @@ PARTICLE_CALLBACK_WINDOWS = {
 # Frame depth is the distance from the source register to the return address.
 # For a register call, it applies at the target load, before forwarding values.
 FORWARDED_CALLBACK_WINDOWS = {
+    (0x44DAB0, 0x44DB24, "a41181071df60ca9054a457060b80746c38d6ca3b50f3a798b4f5b92d3bd7a8a"): (
+        (0x44DAC7, 0x44DABF, X86_REG_ESP, 4, 2, "complete_fade_in_while_world_draw_is_suppressed"),
+    ),
     (0x426F40, 0x426FEF, "60676e459132a671411c1c48537bca3f5904e3ecca2823dea184f26abd109ed4"): (
         (0x426FCE, None, X86_REG_ESP, 20, 3, "map_section_read_override"),
     ),
@@ -1252,6 +1265,47 @@ FORWARDED_CALLBACK_WINDOWS = {
     (0x56641D, 0x5664A9, "c38e4f763ca04033cae65eb55f9ef305c9c7af1cec7e720f6bfdcffaa62a5ff7"): (
         (0x56645A, None, X86_REG_EBP, 4, 4, "binary_search_middle_compare"),
         (0x566499, None, X86_REG_EBP, 4, 4, "binary_search_final_compare"),
+    ),
+}
+# The fade layer uses a pointer to the second word of each slot. Offsets
+# in the call operand are therefore four bytes below the record offsets.
+PRESENTATION_RECORD_CALLBACK_WINDOWS = {
+    (0x44D9F0, 0x44DA5C, "29a5d055d8c84a21e4b489ec70f7b9eb00074989b1dea5009bb53d9acca030bd"): (
+        (0x44DA28, None, X86_REG_EDI, 0x14, 0x18, "draw_fade_slot"),
+        (0x44DA4F, 0x44DA40, X86_REG_EDI, 0x10, 0x14, "complete_elapsed_fade"),
+    ),
+    (0x44DF90, 0x44DFCC, "cb7b5a7d0d32d62353a02bf34200557aa863203f2a091c49ce92faed07c563a3"): (
+        (0x44DFBB, 0x44DFAF, X86_REG_ESI, 0x14, 0x14, "complete_stopped_fade"),
+    ),
+    (0x4BE640, 0x4BE6CD, "239c3d9977c52e6ddbb8cf401f52eb7fc887543b4aee1c323a95e383c71248a7"): (
+        (0x4BE6BE, 0x4BE6B7, X86_REG_ESI, 0, 0, "complete_one_shot_image_animation"),
+    ),
+}
+# The original focus registrations push the callback immediately before the
+# kind, including the mouse path which sets a flag before the CALL.
+FOCUS_REGISTRATION = (0x42EBB0, 0x42ED1D, "930d3609e813793a021bb07c79af52bb8522273ae1c4f2d7eae141584884759a")
+FOCUS_REGISTRATION_KIND_PUSHES = {
+    0x41392E: 0x41392C, 0x413941: 0x41393F, 0x4301FC: 0x4301FA,
+    0x43E991: 0x43E98F, 0x43E9A4: 0x43E9A2, 0x47DA47: 0x47DA3B, 0x47DA5A: 0x47DA58,
+}
+FOCUS_DISPATCH_WINDOWS = {
+    (0x42ED20, 0x42ED68, "a53d0836597b487f30698312ea8ee470c28c3f1dd1b4323e24301d3d3de0e132"): (
+        0x42ED52, 0x68C73C, 0x68C744, 1, "window_focus_gain",
+    ),
+    (0x42ED70, 0x42EDBE, "272483d673d6a6fc5365db89c8dd1aa9444386321f1363f2940277cf9f87e9d0"): (
+        0x42ED9E, 0x68C740, 0x68C748, 2, "window_focus_loss",
+    ),
+}
+SCREENSHOT_CALLBACK_WINDOWS = (
+    (0x46D750, 0x46D826, "5190da4bacc2597fbe15944ac34eea2af9db3fdd2d5929a36729ef508edecfa0"),
+    (0x46D830, 0x46D945, "23ec366df5f40458b478cd574c6623d8ff50684cb6a27f70ebe5b11893271e03"),
+)
+CURSOR_RUN_DISPATCH_WINDOWS = {
+    (0x48C200, 0x48C317, "8332cdfda288553a749791cdd9dbf76c817d79c23a5e347fadcc0eab16a52991"): (
+        0x48C2E1, 0x48C278, (0x48B2C8, 0x48B2BE), "draw_packed_cursor_run",
+    ),
+    (0x48C320, 0x48C420, "849eca6bb0e6695cd715874146504fc6f72099c458c6a810ea6faddace293c5f"): (
+        0x48C3F3, 0x48C398, (0x48B2E8, 0x48B2E3), "draw_indexed_cursor_run",
     ),
 }
 # The initialized pointer is advanced by the row stride in the verified
@@ -1679,6 +1733,11 @@ REVIEWED_RENDERER_SLOT_STORES = {
     # Scaled or unscaled cursor blit and indexed or packed cursor draw.
     0x6F7BF0: {0x48B2F2: 0x48BA50, 0x48B300: 0x48B840},
     0x6F7C10: {0x48B2B4: 0x48C200, 0x48B2D9: 0x48C320},
+    0x6F7C34: {0x48B2C8: 0x48C4D0, 0x48B2E8: 0x48C420},
+    0x6F7C40: {0x48B2BE: 0x48C480, 0x48B2E3: 0x48C420},
+    # The active image mode selects the circle blend and plain routines.
+    0x714C64: {0x4B0B47: 0x4B2480, 0x4B0B61: 0x4B1A60},
+    0x714C68: {0x4B0B3D: 0x4B1380, 0x4B0B57: 0x4B0D30},
     # Palette and pixel packing modes.
     0x69A014: {0x4338EA: 0x435200, 0x433914: 0x4351C0, 0x43392A: 0x435180, 0x434CD1: 0x4351C0},
     0x975240: {0x4338F4: 0x435280, 0x43391E: 0x435280, 0x433934: 0x435240},
@@ -1723,7 +1782,11 @@ REVIEWED_RENDERER_SLOT_STORES = {
     },
     0x9756C8: {0x430D14: 0x4805A0, 0x430D33: 0x480860, 0x430E96: 0x480860, 0x430EB5: 0x4805A0},
     0x975398: {0x47FF0F: 0x480220, 0x48000B: 0x4801B0},
+    # Wall rasterization, world lights and tile-light ramp expansion.
+    0x975D2C: {0x430CE8: 0x480EF0, 0x430D99: 0x484B70},
+    0x975D30: {0x430CD4: 0x468F80, 0x430D85: 0x484E60},
     0x975D3C: {0x47FF05: 0x480250, 0x480001: 0x4801E0},
+    0x975D40: {0x430CCA: 0x4814F0, 0x430D7B: 0x481470},
     0x975D48: {0x430CDE: 0x469920, 0x430D8F: 0x485740},
     0x975D4C: {0x47FFE7: 0x480EB0, 0x4800D3: 0x4052E0},
 }
@@ -1750,6 +1813,10 @@ IAT_VOLATILE_REGISTERS = {"eax", "ecx", "edx"}
 # These routines keep imports across reviewed local calls and COM methods. Verify
 # the complete caller before allowing an unknown callee to preserve them.
 REGISTER_IMPORT_PRESERVATION_WINDOWS = {
+    # The auxiliary image loader keeps SetCurrentDirectoryA across the file
+    # and pixel-buffer calls used before restoring the caller's directory.
+    0x47A960: (0x47AD3F, "6fb3f385eef8971ac277701fb9824ec954c7271d89f79e08ac14476a67937cd3",
+               (0x47A9C9, 0x47A9E2, 0x47A9F3, 0x47AA24, 0x47AA4E, 0x47AA67, 0x47AAB0, 0x47AADA, 0x47AD1D)),
     # The CRT keeps the conversion or lock-release import across allocation,
     # locale-state updates, and the conversion itself.
     0x403D1A: (0x403E4C, "4572ca7054881ae343c5f699cd3a5d78d2df203194aec340686d6d2c52cbc04b",
@@ -4466,6 +4533,75 @@ class EntrySearch:
                     dispatches[address(site)] = {"callback": role, "callback_field_offset": field}
         return dict(sorted(dispatches.items()))
 
+    def report_focus_callback_dispatches(self):
+        if not self.matches_code_windows((FOCUS_REGISTRATION,)):
+            return {}
+        registrations = defaultdict(dict)
+        for call, kind_site in FOCUS_REGISTRATION_KIND_PUSHES.items():
+            callback_site = kind_site - 5
+            if not all(va in self.decoded_instructions for va in (call, kind_site, callback_site)):
+                continue
+            invoke, kind, callback = (self.instruction(va) for va in (call, kind_site, callback_site))
+            if (invoke.mnemonic != "call" or immediate(invoke) != FOCUS_REGISTRATION[0]
+                    or kind.mnemonic != "push" or callback.mnemonic != "push"):
+                continue
+            target = immediate(callback)
+            if callback_site in self.entries.get(target, {}).get("focus_callbacks", ()):
+                registrations[immediate(kind)][address(call)] = address(target)
+
+        dispatches = {}
+        for window, (site, array_slot, count_slot, kind, role) in FOCUS_DISPATCH_WINDOWS.items():
+            operand = self.indirect_call_source(site, None)
+            if operand is None or operand.type != X86_OP_MEM or operand.size != 4:
+                continue
+            mem = operand.mem
+            if ((mem.base, mem.index, mem.scale, mem.disp, mem.segment) != (X86_REG_ESI, X86_REG_EAX, 1, 0, 0)
+                    or not self.matches_code_windows((window,))):
+                continue
+            dispatches[address(site)] = {
+                "callback": role, "array_slot": address(array_slot), "count_slot": address(count_slot),
+                "record_size": 0x14, "argument_offset": 4, "registrations": registrations[kind],
+            }
+        return dispatches
+
+    def report_presentation_dispatches(self, renderer_installations):
+        dispatches = self.report_focus_callback_dispatches()
+        for window, sites in PRESENTATION_RECORD_CALLBACK_WINDOWS.items():
+            if not self.matches_code_windows((window,)):
+                continue
+            for site, load, base, displacement, field, role in sites:
+                source = self.indirect_call_source(site, load)
+                if source is not None and is_base_relative_word(source, base, displacement):
+                    dispatches[address(site)] = {"callback": role, "callback_field_offset": field}
+
+        callback_slot, context_slot = 0x6DCBAC, 0x6DCBA8
+        source = self.indirect_call_source(0x46D936, 0x46D926)
+        if (source is not None and absolute_memory_address(source) == callback_slot
+                and self.matches_code_windows(SCREENSHOT_CALLBACK_WINDOWS)
+                and self.matches_absolute_global_references(callback_slot, (0x46D811, 0x46D927))
+                and self.matches_absolute_global_references(context_slot, (0x46D817, 0x46D931))):
+            capture = {
+                "callback": "finish_framebuffer_sample", "callback_slot": address(callback_slot),
+                "argument_slot": address(context_slot), "installing_write": address(0x46D80F),
+            }
+            if 0x46DB65 in self.entries.get(0x46D950, {}).get("screenshot_capture_callbacks", ()):
+                capture["stock_target"] = address(0x46D950)
+            dispatches[address(0x46D936)] = capture
+
+        cursor_slots = [address(0x6F7C34), address(0x6F7C40)]
+        if all(slot in renderer_installations for slot in cursor_slots):
+            for window, (site, store, installations, role) in CURSOR_RUN_DISPATCH_WINDOWS.items():
+                source = self.indirect_call_source(site, None)
+                if (source is not None and is_base_relative_word(source, X86_REG_ESP, 0x14)
+                        and store in self.decoded_instructions and self.matches_code_windows((window,))):
+                    targets = {renderer_installations[slot]["stores"][address(write)]
+                               for slot, write in zip(cursor_slots, installations)}
+                    dispatches[address(site)] = {
+                        "callback": role, "stack_write": address(store), "renderer_slots": cursor_slots,
+                        "installed_targets": sorted(targets),
+                    }
+        return dict(sorted(dispatches.items()))
+
     def report_forwarded_callback_dispatches(self):
         dispatches = {}
         for window, sites in FORWARDED_CALLBACK_WINDOWS.items():
@@ -4847,6 +4983,7 @@ class EntrySearch:
             "drawable_render_dispatches": self.report_drawable_render_dispatches(),
             "drawable_update_dispatches": self.report_drawable_update_dispatches(),
             "particle_callback_dispatches": self.report_particle_callback_dispatches(),
+            "presentation_dispatches": self.report_presentation_dispatches(renderer_installations),
             "forwarded_callback_dispatches": self.report_forwarded_callback_dispatches(),
             "section_transfer_dispatches": self.report_section_transfer_dispatches(),
             "crt_runtime_dispatches": self.report_crt_runtime_dispatches(),
@@ -4890,6 +5027,7 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
         "menu_animation_dispatches", "window_and_dialog_callbacks",
         "modifier_parser_dispatches", "modifier_effect_dispatches",
         "drawable_render_dispatches", "drawable_update_dispatches", "particle_callback_dispatches",
+        "presentation_dispatches",
         "forwarded_callback_dispatches",
         "section_transfer_dispatches",
         "crt_runtime_dispatches",

@@ -77,13 +77,13 @@ func TestMapgenPrefabPlacementAgainstGameEXE(t *testing.T) {
 			if gotCorners != entry.Corners || gotBounds != entry.Bounds {
 				t.Errorf("corners %v, bounds %v; want %v, %v", gotCorners, gotBounds, entry.Corners, entry.Bounds)
 			}
-			delta := [2]int32{mapgenPlaceOffset(fixed.x, entry.Origin[0]), mapgenPlaceOffset(fixed.y, entry.Origin[1])}
+			delta := [2]int32{mapgenPlaceOffset_503CEC(fixed.x, entry.Origin[0]), mapgenPlaceOffset_503CEC(fixed.y, entry.Origin[1])}
 			if delta != entry.Delta {
 				t.Errorf("delta = %v, want %v", delta, entry.Delta)
 			}
 			wallSpan := [2]uint32{
-				math.Float32bits(mapgenWallSpan(entry.WallCells[0])),
-				math.Float32bits(mapgenWallSpan(entry.WallCells[1])),
+				math.Float32bits(mapgenWallSpan_503CB4(entry.WallCells[0])),
+				math.Float32bits(mapgenWallSpan_503CB4(entry.WallCells[1])),
 			}
 			if wallSpan != entry.WallSpan {
 				t.Errorf("wall span = %08x, want %08x", wallSpan, entry.WallSpan)
@@ -94,8 +94,8 @@ func TestMapgenPrefabPlacementAgainstGameEXE(t *testing.T) {
 	for _, entry := range cases.Offsets {
 		t.Run(entry.Name, func(t *testing.T) {
 			delta := [2]int32{
-				mapgenPlaceOffset(math.Float32frombits(entry.Fixed[0]), entry.Origin[0]),
-				mapgenPlaceOffset(math.Float32frombits(entry.Fixed[1]), entry.Origin[1]),
+				mapgenPlaceOffset_503CEC(math.Float32frombits(entry.Fixed[0]), entry.Origin[0]),
+				mapgenPlaceOffset_503CEC(math.Float32frombits(entry.Fixed[1]), entry.Origin[1]),
 			}
 			if delta != entry.Delta {
 				t.Errorf("delta = %v, want %v", delta, entry.Delta)

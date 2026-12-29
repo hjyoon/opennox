@@ -40,12 +40,12 @@ func nox_mapgenBuildPlaceBounds_503B30(at, fixedAt *C.nox_const_float2, recordRa
 
 //export nox_mapgenPlaceOffset_503B30
 func nox_mapgenPlaceOffset_503B30(coordinate C.float, origin C.int32_t) C.int32_t {
-	return C.int32_t(mapgenPlaceOffset(float32(coordinate), int32(origin)))
+	return C.int32_t(mapgenPlaceOffset_503CEC(float32(coordinate), int32(origin)))
 }
 
 //export nox_mapgenWallSpan_503B30
 func nox_mapgenWallSpan_503B30(count C.uint32_t) C.float {
-	return C.float(mapgenWallSpan(uint32(count)))
+	return C.float(mapgenWallSpan_503CB4(uint32(count)))
 }
 
 //export nox_mapgenFixCoordsNative_503B30

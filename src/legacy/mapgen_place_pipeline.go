@@ -123,12 +123,12 @@ func mapgenPlaceRuntimeGeometry503B30(at, fixed mapgenWorldPoint, fixCoords mapg
 	return mapgenPlaceGeometry503B30{
 		bounds: bounds,
 		delta: [2]int32{
-			mapgenPlaceOffset(fixed.x, west.X),
-			mapgenPlaceOffset(fixed.y, west.Y),
+			mapgenPlaceOffset_503CEC(fixed.x, west.X),
+			mapgenPlaceOffset_503CEC(fixed.y, west.Y),
 		},
 		wallOrigin: stagedMapWallOriginPE32{
 			grid:  wallOrigin,
-			world: [2]float32{mapgenWallSpan(wallOrigin[0]), mapgenWallSpan(wallOrigin[1])},
+			world: [2]float32{mapgenWallSpan_503CB4(wallOrigin[0]), mapgenWallSpan_503CB4(wallOrigin[1])},
 		},
 	}, true
 }

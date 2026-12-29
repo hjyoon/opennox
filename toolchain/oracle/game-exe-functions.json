@@ -51703,14 +51703,42 @@
       "purpose": "read a map-script name and callback flags, then advance past each function record using fixed-width argument metadata and an eight-way argument-kind dispatch"
     },
     {
-      "name": "nox_xxx_mapReset_5028E0",
+      "name": "ResetMapStaging_5028E0",
       "address": "0x005028E0",
       "size": 177,
       "sha256": "faf6fbdfcf62b524c97701caeeadd57cbdf3d2f309c791d819b3291230568f38",
       "purpose": "clear the map loader's scalar and list state, then lazily allocate two 2048-byte zeroed buffers"
     },
     {
-      "name": "nox_xxx_mapReset_5028E0_padding_502991",
+      "name": "InvalidateMapgenStagedArchiveIndices_5028E7",
+      "address": "0x005028E7",
+      "size": 10,
+      "sha256": "47768fc2a376d1f1fa817e35cb20503b7ca96eed4acb610d87433a2b58536168",
+      "purpose": "Marks the loaded archive index and staging load sentinel as invalid."
+    },
+    {
+      "name": "ClearMapgenStagingListHeads_5028FD",
+      "address": "0x005028FD",
+      "size": 66,
+      "sha256": "1511987fbb67af0e7d3dfaef0ca43b23d34acff110aee8d341cd333cb5098421",
+      "purpose": "Resets the placement status and the object, wall, floor, waypoint and group lists."
+    },
+    {
+      "name": "ClearMapgenStagingOriginAndCorners_50293F",
+      "address": "0x0050293F",
+      "size": 26,
+      "sha256": "50921d8dfd6a62e7a9ec9f91ae65c20c8c6cd073546cc64a9a47270dc50a10eb",
+      "purpose": "Zeros the source wall origin, its world-space span and the eight saved corner coordinates."
+    },
+    {
+      "name": "EnsureMapgenStagingPathBuffers_502959",
+      "address": "0x00502959",
+      "size": 56,
+      "sha256": "b39ca07317c1f072d7d7e8f6df02e471e231909c148ecd3625da4de2d39ed858",
+      "purpose": "Allocates either missing 2048-byte staging path buffer."
+    },
+    {
+      "name": "AlignAfterResetMapStaging_502991",
       "address": "0x00502991",
       "size": 15,
       "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
@@ -52060,6 +52088,181 @@
       "purpose": "generated-map coordinate, tile, wall and object placement, pending script-ID clearing, and completion bookkeeping"
     },
     {
+      "name": "CheckLoadedMapgenPlacementRecord_503B53",
+      "address": "0x00503B53",
+      "size": 29,
+      "sha256": "2a3a548b482a612ea5c18b8cc1472d9bdb53d609081356e8f3fdeac2bfab610d",
+      "purpose": "Compares the loaded archive with the selected entry and tests whether it needs to be loaded again."
+    },
+    {
+      "name": "ReloadMapgenPlacementRecord_503B70",
+      "address": "0x00503B70",
+      "size": 26,
+      "sha256": "d50114931d088d1965c8398cd248edf26d1f7e0f5a2039ae08de91d5a0b744f2",
+      "purpose": "Loads the selected archive entry and reads the selection again on success."
+    },
+    {
+      "name": "BuildMapgenPlacementCorners_503B8A",
+      "address": "0x00503B8A",
+      "size": 275,
+      "sha256": "c8e4ec8ce6f9cf414533ceb6d3202f86e46a0bf9a0fed8b73d8d278ba6225fea",
+      "purpose": "Truncates the transformed placement origin, constructs the three offset corners, and computes ordered bounds."
+    },
+    {
+      "name": "AddMapgenEastCornerExtents_503BB8",
+      "address": "0x00503BB8",
+      "size": 29,
+      "sha256": "b11f5f629ab0361be1a5e5a2face2691a2e7323d341a454dedd5477da1023d5f",
+      "purpose": "Adds both selected extents to the placement coordinates and rounds the sums to binary32 before transformation."
+    },
+    {
+      "name": "StoreMapgenEastPlacementCorner_503BD5",
+      "address": "0x00503BD5",
+      "size": 26,
+      "sha256": "73534303fffae4b126213e443648af9d85018bd48529a97c20138c6fd7fb621f",
+      "purpose": "Converts the transformed east corner to integer coordinates."
+    },
+    {
+      "name": "BuildMapgenNorthPlacementCorner_503BEF",
+      "address": "0x00503BEF",
+      "size": 48,
+      "sha256": "a802ea8de90f20eca3302d8579fb270a2607a48f87246d99cc013c46ece5bd44",
+      "purpose": "Rereads the selected archive width, adds it to X and transforms that point with the input Y."
+    },
+    {
+      "name": "StoreMapgenNorthPlacementCorner_503C1F",
+      "address": "0x00503C1F",
+      "size": 28,
+      "sha256": "7939cf5dd27ad20522d225687392b06e557df5c5fdcc8a3af6d5c2e4c4b1657e",
+      "purpose": "Converts the transformed north corner to integer coordinates."
+    },
+    {
+      "name": "BuildMapgenSouthPlacementCorner_503C3B",
+      "address": "0x00503C3B",
+      "size": 47,
+      "sha256": "0779a0d362e784366cd941fca905dbc6d6e0b9ed9587f98dae3c190784ec8e81",
+      "purpose": "Rereads the selected archive height, adds it to Y and transforms that point with the input X."
+    },
+    {
+      "name": "StoreMapgenSouthPlacementCorner_503C6A",
+      "address": "0x00503C6A",
+      "size": 22,
+      "sha256": "d9bcce14b1e5c771645a9705def44eee9e44da20e49bd3881a49a5efbccc55b8",
+      "purpose": "Converts the transformed south corner to integer coordinates."
+    },
+    {
+      "name": "OrderMapgenPlacementCornersAndBounds_503C80",
+      "address": "0x00503C80",
+      "size": 29,
+      "sha256": "392e7587c4f56b304b4c05bc8928b17c7d9984c35ba4c0c7804c00c68e1d7898",
+      "purpose": "Orders the four corners and uses their extrema to store the placement bounds."
+    },
+    {
+      "name": "ReadMapgenPlacementWallOrigin_503C9D",
+      "address": "0x00503C9D",
+      "size": 23,
+      "sha256": "8f49aa92da3c8b286a8ba6c583f64670936d81c25980e019df398a8a4154f83c",
+      "purpose": "Reads and publishes both source wall-grid origin coordinates."
+    },
+    {
+      "name": "StoreMapgenPlacementWallWorldSpan_503CB4",
+      "address": "0x00503CB4",
+      "size": 56,
+      "sha256": "b7c85adfeaf2582386d3e06e5ec41f0896d33e4bcb32e801f69c1ea7baabe555",
+      "purpose": "Multiplies each wall coordinate by 23 with DWORD arithmetic and converts it to binary32."
+    },
+    {
+      "name": "ComputeMapgenPlacementDelta_503CEC",
+      "address": "0x00503CEC",
+      "size": 34,
+      "sha256": "b71048b29a390aceb2e912f2217393c84d6f2668ef21e36a358e0e49ea7bafa5",
+      "purpose": "Subtracts the stored region origin from each converted world coordinate and truncates both placement offsets."
+    },
+    {
+      "name": "PlaceMapgenFloorOrReturnFailure_503D0E",
+      "address": "0x00503D0E",
+      "size": 21,
+      "sha256": "4878f042899a7b9bf6efd344577237dde348035381bb268c73db45ccf4a826ea",
+      "purpose": "Passes the offsets to floor placement and returns if it fails."
+    },
+    {
+      "name": "PlaceMapgenWallsOrReturnFailure_503D23",
+      "address": "0x00503D23",
+      "size": 21,
+      "sha256": "f354d24ac9fe2a0406f424434439e98f200a971a5c50d1428da1a705af22d15c",
+      "purpose": "Passes the offsets to wall placement and returns if it fails."
+    },
+    {
+      "name": "PlaceMapgenWaypointsOrReturnFailure_503D38",
+      "address": "0x00503D38",
+      "size": 21,
+      "sha256": "b825a020667311ba2d943820e9e48663c5c26c06151ab3feb8771020a6019275",
+      "purpose": "Passes the offsets to waypoint placement and returns if it fails."
+    },
+    {
+      "name": "PlaceMapgenObjectsOrReturnFailure_503D4D",
+      "address": "0x00503D4D",
+      "size": 21,
+      "sha256": "4df331755154372cb7fe877cf584a490af22056b741d634fefed255f521cb6ca",
+      "purpose": "Passes the offsets to object placement and returns if it fails."
+    },
+    {
+      "name": "MarkMapgenPlacementPendingWaypoints_503D62",
+      "address": "0x00503D62",
+      "size": 47,
+      "sha256": "25ec3de006f82d31b47dcc5ea93ec8bea7cba7dd48138873a7853be016ccc3b5",
+      "purpose": "Renumbers waypoint links and sets the high staging flag for each pending waypoint."
+    },
+    {
+      "name": "FixMapgenObjectExtentAndPlaceGroups_503D91",
+      "address": "0x00503D91",
+      "size": 43,
+      "sha256": "42c5cb1b4b9758e226748f343c31b0df8692a8a80947822d181bdbd340cbdedb",
+      "purpose": "Stores the updated object extent, then publishes the groups using the placement offsets."
+    },
+    {
+      "name": "ClearMapgenPendingWaypointSourceIndices_503DBC",
+      "address": "0x00503DBC",
+      "size": 25,
+      "sha256": "c6ad73a4c26ffafba1819cf606cc348347eb3f78520b100b86cb6e3927d48718",
+      "purpose": "Clears the source index of every pending waypoint."
+    },
+    {
+      "name": "ClearMapgenPendingObjectScriptIDs_503DD5",
+      "address": "0x00503DD5",
+      "size": 25,
+      "sha256": "e00df7d8c588313cc2f64bf848404d06bab267dfec4829b12f4f49f116b00a97",
+      "purpose": "Clears the source script ID of every pending object."
+    },
+    {
+      "name": "PublishMapgenPendingPlacementLists_503DEE",
+      "address": "0x00503DEE",
+      "size": 10,
+      "sha256": "18c8d2e62e183c6bba391c5d3be3558996c208bca9f30b8afd1b5e71955b3a9a",
+      "purpose": "Publishes the pending waypoints and transitions the pending world objects."
+    },
+    {
+      "name": "CommitMapgenPlacementAndCheckScriptSize_503DF8",
+      "address": "0x00503DF8",
+      "size": 23,
+      "sha256": "3ac3988f5c0161e5b62900a235b9d0dddf2fb7feb419b243dc981d8e662f4368",
+      "purpose": "Reads the script size before marking the section placed, branching over script processing when it was empty."
+    },
+    {
+      "name": "InstallFirstPlacedMapgenScript_503E4C",
+      "address": "0x00503E4C",
+      "size": 30,
+      "sha256": "79726eaf7e3d681b320e8623ee9e3c4c7de8feca09cfa5c723af070504cbb028",
+      "purpose": "Marks script merging started and renames the first rewritten script to the output path."
+    },
+    {
+      "name": "MergeSubsequentPlacedMapgenScript_503E6A",
+      "address": "0x00503E6A",
+      "size": 48,
+      "sha256": "b5623fdb7292781cc2361ab08cc9c3d01b31b9de410500d545e76ef3816ade09",
+      "purpose": "Removes the prior intermediate path, renames the output and merges in the new rewritten script."
+    },
+    {
       "name": "FinishPlacedMapgenScript_503E0F",
       "address": "0x00503E0F",
       "size": 139,
@@ -52081,14 +52284,56 @@
       "purpose": "transform a temporary map object's live position relative to the selected generated-map origin"
     },
     {
-      "name": "nox_xxx_free_503F40",
+      "name": "ReleaseMapStaging_503F40",
       "address": "0x00503F40",
       "size": 340,
       "sha256": "d0be5aca0efbdd2339452b6f8c3df43e9e5dc795d64e27110cc6072abe60a206",
       "purpose": "release the temporary generated-map object, waypoint, tile, wall, and group lists according to the placement-mode ownership flag"
     },
     {
-      "name": "nox_xxx_free_503F40_padding_504094",
+      "name": "ReleaseMapgenStagedObjectList_503F4D",
+      "address": "0x00503F4D",
+      "size": 38,
+      "sha256": "605f833556b3f7571d8a58237b5d02e9eba1a6223755d4c03fbf32e1d66e5745",
+      "purpose": "Returns objects owned by staging and frees each list record, rereading placement state per record."
+    },
+    {
+      "name": "ReleaseMapgenStagedWaypointList_503F73",
+      "address": "0x00503F73",
+      "size": 48,
+      "sha256": "d78757e1dcc76f14535bdbdcc3e046ab10f2796d2cb4551010ad12d98897e05c",
+      "purpose": "Frees unplaced waypoint payloads and all waypoint list records."
+    },
+    {
+      "name": "ReleaseMapgenStagedFloorTileList_503FA3",
+      "address": "0x00503FA3",
+      "size": 63,
+      "sha256": "7f480823de6e86862fd52656b8c33a97dbd09f5e3f048ad8e31429770a7be724",
+      "purpose": "Returns each tile's subtiles to the pool, then frees the tile payload and staging record."
+    },
+    {
+      "name": "ReleaseMapgenStagedWallList_503FE2",
+      "address": "0x00503FE2",
+      "size": 66,
+      "sha256": "a495e217a31623c2b693ec4df3c90071dbed0ea5274f3222f2f227b7b7a81e55",
+      "purpose": "Releases staging-owned secret wall attachments, then frees the wall payloads and staging records."
+    },
+    {
+      "name": "ReleaseMapgenStagedGroupList_504024",
+      "address": "0x00504024",
+      "size": 83,
+      "sha256": "93f91f034308896aa419d7fbd4537a8815a64f861e86329220d2bcbf74191636",
+      "purpose": "Frees the member records before each unplaced group and always disposes of its staging reference."
+    },
+    {
+      "name": "ClearMapgenGroupsAndResetStaging_504077",
+      "address": "0x00504077",
+      "size": 29,
+      "sha256": "1cc12dcae5b37716d3a085a8995eab281b78fed95e87e55041af94d6ad54f928",
+      "purpose": "Clears both group list slots and resets the complete staging state before returning."
+    },
+    {
+      "name": "AlignAfterReleaseMapStaging_504094",
       "address": "0x00504094",
       "size": 12,
       "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",

@@ -58,10 +58,10 @@ func buildMapgenPlaceBoundsWithExtents_503B8A(
 	return MapRegionBoundsForCorners_428170(corners), true
 }
 
-func mapgenPlaceOffset(coordinate float32, origin int32) int32 {
+func mapgenPlaceOffset_503CEC(coordinate float32, origin int32) int32 {
 	return x87TruncQwordLow(addFloat64TowardZero(float64(coordinate), -float64(origin)))
 }
 
-func mapgenWallSpan(count uint32) float32 {
+func mapgenWallSpan_503CB4(count uint32) float32 {
 	return storeFloat32TowardZero(float64(int32(count * 23)))
 }

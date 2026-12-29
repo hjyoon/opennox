@@ -179,7 +179,7 @@ func freeMapStaging_503F40(srv, world *server.Server) {
 	*objects = nil
 
 	freeMapgenWaypointListInWorld_503F73(ownsPayloads, world)
-	freeMapgenTileListInWorld_503F40(world)
+	freeMapgenTileListInWorld_503FA3(world)
 	freeMapgenWallListInWorld_503FE2(ownsPayloads, world)
 	if world != nil {
 		releaseStagedMapGroups(&srv.MapGroups, ownsPayloads)

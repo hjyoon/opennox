@@ -63,10 +63,10 @@ func mapStageFloorTileInWorld_5040A0(x, y int32, kind byte, world *server.Server
 }
 
 func FreeMapgenTileList503F40() {
-	freeMapgenTileListInWorld_503F40(nil)
+	freeMapgenTileListInWorld_503FA3(nil)
 }
 
-func freeMapgenTileListInWorld_503F40(world *server.Server) {
+func freeMapgenTileListInWorld_503FA3(world *server.Server) {
 	head := stagedFloorTileHeadInWorld(world)
 	subtiles := floorSubtileFreeListInWorld(world)
 	for entry := *head; entry != nil; {

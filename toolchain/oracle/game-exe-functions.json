@@ -27525,13 +27525,6 @@
       "purpose": "Three PE32 branch addresses for forward, backward and ignored navigation. PE32 file offset 0x08947C."
     },
     {
-      "name": "staticTextNavigationKeyTable_489488",
-      "address": "0x00489488",
-      "size": 194,
-      "sha256": "4d92a48f6e1e28266eaeee3bbb09b06686cfc2b9694662c508187d060d70a49f",
-      "purpose": "Byte selectors indexed by the original key word minus Tab, for horizontal and vertical navigation. PE32 file offset 0x089488."
-    },
-    {
       "name": "drawStaticTextWithImage_489550",
       "address": "0x00489550",
       "size": 356,
@@ -29879,13 +29872,6 @@
       "purpose": "Clear the cached attack sequence at drawable +0x1B0, map the wire state, and reuse or reroll punches and greatsword blocks according to the current sprite frame. PE32 file offset 0x09A4B0."
     },
     {
-      "name": "clientNPCAnimationDispatchTable_49A5B0",
-      "address": "0x0049A5B0",
-      "size": 56,
-      "sha256": "3d95d3d340ebcd1fa15fd88eed65d93fab34783c4bf1d4dc99c5cec22ad79d22",
-      "purpose": "Fourteen absolute PE32 branch targets mapped from the NPC drawable wire states one through fourteen. PE32 file offset 0x09A5B0."
-    },
-    {
       "name": "nox_xxx_allocArrayHealthChanges_49A5F0",
       "address": "0x0049A5F0",
       "size": 51,
@@ -31334,13 +31320,6 @@
       "size": 2,
       "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
       "purpose": "the exact two-byte MOV EDI,EDI alignment between the character/save procedure and its five-entry dispatch table"
-    },
-    {
-      "name": "nox_xxx_windowSelCharProc_4A5710_dispatch_table_4A5C58",
-      "address": "0x004A5C58",
-      "size": 20,
-      "sha256": "65c4f638b893ef457785c39ff4527db3f9e80dcda59385bc5fb36cb860878413",
-      "purpose": "the exact five PE32 targets embedded in the executable section for New 501, Load 502, Delete 503 and scroll buttons 504/505, selected by JMP at 004A57A8"
     },
     {
       "name": "nox_xxx_windowSelCharProc_4A5710_padding_4A5C6C",
@@ -33336,13 +33315,6 @@
       "purpose": "the exact three-byte LEA alignment between the complete generator draw body and its six-entry switch table"
     },
     {
-      "name": "monster_generator_draw_4bc750_switch_table_4BC8FC",
-      "address": "0x004BC8FC",
-      "size": 24,
-      "sha256": "9eaca2b68b9efb17b40ac7fd04be29879227784173c397a138f425064b74324f",
-      "purpose": "the six original PE32 switch destinations embedded in the executable section for generator animation kinds zero through five, including rejected kinds one and three"
-    },
-    {
       "name": "nox_thing_monster_gen_draw_4BC750_padding_4BC914",
       "address": "0x004BC914",
       "size": 12,
@@ -33614,13 +33586,6 @@
       "purpose": "the exact three-byte LEA alignment before the item tooltip language jump table"
     },
     {
-      "name": "nox_xxx_clientAskInfoMb_4BF050_language_jump_table_4BF7C4",
-      "address": "0x004BF7C4",
-      "size": 20,
-      "sha256": "7dffddcb0164598cc7640d72848727d8f438c363701c0907a393a6af17502e2c",
-      "purpose": "the exact five embedded PE32 code-address entries for languages 2 through 6; language 4 uses the default composition branch"
-    },
-    {
       "name": "nox_xxx_clientAskInfoMb_4BF050_padding_4BF7D8",
       "address": "0x004BF7D8",
       "size": 8,
@@ -33734,13 +33699,6 @@
       "size": 1,
       "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
       "purpose": "the exact one-byte alignment NOP before the item-amount root event jump table"
-    },
-    {
-      "name": "handleItemAmountRootEvent_4BFDD0_jump_table_4BFE14",
-      "address": "0x004BFE14",
-      "size": 44,
-      "sha256": "d1fd5ad1fe5fbb3470046f462f19f50682a02a42bccdc475abd126eee1f8b851",
-      "purpose": "the exact eleven-entry PE32 absolute jump table for item-amount root events 5 through 15"
     },
     {
       "name": "cancelItemAmountDialog_4BFE40",
@@ -44270,13 +44228,6 @@
       "purpose": "the exact two-byte mov-edi-edi alignment between drop-all-items and its direction dispatch table"
     },
     {
-      "name": "nox_xxx_dropAllItems_4EDA40_dispatch_table_4EDCB4",
-      "address": "0x004EDCB4",
-      "size": 16,
-      "sha256": "d42159cafbd65fca272dc6985f91117d7398d30c84edab8940270673167edc91",
-      "purpose": "four absolute branch targets for the positive-X, positive-Y, negative-X, and negative-Y square-perimeter direction updates"
-    },
-    {
       "name": "nox_xxx_dropAllItems_4EDA40_padding_4EDCC4",
       "address": "0x004EDCC4",
       "size": 12,
@@ -45593,20 +45544,6 @@
       "purpose": "the exact two-byte MOV EDI,EDI alignment between first reward gem executable code and its stage-slot amount jump table"
     },
     {
-      "name": "nox_xxx_createGem_4F1D30_jump_table_4F1EDC",
-      "address": "0x004F1EDC",
-      "size": 20,
-      "sha256": "29fdeb75cba2e4c912d7ad145314fca99ec340ca9233fb23ab2257ac38e31c89",
-      "purpose": "the exact five-entry absolute jump table selecting slot 2, 4, 8, 16, or default gold-amount RNG ranges"
-    },
-    {
-      "name": "nox_xxx_createGem_4F1D30_slot_selector_table_4F1EF0",
-      "address": "0x004F1EF0",
-      "size": 15,
-      "sha256": "c582551fee52725da48523f735dd227ae8c820e75170cc64de9ce2996c825044",
-      "purpose": "the exact fifteen-byte selector mapping unsigned slot-minus-two values to slot 2, 4, 8, 16, or default gold-amount branches"
-    },
-    {
       "name": "nox_xxx_createGem_4F1D30_padding_4F1EFF",
       "address": "0x004F1EFF",
       "size": 1,
@@ -45745,13 +45682,6 @@
       "size": 692,
       "sha256": "57a8bca4965f947ea301cea931d1fc604710ce4a448648a41b7b33a28a331384",
       "purpose": "preserve reward replenishment's quest-stage and player-count fraction selection, primary-cache-gated three-name initialization, two fresh live-cache world traversals, low-byte marker activation, exact calloc and leak fault prefixes, descending inclusive Fisher-Yates shuffles, rounded retained counts, and delayed deletion of excess RedPotion objects"
-    },
-    {
-      "name": "replenishQuestRewards_4F2210_player_count_jump_table_4F24C4",
-      "address": "0x004F24C4",
-      "size": 24,
-      "sha256": "c77881b4abd9a95d30317bbb0c613531a8aa371557fe126639c82adb595f2347",
-      "purpose": "the exact six-entry absolute jump table mapping player counts one through six to the binary32 0.4, 0.7, and 1.0 reward-retention cases"
     },
     {
       "name": "replenishQuestRewards_4F2210_padding_4F24DC",
@@ -48407,13 +48337,6 @@
       "purpose": "the exact two-byte MOV EDI,EDI alignment between ability invocation code and its absolute dispatch table"
     },
     {
-      "name": "nox_xxx_playerInvokeAbility_4FBAF0_dispatch_table_4FBB58",
-      "address": "0x004FBB58",
-      "size": 20,
-      "sha256": "0ce4458a16db0108f6c61fc9f996fdbcfab1888b9732c682ac6cfa493c8e45ea",
-      "purpose": "five absolute branch targets mapping Warrior ability IDs one through five to Berserk, Warcry, Harpoon, Tread Lightly, and Infravision invocation cases"
-    },
-    {
       "name": "nox_xxx_playerInvokeAbility_4FBAF0_padding_4FBB6C",
       "address": "0x004FBB6C",
       "size": 4,
@@ -49142,20 +49065,6 @@
       "purpose": "subtract one from a signed dword spell ID, reject the resulting unsigned value above 132, and dispatch through the exact selector tables to identify the twenty-one excluded spells"
     },
     {
-      "name": "randomSpellExcluded_4FE100_jump_table_4FE124",
-      "address": "0x004FE124",
-      "size": 8,
-      "sha256": "9b4a5085ec018976ac670afe8be3772cb1fe99ae74e5882fc9bc54bfc5129fe7",
-      "purpose": "the exact two-entry PE32 absolute jump table selecting excluded-result one or default-result zero"
-    },
-    {
-      "name": "randomSpellExcluded_4FE100_selector_table_4FE12C",
-      "address": "0x004FE12C",
-      "size": 133,
-      "sha256": "2acf6a879c7fa625c9eb3fd21231ceb43b98cdf6f09cfbdeaa648cd1ba50da4f",
-      "purpose": "the exact 133-byte mapping from one-based spell IDs through 133 to the exclusion helper's two jump-table cases"
-    },
-    {
       "name": "randomSpellExcluded_4FE100_padding_4FE1B1",
       "address": "0x004FE1B1",
       "size": 15,
@@ -49673,20 +49582,6 @@
       "size": 324,
       "sha256": "d441912621ffe31fdf0f8bd0c847c1ebffde7c045613256d55659f551487a43f",
       "purpose": "construct and broadcast the exact seven-byte duration-ray start packet, preserve GreaterHeal's reversed code fields, recursively process live Sub108 lightning links, and unmark the caster and target in original access order"
-    },
-    {
-      "name": "nox_xxx_netStartDurationRaySpell_4FF130_jump_table_4FF274",
-      "address": "0x004FF274",
-      "size": 32,
-      "sha256": "800392cb32e3ddea711126c7df4ae2b8c65756c2b0b94afa84733061bde904b3",
-      "purpose": "the exact eight-entry PE32 absolute dispatch table for ChainLightningBolt, Charm, DrainMana, Lightning, GreaterHeal, ChainLightning, Plasma, and default"
-    },
-    {
-      "name": "nox_xxx_netStartDurationRaySpell_4FF130_selector_table_4FF294",
-      "address": "0x004FF294",
-      "size": 53,
-      "sha256": "a6c5b1a2c20dc2e3f621c2842dfce0746cf94facd6b6f14430ee6caeab014467",
-      "purpose": "the exact 53-byte selector mapping spell IDs 7 through 59 to the eight duration-ray start dispatch slots"
     },
     {
       "name": "nox_xxx_netStartDurationRaySpell_4FF130_padding_4FF2C9",
@@ -50805,13 +50700,6 @@
       "size": 304,
       "sha256": "89c2e0b3c9c45a69827ba3d9482a9c55227d8669c091b347a2827dd7c7fd0bd8",
       "purpose": "read a map-script name and callback flags, then advance past each function record using fixed-width argument metadata and an eight-way argument-kind dispatch"
-    },
-    {
-      "name": "nox_xxx_mapgenMakeScript_502790_jump_table_5028C0",
-      "address": "0x005028C0",
-      "size": 32,
-      "sha256": "2a521db7e84cef24f8345e3988311487d2f32f748ebb981fc1b7bd48bb82b93c",
-      "purpose": "the exact eight PE32 absolute branch targets for map-script argument kinds zero through seven"
     },
     {
       "name": "nox_xxx_mapReset_5028E0",
@@ -52926,13 +52814,6 @@
       "size": 340,
       "sha256": "d0a8df949c1ab15be3a0837f8123aae33d796de4fae76bc13e158b50ddbed564",
       "purpose": "clear destroyed object-valued action arguments and refresh escort, move, fight, and missile target positions from the top AI action down"
-    },
-    {
-      "name": "nox_xxx_mobAction_50A910_dispatch_tables_50AA64",
-      "address": "0x0050AA64",
-      "size": 35,
-      "sha256": "e35cc0bafbd8a1b385b5ab9c8bb6dfbbe640f748f4253b382019bf28d4abd6c6",
-      "purpose": "the exact five absolute branch targets and fifteen selector bytes dispatching action IDs 3 through 17 in monster action refresh"
     },
     {
       "name": "nox_xxx_mobAction_50A910_padding_50AA87",
@@ -94735,6 +94616,126 @@
     }
   ],
   "data": [
+    {
+      "name": "staticTextNavigationKeyTable_489488",
+      "address": "0x00489488",
+      "size": 194,
+      "sha256": "4d92a48f6e1e28266eaeee3bbb09b06686cfc2b9694662c508187d060d70a49f",
+      "purpose": "Byte selectors indexed by the original key word minus Tab, for horizontal and vertical navigation. PE32 file offset 0x089488.",
+      "executable_section": true
+    },
+    {
+      "name": "nox_xxx_clientAskInfoMb_4BF050_language_jump_table_4BF7C4",
+      "address": "0x004BF7C4",
+      "size": 20,
+      "sha256": "7dffddcb0164598cc7640d72848727d8f438c363701c0907a393a6af17502e2c",
+      "purpose": "the exact five embedded PE32 code-address entries for languages 2 through 6; language 4 uses the default composition branch",
+      "executable_section": true
+    },
+    {
+      "name": "handleItemAmountRootEvent_4BFDD0_jump_table_4BFE14",
+      "address": "0x004BFE14",
+      "size": 44,
+      "sha256": "d1fd5ad1fe5fbb3470046f462f19f50682a02a42bccdc475abd126eee1f8b851",
+      "purpose": "the exact eleven-entry PE32 absolute jump table for item-amount root events 5 through 15",
+      "executable_section": true
+    },
+    {
+      "name": "nox_xxx_dropAllItems_4EDA40_dispatch_table_4EDCB4",
+      "address": "0x004EDCB4",
+      "size": 16,
+      "sha256": "d42159cafbd65fca272dc6985f91117d7398d30c84edab8940270673167edc91",
+      "purpose": "four absolute branch targets for the positive-X, positive-Y, negative-X, and negative-Y square-perimeter direction updates",
+      "executable_section": true
+    },
+    {
+      "name": "nox_xxx_createGem_4F1D30_jump_table_4F1EDC",
+      "address": "0x004F1EDC",
+      "size": 20,
+      "sha256": "29fdeb75cba2e4c912d7ad145314fca99ec340ca9233fb23ab2257ac38e31c89",
+      "purpose": "the exact five-entry absolute jump table selecting slot 2, 4, 8, 16, or default gold-amount RNG ranges",
+      "executable_section": true
+    },
+    {
+      "name": "nox_xxx_createGem_4F1D30_slot_selector_table_4F1EF0",
+      "address": "0x004F1EF0",
+      "size": 15,
+      "sha256": "c582551fee52725da48523f735dd227ae8c820e75170cc64de9ce2996c825044",
+      "purpose": "the exact fifteen-byte selector mapping unsigned slot-minus-two values to slot 2, 4, 8, 16, or default gold-amount branches",
+      "executable_section": true
+    },
+    {
+      "name": "replenishQuestRewards_4F2210_player_count_jump_table_4F24C4",
+      "address": "0x004F24C4",
+      "size": 24,
+      "sha256": "c77881b4abd9a95d30317bbb0c613531a8aa371557fe126639c82adb595f2347",
+      "purpose": "the exact six-entry absolute jump table mapping player counts one through six to the binary32 0.4, 0.7, and 1.0 reward-retention cases",
+      "executable_section": true
+    },
+    {
+      "name": "randomSpellExcluded_4FE100_jump_table_4FE124",
+      "address": "0x004FE124",
+      "size": 8,
+      "sha256": "9b4a5085ec018976ac670afe8be3772cb1fe99ae74e5882fc9bc54bfc5129fe7",
+      "purpose": "the exact two-entry PE32 absolute jump table selecting excluded-result one or default-result zero",
+      "executable_section": true
+    },
+    {
+      "name": "randomSpellExcluded_4FE100_selector_table_4FE12C",
+      "address": "0x004FE12C",
+      "size": 133,
+      "sha256": "2acf6a879c7fa625c9eb3fd21231ceb43b98cdf6f09cfbdeaa648cd1ba50da4f",
+      "purpose": "the exact 133-byte mapping from one-based spell IDs through 133 to the exclusion helper's two jump-table cases",
+      "executable_section": true
+    },
+    {
+      "name": "nox_xxx_netStartDurationRaySpell_4FF130_jump_table_4FF274",
+      "address": "0x004FF274",
+      "size": 32,
+      "sha256": "800392cb32e3ddea711126c7df4ae2b8c65756c2b0b94afa84733061bde904b3",
+      "purpose": "the exact eight-entry PE32 absolute dispatch table for ChainLightningBolt, Charm, DrainMana, Lightning, GreaterHeal, ChainLightning, Plasma, and default",
+      "executable_section": true
+    },
+    {
+      "name": "nox_xxx_netStartDurationRaySpell_4FF130_selector_table_4FF294",
+      "address": "0x004FF294",
+      "size": 53,
+      "sha256": "a6c5b1a2c20dc2e3f621c2842dfce0746cf94facd6b6f14430ee6caeab014467",
+      "purpose": "the exact 53-byte selector mapping spell IDs 7 through 59 to the eight duration-ray start dispatch slots",
+      "executable_section": true
+    },
+    {
+      "name": "nox_xxx_mapgenMakeScript_502790_jump_table_5028C0",
+      "address": "0x005028C0",
+      "size": 32,
+      "sha256": "2a521db7e84cef24f8345e3988311487d2f32f748ebb981fc1b7bd48bb82b93c",
+      "purpose": "the exact eight PE32 absolute branch targets for map-script argument kinds zero through seven",
+      "executable_section": true
+    },
+    {
+      "name": "nox_xxx_mobAction_50A910_dispatch_tables_50AA64",
+      "address": "0x0050AA64",
+      "size": 35,
+      "sha256": "e35cc0bafbd8a1b385b5ab9c8bb6dfbbe640f748f4253b382019bf28d4abd6c6",
+      "purpose": "the exact five absolute branch targets and fifteen selector bytes dispatching action IDs 3 through 17 in monster action refresh",
+      "executable_section": true
+    },
+    {
+      "name": "MonsterActionRefreshJumpTable_50AA64",
+      "address": "0x0050AA64",
+      "size": 20,
+      "sha256": "b10966ee5e5491dc937dee9e9205a13522a8c11280db487ec68bfbc8dad76f3a",
+      "purpose": "Five PE32 destinations selected by the monster action refresh selector bytes.",
+      "executable_section": true
+    },
+    {
+      "name": "MonsterActionRefreshSelectorTable_50AA78",
+      "address": "0x0050AA78",
+      "size": 15,
+      "sha256": "d259aa98b585f5529366801eea14e17acf7adb0e5a4eecc8518e1193b9cb264b",
+      "purpose": "Byte selectors for original monster actions 3 through 17.",
+      "executable_section": true
+    },
     {
       "name": "westwoodFindPageButtonJumpTable_448CD4",
       "address": "0x00448CD4",

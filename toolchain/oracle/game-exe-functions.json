@@ -4448,6 +4448,13 @@
       "direct_call_site": "0x0040ED2D"
     },
     {
+      "name": "DisposePayloadDuringPacketQueueClear_42084F",
+      "address": "0x0042084F",
+      "size": 6,
+      "sha256": "f9118c48fbfaece58e4c05ce9c7b732f7d1f0b3636c7e222c97fd2a2b426f6ce",
+      "purpose": "Calls the payload disposer installed by the queue constructor before clearing a pending entry that owns a payload."
+    },
+    {
       "name": "AppendPendingPacket_420940",
       "address": "0x00420940",
       "size": 126,
@@ -12787,6 +12794,13 @@
       "direct_call_site": "0x00443DEE"
     },
     {
+      "name": "ExecuteSelectedConsoleCommandLeaf_443BA0",
+      "address": "0x00443BA0",
+      "size": 3,
+      "sha256": "678d8172d12a1fcd09472bb32613a8a60c16f3cd8bc4dffc04a289ceca41dce4",
+      "purpose": "Calls the matched command row with the next token index, token count and token array after resolving any submenu."
+    },
+    {
       "name": "encodeSecretConsoleToken_443BF0",
       "address": "0x00443BF0",
       "size": 135,
@@ -14088,6 +14102,13 @@
       "size": 150,
       "sha256": "417d808f6120ac5a120ff9923af6afa9070f1b4472467abdbbf8453c30a971fa",
       "purpose": "Tokenizes the attribute name using whitespace. For a registered name, tokenizes the remainder on equals and copies from the second byte of the value token. PE32 file offset 0x04CE35."
+    },
+    {
+      "name": "ParseRegisteredClientThingAttribute_44CED6",
+      "address": "0x0044CED6",
+      "size": 3,
+      "sha256": "f288a1d26d75ac088e4442b30d407698c78f6ebf84692e40f27503330e5149c3",
+      "purpose": "Passes the client thing, file and copied attribute value to the matched parser and continues reading attribute lines."
     },
     {
       "name": "thingNameByIndex_44CEF0",
@@ -73952,11 +73973,18 @@
       "purpose": "Independently executed original armor wear precision oracle. Complete original body entered by the original4E2180 oracle, actualstartupPC53/towardzero plus three FPcontrols; EquipDamage4E16D0 observed/excluded."
     },
     {
-      "name": "original_armor_wear_precision_item_armor_getter_complete",
+      "name": "GetItemArmorWithDefendEffect_415C00",
       "address": "0x00415C00",
       "size": 112,
       "sha256": "f34af7f913929977ebcd6b9c0a911ec406377a07658d4726a9b647cf2d8d6581",
       "purpose": "Independently executed original armor wear precision oracle. Complete original body entered by the original4E2180 oracle, actualstartupPC53/towardzero plus three FPcontrols; EquipDamage4E16D0 observed/excluded."
+    },
+    {
+      "name": "ApplyDefendEffectToItemArmor_415C59",
+      "address": "0x00415C59",
+      "size": 2,
+      "sha256": "a718ee5ed04f90e9b8295213930a9d1dd81229a39ba2b0dea961eef92d879f4b",
+      "purpose": "Passes the first applied modifier and the equipment record to its Defend handler with the armor coefficient output."
     },
     {
       "name": "original_armor_wear_precision_linked_armor_definition_complete",
@@ -88542,6 +88570,13 @@
       "purpose": "The lobby idle draw callback selects a state action through the four-way state table and dispatches queued lobby events."
     },
     {
+      "name": "DispatchWestwoodServiceStateEvent_41E266",
+      "address": "0x0041E266",
+      "size": 6,
+      "sha256": "18ef03f8071518b72a02122c6a3c35c2cf62f920b9ac9d642714deb237b30a4d",
+      "purpose": "Reads the event processor at offset eight of the current 16-byte service state row and passes the row context and previous state."
+    },
+    {
       "name": "allocateWOLChannelGroup_41E9D0",
       "address": "0x0041E9D0",
       "size": 229,
@@ -88580,6 +88615,13 @@
       "sha256": "0e75dd7d3634beb339fa191b41815d3f97a008ef0299ad15771242673d5eade7",
       "purpose": "Releases queued payloads through the configured callback when present, then frees the record pool and queue.",
       "direct_call_site": "0x0040EA7E"
+    },
+    {
+      "name": "DisposePayloadDuringPacketQueueRelease_42090C",
+      "address": "0x0042090C",
+      "size": 6,
+      "sha256": "f9118c48fbfaece58e4c05ce9c7b732f7d1f0b3636c7e222c97fd2a2b426f6ce",
+      "purpose": "Calls the installed disposer for a non-null queued payload before freeing the record pool."
     },
     {
       "name": "getPreparedPlayerControls_42CD50",
@@ -89570,6 +89612,13 @@
         "push_site": "0x00447EDC",
         "call_site": "0x00447EE2"
       }
+    },
+    {
+      "name": "ActivateWestwoodRosterMenuRow_448366",
+      "address": "0x00448366",
+      "size": 7,
+      "sha256": "36c7c61a0184bd0ceeb1aa347ba067255ef7ba5141d7c32867a4693db33dee47",
+      "purpose": "Invokes the action in the selected 12-byte submenu row with the currently selected roster user index."
     },
     {
       "name": "showWestwoodFindPage_448730",
@@ -92585,6 +92634,13 @@
       "direct_call_site": "0x004A7DB2"
     },
     {
+      "name": "ParseRecognizedGameConfigKey_4A7E54",
+      "address": "0x004A7E54",
+      "size": 7,
+      "sha256": "cd96364877e9340b76ea08e99d5f292f7e8f31266d0a4041b7ca2319a1c0b4d0",
+      "purpose": "Passes the remaining value to the matching parser in the 20-byte inline game configuration table."
+    },
+    {
       "name": "GenerateQuestFieldGuideReward_4F0D20",
       "address": "0x004F0D20",
       "size": 349,
@@ -94154,7 +94210,12 @@
       "address": "0x005A1918",
       "size": 12,
       "sha256": "949fbd145c04fe142006892ea4a17f8a88e27e4677c0ead339f9a53f7162918e",
-      "purpose": "Contains the resolved-caption slot, the caption key pointer, and the first roster menu action pointer."
+      "purpose": "Contains the resolved-caption slot, caption key and Ignore action in the active row of the original roster menu.",
+      "callback_table_stride": 12,
+      "callback_table_offsets": [
+        8
+      ],
+      "callback_table_indexed": true
     },
     {
       "name": "westwoodRosterCaptionShadowOffsets_5A1AE8",

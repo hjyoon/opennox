@@ -1114,6 +1114,7 @@ MODIFIER_PARSER_DISPATCHES = {
 # The first cdecl argument is the modifier whose field supplies the target.
 # The damage callback pushes it before one intervening stack spill.
 MODIFIER_EFFECT_DISPATCHES = {
+    0x415C59: ("defend_item_armor", 0x4C, 0x415C46, None, (0x415C00, 0x415C70, "f34af7f913929977ebcd6b9c0a911ec406377a07658d4726a9b647cf2d8d6581")),
     0x4E0442: ("grip", 0x58, 0x4E042D, None, (0x4E03F0, 0x4E047B, "919c3f4fb8031a9ebf9aebea590e0d6e0f6e5c4db0070ed4b09e5621c30cefa5")),
     0x4E1383: ("defend_damage", 0x4C, None, 0x4E137E, (0x4E1320, 0x4E13AF, "c857c754eeebeb65ee2d447c562dc9df0d30cb103810f738f4dc120d9a2736df")),
     0x4E13E4: ("attack_pre_damage", 0x40, 0x4E13D4, None, (0x4E13B0, 0x4E13FC, "c2634c355fc4cabb596c5e9d110cc6b4378e51a02fa8ff8c5c0f48399b1cb75a")),
@@ -1139,6 +1140,31 @@ MODIFIER_EFFECT_TARGET_GUARDS = {
 MODIFIER_EFFECT_TABLES = {
     0x28: 0x58D8A8, 0x34: 0x58D8A8, 0x40: 0x58D8A8,
     0x4C: 0x58D980, 0x58: 0x58D980, 0x64: 0x58D9E0, 0x70: 0x58DA20, 0x74: 0x58DA20,
+}
+# These table indexes are formed from the selected state, window item, or
+# configuration key. The source register can differ from the LEA destination.
+GAME_INDEXED_DISPATCHES = {
+    0x41E266: ("westwood_service_state", 0x59531C, X86_REG_EDI, 0, 1, (
+        (0x41E210, 0x41E2C7, "4e59a84820360b80e70359a087e3f746503f8abc5bc6410093a1e33007a49ae0"),
+        (0x41E2F0, 0x41E2F6, "59f5eb293a7c511910a8dbcfccd0bd831c6adccb126ed64e6bb9c231c3d041fa"),
+    )),
+    0x448366: ("westwood_roster_action", 0x5A1920, 0, X86_REG_ECX, 4, (
+        (0x448340, 0x448379, "8495cb4ab4e4b268410f2c80a30c90f8386ee7360be2c59a6c927675da25b6aa"),
+        (0x447882, 0x4478C4, "840655c85f60d7108766d16fa58d0c0f367314d21e9314db710671a21fe7a8bc"),
+    )),
+    0x4A7E54: ("game_config_key", 0x5B0F98, 0, X86_REG_ECX, 4, (
+        (0x4A7DF0, 0x4A7E67, "31fd1353fea88a106d375d53477a0240a5341f538230f8fac1a8747d81c4fa82"),
+    )),
+}
+THING_ATTRIBUTE_DISPATCH_WINDOW = (0x44CE00, 0x44CEEB, "946fe420609b7ae0338d215e0064a4eff29afbc52bfcee1ffb5c53ce73545581")
+CONSOLE_LEAF_DISPATCH_WINDOW = (0x443A20, 0x443BE2, "af3a410910503e75ace29851b703b5430c4d8bd758a9457b41340c97d91ba0d1")
+PENDING_PACKET_DISPOSAL_SLOT = 0x656EB4
+PENDING_PACKET_QUEUE_INITIALIZER = (0x420890, 0x4208E6, "1df04b09c729760d7b5d08151a0e867eba16c7175e82a200c0a51246b5299104")
+PLAYER_PACKET_QUEUE_ALLOCATIONS = (0x40EA10, 0x40EA65, "7dc6c28c94d06af66920a239a75c368a0b142a1277125b799bd9a1a63e9c497d")
+PLAYER_PACKET_QUEUE_ALLOCATION_CALLS = (0x40EA1A, 0x40EA36, 0x40EA56)
+PENDING_PACKET_DISPOSAL_DISPATCHES = {
+    0x42084F: ("clear_pending_packet", (0x420830, 0x420882, "0bf6246bedea1e17365c3c61e9c799bb01b442fc58a4f79295c1e3f379dfdafd")),
+    0x42090C: ("release_pending_packet", (0x4208F0, 0x420931, "0e75dd7d3634beb339fa191b41815d3f97a008ef0299ad15771242673d5eade7")),
 }
 # These wrappers pass the drawable after the viewport. The explicit push
 # locations cover immediate viewport addresses and intervening position writes.
@@ -2518,7 +2544,8 @@ class EntrySearch:
             rows = len(data) // stride - (0 if indexed else 1)
             for offset in record.get("callback_table_offsets") or (0 if indexed else 4,):
                 self.indexed_callback_fields[start + offset] = (start, stride, rows)
-        for destination, site in console_command_callback_sites(image, manifest["data"]):
+        self.console_command_callbacks = tuple(console_command_callback_sites(image, manifest["data"]))
+        for destination, site in self.console_command_callbacks:
             if not self.add_entry(destination, "table_callbacks", site):
                 raise ValueError(f"console command callback outside original code at {address(site)}")
         if not self.add_entry(image.entry, "pe_entry", image.entry):
@@ -4641,7 +4668,7 @@ class EntrySearch:
             records.append(record)
         return {"transfer": role, "table": address(table), "record_size": stride, "records": records}
 
-    def section_transfer_loop_column(self, site, start, copy, advance):
+    def callback_loop_column(self, site, start, copy, advance):
         operand = self.indirect_call_source(site, None)
         if operand is None or not all(point in self.decoded_instructions for point in (start, advance)):
             return None
@@ -4672,11 +4699,70 @@ class EntrySearch:
                 return column
         return None
 
+    def report_registered_game_dispatches(self):
+        dispatches = {}
+        for site, (role, field, base, index, scale, windows) in GAME_INDEXED_DISPATCHES.items():
+            table = self.indexed_callback_fields.get(field)
+            source = self.indirect_call_source(site, None)
+            if table is None or source is None or source.type != X86_OP_MEM or source.size != 4:
+                continue
+            mem = source.mem
+            if ((mem.base, mem.index, mem.scale, mem.disp, mem.segment) != (base, index, scale, field, 0)
+                    or not self.matches_code_windows(windows)):
+                continue
+            start, stride, rows = table
+            dispatches[address(site)] = {
+                "callback": role, "table": address(start), "row_size": stride, "callback_field_offset": field - start,
+                "registered_targets": {
+                    str(row): address(target)
+                    for row in range(rows) if (target := struct.unpack("<I", self.image.read(field + row * stride, 4))[0])
+                },
+            }
+
+        if self.matches_code_windows((THING_ATTRIBUTE_DISPATCH_WINDOW,)):
+            if column := self.callback_loop_column(0x44CED6, 0x44CE4E, None, 0x44CE8C):
+                records = self.section_transfer_records(column, "parse_client_thing_attribute")
+                if records is not None:
+                    dispatches[address(0x44CED6)] = {"callback": records["transfer"], "table": records["table"],
+                                                     "records": records["records"], "row_size": records["record_size"]}
+
+        source = self.indirect_call_source(0x443BA0, None)
+        if (self.console_command_callbacks and source is not None and is_base_relative_word(source, X86_REG_ESI, 0x14)
+                and self.matches_code_windows((CONSOLE_LEAF_DISPATCH_WINDOW,))):
+            dispatches[address(0x443BA0)] = {
+                "callback": "run_console_command_leaf", "root_table": address(CONSOLE_COMMAND_ROOT),
+                "row_size": 24, "callback_field_offset": 0x14,
+                "registered_callback_rows": len(self.console_command_callbacks),
+            }
+
+        return dict(sorted(dispatches.items()))
+
+    def report_pending_packet_disposal(self):
+        slot = PENDING_PACKET_DISPOSAL_SLOT
+        if (not self.matches_code_windows((PENDING_PACKET_QUEUE_INITIALIZER,))
+                or not self.matches_absolute_global_references(slot, (0x420831, 0x420851, 0x4208E0, 0x4208F1, 0x42090E))):
+            return {}
+        callers = self.entries.get(PENDING_PACKET_QUEUE_INITIALIZER[0])
+        stock_inactive = (callers == {"direct_calls": set(PLAYER_PACKET_QUEUE_ALLOCATION_CALLS)}
+                          and self.matches_code_windows((PLAYER_PACKET_QUEUE_ALLOCATIONS,)))
+        dispatches = {}
+        for site, (role, window) in PENDING_PACKET_DISPOSAL_DISPATCHES.items():
+            source = self.indirect_call_source(site, None)
+            if (source is not None and absolute_memory_address(source) == slot
+                    and self.matches_code_windows((window,))):
+                dispatches[address(site)] = {
+                    "callback": role, "callback_slot": address(slot), "installing_write": address(0x4208DE),
+                    "callback_argument_of_initializer": 1,
+                }
+                if stock_inactive:
+                    dispatches[address(site)]["stock_callback"] = None
+        return dispatches
+
     def report_section_transfer_dispatches(self):
         dispatches = {}
         for site, (role, window, start, copy, advance) in SECTION_TRANSFER_LOOPS.items():
             if self.matches_code_windows((window,)):
-                column = self.section_transfer_loop_column(site, start, copy, advance)
+                column = self.callback_loop_column(site, start, copy, advance)
                 if column is not None and (records := self.section_transfer_records(column, role)):
                     dispatches[address(site)] = records
 
@@ -4977,6 +5063,8 @@ class EntrySearch:
             "options_audio_checkbox_dispatches": self.report_options_audio_checkbox_dispatches(),
             "iterator_visitor_dispatches": self.report_visitor_dispatches(),
             "menu_animation_dispatches": self.report_menu_animation_dispatches(),
+            "registered_game_dispatches": self.report_registered_game_dispatches(),
+            "pending_packet_disposal_dispatches": self.report_pending_packet_disposal(),
             "window_and_dialog_callbacks": self.report_window_and_dialog_callbacks(),
             "monster_action_dispatches": self.report_monster_action_dispatches(),
             "client_thing_draw_registrations": self.report_client_thing_draw_registrations(),
@@ -5025,6 +5113,7 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
         "monster_action_dispatches", "quest_preview_draw_dispatches",
         "window_procedure_dispatches", "options_audio_checkbox_dispatches", "iterator_visitor_dispatches",
         "menu_animation_dispatches", "window_and_dialog_callbacks",
+        "registered_game_dispatches", "pending_packet_disposal_dispatches",
         "modifier_parser_dispatches", "modifier_effect_dispatches",
         "drawable_render_dispatches", "drawable_update_dispatches", "particle_callback_dispatches",
         "presentation_dispatches",

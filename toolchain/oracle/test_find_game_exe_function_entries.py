@@ -3175,6 +3175,36 @@ class PresentationDispatchTest(unittest.TestCase):
                 self.assertEqual(fmt(base) in report["unresolved_indirect_contexts"], expected)
 
 
+class RegisteredGameDispatchTest(unittest.TestCase):
+    def test_reports_only_the_registered_column_in_the_verified_dispatcher(self):
+        base, table = 0x402000, 0x405000
+        fmt = finder["address"]
+        rows = struct.pack("<3I", 0, 0, base + 8)
+        for field, registered, expected in ((8, True, True), (4, True, False), (8, False, False)):
+            with self.subTest(field=field, registered=registered):
+                code = b"\xff\x14\x8d" + struct.pack("<I", table + field) + b"\xc3\xc3"
+                digest = hashlib.sha256(code).hexdigest()
+                manifest = {
+                    "functions": [{"name": "dispatch", "address": fmt(base), "size": 8,
+                                   "sha256": hashlib.sha256(code[:8]).hexdigest()}],
+                    "data": [{"name": "menu_row", "address": fmt(table), "size": len(rows),
+                              "sha256": hashlib.sha256(rows).hexdigest(), "callback_table_stride": 12,
+                              "callback_table_offsets": [8], "callback_table_indexed": True}] if registered else [],
+                }
+                image = CodeImage(base, code)
+                image.sections.append(finder["Section"](".data", table, len(rows), len(image.data), False, len(rows), True))
+                image.data += rows
+                window = (base, base + len(code), digest)
+                proof = ("menu_action", table + 8, 0, finder["X86_REG_ECX"], 4, (window,))
+                search = finder["EntrySearch"](image, manifest)
+                with patch.dict(search.report.__globals__, {"GAME_INDEXED_DISPATCHES": {base: proof}}):
+                    report = search.report()
+                self.assertEqual(report["registered_game_dispatches"], {fmt(base): {
+                    "callback": "menu_action", "table": fmt(table), "row_size": 12,
+                    "callback_field_offset": 8, "registered_targets": {"0": fmt(base + 8)},
+                }} if expected else {})
+
+
 class ForwardedCallbackDispatchTest(unittest.TestCase):
     def test_callback_argument_must_match_the_decoded_frame_slot(self):
         base = 0x402000

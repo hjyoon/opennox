@@ -21763,6 +21763,13 @@
       "direct_call_site": "0x0049E949"
     },
     {
+      "name": "BlendPackedLinePixels_49EB1C",
+      "address": "0x0049EB1C",
+      "size": 611,
+      "sha256": "f90dd761e1b7e3ed050612207f06ec9bc933af7846f92f2153b344f228c777bb",
+      "purpose": "Uses the existing frame's endpoints and the packed color fields to rasterize and alpha-blend the line through the terminal point."
+    },
+    {
       "name": "DrawGlowLine_49ED80",
       "address": "0x0049ED80",
       "size": 544,
@@ -30459,6 +30466,13 @@
       "size": 115,
       "sha256": "6c448e33f89d064cd2b94f408f4b1d0343c3b54f93b7ef58137ff7cad6a5572d",
       "purpose": "Writes whole color pairs from the clipped origin and a low word at the end of odd RGB555 rows. PE32 file offset 0x09D270."
+    },
+    {
+      "name": "FillPackedRectangleRows_49D29A",
+      "address": "0x0049D29A",
+      "size": 73,
+      "sha256": "4c0519a6d9ec9f3695e77da04dd2cdc3e3f2e192c17213b518b9c0ec3fce55de",
+      "purpose": "Reads the rectangle dimensions from the existing frame and fills each row with packed pixel pairs and a low word for an odd width."
     },
     {
       "name": "DimRGB555RectangleMMX_49D770",
@@ -73104,6 +73118,13 @@
       "direct_call_site": "0x004594C2"
     },
     {
+      "name": "LoadServerAccessResource_4541DE",
+      "address": "0x004541DE",
+      "size": 60,
+      "sha256": "a061bb6b9b33cda35eb80d5b3bf6a4888508e7050dec4ca028f25a6e0080a39d",
+      "purpose": "Chooses the resource by language and font height, loads the Access window and publishes its root before setting the text tab width."
+    },
+    {
       "name": "enableSpellRecord_424B90",
       "address": "0x00424B90",
       "size": 21,
@@ -78318,6 +78339,13 @@
       "direct_call_site": "0x0049E559"
     },
     {
+      "name": "RasterizeIndexedLinePixels_49E72C",
+      "address": "0x0049E72C",
+      "size": 502,
+      "sha256": "c666dd26ded760112b1897fe575dd3b4c1089993bd400a6037b0c819f0622310",
+      "purpose": "Uses the indexed color and the endpoints saved in the existing frame to rasterize the line and remap its pixels through the palette."
+    },
+    {
       "name": "RasterizeIndexedOpaqueCircle_4B0F50",
       "address": "0x004B0F50",
       "size": 1062,
@@ -83075,6 +83103,13 @@
       "size": 131,
       "sha256": "fedb65d977d41d2ff746a0bb1e815a6e4a111dec268c4bde6bbeadb1df205d78",
       "purpose": "Fills an indexed rectangle with the current palette index or delegates to the palette blend path."
+    },
+    {
+      "name": "FillIndexedRectangleRows_49D209",
+      "address": "0x0049D209",
+      "size": 90,
+      "sha256": "d0eabac0631efce7dbafe27aeed9d6824f5182325071d2a857b140c7b51ddde8",
+      "purpose": "Reads the rectangle dimensions from the existing frame and writes the current indexed color across each row, including the trailing bytes."
     },
     {
       "name": "BlendIndexedRectangle_49D2F0",

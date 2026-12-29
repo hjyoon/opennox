@@ -38,7 +38,7 @@ func init() {
 var (
 	noxCmdList = &console.Command{Token: "list", HelpID: "listhelp", Flags: console.ClientServer, Sub: []*console.Command{
 		{Token: "maps", HelpID: "listmapshelp", Flags: console.ClientServer, Func: consoleListMaps},
-		{Token: "users", HelpID: "listusershelp", Flags: console.ClientServer, Func: consoleListUsers},
+		{Token: "users", HelpID: "listusershelp", Flags: console.ClientServer, Func: consoleListUsers_4434B0},
 	}}
 	noxCmdSet = &console.Command{Token: "set", HelpID: "sethelp", Flags: console.ClientServer, Sub: []*console.Command{
 		{Token: "cycle", HelpID: "setcyclehelp", Flags: console.Server, LegacyFunc: legacy.BindMapRuleConsoleCommand(legacy.ConsoleSetCycleInServer)},

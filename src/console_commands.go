@@ -13,6 +13,7 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -208,16 +209,18 @@ func consoleChangeMute(ctx context.Context, c *console.Console, args []string, m
 		return false
 	}
 	mask, name := uint32(server.PlayerStatusClientMuted), args[0]
-	if !console.IsClient(ctx) && strings.EqualFold(name, "all") {
+	if !console.IsClient(ctx) && alloc.EqualFoldASCII(name, "all") {
 		if len(args) != 2 {
 			return false
 		}
 		mask, name = server.PlayerStatusServerMuted, args[1]
 	}
+	s := consoleCommandServer(ctx)
+	gameFlags := func() noxflags.GameFlag { return consoleCommandGameFlags(s) }
 	var found *server.Player
-	if noxServer != nil && (mask == server.PlayerStatusServerMuted || noxflags.HasGame(noxflags.GameClient)) {
-		for _, p := range noxServer.Players.List() {
-			if strings.EqualFold(p.Name(), name) && (!muted || mask == server.PlayerStatusServerMuted || p.Index() != server.HostPlayerIndex) {
+	if s != nil && (mask == server.PlayerStatusServerMuted || gameFlags().Has(noxflags.GameClient)) {
+		for _, p := range s.Players.List() {
+			if alloc.EqualFoldASCII(p.Name(), name) && (!muted || mask == server.PlayerStatusServerMuted || p.Index() != server.HostPlayerIndex) {
 				found = p
 				break
 			}
@@ -226,10 +229,10 @@ func consoleChangeMute(ctx context.Context, c *console.Console, args []string, m
 	message := strman.ID("UserNotFound")
 	if found != nil {
 		if muted {
-			noxServer.NeedPlayerStatus4174F0(found, mask)
+			s.NeedPlayerStatusWithGameFlags4174F0(found, mask, gameFlags)
 			message = "Muted"
 		} else {
-			noxServer.UnsetPlayerStatus417530(found, mask, server.PlayerUnsetStatusRuntime417530{})
+			s.UnsetPlayerStatus417530(found, mask, server.PlayerUnsetStatusRuntime417530{GameFlags: gameFlags})
 			message = "UnMuted"
 		}
 	}
@@ -245,19 +248,21 @@ func consoleUnmute_443610(ctx context.Context, c *console.Console, args []string
 	return consoleChangeMute(ctx, c, args, false)
 }
 
-func consoleListUsers(ctx context.Context, c *console.Console, _ []string) bool {
+func consoleListUsers_4434B0(ctx context.Context, c *console.Console, _ []string) bool {
 	consoleMessage(c, "userslist")
-	if noxServer != nil {
-		for _, p := range noxServer.Players.List() {
-			name := p.Name()
-			if !console.IsClient(ctx) && p.StatusFlags&server.PlayerStatusServerMuted != 0 {
-				name += ", " + c.Strings().GetStringInFile("SysMuted", "parsecmd.c")
-			}
-			if p.StatusFlags&server.PlayerStatusClientMuted != 0 {
-				name += ", " + c.Strings().GetStringInFile("ClientMuted", "parsecmd.c")
-			}
-			c.Print(console.ColorRed, name)
+	s := consoleCommandServer(ctx)
+	if s == nil {
+		return true
+	}
+	for _, p := range s.Players.List() {
+		name := p.Name()
+		if !console.IsClient(ctx) && p.StatusFlags&server.PlayerStatusServerMuted != 0 {
+			name += ", " + c.Strings().GetStringInFile("SysMuted", "parsecmd.c")
 		}
+		if p.StatusFlags&server.PlayerStatusClientMuted != 0 {
+			name += ", " + c.Strings().GetStringInFile("ClientMuted", "parsecmd.c")
+		}
+		c.Print(console.ColorRed, name)
 	}
 	return true
 }

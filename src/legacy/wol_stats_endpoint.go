@@ -26,7 +26,7 @@ func wolGameresEndpoint(address *byte, port *uint16) int32 {
 	}
 	*address, *port = 0, 0
 	for endpoint := *wolServiceListHead(); endpoint != nil; endpoint = endpoint.Next {
-		if !wolEqualFoldASCII(alloc.GoStringS(endpoint.Kind[:]), "GAM") {
+		if !alloc.EqualFoldASCII(alloc.GoStringS(endpoint.Kind[:]), "GAM") {
 			continue
 		}
 		title := "Gameres server"
@@ -35,7 +35,7 @@ func wolGameresEndpoint(address *byte, port *uint16) int32 {
 		} else if !noxflags.HasGame(noxflags.GameOnline) {
 			return 0
 		}
-		if wolEqualFoldASCII(alloc.GoStringS(endpoint.Title[:]), title) && wolReadNativeEndpoint(endpoint, address, port) {
+		if alloc.EqualFoldASCII(alloc.GoStringS(endpoint.Title[:]), title) && wolReadNativeEndpoint(endpoint, address, port) {
 			return 1
 		}
 	}
@@ -61,25 +61,6 @@ func wolReadNativeEndpoint(endpoint *wolServiceEntry, address *byte, port *uint1
 	}
 	*port = wolParsePort(fields[2])
 	return *address != 0 && *port != 0
-}
-
-func wolEqualFoldASCII(first, second string) bool {
-	if len(first) != len(second) {
-		return false
-	}
-	for i := 0; i < len(first); i++ {
-		a, b := first[i], second[i]
-		if a >= 'A' && a <= 'Z' {
-			a += 'a' - 'A'
-		}
-		if b >= 'A' && b <= 'Z' {
-			b += 'a' - 'A'
-		}
-		if a != b {
-			return false
-		}
-	}
-	return true
 }
 
 func wolParsePort(text string) uint16 {

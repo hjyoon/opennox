@@ -11,6 +11,26 @@ var (
 	strings8High = make(map[string]*byte)
 )
 
+// EqualFoldASCII compares strings using the original C locale's ASCII case folding.
+func EqualFoldASCII(first, second string) bool {
+	if len(first) != len(second) {
+		return false
+	}
+	for i := 0; i < len(first); i++ {
+		a, b := first[i], second[i]
+		if a >= 'A' && a <= 'Z' {
+			a += 'a' - 'A'
+		}
+		if b >= 'A' && b <= 'Z' {
+			b += 'a' - 'A'
+		}
+		if a != b {
+			return false
+		}
+	}
+	return true
+}
+
 // FreeStrings frees string constants created by InternCString and InternCString16.
 func FreeStrings() {
 	freeIntern8()

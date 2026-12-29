@@ -366,6 +366,21 @@ func TestConsoleMuteUsesNativePlayersAndBothMasks(t *testing.T) {
 	if host.StatusFlags&4 == 0 {
 		t.Fatal("global mute did not include host")
 	}
+	accented := s.Players.ByIndRaw(2)
+	accented.Active, accented.PlayerInd = 1, 2
+	accented.SetName("Étoile")
+	if !consoleCommandTestExec(c, "MUTE étoile") || accented.StatusFlags != 0 {
+		t.Fatalf("different accented spelling changed status to %#x", accented.StatusFlags)
+	}
+	if !consoleCommandTestExec(c, "MUTE Étoile") || accented.StatusFlags != server.PlayerStatusClientMuted {
+		t.Fatalf("exact accented spelling gave status %#x", accented.StatusFlags)
+	}
+	korean := s.Players.ByIndRaw(3)
+	korean.Active, korean.PlayerInd = 1, 3
+	korean.SetName("보라")
+	if !consoleCommandTestExec(c, "MUTE 보라") || korean.StatusFlags != server.PlayerStatusClientMuted {
+		t.Fatalf("exact Korean spelling gave status %#x", korean.StatusFlags)
+	}
 	consoleCommandTestExec(c, "list users")
 	if got := strings.Join(output.lines, "\n"); !strings.Contains(got, "Red Dragon") || !strings.Contains(got, "Host") {
 		t.Fatalf("native users missing: %q", got)
@@ -629,6 +644,59 @@ func TestMapRuleSpellCommandsUseTheOwningWorld(t *testing.T) {
 	if got := strings.Join(output.lines, "\n"); strings.Count(got, "Owner Fire") != 2 ||
 		!strings.Contains(got, "Cost:008, disabled") || strings.Contains(got, "Active Fire") {
 		t.Fatalf("rule output = %q, want both listings from the owning world", got)
+	}
+}
+
+func TestMapRuleConsoleRosterUsesTheOwningWorld(t *testing.T) {
+	consoleCommandTestFlags(t)
+	noxflags.SetGame(noxflags.GameHost)
+	c, output := consoleCommandTestConsole(t)
+	sm := c.Strings()
+	dir := t.TempDir()
+	catalog := filepath.Join(dir, "roster.json")
+	if err := os.WriteFile(catalog, []byte(`{"entries":[
+		{"id":"ParseCmd.c:userslist","vals":[{"str":"Users"}]},
+		{"id":"ParseCmd.c:SysMuted","vals":[{"str":"server muted"}]},
+		{"id":"ParseCmd.c:ClientMuted","vals":[{"str":"local muted"}]},
+		{"id":"ParseCmd.c:Muted","vals":[{"str":"Muted %s"}]}
+	]}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := sm.ReadJSON(catalog); err != nil {
+		t.Fatal(err)
+	}
+	oldServer, oldConsole, oldExec := noxServer, noxConsole, legacy.ExecConsoleCmd
+	t.Cleanup(func() { noxServer, noxConsole, legacy.ExecConsoleCmd = oldServer, oldConsole, oldExec })
+	active, owner := NewServer(nil, nil, sm), NewServer(nil, nil, sm)
+	t.Cleanup(active.Close)
+	t.Cleanup(owner.Close)
+	owner.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameClient | noxflags.GameModeArena
+	for _, s := range []*Server{active, owner} {
+		peer := s.Players.ByIndRaw(1)
+		peer.Active, peer.PlayerInd = 1, 1
+		peer.SetName("Peer")
+		other := s.Players.ByIndRaw(2)
+		other.Active, other.PlayerInd = 1, 2
+		other.SetName("ActiveOnly")
+	}
+	owner.Players.ByIndRaw(2).SetName("OwnerOnly")
+	noxServer, noxConsole, legacy.ExecConsoleCmd = active, c, execConsoleCmd
+	if err := os.WriteFile(filepath.Join(dir, "owner.rul"), []byte("MUTE peer\nMUTE ALL OwnerOnly\nLIST USERS\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	legacy.LoadMapRulesInWorld_4D0550(owner, filepath.Join(dir, "owner.map"))
+	if got := owner.Players.ByIndRaw(1).StatusFlags; got != server.PlayerStatusClientMuted {
+		t.Errorf("owning world's local mute status = %#x", got)
+	}
+	if got := owner.Players.ByIndRaw(2).StatusFlags; got != server.PlayerStatusServerMuted {
+		t.Errorf("owning world's server mute status = %#x", got)
+	}
+	if active.Players.ByIndRaw(1).StatusFlags != 0 || active.Players.ByIndRaw(2).StatusFlags != 0 {
+		t.Error("rule commands changed the active world's roster")
+	}
+	wantRows := []string{"Muted peer", "Muted OwnerOnly", "Users", "Peer, local muted", "OwnerOnly, server muted"}
+	if !slices.Equal(output.lines, wantRows) {
+		t.Errorf("rule output = %q, want %q", output.lines, wantRows)
 	}
 }
 

@@ -132,7 +132,7 @@ func applyWOLLadderRanks_40DD10(world *server.Server, ranks []wolLadderRank) {
 			continue
 		}
 		for player := world.Players.First(); player != nil; player = world.Players.Next(player) {
-			if wolEqualFoldASCII(player.WOLLoginName(), entry.login) {
+			if alloc.EqualFoldASCII(player.WOLLoginName(), entry.login) {
 				player.WOLLadderRankWord = entry.rank
 			}
 		}
@@ -153,7 +153,7 @@ func wolLadderEndpoint(address *byte, port *uint16) int32 {
 		return 0
 	}
 	for endpoint := *wolServiceListHead(); endpoint != nil; endpoint = endpoint.Next {
-		if wolEqualFoldASCII(alloc.GoStringS(endpoint.Kind[:]), "LAD") && wolReadNativeEndpoint(endpoint, address, port) {
+		if alloc.EqualFoldASCII(alloc.GoStringS(endpoint.Kind[:]), "LAD") && wolReadNativeEndpoint(endpoint, address, port) {
 			return 1
 		}
 	}

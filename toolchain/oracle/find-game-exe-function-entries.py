@@ -254,7 +254,7 @@ VQA_BUFFER_ALLOCATOR_ROUTINES = {
 # copies the allocator into its live slot. Check all recorded entry
 # references before assigning a fixed target in the shared routines.
 VQA_MOVIE_BUFFER_INSTALL = 0x557E40
-VQA_MOVIE_BUFFER_CALLERS = {
+VQA_MOVIE_DECODER_CALLERS = {
     0x555C40: (0x5554C5,),
     VQA_MOVIE_INITIALIZE: (VQA_MOVIE_SURFACE_SETUP_CALL,),
     0x5581C0: (0x555D3D,),
@@ -262,6 +262,9 @@ VQA_MOVIE_BUFFER_CALLERS = {
     VQA_DECODER_OPEN: (0x5581D9,),
     0x55AE50: (0x5586E4, 0x55A910, 0x55A94C, 0x55A96C, 0x55ABE0, 0x55ABF6,
                0x55AC56, 0x55AD4F, 0x55ADD2, 0x55AE28),
+}
+VQA_MOVIE_BUFFER_CALLERS = {
+    **VQA_MOVIE_DECODER_CALLERS,
     0x55E400: (0x55AAC5,),
     0x55E5B0: (0x55AB52,),
     0x55E8B0: (0x55AB3C,),
@@ -273,13 +276,16 @@ VQA_MOVIE_BUFFER_CALLERS = {
     0x562120: (0x55AEC7, 0x561AD9, 0x561C70, 0x561EA5, 0x561F0B, 0x561F77,
                0x561FFD, 0x56204B, 0x5620BE, 0x5620D4),
 }
-VQA_MOVIE_BUFFER_WINDOWS = {
+VQA_MOVIE_DECODER_WINDOWS = {
     0x555C40: VQA_MOVIE_SURFACE_WINDOWS[0x555C40],
     VQA_MOVIE_INITIALIZE: VQA_MOVIE_SURFACE_WINDOWS[VQA_MOVIE_INITIALIZE],
     0x5581C0: (0x55822C, "cb0653f09179b1fb0cbf29aa683908a231d087d3ed013996e1105f1168b6105e"),
     0x5586D0: (0x55870A, "03b36863a7edfea5162691c29f371eb3ced4b4001e09c4bc50af2edd69e392e2"),
     VQA_DECODER_OPEN: (0x55AE4D, "9773da71e38704474568c19e0e2948fe7be9f52b22dfb10188072457840e2343"),
     0x55AE50: (0x55AEF0, "7ed9976ec8f79a886c41457cc16064cb0f21bdb101c75c9cc7f1a1fb5343a642"),
+}
+VQA_MOVIE_BUFFER_WINDOWS = {
+    **VQA_MOVIE_DECODER_WINDOWS,
     **VQA_BUFFER_ALLOCATOR_ROUTINES,
 }
 # The opening routine uses the settings pointer, then EBP = decoder+0x40.
@@ -287,6 +293,51 @@ VQA_MOVIE_BUFFER_WINDOWS = {
 VQA_MOVIE_BUFFER_LIFETIME_CALLS = {
     0x55A832, 0x55A84A, 0x55A8A6, 0x55A8AF, 0x55AD00, 0x55AD3E, 0x55AD75,
     0x55AEB1, 0x55AEC0, 0x55AEDF, 0x55AEE8,
+}
+# The movie's audio operations use the same initialized decoder. The
+# backend retains the two descriptor callbacks and passes that decoder
+# back to them during playback startup and the registered WinMM timer.
+VQA_MOVIE_AUDIO_INSTALL = 0x557E88
+VQA_MOVIE_AUDIO_CALLERS = {
+    **VQA_MOVIE_DECODER_CALLERS,
+    0x558370: (0x555F7A,),
+    0x5586A0: (0x558605,),
+    0x559E80: (0x559DEA,),
+    0x55A130: (0x559E06,),
+    0x55AEF0: (0x5584F6, 0x5586B8),
+    VQA_OPEN_AUDIO_OUTPUT: (0x55AC49,),
+    0x5614E0: (0x55AE68,),
+    0x561530: (0x55AF3D, 0x55AFDF, 0x55B0B0),
+    0x561560: (0x55B066, 0x55B203),
+    0x561590: (0x55B2BB, 0x55B2EC, 0x5614EF),
+}
+VQA_MOVIE_AUDIO_CALLBACK_REFERENCES = {
+    0x559DB0: ("vqa_movie_callbacks", VQA_MOVIE_AUDIO_INSTALL),
+    0x55A470: ("winmm_timer_callbacks", 0x559FBE),
+    0x561760: ("vqa_audio_buffer_callbacks", 0x561492),
+    0x5618B0: ("vqa_audio_buffer_callbacks", 0x56149A),
+}
+VQA_MOVIE_AUDIO_WINDOWS = {
+    **VQA_MOVIE_DECODER_WINDOWS,
+    0x558370: VQA_MOVIE_SURFACE_WINDOWS[0x558370],
+    0x5586A0: (0x5586C9, "507c5fcaedd66e4b3ef0c4f1cffc3945d230acb001ac0ee6410b8e1d450ba6c2"),
+    0x559DB0: (0x559E51, "ac598aa970285f09d56bf544a78e1d3173908a4e520a530b248ec057eb75f0e7"),
+    0x559E80: (0x55A0B3, "971f177ecd6a56bba9a2d13077a2b9055abcf9bf354673b8b64385bcc1511d66"),
+    0x55A130: (0x55A2DC, "e5e9399f2742838739be8ef4a18d7433c80539f305e06bd58cbfbff95f2b2b4e"),
+    0x55A470: (0x55A60B, "046b9ca076f5c07d823f9c38d9f4242506f23374219fb0d17fafefaede9f1f92"),
+    0x55AEF0: (0x55B2CD, "820d9e85e80663dc2860106be82042c103872913ca509715ac6c98b8f94fa44a"),
+    VQA_OPEN_AUDIO_OUTPUT: (0x5614D1, "806ba15106d10cdc62f0060f93ddbf32728890f59b03469c8c7506252e331a56"),
+    0x5614E0: (0x561524, "6cbefa674b165b39627c89ce40d65b0765c68374c570faa681ce3b19e5d77b4c"),
+    0x561530: (0x561552, "95f2b28422be38bed204522ac4c4c83bbb32a06d3527dd7cd07e53ca86885e56"),
+    0x561560: (0x561582, "c973b8da81c2e8b4b5373d5b67629f1fba471c50c2c286b0f28d52c7e36c8ec1"),
+    0x561590: (0x5615B2, "26a84f00f23a6569d3d8b294d516267ad14285525dce0a2fb1159a0eadd0d440"),
+    0x561760: (0x5618AA, "06ef722ad5721af12214bc040db6f2ad35812b6b0a5c9aa4072585b51979dcc8"),
+}
+VQA_MOVIE_AUDIO_DEVICE_CALLS = (0x55ACA1, 0x5614A2, 0x5614FE, 0x56153C, 0x56156C, 0x56159C, 0x561884, 0x56189D)
+# Slot: (backend store, descriptor write, descriptor offset, uses).
+VQA_MOVIE_AUDIO_DESCRIPTOR_SLOTS = {
+    0x83A9A0: (0x559F9E, 0x561492, 8, (0x55A27A, 0x55A281, 0x55A5A5)),
+    0x83A9A4: (0x559FA7, 0x56149A, 12, (0x55A57D,)),
 }
 # Each verified routine branches to the end of an unrolled pixel loop minus
 # the byte length of the operations for (clipped row width & 31) pixels.
@@ -319,6 +370,11 @@ ADVANCED_SERVER_TAB_STORES = {
     0x4BDC9A: 0, 0x4BDCDC: 1, 0x4BDE1C: 1, 0x4BDE4C: 0, 0x4BDE78: 2, 0x4BDEA8: 3,
 }
 ADVANCED_SERVER_REFRESH_TARGETS = (0, 0x454120, 0x453750, 0x453750)
+REVIEWED_ABSOLUTE_WRITE_SPANS = (
+    (PLATFORM_CLOCK_SLOT, 4), (ADVANCED_SERVER_TAB_SLOT, 4),
+    (ADVANCED_SERVER_REFRESH_TABLE, 4 * len(ADVANCED_SERVER_REFRESH_TARGETS)),
+    *((slot, 4) for slot in VQA_MOVIE_AUDIO_DESCRIPTOR_SLOTS),
+)
 GAME_TAIL_PROOF_WINDOWS = {
     PLATFORM_CLOCK_TAIL: (
         (0x416B20, 0x416B78, "76b51d1990f6aa0c13c5f82d381f6407cb329028cf4e795c8c5e0fe257a5152b"),
@@ -1108,7 +1164,7 @@ class EntrySearch:
         self.resolved_register_branches = set()
         self.raster_register_call_slots = {}
         self.renderer_call_slot_observations = defaultdict(set)
-        self.game_tail_slot_stores = defaultdict(set)
+        self.reviewed_absolute_writes = defaultdict(set)
         self.reviewed_call_targets = {kind: {} for kind, *_ in REVIEWED_CALLBACK_CHOICES.values()}
         self.drawable_update_installations = {}
         self.vqa_callback_installations = defaultdict(dict)
@@ -2077,7 +2133,7 @@ class EntrySearch:
                     window is None or hashlib.sha256(window).hexdigest() != digest):
                 vqa_installation = None
         for va, insn in reached.items():
-            self.record_game_tail_store(insn)
+            self.record_reviewed_absolute_writes(insn)
             if insn.mnemonic == "mov":
                 self.record_callback_store(insn, previous, branch_targets)
                 self.record_update_callback_store(insn)
@@ -2201,7 +2257,7 @@ class EntrySearch:
             "installed_targets": [address(target) for target in sorted(set(targets.values()))],
         }}
 
-    def record_game_tail_store(self, insn):
+    def record_reviewed_absolute_writes(self, insn):
         for operand in insn.operands:
             if operand.type != X86_OP_MEM or not operand.access & CS_AC_WRITE:
                 continue
@@ -2209,10 +2265,9 @@ class EntrySearch:
             if memory.base or memory.segment:
                 continue
             start = memory.disp & 0xFFFFFFFF
-            for slot, size in ((PLATFORM_CLOCK_SLOT, 4), (ADVANCED_SERVER_TAB_SLOT, 4),
-                               (ADVANCED_SERVER_REFRESH_TABLE, 4 * len(ADVANCED_SERVER_REFRESH_TARGETS))):
+            for slot, size in REVIEWED_ABSOLUTE_WRITE_SPANS:
                 if start < slot + size and slot < start + operand.size:
-                    self.game_tail_slot_stores[slot].add(insn.address)
+                    self.reviewed_absolute_writes[slot].add(insn.address)
 
     def matches_code_windows(self, windows):
         for start, end, digest in windows:
@@ -2229,7 +2284,7 @@ class EntrySearch:
         site, slot = PLATFORM_CLOCK_TAIL, PLATFORM_CLOCK_SLOT
         if (self.matches_game_tail_windows(site) and
                 self.image.read(site, 6) == b"\xff\x25" + struct.pack("<I", slot) and
-                self.game_tail_slot_stores[slot] == PLATFORM_CLOCK_INSTALLS.keys() and
+                self.reviewed_absolute_writes[slot] == PLATFORM_CLOCK_INSTALLS.keys() and
                 all(self.callback_stores.get(source, ())[:2] == (slot, target)
                     for source, target in PLATFORM_CLOCK_INSTALLS.items()) and
                 all(target in self.decoded_instructions for target in PLATFORM_CLOCK_INSTALLS.values())):
@@ -2244,8 +2299,8 @@ class EntrySearch:
         site, slot, table = ADVANCED_SERVER_REFRESH_TAIL, ADVANCED_SERVER_TAB_SLOT, ADVANCED_SERVER_REFRESH_TABLE
         targets = ADVANCED_SERVER_REFRESH_TARGETS
         stores = ADVANCED_SERVER_TAB_STORES
-        if (self.matches_game_tail_windows(site) and self.game_tail_slot_stores[slot] == stores.keys() and
-                not self.game_tail_slot_stores[table] and
+        if (self.matches_game_tail_windows(site) and self.reviewed_absolute_writes[slot] == stores.keys() and
+                not self.reviewed_absolute_writes[table] and
                 all(not target or target in self.decoded_instructions for target in targets) and
                 self.image.read(table, 4 * len(targets)) == struct.pack(f"<{len(targets)}I", *targets)):
             for index, target in enumerate(targets):
@@ -2310,6 +2365,30 @@ class EntrySearch:
             "calls": [address(site) for site in sorted(call_sites) if self.indirect.get(site) == "call"],
         }
 
+    def report_vqa_movie_audio_dispatches(self):
+        if any(self.entries.get(routine) != {"direct_calls": set(callers)}
+               for routine, callers in VQA_MOVIE_AUDIO_CALLERS.items()):
+            return {}
+        if any(self.entries.get(routine) != {kind: {site}}
+               for routine, (kind, site) in VQA_MOVIE_AUDIO_CALLBACK_REFERENCES.items()):
+            return {}
+        windows = ((start, end, digest) for start, (end, digest) in VQA_MOVIE_AUDIO_WINDOWS.items())
+        if not self.matches_code_windows(windows):
+            return {}
+        install = self.vqa_callback_installations["vqa_movie_callbacks"].get(VQA_MOVIE_AUDIO_INSTALL)
+        if install is None or install[0] != 0x58 or install[1] not in self.decoded_instructions:
+            return {}
+        routes = dict.fromkeys(VQA_MOVIE_AUDIO_DEVICE_CALLS, install[1])
+        descriptor = self.vqa_callback_installations["vqa_audio_buffer_callbacks"]
+        for slot, (write, source, offset, calls) in VQA_MOVIE_AUDIO_DESCRIPTOR_SLOTS.items():
+            argument = descriptor.get(source)
+            if (self.reviewed_absolute_writes[slot] != {write} or argument is None or
+                    argument[0] != offset or argument[1] not in self.decoded_instructions):
+                return {}
+            routes.update(dict.fromkeys(calls, argument[1]))
+        return {address(site): address(target) for site, target in sorted(routes.items())
+                if self.indirect.get(site) == "call"}
+
     def report(self):
         for start, end in self.code:
             self.walk(start, end)
@@ -2325,6 +2404,7 @@ class EntrySearch:
         game_tail_dispatches = self.report_game_tail_dispatches()
         vqa_surface_dispatches = self.report_vqa_movie_surface_dispatches()
         vqa_buffer_dispatch = self.report_vqa_movie_buffer_dispatch()
+        vqa_audio_dispatches = self.report_vqa_movie_audio_dispatches()
         code_and_data = merge_intervals(self.code + self.data_ranges)
         starts = [start for start, _ in code_and_data]
         entries = []
@@ -2352,6 +2432,7 @@ class EntrySearch:
         }
         fixed_reviewed_branches.update(int(site, 16) for site in vqa_surface_dispatches)
         fixed_reviewed_branches.update(int(site, 16) for site in vqa_buffer_dispatch.get("calls", ()))
+        fixed_reviewed_branches.update(int(site, 16) for site in vqa_audio_dispatches)
         register_import_calls = self.verified_register_import_calls()
         decoded_ranges = [(start, start + size) for start, size in self.decoded_instructions.items()]
         return {
@@ -2394,6 +2475,7 @@ class EntrySearch:
             "game_tail_dispatches": game_tail_dispatches,
             "vqa_movie_surface_dispatches": vqa_surface_dispatches,
             "vqa_movie_buffer_dispatch": vqa_buffer_dispatch,
+            "vqa_movie_audio_dispatches": vqa_audio_dispatches,
             **{
                 f"{kind}_call_targets": {
                     address(site): [address(target) for target in targets]
@@ -2494,6 +2576,7 @@ def main():
     print(f"Clock and server tails with verified choices: {len(report['game_tail_dispatches'])}")
     print(f"VQA movie surface branches with fixed targets: {len(report['vqa_movie_surface_dispatches'])}")
     print(f"VQA stock movie calls using the verified allocator: {len(report['vqa_movie_buffer_dispatch'].get('calls', ()))}")
+    print(f"VQA stock movie audio calls with fixed targets: {len(report['vqa_movie_audio_dispatches'])}")
     print(f"Raster calls with verified stack targets: {len(report['raster_stack_call_targets'])}")
     print(f"Important sends with verified stack targets: {len(report['important_send_stack_call_targets'])}")
     print(f"Floor stamp dispatches with verified targets: {len(report['floor_draw_register_call_targets']) + len(report['floor_copy_stack_call_targets'])}")

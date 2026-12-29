@@ -72723,6 +72723,13 @@
       "direct_call_site": "0x00555CEB"
     },
     {
+      "name": "storeVQAMovieAudioOperationCallback_557E88",
+      "address": "0x00557E88",
+      "size": 10,
+      "sha256": "5b6dfb785bd440c329065fdd95c08c1c25497c07cf0c71862d8a37a65eea7b25",
+      "purpose": "Installs the game movie's audio operation dispatcher in the embedded decoder settings."
+    },
+    {
       "name": "installVQAMovieBufferAndDisplayHandlers_557E3E",
       "address": "0x00557E3E",
       "size": 22,
@@ -74040,6 +74047,13 @@
       "sha256": "9773da71e38704474568c19e0e2948fe7be9f52b22dfb10188072457840e2343",
       "purpose": "Opens and validates the movie stream, prepares decoder state, and publishes the initialized decoder handle.",
       "direct_call_site": "0x005581D9"
+    },
+    {
+      "name": "configureVQAMovieAudioClockWithoutDevice_55AC93",
+      "address": "0x0055AC93",
+      "size": 20,
+      "sha256": "5428986057509148f4c3ffe3da825df07c10f213d64e46d32030ad8694cac01d",
+      "purpose": "Sends operation 1 to the copied audio callback when the decoder takes the path without opening audio output."
     },
     {
       "name": "allocateVQADecoderWithDefaultBufferHandler_55A7FE",
@@ -84129,6 +84143,20 @@
       "direct_call_site": "0x00559DEA"
     },
     {
+      "name": "publishVQAMovieAudioBufferCallbacks_559F9B",
+      "address": "0x00559F9B",
+      "size": 17,
+      "sha256": "cf59da1b1f7c02e257ca2434e8e6eb6946a08e162ad91de3d03f4bebfe5972dd",
+      "purpose": "Copies the decoder's submission and return callbacks from descriptor offsets 8 and 12 to the movie audio slots."
+    },
+    {
+      "name": "registerVQAMovieAudioTimerWithDecoder_559FBB",
+      "address": "0x00559FBB",
+      "size": 18,
+      "sha256": "9176e379ddd5d6475def4b4266d7a6fce6f14dba940e16342587a0d5e86cefed",
+      "purpose": "Registers the periodic movie audio update and passes the decoder as the timer's user argument."
+    },
+    {
       "name": "releaseVQAMovieAudioBuffer_55A0C0",
       "address": "0x0055A0C0",
       "size": 101,
@@ -84143,6 +84171,13 @@
       "sha256": "e5e9399f2742838739be8ef4a18d7433c80539f305e06bd58cbfbff95f2b2b4e",
       "purpose": "Prepares and starts the current movie audio buffer through the selected playback backend.",
       "direct_call_site": "0x00559E06"
+    },
+    {
+      "name": "primeVQAMovieAudioQueue_55A275",
+      "address": "0x0055A275",
+      "size": 18,
+      "sha256": "0d22d11d3f98967c5ea22828d88e264723b033656bfe2bec575e2496db429f9b",
+      "purpose": "Requests two decoded audio buffers using the current decoder for both callbacks."
     },
     {
       "name": "submitVQAMovieAudioBuffer_55A2E0",
@@ -84182,6 +84217,20 @@
       "size": 411,
       "sha256": "046b9ca076f5c07d823f9c38d9f4242506f23374219fb0d17fafefaede9f1f92",
       "purpose": "Services movie audio under the WinMM periodic timer and updates playback after bringing the output buffer forward."
+    },
+    {
+      "name": "returnCompletedVQAMovieAudioBuffer_55A574",
+      "address": "0x0055A574",
+      "size": 15,
+      "sha256": "5fd5fafdf637146b00b48e51daf4c492cb903b9db60d7f92a1f8967bf1fb1009",
+      "purpose": "Passes the completed buffer and the decoder received by the timer to the registered return callback."
+    },
+    {
+      "name": "requestNextVQAMovieAudioBuffer_55A5A0",
+      "address": "0x0055A5A0",
+      "size": 11,
+      "sha256": "779f227209dd1030d0a6f2792ba4e40852b72c43783c987954a6b6fbb51abc08",
+      "purpose": "Marks the current audio queue entry available and requests another buffer from the same decoder."
     },
     {
       "name": "fillVQAAudioOutputBuffer_55A610",
@@ -85799,6 +85848,20 @@
       "size": 330,
       "sha256": "06ef722ad5721af12214bc040db6f2ad35812b6b0a5c9aa4072585b51979dcc8",
       "purpose": "Submits the next prepared audio block through the decoder audio callback, or submits silence while waiting. Updates producer positions and repeated-buffer bookkeeping."
+    },
+    {
+      "name": "submitVQADecoderAudioWorkBuffer_56187A",
+      "address": "0x0056187A",
+      "size": 13,
+      "sha256": "aec4b4218ffcce5fb57e84ec8a3cd7a6cad55e026044231364b6cab485e79a89",
+      "purpose": "Passes the decoder's audio work buffer and sample count to audio operation 5."
+    },
+    {
+      "name": "submitVQADecoderAudioRingSlice_561891",
+      "address": "0x00561891",
+      "size": 15,
+      "sha256": "2d052deeba91f0f60920a1b7da18da0b180caffc38c38bb013f4f7316aa037f2",
+      "purpose": "Adds the ring offset to the decoder's audio storage address and passes the slice and sample count to operation 5."
     },
     {
       "name": "ReturnVQAAudioBuffer_5618B0",

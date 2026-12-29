@@ -2150,6 +2150,39 @@ class VQACallbackTest(unittest.TestCase):
                 self.assertEqual(allocate_site in report["unresolved_indirect_sites"], extra_caller)
                 self.assertIn(finder["address"](allocator + 3), report["unresolved_indirect_sites"])
 
+    def test_audio_buffer_dispatch_requires_the_reviewed_descriptor_slot_write(self):
+        base, slot = 0x0055A200, 0x83A9A0
+        source = 0x561492
+        target = base + 0x100
+        store = b"\x89\x15" + struct.pack("<I", slot)
+        window = (base + len(store), hashlib.sha256(store).hexdigest())
+        unexpected = b"\xff\x05" + struct.pack("<I", slot)
+        for extra in (b"", unexpected):
+            with self.subTest(extra=extra):
+                site = base + len(store) + len(extra)
+                body = store + extra + b"\xff\x15" + struct.pack("<I", slot) + b"\xc3"
+                image = CodeImage(base, body.ljust(target - base, b"\xcc") + b"\xc3")
+                functions = [
+                    {"name": finder["address"](start), "address": finder["address"](start),
+                     "size": size, "sha256": hashlib.sha256(image.read(start, size)).hexdigest()}
+                    for start, size in ((base, len(body)), (target, 1))
+                ]
+                search = finder["EntrySearch"](image, {"data": [], "functions": functions})
+                # The independently checked movie and descriptor argument
+                # stores are inputs to this callback routing check.
+                movie_callbacks = search.vqa_callback_installations["vqa_movie_callbacks"]
+                movie_callbacks[finder["VQA_MOVIE_AUDIO_INSTALL"]] = (0x58, target)
+                search.vqa_callback_installations["vqa_audio_buffer_callbacks"][source] = (8, target)
+                slots = {slot: (base, source, 8, (site,))}
+                with patch.dict(finder["VQA_MOVIE_AUDIO_CALLERS"], {}, clear=True), \
+                        patch.dict(finder["VQA_MOVIE_AUDIO_CALLBACK_REFERENCES"], {}, clear=True), \
+                        patch.dict(finder["VQA_MOVIE_AUDIO_WINDOWS"], {base: window}, clear=True), \
+                        patch.dict(finder["VQA_MOVIE_AUDIO_DESCRIPTOR_SLOTS"], slots, clear=True):
+                    report = search.report()
+                expected = {} if extra else {finder["address"](site): finder["address"](target)}
+                self.assertEqual(report["vqa_movie_audio_dispatches"], expected)
+                self.assertEqual(finder["address"](site) in report["unresolved_indirect_sites"], bool(extra))
+
 
 class WestwoodEventSinkTableTest(unittest.TestCase):
     start = 0x402000

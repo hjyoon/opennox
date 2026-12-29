@@ -17,11 +17,11 @@ type spellGestureResetHooks4FCAC0[Allocator, Unit comparable, Update any, Object
 	createObjectAt             func(object, owner Object, x, y float32)
 }
 
-// spellGestureReset4FCAC0 preserves GAME.EXE 004FCAC0's observable callback,
+// resetMapSpellState_4FCAC0 preserves GAME.EXE 004FCAC0's observable callback,
 // load, and store order. All pointer-bearing values remain native-width tokens.
 // The allocator is deliberately forwarded even when nil, and only the low byte
 // of the player's trap-spell count is cleared.
-func spellGestureReset4FCAC0[Allocator, Unit comparable, Update any, Object comparable](
+func resetMapSpellState_4FCAC0[Allocator, Unit comparable, Update any, Object comparable](
 	preservePlayerDurations, createImaginaryCaster int32,
 	hooks spellGestureResetHooks4FCAC0[Allocator, Unit, Update, Object],
 ) int32 {

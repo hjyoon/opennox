@@ -20,11 +20,11 @@ type spellGestureResetNativeDeps4FCAC0 struct {
 	createObjectAt       func(object, owner *server.Object, pos types.Pointf)
 }
 
-func spellGestureResetNative4FCAC0(
+func resetMapSpellStateNative_4FCAC0(
 	preservePlayerDurations, createImaginaryCaster int32,
 	deps spellGestureResetNativeDeps4FCAC0,
 ) int32 {
-	return spellGestureReset4FCAC0(
+	return resetMapSpellState_4FCAC0(
 		preservePlayerDurations,
 		createImaginaryCaster,
 		spellGestureResetHooks4FCAC0[
@@ -64,7 +64,7 @@ func spellGestureResetNative4FCAC0(
 // resetSpellGestures_4FCAC0 clears pending gestures and resets player spell state during map switches.
 func resetSpellGestures_4FCAC0(preservePlayerDurations, createImaginaryCaster int32) int32 {
 	s := noxServer
-	return spellGestureResetNative4FCAC0(preservePlayerDurations, createImaginaryCaster, spellGestureResetNativeDeps4FCAC0{
+	return resetMapSpellStateNative_4FCAC0(preservePlayerDurations, createImaginaryCaster, spellGestureResetNativeDeps4FCAC0{
 		resetDurations: func(value int32) {
 			s.Spells.Dur.SpellResetDurations4FE8A0(value)
 		},

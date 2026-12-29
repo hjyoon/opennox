@@ -63,7 +63,7 @@ func TestSpellGestureResetNative4FCAC0BindsPointersFieldsAndCallbacks(t *testing
 		}
 	}
 
-	got := spellGestureResetNative4FCAC0(-7, 9, spellGestureResetNativeDeps4FCAC0{
+	got := resetMapSpellStateNative_4FCAC0(-7, 9, spellGestureResetNativeDeps4FCAC0{
 		resetDurations: func(value int32) {
 			if value != -7 {
 				t.Fatalf("duration argument = %d, want -7", value)
@@ -164,7 +164,7 @@ func TestSpellGestureResetNative4FCAC0BindsPointersFieldsAndCallbacks(t *testing
 func TestSpellGestureResetNative4FCAC0ForwardsNilAllocatorAndCaster(t *testing.T) {
 	storedCaster := new(server.Object)
 	freed := false
-	got := spellGestureResetNative4FCAC0(0, 1, spellGestureResetNativeDeps4FCAC0{
+	got := resetMapSpellStateNative_4FCAC0(0, 1, spellGestureResetNativeDeps4FCAC0{
 		resetDurations: func(int32) {},
 		loadMagicClass: func() alloc.ClassT[server.MagicEntityClass] { return alloc.ClassT[server.MagicEntityClass]{} },
 		freeAllMagicObjects: func(value alloc.ClassT[server.MagicEntityClass]) {

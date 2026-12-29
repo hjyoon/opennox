@@ -21,7 +21,7 @@ func TestSpellGestureReset4FCAC0OrderPointersAndLiveIteration(t *testing.T) {
 	var events []string
 	var casterGlobal uint64
 
-	got := spellGestureReset4FCAC0(-7, 9, spellGestureResetHooks4FCAC0[uint64, uint64, uint64, uint64]{
+	got := resetMapSpellState_4FCAC0(-7, 9, spellGestureResetHooks4FCAC0[uint64, uint64, uint64, uint64]{
 		resetDurations: func(value int32) {
 			events = append(events, fmt.Sprintf("reset:%d", value))
 		},
@@ -118,7 +118,7 @@ func TestSpellGestureReset4FCAC0OrderPointersAndLiveIteration(t *testing.T) {
 
 func TestSpellGestureReset4FCAC0ForwardsNilAllocatorAndSkipsCaster(t *testing.T) {
 	var events []string
-	got := spellGestureReset4FCAC0(3, 0, spellGestureResetHooks4FCAC0[uint64, uint64, uint64, uint64]{
+	got := resetMapSpellState_4FCAC0(3, 0, spellGestureResetHooks4FCAC0[uint64, uint64, uint64, uint64]{
 		resetDurations:       func(value int32) { events = append(events, fmt.Sprintf("reset:%d", value)) },
 		loadMagicClass:       func() uint64 { events = append(events, "load-magic"); return 0 },
 		freeAllMagicObjects:  func(value uint64) { events = append(events, fmt.Sprintf("free-magic:%#x", value)) },
@@ -144,7 +144,7 @@ func TestSpellGestureReset4FCAC0ForwardsNilAllocatorAndSkipsCaster(t *testing.T)
 func TestSpellGestureReset4FCAC0StoresNilCasterBeforeFailure(t *testing.T) {
 	casterGlobal := uint64(0x100000001)
 	var events []string
-	got := spellGestureReset4FCAC0(0, 1, spellGestureResetHooks4FCAC0[uint64, uint64, uint64, uint64]{
+	got := resetMapSpellState_4FCAC0(0, 1, spellGestureResetHooks4FCAC0[uint64, uint64, uint64, uint64]{
 		resetDurations:       func(int32) { events = append(events, "reset") },
 		loadMagicClass:       func() uint64 { events = append(events, "load-magic"); return 0 },
 		freeAllMagicObjects:  func(uint64) { events = append(events, "free-magic") },
@@ -196,7 +196,7 @@ func TestSpellGestureReset4FCAC0FaultPrefixes(t *testing.T) {
 			var recovered any
 			func() {
 				defer func() { recovered = recover() }()
-				spellGestureReset4FCAC0(-11, 1, spellGestureResetHooks4FCAC0[uint64, uint64, uint64, uint64]{
+				resetMapSpellState_4FCAC0(-11, 1, spellGestureResetHooks4FCAC0[uint64, uint64, uint64, uint64]{
 					resetDurations: func(value int32) {
 						if value != -11 {
 							t.Fatalf("duration argument = %d", value)

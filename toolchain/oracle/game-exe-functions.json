@@ -38569,7 +38569,7 @@
       "purpose": "Calls the script handle cache clear after the network object cache is cleared during map reset. PE32 file offset 0x0D14C0."
     },
     {
-      "name": "nox_xxx_Fn_4FCAC0_call_4D14D5",
+      "name": "CallResetMapSpellState_4D14D5",
       "address": "0x004D14D5",
       "size": 5,
       "sha256": "bcc12f189ff48eb369b680596bdce7158e0e70bccb6f156dec745c711f4be753",
@@ -51410,14 +51410,14 @@
       "purpose": "the exact seven NOP bytes separating spell-runtime cleanup from the spell-gesture reset at 004FCAC0"
     },
     {
-      "name": "nox_xxx_Fn_4FCAC0",
+      "name": "ResetMapSpellState_4FCAC0",
       "address": "0x004FCAC0",
       "size": 172,
       "sha256": "c4b24d295bec4d3131f086c3cb81212c6eb14d0adcbd4ce43355c675526d155e",
       "purpose": "reset spell durations and queued gestures, clear every live player unit's casting and trap state in original store order, and optionally recreate the imaginary caster under the original failure gate"
     },
     {
-      "name": "nox_xxx_Fn_4FCAC0_padding_4FCB6C",
+      "name": "MapSpellStateResetAlignment_4FCB6C",
       "address": "0x004FCB6C",
       "size": 4,
       "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",

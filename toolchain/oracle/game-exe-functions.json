@@ -5822,6 +5822,41 @@
       "direct_call_site": "0x00504D72"
     },
     {
+      "name": "CheckMapRegionExtents_4280F1",
+      "address": "0x004280F1",
+      "size": 30,
+      "sha256": "7b0dcf958b69c870b85b6fa90e134e7c4c3a2e88362d12dfb7d70c001483d073",
+      "purpose": "Compares the point against the horizontal and vertical extrema with signed DWORD comparisons."
+    },
+    {
+      "name": "CheckMapRegionUpperWestEdge_42810F",
+      "address": "0x0042810F",
+      "size": 19,
+      "sha256": "23ab3d96683373bf38926cf0a71784da01299b40fd309e90e3981ff2185c7f1c",
+      "purpose": "For a point at or above the west corner, derives the western limit from the north corner."
+    },
+    {
+      "name": "CheckMapRegionLowerWestEdge_428129",
+      "address": "0x00428129",
+      "size": 14,
+      "sha256": "d190150e6224c5d86ede0c0920a1a341172439a611ae6e3f63d2f470478f2060",
+      "purpose": "Derives the western limit below the west corner, then restores the east extent for the next comparison."
+    },
+    {
+      "name": "CheckMapRegionUpperEastEdge_428137",
+      "address": "0x00428137",
+      "size": 17,
+      "sha256": "75e58196bd4a56777858a13c7f68687d0c36e548c01d67d22598ad027f192dd6",
+      "purpose": "At or above the east corner, derives the eastern limit from the north corner."
+    },
+    {
+      "name": "CheckMapRegionLowerEastEdge_42814F",
+      "address": "0x0042814F",
+      "size": 8,
+      "sha256": "27dbfc415a318ad4e6e144c0903b9af109f8f3390a27f9c8bbbf13792c843eaf",
+      "purpose": "Derives the eastern limit below the east corner and rejects points beyond it."
+    },
+    {
       "name": "pointInClosedRectangle_4281F0",
       "address": "0x004281F0",
       "size": 48,
@@ -52599,6 +52634,167 @@
       "purpose": "Original map section transfer callback registered as ObjectData in the row at 00598290."
     },
     {
+      "name": "TransferMapObjectDataVersion_504CF7",
+      "address": "0x00504CF7",
+      "size": 41,
+      "sha256": "fd6cf01aed837ca7604a3908dcc4462118fd34b48d4f62d3ba1cabdd71985f72",
+      "purpose": "Transfers the section version and rejects signed values above one."
+    },
+    {
+      "name": "ComputeMapObjectDataContextBounds_504D20",
+      "address": "0x00504D20",
+      "size": 22,
+      "sha256": "1c7fd4fe6dffa98015162ae5ceb13a25d61ee91b3957c6dc798b876d2196940a",
+      "purpose": "Builds placement bounds when the caller supplied map region corners."
+    },
+    {
+      "name": "ChooseMapObjectDataTransferDirection_504D36",
+      "address": "0x00504D36",
+      "size": 13,
+      "sha256": "49e2bca97f7e92b73678dc77db9f07563d1f6394dcc98b2bdfe9bd68fdb617e8",
+      "purpose": "Branches to the record reader when the active map stream is opened for reading."
+    },
+    {
+      "name": "WriteWorldObjectsToMap_504D43",
+      "address": "0x00504D43",
+      "size": 110,
+      "sha256": "16e549ef7f625c79375888d695e36f68a7eea65b761f7ce8acdf5719a5de965c",
+      "purpose": "Iterates the live world list, selecting objects in the region that have a map icon."
+    },
+    {
+      "name": "CheckWorldObjectMapSaveRegion_504D52",
+      "address": "0x00504D52",
+      "size": 44,
+      "sha256": "b2cc75235ce085bc5b59326506a861c4aa17c9421b1f229c362ca5d48209c1fc",
+      "purpose": "Converts the world object's float coordinates to signed DWORDs before testing the map region."
+    },
+    {
+      "name": "WriteWorldObjectWithInventoryIfVisibleOnMap_504D7E",
+      "address": "0x00504D7E",
+      "size": 36,
+      "sha256": "ceb1c5ff788ca41e904bd24e720cf73ed504b4fb46889e5e6f9f9b4c5063ab88",
+      "purpose": "Checks the type's map icon and writes the record with its inventory, propagating record failure."
+    },
+    {
+      "name": "AdvanceMapSaveWorldObject_504DA2",
+      "address": "0x00504DA2",
+      "size": 15,
+      "sha256": "d40ebaef7996a13c92267118e8c7a9896fe4af51ee69aacc56df4f1093f6f125",
+      "purpose": "Reads the next world object and repeats the region and type checks."
+    },
+    {
+      "name": "WriteMissilesToMap_504DB1",
+      "address": "0x00504DB1",
+      "size": 164,
+      "sha256": "20858615d55ac880b81f362192c0d669741b32a1cbbe8c777204d8b5974c9b7b",
+      "purpose": "Iterates the missile list, filters the region and writes ordinary missiles or carried chakrams."
+    },
+    {
+      "name": "CheckMissileMapSaveRegion_504DCB",
+      "address": "0x00504DCB",
+      "size": 44,
+      "sha256": "3a3d93b900486986a4ec18e1088f752ad05e5a976e7d3d64fb6826493a1ba812",
+      "purpose": "Converts the missile's float coordinates to signed DWORDs before testing the map region."
+    },
+    {
+      "name": "IdentifyChakramMissileForMapSave_504DF7",
+      "address": "0x00504DF7",
+      "size": 10,
+      "sha256": "dbcc6975943251748b384bdfe3464608ad71c264ef8b99748711d612921dd98c",
+      "purpose": "Selects the carried-item path when both the weapon class and chakram subclass bits are set."
+    },
+    {
+      "name": "WriteCarriedChakramAtFlightPosition_504E01",
+      "address": "0x00504E01",
+      "size": 29,
+      "sha256": "bc12d5ef46a9cf0c08c5d09ac35b880d7d119c534106d14d48b9287157964941",
+      "purpose": "Copies the flight position into the carried item and writes it without consuming the transfer result."
+    },
+    {
+      "name": "WriteMissileWithInventoryIfVisibleOnMap_504E1E",
+      "address": "0x00504E1E",
+      "size": 36,
+      "sha256": "2d32023832513e1f51a496c84bdb79f63cca11b60f98c0cc3edbc83b900726c7",
+      "purpose": "Checks the missile type for a map icon and propagates a failed record write."
+    },
+    {
+      "name": "AdvanceMapSaveMissile_504E42",
+      "address": "0x00504E42",
+      "size": 19,
+      "sha256": "5a1bbe8e6b24f3b340b7818f483afca87e167df978d4a20af29ba8b5ccaecdcd",
+      "purpose": "Reads the next missile and repeats the save checks."
+    },
+    {
+      "name": "WriteEligibleClientObjectsToMap_504E55",
+      "address": "0x00504E55",
+      "size": 66,
+      "sha256": "2d511be60fe962e01a73c7a94c0ea0b52a048ab6cbfc9d318c46d6a96b343dbc",
+      "purpose": "Includes client-only records for a host outside map editing and generation, and propagates a failed write."
+    },
+    {
+      "name": "WriteMapObjectDataTerminator_504E97",
+      "address": "0x00504E97",
+      "size": 23,
+      "sha256": "e562e3f2f179bd86ff50dc40aad46988581e9d43e9ddaa53f7ea8bc1c7100ccd",
+      "purpose": "Writes the zero type word that ends the ObjectData section."
+    },
+    {
+      "name": "ReadMapObjectDataRecords_504EBB",
+      "address": "0x00504EBB",
+      "size": 191,
+      "sha256": "fa69539c16ff2526f1d7391edd277beee4e7f50f739461f756e4f702d312af16",
+      "purpose": "Reads type words, creates and transfers object records, places them and restores decay when appropriate."
+    },
+    {
+      "name": "ReadMapObjectRecordAlignedLength_504ED6",
+      "address": "0x00504ED6",
+      "size": 12,
+      "sha256": "fa5cb309a69314725cde0f08e210d7ef4ffe7d01b6f884444b29100472125de7",
+      "purpose": "Consumes the aligned four-byte length before resolving and allocating the object."
+    },
+    {
+      "name": "AllocateMapObjectForFileTypeCode_504EE2",
+      "address": "0x00504EE2",
+      "size": 30,
+      "sha256": "1d78bd78767fd288d7935cef122879796170b767c5dd740ab95905bb14a28000",
+      "purpose": "Looks up the file type code and allocates that object type, closing on failure."
+    },
+    {
+      "name": "CaptureMapObjectDecayBeforePlacement_504F1F",
+      "address": "0x00504F1F",
+      "size": 20,
+      "sha256": "0264c6f51cc748f32d2d30e52cccbec8cd7fc3abdb992fd0322b962e9b77f776",
+      "purpose": "Copies the stored lifetime when the transient bit is set after record transfer."
+    },
+    {
+      "name": "PlaceReadMapObjectAndCheckDecay_504F33",
+      "address": "0x00504F33",
+      "size": 21,
+      "sha256": "e0531f847c5c62ed2153738f027401467134bcd5a7fc552a85c52a00436c5ba9",
+      "purpose": "Places the object using the optional bounds origin and checks for success before restoring decay."
+    },
+    {
+      "name": "RestoreReadMapObjectDecay_504F48",
+      "address": "0x00504F48",
+      "size": 10,
+      "sha256": "ceec439f49c567b99c62e0152a07e350a491ffe8f78597a83930da127e64a063",
+      "purpose": "Schedules decay using the duration captured before placement."
+    },
+    {
+      "name": "ReadNextMapObjectTypeOrFinish_504F52",
+      "address": "0x00504F52",
+      "size": 40,
+      "sha256": "62cd17f928ad721e6bbb52031fe7a69ced617ad6d5a37c6d7650f3c32386e867",
+      "purpose": "Reads the next type word and loops until the zero terminator."
+    },
+    {
+      "name": "CloseMapObjectReadAfterRecordFailure_504F7A",
+      "address": "0x00504F7A",
+      "size": 15,
+      "sha256": "3d7cf71286f9bf0cb73049a842ab2fb15a3677c2b611040c2e7317868cb04d03",
+      "purpose": "Closes the input stream on allocation or record-transfer failure and returns failure."
+    },
+    {
       "name": "ReadObjectDataRecordWithOptionalRegion_504F00",
       "address": "0x00504F00",
       "size": 31,
@@ -52606,7 +52802,7 @@
       "purpose": "Passes the local rectangle when a region was supplied and a null context otherwise."
     },
     {
-      "name": "nox_xxx_servMapLoadPlaceObj_4F3F50_call_504F37",
+      "name": "CallPlaceLoadedMapObject_504F37",
       "address": "0x00504F37",
       "size": 5,
       "sha256": "759d9098419d23652bf36196b8bfaad36223ec056612800088b44473cfee9d1f",

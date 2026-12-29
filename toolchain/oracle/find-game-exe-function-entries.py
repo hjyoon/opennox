@@ -294,6 +294,29 @@ WESTWOOD_CONNECTION_POINT_METHOD_CALLS = {
         0x18: ("Unadvise", (0x40E38C,)),
     },
 }
+WESTWOOD_SERVICE_START_WINDOW = (0x40CE60, 0x40D0EB, "e60cd95287bc773e0553132a721ce5cce48351e2ff10abe124537f10fc8b810f")
+WESTWOOD_SERVICE_STOP_WINDOW = (0x40D0F0, 0x40D24B, "e17dbe3bdc6803deb97ba2e9491b3faa112e702740a085a0db79391521b9f0fb")
+WESTWOOD_SERVICE_METHOD_WINDOWS = (
+    WESTWOOD_SERVICE_START_WINDOW,
+    WESTWOOD_SERVICE_STOP_WINDOW,
+    (0x40E3D0, 0x40E3DD, "75d77bd0a3a4afb5d4a2bf6084d52171f3e5b72dcc4a78108c73cb70fde0c354"),
+)
+WESTWOOD_SERVICE_METHOD_CALLS = {
+    "IChat": {0xA4: ("SetRegistryPathOption", (0x40D0AF,))},
+    "IUnknown": {0x08: ("Release", (0x40D19C, 0x40E3D9))},
+}
+# These optional records start empty in the stock service initializer.
+# The module array has a version-dependent stride. The shutdown list
+# stores its argument beside the callback and its successor at +8.
+WESTWOOD_SERVICE_CALLBACKS = {
+    WESTWOOD_SERVICE_START_WINDOW: (
+        (0x40CF5B, 0x5D57E8, 0x20, "enable_service_module"),
+    ),
+    WESTWOOD_SERVICE_STOP_WINDOW: (
+        (0x40D1A8, 0x5D57E8, 0x20, "disable_service_module"),
+        (0x40D1E9, 0x5D5858, 0x00, "dispose_service_cleanup_record"),
+    ),
+}
 # Each stock sink interface map contains one simple interface entry and
 # a zero terminator. The custom query callback arm is inactive in all three.
 WESTWOOD_EVENT_SINK_INTERFACE_MAP = (
@@ -1890,6 +1913,13 @@ IAT_VOLATILE_REGISTERS = {"eax", "ecx", "edx"}
 # These routines keep imports across reviewed local calls and COM methods. Verify
 # the complete caller before allowing an unknown callee to preserve them.
 REGISTER_IMPORT_PRESERVATION_WINDOWS = {
+    # One CoCreateInstance address serves IChat, IDownload and INetUtil.
+    0x40CE60: (*WESTWOOD_SERVICE_START_WINDOW[1:], (0x40CF98, 0x40CFBB, 0x40CFE0, 0x40D002)),
+    # The directory event retains CreateDirectoryA through the selected state
+    # and the helpers across every iteration of the event loop.
+    0x41DB90: (0x41DCAE, "a10a82e6fefd5f58861a51af76ff0f0cdb74caf887abe4504a18678e70af73f5",
+               (0x41DBBA, 0x41DBC0, 0x41DBD8, 0x41DBE4, 0x41DBEE, 0x41DBF9, 0x41DC13, 0x41DC2A,
+                0x41DC58, 0x41DC61, 0x41DC6D, 0x41DC75, 0x41DC7C, 0x41DC81, 0x41DC8A)),
     # The sound stream retry paths retain the same Miles import while
     # looking up the configured data path and building the fallback name.
     0x43D6C0: (0x43D8D1, "0f8ec7affcd17fc80d27902e3b69c97cf552284deb2d8eec9eb8d07f208efeaf",
@@ -1937,6 +1967,10 @@ REGISTER_IMPORT_PRESERVATION_WINDOWS = {
                (0x4A52B8, 0x4A52FF, 0x4A5313, 0x4A531F, 0x4A5366, 0x4A537C, 0x4A538A)),
     0x4A75C0: (0x4A7A52, "02cc5d8e4899be3a8b214369bb65bd7fe06a31f177f32163e20d9e2c46128501",
                (0x4A793B, 0x4A7986, 0x4A7995, 0x4A79A2, 0x4A79B0)),
+    # Native map download keeps the same directory creator across the parent
+    # and archive-directory checks.
+    0x4ABAD0: (0x4ABD97, "fff04734ebfd89a6ba8ea8b8ec6c5c94fd37323828f6ce49723c68a70ae398ac",
+               (0x4ABCFD,)),
     0x4DC630: (0x4DC7C8, "a9f597961808230f1e4ab7ad2038b7aa4cf334eec0b20410f226dc8997bd0b00",
                (0x4DC717, 0x4DC72C, 0x4DC777, 0x4DC78C, 0x4DC7B3)),
     0x4DC7D0: (0x4DC968, "90b679a66606abe84f131c2561d84e740ed585752695f368b2168edf4e97d511",
@@ -4088,6 +4122,19 @@ class EntrySearch:
         receiver = self.pushed_register(receiver_push)
         return receiver is not None and is_base_relative_word(operand, receiver, offset)
 
+    def report_westwood_service_callbacks(self):
+        callbacks = {}
+        for window, sites in WESTWOOD_SERVICE_CALLBACKS.items():
+            if not self.matches_code_windows((window,)):
+                continue
+            for site, slot, offset, role in sites:
+                operand = self.indirect_call_source(site, None)
+                if operand is not None and is_base_relative_word(operand, X86_REG_ESI, offset):
+                    callbacks[address(site)] = {
+                        "callback": role, "record_list_slot": address(slot), "callback_offset": offset,
+                    }
+        return dict(sorted(callbacks.items()))
+
     def report_instant_spell_dispatch(self):
         call = self.indirect_call_source(SPELL_ACCEPT_INSTANT_CALL, None)
         table = self.sealed_tables.get(SPELL_ACCEPT_JUMP_TABLE, ())
@@ -5094,6 +5141,9 @@ class EntrySearch:
         westwood_connection_point_methods = self.report_com_methods(
             WESTWOOD_CONNECTION_POINT_WINDOWS, {}, WESTWOOD_CONNECTION_POINT_METHOD_CALLS,
         )
+        westwood_service_methods = self.report_com_methods(
+            WESTWOOD_SERVICE_METHOD_WINDOWS, {}, WESTWOOD_SERVICE_METHOD_CALLS,
+        )
         westwood_event_sink_add_refs = self.report_com_methods(
             WESTWOOD_EVENT_SINK_WINDOWS, {}, WESTWOOD_EVENT_SINK_METHOD_CALLS,
         )
@@ -5210,6 +5260,8 @@ class EntrySearch:
             "audio_object_callbacks": self.report_audio_object_callbacks(),
             "audio_diagnostic_output_calls": audio_diagnostic_output_calls,
             "westwood_connection_point_methods": westwood_connection_point_methods,
+            "westwood_service_methods": westwood_service_methods,
+            "westwood_service_callbacks": self.report_westwood_service_callbacks(),
             "westwood_event_sink_add_refs": westwood_event_sink_add_refs,
             "westwood_event_sink_inactive_queries": westwood_event_sink_inactive_queries,
             "object_damage_dispatches": self.report_object_damage_dispatches(),
@@ -5273,6 +5325,7 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
 
     site_maps = (
         "indexed_callback_calls", "westwood_com_interface_calls", "westwood_connection_point_methods",
+        "westwood_service_methods", "westwood_service_callbacks",
         "westwood_event_sink_add_refs", "westwood_event_sink_inactive_queries", "renderer_indirect_calls",
         "movie_completion_tail_dispatches", "game_loop_callback_dispatches", "game_tail_dispatches",
         "vqa_directx_methods", "display_directdraw_methods", "directinput_methods",

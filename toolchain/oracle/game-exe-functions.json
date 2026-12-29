@@ -31956,6 +31956,13 @@
       "purpose": "Initialize the counters and map selection, delete the old map, create the map directory and open its NXZ archive. The active word is set before opening the file. PE32 file offset 0x0ABAD0."
     },
     {
+      "name": "CreateNativeMapDownloadDirectory_4ABD13",
+      "address": "0x004ABD13",
+      "size": 2,
+      "sha256": "dbbb9d94ac78020db261961edf777d7c842eb70ae1a35a6301b9bf261c1d6e76",
+      "purpose": "Use the same CreateDirectoryA import to create the missing per-map destination before opening the compressed archive."
+    },
+    {
       "name": "readLegacyMapDrawable_4ABDA0",
       "address": "0x004ABDA0",
       "size": 636,
@@ -90453,6 +90460,13 @@
       "purpose": "Drains directory events to request listings, show server selection, advance patch transfers or resume sign-in, then pumps the chat service."
     },
     {
+      "name": "CreateWestwoodDownloadDirectory_41DC35",
+      "address": "0x0041DC35",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Pass the configured local directory path and null security attributes to CreateDirectoryA for the selected download record."
+    },
+    {
       "name": "dequeueWestwoodStateEvent_41DCC0",
       "address": "0x0041DCC0",
       "size": 70,
@@ -90822,12 +90836,61 @@
       "direct_call_site": "0x0041D455"
     },
     {
+      "name": "EnableWestwoodServiceModule_40CF5B",
+      "address": "0x0040CF5B",
+      "size": 3,
+      "sha256": "69fdef4bc567e058e8b3ab1e0eb046bdd7fc6bd57f34578fd1e3b5f416c78f9a",
+      "purpose": "Call the optional module row's lifecycle callback with one and advance the row by the original structure version."
+    },
+    {
+      "name": "CreateWestwoodDownloadService_40CFD1",
+      "address": "0x0040CFD1",
+      "size": 2,
+      "sha256": "dbbb9d94ac78020db261961edf777d7c842eb70ae1a35a6301b9bf261c1d6e76",
+      "purpose": "Call CoCreateInstance for IDownload with the in-process context and the download service output slot."
+    },
+    {
+      "name": "CreateWestwoodNetworkUtilityService_40D018",
+      "address": "0x0040D018",
+      "size": 2,
+      "sha256": "dbbb9d94ac78020db261961edf777d7c842eb70ae1a35a6301b9bf261c1d6e76",
+      "purpose": "Call CoCreateInstance for INetUtil with its stock class, interface and service output slot."
+    },
+    {
+      "name": "ConfigureWestwoodChatRegistryPath_40D0AF",
+      "address": "0x0040D0AF",
+      "size": 6,
+      "sha256": "536c418047226f2970a895b7dcc7eef27643ccc6daa3b46dadcf6a889606c067",
+      "purpose": "Set the RegPath option on the initialized IChat interface using the original game registry path."
+    },
+    {
       "name": "shutdownWestwoodCOMServices_40D0F0",
       "address": "0x0040D0F0",
       "size": 347,
       "sha256": "e17dbe3bdc6803deb97ba2e9491b3faa112e702740a085a0db79391521b9f0fb",
       "purpose": "Detaches and releases the registration, transfer and chat services, then destroys the auxiliary resources and clears the service-ready word.",
       "direct_call_site": "0x0041D4D4"
+    },
+    {
+      "name": "ReleaseWestwoodModuleInterface_40D19C",
+      "address": "0x0040D19C",
+      "size": 3,
+      "sha256": "b1f9fc4379b7a31552436d35476a0e6eea84c68c8bb8c0aed16f6f252c7bfcdb",
+      "purpose": "Release the current module row's optional interface before clearing the slot and disabling the module."
+    },
+    {
+      "name": "DisableWestwoodServiceModule_40D1A8",
+      "address": "0x0040D1A8",
+      "size": 3,
+      "sha256": "69fdef4bc567e058e8b3ab1e0eb046bdd7fc6bd57f34578fd1e3b5f416c78f9a",
+      "purpose": "Call the optional module row's lifecycle callback with zero after clearing its released interface."
+    },
+    {
+      "name": "CallWestwoodServiceCleanupRecord_40D1E9",
+      "address": "0x0040D1E9",
+      "size": 2,
+      "sha256": "8e0242ffc78cf2f27e3915fa219f8b2ec7f1b3fd3837614a63c521d5baa5657b",
+      "purpose": "Pass the record's context to its teardown function before freeing the record and advancing to its successor."
     },
     {
       "name": "westwoodRequestChannelBan_40D8C0",
@@ -91003,6 +91066,13 @@
       "sha256": "75d77bd0a3a4afb5d4a2bf6084d52171f3e5b72dcc4a78108c73cb70fde0c354",
       "purpose": "Releases the non-null COM interface in a temporary slot during exception unwinding.",
       "tail_jump_site": "0x0057FA23"
+    },
+    {
+      "name": "ReleaseWestwoodTemporaryInterface_40E3D9",
+      "address": "0x0040E3D9",
+      "size": 3,
+      "sha256": "b1f9fc4379b7a31552436d35476a0e6eea84c68c8bb8c0aed16f6f252c7bfcdb",
+      "purpose": "Release the non-null COM object supplied by reference to the temporary interface wrapper."
     },
     {
       "name": "createWestwoodChatEventSink_40E3E0",

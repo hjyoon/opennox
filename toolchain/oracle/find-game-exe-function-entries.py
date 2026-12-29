@@ -1400,10 +1400,12 @@ REGISTER_PARTS = {
 }
 REGISTER_FAMILY = {part: full for full, parts in REGISTER_PARTS.items() for part in parts}
 IAT_VOLATILE_REGISTERS = {"eax", "ecx", "edx"}
-# These original display and movie routines keep imports across
-# the reviewed local cdecl/thiscall and external COM stdcall calls. Verify
+# These routines keep imports across reviewed local calls and COM methods. Verify
 # the complete caller before allowing an unknown callee to preserve them.
 REGISTER_IMPORT_PRESERVATION_WINDOWS = {
+    # The device description search preserves EBX and EBP on the retry path.
+    0x43EAD0: (0x43EC0B, "56939d6bc66d18eb3a8eec6ecc761288a9f0577c9cf32726c7613d26119220f3",
+               (0x43EB7E,)),
     0x48BA50: (0x48BD88, "7db69b01aedc265d39eb2cb63a9024469a8e03aab9b513b4fd58cc92f5472e65",
                (0x48BA93, 0x48BAA2, 0x48BAF3, 0x48BB5D, 0x48BBA7, 0x48BBB6,
                 0x48BC08, 0x48BC22, 0x48BC49, 0x48BC68, 0x48BCC8)),

@@ -11431,6 +11431,48 @@
       "direct_call_site": "0x0043EA48"
     },
     {
+      "name": "callMilesReadWaveOutPreferenceBeforeOpen_43EB13",
+      "address": "0x0043EB13",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Reads Miles preference 15 to select the device argument for the next WaveOut open."
+    },
+    {
+      "name": "callMilesReadWaveOutPreferenceAfterOpen_43EB6A",
+      "address": "0x0043EB6A",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Reads Miles preference 15 before considering replacement of an emulated output device."
+    },
+    {
+      "name": "callMilesSetWaveOutPreferenceAfterEmulatedDriver_43EB99",
+      "address": "0x0043EB99",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Sets Miles preference 15 after closing the emulated primary output."
+    },
+    {
+      "name": "callMilesSetWaveOutPreferenceBeforeEmulatedRetry_43EBA4",
+      "address": "0x0043EBA4",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Repeats the preference 15 write before trying the next output."
+    },
+    {
+      "name": "callMilesReadWaveOutPreferenceAfterOpenError_43EBB0",
+      "address": "0x0043EBB0",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Checks whether the alternate device was already tried before lowering the sample rate."
+    },
+    {
+      "name": "callMilesSetWaveOutPreferenceAfterOpenError_43EBBA",
+      "address": "0x0043EBBA",
+      "size": 2,
+      "sha256": "a256936c6ba02d618ab811fde050a4b00c5e40e1e05c04a0c45e19779dd2c2b9",
+      "purpose": "Selects the alternate device after a failed primary open."
+    },
+    {
       "name": "FillAudioSampleBuffers_43EE00",
       "address": "0x0043EE00",
       "size": 456,

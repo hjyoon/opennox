@@ -156,6 +156,23 @@ VQA_FRAME_CALLBACK_OFFSETS = {0x77C, 0x780, 0x784, 0x788}
 # The movie initializer saves four stack arguments as source lock, unlock,
 # frame presentation, and source row-padding callbacks.
 VQA_SURFACE_CALLBACK_ARGUMENTS = (2, 3, 4, 5)
+VQA_MOVIE_SURFACE_SETUP_CALL = 0x555CEB
+VQA_MOVIE_SURFACE_PUSHES = {2: 0x555CE2, 3: 0x555CDD, 4: 0x555CD8, 5: 0x555CD3}
+# The constructor stores the four arguments at +0x604, +0x608, +0x60C,
+# and +0x00. These bodies cover allocation, installation, and the paths
+# that pass that movie state to the four indirect branches below.
+VQA_MOVIE_SURFACE_WINDOWS = {
+    0x555C40: (0x556007, "633c15fdcf0cf51e500b7e91de20363d8c307f4ad036b9db174750b0c4f2d09d"),
+    VQA_MOVIE_INITIALIZE: (0x557F48, "7f509704024a205cab828ea79442a67cd31f72cd9fa8ca08bfa2520dd5183612"),
+    0x558370: (0x55869E, "31f6c6eb4ed9cb1df9541d94cd5f13ae45681dfaa3b06c6c0d5cb2438bb1db37"),
+    0x558A20: (0x558A82, "c28285d52e88dba22c792b704e9f31485cc7721046343011b8a49f5ef46a3a05"),
+}
+VQA_MOVIE_SURFACE_BRANCHES = {
+    0x5584B7: ("call", "esi", 0x000, 5),
+    0x558527: ("call", "esi", 0x60C, 4),
+    0x558800: ("jmp", "ecx", 0x604, 2),
+    0x558810: ("jmp", "ecx", 0x608, 3),
+}
 # CoCreateInstance fills these slots during Westwood service initialization.
 # The last vtable slot for each interface comes from the stock WOLAPI type library.
 WESTWOOD_COM_OBJECTS = {
@@ -2151,14 +2168,15 @@ class EntrySearch:
                 if start < slot + size and slot < start + operand.size:
                     self.game_tail_slot_stores[slot].add(insn.address)
 
-    def matches_game_tail_windows(self, site):
-        if self.indirect.get(site) != "jmp":
-            return False
-        for start, end, digest in GAME_TAIL_PROOF_WINDOWS[site]:
+    def matches_code_windows(self, windows):
+        for start, end, digest in windows:
             code = self.image.read(start, end - start)
             if code is None or hashlib.sha256(code).hexdigest() != digest:
                 return False
         return True
+
+    def matches_game_tail_windows(self, site):
+        return self.indirect.get(site) == "jmp" and self.matches_code_windows(GAME_TAIL_PROOF_WINDOWS[site])
 
     def report_game_tail_dispatches(self):
         dispatches = {}
@@ -2195,6 +2213,37 @@ class EntrySearch:
             }
         return dispatches
 
+    def report_vqa_movie_surface_dispatches(self):
+        setup = VQA_MOVIE_SURFACE_SETUP_CALL
+        if self.entries.get(VQA_MOVIE_INITIALIZE) != {"direct_calls": {setup}}:
+            return {}
+        windows = ((start, end, digest) for start, (end, digest) in VQA_MOVIE_SURFACE_WINDOWS.items())
+        if not self.matches_code_windows(windows):
+            return {}
+        pushed_targets = {
+            push: target
+            for target, references in self.entries.items()
+            for push in references.get("vqa_surface_callbacks", ())
+        }
+        dispatches = {}
+        for site, (kind, receiver, offset, argument) in VQA_MOVIE_SURFACE_BRANCHES.items():
+            push = VQA_MOVIE_SURFACE_PUSHES[argument]
+            target = pushed_targets.get(push)
+            if self.indirect.get(site) != kind or target not in self.decoded_instructions:
+                continue
+            branch = self.instruction(site)
+            operand = branch.operands[0]
+            if operand.type != X86_OP_MEM or operand.size != 4:
+                continue
+            memory = operand.mem
+            if memory.index or memory.segment or branch.reg_name(memory.base) != receiver or memory.disp != offset:
+                continue
+            dispatches[address(site)] = {
+                "target": address(target), "field_offset": offset, "argument_index": argument,
+                "installing_call": address(setup), "argument_push": address(push),
+            }
+        return dispatches
+
     def report(self):
         for start, end in self.code:
             self.walk(start, end)
@@ -2208,6 +2257,7 @@ class EntrySearch:
                 self.add_entry(target, kind, site)
         renderer_installations, renderer_calls = self.report_renderer_callbacks()
         game_tail_dispatches = self.report_game_tail_dispatches()
+        vqa_surface_dispatches = self.report_vqa_movie_surface_dispatches()
         code_and_data = merge_intervals(self.code + self.data_ranges)
         starts = [start for start, _ in code_and_data]
         entries = []
@@ -2230,9 +2280,10 @@ class EntrySearch:
             remaining = sites - internal
             if remaining:
                 possible_tail_entries[address(dest)] = [address(site) for site in sorted(remaining)]
-        fixed_reviewed_calls = {
+        fixed_reviewed_branches = {
             site for calls in self.reviewed_call_targets.values() for site, targets in calls.items() if len(targets) == 1
         }
+        fixed_reviewed_branches.update(int(site, 16) for site in vqa_surface_dispatches)
         register_import_calls = self.verified_register_import_calls()
         decoded_ranges = [(start, start + size) for start, size in self.decoded_instructions.items()]
         return {
@@ -2248,7 +2299,7 @@ class EntrySearch:
             },
             "unresolved_indirect_sites": {
                 address(site): kind for site, kind in sorted(self.indirect.items())
-                if site not in self.switches and site not in self.resolved_register_branches and site not in fixed_reviewed_calls
+                if site not in self.switches and site not in self.resolved_register_branches and site not in fixed_reviewed_branches
                 and site not in register_import_calls
             },
             "register_import_calls": {address(site): address(slot) for site, slot in sorted(register_import_calls.items())},
@@ -2273,6 +2324,7 @@ class EntrySearch:
             "renderer_indirect_calls": renderer_calls,
             "movie_completion_tail_dispatches": self.report_movie_completion_dispatch(),
             "game_tail_dispatches": game_tail_dispatches,
+            "vqa_movie_surface_dispatches": vqa_surface_dispatches,
             **{
                 f"{kind}_call_targets": {
                     address(site): [address(target) for target in targets]
@@ -2371,6 +2423,7 @@ def main():
     print(f"Indirect renderer branches with verified installed choices: {len(report['renderer_indirect_calls'])}")
     print(f"Movie completion tails with verified installed choices: {len(report['movie_completion_tail_dispatches'])}")
     print(f"Clock and server tails with verified choices: {len(report['game_tail_dispatches'])}")
+    print(f"VQA movie surface branches with fixed targets: {len(report['vqa_movie_surface_dispatches'])}")
     print(f"Raster calls with verified stack targets: {len(report['raster_stack_call_targets'])}")
     print(f"Important sends with verified stack targets: {len(report['important_send_stack_call_targets'])}")
     print(f"Floor stamp dispatches with verified targets: {len(report['floor_draw_register_call_targets']) + len(report['floor_copy_stack_call_targets'])}")

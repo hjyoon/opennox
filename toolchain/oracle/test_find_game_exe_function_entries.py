@@ -1909,6 +1909,53 @@ class VQACallbackTest(unittest.TestCase):
         # mov dword ptr [esp+0xc], 0
         self.assertEqual(scan(bytes.fromhex("C7 44 24 0C 00 00 00 00")), expected)
 
+    def test_resolves_only_the_reviewed_movie_surface_receivers(self):
+        constructor = finder["VQA_MOVIE_INITIALIZE"]
+        setup = finder["VQA_MOVIE_SURFACE_SETUP_CALL"]
+        base = setup - 40
+        arguments = tuple(base + 0x100 + offset * 16 for offset in range(8))
+        pushes = b"".join(struct.pack("<BI", 0x68, arg) for arg in reversed(arguments))
+        argument_sites = {i: base + (7 - i) * 5 for i in (2, 3, 4, 5)}
+        caller = pushes + struct.pack("<Bi", 0xE8, constructor - (setup + 5)) + b"\xc3"
+        branches = {
+            0x5584B7: (bytes.fromhex("FF 16 C3"), 5, 0),
+            0x558527: (bytes.fromhex("FF 96 0C 06 00 00 C3"), 4, 0x60C),
+            0x558800: (bytes.fromhex("FF A1 04 06 00 00"), 2, 0x604),
+            0x558810: (bytes.fromhex("FF A1 08 06 00 00"), 3, 0x608),
+        }
+        windows = {
+            start: (start + len(body), hashlib.sha256(body).hexdigest())
+            for start, body in ((base, caller), (constructor, b"\xc3"))
+        }
+        expected = {
+            finder["address"](site): {
+                "target": finder["address"](arguments[arg]), "field_offset": offset,
+                "argument_index": arg, "installing_call": finder["address"](setup),
+                "argument_push": finder["address"](argument_sites[arg]),
+            }
+            for site, (_, arg, offset) in branches.items()
+        }
+        for extra_caller, wanted in ((False, expected), (True, {})):
+            with self.subTest(extra_caller=extra_caller):
+                bodies = {base: caller, constructor: b"\xc3"}
+                bodies.update({arg: b"\xc3" for arg in arguments[2:6]})
+                bodies.update({site: body for site, (body, _, _) in branches.items()})
+                if extra_caller:
+                    address = base + 0x300
+                    bodies[address] = struct.pack("<Bi", 0xE8, constructor - (address + 5)) + b"\xc3"
+                code = bytearray(b"\xcc" * (max(bodies) + 16 - base))
+                functions = []
+                for address, body in bodies.items():
+                    code[address - base:address - base + len(body)] = body
+                    functions.append({"name": finder["address"](address), "address": finder["address"](address),
+                                      "size": len(body), "sha256": hashlib.sha256(body).hexdigest()})
+                with patch.dict(finder["VQA_MOVIE_SURFACE_PUSHES"], argument_sites, clear=True), \
+                        patch.dict(finder["VQA_MOVIE_SURFACE_WINDOWS"], windows, clear=True):
+                    image = CodeImage(base, bytes(code))
+                    report = finder["EntrySearch"](image, {"data": [], "functions": functions}).report()
+                self.assertEqual(report["vqa_movie_surface_dispatches"], wanted)
+                self.assertEqual(set(report["unresolved_indirect_sites"]), set(expected) - set(wanted))
+
     def test_collects_frame_callback_pairs_at_a_reviewed_branch_merge(self):
         start = 0x558370
         targets = tuple(start + 0x100 + offset * 16 for offset in range(4))

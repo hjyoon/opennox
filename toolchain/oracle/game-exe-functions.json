@@ -65720,6 +65720,13 @@
       "direct_call_site": "0x005554C5"
     },
     {
+      "name": "initializeVQAMovieWithGameSurfaceCallbacks_555CD1",
+      "address": "0x00555CD1",
+      "size": 31,
+      "sha256": "4f6202f9cf54a9f6b87391f4c216f16472f85fa88aae8ffa13ae0a982598e50c",
+      "purpose": "Passes the game's four source surface callbacks, the movie settings and the selected input to the original movie constructor."
+    },
+    {
       "name": "EnableVQAPlaybackOption_556280",
       "address": "0x00556280",
       "size": 23,
@@ -72716,6 +72723,20 @@
       "direct_call_site": "0x00555CEB"
     },
     {
+      "name": "storeVQAMoviePresentLockAndPaddingHooks_557ED4",
+      "address": "0x00557ED4",
+      "size": 23,
+      "sha256": "c10cc9a392b015bb06ad87692041fc09fcbced13b4785a52da9217676cc6d7f1",
+      "purpose": "Copies the source lock, frame presentation and row padding arguments to movie state offsets 0x604, 0x60C and 0."
+    },
+    {
+      "name": "storeVQAMovieUnlockHook_557F18",
+      "address": "0x00557F18",
+      "size": 6,
+      "sha256": "1699faf996db9fc1432f479e8a6d301e44d9ad6b684b25cee7028539c0d741b3",
+      "purpose": "Stores the original surface unlock argument in the movie state's post-decode callback slot."
+    },
+    {
       "name": "CacheVQAMovieInput_557F60",
       "address": "0x00557F60",
       "size": 300,
@@ -72762,6 +72783,20 @@
       "sha256": "31f6c6eb4ed9cb1df9541d94cd5f13ae45681dfaa3b06c6c0d5cb2438bb1db37",
       "purpose": "Prepares the decoder's output path and drives movie frame presentation through completion or a stop request.",
       "direct_call_site": "0x00555F7A"
+    },
+    {
+      "name": "prepareVQAMovieSourceForDecode_5584B7",
+      "address": "0x005584B7",
+      "size": 19,
+      "sha256": "fbdb8168457519e837a76342f2cecfe771729ea44ed23ae7538d15c00dec979d",
+      "purpose": "Uses the row padding callback with the stored source position and invokes the pre-decode surface lock."
+    },
+    {
+      "name": "presentDecodedVQAMovieSurface_558527",
+      "address": "0x00558527",
+      "size": 6,
+      "sha256": "6b5e1f79fc0c0122733ca2289c981dbd1ace225511c60aceab293dbb4202e771",
+      "purpose": "Calls the selected game surface presenter after the frame decoder and any refresh needed for this frame."
     },
     {
       "name": "CloseVQAFrameDecoder_5586D0",
@@ -83914,6 +83949,20 @@
       "size": 98,
       "sha256": "c28285d52e88dba22c792b704e9f31485cc7721046343011b8a49f5ef46a3a05",
       "purpose": "Routes original palette, output pixels and before/after-frame callbacks to the owning movie state."
+    },
+    {
+      "name": "lockVQASourceForDisplayOperation_558A6E",
+      "address": "0x00558A6E",
+      "size": 9,
+      "sha256": "2ca7fa160d0fafc4dd9e0fc170bab917993b8ec3c9a8549db4b4e188e9c546dc",
+      "purpose": "Loads the enclosing movie state and forwards this display operation to its source lock callback."
+    },
+    {
+      "name": "unlockVQASourceForDisplayOperation_558A77",
+      "address": "0x00558A77",
+      "size": 11,
+      "sha256": "67a5b30711a11c0a7111962fcad086ae1457d99e886cca7ee8ef3d93780492d0",
+      "purpose": "Loads the enclosing movie state, forwards this display operation to its source unlock callback and returns zero."
     },
     {
       "name": "seekVQAFileStream_559BE0",

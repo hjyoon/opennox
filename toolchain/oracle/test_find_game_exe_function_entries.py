@@ -3089,6 +3089,39 @@ class WestwoodEventSinkTableTest(unittest.TestCase):
                 self.assertEqual(report["unresolved_indirect_sites"], {site: "call"})
 
 
+class SectionTransferDispatchTest(unittest.TestCase):
+    def test_write_requires_the_registered_callback_column_and_advance_stride(self):
+        base, table = 0x402000, 0x404000
+        fmt = finder["address"]
+        for field, stride, expected in ((4, 8, True), (0, 8, False), (4, 12, False)):
+            with self.subTest(field=field, stride=stride):
+                # mov ebx, table; mov esi, ebx; call [esi+field]; add esi, stride
+                code = b"\xbb" + struct.pack("<I", table) + b"\x8b\xf3\xff\x56" + bytes([field])
+                code += b"\x83\xc6" + bytes([stride]) + b"\xc3\xc3"
+                rows = struct.pack("<4I", table + 16, base + 14, 0, 0)
+                data = rows + b"MapInfo\0".ljust(64, b"\0")
+                image = CodeImage(base, code)
+                image.sections.append(finder["Section"](".data", table, len(data), len(image.data), False, len(data), True))
+                image.data += data
+                window = (base, base + len(code), hashlib.sha256(code).hexdigest())
+                manifest = {
+                    "functions": [{"name": "write", "address": fmt(base), "size": len(code), "sha256": window[2]}],
+                    "data": [{"name": "sections", "address": fmt(table), "size": len(rows), "sha256": hashlib.sha256(rows).hexdigest(),
+                              "callback_table_stride": 8}],
+                }
+                search = finder["EntrySearch"](image, manifest)
+                call = base + 7
+                with patch.dict(search.report.__globals__, {
+                    "SECTION_TRANSFER_LOOPS": {call: ("write_map", window, base, base + 5, base + 10)},
+                }):
+                    report = search.report()
+                self.assertEqual(report["section_transfer_dispatches"], {fmt(call): {
+                    "transfer": "write_map", "table": fmt(table), "record_size": 8,
+                    "records": [{"record": fmt(table), "name": "MapInfo", "stock_target": fmt(base + 14)}],
+                }} if expected else {})
+                self.assertEqual(fmt(call) in report["unresolved_indirect_contexts"], expected)
+
+
 class ForwardedCallbackDispatchTest(unittest.TestCase):
     def test_callback_argument_must_match_the_decoded_frame_slot(self):
         base = 0x402000

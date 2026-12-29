@@ -1220,6 +1220,9 @@ PARTICLE_CALLBACK_WINDOWS = {
 # Frame depth is the distance from the source register to the return address.
 # For a register call, it applies at the target load, before forwarding values.
 FORWARDED_CALLBACK_WINDOWS = {
+    (0x426F40, 0x426FEF, "60676e459132a671411c1c48537bca3f5904e3ecca2823dea184f26abd109ed4"): (
+        (0x426FCE, None, X86_REG_ESP, 20, 3, "map_section_read_override"),
+    ),
     (0x420A60, 0x420A8F, "8bbb0274e5d23024e5cc0855d0c32d0c7096d0fa661a538f3bb0fd14d3bae2ab"): (
         (0x420A7C, 0x420A71, X86_REG_ESP, 12, 1, "pending_packet_visitor"),
     ),
@@ -1251,6 +1254,25 @@ FORWARDED_CALLBACK_WINDOWS = {
         (0x566499, None, X86_REG_EBP, 4, 4, "binary_search_final_compare"),
     ),
 }
+# The initialized pointer is advanced by the row stride in the verified
+# caller. The map writer copies the initial table address before advancing.
+SECTION_TRANSFER_LOOPS = {
+    0x41A1D4: ("write_server_save", (0x41A140, 0x41A22E, "d75f27925c22fea7160c7d28608cca9c23482c07ac6dfebb06c7a5681452ea44"),
+               0x41A1B9, None, 0x41A1EB),
+    0x41A298: ("append_client_save", (0x41A230, 0x41A2E0, "5c18daabbc767092d843a999d7329e91ce2fe9211ef40a408db73828e117a2d3"),
+               0x41A281, None, 0x41A2AB),
+    0x41CF49: ("write_client_save", (0x41CEE0, 0x41CF94, "b04c631ba7215c91c05ac4964dd1f5614fd48e04475f45654cd7ceb8c1aa34ec"),
+               0x41CF27, None, 0x41CF5D),
+    0x426E6F: ("write_map", (0x426E20, 0x426E9B, "ed2072a56ac91a9f9ab14ddb96707d83daaa44270301d024fc874551cead0255"),
+               0x426E31, 0x426E36, 0x426E81),
+}
+SAVE_PREVIEW_TRANSFER_WINDOW = (0x41A000, 0x41A139, "baafe597cf6371082a3c3c48007a204c4746e9817ac8b607fb8c20890a7e5502")
+CLIENT_SAVE_LOAD_TRANSFER_WINDOW = (0x41A480, 0x41A587, "fa07af83ecb3eff0a26c072b7cc81c2984548e4affee596f052a62ac6565cdf3")
+# The preview reads the second record in the client table. The full reader
+# searches by section ID, then multiplies the selected record index by 12.
+CLIENT_SAVE_TRANSFER_COLUMN = 0x594A88
+CLIENT_SAVE_PREVIEW_TRANSFER = 0x41A0AA
+CLIENT_SAVE_LOAD_TRANSFER = 0x41A52E
 # Each reviewed iterator records its callback argument and the loads that carry it
 # to a two-argument call. Stack depths exclude the caller's return address.
 VISITOR_ARGUMENT_DISPATCHES = {
@@ -1666,11 +1688,31 @@ REGISTER_IMPORT_PRESERVATION_WINDOWS = {
     # The device description search preserves EBX and EBP on the retry path.
     0x43EAD0: (0x43EC0B, "56939d6bc66d18eb3a8eec6ecc761288a9f0577c9cf32726c7613d26119220f3",
                (0x43EB7E,)),
+    # The campaign slot list retains GetDateFormatA in EBP while calling the
+    # window message wrappers, string lookup, and save preview helpers.
+    0x46CE40: (0x46D57D, "d812f745e0e71f5c17e75425f768aec9f20b38f500de76dfe24d7f7fccf5397e",
+               (0x46CFA4, 0x46CFC4, 0x46CFDD, 0x46CFFB, 0x46D011, 0x46D02C, 0x46D042, 0x46D055,
+                0x46D077, 0x46D090, 0x46D0B1, 0x46D0BF, 0x46D0E5, 0x46D0FB, 0x46D106, 0x46D11D,
+                0x46D14A, 0x46D185, 0x46D1B4, 0x46D1EF, 0x46D21E, 0x46D259, 0x46D27E, 0x46D2BD,
+                0x46D2E2, 0x46D321, 0x46D346, 0x46D389, 0x46D3A7, 0x46D3C5, 0x46D3D0, 0x46D3D9,
+                0x46D3F3, 0x46D40B, 0x46D469, 0x46D481)),
     0x48BA50: (0x48BD88, "7db69b01aedc265d39eb2cb63a9024469a8e03aab9b513b4fd58cc92f5472e65",
                (0x48BA93, 0x48BAA2, 0x48BAF3, 0x48BB5D, 0x48BBA7, 0x48BBB6,
                 0x48BC08, 0x48BC22, 0x48BC49, 0x48BC68, 0x48BCC8)),
     0x48BEB0: (0x48BF6E, "0bdc4cfcf425b1b9adeeae89bf9b82f2c7e2c624f0a43c4c8d842f6ebdc172c6",
                (0x48BF03, 0x48BF0D, 0x48BF15, 0x48BF1C, 0x48BF33, 0x48BF4A, 0x48BF56)),
+    # Save enumeration keeps the Win32 iterators live over allocation, path
+    # formatting, and save preview processing.
+    0x4A5150: (0x4A5689, "2c55aa264fe74189a1b1e321ac35b22764625f7c0d0eb6577d02b0d8d224ea94",
+               (0x4A52B8, 0x4A52FF, 0x4A5313, 0x4A531F, 0x4A5366, 0x4A537C, 0x4A538A)),
+    0x4A75C0: (0x4A7A52, "02cc5d8e4899be3a8b214369bb65bd7fe06a31f177f32163e20d9e2c46128501",
+               (0x4A793B, 0x4A7986, 0x4A7995, 0x4A79A2, 0x4A79B0)),
+    0x4DC630: (0x4DC7C8, "a9f597961808230f1e4ab7ad2038b7aa4cf334eec0b20410f226dc8997bd0b00",
+               (0x4DC717, 0x4DC72C, 0x4DC777, 0x4DC78C, 0x4DC7B3)),
+    0x4DC7D0: (0x4DC968, "90b679a66606abe84f131c2561d84e740ed585752695f368b2168edf4e97d511",
+               (0x4DC8B7, 0x4DC8CC, 0x4DC917, 0x4DC92C, 0x4DC953)),
+    0x4DCD40: (0x4DCDFA, "b6169568c7140c9693b319420f5929dfca6f1694ff474469ff13ed641e804c88",
+               (0x4DCDB8, 0x4DCDD2, 0x4DCDE2)),
     0x555430: (0x5554F9, "fb875522882ad4a2e21b5cce276b6d0f0ba84667e92f4abe73717caa93bd0c54",
                (0x5554A7, 0x5554AE, 0x5554B8, 0x5554C5, 0x5554D2, 0x5554DA)),
     0x555520: (0x5555C5, "0f89885ff397fe61826f7baaa124fe1b72730414a3bc6a4294d835df3d5a412c",
@@ -4359,6 +4401,87 @@ class EntrySearch:
                     }
         return dict(sorted(dispatches.items()))
 
+    def section_transfer_records(self, column, role, index=None):
+        info = self.indexed_callback_fields.get(column)
+        if info is None:
+            return None
+        table, stride, count = info
+        offset = column - table
+        rows = range(count) if index is None else (index,)
+        records = []
+        for row in rows:
+            if row >= count:
+                return None
+            start = table + row * stride
+            name_pointer, = struct.unpack("<I", self.image.read(start, 4))
+            target, = struct.unpack("<I", self.image.read(start + offset, 4))
+            name = original_ascii_name(self.image, name_pointer)
+            if name is None or not target:
+                return None
+            record = {"record": address(start), "name": name, "stock_target": address(target)}
+            if stride == 12:
+                record["section_id"], = struct.unpack("<I", self.image.read(start + 4, 4))
+            records.append(record)
+        return {"transfer": role, "table": address(table), "record_size": stride, "records": records}
+
+    def section_transfer_loop_column(self, site, start, copy, advance):
+        operand = self.indirect_call_source(site, None)
+        if operand is None or not all(point in self.decoded_instructions for point in (start, advance)):
+            return None
+        initial = self.instruction(start)
+        if initial.mnemonic != "mov":
+            return None
+        base, seed = initial.operands
+        if base.type != X86_OP_REG or seed.type != X86_OP_IMM:
+            return None
+        register = base.reg
+        if copy is not None:
+            move = self.instruction(copy)
+            if move is None or move.mnemonic != "mov" or copy not in self.decoded_instructions:
+                return None
+            destination, source = move.operands
+            if destination.type != X86_OP_REG or source.type != X86_OP_REG or source.reg != register:
+                return None
+            register = destination.reg
+        if operand.type != X86_OP_MEM or not is_base_relative_word(operand, register, operand.mem.disp):
+            return None
+        column = (seed.imm + operand.mem.disp) & 0xFFFFFFFF
+        table = self.indexed_callback_fields.get(column)
+        move = self.instruction(advance)
+        if table is not None and move.mnemonic == "add":
+            destination, stride = move.operands
+            if (destination.type == X86_OP_REG and destination.reg == register
+                    and stride.type == X86_OP_IMM and stride.imm == table[1]):
+                return column
+        return None
+
+    def report_section_transfer_dispatches(self):
+        dispatches = {}
+        for site, (role, window, start, copy, advance) in SECTION_TRANSFER_LOOPS.items():
+            if self.matches_code_windows((window,)):
+                column = self.section_transfer_loop_column(site, start, copy, advance)
+                if column is not None and (records := self.section_transfer_records(column, role)):
+                    dispatches[address(site)] = records
+
+        column = CLIENT_SAVE_TRANSFER_COLUMN
+        site = CLIENT_SAVE_PREVIEW_TRANSFER
+        if self.matches_code_windows((SAVE_PREVIEW_TRANSFER_WINDOW,)):
+            operand = self.indirect_call_source(site, None)
+            if operand is not None and absolute_memory_address(operand) == column + 12 and (
+                records := self.section_transfer_records(column, "read_save_preview", index=1)
+            ):
+                dispatches[address(site)] = records
+
+        site = CLIENT_SAVE_LOAD_TRANSFER
+        if self.matches_code_windows((CLIENT_SAVE_LOAD_TRANSFER_WINDOW,)):
+            operand = self.indirect_call_source(site, None)
+            if (operand is not None and operand.type == X86_OP_MEM and operand.size == 4
+                    and not operand.mem.base and not operand.mem.segment and operand.mem.disp == column
+                    and operand.mem.index == X86_REG_EAX and operand.mem.scale == 4
+                    and (records := self.section_transfer_records(column, "read_client_save"))):
+                dispatches[address(site)] = records
+        return dict(sorted(dispatches.items()))
+
     def report_quest_preview_draw_dispatches(self):
         if not self.matches_code_windows(QUEST_PREVIEW_WINDOWS):
             return {}
@@ -4567,6 +4690,7 @@ class EntrySearch:
             "drawable_update_dispatches": self.report_drawable_update_dispatches(),
             "particle_callback_dispatches": self.report_particle_callback_dispatches(),
             "forwarded_callback_dispatches": self.report_forwarded_callback_dispatches(),
+            "section_transfer_dispatches": self.report_section_transfer_dispatches(),
             "quest_preview_draw_dispatches": self.report_quest_preview_draw_dispatches(),
             "stock_object_parameter_parser_targets": dict(sorted(stock_object_parameter_parser_targets.items())),
             **{
@@ -4608,6 +4732,7 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
         "modifier_parser_dispatches", "modifier_effect_dispatches",
         "drawable_render_dispatches", "drawable_update_dispatches", "particle_callback_dispatches",
         "forwarded_callback_dispatches",
+        "section_transfer_dispatches",
         *(f"{kind}_call_targets" for kind in reviewed_call_targets),
     )
     for key in site_maps:

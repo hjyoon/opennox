@@ -1130,6 +1130,93 @@ MODIFIER_EFFECT_TABLES = {
     0x28: 0x58D8A8, 0x34: 0x58D8A8, 0x40: 0x58D8A8,
     0x4C: 0x58D980, 0x58: 0x58D980, 0x64: 0x58D9E0, 0x70: 0x58DA20, 0x74: 0x58DA20,
 }
+# These wrappers pass the drawable after the viewport. The explicit push
+# locations cover immediate viewport addresses and intervening position writes.
+DRAWABLE_RENDER_WINDOWS = {
+    (0x4625D0, 0x4626B8, "b2a035027a4dd473573bea0189e833107c74710c8ab4e7da1dc77710307bc0ce"): (
+        (0x462676, 0x462670, "alternate_weapon_slot"),
+    ),
+    (0x4643B0, 0x46476B, "01a9dbcd7cd94fa224e37e58cd2a2c60c08b9d2d2153d52acb6f7b56f556e21c"): (
+        (0x4645E4, 0x4645D5, "inventory_tray_item"),
+    ),
+    (0x465D50, 0x465DD9, "6e48aa7081ae5065b3c17e3c587d5991e7074cc8312db53f1ed6644cf16ad2d4"): (
+        (0x465D91, 0x465D7B, "current_weapon_slot"),
+    ),
+    (0x471A80, 0x471B89, "5e22aa2a4b285fbd9ea212c49805d19645c26c9dcd2b1078cd105d117993f454"): (
+        (0x471AE9, 0x471AE3, "potion_bottle_slot"),
+    ),
+    (0x475810, 0x475F02, "adf5f4f166b8e6b796ebc39b4b01cbeadf1229858ada71a15ace87aec3e0ba64"): (
+        (0x475D55, 0x475D53, "world_scene"),
+    ),
+    (0x475F10, 0x475FDC, "735231c076524e0017c7249cea812b5e59a0342ba61ec091ccf3879ad1d5586a"): (
+        (0x475F58, 0x475F4C, "pre_wall_sprite"),
+    ),
+    (0x475FE0, 0x476078, "2de40fdd9ab5efc5bb6c8556f3067a43b06a2a36cf22b924eea54198707d0fbc"): (
+        (0x47601D, 0x476011, "overlay_sprite"),
+    ),
+    (0x477830, 0x477A2E, "cc754853301771a49ca2c6a4520e423a69a40592b724a281aa0f1588893cc867"): (
+        (0x4778B3, 0x4778B1, "cursor_item"),
+    ),
+    (0x478C80, 0x478E4D, "b36520087f06dbb8c04882ef7bd3d526105b180028d8a01aa369d644bc0c4f52"): (
+        (0x478D53, 0x478D4D, "shop_stock"),
+    ),
+    (0x495BF0, 0x495CF7, "557931f8fb184ce68f7ffd5b8bd8a01651d480e725f86235e67dd208807ba152"): (
+        (0x495C91, 0x495C8C, "sprite_trail"),
+    ),
+    (0x499810, 0x499879, "5082d2f8cc9c94b58199454a39e1ed7df1f63e669019644551064c94fa77913a"): (
+        (0x49986C, 0x49986A, "reflective_shield"),
+    ),
+    (0x4AFEB0, 0x4B0016, "ca5be3206c9728dc4c91982a463b74d2da8e3d47a6326490a5982308926098be"): (
+        (0x4AFF45, 0x4AFF43, "particle_sprite"),
+    ),
+    (0x4B7D00, 0x4B7EE0, "498fb2bf3237c73d603b6e33450dc612fc778db4f988ece81acbceeaff5ef78b"): (
+        (0x4B7EC4, 0x4B7EC2, "summon_subject"),
+    ),
+    (0x4B8270, 0x4B895D, "b37bfd7d1170077857580a1eacbda9b69a1781500b5e651833d685747da63f7b"): (
+        (0x4B841C, 0x4B841A, "player_flag"),
+        (0x4B8843, 0x4B8841, "player_spinning_skull"),
+        (0x4B88F0, 0x4B88EE, "player_spinning_crown"),
+    ),
+    (0x4C0D00, 0x4C111A, "2b41b409303ea100698b74e3da73b58dfd14bfe1f4308da7bd010e96dd3c1a4b"): (
+        (0x4C0F34, 0x4C0F2E, "trade_first_side_item"),
+        (0x4C104F, 0x4C1049, "trade_second_side_item"),
+    ),
+}
+NPC_OVERLAY_DRAW_WINDOWS = (
+    (0x4B9050, 0x4B9467, "f5d3eb7b66c8b8cec76784cf0b1f1e1e3d34a075491a57511650bbe387ac545c"),
+    (0x437250, 0x437256, "5ed6bee719b37b1dc7f27017a0096424d282ed4097010e6d3bff67ef5ef5d73d"),
+)
+NPC_OVERLAY_DRAW_SITES = {
+    0x4B936C: (0x4B935F, 0x4B9360, "npc_spinning_skull"),
+    0x4B93E8: (0x4B93DB, 0x4B93DC, "npc_spinning_crown"),
+}
+DRAWABLE_UPDATE_WINDOW = (0x49BD70, 0x49BDC7, "41e75cd30ae82610083c054c7cecfa0546b396eb9e1c383986f3e11baf962ff8")
+DRAWABLE_UPDATE_SITES = {
+    0x49BDA3: (0x49BD94, 0x1D0, "primary_update"),
+    0x49BDB8: (0x49BDAC, 0x1CC, "secondary_update"),
+}
+PARTICLE_CALLBACK_WINDOWS = {
+    (0x431720, 0x431767, "9944013931642853e9034f7961db0de7f3e1c54329cdfb219981c663cdaab902"): (
+        (0x431759, None, 0x00, 0x43174A, "draw_screen_particle"),
+    ),
+    (0x4AF060, 0x4AF0ED, "f9c6f640489c6b1228c696111bfc2926c28ab034aa9fb8af98784a586f389947"): (
+        (0x4AF0C9, None, 0x84, None, "expire_rising_white_particle"),
+    ),
+    (0x4AF200, 0x4AF29E, "db7d4c8685793a5ffa89b6a1e303365a41bbfcc890a0f51f729eeb6aceb8bfb7"): (
+        (0x4AF274, None, 0x84, None, "expire_oscillating_particle"),
+    ),
+    (0x4AFD40, 0x4AFE20, "ffc9f8a261c8bc1a783c0d8720bb9d1ad82120f0ca6b7837f9b11efd7cfb57a1"): (
+        (0x4AFD8E, 0x4AFD86, 0x7C, None, "draw_pooled_particle"),
+        (0x4AFD9E, 0x4AFD93, 0x80, None, "update_pooled_particle"),
+        (0x4AFDF2, None, 0x00, None, "emit_particle"),
+    ),
+    (0x4AFE80, 0x4AFEAF, "efcb65b1db2e4725cca4e1d3dc0dbca26c48821c8dd3cc1355eea18e74fd2a56"): (
+        (0x4AFEA4, 0x4AFE9C, 0x7C, None, "draw_particle_linked_to_sprite"),
+    ),
+    (0x4B0020, 0x4B01A0, "3b84f4fb48fe4f60524a5b78ecaeb94a02687728e4c6194cd19395932bd8f575"): (
+        (0x4B015D, None, 0x84, None, "expire_default_particle"),
+    ),
+}
 # Each reviewed iterator records its callback argument and the loads that carry it
 # to a two-argument call. Stack depths exclude the caller's return address.
 VISITOR_ARGUMENT_DISPATCHES = {
@@ -3665,19 +3752,26 @@ class EntrySearch:
                 return source
         return None
 
-    def calls_object_field(self, site, offset, receiver_argument=0, load_site=None, *, last_push=None):
+    def pushed_register(self, site):
+        if self.decoded_instructions.get(site) != 1:
+            return None
+        push = self.instruction(site)
+        if push.mnemonic == "push" and push.operands[0].type == X86_OP_REG:
+            return push.operands[0].reg
+        return None
+
+    def calls_object_field(self, site, offset, receiver_argument=0, load_site=None, *, receiver_push=None):
         operand = self.indirect_call_source(site, load_site)
         if operand is None:
             return False
-        push_end = site if last_push is None else last_push + 1
-        for distance in range(1, receiver_argument + 2):
-            push_site = push_end - distance
-            if self.decoded_instructions.get(push_site) != 1:
+        if receiver_push is None:
+            receiver_push = site - receiver_argument - 1
+            if any(self.pushed_register(push) is None for push in range(receiver_push + 1, site)):
                 return False
-            push = self.instruction(push_site)
-            if push.mnemonic != "push" or push.operands[0].type != X86_OP_REG:
-                return False
-        return is_base_relative_word(operand, push.operands[0].reg, offset)
+        if receiver_push >= site:
+            return False
+        receiver = self.pushed_register(receiver_push)
+        return receiver is not None and is_base_relative_word(operand, receiver, offset)
 
     def report_modifier_parser_dispatches(self):
         dispatches = {}
@@ -3739,9 +3833,9 @@ class EntrySearch:
 
     def report_modifier_effect_dispatches(self):
         dispatches = {}
-        for site, (effect, field, load, last_push, window) in MODIFIER_EFFECT_DISPATCHES.items():
+        for site, (effect, field, load, receiver_push, window) in MODIFIER_EFFECT_DISPATCHES.items():
             if not self.matches_code_windows((window,)) or not self.calls_object_field(
-                site, field, load_site=load, last_push=last_push
+                site, field, load_site=load, receiver_push=receiver_push
             ):
                 continue
             context = {
@@ -4159,6 +4253,62 @@ class EntrySearch:
             }
         return {"table": address(start), "parser_call": address(CLIENT_THING_DRAW_PARSER), "registrations": registry}
 
+    def report_drawable_render_dispatches(self):
+        draw_field = 0x12C
+
+        def context(role, push):
+            return {
+                "render": role, "drawable_field_offset": draw_field, "drawable_push": address(push),
+                "arguments": ["viewport", "drawable"],
+            }
+
+        dispatches = {}
+        for window, sites in DRAWABLE_RENDER_WINDOWS.items():
+            if not self.matches_code_windows((window,)):
+                continue
+            for site, push, role in sites:
+                if self.calls_object_field(site, draw_field, receiver_push=push):
+                    dispatches[address(site)] = context(role, push)
+
+        if self.matches_code_windows(NPC_OVERLAY_DRAW_WINDOWS):
+            viewport_getter = NPC_OVERLAY_DRAW_WINDOWS[1][0]
+            for site, (push, take_address, role) in NPC_OVERLAY_DRAW_SITES.items():
+                operand = self.indirect_call_source(site, None)
+                receiver = self.pushed_register(push)
+                if operand is None or receiver is None or take_address not in self.decoded_instructions:
+                    continue
+                load = self.instruction(take_address)
+                if load.mnemonic != "lea":
+                    continue
+                slot, source = load.operands
+                if (slot.type != X86_OP_REG or not is_base_relative_word(source, receiver, draw_field)
+                        or not is_base_relative_word(operand, slot.reg, 0)):
+                    continue
+                getter = self.instruction(take_address + load.size)
+                if (getter is not None and getter.mnemonic == "call" and immediate(getter) == viewport_getter
+                        and self.pushed_register(site - 1) == X86_REG_EAX):
+                    dispatches[address(site)] = {**context(role, push), "field_address_load": address(take_address)}
+        return dict(sorted(dispatches.items()))
+
+    def report_drawable_update_dispatches(self):
+        if not self.matches_code_windows((DRAWABLE_UPDATE_WINDOW,)):
+            return {}
+        return {
+            address(site): {"update": role, "drawable_field_offset": field, "arguments": ["viewport", "drawable"]}
+            for site, (load, field, role) in DRAWABLE_UPDATE_SITES.items()
+            if self.calls_object_field(site, field, receiver_argument=1, load_site=load)
+        }
+
+    def report_particle_callback_dispatches(self):
+        dispatches = {}
+        for window, sites in PARTICLE_CALLBACK_WINDOWS.items():
+            if not self.matches_code_windows((window,)):
+                continue
+            for site, load, field, push, role in sites:
+                if self.calls_object_field(site, field, load_site=load, receiver_push=push):
+                    dispatches[address(site)] = {"callback": role, "callback_field_offset": field}
+        return dict(sorted(dispatches.items()))
+
     def report_quest_preview_draw_dispatches(self):
         if not self.matches_code_windows(QUEST_PREVIEW_WINDOWS):
             return {}
@@ -4363,6 +4513,9 @@ class EntrySearch:
             "window_and_dialog_callbacks": self.report_window_and_dialog_callbacks(),
             "monster_action_dispatches": self.report_monster_action_dispatches(),
             "client_thing_draw_registrations": self.report_client_thing_draw_registrations(),
+            "drawable_render_dispatches": self.report_drawable_render_dispatches(),
+            "drawable_update_dispatches": self.report_drawable_update_dispatches(),
+            "particle_callback_dispatches": self.report_particle_callback_dispatches(),
             "quest_preview_draw_dispatches": self.report_quest_preview_draw_dispatches(),
             "stock_object_parameter_parser_targets": dict(sorted(stock_object_parameter_parser_targets.items())),
             **{
@@ -4402,6 +4555,7 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
         "window_procedure_dispatches", "options_audio_checkbox_dispatches", "iterator_visitor_dispatches",
         "menu_animation_dispatches", "window_and_dialog_callbacks",
         "modifier_parser_dispatches", "modifier_effect_dispatches",
+        "drawable_render_dispatches", "drawable_update_dispatches", "particle_callback_dispatches",
         *(f"{kind}_call_targets" for kind in reviewed_call_targets),
     )
     for key in site_maps:

@@ -9889,11 +9889,18 @@
       "purpose": "the exact four NOP alignment bytes after the screen-particle removal routine"
     },
     {
-      "name": "nox_client_screenParticlesDraw_431720",
+      "name": "DrawClientScreenParticles_431720",
       "address": "0x00431720",
       "size": 71,
       "sha256": "9944013931642853e9034f7961db0de7f3e1c54329cdfb219981c663cdaab902",
       "purpose": "walk the screen-particle list while caching the successor before invoking each particle draw callback"
+    },
+    {
+      "name": "InvokeScreenParticleDraw_431759",
+      "address": "0x00431759",
+      "size": 2,
+      "sha256": "6e7c72ff1c0aef12b52b1cab58166f527b87f2b37842ad6e82a9c81524c33bff",
+      "purpose": "Calls the screen particle's first field with the viewport and particle after saving the next node."
     },
     {
       "name": "nox_client_screenParticlesDraw_431720_padding",
@@ -10113,7 +10120,7 @@
       "purpose": "Publishes the applied visibility, then rereads the live visibility after each window update and before canceling drags."
     },
     {
-      "name": "nox_draw_getViewport_437250",
+      "name": "GetWorldViewport_437250",
       "address": "0x00437250",
       "size": 6,
       "sha256": "5ed6bee719b37b1dc7f27017a0096424d282ed4097010e6d3bff67ef5ef5d73d",
@@ -19348,6 +19355,13 @@
       "direct_call_site": "0x0043E778"
     },
     {
+      "name": "DrawItemAtClientCursor_4778B3",
+      "address": "0x004778B3",
+      "size": 6,
+      "sha256": "82b765744de01894269a40b7c02671e55eb9a793794e1c535fc93d8059274b29",
+      "purpose": "Draws the cursor item at the updated cursor-relative position."
+    },
+    {
       "name": "DrawGameCursorAndTargeting_477A30",
       "address": "0x00477A30",
       "size": 1060,
@@ -22985,11 +22999,18 @@
       "direct_call_site": "0x004AF51E"
     },
     {
-      "name": "ParticleDraw_4AFE80",
+      "name": "DrawParticleAttachedToDrawable_4AFE80",
       "address": "0x004AFE80",
       "size": 47,
       "sha256": "efcb65b1db2e4725cca4e1d3dc0dbca26c48821c8dd3cc1355eea18e74fd2a56",
       "purpose": "Original client drawable rendering callback registered as ParticleDraw in the row at 005A3728."
+    },
+    {
+      "name": "InvokeAttachedParticleDraw_4AFEA4",
+      "address": "0x004AFEA4",
+      "size": 2,
+      "sha256": "a718ee5ed04f90e9b8295213930a9d1dd81229a39ba2b0dea961eef92d879f4b",
+      "purpose": "Calls the underlying particle draw after copying the particle coordinates into the linked drawable."
     },
     {
       "name": "releaseDefaultParticle_4B01A0",
@@ -23349,11 +23370,25 @@
       "purpose": "Tests the first overhead enchant and lazily initializes and draws its SpinningSkull sprite."
     },
     {
+      "name": "DrawPlayerSpinningSkull_4B8843",
+      "address": "0x004B8843",
+      "size": 6,
+      "sha256": "82b765744de01894269a40b7c02671e55eb9a793794e1c535fc93d8059274b29",
+      "purpose": "Calls the renderer of the cached SpinningSkull drawable."
+    },
+    {
       "name": "drawPlayerSpinningCrown_4B884C",
       "address": "0x004B884C",
       "size": 173,
       "sha256": "125302307ca2b4fc4e2ee8718f16fa1a74ca7e3022d66e2ba9481412720037e1",
       "purpose": "Tests the second overhead enchant and lazily initializes and draws its SpinningCrown sprite."
+    },
+    {
+      "name": "DrawPlayerSpinningCrown_4B88F0",
+      "address": "0x004B88F0",
+      "size": 6,
+      "sha256": "82b765744de01894269a40b7c02671e55eb9a793794e1c535fc93d8059274b29",
+      "purpose": "Calls the renderer of the cached SpinningCrown drawable."
     },
     {
       "name": "drawOtherPlayerQuestHealthWhenEnabled_4B890F",
@@ -23370,11 +23405,18 @@
       "purpose": "Restores the player drawing frame and returns one."
     },
     {
-      "name": "PlayerDraw_4B8270",
+      "name": "DrawClientPlayer_4B8270",
       "address": "0x004B8270",
       "size": 1773,
       "sha256": "b37bfd7d1170077857580a1eacbda9b69a1781500b5e651833d685747da63f7b",
       "purpose": "Original client drawable rendering callback registered as PlayerDraw in the row at 005A35E8. Its equipment branches have continuations in the reference executable's optimus section."
+    },
+    {
+      "name": "DrawPlayerCarriedFlag_4B841C",
+      "address": "0x004B841C",
+      "size": 6,
+      "sha256": "82b765744de01894269a40b7c02671e55eb9a793794e1c535fc93d8059274b29",
+      "purpose": "Calls the renderer of the cached Flag drawable positioned relative to the player."
     },
     {
       "name": "continuePlayerDrawAfterAlternateEquipment_4B8658",
@@ -24206,6 +24248,13 @@
       "purpose": "draw the alternate-weapon slot using its center position and the shared thirteen-word inventory viewport at 006D4A18"
     },
     {
+      "name": "DrawAlternateWeaponSlotItem_462676",
+      "address": "0x00462676",
+      "size": 6,
+      "sha256": "82b765744de01894269a40b7c02671e55eb9a793794e1c535fc93d8059274b29",
+      "purpose": "Draws the original alternate slot's single cached item through its drawable callback."
+    },
+    {
       "name": "drawAlternateWeaponSlot_4625D0_padding_4626B8",
       "address": "0x004626B8",
       "size": 8,
@@ -24430,11 +24479,18 @@
       "purpose": "the exact seven NOP bytes after the player-statistics renderer before the inventory-tray renderer at 004643B0"
     },
     {
-      "name": "nox_xxx_guiDrawInventoryTray_4643B0",
+      "name": "DrawInventoryTray_4643B0",
       "address": "0x004643B0",
       "size": 955,
       "sha256": "01a9dbcd7cd94fa224e37e58cd2a2c60c08b9d2d2153d52acb6f7b56f556e21c",
       "purpose": "render the four-column inventory tray, preserve twenty-one storage/equipment rows and fifty-pixel scrolling, and invoke each item draw callback with the shared viewport at 006D4A18"
+    },
+    {
+      "name": "DrawInventoryTrayItem_4645E4",
+      "address": "0x004645E4",
+      "size": 6,
+      "sha256": "67941188509b5d99a4bdb740856ef4df0d54ac24ff5e2b866d16f233e12008b1",
+      "purpose": "Invokes the inventory item's drawable callback after assigning the tray position."
     },
     {
       "name": "nox_xxx_guiDrawInventoryTray_4643B0_padding",
@@ -24533,6 +24589,13 @@
       "size": 137,
       "sha256": "6e48aa7081ae5065b3c17e3c587d5991e7074cc8312db53f1ed6644cf16ad2d4",
       "purpose": "render the selected current weapon at inventory-parent position plus 51/81 using the shared viewport at 006D4A18, retaining the empty fist fallback"
+    },
+    {
+      "name": "DrawCurrentWeaponSlotItem_465D91",
+      "address": "0x00465D91",
+      "size": 6,
+      "sha256": "82b765744de01894269a40b7c02671e55eb9a793794e1c535fc93d8059274b29",
+      "purpose": "Invokes the currently equipped item's drawable callback using the inventory viewport."
     },
     {
       "name": "drawInventoryCurrentWeapon_465D50_padding_465DD9",
@@ -25555,6 +25618,13 @@
       "purpose": "Draws the selected potion and renders its count and binding text from the original WCHAR buffers. PE32 file offset 0x071A80."
     },
     {
+      "name": "DrawPotionBottleSlotItem_471AE9",
+      "address": "0x00471AE9",
+      "size": 6,
+      "sha256": "82b765744de01894269a40b7c02671e55eb9a793794e1c535fc93d8059274b29",
+      "purpose": "Draws the potion drawable positioned in the meter's bottle slot."
+    },
+    {
       "name": "drawPotionCount_471AF2",
       "address": "0x00471AF2",
       "size": 87,
@@ -25994,6 +26064,13 @@
       "size": 461,
       "sha256": "b36520087f06dbb8c04882ef7bd3d526105b180028d8a01aa369d644bc0c4f52",
       "purpose": "Draws stock in visible row and column order, dims unaffordable cells by unsigned price comparison, draws signed WCHAR count and price labels, and restores the render clip. PE32 file offset 0x078C80."
+    },
+    {
+      "name": "DrawMerchantStockItem_478D53",
+      "address": "0x00478D53",
+      "size": 6,
+      "sha256": "82b765744de01894269a40b7c02671e55eb9a793794e1c535fc93d8059274b29",
+      "purpose": "Invokes the stock item's drawable callback with the merchant viewport."
     },
     {
       "name": "drawShopStock_478C80_padding_478E4D",
@@ -28658,6 +28735,13 @@
       "purpose": "Saves the current world position, sets the next sample's alpha and world coordinates, and calls the drawable's render slot at +0x12C. PE32 file offset 0x095C4D."
     },
     {
+      "name": "DrawSpriteTrailSample_495C91",
+      "address": "0x00495C91",
+      "size": 6,
+      "sha256": "67941188509b5d99a4bdb740856ef4df0d54ac24ff5e2b866d16f233e12008b1",
+      "purpose": "Calls the original sprite renderer with a temporary trail position."
+    },
+    {
       "name": "reloadSpriteTrailSampleCount_495C9C",
       "address": "0x00495C9C",
       "size": 11,
@@ -29323,6 +29407,13 @@
       "purpose": "Resolves the selected shield at 006FD950 and calls its draw slot at +0x12C with the same viewport. PE32 file offset 0x099859."
     },
     {
+      "name": "DrawReflectiveShieldSprite_49986C",
+      "address": "0x0049986C",
+      "size": 6,
+      "sha256": "82b765744de01894269a40b7c02671e55eb9a793794e1c535fc93d8059274b29",
+      "purpose": "Draws the directional reflective shield sprite selected from the shield cache."
+    },
+    {
       "name": "spawnTurnUndeadEffect_499880",
       "address": "0x00499880",
       "size": 199,
@@ -29783,6 +29874,20 @@
       "size": 87,
       "sha256": "41e75cd30ae82610083c054c7cecfa0546b396eb9e1c383986f3e11baf962ff8",
       "purpose": "Skip the paused client, cache the next drawable before invoking its primary callback, and call the secondary callback if the primary is absent or returns nonzero. PE32 file offset 0x09BD70."
+    },
+    {
+      "name": "InvokePrimaryDrawableUpdate_49BDA3",
+      "address": "0x0049BDA3",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Runs the optional primary drawable update and uses its return to decide whether to continue to the secondary field."
+    },
+    {
+      "name": "InvokeSecondaryDrawableUpdate_49BDB8",
+      "address": "0x0049BDB8",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Reads and invokes the secondary update field after the primary update returns."
     },
     {
       "name": "spawnTransientRayFromPacket_49BDD0",
@@ -31964,6 +32069,13 @@
       "purpose": "Updates the source position using signed DWORD displacement, advances the horizontal oscillation and writes the live 16.16 position after decrementing the lifetime."
     },
     {
+      "name": "InvokeOscillatingParticleExpiry_4AF274",
+      "address": "0x004AF274",
+      "size": 6,
+      "sha256": "bd41b843cf4706f5a6a73dc659b3db9d9b15a179fe5949f4b094c44c7ebbc4c1",
+      "purpose": "Calls the oscillating particle's expiry callback when its countdown passes below zero."
+    },
+    {
       "name": "newPartfxT4_4AF3D0",
       "address": "0x004AF3D0",
       "size": 39,
@@ -31999,11 +32111,25 @@
       "purpose": "Publishes the slot color before plotting nonzero point sizes, following the image and sprite draw callbacks."
     },
     {
+      "name": "DrawParticleSprite_4AFF45",
+      "address": "0x004AFF45",
+      "size": 6,
+      "sha256": "82b765744de01894269a40b7c02671e55eb9a793794e1c535fc93d8059274b29",
+      "purpose": "Calls the attached sprite renderer with temporary particle coordinates."
+    },
+    {
       "name": "updateDefaultParticle_4B0020",
       "address": "0x004B0020",
       "size": 384,
       "sha256": "3b84f4fb48fe4f60524a5b78ecaeb94a02687728e4c6194cd19395932bd8f575",
       "purpose": "Integrates signed 16.16 particle position and velocity, applies source movement and bounce damping, and writes the result only while the particle remains live."
+    },
+    {
+      "name": "InvokeDefaultParticleExpiry_4B015D",
+      "address": "0x004B015D",
+      "size": 6,
+      "sha256": "718777236d5ef72695d63dae9d3584b471b0a02ac26ef35b9f4ab9e2aa645501",
+      "purpose": "Calls the default particle expiry callback once the signed lifetime has passed below zero."
     },
     {
       "name": "resetMoviePlayback_4B02D0",
@@ -32654,6 +32780,13 @@
       "purpose": "Draws the summon animation from the entry position, rereads the frame for each ring draw and computes child alpha with the x87 division and scale after enabling alpha. PE32 file offset 0x0B7D00."
     },
     {
+      "name": "DrawSummonEffectSubject_4B7EC4",
+      "address": "0x004B7EC4",
+      "size": 6,
+      "sha256": "67941188509b5d99a4bdb740856ef4df0d54ac24ff5e2b866d16f233e12008b1",
+      "purpose": "Calls the drawable renderer for the subject of the summon effect."
+    },
+    {
       "name": "cancelClientSummonEffect_4B7EE0",
       "address": "0x004B7EE0",
       "size": 164,
@@ -32771,6 +32904,20 @@
       "size": 145,
       "sha256": "b2e13ac827603ced85f62bc40a3c0b54927f3f6ff5bcbf0ed6ccaecef9a86845",
       "purpose": "Use full weapon and armor masks. Draw weapons before armor for directions 0, 1, 2, 3 and 6, unless the wire state is 37. PE32 file offset 0x0B925F."
+    },
+    {
+      "name": "DrawNPCSpinningSkull_4B936C",
+      "address": "0x004B936C",
+      "size": 2,
+      "sha256": "713ee00e7b740190e9e7225cce5994f7c600adc00530fdbe9b9f092b5af86f64",
+      "purpose": "Draws the SpinningSkull overlay through the cached drawable field address using the world viewport."
+    },
+    {
+      "name": "DrawNPCSpinningCrown_4B93E8",
+      "address": "0x004B93E8",
+      "size": 2,
+      "sha256": "713ee00e7b740190e9e7225cce5994f7c600adc00530fdbe9b9f092b5af86f64",
+      "purpose": "Draws the SpinningCrown overlay through the cached drawable field address using the world viewport."
     },
     {
       "name": "drawTeamFlag_4B9500",
@@ -33470,11 +33617,25 @@
       "purpose": "Iterates local slots in visual row order, draws the representative drawable and formats its count and total gold as signed decimals. PE32 file offset 0x0C0EF3."
     },
     {
+      "name": "DrawTradeFirstSideItem_4C0F34",
+      "address": "0x004C0F34",
+      "size": 6,
+      "sha256": "82b765744de01894269a40b7c02671e55eb9a793794e1c535fc93d8059274b29",
+      "purpose": "Calls the first trade side's item renderer after placing the preview."
+    },
+    {
       "name": "drawRemoteTradeOfferSlots_4C1012",
       "address": "0x004C1012",
       "size": 264,
       "sha256": "7a7189d4e3ead5b800cb47de6a764c780455713c05a1994f988a000d213c3187",
       "purpose": "Uses the same draw and annotation order for the remote slot table at 00716B08. PE32 file offset 0x0C1012."
+    },
+    {
+      "name": "DrawTradeSecondSideItem_4C104F",
+      "address": "0x004C104F",
+      "size": 6,
+      "sha256": "82b765744de01894269a40b7c02671e55eb9a793794e1c535fc93d8059274b29",
+      "purpose": "Calls the second trade side's item renderer after placing the preview."
     },
     {
       "name": "showTradeOfferTooltip_4C1120",
@@ -72831,6 +72992,13 @@
       "purpose": "Sorts sprites and walls separately, then interleaves wall draws and filtered sprite draws by depth. PE32 file offset 0x075BFB."
     },
     {
+      "name": "DrawWorldSceneDrawable_475D55",
+      "address": "0x00475D55",
+      "size": 6,
+      "sha256": "67941188509b5d99a4bdb740856ef4df0d54ac24ff5e2b866d16f233e12008b1",
+      "purpose": "Invokes the drawable's renderer in the main world pass after preparing its render state."
+    },
+    {
       "name": "wallDepthForPlayer_476080",
       "address": "0x00476080",
       "size": 217,
@@ -72866,6 +73034,13 @@
       "purpose": "Walks the pre-wall queue. Draws back effects before the sight check, calls the drawable's draw function and draws visible sprite effects. PE32 file offset 0x075F10."
     },
     {
+      "name": "DrawSpriteInPreWallPass_475F58",
+      "address": "0x00475F58",
+      "size": 6,
+      "sha256": "67941188509b5d99a4bdb740856ef4df0d54ac24ff5e2b866d16f233e12008b1",
+      "purpose": "Calls the renderer with the sprite marked for the pass before walls."
+    },
+    {
       "name": "drawPreWallVisibleSpriteEffects_475F5E",
       "address": "0x00475F5E",
       "size": 59,
@@ -72885,6 +73060,13 @@
       "size": 152,
       "sha256": "2de40fdd9ab5efc5bb6c8556f3067a43b06a2a36cf22b924eea54198707d0fbc",
       "purpose": "Tests sight, sets the previously-visible marker and calls each visible overlay's draw function. Draws the optional extents and finalizes visibility. PE32 file offset 0x075FE0."
+    },
+    {
+      "name": "DrawSpriteInOverlayPass_47601D",
+      "address": "0x0047601D",
+      "size": 6,
+      "sha256": "67941188509b5d99a4bdb740856ef4df0d54ac24ff5e2b866d16f233e12008b1",
+      "purpose": "Calls the renderer with the sprite marked for the overlay pass."
     },
     {
       "name": "finishOverlaySpriteDraw_476039",
@@ -87235,6 +87417,13 @@
       "purpose": "Advance the rising white particle through its delay, drift, ascent and expiry."
     },
     {
+      "name": "InvokeRisingWhiteParticleExpiry_4AF0C9",
+      "address": "0x004AF0C9",
+      "size": 6,
+      "sha256": "bd41b843cf4706f5a6a73dc659b3db9d9b15a179fe5949f4b094c44c7ebbc4c1",
+      "purpose": "Calls the rising white particle's expiry callback after its countdown passes below zero."
+    },
+    {
       "name": "FreeParticleEffectSlot_4AFA40",
       "address": "0x004AFA40",
       "size": 47,
@@ -87250,11 +87439,32 @@
       "purpose": "Internal active-slot loop of UpdateAndDrawParticles, invoking draw and update callbacks in frame order."
     },
     {
+      "name": "InvokePooledParticleDraw_4AFD8E",
+      "address": "0x004AFD8E",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Calls the current pooled particle draw callback when drawing is enabled for that slot."
+    },
+    {
+      "name": "InvokePooledParticleUpdate_4AFD9E",
+      "address": "0x004AFD9E",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Loads the current pooled particle update callback after the optional draw."
+    },
+    {
       "name": "advanceParticleEmitters_4AFDC3",
       "address": "0x004AFDC3",
       "size": 93,
       "sha256": "45a8b213a42db44140ddfb0806fab9d9c4c93292b607edce13a4dffeb2d06669",
       "purpose": "Internal emitter-slot loop of UpdateAndDrawParticles, advancing due emitters and releasing exhausted ones."
+    },
+    {
+      "name": "InvokeScheduledParticleEmitter_4AFDF2",
+      "address": "0x004AFDF2",
+      "size": 2,
+      "sha256": "7bae83d91f222a87911649974c3b7af6eba3d5d8c7b4463fe37b31d70f5d3492",
+      "purpose": "Calls the emitter after the countdown and attempt limit checks and uses its result to schedule the next attempt."
     },
     {
       "name": "DrawCTFHUD_455CD0",

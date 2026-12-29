@@ -3153,6 +3153,59 @@ class ModifierDispatchTest(unittest.TestCase):
                 self.assertEqual(fmt(site) in report["unresolved_indirect_sites"], not fixed)
 
 
+class DrawableRenderDispatchTest(unittest.TestCase):
+    def test_accepts_immediate_viewport_and_position_store_after_drawable_push(self):
+        base, viewport = 0x402000, 0x404000
+        fmt = finder["address"]
+        for pushed, field, expected in ((0x50, 0x12C, True), (0x51, 0x12C, False), (0x50, 0x130, False)):
+            with self.subTest(pushed=pushed, field=field):
+                code = bytes((pushed, 0x68)) + struct.pack("<I", viewport)
+                code += b"\x89\x58\x0c\xff\x90" + struct.pack("<I", field) + b"\xc3"
+                window = (base, base + len(code), hashlib.sha256(code).hexdigest())
+                manifest = {"data": [], "functions": [{
+                    "name": "preview", "address": fmt(base), "size": len(code), "sha256": window[2],
+                }]}
+                search = finder["EntrySearch"](CodeImage(base, code), manifest)
+                site = base + 9
+                with patch.dict(search.report.__globals__, {
+                    "DRAWABLE_RENDER_WINDOWS": {window: ((site, base, "preview"),)},
+                }):
+                    report = search.report()
+                self.assertEqual(report["drawable_render_dispatches"], {fmt(site): {
+                    "render": "preview", "drawable_field_offset": 0x12C, "drawable_push": fmt(base),
+                    "arguments": ["viewport", "drawable"],
+                }} if expected else {})
+                self.assertEqual(fmt(site) in report["unresolved_indirect_contexts"], expected)
+
+    def test_npc_overlay_checks_field_alias_and_viewport_getter(self):
+        base, getter, viewport = 0x402000, 0x402020, 0x404000
+        fmt = finder["address"]
+        for call_opcode, matches_getter, expected in ((0x13, True, True), (0x11, True, False), (0x13, False, False)):
+            with self.subTest(call_opcode=call_opcode, matches_getter=matches_getter):
+                code = b"\x50\x8d\x98\x2c\x01\x00\x00\xe8" + struct.pack("<i", getter - base - 12)
+                code += bytes((0x50, 0xFF, call_opcode, 0xC3))
+                viewport_code = b"\xb8" + struct.pack("<I", viewport) + b"\xc3"
+                body = code.ljust(getter - base, b"\xcc") + viewport_code
+                manifest = {"data": [], "functions": [{
+                    "name": "npc", "address": fmt(base), "size": len(body), "sha256": hashlib.sha256(body).hexdigest(),
+                }]}
+                search = finder["EntrySearch"](CodeImage(base, body), manifest)
+                proof = (
+                    (base, base + len(code), hashlib.sha256(code).hexdigest()),
+                    (getter, getter + len(viewport_code), hashlib.sha256(viewport_code).hexdigest() if matches_getter else "0" * 64),
+                )
+                site = base + 13
+                with patch.dict(search.report.__globals__, {
+                    "NPC_OVERLAY_DRAW_WINDOWS": proof,
+                    "NPC_OVERLAY_DRAW_SITES": {site: (base, base + 1, "npc_overlay")},
+                }):
+                    report = search.report()
+                self.assertEqual(report["drawable_render_dispatches"], {fmt(site): {
+                    "render": "npc_overlay", "drawable_field_offset": 0x12C, "drawable_push": fmt(base),
+                    "field_address_load": fmt(base + 1), "arguments": ["viewport", "drawable"],
+                }} if expected else {})
+
+
 class QuestPreviewDrawTest(unittest.TestCase):
     def test_links_verified_draw_to_the_cache_slot_used_after_placement(self):
         base, name_address, cache = 0x402000, 0x404000, 0x405000

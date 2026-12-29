@@ -22526,6 +22526,20 @@
       "direct_call_site": "0x0048EC16"
     },
     {
+      "name": "ApplyUpdateStreamCameraAnimation_494B8B",
+      "address": "0x00494B8B",
+      "size": 97,
+      "sha256": "94df67785b643219cf9331d2167b01a1d17d8cf2e28aabeedd09b2df234ef8fc",
+      "purpose": "Stamps the camera drawable and updates its facing and animation state before calling the frame setter."
+    },
+    {
+      "name": "DecodePackedUpdateStreamFacing_494B91",
+      "address": "0x00494B91",
+      "size": 33,
+      "sha256": "5f8095568aee8c39eacd0b1fef73623e91c7df0fdd2481c09f187d39d743fa5d",
+      "purpose": "Decodes bits 4 through 6 of the animation control and skips facing slot four while stamping the camera drawable with the saved tick."
+    },
+    {
       "name": "DecodeUpdateStreamWorldObject_494C30",
       "address": "0x00494C30",
       "size": 603,
@@ -29144,6 +29158,55 @@
       "purpose": "Complete original client packet dispatcher body through both returns, excluding trailing switch tables. The actual receiver CALL494EAF enters this body under the observed original startup chop context; represented ManaBomb packets execute the original stack probe, connected query, balance/converter and RNG."
     },
     {
+      "name": "ApplyReportedPlayerDrawableAnimation_48EEF5",
+      "address": "0x0048EEF5",
+      "size": 89,
+      "sha256": "3f14559cb3bba361ec543bfa0d70404701ed5598c532e12a7c631016f788f06c",
+      "purpose": "Stamps the player drawable, sets its frame using the previous animation state, decodes the facing, and records a new animation start frame on a state change."
+    },
+    {
+      "name": "ApplyOrRequestFreshMatchTimerReport_48F229",
+      "address": "0x0048F229",
+      "size": 110,
+      "sha256": "84d2e0116355a2041505d84720803d36c3d6bf7143a661da0e4d04b4f8bcb29d",
+      "purpose": "Consumes a 13-byte timer report. A connected client applies an enabled state and deadline when the unsigned frame age is below 30, or sends a new request otherwise."
+    },
+    {
+      "name": "ApplySparkExplosionEffectPacket_492456",
+      "address": "0x00492456",
+      "size": 143,
+      "sha256": "59e175a43023876f02207dbf107d4b1cf455c2911056d5fef8c3dad4d0246cb8",
+      "purpose": "Initializes the three sprite IDs, applies the connected client's spark burst, then chooses the explosion sprite by strength."
+    },
+    {
+      "name": "PrepareReceivedSpriteParticleEffect_49251C",
+      "address": "0x0049251C",
+      "size": 125,
+      "sha256": "012c5c3b9620cd274d10f53a920b0fbf636ee696ef87e7cf003fbd4885cce002",
+      "purpose": "Decodes the object namespace, resolves the source drawable, and reads the particle fields before dispatching a valid selector."
+    },
+    {
+      "name": "DispatchReceivedSpriteParticleEffect_492599",
+      "address": "0x00492599",
+      "size": 7,
+      "sha256": "5ddbb4aeb73b393b6309d0be8d3f047ce46661d541568b69bb401a22facb338b",
+      "purpose": "Dispatches the seven validated sprite-particle variants through the original jump table at 00494614."
+    },
+    {
+      "name": "ApplyCTFHUDAndFlagCarrierReport_49359D",
+      "address": "0x0049359D",
+      "size": 55,
+      "sha256": "8ceab5fd9c57f653caacdc5f8826907e4b1408689920d901882a20724aaf6b90",
+      "purpose": "Feeds the received state and team into the CTF display, and updates the ranked flag carrier from the state, material and net-code word."
+    },
+    {
+      "name": "ApplyFlagBallHUDAndCarrierReport_4935D4",
+      "address": "0x004935D4",
+      "size": 43,
+      "sha256": "9b850c19a324320a5b9e62bf0fbb7c427fd45aa915fb8642b9acadc0e1a277ff",
+      "purpose": "Feeds the received ball state into the FlagBall display, and updates the ranked ball carrier from the same state and the net-code word."
+    },
+    {
       "name": "AttenuateSentryRayImpactSoundByDistance_492254",
       "address": "0x00492254",
       "size": 71,
@@ -29564,6 +29627,20 @@
       "purpose": "Draw the transient ray from the live packet before rereading endpoints and opcode for Lightning, Chain Lightning, and Plasma spark placement. PE32 file offset 0x092094."
     },
     {
+      "name": "SpawnEnergyBoltSparksFromReceivedRay_4920DD",
+      "address": "0x004920DD",
+      "size": 38,
+      "sha256": "24e94dd6577f2c88735109634b094d7e6a02cc52eb92d2e14e6c5de22f3131e6",
+      "purpose": "Passes the received end coordinates and cached sprite type to the ten-spark Energy Bolt emitter after the ray draw succeeds."
+    },
+    {
+      "name": "SpawnLightningSparksFromReceivedRay_492103",
+      "address": "0x00492103",
+      "size": 33,
+      "sha256": "9f119b777c8eb9350186b9f0806cff397a8fed93e7f97631e26665080f369e7e",
+      "purpose": "Passes both decoded endpoints and the cached sprite type to the Lightning or Chain Lightning spark emitter."
+    },
+    {
       "name": "handleRayFXDrawOnly_492124",
       "address": "0x00492124",
       "size": 26,
@@ -29576,6 +29653,13 @@
       "size": 181,
       "sha256": "f62acf2bf4f6b7624064635b4f8458b7b394cc08ff624009def5c9c2156ff10b",
       "purpose": "The eleven-byte Vampirism receiver arm resolves the HealOrb cache, counts orbs from the unsigned healed amount, and rereads the type and packed endpoints for the traveling-orb constructor. PE32 file offset 0x09213E."
+    },
+    {
+      "name": "ComputeVampirismOrbCountFromAmount_492166",
+      "address": "0x00492166",
+      "size": 33,
+      "sha256": "268319b7fa964036b141d414b45eaec69a4a66557b22f6da3238d087b8f86eec",
+      "purpose": "Reads the transmitted amount as an unsigned word and computes one plus the quotient by four, capped at eight traveling orbs."
     },
     {
       "name": "handleDeathRayFX_492820",
@@ -30248,6 +30332,13 @@
       "size": 944,
       "sha256": "8f79296df31887bf4c30fc86ed4a3169ffa763167821378aac97311b6634cb6a",
       "purpose": "Measures and displays the attacker, assistant, source icon and victim. Uses full palette DWORDs with the local-player highlight and tests the live victim field after drawing. PE32 file offset 0x095500."
+    },
+    {
+      "name": "SelectDeathFeedSourceIcon_4955E4",
+      "address": "0x004955E4",
+      "size": 198,
+      "sha256": "26ddb8fab1830dae5d5d77e0b594e772313e7bb53dd1bb69eae28958a59b53ca",
+      "purpose": "Chooses the source image from a thing, spell, ability, or damage reason before falling back to the generic icon."
     },
     {
       "name": "nox_xxx_allocClassListFriends_495980",
@@ -31536,6 +31627,13 @@
       "size": 190,
       "sha256": "9e671ce5cc5ebdc56609b04a4970ef69400f676992276822432538b113c4e80b",
       "purpose": "Reads the next phoneme, plays its sound, flashes its HUD icon, and compares the successor node's spell ID to the live active spell. PE32 file offset 0x09BBC0."
+    },
+    {
+      "name": "AdvanceDueClientSpellPhonemeAndCheckCompletion_49BBFF",
+      "address": "0x0049BBFF",
+      "size": 127,
+      "sha256": "56a1e3b568e878ae1bf405f2379e973e5cce5bb8bf4130d8ae67c2f3dd52a19c",
+      "purpose": "When the next frame is due, resolves and plays the phoneme, flashes its icon, schedules the next frame and advances the node, then checks the live spell for completion."
     },
     {
       "name": "linkUpdatingDrawable_49BC80",
@@ -76496,6 +76594,13 @@
       "size": 465,
       "sha256": "7db43feee65a3962ac29f546f070fe3211a3a7bd7e6bf66a70b927be9eaf0bb7",
       "purpose": "Applies newer settings to a remote client, compares the time byte and score word, restores Quest player state when leaving Quest and exits active play when the initial-map flag is clear. PE32 file offset 0x08F297."
+    },
+    {
+      "name": "ApplyPrimaryGameSettingsAndRefreshHUD_48F2B7",
+      "address": "0x0048F2B7",
+      "size": 425,
+      "sha256": "9962d07e0457e265b0ccf00a58ba01e12f957ad44b73ffc9623d148461b068f0",
+      "purpose": "Applies primary server settings on the remote client, including rules, limits and HUD mode, reconciles Quest players and checks whether to leave the game."
     },
     {
       "name": "receiveGameSettingsDetails_48F468",

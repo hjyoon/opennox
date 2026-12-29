@@ -4489,6 +4489,13 @@
       "direct_call_site": "0x0041E3E7"
     },
     {
+      "name": "ClassifyOfficialWestwoodSessionTitle_41FE82",
+      "address": "0x0041FE82",
+      "size": 55,
+      "sha256": "012e203218cacd801fa68a480b24285366f8eab223816eb1f5d8a3c37b80cffa",
+      "purpose": "Locates the first title delimiter, compares the following bytes with the official session marker, and updates the official-session flag."
+    },
+    {
       "name": "WOLProductSKU_4200E0",
       "address": "0x004200E0",
       "size": 6,
@@ -8097,6 +8104,13 @@
       "direct_call_site": "0x0043B8CD"
     },
     {
+      "name": "SelectWestwoodMapIconLatencyTier_437327",
+      "address": "0x00437327",
+      "size": 34,
+      "sha256": "21aa50c302b341ac51a73b70b816db3389598a8f011d584641c10801c2887ae7",
+      "purpose": "Compares the stored latency DWORD against the three unsigned threshold DWORDs and clamps the result to icon tier two."
+    },
+    {
       "name": "SetLobbyMapMarkersEnabled_4375C0",
       "address": "0x004375C0",
       "size": 41,
@@ -8110,6 +8124,13 @@
       "size": 614,
       "sha256": "edd553db7f9018fe8c9262fd04fc2d555bd76c546acd6f62ba09d3ffc62f19fe",
       "purpose": "Checks browser state, deduplicates the endpoint, applies region and list filters and adds the LAN result row. Registered at 00437914."
+    },
+    {
+      "name": "PopulateLANDiscoveryRuleAndMapFields_437685",
+      "address": "0x00437685",
+      "size": 205,
+      "sha256": "e29c6359c8437b40242d2d7d99671326227f09d3c2c79f0d51b1ee90a77bf15f",
+      "purpose": "Copies the LAN discovery result into the room record, including rules, resolution, restrictions, map position and name, and score limit or Quest stage."
     },
     {
       "name": "LobbyMapRegionAt_437860",
@@ -10827,6 +10848,13 @@
       "purpose": "the exact PE32 transition into NoxWorld list mode that hides map views, exposes the five-column result list and sort controls, and installs the ListJoinServer status"
     },
     {
+      "name": "SelectLobbyListViewAndResetInternetRegion_438450",
+      "address": "0x00438450",
+      "size": 34,
+      "sha256": "8a86b7434b8043ccf4e8bee4491bff18c398f83b4dcec7d708fcdc0a9832191b",
+      "purpose": "Switches to the list view and resets the selected region to minus one for Internet connection mode."
+    },
+    {
       "name": "showLobbyGameList_4383A0_padding_438472",
       "address": "0x00438472",
       "size": 14,
@@ -10951,6 +10979,13 @@
       "size": 2032,
       "sha256": "57f65529b5c5e030efd92a2517407750341cd7cfd178175d173384a5980fac98",
       "purpose": "the exact PE32 server-detail renderer containing name, address fallback, ping, game type, Quest stage, map, occupancy, resolution, and disabled-rule presentation contracts"
+    },
+    {
+      "name": "AppendDisabledLobbySpellsWeaponsAndArmor_439A09",
+      "address": "0x00439A09",
+      "size": 684,
+      "sha256": "2b2dc2b3ff772739ad8175039a4d6e2c621d0315920b277d62b3c2fec7cc2366",
+      "purpose": "Appends the rule headings and the disabled spells, weapons and armor to the room detail list, with an empty-state label for each group if needed."
     },
     {
       "name": "noxWorldBrowserInput_439D00",
@@ -13948,6 +13983,13 @@
       "purpose": "Host shutdown logging, peer acknowledgement setup and original localized shutdown dialog ordering."
     },
     {
+      "name": "FinishInternetLobbyShutdownAtStateNine_44632D",
+      "address": "0x0044632D",
+      "size": 46,
+      "sha256": "d2780295d305ca76b00486034aa3f1df945a37566fcc13a50728ed07cbf91c83",
+      "purpose": "For a live Internet lobby at Westwood state nine, clears game records, channel entries and the message of the day in order before marking the connection lost."
+    },
+    {
       "name": "clearQuestPlayerIdentities_509CB0_call_446278",
       "address": "0x00446278",
       "size": 5,
@@ -14334,6 +14376,20 @@
       "sha256": "df241059d873949f07dc0c93bdef0b234598a62082d3b7f33199f3f0baee2c3e",
       "purpose": "Initialize the Westwood connection and menu state and configure the login and connection controls.",
       "direct_call_site": "0x0043C15E"
+    },
+    {
+      "name": "EnableSharedLoginControlsWithoutOptions_44A57D",
+      "address": "0x0044A57D",
+      "size": 17,
+      "sha256": "e18f5c74bf4e810cd913c5ee53d8c52c066cd5c8d14e2ca69dc0283d85379883",
+      "purpose": "Enables the shared Options and Back controls, then disables Options for the Westwood login screen."
+    },
+    {
+      "name": "LogAndExitAbortedDirectWestwoodLogin_44A8F6",
+      "address": "0x0044A8F6",
+      "size": 74,
+      "sha256": "d804ec39f1875ac9803b242129cc0d02466945b4ec70abc94723849414b2a811",
+      "purpose": "Reports the lost connection or an unspecified failure, disables the menu loop and requests game exit in the direct-launch abort path."
     },
     {
       "name": "MarkWestwoodConnectionLost_44B000",
@@ -93768,6 +93824,20 @@
         "push_site": "0x0044763E",
         "call_site": "0x00447648"
       }
+    },
+    {
+      "name": "HandleWestwoodChannelRowSelection_447DA5",
+      "address": "0x00447DA5",
+      "size": 125,
+      "sha256": "924573363b3ad01eb63482e18a4bb30318f7308e7a5612f649582e5741a2d9ad",
+      "purpose": "Reads the selected channel row, opens the appropriate join dialog or switches channels, and returns input focus to chat."
+    },
+    {
+      "name": "OpenWestwoodRosterIgnoreMenu_447E22",
+      "address": "0x00447E22",
+      "size": 219,
+      "sha256": "b1f31d0c08d2c438595990adc812b3834b1fa09b051c18b503cef486c813831c",
+      "purpose": "Validates the roster control and selection, then creates the one-action Ignore menu at the mouse location and installs its drawing and input callbacks."
     },
     {
       "name": "handleModalDialogEvent_449CA0",

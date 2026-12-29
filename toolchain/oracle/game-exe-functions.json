@@ -10386,6 +10386,20 @@
       "purpose": "Opens the Nox World browser for Multiplayer and Solo Quest. At 00437F09 the game list gets a 16-by-12 thumb with image offset (0, -15). At 00437F9F the server-details list becomes the owner of its slider and arrow buttons. PE32 file offset 0x0379F0."
     },
     {
+      "name": "bindGameListControls_437F09",
+      "address": "0x00437F09",
+      "size": 81,
+      "sha256": "88a82a29ac09feda53637501bb16db851d161a07459f0982a5414a5056673335",
+      "purpose": "Routes slider and arrow events to the master lobby list and gives the game-list thumb its original size and image offset."
+    },
+    {
+      "name": "bindServerInfoScrollControls_437F9F",
+      "address": "0x00437F9F",
+      "size": 66,
+      "sha256": "7c5fab3edb585e1679801ffd613b829fda6a587bab762e5ade528ef780befb02",
+      "purpose": "Routes the server detail slider and arrows to the description list and installs their controls and native thumb size."
+    },
+    {
       "name": "schedule_initial_browser_refresh_43800E",
       "address": "0x0043800E",
       "size": 32,
@@ -10405,6 +10419,20 @@
       "size": 237,
       "sha256": "6516875ea273ef8a5d55023aad72a57159e64176b385b4a5c203d9de5ab6a593",
       "purpose": "Resumes the retained browser, clears the pending join, and sends the Back control twice for Solo Quest cancellation request 2"
+    },
+    {
+      "name": "checkResumedSoloQuestBackRequest_4382CE",
+      "address": "0x004382CE",
+      "size": 10,
+      "sha256": "d3d4682440d6ba97352c34feb9006d481f6895b32c7535a395b5bffd956eae30",
+      "purpose": "Tests for the Solo Quest menu result that requests the browser's two Back activations."
+    },
+    {
+      "name": "cancelSoloQuest_4382D8",
+      "address": "0x004382D8",
+      "size": 73,
+      "sha256": "8c4f683e5f7ae99eb51905cbc81cac25338a6b2266009bb93c7498891ac9b204",
+      "purpose": "Finds the browser Back control and sends its activation twice before the next menu update."
     },
     {
       "name": "finishNoxWorldSlideOut_438330",
@@ -10491,6 +10519,41 @@
       "purpose": "Dispatches games-list events. Sends row commands to the five columns before applying them to the master and acknowledges focus directly. Column selection updates the five highlights before looking up the result count, mouse position, and selected server. PE32 file offset 0x039050."
     },
     {
+      "name": "syncGameListScroll_4390A9",
+      "address": "0x004390A9",
+      "size": 123,
+      "sha256": "55b3b3495b45254f82acc4b016fadb4663f32d391d5ab28cb7974fa80044777f",
+      "purpose": "Applies the slider to the master list, forwards the first displayed row to all five columns, and rejoins the final master event dispatch."
+    },
+    {
+      "name": "scrollGameListColumnsToFirstVisibleRow_4390B6",
+      "address": "0x004390B6",
+      "size": 101,
+      "sha256": "94197231940c5cfb8fa2c5ef7cb091c8056fb4b812868665a6b85cfc524ab944",
+      "purpose": "Sends the same first visible row to the name, player count, mode, ping, and access columns in order."
+    },
+    {
+      "name": "checkLobbySelectionSenderColumn_439295",
+      "address": "0x00439295",
+      "size": 31,
+      "sha256": "8518920c5ac3f170e81b5ff9b4d4e2630e37139f2af4e08aaaf672e0d876a329",
+      "purpose": "Accepts a selection notification for the five lobby list column IDs and sends other notifications to the master list handler."
+    },
+    {
+      "name": "selectGameListRow_4392B4",
+      "address": "0x004392B4",
+      "size": 157,
+      "sha256": "3f8923d2533afefba1d619becc46b6a8716ba19e6695f3d3c64fbfbc77e3a0d2",
+      "purpose": "Moves the columns to the selected row, tests the current result count, and opens the selected server detail at the current pointer position for a valid row."
+    },
+    {
+      "name": "openLobbyDetailsForValidRow_43931A",
+      "address": "0x0043931A",
+      "size": 55,
+      "sha256": "ec35db1f11eb5e77de10196c1073efb3f5cd6bbe472ac704fae2860f870a867e",
+      "purpose": "Reads the current row count after column notifications and resolves the clicked result and pointer position only if the index is valid."
+    },
+    {
       "name": "nox_client_gui_serverInfoBlockCheckExp_439370",
       "address": "0x00439370",
       "size": 217,
@@ -10552,6 +10615,13 @@
       "size": 2464,
       "sha256": "8fd255512b233a03ca18b22abde912aa714b00c75f878a3bf223994bbf8076e3",
       "purpose": "Nox World controller with Host Game 10002, Host Quest 10003, five-column scroll forwarding, Refresh 10006, sort buttons, list-mode selection, and ButtonPress before activation except for four scroll arrows"
+    },
+    {
+      "name": "sortGameList_43A4D4",
+      "address": "0x0043A4D4",
+      "size": 29,
+      "sha256": "6bad0b0af3430a443365c0f4e31e0d8d16b7ea959698b1f3a56c01a7efbfe95c",
+      "purpose": "Clears the master and column rows, updates the active column sort mode, then rebuilds the displayed results."
     },
     {
       "name": "cancelLobbyJoinDialog_43A07B",
@@ -10787,6 +10857,34 @@
       "size": 1208,
       "sha256": "6720449ba230e8ee69529857595c03f931b3bd07a87e0482da1f53aefcf4a164",
       "purpose": "Renders a server result. List mode inserts a UTF-16 space in the master and lays out the five columns. The name column formats a missing name as address and port, then clips the default font text with a ten-pixel margin at 0043BC10. PE32 file offset 0x03B7C0."
+    },
+    {
+      "name": "appendListRows_43B98F",
+      "address": "0x0043B98F",
+      "size": 630,
+      "sha256": "41b2cbb687b11f7874493d5c30a68e83a3fd6267e2934a6f409a7b629240eac9",
+      "purpose": "Appends the master spacer and the formatted name, player count, mode, ping, and access cells for a result in list view."
+    },
+    {
+      "name": "formatLobbyAddressForUnnamedRoom_43B9DE",
+      "address": "0x0043B9DE",
+      "size": 25,
+      "sha256": "73e2bf0ae9c5b6163b81f8fd23b8413b23747cd03275e8d609566bafcd2b5ab5",
+      "purpose": "Uses the result's address and port to supply a label for a room with an empty advertised name."
+    },
+    {
+      "name": "appendClippedLobbyRoomName_43B9F7",
+      "address": "0x0043B9F7",
+      "size": 59,
+      "sha256": "6b7ab9b2f2b8069ea3078066801d3db002e448668f1795dc828e34b266bc2dbd",
+      "purpose": "Converts the room label to wide text, clips it to the name column width, and dispatches it to the name list."
+    },
+    {
+      "name": "appendLobbyRoomAvailability_43BB8D",
+      "address": "0x0043BB8D",
+      "size": 120,
+      "sha256": "3f8e50b9331fd2b114bac146cd846905b49231512183acc39ba2f6d4f2d0a304",
+      "purpose": "Fills an empty access label from room capacity, then adds the final access label to the fifth column."
     },
     {
       "name": "ClipWOLRowLabel_43BC10",
@@ -90183,6 +90281,20 @@
       }
     },
     {
+      "name": "disconnectRefresh_449D99",
+      "address": "0x00449D99",
+      "size": 50,
+      "sha256": "b9a8aa16c8e22d7188ffdf6208c2aa0351e2492a3b12ec0f5a805129be019723",
+      "purpose": "Changes Westwood to disconnect state, queues the request, begins the return to login, and dismisses the active wait dialog."
+    },
+    {
+      "name": "returnToLoginAndDismissRefreshDialog_449DB0",
+      "address": "0x00449DB0",
+      "size": 27,
+      "sha256": "a2f9c915cbdae83436074ee84d33ca3b0cd46378f6aa1895ca587cd6816d4058",
+      "purpose": "Starts the login transition with the dialog still active, clears its Disconnect flag, and dismisses it."
+    },
+    {
       "name": "callModalConfirmAfterOwnerNotification_449D15",
       "address": "0x00449D15",
       "size": 2,
@@ -115093,6 +115205,22 @@
         "0x0043B406"
       ],
       "purpose": "Publishes the selected display limit or the default using the same call and restores the argument stack."
+    },
+    {
+      "name": "finishLobbyListEventOnMaster_439351",
+      "address": "0x00439351",
+      "sites": [
+        "0x0043911F"
+      ],
+      "purpose": "Forwards the original event and arguments to the master list after the column notifications finish."
+    },
+    {
+      "name": "appendLocalizedRoomAvailability_43BBD9",
+      "address": "0x0043BBD9",
+      "sites": [
+        "0x0043BBBB"
+      ],
+      "purpose": "Appends the selected localized room availability text before sending the final column value."
     }
   ],
   "allow_overlapping_ranges": true

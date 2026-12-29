@@ -583,7 +583,7 @@ func (st *noxWorldNativeState) gameListMessage_439050(win *gui.Window, ev gui.Wi
 			return gui.RawEventResp(1)
 		}
 		if ev.List != nil && ev.List.ID() >= 10038 && ev.List.ID() <= 10042 {
-			if err := st.selectGameListRow_439295(uint32(ev.RowIndex), noxClient.GetMousePos); err != nil {
+			if err := st.selectGameListRow_4392B4(uint32(ev.RowIndex), noxClient.GetMousePos); err != nil {
 				st.setStatus(err.Error())
 			}
 		}
@@ -699,7 +699,7 @@ func (st *noxWorldNativeState) dismissInfoOutside(mouse image.Point) {
 	}
 }
 
-func (st *noxWorldNativeState) selectGameListRow_439295(index uint32, mousePos func() image.Point) error {
+func (st *noxWorldNativeState) selectGameListRow_4392B4(index uint32, mousePos func() image.Point) error {
 	st.dispatchGameListColumns(gui.AsWindowEvent(gui.EventListSetSelection, uintptr(index), 0))
 	if uint64(index) >= uint64(len(st.rows)) {
 		st.clearSelection()
@@ -867,7 +867,7 @@ func (st *noxWorldNativeState) resumeAfterPlayerSelection() {
 	gui.FocusMainBg()
 }
 
-func (st *noxWorldNativeState) cancelSoloQuest_4382CE() {
+func (st *noxWorldNativeState) cancelSoloQuest_4382D8() {
 	legacy.SetLobbyJoinPending_69B558(0)
 	noxClient.GameAddStateCode(client.StateServerList)
 	setMainMenuLoadingTextHidden_4A24C0(true)
@@ -1214,7 +1214,7 @@ func showServerBrowser_4379F0() int {
 		noxServer.setQuestModeSelection_4D6F60(0)
 		legacy.SetQuestJoinSelection_4D6F80(0)
 		if st := noxWorldNative; st != nil && st.anim != nil && legacy.LobbyBrowserWindow_69B518() == st.root {
-			st.cancelSoloQuest_4382CE()
+			st.cancelSoloQuest_4382D8()
 		} else {
 			closeNoxWorldToPreviousMenu()
 		}

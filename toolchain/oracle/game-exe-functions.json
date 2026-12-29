@@ -6116,6 +6116,13 @@
       "direct_call_site": "0x004317B2"
     },
     {
+      "name": "SetPointerAimModeOnReset_42CDE4",
+      "address": "0x0042CDE4",
+      "size": 10,
+      "sha256": "3fa25fd3f436fdc0623afd704d73aa76eac66522689ed1b9b313a4f91f22502e",
+      "purpose": "Sets the pointer aim mode word to 4 while resetting control bindings and queues."
+    },
+    {
       "name": "WriteLegacyConfigBindings_42CDF0",
       "address": "0x0042CDF0",
       "size": 337,
@@ -6130,6 +6137,13 @@
       "sha256": "b1ee7bf5213249c8e5187b2ee6ca6c122b710d4c6517df21accbf9b2afd61076",
       "purpose": "Parses the key combination and control binding from a legacy hotkey line.",
       "direct_call_site": "0x00433266"
+    },
+    {
+      "name": "SetPointerAimModeOnHotkeyParse_42CF66",
+      "address": "0x0042CF66",
+      "size": 10,
+      "sha256": "3fa25fd3f436fdc0623afd704d73aa76eac66522689ed1b9b313a4f91f22502e",
+      "purpose": "Sets pointer aim mode 4 while parsing the hotkeys configuration."
     },
     {
       "name": "PlayerControlEventHasPayload_42D440",
@@ -87974,12 +87988,96 @@
       "direct_call_site": "0x00435FD6"
     },
     {
+      "name": "ResolveActiveControlBindings_42D375",
+      "address": "0x0042D375",
+      "size": 159,
+      "sha256": "78c728ca6cf84a52c5a2ec0807ced8167cca58a2a410041782195eb823d50eb0",
+      "purpose": "Keeps the longer binding when active bindings share a key, preserves the first registered binding on ties and links the surviving bindings in reverse order."
+    },
+    {
       "name": "BuildPlayerControls_42D6B0",
       "address": "0x0042D6B0",
       "size": 3458,
       "sha256": "b20924f3a5ed784bb66217634f0af1827fb11a0f84e215e2a4099594182adcd4",
       "purpose": "Build player control events, handle repeat suppression and dispatch actions executed by the client.",
       "direct_call_site": "0x0042D416"
+    },
+    {
+      "name": "EnqueueBoundMovement_42D754",
+      "address": "0x0042D754",
+      "size": 128,
+      "sha256": "c002246f78fc713d1b48914909fb8bd4077dd92d297b09d8010d827f790e092c",
+      "purpose": "Builds the four movement requests. Forward sets the first movement bit and the other directions take it from the frame modifier."
+    },
+    {
+      "name": "DispatchBoundCursorAction_42D7D4",
+      "address": "0x0042D7D4",
+      "size": 98,
+      "sha256": "b86e4e7214641ff3eb90fca18e9c6ee5aac1473d9ae4d630619f3a4b09d004a3",
+      "purpose": "Selects immediate trade, talk or use by cursor type, and queues the ordinary action for other cursors."
+    },
+    {
+      "name": "EnqueueBoundSpellPattern_42D886",
+      "address": "0x0042D886",
+      "size": 234,
+      "sha256": "05dc410dc55a714d85ad35adcdf04895f4eb693ac57df4c696c07c67c8c066be",
+      "purpose": "Enqueues the eight direction gestures and the pattern terminator when a quickbar spell is absent."
+    },
+    {
+      "name": "EnqueuePlayerOrientation_42DC30",
+      "address": "0x0042DC30",
+      "size": 202,
+      "sha256": "33024c0c9104b3e9141a5f77dd32568b589ac37a373766b002274570a2c8ce02",
+      "purpose": "Updates cursor-relative orientation when the pointer and aim modes permit it. The calculated direction and the common saved direction each have a queue site."
+    },
+    {
+      "name": "QuantizeCursorDirection_42DC88",
+      "address": "0x0042DC88",
+      "size": 90,
+      "sha256": "51a145d4262a1f8be64bda002765d0705c0527e0d25b36f7fd2bc99d21d708bc",
+      "purpose": "Converts the cursor angle to the original 256-step orientation and wraps it into range."
+    },
+    {
+      "name": "SuppressRepeatedControls_42DD20",
+      "address": "0x0042DD20",
+      "size": 342,
+      "sha256": "9a368997834ebc579a9a572bf651080d761f2770b0c7f34b0db88429282f1dc8",
+      "purpose": "Uses the consumed section of the host ring or the previous client batch as history and clears repeated controls eligible for suppression."
+    },
+    {
+      "name": "ClearRepeatedHostControl_42DDC0",
+      "address": "0x0042DDC0",
+      "size": 25,
+      "sha256": "9fd3e7deabee1ad534e5b1d341279a7c9790f66735ed7b95f5711129fc5d494a",
+      "purpose": "Tests an already matched host control code for repeat suppression and clears its active word when eligible."
+    },
+    {
+      "name": "ClearRepeatedClientControl_42DE2D",
+      "address": "0x0042DE2D",
+      "size": 31,
+      "sha256": "b7560ab84c2832ee43b85cbf6e8a99ebe4717cdfc3da3634c1b30e5b6fdd8bff",
+      "purpose": "Tests a matched client control code for repeat suppression and clears its active word when eligible."
+    },
+    {
+      "name": "SelectActiveLocalControls_42DE76",
+      "address": "0x0042DE76",
+      "size": 99,
+      "sha256": "a34720019b9c288916f8f493984fbad0510d20eb1d13789bd90b058c92989c6e",
+      "purpose": "Clears the frame modifiers, selects the pending host or client range and advances past inactive records."
+    },
+    {
+      "name": "SelectLocalControlHandler_42DED9",
+      "address": "0x0042DED9",
+      "size": 25,
+      "sha256": "d52553aa452a92c0c5c8dc0141ccdf7adfe573e566f80d2e2b4325ceb5e65544",
+      "purpose": "Dispatches the eight gesture control codes through the first local-effects table and forwards the other codes to the remaining local cases."
+    },
+    {
+      "name": "PlayUpControlPhoneme_42DEF2",
+      "address": "0x0042DEF2",
+      "size": 40,
+      "sha256": "1cf5efd0c9a43937a3190aec8bf43dd289ec655e79f6ac3fefe39dea0bdf385b",
+      "purpose": "Requests the up-gesture phoneme and flash when chat mode permits playback."
     },
     {
       "name": "RunClientFrame_435F80",
@@ -114220,6 +114318,124 @@
         "0x00503E68"
       ],
       "purpose": "Advances the placement ordinal and returns success using the existing placement frame."
+    },
+    {
+      "name": "QueueBoundControlArguments_42DC11",
+      "address": "0x0042DC11",
+      "sites": [
+        "0x0042D76C",
+        "0x0042D78D",
+        "0x0042D7AE",
+        "0x0042D7CF",
+        "0x0042D831",
+        "0x0042D83A",
+        "0x0042D843",
+        "0x0042D974",
+        "0x0042D97D",
+        "0x0042D993",
+        "0x0042D99C",
+        "0x0042D9A5",
+        "0x0042D9BA",
+        "0x0042D9CF",
+        "0x0042D9D8",
+        "0x0042D9E1",
+        "0x0042D9EA",
+        "0x0042DA39",
+        "0x0042DA42",
+        "0x0042DABA",
+        "0x0042DAC3",
+        "0x0042DACC",
+        "0x0042DBB7",
+        "0x0042DBC5",
+        "0x0042DBCB",
+        "0x0042DBEB",
+        "0x0042DC0B"
+      ],
+      "purpose": "Queues the control code and payload already pushed by the original binding case."
+    },
+    {
+      "name": "ReleaseBoundControlArguments_42DC16",
+      "address": "0x0042DC16",
+      "sites": [
+        "0x0042D862",
+        "0x0042D881",
+        "0x0042D89B",
+        "0x0042D8B5",
+        "0x0042D8CF",
+        "0x0042D8E9",
+        "0x0042D903",
+        "0x0042D91D",
+        "0x0042D937",
+        "0x0042D951",
+        "0x0042D96B",
+        "0x0042D9F8",
+        "0x0042DA06",
+        "0x0042DA14",
+        "0x0042DA22",
+        "0x0042DA30",
+        "0x0042DA50",
+        "0x0042DA5E",
+        "0x0042DA6C",
+        "0x0042DA7A",
+        "0x0042DA88",
+        "0x0042DA96",
+        "0x0042DAA4",
+        "0x0042DAB2"
+      ],
+      "purpose": "Discards the two arguments pushed for a queued action and continues with the next bound event."
+    },
+    {
+      "name": "AdvanceBoundControlEvent_42DC19",
+      "address": "0x0042DC19",
+      "sites": [
+        "0x0042D7EC",
+        "0x0042D810",
+        "0x0042D828",
+        "0x0042DB11",
+        "0x0042DB57",
+        "0x0042DBA0"
+      ],
+      "purpose": "Advances the event in the active binding, then advances the active binding when its events are exhausted."
+    },
+    {
+      "name": "AdvanceLocalControlRecord_42E41D",
+      "address": "0x0042E41D",
+      "sites": [
+        "0x0042E043",
+        "0x0042E058",
+        "0x0042E08F",
+        "0x0042E09F",
+        "0x0042E0AF",
+        "0x0042E0CE",
+        "0x0042E0ED",
+        "0x0042E118",
+        "0x0042E143",
+        "0x0042E153",
+        "0x0042E163",
+        "0x0042E173",
+        "0x0042E183",
+        "0x0042E193",
+        "0x0042E1A3",
+        "0x0042E1B3",
+        "0x0042E1C3",
+        "0x0042E1D3",
+        "0x0042E1E3",
+        "0x0042E1F3",
+        "0x0042E203",
+        "0x0042E222",
+        "0x0042E241",
+        "0x0042E27D",
+        "0x0042E2CD",
+        "0x0042E350",
+        "0x0042E368",
+        "0x0042E378",
+        "0x0042E388",
+        "0x0042E3A1",
+        "0x0042E3B3",
+        "0x0042E3C7",
+        "0x0042E3D4"
+      ],
+      "purpose": "Advances the pending record after a local effect and loops within the saved host or client range."
     }
   ],
   "allow_overlapping_ranges": true

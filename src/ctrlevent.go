@@ -128,6 +128,7 @@ func (c *CtrlEventHandler) buildPlayerControls_42D6B0(mousePosition image.Point,
 }
 
 func (c *CtrlEventHandler) enqueuePlayerOrientation_42DC30(mousePosition image.Point) {
+	// The stock input reset and hotkey parser both set pointer aim mode 4 at 0068AEF0.
 	if c.mouseInputMode_68AEDC != mouseInputModeIgnorePointer {
 		if highlighted := legacy.HighlightedDrawable_476F80(); highlighted != nil {
 			mousePosition.Y = viewportWorldToScreenY_4739D0(highlighted.Pos().Y)

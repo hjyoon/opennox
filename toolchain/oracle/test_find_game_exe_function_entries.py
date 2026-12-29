@@ -3235,6 +3235,35 @@ class RegisteredGameDispatchTest(unittest.TestCase):
                 }} if expected else {})
 
 
+class MonsterDefinitionDispatchTest(unittest.TestCase):
+    def test_callback_must_come_from_the_cached_monster_definition(self):
+        base = 0x402000
+        fmt = finder["address"]
+        for definition, callback in ((0x1E4, 0xE4), (0x1E8, 0xE4), (0x1E4, 0xE8)):
+            with self.subTest(definition=definition, callback=callback):
+                code = (b"\x8b\x97" + struct.pack("<I", definition) +
+                        b"\x8b\x82" + struct.pack("<I", callback) + b"\x56\xff\xd0\xc3")
+                digest = hashlib.sha256(code).hexdigest()
+                window = (base, base + len(code), digest)
+                manifest = {"data": [], "functions": [{
+                    "name": "action", "address": fmt(base), "size": len(code), "sha256": digest,
+                }]}
+                search = finder["EntrySearch"](CodeImage(base, code), manifest)
+                site = base + 13
+                with patch.dict(search.report.__globals__, {
+                    "MONSTER_DEFINITION_CALLBACK_WINDOWS": {window: (
+                        site, base + 6, base, finder["X86_REG_EDI"], finder["X86_REG_EDX"], 0xE4, "dying",
+                    )},
+                }):
+                    report = search.report()
+                if (definition, callback) == (0x1E4, 0xE4):
+                    self.assertEqual(report["monster_definition_dispatches"][fmt(site)]["arguments"], ["monster"])
+                    self.assertIn("monster_definition_dispatches", report["unresolved_indirect_contexts"][fmt(site)])
+                else:
+                    self.assertEqual(report["monster_definition_dispatches"], {})
+                    self.assertNotIn(fmt(site), report["unresolved_indirect_contexts"])
+
+
 class ForwardedCallbackDispatchTest(unittest.TestCase):
     def test_callback_argument_must_match_the_decoded_frame_slot(self):
         base = 0x402000

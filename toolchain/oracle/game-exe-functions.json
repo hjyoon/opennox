@@ -37065,7 +37065,7 @@
       "purpose": "Increment the server frame only while unpaused, then run the existing per-frame record check."
     },
     {
-      "name": "initPlayersAfterMapTransition_4FC6D0_call_4D2D2C",
+      "name": "InitializePlayersAfterMapTransition_4FC6D0_call_4D2D2C",
       "address": "0x004D2D2C",
       "size": 5,
       "sha256": "bf140fa8987375577c9018bf8ef6f5c6a04332f55c626f9fd23077aefcb771e7",
@@ -48705,14 +48705,21 @@
       "purpose": "discard the ability-execution result, clear the complete queued cooperative-ability state dword only after execution returns, and return"
     },
     {
-      "name": "initPlayersAfterMapTransition_4FC6D0",
+      "name": "InitializePlayersAfterMapTransition_4FC6D0",
       "address": "0x004FC6D0",
       "size": 632,
       "sha256": "70d63a081945be0f994a0debacd0fd6d5db50c014c42a5982b175c5d4318cf62",
       "purpose": "gate map-transition player initialization by exact MapInitialize or MapEntry state one, run the Quest transition or non-Quest fade, and live-traverse player units for save restoration and online invulnerability"
     },
     {
-      "name": "initPlayersAfterMapTransition_4FC6D0_padding_4FC948",
+      "name": "DeleteQuestMapTransitionTempSave_4FC87C",
+      "address": "0x004FC87C",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Delete the temporary Quest save with DeleteFileA after a successful server save and player transfer attempt, regardless of the restore result."
+    },
+    {
+      "name": "InitializePlayersAfterMapTransition_4FC6D0_padding_4FC948",
       "address": "0x004FC948",
       "size": 8,
       "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
@@ -53140,6 +53147,13 @@
       "purpose": "initialize path-search state and convert both source and target coordinates with binary32 reciprocal multiplication followed by x87 FISTP with the active caller rounding mode"
     },
     {
+      "name": "TestPathStartCell_50BABC",
+      "address": "0x0050BABC",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Call the fifth search argument with the unit and starting grid coordinates before setting the original rejected-start flag."
+    },
+    {
       "name": "nox_xxx_pathFind_50BA00_search_50BAFB",
       "address": "0x0050BAFB",
       "size": 859,
@@ -53159,6 +53173,20 @@
       "size": 1177,
       "sha256": "d41647c3498d62962b457acefd765dee94559d8066fddde57f8027add1e40168",
       "purpose": "complete diagonal admission, allocate and filter breadth frontiers, enforce search depth, and reconstruct success or best-effort failure paths"
+    },
+    {
+      "name": "TestPathNeighborCell_50C160",
+      "address": "0x0050C160",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Call the same path predicate with the unit and candidate grid coordinates after neighbor admission checks."
+    },
+    {
+      "name": "FilterPathCellAfterSearch_50C1CB",
+      "address": "0x0050C1CB",
+      "size": 7,
+      "sha256": "1b7e23ec9a60d3177b4560eeee8b496c017bd00c4e05474b8d7dce3edad8b75e",
+      "purpose": "Test each linked path cell with the same unit predicate and unlink nodes whose coordinates it rejects."
     },
     {
       "name": "nox_xxx_pathFind_50BA00_padding",
@@ -62172,6 +62200,13 @@
       "purpose": "Forwards the enumerated unit, distance and callback argument to the optional hook before the force is applied. PE32 file offset 0x12E1C1."
     },
     {
+      "name": "CallBeforeApplyingRadialForce_52E1C8",
+      "address": "0x0052E1C8",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Pass the object, adjusted distance and user context to the radial callback before adding the force components."
+    },
+    {
       "name": "original_complete_drain_mana_update_52e210",
       "address": "0x0052E210",
       "size": 561,
@@ -63288,11 +63323,18 @@
       "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 161 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
     },
     {
-      "name": "nox_xxx_monsterActionMeleeUpdate_532440",
+      "name": "UpdateMonsterMeleeAction_532440",
       "address": "0x00532440",
       "size": 256,
       "sha256": "78754785d94c7cb37a7831051aa198992e156c6882f991b1fb9f203dc716e1fc",
       "purpose": "the complete original ACTION_MELEE_ATTACK update interval used to validate native strike callback dispatch and hit or miss audio ordering"
+    },
+    {
+      "name": "CallMonsterMeleeStrikeAtImpact_5324F5",
+      "address": "0x005324F5",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Call the monster definition's strike function at the impact frame and use its result to select the hit or miss sound."
     },
     {
       "name": "nox_xxx_monsterActionMissileStart_532540",
@@ -67264,11 +67306,18 @@
       "purpose": "the exact decoded direct rel32 call from ACTION_PICKUP_OBJECT after its target, range, and interaction gates"
     },
     {
-      "name": "nox_xxx_monsterActionDyingStart_544C40",
+      "name": "StartMonsterDyingAction_544C40",
       "address": "0x00544C40",
       "size": 96,
       "sha256": "cf6e0702fbe21471d053172bf8d6ec6a1b8e45b59a3ad0603626e2b125ef5265",
       "purpose": "the complete original ACTION_DYING start interval: death sound, death script callback, and optional monster die callback"
+    },
+    {
+      "name": "CallMonsterDyingDefinitionCallback_544C8D",
+      "address": "0x00544C8D",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Use the cached update record's current monster definition to call its dying function after the death script event."
     },
     {
       "name": "nox_xxx_monsterActionDyingEnd_544CA0",
@@ -67292,11 +67341,18 @@
       "purpose": "the complete original ACTION_DYING update interval that pops the action when the death animation completes"
     },
     {
-      "name": "nox_xxx_monsterActionDeadStart_544D80",
+      "name": "StartMonsterDeadAction_544D80",
       "address": "0x00544D80",
       "size": 224,
       "sha256": "4924778e43ec251093815573abbcc95e76addce8626388edfd69d185d6f4e6dc",
       "purpose": "the complete original ACTION_DEAD start interval used to validate the ordinary non-zombie soul, motion, dead callback, and flag admission"
+    },
+    {
+      "name": "CallMonsterDeadDefinitionCallback_544DCF",
+      "address": "0x00544DCF",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Use the cached update record's current monster definition to call its dead function after optional soul creation and clearing the motion fields."
     },
     {
       "name": "nox_xxx_monsterActionDeadUpdate_544EC0",

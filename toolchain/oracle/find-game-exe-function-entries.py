@@ -11,7 +11,7 @@ from pathlib import Path
 import struct
 
 from capstone import Cs, CS_AC_WRITE, CS_ARCH_X86, CS_MODE_32, CS_GRP_CALL, CS_GRP_JUMP, CS_GRP_RET
-from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_EAX, X86_REG_EBP, X86_REG_ECX, X86_REG_EDI, X86_REG_ESI, X86_REG_ESP
+from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_EAX, X86_REG_EBP, X86_REG_EBX, X86_REG_ECX, X86_REG_EDI, X86_REG_EDX, X86_REG_ESI, X86_REG_ESP
 
 # Zero-based cdecl callback arguments for window loaders and setters.
 WINDOW_CALLBACK_ARGUMENTS = {
@@ -982,6 +982,23 @@ OBJECT_JOIN_INIT_CALL = (0x4DE010,
 # Each action ID selects a row containing its start, update, end and cancel handlers.
 MONSTER_ACTION_TABLE = (0x5BFEC8, 16, 38)
 MONSTER_ACTION_TICK_WINDOW = (0x50A746, 0x50A7BB, "f7ee1b21778c55f002df7cea528bb319eedfb23f0d2453369334abe1e8fad28d")
+# The action functions cache the monster update pointer at entry and load
+# its current MonsterDef before looking up the action-specific callback.
+MONSTER_DEFINITION_CALLBACK_WINDOWS = {
+    (0x532440, 0x532540, "78754785d94c7cb37a7831051aa198992e156c6882f991b1fb9f203dc716e1fc"): (
+        0x5324F5, 0x5324A5, 0x53249F, X86_REG_EDI, X86_REG_ECX, 0xEC, "melee_strike",
+    ),
+    (0x544C40, 0x544CA0, "cf6e0702fbe21471d053172bf8d6ec6a1b8e45b59a3ad0603626e2b125ef5265"): (
+        0x544C8D, 0x544C82, 0x544C79, X86_REG_EDI, X86_REG_EDX, 0xE4, "dying",
+    ),
+    (0x544D80, 0x544E60, "4924778e43ec251093815573abbcc95e76addce8626388edfd69d185d6f4e6dc"): (
+        0x544DCF, 0x544DC4, 0x544DBE, X86_REG_EBX, X86_REG_EAX, 0xE8, "dead",
+    ),
+}
+RADIAL_PUSH_CALLBACK_WINDOWS = (
+    (0x52E040, 0x52E0DF, "305f9d955d6010a6a1045e753d5a5b3a45724c3fff74593a483b97a68eec02a5"),
+    (0x52E0E0, 0x52E206, "29e2729e504f45d68a175679d5d3c0183ef5815089f88754c28c840d6d1b6221"),
+)
 MONSTER_ACTION_DISPATCHES = {
     0x50A1E4: ("end", 8, (0x50A1B1, 0x50A1E9, "29e328f49ee045c7b2732b96221a6570d093ae4ba2e70bf586e32045057ebdd1")),
     0x50A2E6: ("cancel", 12, (0x50A2C2, 0x50A2ED, "deceb26d6014758aaa092698d16a8e9f29340860bef76c5eed62ac7963465329")),
@@ -1309,6 +1326,11 @@ FORWARDED_CALLBACK_WINDOWS = {
     ),
     (0x4BEDE0, 0x4BEFF7, "60f0f8453d2aa1d2699b2b13f776cd4c10e3fb7125c1bb42bebf0383e91e6fd4"): (
         (0x4BEFCB, 0x4BEED6, X86_REG_ESP, 80, 6, "plasma_segment_visitor"),
+    ),
+    (0x50BA00, 0x50C306, "f63f49844105e6946e8263443779acdfb1345e18e8b74f8f77cfe694d29439e1"): (
+        (0x50BABC, 0x50BAA9, X86_REG_ESP, 0x68, 4, "test_path_start_cell"),
+        (0x50C160, 0x50C151, X86_REG_ESP, 0x68, 4, "test_path_neighbor_cell"),
+        (0x50C1CB, None, X86_REG_ESP, 0x74, 4, "filter_path_cells_after_search"),
     ),
     (0x56624F, 0x56641D, "4877db96dc3695decb9416d6414e8c63fd81de6b412f459a13e4ed5113790bf9"): (
         (0x5662F4, None, X86_REG_EBP, 4, 3, "sort_lower_partition_compare"),
@@ -1921,6 +1943,10 @@ REGISTER_IMPORT_PRESERVATION_WINDOWS = {
                (0x4DC8B7, 0x4DC8CC, 0x4DC917, 0x4DC92C, 0x4DC953)),
     0x4DCD40: (0x4DCDFA, "b6169568c7140c9693b319420f5929dfca6f1694ff474469ff13ed641e804c88",
                (0x4DCDB8, 0x4DCDD2, 0x4DCDE2)),
+    # The Quest transition prepares and restores each player's temporary save
+    # while retaining DeleteFileA across both the restore and the player loop.
+    0x4FC6D0: (0x4FC948, "70d63a081945be0f994a0debacd0fd6d5db50c014c42a5982b175c5d4318cf62",
+               (0x4FC803, 0x4FC81E, 0x4FC836, 0x4FC84F, 0x4FC86F, 0x4FC892, 0x4FC898)),
     0x555430: (0x5554F9, "fb875522882ad4a2e21b5cce276b6d0f0ba84667e92f4abe73717caa93bd0c54",
                (0x5554A7, 0x5554AE, 0x5554B8, 0x5554C5, 0x5554D2, 0x5554DA)),
     0x555520: (0x5555C5, "0f89885ff397fe61826f7baaa124fe1b72730414a3bc6a4294d835df3d5a412c",
@@ -4584,6 +4610,43 @@ class EntrySearch:
             }
         return dispatches
 
+    def report_monster_definition_dispatches(self):
+        dispatches = {}
+        for window, (site, load, definition, update_reg, definition_reg, offset, role) in MONSTER_DEFINITION_CALLBACK_WINDOWS.items():
+            if not self.matches_code_windows((window,)):
+                continue
+            target = self.indirect_call_source(site, load)
+            if (target is None or not is_base_relative_word(target, definition_reg, offset) or
+                    self.pushed_register(site - 1) != X86_REG_ESI or definition not in self.decoded_instructions):
+                continue
+            load_definition = self.instruction(definition)
+            if load_definition.mnemonic != "mov":
+                continue
+            destination, source = load_definition.operands
+            if (destination.type != X86_OP_REG or destination.reg != definition_reg or
+                    not is_base_relative_word(source, update_reg, 0x1E4)):
+                continue
+            dispatches[address(site)] = {
+                "callback": role, "arguments": ["monster"], "update_data_offset": 0x2EC,
+                "definition_offset": 0x1E4, "definition_load": address(definition),
+                "callback_offset": offset, "callback_load": address(load),
+            }
+        return dict(sorted(dispatches.items()))
+
+    def report_radial_push_dispatch(self):
+        site, load = 0x52E1C8, 0x52E1B0
+        if not self.matches_code_windows(RADIAL_PUSH_CALLBACK_WINDOWS):
+            return {}
+        target = self.indirect_call_source(site, load)
+        if (target is None or not is_base_relative_word(target, X86_REG_EDI, 0x14) or
+                self.pushed_register(site - 1) != X86_REG_ESI):
+            return {}
+        return {address(site): {
+            "callback": "before_applying_radial_force", "arguments": ["object", "distance", "context"],
+            "initializer": address(RADIAL_PUSH_CALLBACK_WINDOWS[0][0]),
+            "callback_offset": 0x14, "context_offset": 0x18, "callback_argument": 5, "context_argument": 6,
+        }}
+
     def report_client_thing_draw_registrations(self):
         if (self.indirect.get(CLIENT_THING_DRAW_PARSER) != "call" or
                 not self.matches_code_windows(CLIENT_THING_DRAW_WINDOWS)):
@@ -5167,6 +5230,8 @@ class EntrySearch:
             "pending_packet_disposal_dispatches": self.report_pending_packet_disposal(),
             "window_and_dialog_callbacks": self.report_window_and_dialog_callbacks(),
             "monster_action_dispatches": self.report_monster_action_dispatches(),
+            "monster_definition_dispatches": self.report_monster_definition_dispatches(),
+            "radial_push_dispatch": self.report_radial_push_dispatch(),
             "instant_spell_dispatch": self.report_instant_spell_dispatch(),
             "duration_spell_dispatches": self.report_duration_spell_dispatches(),
             "client_thing_draw_registrations": self.report_client_thing_draw_registrations(),
@@ -5212,7 +5277,8 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
         "movie_completion_tail_dispatches", "game_loop_callback_dispatches", "game_tail_dispatches",
         "vqa_directx_methods", "display_directdraw_methods", "directinput_methods",
         "audio_driver_methods", "audio_object_callbacks", "audio_diagnostic_output_calls",
-        "monster_action_dispatches", "quest_preview_draw_dispatches",
+        "monster_action_dispatches", "monster_definition_dispatches", "radial_push_dispatch",
+        "quest_preview_draw_dispatches",
         "instant_spell_dispatch", "duration_spell_dispatches",
         "window_procedure_dispatches", "options_audio_checkbox_dispatches", "iterator_visitor_dispatches",
         "windows_ime_dispatches",

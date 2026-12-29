@@ -120,6 +120,99 @@ func TestReadObjectTypeRecordDamageCallbackNames(t *testing.T) {
 	}
 }
 
+func TestReadObjectTypeRecordCollisionAndDeathCallbackNames(t *testing.T) {
+	const collideName, deathName = "ArchiveCollisionFixture", "ArchiveDeathFixture"
+	collide, death := unsafe.Pointer(new(byte)), unsafe.Pointer(new(byte))
+	RegisterObjectCollide(collideName, collide, 0)
+	RegisterObjectDeath(deathName, death, 0)
+	t.Cleanup(func() {
+		delete(collideFuncs, collideName)
+		delete(deathFuncs, deathName)
+	})
+
+	for _, test := range []struct {
+		attribute string
+		wantError string
+	}{
+		{"COLLIDE = MissingCollisionHandler", "unknown collision callback"},
+		{"DIE = MissingDeathHandler", "unknown death callback"},
+		{"COLLIDE = nocollide", "unknown collision callback"},
+		{"DIE = " + strings.ToLower(deathName), "unknown death callback"},
+		{"COLLIDE = " + collideName + "\u00a0extra", "unknown collision callback"},
+		{"DIE = " + deathName + "\u00a0extra", "unknown death callback"},
+	} {
+		t.Run(test.attribute, func(t *testing.T) {
+			var definitions serverObjTypes
+			definitions.init(slog.Default())
+			definitions.Free()
+			t.Cleanup(definitions.Free)
+			record := append(objectTypeRecordText("CallbackBinding", test.attribute), 0)
+			err := definitions.ReadObjectTypeRecord(objectTypeRecordFile(t, record))
+			if err == nil || !strings.Contains(err.Error(), test.wantError) {
+				t.Fatalf("error = %v, want %q", err, test.wantError)
+			}
+			if definitions.ByID("CallbackBinding") != nil || definitions.Count() != 1 || definitions.crc != 0 {
+				t.Fatal("definition with an invalid callback was published")
+			}
+			record = append(objectTypeRecordText("CallbackBinding", "COLLIDE = "+collideName+"\tunused", "DIE = "+deathName), 0)
+			if err := definitions.ReadObjectTypeRecord(objectTypeRecordFile(t, record)); err != nil {
+				t.Fatal(err)
+			}
+			if typ := definitions.ByInd(1); typ == nil || typ.Collide != collide || typ.Death != death {
+				t.Fatalf("registered callbacks were not installed: %v", typ)
+			}
+		})
+	}
+}
+
+func TestReadObjectTypeRecordPreservesCollisionAndDeathParserData(t *testing.T) {
+	const collideName, deathName, noDataDeathName = "ArchiveCollisionWithData", "ArchiveDeathWithData", "ArchiveDeathWithoutData"
+	collide, death, noDataDeath := unsafe.Pointer(new(byte)), unsafe.Pointer(new(byte)), unsafe.Pointer(new(byte))
+	RegisterObjectCollide(collideName, collide, 8)
+	RegisterObjectDeath(deathName, death, 132)
+	RegisterObjectDeath(noDataDeathName, noDataDeath, 0)
+	var collideData, deathData unsafe.Pointer
+	const arguments = " \t15\tignored  DAMAGE_FLAME\t"
+	RegisterObjectCollideParse(collideName, func(typ *ObjectType, args []string) error {
+		if got := strings.Join(args, " "); got != arguments {
+			t.Errorf("collision arguments = %q, want %q", got, arguments)
+		}
+		collideData = typ.CollideData
+		return nil
+	})
+	RegisterObjectDeathParse(deathName, func(typ *ObjectType, args []string) error {
+		if got := strings.Join(args, " "); got != arguments {
+			t.Errorf("death arguments = %q, want %q", got, arguments)
+		}
+		deathData = typ.DeathData
+		return nil
+	})
+	t.Cleanup(func() {
+		delete(collideFuncs, collideName)
+		delete(collideParseFuncs, collideName)
+		delete(deathFuncs, deathName)
+		delete(deathParseFuncs, deathName)
+		delete(deathFuncs, noDataDeathName)
+	})
+
+	var definitions serverObjTypes
+	definitions.init(slog.Default())
+	definitions.Free()
+	t.Cleanup(definitions.Free)
+	record := append(objectTypeRecordText("CallbackBinding", "COLLIDE = "+collideName+" "+arguments,
+		"DIE = "+deathName+" "+arguments, "COLLIDE = NoCollide", "DIE = "+noDataDeathName), 0)
+	if err := definitions.ReadObjectTypeRecord(objectTypeRecordFile(t, record)); err != nil {
+		t.Fatal(err)
+	}
+	typ := definitions.ByInd(1)
+	if typ == nil || typ.Collide != nil || typ.CollideDataSize != 0 || typ.Death != noDataDeath {
+		t.Fatalf("callbacks without data were not installed: %v", typ)
+	}
+	if collideData == nil || typ.CollideData != collideData || deathData == nil || typ.DeathData != deathData {
+		t.Fatal("callback parameter data was discarded")
+	}
+}
+
 func TestCheckTypesValidatesArchiveUpdateBindings(t *testing.T) {
 	const unboundName = "ArchiveUnboundUpdateFixture"
 	RegisterObjectUpdate(unboundName, unsafe.Pointer(new(byte)), 0)

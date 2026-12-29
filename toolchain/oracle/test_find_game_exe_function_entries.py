@@ -1732,7 +1732,7 @@ class ObjectDamageDispatchTest(unittest.TestCase):
                 }]}
                 search = finder["EntrySearch"](CodeImage(base, code), manifest)
                 search.walk(base, base + len(code))
-                self.assertEqual(search.calls_object_damage_field(base + 1), found)
+                self.assertEqual(search.calls_object_field(base + 1, 0x2CC), found)
 
 
 class GameTailDispatchTest(unittest.TestCase):
@@ -2386,6 +2386,59 @@ class VQACallbackTest(unittest.TestCase):
                 expected = {} if extra else {finder["address"](site): finder["address"](target)}
                 self.assertEqual(report["vqa_movie_audio_dispatches"], expected)
                 self.assertEqual(finder["address"](site) in report["unresolved_indirect_sites"], bool(extra))
+
+
+class ObjectCollisionDispatchTest(unittest.TestCase):
+    def test_requires_the_pushed_receiver_the_register_load_and_the_registration_table(self):
+        start, table = 0x402000, 0x5C1000
+        direct = bytes.fromhex("56 FF 96 B8 02 00 00")
+        register = bytes.fromhex("8B 8E B8 02 00 00 56 FF D1")
+        parser = bytes.fromhex("FF D2 C3")
+        register_start = start + len(direct)
+        direct_site, register_site = start + 1, register_start + 7
+        parser_site = register_start + len(register)
+        registration = struct.pack("<IIII", table + 32, start, 8, parser_site) + bytes(16)
+        config = (0x2B8, ("object", "other", "normal"), table, 1, parser_site, (
+            (table, table + len(registration), hashlib.sha256(registration).hexdigest()),
+        ))
+        register_window = register_start, parser_site, hashlib.sha256(register).hexdigest()
+
+        cases = (
+            (direct, register, [4, 12], [direct_site, register_site]),
+            (b"\x50" + direct[1:], register, [4, 12], [register_site]),
+            (direct, b"\x8b\x88" + register[2:], [4, 12], [direct_site]),
+            (direct, register, [4], []),
+        )
+        for direct_code, register_code, offsets, expected in cases:
+            with self.subTest(direct=direct_code.hex(), register=register_code.hex(), offsets=offsets):
+                code = direct_code + register_code + parser
+                image = CodeImage(start, code)
+                data = registration + b"CollisionFixture\0"
+                image.sections.append(finder["Section"](".rdata", table, len(data), len(image.data), False, len(data)))
+                image.data += data
+                manifest = {
+                    "functions": [{"name": "fixture", "address": hex(start), "size": len(code),
+                                   "sha256": hashlib.sha256(code).hexdigest()}],
+                    "data": [{"name": "registration", "address": hex(table), "size": len(registration),
+                              "sha256": hashlib.sha256(registration).hexdigest(), "callback_table_stride": 16,
+                              "callback_table_offsets": offsets}],
+                }
+                with patch.dict(finder["OBJECT_COLLISION_DEATH_REGISTRATIONS"], {"collision": config}, clear=True), \
+                        patch.dict(finder["OBJECT_COLLISION_DEATH_REGISTER_CALLS"],
+                                   {"collision": {register_site: register_window}}, clear=True), \
+                        patch.dict(finder["EntrySearch"].report_object_collision_death_dispatches.__globals__,
+                                   {"OBJECT_COLLISION_FIELD_CALL_SITES": (direct_site,)}):
+                    report = finder["EntrySearch"](image, manifest).report()
+                dispatch = report["object_collision_death_dispatches"].get("collision", {})
+                self.assertEqual(dispatch.get("calls", []), [finder["address"](site) for site in expected])
+                if 12 not in offsets:
+                    self.assertEqual(dispatch, {})
+                    continue
+                self.assertEqual(dispatch["registered_targets"], [finder["address"](start)])
+                self.assertEqual(dispatch["parameter_parsers"], [finder["address"](parser_site)])
+                self.assertEqual(dispatch["parameter_parser_call"], finder["address"](parser_site))
+                for site in expected:
+                    self.assertEqual(report["unresolved_indirect_sites"][finder["address"](site)], "call")
 
 
 class WestwoodEventSinkTableTest(unittest.TestCase):

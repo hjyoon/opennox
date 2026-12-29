@@ -54,15 +54,13 @@ func (t *ObjectType) readTypeAttributes_4E3220(file *binfile.MemFile) error {
 }
 
 var serverThingCallbacks = map[string]func(*ObjectType, *things.ProcFunc) error{
-	"COLLIDE": (*ObjectType).parseCollide_536EC0,
-	"CREATE":  (*ObjectType).parseCreate_536830,
-	"DIE":     (*ObjectType).parseDeath_536B80,
-	"DROP":    (*ObjectType).parseDrop_536A20,
-	"INIT":    (*ObjectType).parseInit_536930,
-	"PICKUP":  (*ObjectType).parsePickup_536710,
-	"UPDATE":  (*ObjectType).parseUpdate_536620,
-	"USE":     (*ObjectType).parseUse_5363F0,
-	"XFER":    (*ObjectType).parseXfer_5360A0,
+	"CREATE": (*ObjectType).parseCreate_536830,
+	"DROP":   (*ObjectType).parseDrop_536A20,
+	"INIT":   (*ObjectType).parseInit_536930,
+	"PICKUP": (*ObjectType).parsePickup_536710,
+	"UPDATE": (*ObjectType).parseUpdate_536620,
+	"USE":    (*ObjectType).parseUse_5363F0,
+	"XFER":   (*ObjectType).parseXfer_5360A0,
 }
 
 func (t *ObjectType) parseTypeAttribute(name, value string, file *binfile.MemFile) error {
@@ -131,19 +129,33 @@ func (t *ObjectType) parseTypeAttribute(name, value string, file *binfile.MemFil
 			return err
 		}
 		return t.parseDraw_535CD0(draw)
-	case "DAMAGE", "DAMAGESOUND": // 00536C60 and 00536CF0.
+	case "COLLIDE", "DIE", "DAMAGE", "DAMAGESOUND":
 		const delimiters = " \t\n\r"
 		handler := strings.TrimLeft(value, delimiters)
+		var argumentText string
 		if end := strings.IndexAny(handler, delimiters); end >= 0 {
+			argumentText = handler[end+1:]
 			handler = handler[:end]
 		}
 		if handler == "" {
 			return errors.New("missing callback name")
 		}
-		if name == "DAMAGE" {
+		switch name {
+		case "DAMAGE":
 			return t.parseDamage_536C60(handler)
+		case "DAMAGESOUND":
+			return t.parseDamageSound_536CF0(handler)
 		}
-		return t.parseDamageSound_536CF0(handler)
+		callback := things.ProcFunc{Name: handler}
+		if argumentText != "" {
+			// The native parsers rejoin these fields before applying their
+			// own delimiter rules. Preserve the original argument bytes.
+			callback.Args = strings.Split(argumentText, " ")
+		}
+		if name == "COLLIDE" {
+			return t.parseCollisionCallback_536EC0(&callback)
+		}
+		return t.parseDeathCallback_536B80(&callback)
 	default:
 		if parse := serverThingCallbacks[name]; parse != nil {
 			fields := strings.Fields(value)

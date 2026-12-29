@@ -635,6 +635,35 @@ ENERGY_BOLT_DAMAGE_WINDOWS = (
     (0x52EB2B, 0x52EB51, "c6a37744c25a6c7bb96e12197161ad0e9bf6c6ff02210c00260c39a41cd64c3f"),
 )
 DAMAGE_SOUND_DISPATCH_WINDOW = (0x4E1039, 0x4E1064, "7d3c1c9416900f86d43c26b4e72093508d5892a949a2cd62cee9ca32f81b83ad")
+# Death and collision use 16-byte rows with both a handler and an optional
+# parameter parser. The constructor copies the chosen handler to a live object.
+OBJECT_COLLISION_DEATH_REGISTRATIONS = {
+    "collision": (0x2B8, ("object", "other", "normal"), 0x5CA1B8, 54, 0x536F98, (
+        (0x4E35DA, 0x4E35F0, "30483a76ae34bedb5cea9f16916a4b101ab7aac36cdfc8b50d3417e407c8573b"),
+        (0x536EC0, 0x536FAC, "307e1246af6ade827c8d0e8a1504369836c07c4cf5fca727ff8b78441165d0dd"),
+        (0x5CA1B8, 0x5CA528, "acece5d6266abb2acfb9fbf939dfcc118a82c259f350f2a75fee5e8e7b659aa0"),
+    )),
+    "death": (0x2D4, ("object",), 0x5C9EA0, 14, 0x536C4C, (
+        (0x4E3702, 0x4E3728, "1d7fd662ac3b2b31eab46b03c3ac1a18aec7dac895ac4c8af2acfa4c2ab3f6cd"),
+        (0x536B80, 0x536C60, "eb0873e35466ce44731ea3f10bb4394048ce302501590864c9cf13af69cafa81"),
+        (0x5C9EA0, 0x5C9F90, "d93492c378fb59bacd350f3f2227586511ac852335521ddac1209e59fc21c66f"),
+    )),
+}
+OBJECT_COLLISION_FIELD_CALL_SITES = (0x52BD0A, 0x53780B, 0x537841, 0x53BED6, 0x54876A, 0x5487D2)
+# Each window starts at the load of the object's callback field and covers
+# the arguments, null check and indirect call that consume that value.
+OBJECT_COLLISION_DEATH_REGISTER_CALLS = {
+    "collision": {
+        0x51C04F: (0x51C041, 0x51C054, "da789152dc21cf6bdee4c4798fe0a2f51a71ab262b4714789ee026d053eae134"),
+        0x53AC34: (0x53AC25, 0x53AC39, "140f528db3325e58f1b2e69c02a681bbfc02959b9b56d4c2f83eaa31b232c489"),
+    },
+    "death": {
+        0x4E99E6: (0x4E99D5, 0x4E99EB, "6694131c6de8b46eef331dddc823070e308a498820a32d2061f89bacba02ee16"),
+        0x4E9D54: (0x4E9D49, 0x4E9D59, "bbb20ab9758419da6baad68109819c2111cc15b9f7fb250ac094f530aa49cd08"),
+        0x4EE6BA: (0x4EE6AF, 0x4EE6CB, "48ca256d0a262104a752274cb9ccdb396f4714ecb9ecd6857adc3b5b69d090c1"),
+        0x53B924: (0x53B910, 0x53B933, "10bd553df30da37b4f19124bb585b05f0f73b78dba8503ee5fa8a8d05ccb9bf0"),
+    },
+}
 # Each verified routine branches to the end of an unrolled pixel loop minus
 # the byte length of the operations for (clipped row width & 31) pixels.
 # Jump address: (zero-remainder address, bytes per pixel operation).
@@ -2909,21 +2938,21 @@ class EntrySearch:
                         methods[address(site)] = {"interface": interface, "method": method, "vtable_offset": offset}
         return dict(sorted(methods.items()))
 
-    def calls_object_damage_field(self, site):
+    def calls_object_field(self, site, offset):
         if self.indirect.get(site) != "call" or self.decoded_instructions.get(site - 1) != 1:
             return False
         receiver = self.instruction(site - 1)
         operand = self.instruction(site).operands[0]
         return (
             receiver.mnemonic == "push" and receiver.operands[0].type == X86_OP_REG
-            and operand.type == X86_OP_MEM and operand.size == 4 and operand.mem.disp == 0x2CC
+            and operand.type == X86_OP_MEM and operand.size == 4 and operand.mem.disp == offset
             and not operand.mem.index and not operand.mem.segment and operand.mem.base == receiver.operands[0].reg
         )
 
     def report_object_damage_dispatches(self):
         if not self.matches_code_windows(OBJECT_DAMAGE_REGISTRATION_WINDOWS):
             return {}
-        damage = [site for site in OBJECT_DAMAGE_FIELD_CALL_SITES if self.calls_object_damage_field(site)]
+        damage = [site for site in OBJECT_DAMAGE_FIELD_CALL_SITES if self.calls_object_field(site, 0x2CC)]
         if self.matches_code_windows(ENERGY_BOLT_DAMAGE_WINDOWS):
             damage.extend(site for site in (0x52E934, 0x52EB4B) if self.indirect.get(site) == "call")
         sound = []
@@ -2944,6 +2973,30 @@ class EntrySearch:
                 "registered_targets": [address(target) for _, target in struct.iter_unpack("<II", raw)],
                 "calls": [address(site) for site in sorted(calls)],
             }
+        return report
+
+    def report_object_collision_death_dispatches(self):
+        report = {}
+        for kind, (offset, arguments, table, rows, parser_call, windows) in OBJECT_COLLISION_DEATH_REGISTRATIONS.items():
+            if (not self.matches_code_windows(windows) or
+                    any(self.indexed_callback_fields.get(table + field) != (table, 16, rows) for field in (4, 12))):
+                continue
+            registry = list(struct.iter_unpack("<IIII", self.image.read(table, rows * 16)))
+            calls = [site for site, window in OBJECT_COLLISION_DEATH_REGISTER_CALLS[kind].items()
+                     if self.indirect.get(site) == "call" and self.matches_code_windows((window,))]
+            if kind == "collision":
+                calls.extend(site for site in OBJECT_COLLISION_FIELD_CALL_SITES if self.calls_object_field(site, offset))
+            entry = {
+                "object_field_offset": offset,
+                "arguments": list(arguments),
+                "registration_table": address(table),
+                "registered_targets": sorted({address(target) for _, target, _, _ in registry if target}),
+                "parameter_parsers": sorted({address(parser) for _, _, _, parser in registry if parser}),
+                "calls": [address(site) for site in sorted(calls)],
+            }
+            if self.indirect.get(parser_call) == "call":
+                entry["parameter_parser_call"] = address(parser_call)
+            report[kind] = entry
         return report
 
     def report(self):
@@ -3054,6 +3107,7 @@ class EntrySearch:
             "vqa_directx_methods": vqa_directx_methods,
             "display_directdraw_methods": display_directdraw_methods,
             "object_damage_dispatches": self.report_object_damage_dispatches(),
+            "object_collision_death_dispatches": self.report_object_collision_death_dispatches(),
             **{
                 f"{kind}_call_targets": {
                     address(site): [address(target) for target in targets]
@@ -3165,6 +3219,8 @@ def main():
     print(f"Display DirectDraw calls with a verified interface method: {len(report['display_directdraw_methods'])}")
     print(f"Object damage and damage sound dispatches: "
           f"{sum(len(kind['calls']) for kind in report['object_damage_dispatches'].values())}")
+    print(f"Object collision and death dispatches: "
+          f"{sum(len(kind['calls']) for kind in report['object_collision_death_dispatches'].values())}")
     print(f"Raster calls with verified stack targets: {len(report['raster_stack_call_targets'])}")
     print(f"Important sends with verified stack targets: {len(report['important_send_stack_call_targets'])}")
     print(f"Floor stamp dispatches with verified targets: {len(report['floor_draw_register_call_targets']) + len(report['floor_copy_stack_call_targets'])}")

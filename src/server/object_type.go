@@ -589,7 +589,7 @@ func (typ *ObjectType) applyObjectTypeDefinition(thg *things.Thing) error {
 	if err := typ.parseUpdate_536620(thg.OnUpdate); err != nil {
 		return err
 	}
-	if err := typ.parseCollide_536EC0(thg.OnCollide); err != nil {
+	if err := typ.parseCollisionCallback_536EC0(thg.OnCollide); err != nil {
 		return err
 	}
 	if err := typ.parseUse_5363F0(thg.OnUse); err != nil {
@@ -603,7 +603,7 @@ func (typ *ObjectType) applyObjectTypeDefinition(thg *things.Thing) error {
 	if err := typ.parseDamageSound_536CF0(thg.DamageSound); err != nil {
 		return err
 	}
-	if err := typ.parseDeath_536B80(thg.OnDie); err != nil {
+	if err := typ.parseDeathCallback_536B80(thg.OnDie); err != nil {
 		return err
 	}
 	if err := typ.parseDrop_536A20(thg.OnDrop); err != nil {
@@ -1302,27 +1302,24 @@ func (t *ObjectType) parseUpdate_536620(d *things.ProcFunc) error {
 	return nil
 }
 
-func (t *ObjectType) parseCollide_536EC0(d *things.ProcFunc) error {
+func (t *ObjectType) parseCollisionCallback_536EC0(d *things.ProcFunc) error {
 	if d == nil {
 		return nil
 	}
 	def, ok := collideFuncs[d.Name]
 	if !ok {
-		logUnknownHandler(d.Name)
-		// TODO: add "unknown" collide as a nop types (similar to NoCollide)
-		return nil
+		return fmt.Errorf("unknown collision callback %q", d.Name)
 	}
 	t.Collide = def.Func
+	t.CollideDataSize = def.DataSize
+	if def.DataSize == 0 {
+		// 00536F6C skips the data pointer store for this registration.
+		return nil
+	}
 	if t.CollideData != nil {
 		alloc.FreePtr(t.CollideData)
 	}
-	t.CollideData = nil
-	t.CollideDataSize = def.DataSize
-	if def.DataSize == 0 {
-		return nil
-	}
-	data, _ := serverNativeMalloc(t.s != nil && t.s.highAddresses, def.DataSize)
-	t.CollideData = data
+	t.CollideData, _ = serverNativeMalloc(t.s != nil && t.s.highAddresses, def.DataSize)
 	if parse, ok := collideParseFuncs[d.Name]; ok {
 		if err := parse(t, d.Args); err != nil {
 			return err
@@ -1378,26 +1375,23 @@ func (t *ObjectType) parseDamageSound_536CF0(name string) error {
 	return nil
 }
 
-func (t *ObjectType) parseDeath_536B80(d *things.ProcFunc) error {
+func (t *ObjectType) parseDeathCallback_536B80(d *things.ProcFunc) error {
 	if d == nil {
 		return nil
 	}
 	def, ok := deathFuncs[d.Name]
 	if !ok {
-		logUnknownHandler(d.Name)
-		// TODO: add "unknown" death as a nop types
-		return nil
+		return fmt.Errorf("unknown death callback %q", d.Name)
 	}
 	t.Death = def.Func
+	if def.DataSize == 0 {
+		// 00536C20 leaves the previously parsed data pointer in place.
+		return nil
+	}
 	if t.DeathData != nil {
 		alloc.FreePtr(t.DeathData)
 	}
-	t.DeathData = nil
-	if def.DataSize == 0 {
-		return nil
-	}
-	data, _ := serverNativeMalloc(t.s != nil && t.s.highAddresses, def.DataSize)
-	t.DeathData = data
+	t.DeathData, _ = serverNativeMalloc(t.s != nil && t.s.highAddresses, def.DataSize)
 	if parse, ok := deathParseFuncs[d.Name]; ok {
 		if err := parse(t, d.Args); err != nil {
 			return err

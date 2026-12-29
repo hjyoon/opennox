@@ -39645,6 +39645,27 @@
       "purpose": "Copies the template fields, initializes collision bounds and prepares the instance-owned callback data before Create. PE32 file offset 0x0E348F."
     },
     {
+      "name": "InstallObjectCollisionCallback_4E35DA",
+      "address": "0x004E35DA",
+      "size": 22,
+      "sha256": "30483a76ae34bedb5cea9f16916a4b101ab7aac36cdfc8b50d3417e407c8573b",
+      "purpose": "Copies the collision callback from the THNG definition and tests the registered data size."
+    },
+    {
+      "name": "CopyObjectCollisionCallbackData_4E360B",
+      "address": "0x004E360B",
+      "size": 28,
+      "sha256": "faa913ee54b27efa197f71aa0dd619873436ed48387392bc81fed48c570d8341",
+      "purpose": "Copies the registered number of collision-parameter bytes into the object's private allocation."
+    },
+    {
+      "name": "InstallObjectDeathCallbackAndBorrowData_4E3702",
+      "address": "0x004E3702",
+      "size": 38,
+      "sha256": "1d7fd662ac3b2b31eab46b03c3ac1a18aec7dac895ac4c8af2acfa4c2ab3f6cd",
+      "purpose": "Copies the death callback and borrows the parameter pointer from the definition."
+    },
+    {
       "name": "nox_xxx_XFerInvLight_4F5AA0_identity_compare_4E374A",
       "address": "0x004E374A",
       "size": 10,
@@ -41131,11 +41152,18 @@
       "purpose": "initialize five MagicMissile balance globals in exact order, suppress friendly Quest Player hits, handle equipment and enchant reflection, direct unit or traced-map damage, scorch, splash damage, push, audio, velocity halving, direction storage, and delayed deletion with callback-visible reload order"
     },
     {
-      "name": "nox_xxx_collideDie_4E99B0",
+      "name": "TriggerObjectDeathOnUnitCollision_4E99B0",
       "address": "0x004E99B0",
       "size": 73,
       "sha256": "869574a8e72c2e227e05eea527208a956878c7d844d5990758af2f57ad62fa3e",
-      "purpose": "ignore a nil target, same-team source and target, or a target outside the low Player/Monster class bits, then cache source flags and death callback, set Destroyed before dispatch, and invoke the cached callback or delayed deletion"
+      "purpose": "Handles DieCollide by marking the object dead on contact with a unit and then running its death callback or delaying deletion."
+    },
+    {
+      "name": "InvokeDeathOnUnitCollision_4E99D5",
+      "address": "0x004E99D5",
+      "size": 22,
+      "sha256": "6694131c6de8b46eef331dddc823070e308a498820a32d2061f89bacba02ee16",
+      "purpose": "Sets the dead flag and calls the object's death callback with the object as its sole argument."
     },
     {
       "name": "nox_xxx_collideGlyph_4E9A00",
@@ -41159,11 +41187,18 @@
       "purpose": "cache the one-byte collide-data pointer, reflect only on enchant 27 and direction bit zero, run the Quest friendly-Player gate even after reflection, otherwise reload power at each original push, target-damage, area-damage, and spark-FX site before audio, scorch, and delayed deletion"
     },
     {
-      "name": "nox_xxx_collideChest_4E9C40",
+      "name": "OpenChestOnPlayerCollision_4E9C40",
       "address": "0x004E9C40",
       "size": 305,
       "sha256": "e212b9ede820ecc1e6ed983e12faa7f1cfa456e2dab143478575b6824f27be69",
-      "purpose": "gate on a live Player target before source flags, require a SilverKey only for Quest-locked chests, preserve inventory and unsigned feedback-timer order, then load and invoke the live Death callback before chest-open and drop-all effects"
+      "purpose": "Opens a locked or unlocked chest through player collision and dispatches its death callback when it opens."
+    },
+    {
+      "name": "InvokeChestDeathAfterOpening_4E9D49",
+      "address": "0x004E9D49",
+      "size": 16,
+      "sha256": "bbb20ab9758419da6baad68109819c2111cc15b9f7fb250ac094f530aa49cd08",
+      "purpose": "Calls the opened chest's death callback when the definition registered one."
     },
     {
       "name": "nox_xxx_collideSulphurShot2_4E9D80",
@@ -42620,6 +42655,13 @@
       "size": 264,
       "sha256": "2aa2fdff219fdcd15ffdaaf41783e5b00e412ad76fa4a7fdf74baf4449f8fbdf",
       "purpose": "after null, HealthData, maximum-HP and GodMode Player gates, optionally break the Player harpoon, reload current HP, apply signed-comparison damage, and on the first lethal transition set Dead, remove buff 16, skip solo reward for zombies, dispatch Monster death or object deletion, then report live Monster owner HP"
+    },
+    {
+      "name": "InvokeDeathOnLethalDamage_4EE6AF",
+      "address": "0x004EE6AF",
+      "size": 28,
+      "sha256": "48ca256d0a262104a752274cb9ccdb396f4714ecb9ecd6857adc3b5b69d090c1",
+      "purpose": "Calls the damaged object's death hook or schedules deletion when no hook is installed."
     },
     {
       "name": "nox_xxx_unitDamageClear_4EE5E0_padding",
@@ -56101,6 +56143,13 @@
       "purpose": "the exact PE32 three-byte MSG_TRY_COLLIDE branch preserving dynamic net-code conversion, debug observation, player, trade, and dialog gates, world-object lookup, collide callback load, and native object argument order"
     },
     {
+      "name": "InvokeCollisionFromClientInteraction_51C041",
+      "address": "0x0051C041",
+      "size": 19,
+      "sha256": "da789152dc21cf6bdee4c4798fe0a2f51a71ab262b4714789ee026d053eae134",
+      "purpose": "Calls the selected target's collision callback with the interacting player and a null normal."
+    },
+    {
       "name": "handleClientCreatureCommand_51C060",
       "address": "0x0051C060",
       "size": 119,
@@ -59094,6 +59143,13 @@
       "direct_call_site": "0x0052BE64"
     },
     {
+      "name": "InvokeCollisionForDispelledMissile_52BD05",
+      "address": "0x0052BD05",
+      "size": 21,
+      "sha256": "886374766e56000cecaddc3b0119a76ac826b87eaf7848f6b586755fa6a392c8",
+      "purpose": "Invokes the dispelled missile's collision callback with no object target or normal before checking deletion."
+    },
+    {
       "name": "SpawnDeathBallFragments_52BD30",
       "address": "0x0052BD30",
       "size": 123,
@@ -61676,11 +61732,53 @@
       "purpose": "the exact six NOP alignment bytes separating the shared CreateObjectDie and SpawnObjectDie parser from the next parser at 00536B80"
     },
     {
-      "name": "parseDeath_536B80",
+      "name": "parseDeathCallback_536B80",
       "address": "0x00536B80",
       "size": 224,
       "sha256": "eb0873e35466ce44731ea3f10bb4394048ce302501590864c9cf13af69cafa81",
-      "purpose": "Selects the death callback and parses its associated data. PE32 file offset 0x136B80."
+      "purpose": "Selects a named THNG death callback, reports an unknown name, and parses any registered data."
+    },
+    {
+      "name": "ReadDeathCallbackNameAndArguments_536B88",
+      "address": "0x00536B88",
+      "size": 29,
+      "sha256": "425412fbd2ec42bf3f92dffdcba620199fa646cf4d79db13f7806110eb18ead2",
+      "purpose": "Tokenizes the name with the four CRT whitespace bytes, then saves the remaining argument text."
+    },
+    {
+      "name": "FindDeathCallbackRegistration_536BA5",
+      "address": "0x00536BA5",
+      "size": 77,
+      "sha256": "d8db3ac6a285fbb677981391584f121b9e320c173a5663ffbc1746acbeed775b",
+      "purpose": "Looks up the case-sensitive name in the 16-byte death registration records."
+    },
+    {
+      "name": "RejectUnknownDeathCallback_536C01",
+      "address": "0x00536C01",
+      "size": 7,
+      "sha256": "4bce5fc01947287315ad8fcd34361205bd77bc64b9331d215fdfa2ef5c8f2a4d",
+      "purpose": "Returns zero without installing a callback when the table search reached the terminator."
+    },
+    {
+      "name": "InstallTypeDeathCallback_536C08",
+      "address": "0x00536C08",
+      "size": 26,
+      "sha256": "28cfeca70795208774ce3c502db563e1b302830e45e67e7f3e6c682b8ecb9a93",
+      "purpose": "Stores the registered death function and leaves the parameter pointer untouched for a zero-size record."
+    },
+    {
+      "name": "AllocateTypeDeathCallbackData_536C22",
+      "address": "0x00536C22",
+      "size": 26,
+      "sha256": "65c35217ae44d045f7579c8f001b3668f38f1c46eb1bd564ab2838437c443b18",
+      "purpose": "Allocates and stores a zeroed parameter body and returns failure if allocation fails."
+    },
+    {
+      "name": "InvokeDeathCallbackDataParser_536C3C",
+      "address": "0x00536C3C",
+      "size": 26,
+      "sha256": "99be3fbdee3cb3dc17a2e5b33c05b3fd1e12662fd102122099d9e0ee4df9f6e6",
+      "purpose": "Passes the original argument tail and allocation to the chosen optional parser and returns its result."
     },
     {
       "name": "parseDamage_536C60",
@@ -61781,11 +61879,53 @@
       "purpose": "the exact four NOP alignment bytes separating the MonsterArrowCollide parser from the registration-table consumer at 0x00536EC0"
     },
     {
-      "name": "parseCollide_536EC0",
+      "name": "parseCollisionCallback_536EC0",
       "address": "0x00536EC0",
       "size": 240,
       "sha256": "7bbb0f870d9ed152a0c2b650ffb6f4044a73519d9bff5fc707eeb2c5a6043acb",
-      "purpose": "Selects the collision callback, allocates its parameter data and invokes its parser. PE32 file offset 0x136EC0."
+      "purpose": "Selects a named THNG collision callback, reports an unknown name, and parses any registered data."
+    },
+    {
+      "name": "ReadCollisionCallbackNameAndArguments_536EC8",
+      "address": "0x00536EC8",
+      "size": 29,
+      "sha256": "74a2d3fc73401270b890870acc37b1058791a3d3d963b94b6b7315bce8f4e30c",
+      "purpose": "Reads the name token and keeps the remaining argument text for the specific collision parser."
+    },
+    {
+      "name": "FindCollisionCallbackRegistration_536EE5",
+      "address": "0x00536EE5",
+      "size": 77,
+      "sha256": "5bb3b158c381ac052bcbc67425e0c95cfa8e9c166c43ee82382ede09f554f767",
+      "purpose": "Looks up a case-sensitive handler name, including the NoCollide registration whose function is null."
+    },
+    {
+      "name": "RejectUnknownCollisionCallback_536F41",
+      "address": "0x00536F41",
+      "size": 7,
+      "sha256": "4bce5fc01947287315ad8fcd34361205bd77bc64b9331d215fdfa2ef5c8f2a4d",
+      "purpose": "Returns zero when no registry row matches the callback name."
+    },
+    {
+      "name": "InstallTypeCollisionCallbackAndSize_536F48",
+      "address": "0x00536F48",
+      "size": 38,
+      "sha256": "0c43514bee80ec28db18b080d78566aacae030d01adcd3a1ef645f39869c2e12",
+      "purpose": "Stores the selected function and parameter size, preserving the prior data pointer if the size is zero."
+    },
+    {
+      "name": "AllocateTypeCollisionCallbackData_536F6E",
+      "address": "0x00536F6E",
+      "size": 26,
+      "sha256": "902f9a514e9c31c6e4244ad373e72144ef378cf9a4feb3e539ec960dad4d4ba9",
+      "purpose": "Allocates and stores a zeroed parameter body and returns failure if allocation fails."
+    },
+    {
+      "name": "InvokeCollisionCallbackDataParser_536F88",
+      "address": "0x00536F88",
+      "size": 26,
+      "sha256": "27f7339e6ba31c20d6aff445568157d1378f9cb3fcf7069d30314aa517aa95d8",
+      "purpose": "Passes literal argument text and the allocated data to the selected parser and propagates its result."
     },
     {
       "name": "canPerceiveObject_536FB0",
@@ -61979,6 +62119,20 @@
       "size": 223,
       "sha256": "c85797033907eb29b537c5f27e05a39471f705383cfa4c587853faca62159bdc",
       "purpose": "lazily resolve the three Fist type IDs, trace one live missile movement, reject Fist object hits, invoke the source collide callback, clear trace readiness, then negate the collision normal and invoke the hit object's live collide callback"
+    },
+    {
+      "name": "InvokeProjectileCollisionCallback_537804",
+      "address": "0x00537804",
+      "size": 20,
+      "sha256": "601b66f3adf0f88ac6cd4e3fbfd456072f527a192102d9dea4df539901021365",
+      "purpose": "Passes the projectile, hit object when present, and the sampled normal to the projectile's collision function."
+    },
+    {
+      "name": "InvokeHitObjectCollisionWithReversedNormal_537826",
+      "address": "0x00537826",
+      "size": 36,
+      "sha256": "993ad3c06f0889c82538726e5253e0bd50741c923bca97f07651df4fc95be190",
+      "purpose": "Negates both normal components and calls the hit object's collision callback with the projectile."
     },
     {
       "name": "dispatchProjectileCollision_537770_padding_53784F",
@@ -62414,6 +62568,13 @@
       "purpose": "Original server object update callback registered as ProjectileUpdate in the row at 005C9018."
     },
     {
+      "name": "InvokeCollisionOnProjectileTimeout_53AC25",
+      "address": "0x0053AC25",
+      "size": 20,
+      "sha256": "140f528db3325e58f1b2e69c02a681bbfc02959b9b56d4c2f83eaa31b232c489",
+      "purpose": "Calls the expired projectile's collision callback with two null arguments if it is installed."
+    },
+    {
       "name": "DoorUpdate_53AC50",
       "address": "0x0053AC50",
       "size": 353,
@@ -62548,11 +62709,18 @@
       "purpose": "Uses an existing target-and-position tracking record when a PhantomPlayer has one. PE32 file offset 0x13B860."
     },
     {
-      "name": "nox_xxx_updateLifetime_53B8F0",
+      "name": "ExpireObjectAfterLifetime_53B8F0",
       "address": "0x0053B8F0",
       "size": 69,
       "sha256": "279d29dcc2a67aee5081ff59dcef08c665e8dc6ac6651ee1d1f89d4c24fd0eb0",
-      "purpose": "compare the object's unsigned age against its four-byte LifetimeUpdate duration, cache the death callback, set the 0x8000 Dead flag, then call the cached callback or schedule delayed deletion"
+      "purpose": "Marks the object dead once its frame lifetime has elapsed and then runs its death callback or delays deletion."
+    },
+    {
+      "name": "InvokeDeathOnLifetimeExpiry_53B910",
+      "address": "0x0053B910",
+      "size": 35,
+      "sha256": "10bd553df30da37b4f19124bb585b05f0f73b78dba8503ee5fa8a8d05ccb9bf0",
+      "purpose": "Sets the dead flag and dispatches the object death callback or delay-delete path."
     },
     {
       "name": "nox_xxx_updateLifetime_53B8F0_padding",
@@ -62588,6 +62756,13 @@
       "size": 322,
       "sha256": "f3293522311f95c3cacc52fe90cf9a62a130f214114ff8f14e4eaa425e56f093",
       "purpose": "Original server object update callback registered as MagicMissileUpdate in the row at 005C9128."
+    },
+    {
+      "name": "InvokeMagicMissileCollisionWithoutHit_53BED1",
+      "address": "0x0053BED1",
+      "size": 17,
+      "sha256": "5fa245ba6c5ef1960d8ead21a15cd888653b7375c22c79f7eb95bbb0448f6542",
+      "purpose": "Calls the magic missile's collision callback with neither a target nor a collision normal."
     },
     {
       "name": "nox_xxx_updateTeleportPentagram_53BEF0",
@@ -64720,6 +64895,20 @@
       "sha256": "332fd1641b07709dcab7582d49b68f2d14ba3852db45f3418bb69ad4545d2421",
       "purpose": "Dispatches wall, lava, and object collision records using the live callbacks and any requeue bookkeeping.",
       "tail_jump_site": "0x00511897"
+    },
+    {
+      "name": "InvokeQueuedCollisionOnPrimaryObject_548761",
+      "address": "0x00548761",
+      "size": 38,
+      "sha256": "5b0ec82db55494f2f36771cebb0eb1c4d41af741b3c2f6ac46df251325392569",
+      "purpose": "Calls the primary object's collision callback with the queued peer and normal and notifies the peer if present."
+    },
+    {
+      "name": "InvokeQueuedCollisionOnPeerWithReversedNormal_5487B3",
+      "address": "0x005487B3",
+      "size": 56,
+      "sha256": "02e99edd7b6cabb90c3e6bc6c5c1785356e575a63b1670a72890d34b6081d25a",
+      "purpose": "Calls the peer's collision callback with the primary object and the negated queued normal."
     },
     {
       "name": "ApplyLavaCollisionDamage_54878F",

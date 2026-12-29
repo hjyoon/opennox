@@ -1365,6 +1365,9 @@ FORWARDED_CALLBACK_WINDOWS = {
     (0x420B70, 0x420BB3, "ee8e5cf877c0d53fb849d084fb170cce14936cc4636654be901aae016ee8560b"): (
         (0x420B8D, 0x420B71, X86_REG_ESP, 4, 2, "pending_packet_predicate"),
     ),
+    (0x414690, 0x4147DB, "bfc5160354515fa1d6115ce74a85a0e3f2745b28e5f93008abb6819efc4b2859"): (
+        (0x4146B2, None, X86_REG_ESP, 0x20C, 1, "read_startup_local_calendar"),
+    ),
     (0x426600, 0x426641, "bf0d6e2f9967118078408fa3c84b5a32580d938839d6da193a4118e1a3a5aece"): (
         (0x42662A, 0x426605, X86_REG_ESP, 4, 1, "balance_entry_visitor"),
     ),
@@ -1546,6 +1549,12 @@ CRT_CPP_TAIL_DISPATCHES = {
 }
 CRT_TRANSLATOR_FRAME_WINDOW = (0x56669F, 0x566714, "fb5c0175f48cd31ea5590a7480a1284ed2606540d8d9eda8772d01a930f41513")
 CRT_CPP_COMPATIBILITY_WINDOW = (0x56939E, 0x569439, "390366b722957c672688dffa7db3c657259255fa293ca514e92d30cbe480a285")
+CRT_PROCESSOR_FEATURE_WINDOW = (0x5688FB, 0x568924, "3f72924ad56a7a4ac8ffaec883c2acccc762091c2df64402c7220251d5df3cef")
+CRT_X87_OPERAND_CLASS_TABLE = 0x5D29AC
+CRT_X87_OPERATION_DISPATCHES = {
+    (0x569E50, 0x569EB7, "276d1c1d40316db9d2da2a631c6cd746b35fe67ef4e509eaf958a16aff4719aa"): (0x569EB5, 1),
+    (0x569EB7, 0x569F43, "e60e3d1a5308dbad9f5bc3e55f76b45b732735f966e7ba20bd77d0fc7a4d078d"): (0x569F41, 2),
+}
 CRT_FLOAT_FORMAT_INSTALLATION = (0x565D1D, 0x565D55, "8e9ce72dc19dbd0af34330d245bc74258dd71932775c9ec9b7487b5a705bd601")
 CRT_FLOAT_FORMAT_STORES = {
     0x565D22: None, 0x565D2C: 0x565D1D, 0x565D31: None, 0x565D3B: None,
@@ -1979,6 +1988,10 @@ IAT_VOLATILE_REGISTERS = {"eax", "ecx", "edx"}
 # These routines keep imports across reviewed local calls and COM methods. Verify
 # the complete caller before allowing an unknown callee to preserve them.
 REGISTER_IMPORT_PRESERVATION_WINDOWS = {
+    # The same drive-type import is reused on the next pass after the two
+    # direct calls in the optical-drive branch return with ESI preserved.
+    0x423CF0: (0x423EBC, "9b6054a021b7bed2bc7d17589c436cd63a27a7cdc103500f25d4dba536468c3f",
+               (0x423D47, 0x423D5F)),
     # One CoCreateInstance address serves IChat, IDownload and INetUtil.
     0x40CE60: (*WESTWOOD_SERVICE_START_WINDOW[1:], (0x40CF98, 0x40CFBB, 0x40CFE0, 0x40D002)),
     # The directory event retains CreateDirectoryA through the selected state
@@ -5207,10 +5220,37 @@ class EntrySearch:
                 }
         return dispatches
 
+    def report_crt_numeric_dispatches(self):
+        dispatches = {}
+        site = 0x56891C
+        if self.matches_code_windows((CRT_PROCESSOR_FEATURE_WINDOW,)):
+            operand = self.indirect_call_source(site, None)
+            if operand is not None and operand.type == X86_OP_REG and operand.reg == X86_REG_EAX:
+                module = original_ascii_name(self.image, immediate(self.instruction(0x5688FB)))
+                name = original_ascii_name(self.image, immediate(self.instruction(0x56890A)))
+                if module and name:
+                    dispatches[address(site)] = {
+                        "callback": name, "library": module, "loader_call": address(0x568910),
+                        "feature_argument": 0, "fallback": address(0x5688BD),
+                    }
+
+        table = CRT_X87_OPERAND_CLASS_TABLE
+        if self.image.read(table, 16) != bytes((8, 4, 8, 8, 8, 4, 8, 8, 0, 4, 12, 8, 0, 4, 12, 8)):
+            return dispatches
+        for window, (site, operands) in CRT_X87_OPERATION_DISPATCHES.items():
+            if (self.indirect.get(site) == "jmp" and self.matches_code_windows((window,))
+                    and is_base_relative_word(self.instruction(site).operands[0], X86_REG_EBX, 0)):
+                dispatches[address(site)] = {
+                    "callback": "x87_operation_for_operand_classes", "operand_count": operands,
+                    "class_offset_table": address(table), "operation_table_offset": 16, "entry_count": 4 ** operands,
+                }
+        return dispatches
+
     def report_crt_runtime_dispatches(self):
         float_installations = self.crt_float_format_installations()
         dispatches = self.report_crt_error_dialog_dispatches()
         dispatches.update(self.report_crt_exception_dispatches())
+        dispatches.update(self.report_crt_numeric_dispatches())
         for window, sites in CRT_GLOBAL_CALLBACK_WINDOWS.items():
             if not self.matches_code_windows((window,)):
                 continue

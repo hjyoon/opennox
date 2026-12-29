@@ -2860,6 +2860,13 @@
       "direct_call_site": "0x0044521F"
     },
     {
+      "name": "ReadWindowsStartupLocalCalendar_4146B2",
+      "address": "0x004146B2",
+      "size": 7,
+      "sha256": "c836e5b54ec0d4cdf962a09296b272c1a6c85ff06cb6d565fcb0c2e4ddc4b500",
+      "purpose": "Invokes the Windows startup message's calendar callback with the address of a SYSTEMTIME record."
+    },
+    {
       "name": "postWindowsStartupCheckMessage_4147E0",
       "address": "0x004147E0",
       "size": 28,
@@ -4895,6 +4902,13 @@
       "sha256": "9b6054a021b7bed2bc7d17589c436cd63a27a7cdc103500f25d4dba536468c3f",
       "purpose": "Inspect Windows drives and record the selected game media drive and startup result.",
       "direct_call_site": "0x0041353D"
+    },
+    {
+      "name": "QueryWindowsDriveTypeForGameMedia_423D3A",
+      "address": "0x00423D3A",
+      "size": 2,
+      "sha256": "dbbb9d94ac78020db261961edf777d7c842eb70ae1a35a6301b9bf261c1d6e76",
+      "purpose": "Invokes the GetDriveTypeA import with one drive root from the Windows logical-drive list."
     },
     {
       "name": "GameDiscDriveLetter_423EC0",
@@ -81353,6 +81367,13 @@
       "direct_call_site": "0x00565D0A"
     },
     {
+      "name": "QueryWindowsProcessorFloatingPointFeature_56891C",
+      "address": "0x0056891C",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Invokes KERNEL32 IsProcessorFeaturePresent with argument zero when the API was resolved."
+    },
+    {
       "name": "ExpandCRTDoubleToExtendedFloat_56C243",
       "address": "0x0056C243",
       "size": 182,
@@ -83235,11 +83256,25 @@
       "purpose": "Classify one x87 operand and dispatch using the selected CRT math descriptor."
     },
     {
+      "name": "DispatchCRTX87UnaryOperandClass_569EB5",
+      "address": "0x00569EB5",
+      "size": 2,
+      "sha256": "02196c7e1c503e8643850f2311e1accc01ade0c06e2ad6721d7b9b42df8cc7c9",
+      "purpose": "Selects the descriptor's unary operation handler with the classified ST(0) byte offset."
+    },
+    {
       "name": "DispatchCRTX87BinaryOperands_569EB7",
       "address": "0x00569EB7",
       "size": 140,
       "sha256": "e60e3d1a5308dbad9f5bc3e55f76b45b732735f966e7ba20bd77d0fc7a4d078d",
       "purpose": "Combine two x87 operand classifications and select one of the descriptor's sixteen branches."
+    },
+    {
+      "name": "DispatchCRTX87BinaryOperandClasses_569F41",
+      "address": "0x00569F41",
+      "size": 2,
+      "sha256": "02196c7e1c503e8643850f2311e1accc01ade0c06e2ad6721d7b9b42df8cc7c9",
+      "purpose": "Selects the descriptor's binary operation handler using ST(1) as the major class and ST(0) as the minor class."
     },
     {
       "name": "FinishCRTX87ResultAndMarkOperandError_569F43",

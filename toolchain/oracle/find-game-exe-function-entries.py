@@ -604,6 +604,37 @@ DISPLAY_DIRECTDRAW_METHOD_CALLS = {
         0x80: ("Unlock", (0x48A6B9, 0x48A6FB)),
     },
 }
+# THNG initializes both callbacks, replaces them through the case-sensitive
+# table lookups, and copies the selected functions into each new object.
+OBJECT_DAMAGE_REGISTRATION_WINDOWS = (
+    (0x4E2D3A, 0x4E2D4E, "feec4da8fdc7bb84cd35b24c3eb04561507df215eb6f3e7d8e79ab173cb92411"),
+    (0x4E36EA, 0x4E3702, "af1d88c580b9935197ed9890beda118df208dc40446ad16a99370abd9cde5354"),
+    (0x536C60, 0x536D7E, "387ebbbd6f2667fd44d1d883d34c75c1d896877fd2dda8c7b9fbe9062fd2749d"),
+    (0x5CA058, 0x5CA0B8, "4e302049d3c043ab796ccae5319f70e35d2a235102096e952ca5af782a6f0bf1"),
+    (0x5CA0B8, 0x5CA0D0, "a2eeb2a3ebb42872977015908880c1e3e8046ba43f12a54101b42fc1b6aba317"),
+)
+# Callback kind: object field, original arguments, name table, row count, default.
+OBJECT_DAMAGE_REGISTRATIONS = {
+    "damage": (0x2CC, ("target", "source", "weapon", "damage", "damage_type"), 0x5CA058, 11, 0x4E0B30),
+    "damage_sound": (0x2D0, ("target", "source"), 0x5CA0B8, 2, 0x532E20),
+}
+# These sites call the receiver's +0x2CC field after pushing that receiver.
+OBJECT_DAMAGE_FIELD_CALL_SITES = (
+    0x4E057B, 0x4E0713, 0x4E0D05, 0x4E1609, 0x4E1762, 0x4E27C1, 0x4E8543,
+    0x4E8838, 0x4E88A5, 0x4E947E, 0x4E9941, 0x4E9BB9, 0x4E9E2F, 0x4E9FCA,
+    0x4EA05D, 0x4EA1D4, 0x4EA298, 0x4EA3B6, 0x4EAE24, 0x4EB150, 0x4EB600,
+    0x4EB707, 0x4EB844, 0x4EBDB5, 0x4EBDDF, 0x4FE006, 0x5110D7, 0x513002,
+    0x51B5BC, 0x52C603, 0x52DF33, 0x52FD47, 0x5300CB, 0x5317DE, 0x5385F6,
+    0x53D92F, 0x53DA26, 0x54879B, 0x54934A, 0x5493F5, 0x549625, 0x549775,
+    0x549907, 0x5499ED, 0x549AD5, 0x549C2D, 0x549D0D,
+)
+# Energy Bolt captures the callback field address or the object itself before
+# converting the damage, then reloads the target argument before dispatch.
+ENERGY_BOLT_DAMAGE_WINDOWS = (
+    (0x52E8FE, 0x52E936, "1a7d1bc1d95f84278da00e2255d34e13b0b860f8732e26a88b9e30cc7ff4d281"),
+    (0x52EB2B, 0x52EB51, "c6a37744c25a6c7bb96e12197161ad0e9bf6c6ff02210c00260c39a41cd64c3f"),
+)
+DAMAGE_SOUND_DISPATCH_WINDOW = (0x4E1039, 0x4E1064, "7d3c1c9416900f86d43c26b4e72093508d5892a949a2cd62cee9ca32f81b83ad")
 # Each verified routine branches to the end of an unrolled pixel loop minus
 # the byte length of the operations for (clipped row width & 31) pixels.
 # Jump address: (zero-remainder address, bytes per pixel operation).
@@ -2878,6 +2909,43 @@ class EntrySearch:
                         methods[address(site)] = {"interface": interface, "method": method, "vtable_offset": offset}
         return dict(sorted(methods.items()))
 
+    def calls_object_damage_field(self, site):
+        if self.indirect.get(site) != "call" or self.decoded_instructions.get(site - 1) != 1:
+            return False
+        receiver = self.instruction(site - 1)
+        operand = self.instruction(site).operands[0]
+        return (
+            receiver.mnemonic == "push" and receiver.operands[0].type == X86_OP_REG
+            and operand.type == X86_OP_MEM and operand.size == 4 and operand.mem.disp == 0x2CC
+            and not operand.mem.index and not operand.mem.segment and operand.mem.base == receiver.operands[0].reg
+        )
+
+    def report_object_damage_dispatches(self):
+        if not self.matches_code_windows(OBJECT_DAMAGE_REGISTRATION_WINDOWS):
+            return {}
+        damage = [site for site in OBJECT_DAMAGE_FIELD_CALL_SITES if self.calls_object_damage_field(site)]
+        if self.matches_code_windows(ENERGY_BOLT_DAMAGE_WINDOWS):
+            damage.extend(site for site in (0x52E934, 0x52EB4B) if self.indirect.get(site) == "call")
+        sound = []
+        if self.matches_code_windows((DAMAGE_SOUND_DISPATCH_WINDOW,)):
+            sound = [site for site in (0x4E1049, 0x4E104F) if self.indirect.get(site) == "call"]
+
+        report = {}
+        for kind, calls in (("damage", damage), ("damage_sound", sound)):
+            offset, arguments, table, rows, default = OBJECT_DAMAGE_REGISTRATIONS[kind]
+            if self.indexed_callback_fields.get(table + 4) != (table, 8, rows):
+                continue
+            raw = self.image.read(table, rows * 8)
+            report[kind] = {
+                "object_field_offset": offset,
+                "arguments": list(arguments),
+                "registration_table": address(table),
+                "default_target": address(default),
+                "registered_targets": [address(target) for _, target in struct.iter_unpack("<II", raw)],
+                "calls": [address(site) for site in sorted(calls)],
+            }
+        return report
+
     def report(self):
         for start, end in self.code:
             self.walk(start, end)
@@ -2985,6 +3053,7 @@ class EntrySearch:
             "vqa_inactive_surface_callbacks": vqa_inactive_surface_callbacks,
             "vqa_directx_methods": vqa_directx_methods,
             "display_directdraw_methods": display_directdraw_methods,
+            "object_damage_dispatches": self.report_object_damage_dispatches(),
             **{
                 f"{kind}_call_targets": {
                     address(site): [address(target) for target in targets]
@@ -3094,6 +3163,8 @@ def main():
     print(f"VQA surface recovery callbacks inactive in stock playback: {len(report['vqa_inactive_surface_callbacks'])}")
     print(f"VQA DirectX calls with a verified interface method: {len(report['vqa_directx_methods'])}")
     print(f"Display DirectDraw calls with a verified interface method: {len(report['display_directdraw_methods'])}")
+    print(f"Object damage and damage sound dispatches: "
+          f"{sum(len(kind['calls']) for kind in report['object_damage_dispatches'].values())}")
     print(f"Raster calls with verified stack targets: {len(report['raster_stack_call_targets'])}")
     print(f"Important sends with verified stack targets: {len(report['important_send_stack_call_targets'])}")
     print(f"Floor stamp dispatches with verified targets: {len(report['floor_draw_register_call_targets']) + len(report['floor_copy_stack_call_targets'])}")

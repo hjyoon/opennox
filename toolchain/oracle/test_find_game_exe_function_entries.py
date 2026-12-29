@@ -1719,6 +1719,22 @@ class GlobalCallbackTest(unittest.TestCase):
         self.assertEqual(self.scan(code, imported=True, **kwargs), ({}, {}))
 
 
+class ObjectDamageDispatchTest(unittest.TestCase):
+    def test_direct_damage_call_requires_the_receiver_and_damage_field(self):
+        base = 0x4E0500
+        for push, offset, found in ((0x56, 0x2CC, True), (0x57, 0x2CC, False), (0x56, 0x2D0, False)):
+            with self.subTest(push=push, offset=offset):
+                # push esi or edi, call [esi + field], ret
+                code = bytes((push, 0xFF, 0x96)) + struct.pack("<I", offset) + b"\xc3"
+                manifest = {"data": [], "functions": [{
+                    "name": "damage_call_test", "address": f"0x{base:08X}", "size": len(code),
+                    "sha256": hashlib.sha256(code).hexdigest(),
+                }]}
+                search = finder["EntrySearch"](CodeImage(base, code), manifest)
+                search.walk(base, base + len(code))
+                self.assertEqual(search.calls_object_damage_field(base + 1), found)
+
+
 class GameTailDispatchTest(unittest.TestCase):
     def store(self, address, value):
         return b"\xc7\x05" + struct.pack("<II", address, value)

@@ -38861,6 +38861,13 @@
       "purpose": "Original attack effect callback registered as FireEffect in the row at 0058D8C0."
     },
     {
+      "name": "DispatchFireEffectDamage_4E0564",
+      "address": "0x004E0564",
+      "size": 29,
+      "sha256": "9e4e45eb4cae209b5ad98fac33d2103105baae08e40211e4f869e806dd4f7080",
+      "purpose": "Truncates the configured fire amount and calls the receiver's damage function with the flame damage type."
+    },
+    {
       "name": "FireRingEffect_4E05B0",
       "address": "0x004E05B0",
       "size": 63,
@@ -38901,6 +38908,13 @@
       "size": 75,
       "sha256": "352081796e0ff01966ee7e0d7a3effa003249c7d015b4637adb70385e534bb4f",
       "purpose": "Original attack effect callback registered as LightningEffect in the row at 0058D908."
+    },
+    {
+      "name": "DispatchLightningEffectDamage_4E06F9",
+      "address": "0x004E06F9",
+      "size": 32,
+      "sha256": "402f0c735f0c76137ab64e96440ea1af9cb65843be56d2921fb9eea5f4a1e52d",
+      "purpose": "Truncates the lightning effect amount and calls the receiver's damage function with the electric damage type."
     },
     {
       "name": "DrainManaEffect_4E0740",
@@ -39077,6 +39091,34 @@
       "size": 25,
       "sha256": "c10ba4a472391a7eb4b3e987b44c79a63bfb3afe7fb80575ffccf43a732b8ee4",
       "purpose": "the original DefaultDamage suffix after the already sealed unit-damage-clear call through the next function boundary at 004E1230"
+    },
+    {
+      "name": "DefaultDamage_4E0B30",
+      "address": "0x004E0B30",
+      "size": 1792,
+      "sha256": "6f045c2910bfb5e4a1100b5daaed3aeb5695bb401d3b447c63245c3543e0b871",
+      "purpose": "Original registered default damage handler, from damage admission and mitigation through hit sound and final health reduction."
+    },
+    {
+      "name": "DispatchShockRetaliationDamage_4E0CE3",
+      "address": "0x004E0CE3",
+      "size": 46,
+      "sha256": "05363881a51ceac7ec1f6db4922a6c3ebdce75975bdebabf632abaeff76a2cc1",
+      "purpose": "Reads and truncates the Shock balance amount and dispatches retaliatory electric damage to the attacker."
+    },
+    {
+      "name": "CallRegisteredObjectDamageSound_4E1039",
+      "address": "0x004E1039",
+      "size": 26,
+      "sha256": "23ccfc45da7ff2287333e351492b2b690779f0b31c3a775d8ef94d9c379bd149",
+      "purpose": "Loads the target's damage sound callback and passes the weapon when present or the source otherwise."
+    },
+    {
+      "name": "RunDefaultObjectDamageSound_4E1053",
+      "address": "0x004E1053",
+      "size": 17,
+      "sha256": "7cbe096a822f05bae1af95846f16e0ff3c8ab01b68f49157017015531da6d2f9",
+      "purpose": "Uses DefaultDamageSound when the instance has no callback and removes the two callback arguments."
     },
     {
       "name": "nox_xxx_gameballOnPlayerDamage_4E1230",
@@ -39384,6 +39426,27 @@
       "purpose": "Loads server definitions from the original archive and completes the object type tables. PE32 file offset 0x0E2B60."
     },
     {
+      "name": "InstallDefaultObjectTypeDamageCallbacks_4E2D3A",
+      "address": "0x004E2D3A",
+      "size": 20,
+      "sha256": "feec4da8fdc7bb84cd35b24c3eb04561507df215eb6f3e7d8e79ab173cb92411",
+      "purpose": "Sets the default damage and damage sound routines before reading the object's attributes."
+    },
+    {
+      "name": "ReadObjectTypeAttributesBeforePublishing_4E2D58",
+      "address": "0x004E2D58",
+      "size": 16,
+      "sha256": "4ab4fb2ba1dd97c83319de32b66f8a0ac1d5e5304a91c7d6639a3821d1dbc626",
+      "purpose": "Parses the definition and branches to load failure if any server attribute parser returns zero."
+    },
+    {
+      "name": "AbortServerThingLoadAfterRejectedAttribute_4E2EF1",
+      "address": "0x004E2EF1",
+      "size": 19,
+      "sha256": "e7c997f6ea0f265676fae6875e26e87d366520a485664c6fda2c2ba3b65c9aca",
+      "purpose": "Closes the archive reader and reports failure before publishing the rejected object type."
+    },
+    {
       "name": "nox_thing_read_audio_502320_call_4E2C1A",
       "address": "0x004E2C1A",
       "size": 5,
@@ -39503,6 +39566,20 @@
       "purpose": "Consumes counted server attributes in archive order and aborts the definition when a recognized parser returns zero. PE32 file offset 0x0E3220."
     },
     {
+      "name": "DispatchServerThingAttributeParser_4E32EB",
+      "address": "0x004E32EB",
+      "size": 26,
+      "sha256": "58d0559c2d8088e194603350bed78078a8da8661c1e8fc502a0b9fd80e8bdc0f",
+      "purpose": "Calls the attribute parser selected by name and continues only when the parser reports success."
+    },
+    {
+      "name": "ReturnServerThingAttributeFailure_4E330F",
+      "address": "0x004E330F",
+      "size": 7,
+      "sha256": "4bce5fc01947287315ad8fcd34361205bd77bc64b9331d215fdfa2ef5c8f2a4d",
+      "purpose": "Returns zero after a recognized attribute's parser rejects the value."
+    },
+    {
       "name": "splitServerThingAttribute_4E3255",
       "address": "0x004E3255",
       "size": 150,
@@ -39552,6 +39629,13 @@
       "size": 924,
       "sha256": "86e273b889264c0943e165ac5ae3bb7a1d80e106a57907941b0ee47ac8f506b5",
       "purpose": "Builds a live object from a type, using independent instance allocations, the pooled network code and the current game mode. PE32 file offset 0x0E3470."
+    },
+    {
+      "name": "CopyObjectTypeDamageCallbacksToInstance_4E36EA",
+      "address": "0x004E36EA",
+      "size": 24,
+      "sha256": "af1d88c580b9935197ed9890beda118df208dc40446ad16a99370abd9cde5354",
+      "purpose": "Copies the damage and damage sound functions from object type offsets 0x98 and 0x9C to instance offsets 0x2CC and 0x2D0."
     },
     {
       "name": "initializeObjectInstance_4E348F",
@@ -52925,6 +53009,13 @@
       "purpose": "Loads the PE32 context's attacking object pointer at +0x00, signed amount at +0x04, and damage type at +0x08. For a positive amount, resolves the owner chain and calls the target's damage callback at PE32 +0x2CC with the resolved owner and the attacking object. PE32 file offset 0x112FE0."
     },
     {
+      "name": "DispatchScriptDamageWithResolvedSource_512FEB",
+      "address": "0x00512FEB",
+      "size": 32,
+      "sha256": "adb21d060bdf9a32d38157cc2d8e89d402ab6c7fd56eb2abb2ed161a1fa46960",
+      "purpose": "Resolves the registered source, passes the script's weapon and damage arguments, and calls the target's damage function."
+    },
+    {
       "name": "nsGroupDamage_513010",
       "address": "0x00513010",
       "size": 96,
@@ -59687,11 +59778,25 @@
       "purpose": "the exact decoded direct rel32 call from EnergyBolt stop that cancels spell 43 for the non-null stored caster before emitting point effect 130"
     },
     {
-      "name": "original_complete_energy_bolt_update_52e850",
+      "name": "UpdateEnergyBolt_52E850",
       "address": "0x0052E850",
       "size": 1032,
       "sha256": "737f18e4501f1a64ea771df9f53a7f557290b748658c7d1acf12e73c95992a22",
       "purpose": "Complete original Lightning update: buff/movement/recent-damage guards; retained surface-distance and cursor/candidate selection; glyph strike; startup PC53 directed binary32 spills and actual419A70 conversion; live callback reloads, damage carry, ray lifecycle, state/audio/expiry and mana termination. Both original PC53 profiles executed under declared services; not transitive full-game equivalence."
+    },
+    {
+      "name": "DispatchGlyphEnergyBoltDamage_52E8FE",
+      "address": "0x0052E8FE",
+      "size": 56,
+      "sha256": "1a7d1bc1d95f84278da00e2255d34e13b0b860f8732e26a88b9e30cc7ff4d281",
+      "purpose": "Keeps the chosen object's callback field address while calculating glyph damage, then reloads the current target argument for the electric hit."
+    },
+    {
+      "name": "DispatchSustainedEnergyBoltDamage_52EB2B",
+      "address": "0x0052EB2B",
+      "size": 38,
+      "sha256": "c6a37744c25a6c7bb96e12197161ad0e9bf6c6ff02210c00260c39a41cd64c3f",
+      "purpose": "Keeps the object used for the callback lookup and reloads the target and caster after converting accumulated damage."
     },
     {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_52E87B",
@@ -60397,7 +60502,7 @@
       "purpose": "Complete original Plasma create: reset weapon/grace/target before FX, reload live caster/equipment, test plasma subclass and active wand byte, preserve unrelated flags. Whole root executed under declared services before native public entry port."
     },
     {
-      "name": "original_complete_plasma_update_531600",
+      "name": "UpdatePlasmaSpell_531600",
       "address": "0x00531600",
       "size": 785,
       "sha256": "25fc995741c3e06640426b96c7426447357cf335fdb39f8fc5bacf3e7e812c50",
@@ -61529,11 +61634,39 @@
       "purpose": "Selects and stores the object's damage callback. PE32 file offset 0x136C60."
     },
     {
+      "name": "RejectUnregisteredObjectDamageName_536CCC",
+      "address": "0x00536CCC",
+      "size": 7,
+      "sha256": "4bce5fc01947287315ad8fcd34361205bd77bc64b9331d215fdfa2ef5c8f2a4d",
+      "purpose": "Returns zero without storing a new damage callback when the table lookup reaches its terminator."
+    },
+    {
+      "name": "StoreRegisteredObjectTypeDamageCallback_536CD3",
+      "address": "0x00536CD3",
+      "size": 27,
+      "sha256": "7a8f715f15371d2d2f7022c0895d62d098d68dbdd907a7537d6ce79c2c840c8f",
+      "purpose": "Installs the matching name's callback in the object type and returns success."
+    },
+    {
       "name": "parseDamageSound_536CF0",
       "address": "0x00536CF0",
       "size": 144,
       "sha256": "bad371c0890f6f0d58df584f22d3dd6c8e65b34e35d5bc3339bf0da6b1d96035",
       "purpose": "Selects and stores the object's damage sound callback. PE32 file offset 0x136CF0."
+    },
+    {
+      "name": "RejectUnregisteredObjectDamageSoundName_536D5C",
+      "address": "0x00536D5C",
+      "size": 7,
+      "sha256": "4bce5fc01947287315ad8fcd34361205bd77bc64b9331d215fdfa2ef5c8f2a4d",
+      "purpose": "Returns zero without changing the damage sound callback when the table lookup reaches its terminator."
+    },
+    {
+      "name": "StoreRegisteredObjectTypeDamageSoundCallback_536D63",
+      "address": "0x00536D63",
+      "size": 27,
+      "sha256": "38ec60ededc9745b4149c48de849736916e824a4dc92ca72cbfb98bb951049b0",
+      "purpose": "Installs the matching damage sound routine in the object type and returns success."
     },
     {
       "name": "readProjectileCollisionParameter_536D80",
@@ -64531,6 +64664,13 @@
       "sha256": "332fd1641b07709dcab7582d49b68f2d14ba3852db45f3418bb69ad4545d2421",
       "purpose": "Dispatches wall, lava, and object collision records using the live callbacks and any requeue bookkeeping.",
       "tail_jump_site": "0x00511897"
+    },
+    {
+      "name": "ApplyLavaCollisionDamage_54878F",
+      "address": "0x0054878F",
+      "size": 18,
+      "sha256": "0937cba254e0c8eb6cd66757e9ec691adc2e7628bde0a700f5916f1578d036d6",
+      "purpose": "Passes environmental damage of two with a null source and weapon to the colliding object's damage callback."
     },
     {
       "name": "queueDoorUpdate_548830",
@@ -69856,7 +69996,7 @@
       "purpose": "Partial original477050 cursor Y-bound arithmetic only:57-byte477140..477178 fragment plus actual419A70 conversion.18signedZ/visualZ inputs x4FP=72fragment executions,144actual conversioncalls,25executedentries; no services/FP substitutes. Signed16-bit104 affects bounds, visual106 does not. Full hover/class/visibility/shape/admission/global-selection bodies are excluded. Ordinary-input fix independently checked through actual native cursor equality and originalUrchin death in modified diagnostic1010; no clean campaign credit."
     },
     {
-      "name": "original_complete_NPC_environment_player_damage_4e17b0",
+      "name": "PlayerDamage_4E17B0",
       "address": "0x004E17B0",
       "size": 2368,
       "sha256": "c3e71619fd8d5e8c0aff27b5d098db02ee5bed0c6827f495ce6cf54326062ed9",

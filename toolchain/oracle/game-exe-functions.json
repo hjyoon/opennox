@@ -17887,6 +17887,41 @@
       "direct_call_site": "0x00460E6F"
     },
     {
+      "name": "StoreGameplayQuickbarOrigin_45E1EC",
+      "address": "0x0045E1EC",
+      "size": 11,
+      "sha256": "4fb673c1c69886de397caf0e8c52594e2dd19d3a1e29ffc3b5888e87134982c1",
+      "purpose": "Publishes the calculated left and top of the gameplay quickbar."
+    },
+    {
+      "name": "SetGameplayQuickbarDropBounds_45E212",
+      "address": "0x0045E212",
+      "size": 48,
+      "sha256": "d63f92cae30890b43e02d8a770ff6e75e2998fe8a8cd8d9a57a44fa5a5163601",
+      "purpose": "Stores the left, upper margin, right and canvas-bottom coordinates for dropping quickbar items."
+    },
+    {
+      "name": "InstallClassSpecificQuickbarNuggetImages_45ECFE",
+      "address": "0x0045ECFE",
+      "size": 147,
+      "sha256": "aaa0525e25258ce5cdff2a669cbb0130f4f7b9513e83b1513aaad564578cb73a",
+      "purpose": "Reads the live class and loads the base and highlighted images for the one-based slot."
+    },
+    {
+      "name": "LoadHighlightedSpellQuickbarNugget_45ED3B",
+      "address": "0x0045ED3B",
+      "size": 34,
+      "sha256": "22cdd1901d362af9c882f2c3ea85b42e67500a25aefd4fc883354e4c2a140feb",
+      "purpose": "Reads the highlight suffix after the base image load and installs the corresponding bitmap."
+    },
+    {
+      "name": "InitializeWarriorQuickbarAbilityRecords_45EEAE",
+      "address": "0x0045EEAE",
+      "size": 95,
+      "sha256": "3ef40b6cec79eb4764df44e193d3046c5a8ad9e088adb42f2bfa07c82dee0c9c",
+      "purpose": "Reads the current class and copies the warrior ability rows with zero cooldown starts."
+    },
+    {
       "name": "DrawBlankQuickbarButton_45EF30",
       "address": "0x0045EF30",
       "size": 6,
@@ -18496,6 +18531,27 @@
       "direct_call_site": "0x00461AB9"
     },
     {
+      "name": "MergeCompactedBagStackInRowOrder_461C37",
+      "address": "0x00461C37",
+      "size": 231,
+      "sha256": "01befae14f27ac36ef73d3e86c0e7ed6bac2391595c62a70a76d4840e4c788ed",
+      "purpose": "Visits the first matching stack in each bag row and transfers item codes from the end of the source."
+    },
+    {
+      "name": "ReleaseConsumedBagStackAppearance_461D1E",
+      "address": "0x00461D1E",
+      "size": 78,
+      "sha256": "de94c4873c3cd5449681f521a77478982b50eb97e11d3bd33a140bad7c67b2df",
+      "purpose": "Frees the old drawable when stack compaction leaves no items in the source cell."
+    },
+    {
+      "name": "MoveCompactedBagCellAndAlternateSelection_461D74",
+      "address": "0x00461D74",
+      "size": 56,
+      "sha256": "1b3ec0fb3374ad5866bbe0df5e68fd795c98002deeb6331fb1fe74add20e5363",
+      "purpose": "Copies the source cell into the gap, moves an alternate selection and clears the source occupancy fields."
+    },
+    {
       "name": "RemoveInventoryStackEntry_461E60",
       "address": "0x00461E60",
       "size": 141,
@@ -18746,6 +18802,13 @@
       "sha256": "d7c6e4a9d8b01545d6cf3acb72fa2e6b3fd7a049932f10cf224931786e6b98c4",
       "purpose": "Check the player and UI gates and switch to the stored alternate weapon or reload the selected quiver.",
       "direct_call_site": "0x0042E178"
+    },
+    {
+      "name": "FindCurrentWeaponForSingleAlternateSwap_46732F",
+      "address": "0x0046732F",
+      "size": 87,
+      "sha256": "8fefb4127f132d8ccdd994722b5083d31ecf7b8676c85d2210c51ae30f370d8d",
+      "purpose": "Checks the alternate weapon type and resolves equipped candidates before ordinary swap handling."
     },
     {
       "name": "SetInventoryPickupCell_4673F0",
@@ -25511,6 +25574,20 @@
       "purpose": "Moves the tray parent, draws status icons and the selected inventory panel, and advances the tray animation. PE32 file offset 0x063430."
     },
     {
+      "name": "AdvanceInventoryTraySlideAndSaveScroll_46370E",
+      "address": "0x0046370E",
+      "size": 105,
+      "sha256": "c9f3d2499eca58cffac50f0ad1ab40ad523a12addbb8f14fb5095650b02dd089",
+      "purpose": "Checks the slide phase, advances a closing tray, and saves the outgoing tab scroll when closing finishes."
+    },
+    {
+      "name": "SetInventoryScrollbarAfterClosingTray_46379E",
+      "address": "0x0046379E",
+      "size": 32,
+      "sha256": "90c811c1eec1c09d8261bdfab04d19522904279ec05f21fd17c9019114953067",
+      "purpose": "Rereads the active slider and stored scroll after setting the range, then publishes its value."
+    },
+    {
       "name": "nox_client_makePlayerStatsDlg_463880_call_46369D",
       "address": "0x0046369D",
       "size": 5,
@@ -25763,6 +25840,27 @@
       "purpose": "Selects the sender control for event 16391 and reads the slider value from the fourth stack argument for event 16393. PE32 file offset 0x066220."
     },
     {
+      "name": "UpdateInventoryJournalTabButton_466384",
+      "address": "0x00466384",
+      "size": 56,
+      "sha256": "f1c4880abb747ac83abd2318c7e10c37fac3a18be373debfec18c6e812b0d6a7",
+      "purpose": "Installs the journal-tab button images and sets its control ID when showing the bag."
+    },
+    {
+      "name": "SwitchInventoryScrollbarToJournalRange_4663BC",
+      "address": "0x004663BC",
+      "size": 81,
+      "sha256": "5b94573869993ffbca6ddcfbd53eec46eee9de6f398b3c274717f4a9e37e29d5",
+      "purpose": "Computes the journal scroll range, stores the bag offset, and publishes the journal position."
+    },
+    {
+      "name": "RestoreInventoryPaperDollView_4664CE",
+      "address": "0x004664CE",
+      "size": 82,
+      "sha256": "ccc621968bd1142f4fd5e941db684353eef5f4d7698b62baf29eafc53674747f",
+      "purpose": "Clears the paper-doll mode byte, restores its button images and reveals the doll window."
+    },
+    {
       "name": "handleInventoryToggleEvent_466550",
       "address": "0x00466550",
       "size": 33,
@@ -26002,11 +26100,32 @@
       "purpose": "Compose each journal entry from its original localized label and body, measure at width 240 in list order, and publish the clamped signed DWORD height. PE32 file offset 0x069BC0."
     },
     {
+      "name": "BuildClientJournalEntryLocalizationKey_469BFC",
+      "address": "0x00469BFC",
+      "size": 72,
+      "sha256": "1dd92c56df8f6cfae6c61d4b482c628f5ff08d1147fddf2dd537cc755401bca6",
+      "purpose": "Copies the original journal key prefix and appends the entry's saved key."
+    },
+    {
+      "name": "BuildLocalizedClientJournalEntryText_469C44",
+      "address": "0x00469C44",
+      "size": 160,
+      "sha256": "1c8a946e306648c92096df928b381d308a17b655869de1c259b35d5b99df74c8",
+      "purpose": "Selects the entry type prefix, then appends a space and the localized entry text."
+    },
+    {
       "name": "drawClientJournal_469D40",
       "address": "0x00469D40",
       "size": 566,
       "sha256": "875f9c7a17dcff345d4a39d823e1cc3ab28fe6e58dd9f30d39bbb03dab15e774",
       "purpose": "Fills the journal background, scans entries from oldest to newest, reads the text color first, then measures and draws the visible entries. PE32 file offset 0x069D40."
+    },
+    {
+      "name": "SelectClientJournalEntryStyleByKind_469E10",
+      "address": "0x00469E10",
+      "size": 21,
+      "sha256": "fcd2ed7bee18cf1a4383ecbf9d9cd380a03071a44285aa2f25ebb1d9f9d186e5",
+      "purpose": "Dispatches to the entry kind's text color and prefix using the original table."
     },
     {
       "name": "readJournalContentHeight_469FA0",
@@ -26732,6 +26851,20 @@
       "size": 506,
       "sha256": "d7ba07a144778e201808fd386994455a7ef6dffc9d55cf5de9b876486c925431",
       "purpose": "Draws bright and shadow charge rows with the full packed color and records the input sequence for each selected row. PE32 file offset 0x071250."
+    },
+    {
+      "name": "ComputeWeaponChargeRowLayout_47130C",
+      "address": "0x0047130C",
+      "size": 64,
+      "sha256": "28b697d996e26b36dd2ff38b001a9029fee8d6fd497a4c82e63e25339d6dcd59",
+      "purpose": "Divides the gauge rows into charge bands and stores the original fractional spacing."
+    },
+    {
+      "name": "AdvanceWeaponChargeRowSpacingPhase_471381",
+      "address": "0x00471381",
+      "size": 42,
+      "sha256": "16411adc600388ec653d24517109f996e9239071db61843b73648b296f4efd12",
+      "purpose": "Accumulates the fractional offset, tests the x87 sum and consumes an extra row when needed."
     },
     {
       "name": "drawPotionBottleSlot_471A80",
@@ -34678,11 +34811,32 @@
       "purpose": "Seed the C runtime random-number generator with the fixed value 0x15EAB and restore the argument stack."
     },
     {
-      "name": "nox_xxx_clientAskInfoMb_4BF050",
+      "name": "BuildClientItemTooltip_4BF050",
       "address": "0x004BF050",
       "size": 1905,
       "sha256": "a3f06b99e5a0f5b2b562993c8a5deb4f97feea75f63122b565fffcf787c63ad1",
       "purpose": "the complete PE32 item tooltip body preserving pretty-name pointer fallback, native-to-wire book information requests and pending sentinels, weapon/armor modifier descriptions, and language-specific order and whitespace"
+    },
+    {
+      "name": "ResolveEquipmentTooltipDefinition_4BF08B",
+      "address": "0x004BF08B",
+      "size": 108,
+      "sha256": "d8f798b456c61d8e38446530c744f53ba83c3ad3ae78d33265dd3a9f3c6f6f28",
+      "purpose": "Looks up the item in the weapon or armor definitions and formats the fallback when no definition exists."
+    },
+    {
+      "name": "ChooseInformationBookTooltipSubclass_4BF4E8",
+      "address": "0x004BF4E8",
+      "size": 26,
+      "sha256": "38a52122fc8a0df6a3233fe768d5285ea784a354a4352216fcbd4195e9624b4b",
+      "purpose": "Recognizes the information book class and branches by the book's subclass markers."
+    },
+    {
+      "name": "ReadOrdinaryClientThingTooltipName_4BF76F",
+      "address": "0x004BF76F",
+      "size": 16,
+      "sha256": "0a65863019c4e6acaa7b25b0e6834d83d416327fb1e3b6ea29960b80171b1213",
+      "purpose": "Returns the type's display name when the ordinary tooltip has one."
     },
     {
       "name": "nox_xxx_clientAskInfoMb_4BF050_alignment_4BF7C1",
@@ -35241,6 +35395,20 @@
       }
     },
     {
+      "name": "AdvanceSummonCageSlidePhase_4C1FEB",
+      "address": "0x004C1FEB",
+      "size": 126,
+      "sha256": "984a930d0c4f889a53de3f9636c8080e81bb9ca636f9233aef676e009c8ea7cf",
+      "purpose": "Moves the cage by twenty pixels per step and clamps and hides it at the corresponding boundary."
+    },
+    {
+      "name": "UpdateSummonCageAndOrderButtonPositions_4C2069",
+      "address": "0x004C2069",
+      "size": 59,
+      "sha256": "39dc2eb166feb649f13f0e99a76cbc73d45f92385d837a8d3494abf628be8581",
+      "purpose": "Moves both windows using the stored cage origin and the order button's offsets."
+    },
+    {
       "name": "drawSummonCageAllyHealth_4C221A",
       "address": "0x004C221A",
       "size": 190,
@@ -35289,6 +35457,13 @@
       "sha256": "e98c121b981e68b874678ea23bb07761cde01a3aeb6ce555731781d439bd2537",
       "purpose": "Measures the available command labels and opens their popup near the pointer.",
       "direct_call_site": "0x004C24F4"
+    },
+    {
+      "name": "CenterAndClampSummonCommandPopup_4C25EA",
+      "address": "0x004C25EA",
+      "size": 105,
+      "sha256": "c3bba5a96b1f579fa43a24651cf1e5ba5b955db29984b239e311b69e010fcba0",
+      "purpose": "Centers the menu on the pointer and applies the original canvas edge limits."
     },
     {
       "name": "DrawSummonOutlinedText_4C2A00",
@@ -91243,6 +91418,20 @@
       "size": 174,
       "sha256": "a157ac56da0e7f4a51bb9b587edf4d494f5d254e41ec5ad7095e327221547ead",
       "purpose": "Handle a summon command row click and submit the selected creature order where applicable."
+    },
+    {
+      "name": "BuildAndQueueSummonOrderPacket_4C2A84",
+      "address": "0x004C2A84",
+      "size": 77,
+      "sha256": "d5b84922934d3d6b14808f86d05fe4bd2136b44f588a7b54f4140b9248c40c73",
+      "purpose": "Builds the four-byte creature command, using a zero target for the roster, and queues eligible orders."
+    },
+    {
+      "name": "CloseSummonCommandPopupAndPlayFeedback_4C2AD4",
+      "address": "0x004C2AD4",
+      "size": 54,
+      "sha256": "aa5a6c86cc6047028aaefce212b37b92b6987e35501e133bf59f89978a47d58e",
+      "purpose": "Closes the popup and chooses the special banish sound or the regular command sound."
     },
     {
       "name": "IgnoreSummonControlRootInput_4C2BD0",

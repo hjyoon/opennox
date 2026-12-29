@@ -162,6 +162,16 @@ func titleFromMask415960(t titleTable415960, mask uint32) unsafe.Pointer {
 	}
 }
 
+func WeaponTitleForEquipBit_4159F0(mask uint32) (string, bool) {
+	title := titleFromMask415960(titleWeapon415960, mask)
+	return GoWStringP(title), title != nil
+}
+
+func ArmorTitleForEquipBit_415E80(mask uint32) (string, bool) {
+	title := titleFromMask415960(titleArmor415960, mask)
+	return GoWStringP(title), title != nil
+}
+
 // The legacy loader's EAX is an opaque mixed return word: existing ready
 // DWORD, zero, or the final char-key cell address. Only the thin C adapter
 // reinterprets it as its historical char** ABI; Go never fabricates a pointer

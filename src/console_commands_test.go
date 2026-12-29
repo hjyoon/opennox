@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -18,15 +19,22 @@ import (
 	"github.com/opennox/libs/things"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
-type consoleCommandCapture struct{ lines []string }
+type consoleCommandCapture struct {
+	lines  []string
+	colors []console.Color
+}
 
-func (p *consoleCommandCapture) Print(_ console.Color, text string) { p.lines = append(p.lines, text) }
+func (p *consoleCommandCapture) Print(color console.Color, text string) {
+	p.lines = append(p.lines, text)
+	p.colors = append(p.colors, color)
+}
 func (p *consoleCommandCapture) Printf(cl console.Color, format string, args ...interface{}) {
 	p.Print(cl, fmt.Sprintf(format, args...))
 }
@@ -72,6 +80,94 @@ func consoleCommandTestFlags(t *testing.T) {
 
 func consoleCommandTestExec(c *console.Console, input string) bool {
 	return c.Exec(console.AsServer(context.Background()), normalizeConsoleInput(c, input))
+}
+
+func TestConsoleEquipmentListsMatchOriginal(t *testing.T) {
+	legacy.InitBlobData()
+	consoleCommandTestFlags(t)
+	noxflags.SetGame(noxflags.GameHost)
+	c, output := consoleCommandTestConsole(t)
+	sm := strman.New()
+	fixture := filepath.Join(t.TempDir(), "equipment.json")
+	loadCatalog := func(data string) {
+		t.Helper()
+		if err := os.WriteFile(fixture, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if err := sm.ReadJSON(fixture); err != nil {
+			t.Fatal(err)
+		}
+	}
+	loadCatalog(`{"entries":[
+		{"id":"ParseCmd.c:allowed","vals":[{"str":"허용"}]},
+		{"id":"ParseCmd.c:disallowed","vals":[{"str":"제한"}]},
+		{"id":"ParseCmd.c:ItemDisplay","vals":[{"str":"%s\t\tis %s"}]},
+		{"id":"Modifier.db:BowDesc","vals":[{"str":"name:Modifier.db:BowDesc"}]},
+		{"id":"modifier.db:LongswordDesc","vals":[{"str":"name:modifier.db:LongswordDesc"}]},
+		{"id":"modifier.db:LeatherArmorDesc","vals":[{"str":"name:modifier.db:LeatherArmorDesc"}]},
+		{"id":"modifier.db:SteelShieldDesc","vals":[{"str":"name:modifier.db:SteelShieldDesc"}]},
+		{"id":"modifier.db:StaffWoodenDesc","vals":[{"str":"name:modifier.db:StaffWoodenDesc"}]},
+		{"id":"modifier.db:FireStormWandDesc","vals":[{"str":"name:modifier.db:FireStormWandDesc"}]}
+	]}`)
+	c.Localize(sm, "on", "off", "respawn", "all")
+	world := &Server{Server: server.New(nil, c, sm)}
+	world.Types.Free()
+	oldServer := noxServer
+	noxServer = world
+	t.Cleanup(func() {
+		noxServer = oldServer
+		world.Types.Free()
+		world.Server.Close()
+	})
+	for _, offset := range []uintptr{371248, 371256} {
+		ready := memmap.PtrUint32(0x5D4594, offset)
+		previous := *ready
+		*ready = 0
+		t.Cleanup(func() { *ready = previous })
+	}
+	for _, gear := range []struct {
+		id      string
+		class   things.Class
+		allowed bool
+	}{
+		{"Bow", "WEAPON", true}, {"StaffWooden", "WAND", true},
+		{"OtherWand", "WAND", true}, {"FireStormWand", "WAND", false},
+		{"Longsword", "WEAPON", false}, {"Quiver", "IMMOBILE", false},
+		{"OtherWeapon", "WEAPON", true}, {"LeatherArmor", "ARMOR", true},
+		{"OtherArmor", "ARMOR", true}, {"SteelShield", "ARMOR", false},
+	} {
+		if err := world.Types.ReadObjectType(&things.Thing{Name: gear.id, Class: []things.Class{gear.class}}); err != nil {
+			t.Fatal(err)
+		}
+		world.Types.ByID(gear.id).SetAllowed(gear.allowed)
+	}
+	world.InitializeWeaponTypeTable_4157C0()
+	world.InitializeArmorTypeTable_415AB0()
+	legacy.Nox_xxx_loadModifyers_4158C0()
+	legacy.Nox_xxx_loadLook_415D50()
+
+	// The rows are from original x86 with the same type insertion order and catalog.
+	for _, test := range []struct {
+		command string
+		lines   []string
+	}{
+		{"list weapons", []string{"name:modifier.db:LongswordDesc\t\tis 제한", "name:Modifier.db:BowDesc\t\tis 허용"}},
+		{"list armor", []string{"name:modifier.db:SteelShieldDesc\t\tis 제한", "name:modifier.db:LeatherArmorDesc\t\tis 허용"}},
+		{"list staffs", []string{"name:modifier.db:FireStormWandDesc\t\tis 제한", "name:modifier.db:StaffWoodenDesc\t\tis 허용"}},
+	} {
+		output.lines, output.colors = nil, nil
+		if !consoleCommandTestExec(c, test.command) {
+			t.Fatalf("%q rejected", test.command)
+		}
+		if !slices.Equal(output.lines, test.lines) || !slices.Equal(output.colors, []console.Color{console.ColorRed, console.ColorRed}) {
+			t.Errorf("%q printed %q in %v, want %q in red", test.command, output.lines, output.colors, test.lines)
+		}
+	}
+	loadCatalog(`{"entries":[]}`)
+	output.lines = nil
+	if !consoleCommandTestExec(c, "list weapons") || !slices.Equal(output.lines, []string{"itemdisplay", "itemdisplay"}) {
+		t.Errorf("missing row format printed %q", output.lines)
+	}
 }
 
 func TestConsoleRestoredLeavesKeepPermissions(t *testing.T) {

@@ -47,8 +47,11 @@ Record confirmed behavior differences and their resolution in the
 Use the pinned Go toolchain to run the regression suite without a C toolchain.
 
 ```sh
-CGO_ENABLED=0 ./scripts/go.sh -C src test -short ./...
+CGO_ENABLED=0 ./scripts/go.sh -C src test -count=1 -short ./...
 ```
+
+`-count=1` disables the Go test-result cache. This avoids the cache's file-access
+log, which reached 5.1 GiB per run in the macOS root package suite.
 
 Tests that call a C fixture or C entry point use the `cgo` build constraint.
 Shared Go fixtures and Go regression checks can run in both builds. Use the

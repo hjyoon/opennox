@@ -38990,6 +38990,13 @@
       "purpose": "Original mapgen workspace initialization through settings reset, scratch file cleanup, staging reset, archive index load, and merge-state reset. PE32 file offset 0xD39F0."
     },
     {
+      "name": "ResetMapgenTileBrushDefaults_4D3A04",
+      "address": "0x004D3A04",
+      "size": 140,
+      "sha256": "423aee9acb0fc9fffc49303b9c1eadc9f56b4c9a25b8a9dabf45c152fc51511f",
+      "purpose": "clear the eighteen tile editor words before restoring the nonzero brush, extent, archive selection and waypoint defaults"
+    },
+    {
       "name": "resetMapgenWorkspaceSettings_4D39FA",
       "address": "0x004D39FA",
       "size": 155,
@@ -39198,11 +39205,25 @@
       "purpose": "Resets the map after a successful save, restores the saved world list from 0074EFE0, and clears the generation flag and saved pointer. PE32 file offset 0xD449D."
     },
     {
-      "name": "nox_xxx_mapGenStep_4D44E0",
+      "name": "RunMapGenerationAttempt_4D44E0",
       "address": "0x004D44E0",
       "size": 688,
       "sha256": "b145058e0a2aa0ea0f2ce90dc4b27fc951a5851cb440529e1c87d4f2f8df21ba",
       "purpose": "complete original classic map-generation boundary; native pointer/layout and unchanged bounded path, scalar and call-order contracts"
+    },
+    {
+      "name": "RankMapgenRoomsFromCurrentStart_4D45D1",
+      "address": "0x004D45D1",
+      "size": 28,
+      "sha256": "ea0d4a4a321b8b993bb86ea2ac487a32d338525f1cabc4614ef1d674918cbc50",
+      "purpose": "calculate room distances from the current start and reread the start slot before classifying rooms"
+    },
+    {
+      "name": "ReloadMapgenStartBeforeClassification_4D45E1",
+      "address": "0x004D45E1",
+      "size": 12,
+      "sha256": "ccbb0a10c53c52986d8272e93b72125fdffe3f8e94aa7abdc5c757cd1bb9d946",
+      "purpose": "read the start room again after distance computation and pass the current room to the classifier"
     },
     {
       "name": "mapgenThemeHalfGrid_4D452F",
@@ -39252,12 +39273,40 @@
       "direct_call_site": "0x004D538A"
     },
     {
+      "name": "PositionMapgenHallAlongRoomEdge_4D54A7",
+      "address": "0x004D54A7",
+      "size": 76,
+      "sha256": "7fbd443146cc1e971d043794bfbf3ef97ffc73808e576b1edcd7a9e3503f5b5f",
+      "purpose": "place a new hall on the chosen edge, spilling the completed X coordinate before finishing Y"
+    },
+    {
       "name": "ExpandMapgenHall_4D5630",
       "address": "0x004D5630",
       "size": 1712,
       "sha256": "8d99cd628deda1a9e4fe74062efab7fa5696a62ae196d1fb976b3fafa3fb2548",
       "purpose": "Extend a corridor with a room, turn or branch using the theme expansion settings.",
       "direct_call_site": "0x004D53A5"
+    },
+    {
+      "name": "GrowMapgenRoomAtHallEnd_4D5669",
+      "address": "0x004D5669",
+      "size": 227,
+      "sha256": "10b6601f773d8becf876648727092c17383f55b60df78fdd6ebd924490b24688",
+      "purpose": "try room allocations and bounds tests, publish the first fitting room, link it to the hall and continue expansion"
+    },
+    {
+      "name": "ReadLiveHallKindForAttachedRoom_4D5682",
+      "address": "0x004D5682",
+      "size": 17,
+      "sha256": "d35faa2e2ed154cbc228dd8680bad64493757f717d75ea4afbf8b814c1c3f4ef",
+      "purpose": "read the hall direction after room allocation and choose the corresponding placement branch"
+    },
+    {
+      "name": "LinkGrownRoomUsingCurrentHallDirection_4D571E",
+      "address": "0x004D571E",
+      "size": 16,
+      "sha256": "866f719b44f209109d621f82f8c296ac5f9cff28e9f3295c090e6f644483c6f0",
+      "purpose": "reread the hall kind after publishing the room and link the pair with the live direction"
     },
     {
       "name": "ChooseMapgenHallExpansion_4D5D20",
@@ -61856,6 +61905,13 @@
       "direct_call_site": "0x0051DA0D"
     },
     {
+      "name": "SelectMapgenFloorBrushVariant_51DA97",
+      "address": "0x0051DA97",
+      "size": 223,
+      "sha256": "2f713f94b30420046ef1d12ae062ada12a01abf8fa92a218aa364be83f9f277c",
+      "purpose": "initialize or apply the brush anchor, wrap the signed tile coordinates by the variant grid and honor an explicit variant"
+    },
+    {
       "name": "QueueMapgenFloorFloodTriangle_51DD50",
       "address": "0x0051DD50",
       "size": 223,
@@ -62678,6 +62734,13 @@
       "direct_call_site": "0x004D4759"
     },
     {
+      "name": "StoreMapgenPlayerStartAtRoomMidpoint_5229ED",
+      "address": "0x005229ED",
+      "size": 37,
+      "sha256": "1090d843c549da5492c5c76c0ae769f2f8a18d186c666241d6eb86315457fa6a",
+      "purpose": "load each upper room bound before adding its lower bound and spill the halved coordinates for player start placement"
+    },
+    {
       "name": "PlaceMapgenExit_522A40",
       "address": "0x00522A40",
       "size": 130,
@@ -62692,6 +62755,13 @@
       "sha256": "82f021146ce38ef248bc02e941883fa93575f506b5ef4ba424bbe68c4711ae59",
       "purpose": "Place the exit according to the room side and update the occupied region.",
       "direct_call_site": "0x00522A80"
+    },
+    {
+      "name": "PlaceMapgenExitAlongRoomEdge_522B02",
+      "address": "0x00522B02",
+      "size": 111,
+      "sha256": "42596ad3f1d7acbc72be0d632fb7bebeb8ce97d4ad6f2ad756202f3d50e30199",
+      "purpose": "combine an inset from the selected wall with the midpoint of the room dimension and the original one-unit adjustment"
     },
     {
       "name": "EnsureMapgenWaypoint_522C80",
@@ -63104,6 +63174,13 @@
       "direct_call_site": "0x00524E2A"
     },
     {
+      "name": "PlaceNestedMapgenRoomFloorLayers_52489E",
+      "address": "0x0052489E",
+      "size": 150,
+      "sha256": "c76f65c4b1aee081f40466c7bde4bc9e6bc5c02dcd38425d15d805c3f2605d40",
+      "purpose": "walk the linked interior fills, dispatch the layer brush and shrink the usable rectangle before advancing"
+    },
+    {
       "name": "mapgen_fill_points_r305_body_524950",
       "address": "0x00524950",
       "size": 104,
@@ -63235,6 +63312,20 @@
       "sha256": "0a749c18a0aec32f82db3331c7cebe29f8d1118f814164270e77a58d96eb1ed3",
       "purpose": "Walk room connections and update the generation distances.",
       "direct_call_site": "0x004D45DC"
+    },
+    {
+      "name": "CalculateMapgenRoomDiagonal_525A26",
+      "address": "0x00525A26",
+      "size": 24,
+      "sha256": "63804381ba0690d11798126ec07040005cb816acbe2566dad2af0590280fd8c8",
+      "purpose": "retain the two room dimensions in x87, sum their squares and take the square root for the distance walk"
+    },
+    {
+      "name": "CompareMapgenRoomDistanceCandidate_525A42",
+      "address": "0x00525A42",
+      "size": 41,
+      "sha256": "0816cfa5ca4a99559626336f7114dca33208353511913ab8f5ad260e8566cf70",
+      "purpose": "add the preceding room distance, spill the candidate to binary32 and compare it with the distance of a visited room"
     },
     {
       "name": "ClassifyMapgenRooms_525AF0",

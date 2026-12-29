@@ -10085,6 +10085,13 @@
       "purpose": "Releases the browser animation, cleans up the browser when appropriate, and calls the next menu after slide-out"
     },
     {
+      "name": "callNoxWorldAfterSlideOut_438359",
+      "address": "0x00438359",
+      "size": 2,
+      "sha256": "dbbb9d94ac78020db261961edf777d7c842eb70ae1a35a6301b9bf261c1d6e76",
+      "purpose": "Invokes the next-screen procedure captured from the animation before cleanup."
+    },
+    {
       "name": "startNoxWorldSlideOut_438370",
       "address": "0x00438370",
       "size": 48,
@@ -10615,12 +10622,26 @@
       "purpose": "Starts the current menu's slide-out, installs the previous-menu callback, and pops the current state"
     },
     {
+      "name": "startSlideOutBeforeReturningToPreviousMenu_43C205",
+      "address": "0x0043C205",
+      "size": 3,
+      "sha256": "def2d49547fa6d20b58deefc422a0eac60593431cf38d04f38fbd8d19ab1ad86",
+      "purpose": "Invokes the slide-out start procedure in the animation returned by the state lookup before installing the next screen."
+    },
+    {
       "name": "OpenOptionsAfterSlideOut_43C220",
       "address": "0x0043C220",
       "size": 49,
       "sha256": "4b65fc8ffdceaf161829eb6a1de700a683523a4bc143b6be57076c577ff60837",
       "purpose": "Starts the current menu's slide out and opens Options after it finishes.",
       "direct_call_site": "0x004A1B96"
+    },
+    {
+      "name": "startSlideOutBeforeOpeningOptions_43C245",
+      "address": "0x0043C245",
+      "size": 3,
+      "sha256": "def2d49547fa6d20b58deefc422a0eac60593431cf38d04f38fbd8d19ab1ad86",
+      "purpose": "Invokes the slide-out start procedure in the animation returned by the state lookup before installing the next screen."
     },
     {
       "name": "ReturnToWestwoodLogin_43C260",
@@ -10631,6 +10652,13 @@
       "direct_call_site": "0x004461DE"
     },
     {
+      "name": "startSlideOutBeforeReturningToWestwoodLogin_43C2A7",
+      "address": "0x0043C2A7",
+      "size": 3,
+      "sha256": "def2d49547fa6d20b58deefc422a0eac60593431cf38d04f38fbd8d19ab1ad86",
+      "purpose": "Invokes the slide-out start procedure in the animation returned by the state lookup before installing the next screen."
+    },
+    {
       "name": "ReturnToMainMenu_43C2F0",
       "address": "0x0043C2F0",
       "size": 129,
@@ -10639,12 +10667,33 @@
       "direct_call_site": "0x00446206"
     },
     {
+      "name": "startSlideOutBeforeReturningToMainMenu_43C337",
+      "address": "0x0043C337",
+      "size": 3,
+      "sha256": "def2d49547fa6d20b58deefc422a0eac60593431cf38d04f38fbd8d19ab1ad86",
+      "purpose": "Invokes the slide-out start procedure in the animation returned by the state lookup before installing the next screen."
+    },
+    {
       "name": "AdvanceMenuWindowAnimations_43C380",
       "address": "0x0043C380",
       "size": 369,
       "sha256": "654555470939335bed8a974cdf4dfe666aa822433fad3b93d8fef9f4817166ab",
       "purpose": "Updates the positions and transition state of the active menu animations and invokes their callbacks.",
       "direct_call_site": "0x0043E459"
+    },
+    {
+      "name": "callMenuSlideInCompletion_43C442",
+      "address": "0x0043C442",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Invokes the slide-in completion procedure after the last animation step reaches the shown position."
+    },
+    {
+      "name": "callMenuSlideOutCompletion_43C4DE",
+      "address": "0x0043C4DE",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Invokes the slide-out completion procedure after the last animation step reaches the hidden position."
     },
     {
       "name": "readMenuAnimationHead_43C500",
@@ -31016,6 +31065,13 @@
       "size": 38,
       "sha256": "37e8661ac04c4927f69f37ea6ad4af74e9ae2d928ae33a16137b9c7b9e298190",
       "purpose": "Releases the Options window and animation, then invokes the continuation saved in the animation."
+    },
+    {
+      "name": "callOptionsKeyboardAfterSlideOut_4AB0DD",
+      "address": "0x004AB0DD",
+      "size": 2,
+      "sha256": "dbbb9d94ac78020db261961edf777d7c842eb70ae1a35a6301b9bf261c1d6e76",
+      "purpose": "Invokes the next-screen procedure captured from the animation before cleanup."
     },
     {
       "name": "playNoxLogoAtStartup_4AB0F0",
@@ -90371,6 +90427,13 @@
       "purpose": "Frees the finished Westwood chat animation and lobby window, then runs the stored continuation."
     },
     {
+      "name": "callWestwoodLobbyAfterSlideOut_447BE7",
+      "address": "0x00447BE7",
+      "size": 2,
+      "sha256": "dbbb9d94ac78020db261961edf777d7c842eb70ae1a35a6301b9bf261c1d6e76",
+      "purpose": "Invokes the next-screen procedure captured from the animation before cleanup."
+    },
+    {
       "name": "destroyWestwoodChatLobbyWindow_448490",
       "address": "0x00448490",
       "size": 53,
@@ -90398,6 +90461,13 @@
       "size": 65,
       "sha256": "af2560b40285dcaeae6c3cfaf1b2450dc01122ea37e499a2699f8eb648f8806f",
       "purpose": "Frees the login animation, destroys an existing window, restores the menu animation state and calls the continuation."
+    },
+    {
+      "name": "callWestwoodOnlineAfterSlideOut_44AAA8",
+      "address": "0x0044AAA8",
+      "size": 2,
+      "sha256": "dbbb9d94ac78020db261961edf777d7c842eb70ae1a35a6301b9bf261c1d6e76",
+      "purpose": "Invokes the next-screen procedure captured from the animation before cleanup."
     },
     {
       "name": "finishMainMenuSlideOut_4A1D80",
@@ -90428,11 +90498,25 @@
       "purpose": "Releases character color selection windows and resumes the continuation or dispatches the waiting game route."
     },
     {
+      "name": "callColorSelectionAfterSlideOut_4A6D0F",
+      "address": "0x004A6D0F",
+      "size": 2,
+      "sha256": "dbbb9d94ac78020db261961edf777d7c842eb70ae1a35a6301b9bf261c1d6e76",
+      "purpose": "Invokes the next-screen procedure captured from the animation before cleanup."
+    },
+    {
       "name": "finishConnectionMenuSlideOut_4AA490",
       "address": "0x004AA490",
       "size": 50,
       "sha256": "96cab249623c771d7f6a0ed7282c11b8a35875e211b2119d4fbb45bb94457fd7",
       "purpose": "Frees the connection menu animations and window before calling the saved continuation."
+    },
+    {
+      "name": "callConnectionMenuAfterSlideOut_4AA4B9",
+      "address": "0x004AA4B9",
+      "size": 2,
+      "sha256": "dbbb9d94ac78020db261961edf777d7c842eb70ae1a35a6301b9bf261c1d6e76",
+      "purpose": "Invokes the next-screen procedure captured from the animation before cleanup."
     },
     {
       "name": "finishOptionsMenuSlideOut_4AAA10",
@@ -90442,11 +90526,25 @@
       "purpose": "Closes the Options animation and window, re-enables Options and calls the continuation unless a display depth change is pending."
     },
     {
+      "name": "callOptionsAfterSlideOut_4AAA59",
+      "address": "0x004AAA59",
+      "size": 2,
+      "sha256": "dbbb9d94ac78020db261961edf777d7c842eb70ae1a35a6301b9bf261c1d6e76",
+      "purpose": "Invokes the next-screen procedure captured from the animation before cleanup."
+    },
+    {
       "name": "finishShellInputSlideOut_4CBBB0",
       "address": "0x004CBBB0",
       "size": 50,
       "sha256": "436cf427ea73ae7437dcc77006c5581deb1dbecaa4e87c76ad6ff8db039ca559",
       "purpose": "Releases the input settings animation and both windows, then calls the saved continuation."
+    },
+    {
+      "name": "callShellInputAfterSlideOut_4CBBD9",
+      "address": "0x004CBBD9",
+      "size": 2,
+      "sha256": "dbbb9d94ac78020db261961edf777d7c842eb70ae1a35a6301b9bf261c1d6e76",
+      "purpose": "Invokes the next-screen procedure captured from the animation before cleanup."
     },
     {
       "name": "selectAudioVoiceForKind_4878E0",

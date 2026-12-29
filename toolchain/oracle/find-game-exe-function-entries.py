@@ -11,7 +11,7 @@ from pathlib import Path
 import struct
 
 from capstone import Cs, CS_AC_WRITE, CS_ARCH_X86, CS_MODE_32, CS_GRP_CALL, CS_GRP_JUMP, CS_GRP_RET
-from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_EAX, X86_REG_EBP, X86_REG_ECX, X86_REG_ESP
+from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_EAX, X86_REG_EBP, X86_REG_ECX, X86_REG_ESI, X86_REG_ESP
 
 # Zero-based cdecl callback arguments for window loaders and setters.
 WINDOW_CALLBACK_ARGUMENTS = {
@@ -964,6 +964,24 @@ VISITOR_CONTEXT_DISPATCHES = {
         (0x518040, 0x5180AC, "c9387db9841d77f239f0a4b9a73b93c191f23304982eb3c2f6545b3d7357fc88"),
         0x518051, 0x518059, 0x518079, 0x5180C1, 24,
     ),
+}
+# For the start procedure, the final address is the state lookup call.
+# For completion and continuation calls, it is the animation pointer slot.
+MENU_ANIMATION_DISPATCH_PROOFS = {
+    0x438359: ((0x438330, 0x438362, "70799194ae38de0c4868525765abfa4acd67a7e3fdd99ee825bc67e700274b83"), 0x34, 0x438337, 0x69B554),
+    0x43C205: ((0x43C1E0, 0x43C216, "497d66b615acbc20a8abd51997460688e8be3607c01331d757ca88dd9cf38b0e"), 0x30, None, 0x43C1F7),
+    0x43C245: ((0x43C220, 0x43C251, "4b65fc8ffdceaf161829eb6a1de700a683523a4bc143b6be57076c577ff60837"), 0x30, None, 0x43C237),
+    0x43C2A7: ((0x43C260, 0x43C2E1, "35194493f3640f8014197a6a20021d1e1a0a6a4b9ce567a7e67c9ae8a0b3c7f4"), 0x30, None, 0x43C278),
+    0x43C337: ((0x43C2F0, 0x43C371, "f4a9e3df2f5fb8e3312175a1df61ea6781c0cb6c70660f9faf4eb99b22d43767"), 0x30, None, 0x43C308),
+    0x43C442: ((0x43C380, 0x43C4F1, "654555470939335bed8a974cdf4dfe666aa822433fad3b93d8fef9f4817166ab"), 0x3C, 0x43C438, 0x69B600),
+    0x43C4DE: ((0x43C380, 0x43C4F1, "654555470939335bed8a974cdf4dfe666aa822433fad3b93d8fef9f4817166ab"), 0x38, 0x43C4D4, 0x69B600),
+    0x447BE7: ((0x447BD0, 0x447BF0, "0b660f938f1dddbc9782aaadbabe4f9b83af63ae28a083d5db0ea259677e83d7"), 0x34, 0x447BD7, 0x69EDE4),
+    0x44AAA8: ((0x44AA70, 0x44AAB1, "af2560b40285dcaeae6c3cfaf1b2450dc01122ea37e499a2699f8eb648f8806f"), 0x34, 0x44AA77, 0x69F0B8),
+    0x4A6D0F: ((0x4A6C90, 0x4A6D18, "7586a9513420b47b83325bf00ad13de80f7b88c12573961c7a5ab242439ec183"), 0x34, 0x4A6C97, 0x713B50),
+    0x4AA4B9: ((0x4AA490, 0x4AA4C2, "96cab249623c771d7f6a0ed7282c11b8a35875e211b2119d4fbb45bb94457fd7"), 0x34, 0x4AA497, 0x7141A0),
+    0x4AAA59: ((0x4AAA10, 0x4AAA62, "7afcf38e5e9fb7e15975b1ce820bc094c5d2e00e8db56debf20d54f5b0dc14d0"), 0x34, 0x4AAA17, 0x7141C0),
+    0x4AB0DD: ((0x4AB0C0, 0x4AB0E6, "37e8661ac04c4927f69f37ea6ad4af74e9ae2d928ae33a16137b9c7b9e298190"), 0x34, 0x4AB0C7, 0x7141C0),
+    0x4CBBD9: ((0x4CBBB0, 0x4CBBE2, "436cf427ea73ae7437dcc77006c5581deb1dbecaa4e87c76ad6ff8db039ca559"), 0x34, 0x4CBBB7, 0x748144),
 }
 SCRIPT_GROUP_LOOKUP_WINDOW = (
     0x57C0A0, 0x57C0BC, "8076e9acd5309515b49b292faea45702300146dffba932d5ec4f8704b417b206",
@@ -3456,6 +3474,42 @@ class EntrySearch:
                 return dest.reg
         return None
 
+    def report_menu_animation_dispatches(self):
+        phases = {0x30: "slide_out_start", 0x34: "after_slide_out", 0x38: "slide_out_done", 0x3C: "slide_in_done"}
+        dispatches = {}
+        for site, (window, field, load, source) in MENU_ANIMATION_DISPATCH_PROOFS.items():
+            if self.indirect.get(site) != "call" or not self.matches_code_windows((window,)):
+                continue
+            target = self.instruction(site).operands[0]
+            if load is None:
+                if source not in self.decoded_instructions or not is_base_relative_word(target, X86_REG_ESI, field):
+                    continue
+                lookup = self.instruction(source)
+                if (lookup.mnemonic != "call" or immediate(lookup) != 0x43C520 or
+                        self.image.read(source + lookup.size, 2) != b"\x8b\xf0"):
+                    continue
+                origin = {"animation_lookup": address(source)}
+            else:
+                # Cleanup reads a saved animation from EAX. The tick reads the
+                # linked animation in ESI, initially loaded from the list head.
+                animation_load = window[0] if field == 0x34 else window[0] + 4
+                base = X86_REG_EAX if field == 0x34 else X86_REG_ESI
+                if target.type != X86_OP_REG or any(addr not in self.decoded_instructions for addr in (load, animation_load)):
+                    continue
+                animation, proc = self.instruction(animation_load), self.instruction(load)
+                if animation.mnemonic != "mov" or proc.mnemonic != "mov":
+                    continue
+                register, slot = animation.operands
+                callback, member = proc.operands
+                if (register.type != X86_OP_REG or register.reg != base or absolute_memory_address(slot) != source or
+                        callback.type != X86_OP_REG or callback.reg != target.reg or not is_base_relative_word(member, base, field)):
+                    continue
+                origin = {"animation_slot": address(source), "callback_load": address(load)}
+            dispatches[address(site)] = {
+                "phase": phases[field], "routine": address(window[0]), "animation_field_offset": field, **origin,
+            }
+        return dict(sorted(dispatches.items()))
+
     def visitor_call_operand(self, site):
         if self.indirect.get(site) != "call":
             return None
@@ -3876,6 +3930,7 @@ class EntrySearch:
             "window_procedure_dispatches": self.report_window_procedure_dispatches(),
             "options_audio_checkbox_dispatches": self.report_options_audio_checkbox_dispatches(),
             "iterator_visitor_dispatches": self.report_visitor_dispatches(),
+            "menu_animation_dispatches": self.report_menu_animation_dispatches(),
             "monster_action_dispatches": self.report_monster_action_dispatches(),
             "client_thing_draw_registrations": self.report_client_thing_draw_registrations(),
             "quest_preview_draw_dispatches": self.report_quest_preview_draw_dispatches(),
@@ -3912,6 +3967,7 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
         "movie_completion_tail_dispatches", "game_loop_callback_dispatches", "game_tail_dispatches",
         "vqa_directx_methods", "display_directdraw_methods", "monster_action_dispatches", "quest_preview_draw_dispatches",
         "window_procedure_dispatches", "options_audio_checkbox_dispatches", "iterator_visitor_dispatches",
+        "menu_animation_dispatches",
         *(f"{kind}_call_targets" for kind in reviewed_call_targets),
     )
     for key in site_maps:

@@ -164,6 +164,28 @@ class OptionsAudioCheckboxDispatchTest(unittest.TestCase):
                 self.assertEqual(self.report(**variant)["options_audio_checkbox_dispatches"], {})
 
 
+class MenuAnimationDispatchTest(unittest.TestCase):
+    def test_requires_the_reviewed_saved_continuation_field(self):
+        start, slot = 0x410000, 0x69F0B8
+        for field, valid in ((0x34, True), (0x38, False)):
+            with self.subTest(field=field):
+                code = b"\xa1" + struct.pack("<I", slot) + b"\x8b\x70" + bytes((field,)) + b"\xff\xd6\xc3"
+                digest = hashlib.sha256(code).hexdigest()
+                manifest = {"data": [], "functions": [{
+                    "name": "finish_menu", "address": "0x00410000", "size": len(code), "sha256": digest,
+                }]}
+                window = (start, start + len(code), digest)
+                proof = {start + 8: (window, 0x34, start + 5, slot)}
+                with patch.dict(finder["MENU_ANIMATION_DISPATCH_PROOFS"], proof, clear=True):
+                    report = finder["EntrySearch"](CodeImage(start, code), manifest).report()
+                expected = {"0x00410008": {
+                    "phase": "after_slide_out", "routine": "0x00410000", "animation_field_offset": 0x34,
+                    "animation_slot": "0x0069F0B8", "callback_load": "0x00410005",
+                }} if valid else {}
+                self.assertEqual(report["menu_animation_dispatches"], expected)
+                self.assertEqual(report["unresolved_indirect_contexts"], {site: ["menu_animation_dispatches"] for site in expected})
+
+
 class IteratorVisitorDispatchTest(unittest.TestCase):
     def test_requires_the_reviewed_callback_argument_and_two_word_call(self):
         start, load, site = 0x410000, 0x410004, 0x41000A

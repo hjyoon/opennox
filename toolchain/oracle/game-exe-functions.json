@@ -19898,6 +19898,13 @@
       "direct_call_site": "0x0043E7B3"
     },
     {
+      "name": "PollDirectDrawFlipStatusAgain_48A277",
+      "address": "0x0048A277",
+      "size": 17,
+      "sha256": "7756113cf602d4f47d47a89c0e1d6c64fbd41738248dbb307342b452852b0030",
+      "purpose": "Rechecks whether the previous flip on the primary surface has finished."
+    },
+    {
       "name": "PresentDirectDrawFrame_48A290",
       "address": "0x0048A290",
       "size": 13,
@@ -19914,12 +19921,47 @@
       "direct_call_site": "0x004450C4"
     },
     {
+      "name": "RestoreLostPrimaryAndCursorSurfaces_48A2D1",
+      "address": "0x0048A2D1",
+      "size": 66,
+      "sha256": "3ceeb34aa8dee40932528f71c1015c154e03bab4f2f75005e8c1458dc9407ea4",
+      "purpose": "Checks the primary surface and cursor background surface for loss and restores each lost surface."
+    },
+    {
+      "name": "RestoreLostDirectDrawBackBuffers_48A31C",
+      "address": "0x0048A31C",
+      "size": 70,
+      "sha256": "b5741e30148db9b2710b6c0576537595367a41c16e390b8025b0a895a5e5f59c",
+      "purpose": "Restores the first and second back buffers when fullscreen recovery reaches the back-buffer checks."
+    },
+    {
+      "name": "ResumeDisplayAfterSurfaceRestore_48A366",
+      "address": "0x0048A366",
+      "size": 46,
+      "sha256": "226d037f11a37adcbb2e9ad950ee85bf0642fcf5d92941a548b15234ccc3f0ee",
+      "purpose": "Reconfigures the display, refreshes its pixel pointers, and clears the suspended display flag."
+    },
+    {
+      "name": "SuspendDisplayAfterSurfaceRestoreFailure_48A394",
+      "address": "0x0048A394",
+      "size": 47,
+      "sha256": "4ea9efbf72381ccc04cb929a949d3e645e749339c6a9bea702359a9594292568",
+      "purpose": "Suspends cursor rendering and minimizes the game window on the first failed restore."
+    },
+    {
       "name": "InitializeBackBufferSurfaceLayout_48A3D0",
       "address": "0x0048A3D0",
       "size": 507,
       "sha256": "78b0b28e165262c3879aec99fd23e643aff100ced22c98306721868fee2867c8",
       "purpose": "Queries the DirectDraw surface layout and records the pitch, depth and flipping information used by the back buffer.",
       "direct_call_site": "0x0048A104"
+    },
+    {
+      "name": "QueryBackBufferDirectDrawDescription_48A40B",
+      "address": "0x0048A40B",
+      "size": 40,
+      "sha256": "2a192d924ce29f689622ba48a40c5d56f6141265682a416ddf5b90ff13078d97",
+      "purpose": "Asks the back buffer for its original DDSURFACEDESC and checks the HRESULT before reading the layout."
     },
     {
       "name": "CreateAuxiliaryVideoBufferStub_48A5D0",
@@ -19952,6 +19994,13 @@
       "sha256": "56ad529e5d99b4ba0835b44e7cda010ff6819d050b7d2b33d9f17f092f1b467e",
       "purpose": "Locks the given DirectDraw surface, reads its pixel address and unlocks it again.",
       "direct_call_site": "0x0048ACCF"
+    },
+    {
+      "name": "UnlockSurfaceAfterReadingPixelAddress_48A6F3",
+      "address": "0x0048A6F3",
+      "size": 24,
+      "sha256": "c71e58b207942f6f354365accdffbc400c24514d4fa39aea9451a2c2260a2bf3",
+      "purpose": "Passes the locked pixel address to Unlock and then returns that address."
     },
     {
       "name": "ClearDirectDrawSurface_48A7B0",
@@ -20031,11 +20080,53 @@
       "direct_call_site": "0x0048A0E3"
     },
     {
+      "name": "SetFullscreenDirectDrawVideoMode_48AD81",
+      "address": "0x0048AD81",
+      "size": 45,
+      "sha256": "7d3776247e6ff99d9a13699050e5364b7082c478ff0e908e57b9b7ceacc9fea1",
+      "purpose": "Requests the selected width, height, and color depth with IDirectDraw::SetDisplayMode."
+    },
+    {
+      "name": "CreateFullscreenFlippingSurface_48ADAE",
+      "address": "0x0048ADAE",
+      "size": 108,
+      "sha256": "772d807a9b180cbfb085d689d8a48c92b7aba9f305c93a8849aff3a3318ea7e7",
+      "purpose": "Builds the primary surface descriptor with one or two back buffers and calls CreateSurface."
+    },
+    {
+      "name": "EnumerateFullscreenBackBuffers_48AE1A",
+      "address": "0x0048AE1A",
+      "size": 29,
+      "sha256": "a0749661f5eef4b66e3616d8de2506837eda6b65d783c1d38c5e3deeda0a7fa4",
+      "purpose": "Passes an initial buffer index and the original back-buffer callback to EnumAttachedSurfaces."
+    },
+    {
+      "name": "AttachFullscreenWindowClipper_48AE37",
+      "address": "0x0048AE37",
+      "size": 67,
+      "sha256": "3fe7041389acef88fe56abc9812005dd915a29ddc118db040d603b689a63d4e3",
+      "purpose": "Creates the clipper, associates the game window, and attaches it to the primary surface."
+    },
+    {
       "name": "enumerateDirectDrawBackBuffers_48AE80",
       "address": "0x0048AE80",
       "size": 66,
       "sha256": "0e3525c45cd3939282315e4b16e3738319fed9fe072b674154ee7c3946509fbf",
       "purpose": "Advance the shared attachment count. At incoming count one, store the primary back buffer and enumerate its attachments. At count two and with more than two buffers, store the extra back buffer."
+    },
+    {
+      "name": "RecordSecondDirectDrawBackBuffer_48AE91",
+      "address": "0x0048AE91",
+      "size": 23,
+      "sha256": "dc9b25a96575552cc4dec989829e25279433a6cf25b1c3d2d78d825f69eec62c",
+      "purpose": "Stores the second attached surface when the display is configured for three surfaces."
+    },
+    {
+      "name": "RecordFirstDirectDrawBackBuffer_48AEA8",
+      "address": "0x0048AEA8",
+      "size": 21,
+      "sha256": "358d641357346572eddd6cd30d764359b508e28de761b82c10706be8991872c9",
+      "purpose": "Stores the first attached surface and enumerates its attached surfaces with the same index."
     },
     {
       "name": "InitializeWindowedDirectDrawSurfaces_48AED0",
@@ -20044,6 +20135,27 @@
       "sha256": "9bb9351090d5ba1cb8cad6fc3b0883204080695036795af82c263dc56233adac",
       "purpose": "Checks the desktop color depth and initializes the windowed surfaces and palette or displays a mode error.",
       "direct_call_site": "0x0048A0C2"
+    },
+    {
+      "name": "CreateWindowedPrimarySurface_48AF75",
+      "address": "0x0048AF75",
+      "size": 30,
+      "sha256": "2222b47184eaf7961eac6847819bbea86a0f161566072ad792ad8f0487a904a8",
+      "purpose": "Creates the windowed primary display surface and stops setup if creation fails."
+    },
+    {
+      "name": "CreateWindowedOffscreenSurface_48AF93",
+      "address": "0x0048AF93",
+      "size": 33,
+      "sha256": "f200963943f54d136a9888c480dc9e8ab4d888755c0fa583de797e5229123e3f",
+      "purpose": "Creates the render-sized offscreen surface used as the source for windowed presentation."
+    },
+    {
+      "name": "AttachWindowedDisplayClipper_48AFB4",
+      "address": "0x0048AFB4",
+      "size": 65,
+      "sha256": "24296b8ce279d1865ee85e70530e81bfbea5f0e20bf02daafdfc987b7856e5b9",
+      "purpose": "Associates the game window with a clipper and attaches it to the primary display surface."
     },
     {
       "name": "CreateDirectDrawDisplayDevice_48B000",
@@ -74023,6 +74135,13 @@
       "direct_call_site": "0x0048AB25"
     },
     {
+      "name": "WaitForVerticalBlankBeforeCursorBlit_48B63D",
+      "address": "0x0048B63D",
+      "size": 15,
+      "sha256": "b1fabb95ff9a6f11041ff19a9348f16ff9420a1b4930716b0846833754d06604",
+      "purpose": "Waits for vertical blank before the caller-requested cursor surface transfer."
+    },
+    {
       "name": "SetThreadedCursorRGBTint_48B6B0",
       "address": "0x0048B6B0",
       "size": 329,
@@ -78428,6 +78547,13 @@
       "size": 190,
       "sha256": "0bdc4cfcf425b1b9adeeae89bf9b82f2c7e2c624f0a43c4c8d842f6ebdc172c6",
       "purpose": "Paces the original cursor worker and updates the cursor surface while the rendering flags remain enabled. The CRT creation call at 0x0048BE83 receives this start routine."
+    },
+    {
+      "name": "SleepBetweenCursorRenderPasses_48BEC5",
+      "address": "0x0048BEC5",
+      "size": 4,
+      "sha256": "09d46e5302e91e9a51b4c383d6d525b5ed32cd7aa3c35bf42d4bcd96a5c0032e",
+      "purpose": "Calls the cached Sleep import with 33 milliseconds before polling the software cursor state."
     },
     {
       "name": "CreateCursorDrawSurfaces_48BF70",

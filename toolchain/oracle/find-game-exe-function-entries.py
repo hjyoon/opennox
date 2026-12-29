@@ -519,7 +519,8 @@ VQA_DIRECTX_WINDOWS = (
     (0x559C40, 0x55A73D, "458c3a52ca3bdd9be91d4887c5a12b65451b97d5899477975787c7ca4789ffd0"),
     (0x584090, 0x5840A0, "dc3ca51ee680125ba815cbce6c7c0d8e82f979cd9df015ca3ec29438487ec5d2"),
 )
-VQA_DIRECTX_CREATION_THUNKS = {0x56E0FE: 0x581018, 0x56E10A: 0x58102C}
+DIRECTDRAW_CREATION_THUNKS = {0x56E0FE: 0x581018}
+VQA_DIRECTX_CREATION_THUNKS = {**DIRECTDRAW_CREATION_THUNKS, 0x56E10A: 0x58102C}
 # Interface: offset: (method, original call sites).
 VQA_DIRECTX_METHOD_CALLS = {
     "IDirectDraw": {
@@ -555,6 +556,52 @@ VQA_DIRECTX_METHOD_CALLS = {
         0x48: ("Stop", (0x5555DC, 0x55A19C, 0x55A395, 0x55A42B, 0x55A52D)),
         0x4C: ("Unlock", (0x55A703,)),
         0x50: ("Restore", (0x55A521,)),
+    },
+}
+# The device is returned by DirectDrawCreate or queried for IID_IDirectDraw.
+# CreateSurface and the attachment callback supply the primary, back, and
+# cursor surfaces. CreateClipper publishes the clipper used by both modes.
+DISPLAY_DIRECTDRAW_WINDOWS = (
+    (0x48A040, 0x48A119, "19da0f1608cc1c37a2a832d20716f046c13118625a6b6a724dd776998ee0a36e"),
+    (0x48A120, 0x48A184, "2a8b740fbb35a300f9042f422dbdf7d734d817941e59c69a7663f1cc333a0b44"),
+    (0x48A220, 0x48A5CB, "4494fd9b9510067c243e23ef641b9f417036cd879887c8971800745c38d70610"),
+    (0x48A600, 0x48A817, "84c54b4e9dda8f045bb9613a1066a0edd5b042af705a1d16bc1f32a7526ccecb"),
+    (0x48AAF0, 0x48B1E9, "1a7e5b4f0d80a738b8766d3091a90249526e79430b5f7256eace626f64de2faa"),
+    (0x48B350, 0x48B676, "d93e0d18cb5892b530dfd1af15557461d48f34768a25648079c31adbc8300c9f"),
+    (0x48B840, 0x48BE44, "a32a95402358fac267d908e58a102925f1a456cfc0df07acfa2be68528a90f89"),
+    (0x48BF70, 0x48C059, "804bc28524bb41f24d30ab1fd2bb7bfd495b9e1306865e19026833edb558c28b"),
+    (0x584090, 0x5840A0, "dc3ca51ee680125ba815cbce6c7c0d8e82f979cd9df015ca3ec29438487ec5d2"),
+)
+DISPLAY_DIRECTDRAW_METHOD_CALLS = {
+    "IDirectDraw": {
+        0x00: ("QueryInterface", (0x48B152,)),
+        0x08: ("Release", (0x48B0B2, 0x48B121, 0x48B1BE)),
+        0x10: ("CreateClipper", (0x48AE48, 0x48AFC5)),
+        0x18: ("CreateSurface", (0x48A656, 0x48AE0D)),
+        0x20: ("EnumDisplayModes", (0x48B072,)),
+        0x2C: ("GetCaps", (0x48B101,)),
+        0x4C: ("RestoreDisplayMode", (0x48A136,)),
+        0x50: ("SetCooperativeLevel", (0x48AD74, 0x48AF6A)),
+        0x54: ("SetDisplayMode", (0x48ADA1,)),
+        0x58: ("WaitForVerticalBlank", (0x48B649,)),
+    },
+    "IDirectDrawClipper": {
+        0x08: ("Release", (0x48B19E,)),
+        0x20: ("SetHWnd", (0x48AE5C, 0x48AFD9)),
+    },
+    "IDirectDrawSurface": {
+        0x08: ("Release", (0x48B1DE, 0x48B39C, 0x48B3B1)),
+        0x14: ("Blt", (0x48A7DE, 0x48ACAD, 0x48B88E, 0x48B959, 0x48B9F5, 0x48BAF3, 0x48BC08, 0x48BC49, 0x48BD39)),
+        0x24: ("EnumAttachedSurfaces", (0x48AE34, 0x48AEBA)),
+        0x2C: ("Flip", (0x48AB39, 0x48AB78)),
+        0x48: ("GetFlipStatus", (0x48A257, 0x48A281)),
+        0x58: ("GetSurfaceDesc", (0x48A428, 0x48A74F)),
+        0x60: ("IsLost", (0x48A2DF, 0x48A2FF, 0x48A32C, 0x48A34E, 0x48A3F6, 0x48AB0A, 0x48ABE5)),
+        0x64: ("Lock", (0x48A69E, 0x48A6EC)),
+        0x6C: ("Restore", (0x48A2EE, 0x48A30E, 0x48A33B, 0x48A35D)),
+        0x70: ("SetClipper", (0x48AE6E, 0x48AFEB)),
+        0x74: ("SetColorKey", (0x48BE2E,)),
+        0x80: ("Unlock", (0x48A6B9, 0x48A6FB)),
     },
 }
 # Each verified routine branches to the end of an unrolled pixel loop minus
@@ -790,6 +837,11 @@ PIXEL_CONVERSION_CALLBACK_STORES = {
 REVIEWED_RENDERER_SLOT_STORES = {
     # DirectDraw blit and software back-buffer copy modes.
     0x714204: {0x4AD109: 0x4AD180, 0x4AD155: 0x4AD2A0, 0x4AD163: 0x4AD1E0},
+    # Fullscreen rotation, fullscreen flip, or windowed copy.
+    0x6F7BA0: {0x48A1AB: 0x48AB50, 0x48A1BB: 0x48AAF0, 0x48A48A: 0x48ABC0},
+    # Scaled or unscaled cursor blit and indexed or packed cursor draw.
+    0x6F7BF0: {0x48B2F2: 0x48BA50, 0x48B300: 0x48B840},
+    0x6F7C10: {0x48B2B4: 0x48C200, 0x48B2D9: 0x48C320},
     # Palette and pixel packing modes.
     0x69A014: {0x4338EA: 0x435200, 0x433914: 0x4351C0, 0x43392A: 0x435180, 0x434CD1: 0x4351C0},
     0x975240: {0x4338F4: 0x435280, 0x43391E: 0x435280, 0x433934: 0x435240},
@@ -826,10 +878,15 @@ REGISTER_PARTS = {
 }
 REGISTER_FAMILY = {part: full for full, parts in REGISTER_PARTS.items() for part in parts}
 IAT_VOLATILE_REGISTERS = {"eax", "ecx", "edx"}
-# These original movie routines keep imports in EBX, ESI, or EDI across
+# These original display and movie routines keep imports across
 # the reviewed local cdecl/thiscall and external COM stdcall calls. Verify
 # the complete caller before allowing an unknown callee to preserve them.
 REGISTER_IMPORT_PRESERVATION_WINDOWS = {
+    0x48BA50: (0x48BD88, "7db69b01aedc265d39eb2cb63a9024469a8e03aab9b513b4fd58cc92f5472e65",
+               (0x48BA93, 0x48BAA2, 0x48BAF3, 0x48BB5D, 0x48BBA7, 0x48BBB6,
+                0x48BC08, 0x48BC22, 0x48BC49, 0x48BC68, 0x48BCC8)),
+    0x48BEB0: (0x48BF6E, "0bdc4cfcf425b1b9adeeae89bf9b82f2c7e2c624f0a43c4c8d842f6ebdc172c6",
+               (0x48BF03, 0x48BF0D, 0x48BF15, 0x48BF1C, 0x48BF33, 0x48BF4A, 0x48BF56)),
     0x555430: (0x5554F9, "fb875522882ad4a2e21b5cce276b6d0f0ba84667e92f4abe73717caa93bd0c54",
                (0x5554A7, 0x5554AE, 0x5554B8, 0x5554C5, 0x5554D2, 0x5554DA)),
     0x555520: (0x5555C5, "0f89885ff397fe61826f7baaa124fe1b72730414a3bc6a4294d835df3d5a412c",
@@ -2714,14 +2771,14 @@ class EntrySearch:
             for site in calls if self.indirect.get(site) == "call"
         }
 
-    def report_vqa_directx_methods(self):
-        if not self.matches_code_windows(VQA_DIRECTX_WINDOWS) or any(
+    def report_directx_methods(self, windows, creation_thunks, method_calls):
+        if not self.matches_code_windows(windows) or any(
             not self.is_import_slot(slot) or self.image.read(thunk, 6) != b"\xff\x25" + struct.pack("<I", slot)
-            for thunk, slot in VQA_DIRECTX_CREATION_THUNKS.items()
+            for thunk, slot in creation_thunks.items()
         ):
             return {}
         methods = {}
-        for interface, offsets in VQA_DIRECTX_METHOD_CALLS.items():
+        for interface, offsets in method_calls.items():
             for offset, (method, sites) in offsets.items():
                 for site in sites:
                     if self.indirect.get(site) != "call":
@@ -2751,7 +2808,12 @@ class EntrySearch:
         vqa_audio_dispatches = self.report_vqa_movie_audio_dispatches()
         vqa_output_dispatch = self.report_vqa_movie_output_dispatch()
         vqa_inactive_surface_callbacks = self.report_vqa_inactive_surface_callbacks()
-        vqa_directx_methods = self.report_vqa_directx_methods()
+        vqa_directx_methods = self.report_directx_methods(
+            VQA_DIRECTX_WINDOWS, VQA_DIRECTX_CREATION_THUNKS, VQA_DIRECTX_METHOD_CALLS,
+        )
+        display_directdraw_methods = self.report_directx_methods(
+            DISPLAY_DIRECTDRAW_WINDOWS, DIRECTDRAW_CREATION_THUNKS, DISPLAY_DIRECTDRAW_METHOD_CALLS,
+        )
         code_and_data = merge_intervals(self.code + self.data_ranges)
         starts = [start for start, _ in code_and_data]
         entries = []
@@ -2833,6 +2895,7 @@ class EntrySearch:
             "vqa_movie_output_dispatch": vqa_output_dispatch,
             "vqa_inactive_surface_callbacks": vqa_inactive_surface_callbacks,
             "vqa_directx_methods": vqa_directx_methods,
+            "display_directdraw_methods": display_directdraw_methods,
             **{
                 f"{kind}_call_targets": {
                     address(site): [address(target) for target in targets]
@@ -2941,6 +3004,7 @@ def main():
     print(f"VQA movie output calls inactive in stock playback: {len(report['vqa_movie_output_dispatch'].get('inactive_calls', ()))}")
     print(f"VQA surface recovery callbacks inactive in stock playback: {len(report['vqa_inactive_surface_callbacks'])}")
     print(f"VQA DirectX calls with a verified interface method: {len(report['vqa_directx_methods'])}")
+    print(f"Display DirectDraw calls with a verified interface method: {len(report['display_directdraw_methods'])}")
     print(f"Raster calls with verified stack targets: {len(report['raster_stack_call_targets'])}")
     print(f"Important sends with verified stack targets: {len(report['important_send_stack_call_targets'])}")
     print(f"Floor stamp dispatches with verified targets: {len(report['floor_draw_register_call_targets']) + len(report['floor_copy_stack_call_targets'])}")

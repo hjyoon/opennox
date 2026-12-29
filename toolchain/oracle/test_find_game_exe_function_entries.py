@@ -2277,6 +2277,37 @@ class VQACallbackTest(unittest.TestCase):
                 self.assertEqual(report["vqa_directx_methods"], expected)
                 self.assertEqual(report["unresolved_indirect_sites"], {call: "call"})
 
+    def test_display_directdraw_call_requires_object_provenance(self):
+        base = 0x480000
+        thunk, slot = base + 0x10, base + 0x80
+        call = finder["address"](base)
+        code = b"\xff\x51\x2c\xc3"
+        manifest = {"data": [], "functions": [{
+            "name": "flip_display_surface", "address": call, "size": len(code),
+            "sha256": hashlib.sha256(code).hexdigest(),
+        }]}
+        proof = base + 0x20
+        windows = ((proof, proof + 1, hashlib.sha256(b"\x90").hexdigest()),)
+        methods = {"IDirectDrawSurface": {0x2C: ("Flip", (base,))}}
+        for valid_window, valid_thunk in ((True, True), (False, True), (True, False)):
+            with self.subTest(valid_window=valid_window, valid_thunk=valid_thunk):
+                operand = slot if valid_thunk else slot + 4
+                creation = b"\xff\x25" + struct.pack("<I", operand)
+                image_code = code.ljust(thunk - base, b"\x90") + creation
+                instruction = b"\x90" if valid_window else b"\xcc"
+                image = CodeImage(base, image_code.ljust(proof - base, b"\x90") + instruction)
+                image.iat_start, image.iat_end = slot, slot + 4
+                search = finder["EntrySearch"](image, manifest)
+                with patch.dict(finder["DISPLAY_DIRECTDRAW_METHOD_CALLS"], methods, clear=True), \
+                        patch.dict(finder["DIRECTDRAW_CREATION_THUNKS"], {thunk: slot}, clear=True), \
+                        patch.dict(search.report.__globals__, {"DISPLAY_DIRECTDRAW_WINDOWS": windows}):
+                    report = search.report()
+                expected = {}
+                if valid_window and valid_thunk:
+                    expected = {call: {"interface": "IDirectDrawSurface", "method": "Flip", "vtable_offset": 0x2C}}
+                self.assertEqual(report["display_directdraw_methods"], expected)
+                self.assertEqual(report["unresolved_indirect_sites"], {call: "call"})
+
     def test_audio_buffer_dispatch_requires_the_reviewed_descriptor_slot_write(self):
         base, slot = 0x0055A200, 0x83A9A0
         source = 0x561492

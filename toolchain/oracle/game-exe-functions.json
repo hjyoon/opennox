@@ -8537,11 +8537,32 @@
       "purpose": "the exact one NOP byte separating player attribute transfer from status transfer at 0041AA30"
     },
     {
-      "name": "transferSaveStatus_part1_41AA30",
+      "name": "TransferPlayerStatusSaveSection_41AA30",
       "address": "0x0041AA30",
       "size": 163,
       "sha256": "19cc65376e28b5728698d6cb6c2350a9687c6f327a2b28de03bc2cf43492a017",
       "purpose": "player status transfer entry, Player lookup, version and cooperative payload gates, and maximum-HP preparation before the already sealed getter call"
+    },
+    {
+      "name": "TransferPlayerStatusSaveVersion_41AA62",
+      "address": "0x0041AA62",
+      "size": 40,
+      "sha256": "b437e6ff55794a70cc0b4d63973c78ebdb6f56cde579107980701fc0357ecc0e",
+      "purpose": "Transfers the signed status version and rejects versions above two."
+    },
+    {
+      "name": "TransferPlayerCooperativeStatusPresence_41AA8A",
+      "address": "0x0041AA8A",
+      "size": 47,
+      "sha256": "9c2c070531e2cf31b8e1ddff9cbf0befcbdb3c2bd00596b3ce4b77c4c540149e",
+      "purpose": "Transfers the cooperative status presence byte and returns immediately when it is clear."
+    },
+    {
+      "name": "RequireCooperativeModeForSavedPlayerStatus_41AAB9",
+      "address": "0x0041AAB9",
+      "size": 26,
+      "sha256": "5b649ef29dddfbfd6ae6f7b74874d3b79f3f9daff0940b414ca66bebeb578afc",
+      "purpose": "Checks cooperative mode again before transferring the populated player status."
     },
     {
       "name": "nox_xxx_unitGetMaxHP_4EE7A0_call_41AAD3",
@@ -8551,11 +8572,18 @@
       "purpose": "the exact decoded direct rel32 call from player transfer that serializes the unit's maximum HP word"
     },
     {
-      "name": "transferSaveStatus_41AA30_part2_41AAD8",
+      "name": "PrepareSavedMaximumHealthTransfer_41AAD8",
       "address": "0x0041AAD8",
       "size": 33,
       "sha256": "bc3d79ff6739097d749b6e1f3480e0c9da351b4e5cc4fd72b40e113a246fab27",
       "purpose": "transfer maximum HP and gate the read-only maximum-HP setter while excluding its already sealed direct call"
+    },
+    {
+      "name": "TransferSavedPlayerMaxHealth_41AAE2",
+      "address": "0x0041AAE2",
+      "size": 23,
+      "sha256": "7c7f8db391f9bef878d01a91ce7590600ef0affa7b9684c8bc36ff543edad623",
+      "purpose": "Transfers the maximum health WORD and, in read mode, prepares to set both the limit and current health."
     },
     {
       "name": "nox_xxx_unitSetMaxHP_4EE7C0_call_41AAF9",
@@ -8565,7 +8593,7 @@
       "purpose": "the exact decoded direct rel32 call from player transfer that restores the serialized maximum-HP word and discards the returned HealthData pointer"
     },
     {
-      "name": "transferSaveStatus_41AA30_part3_41AAFE",
+      "name": "SetHealthToRestoredMaximum_41AAFE",
       "address": "0x0041AAFE",
       "size": 15,
       "sha256": "ddb9e70990f3fdaa45bbe5630aa1a853f426e63d180c2edd07565228b6b4e452",
@@ -8579,7 +8607,7 @@
       "purpose": "the exact decoded direct rel32 call from player transfer that serializes the Player update record's maximum-mana word"
     },
     {
-      "name": "transferSaveStatus_41AA30_part4_41AB12",
+      "name": "TransferSavedMaximumMana_41AB12",
       "address": "0x0041AB12",
       "size": 33,
       "sha256": "47adc700f6408afdad15a1c9fcb35ddf1593e82882b7d656d905b26cc3110f3f",
@@ -8593,7 +8621,7 @@
       "purpose": "the exact decoded direct rel32 call from player transfer that restores the serialized maximum-mana word and discards the returned UpdateData pointer"
     },
     {
-      "name": "transferSaveStatus_41AA30_part5_41AB38",
+      "name": "PrepareRestoredManaRefresh_41AB38",
       "address": "0x0041AB38",
       "size": 1,
       "sha256": "de5a6f78116eca62d7fc5ce159d23ae6b889b365a1739ad2cf36f925a140d0cc",
@@ -8607,11 +8635,25 @@
       "purpose": "the exact decoded direct rel32 call from player transfer that refreshes current mana immediately after restoring the serialized maximum"
     },
     {
-      "name": "transferSaveStatus_41AA30_part6_41AB3E",
+      "name": "TransferDeferredVitalsAndPoison_41AB3E",
       "address": "0x0041AB3E",
       "size": 98,
       "sha256": "ffb669a0b7e6affdd68ec12337b7ec2359c5cdc06bf2b5a1ea49673c26297c5c",
       "purpose": "transfer deferred current HP and mana plus poison, ending immediately before the already sealed poison setter call"
+    },
+    {
+      "name": "TransferDeferredPlayerHealthAndMana_41AB41",
+      "address": "0x0041AB41",
+      "size": 50,
+      "sha256": "796a3ad6270a16d2ce67ef7efc655d420e1fcb37a6518e5c163bebe1eeeb41b5",
+      "purpose": "Transfers the current health and mana WORDs through the save loader's separate DWORD slots."
+    },
+    {
+      "name": "TransferSavedPlayerPoison_41AB83",
+      "address": "0x0041AB83",
+      "size": 29,
+      "sha256": "a2f8fa06596354d54a25288659fb10a84d071d1657e0f4a9fef82ad11c18195c",
+      "purpose": "Transfers the poison byte and prepares to apply it in read mode."
     },
     {
       "name": "nox_xxx_setSomePoisonData_4EEA90_call_41ABA0",
@@ -8621,14 +8663,35 @@
       "purpose": "the exact decoded direct rel32 call from player transfer that restores the serialized poison value"
     },
     {
-      "name": "transferSaveStatus_41AA30_part7_41ABA5",
+      "name": "CompletePlayerStatusSaveSection_41ABA5",
       "address": "0x0041ABA5",
       "size": 130,
       "sha256": "1a5b641a1cbfbc93af7361e7d565a1679864395091d421ffe2f842522fc12420",
       "purpose": "restore poison timer, experience and direction, protect and report experience, mirror current direction, and return success"
     },
     {
-      "name": "transferSaveStatus_41AA30_padding_41AC27",
+      "name": "TransferSavedPlayerSlowTimerAndExperience_41ABA8",
+      "address": "0x0041ABA8",
+      "size": 37,
+      "sha256": "082a88af04c73f1d20e5e7f60b6aa78c95d3bb6bbce5185185e88868f8dd9735",
+      "purpose": "Transfers the slow stack byte, the status timer WORD and the experience DWORD in that order."
+    },
+    {
+      "name": "ProtectAndReportRestoredPlayerExperience_41ABD9",
+      "address": "0x0041ABD9",
+      "size": 30,
+      "sha256": "a28311459057b3d393ac4e3f5dcb60266cc5783365629560d0c8b12409b01d5e",
+      "purpose": "Reads the player link through cached update data, then protects and reports the restored experience."
+    },
+    {
+      "name": "TransferSavedPlayerFacingDirection_41ABF7",
+      "address": "0x0041ABF7",
+      "size": 38,
+      "sha256": "262f20eaa6b71fa20afb871c8bc9ad4f77d41fc8fd52144de867833846f6f89f",
+      "purpose": "Transfers the facing WORD for version two and copies it to next facing on load."
+    },
+    {
+      "name": "AlignAfterPlayerStatusSave_41AC27",
       "address": "0x0041AC27",
       "size": 9,
       "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
@@ -8824,11 +8887,25 @@
       "purpose": "the exact decoded direct rel32 call that clears equipped state from a transferred Quest inventory item before saved equipment is replayed"
     },
     {
-      "name": "transferSaveInventory_41AC30_part2_between_4F2FB0_and_4F2F70_calls_41B184",
+      "name": "TransferSavedEquipmentAfterDequip_41B184",
       "address": "0x0041B184",
       "size": 79,
       "sha256": "f587fd0c044c9413d60365d8607ad284050daa6b6e47ec68e7ee3c0d07011d01",
       "purpose": "Quest saved-equipment count, ScriptID lookup, and inventory traversal between the direct player-dequip and player-equip wrapper calls"
+    },
+    {
+      "name": "ReadSavedEquippedItemCount_41B194",
+      "address": "0x0041B194",
+      "size": 25,
+      "sha256": "946f6307afe979c01ef7356f7f2d40b6bee492af48069064ab6c71406e2fcf5f",
+      "purpose": "Reads the equipment count byte and enters the per-record loop when nonzero."
+    },
+    {
+      "name": "FindSavedEquippedInventoryItem_41B1AD",
+      "address": "0x0041B1AD",
+      "size": 38,
+      "sha256": "92012efd75a96653a2a0ba032283a2db8033743b7f17f1a1059887da2d47ca66",
+      "purpose": "Reads the next equipment script ID and searches the current inventory for matching items."
     },
     {
       "name": "nox_xxx_playerTryEquip_4F2F70_call_41B1D3",
@@ -8838,11 +8915,53 @@
       "purpose": "the exact decoded direct rel32 call that re-equips a transferred inventory item whose ScriptID matches the saved equipment list"
     },
     {
-      "name": "transferSaveInventory_41AC30_part2_between_4F2F70_and_4F2C30_calls_41B1D8",
+      "name": "CompleteLoadedInventorySelectionsAndQuestState_41B1D8",
       "address": "0x0041B1D8",
       "size": 392,
       "sha256": "6a482c118d3e8c0ae29e6b9c0cf529008fab32005fd4844145acfa201a6a5bda",
       "purpose": "Quest secondary weapon, quiver, Quest IDs, and trap count between the player-equip wrapper and inventory-limit calls"
+    },
+    {
+      "name": "AdvanceSavedEquipmentMatchAndRecord_41B1DB",
+      "address": "0x0041B1DB",
+      "size": 24,
+      "sha256": "fd00733c65031e503f70319172a7c7dc95a9d236a9e1c19e5a10238acd50cf2c",
+      "purpose": "Continues checking the inventory after each equip call, then advances the saved equipment record."
+    },
+    {
+      "name": "ClearCooperativeSecondaryWeaponAndQuiver_41B1F3",
+      "address": "0x0041B1F3",
+      "size": 36,
+      "sha256": "264332596cae2df0a87845c97665193e337c12f1e421853c2b51d7915b5684ad",
+      "purpose": "Rereads cooperative mode after equipping and clears the saved selection indicators when it is active."
+    },
+    {
+      "name": "RestoreSavedSecondaryWeaponSelection_41B217",
+      "address": "0x0041B217",
+      "size": 80,
+      "sha256": "e9590548cf381bf88d496048c49b6e1b7049656791ef2dda1a9e51701fe32591",
+      "purpose": "Reads the saved secondary weapon ID, finds the first match and reports it to the current player."
+    },
+    {
+      "name": "ReportRestoredSecondaryWeapon_41B249",
+      "address": "0x0041B249",
+      "size": 30,
+      "sha256": "3609cf9b5d5dbcc6ff5f0d44bc5978ca683501c88af67b66eb01a07d62a5d37b",
+      "purpose": "Loads the current player index from the cached update record and reports the selected item."
+    },
+    {
+      "name": "RestoreSavedQuiverSelection_41B267",
+      "address": "0x0041B267",
+      "size": 86,
+      "sha256": "9076919a2bf84c4561bc71b37ffaf7fea9f970d851053c34d1a31a25546a8499",
+      "purpose": "For version two or newer, reads the saved quiver ID and reports the first matching item."
+    },
+    {
+      "name": "ReportRestoredQuiverSelection_41B2A1",
+      "address": "0x0041B2A1",
+      "size": 28,
+      "sha256": "12490810c611269923fa4119f35122d3243188da3ef31a79b147e6c85841c077",
+      "purpose": "Loads the current player index and reports the selected quiver."
     },
     {
       "name": "CheckQuestLimitsAfterInventoryTransfer_41B34E",
@@ -8908,11 +9027,32 @@
       "purpose": "Advances the saved spellbook entry index and returns success after the byte-sized count is reached."
     },
     {
-      "name": "nox_xxx_guiSpellbook_before_4F2E70_call_41B660",
+      "name": "TransferPlayerSpellbookSaveSection_41B660",
       "address": "0x0041B660",
       "size": 734,
       "sha256": "47034f106cb088d6204388ec2b25ed6d7f580484215fd5584f6889e777ea4ddb",
       "purpose": "transfer the version-3 spell or warrior-ability name and level list through Quest spell-name resolution immediately before the sole direct call to spell admission at 004F2E70"
+    },
+    {
+      "name": "ReadSavedPlayerSpellbookEntry_41B89C",
+      "address": "0x0041B89C",
+      "size": 87,
+      "sha256": "55ac23407d99cfd65185d66aa8e03e86e723d8ae8f3da607e301f79c291c2b1a",
+      "purpose": "Reads an entry's length and name, then reads its level for version two or newer, defaulting to three."
+    },
+    {
+      "name": "ReadVersionedSavedSpellbookLevel_41B8D3",
+      "address": "0x0041B8D3",
+      "size": 32,
+      "sha256": "2f5397328a3cc84148a31979d433da6180caa8ac885b7fbd75c8c7482935b8ec",
+      "purpose": "Terminates the name and chooses the saved level or the older default."
+    },
+    {
+      "name": "CheckSavedQuestSpellLevel_41B8F3",
+      "address": "0x0041B8F3",
+      "size": 37,
+      "sha256": "db2efec0a33d1fcc3275bc6f29386f567e303e33c1afc69c906fa4b32711832f",
+      "purpose": "Rejects saved levels above three for non-warriors in Quest mode."
     },
     {
       "name": "nox_xxx_spell_4F2E70_call_41B93E",
@@ -8922,7 +9062,7 @@
       "purpose": "the sole decoded direct rel32 call from Quest spellbook transfer to spell admission at 004F2E70"
     },
     {
-      "name": "nox_xxx_guiSpellbook_41B660_before_4FB9C0_call_41B943",
+      "name": "CheckLoadedQuestSpellAndSelectAbility_41B943",
       "address": "0x0041B943",
       "size": 45,
       "sha256": "a17d27d3e53950dbb7ad9cce9e658230af4935023d1914763c36a339565a9923",
@@ -8936,25 +9076,81 @@
       "purpose": "the exact decoded direct rel32 call from Quest spellbook transfer to the ability-reward service at 004FB9C0"
     },
     {
-      "name": "nox_xxx_guiSpellbook_41B660_after_4FB9C0_call_41B975",
+      "name": "FinishLoadedSpellbookEntries_41B975",
       "address": "0x0041B975",
       "size": 72,
       "sha256": "4805b644115f48885d427b0e3e12b544bd9629e2ce9071dc5675034348d36489",
       "purpose": "spell-grant fallback, loop completion, and success return after the direct ability-reward service call"
     },
     {
-      "name": "nox_xxx_guiSpellbook_41B660_padding_41B9BD",
+      "name": "AlignAfterPlayerSpellbookSave_41B9BD",
       "address": "0x0041B9BD",
       "size": 3,
       "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
       "purpose": "the exact three NOP bytes separating spellbook transfer from enchantment transfer at 0041B9C0"
     },
     {
-      "name": "nox_xxx_guiEnchantment_before_4FC670_call_41B9C0",
+      "name": "TransferPlayerEnchantmentSaveSection_41B9C0",
       "address": "0x0041B9C0",
       "size": 796,
       "sha256": "8118c355bcc5ff9c6a6575aa6bfcb9ddd9c4cbd428e44a7b4f84a16c24d09df8",
       "purpose": "transfer the version-5 enchantment list and Warrior active-ability state up to the exact Berserker queue call while preserving duration, power, shield health, cooldown, and report ordering"
+    },
+    {
+      "name": "RestoreSavedPlayerEnchantments_41BB7B",
+      "address": "0x0041BB7B",
+      "size": 274,
+      "sha256": "086cf8cc046b053b705f29d69835d32049b483be525c3a531432adccd9181c2e",
+      "purpose": "Reads the count and applies each saved enchantment, restoring duration and Shield strength."
+    },
+    {
+      "name": "ReadSavedEnchantmentNameAndDuration_41BB97",
+      "address": "0x0041BB97",
+      "size": 73,
+      "sha256": "8a8cc289757b1d83930087ae369b870a4aa9505e1662ada6512b7a93133f4502",
+      "purpose": "Reads and resolves the name before transferring the enchantment duration WORD."
+    },
+    {
+      "name": "ReadVersionedSavedEnchantmentPower_41BBE0",
+      "address": "0x0041BBE0",
+      "size": 27,
+      "sha256": "4f48eaab5165a4b2f7cf46894edd05156bfbf5f69a740819a30a8204cf1114d5",
+      "purpose": "Reads the power byte for version two or newer and uses two for older saves."
+    },
+    {
+      "name": "ApplySavedPlayerEnchantment_41BBFB",
+      "address": "0x0041BBFB",
+      "size": 64,
+      "sha256": "ca66ee38aca610bea217f83ec3a1b0f982bab449123bcf3d72ebc159b71e5924",
+      "purpose": "Builds the target point, resolves the corresponding spell, and reapplies it at the saved power."
+    },
+    {
+      "name": "UseFrameRateForSavedZeroDuration_41BC3B",
+      "address": "0x0041BC3B",
+      "size": 9,
+      "sha256": "fee05a125c0864bd84f95abc06d1822c3d6207508ec7d5ee248eede36e6b4300",
+      "purpose": "Reads the current frame rate after applying a buff whose stored duration was zero."
+    },
+    {
+      "name": "StoreSavedEnchantmentDurationAndCheckShield_41BC44",
+      "address": "0x0041BC44",
+      "size": 21,
+      "sha256": "a5bb2be6d93bbc5b5cb0084d7e35ba34e842c5c65aef04df9f61dba51159db4d",
+      "purpose": "Stores the duration and checks for the version-three Shield strength extension."
+    },
+    {
+      "name": "RestoreSavedShieldHealth_41BC59",
+      "address": "0x0041BC59",
+      "size": 34,
+      "sha256": "eac209eae05533f443451be0b02a918bfdbad3e1b593e30ac2b0053a2ea037e1",
+      "purpose": "Reads the stored Shield health DWORD and updates the active duration record if it exists."
+    },
+    {
+      "name": "AdvanceSavedEnchantmentRecord_41BC7B",
+      "address": "0x0041BC7B",
+      "size": 18,
+      "sha256": "53b2809ffeda3b1d74e06d1a789569a92c2cf381c0c425eacd26e009b9e4564f",
+      "purpose": "Increments the saved enchantment index and loops until all records are applied."
     },
     {
       "name": "queueCoopAbility_4FC670_call_41BCDC",

@@ -54,10 +54,17 @@ func (t *ObjectType) readTypeAttributes_4E3220(file *binfile.MemFile) error {
 }
 
 var serverThingCallbacks = map[string]func(*ObjectType, *things.ProcFunc) error{
-	"DROP":   (*ObjectType).parseDrop_536A20,
 	"INIT":   (*ObjectType).parseInit_536930,
-	"PICKUP": (*ObjectType).parsePickup_536710,
 	"UPDATE": (*ObjectType).parseUpdate_536620,
+}
+
+func splitTypeCallbackToken(value string) (token, remaining string) {
+	const delimiters = " \t\n\r"
+	value = strings.TrimLeft(value, delimiters)
+	if end := strings.IndexAny(value, delimiters); end >= 0 {
+		return value[:end], value[end+1:]
+	}
+	return value, ""
 }
 
 func (t *ObjectType) parseTypeAttribute(name, value string, file *binfile.MemFile) error {
@@ -126,14 +133,8 @@ func (t *ObjectType) parseTypeAttribute(name, value string, file *binfile.MemFil
 			return err
 		}
 		return t.parseDraw_535CD0(draw)
-	case "COLLIDE", "CREATE", "DAMAGE", "DAMAGESOUND", "DIE", "USE", "XFER":
-		const delimiters = " \t\n\r"
-		handler := strings.TrimLeft(value, delimiters)
-		var argumentText string
-		if end := strings.IndexAny(handler, delimiters); end >= 0 {
-			argumentText = handler[end+1:]
-			handler = handler[:end]
-		}
+	case "COLLIDE", "CREATE", "DAMAGE", "DAMAGESOUND", "DIE", "DROP", "PICKUP", "USE", "XFER":
+		handler, argumentText := splitTypeCallbackToken(value)
 		if handler == "" {
 			return errors.New("missing callback name")
 		}
@@ -145,6 +146,17 @@ func (t *ObjectType) parseTypeAttribute(name, value string, file *binfile.MemFil
 			return t.parseDamage_536C60(handler)
 		case "DAMAGESOUND":
 			return t.parseDamageSound_536CF0(handler)
+		case "DROP", "PICKUP":
+			// The registered audio parsers read the next token using the
+			// same delimiters as the handler name.
+			callback := things.ProcFunc{Name: handler}
+			if token, _ := splitTypeCallbackToken(argumentText); token != "" {
+				callback.Args = []string{token}
+			}
+			if name == "DROP" {
+				return t.parseDropCallback_536A20(&callback)
+			}
+			return t.parsePickupCallback_536710(&callback)
 		case "XFER":
 			return t.parseTransferCallback_5360A0(handler)
 		}

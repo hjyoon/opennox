@@ -692,6 +692,37 @@ OBJECT_USE_DISPATCH_WINDOWS = {
     0x4F337F: ("food_pickup", (0x4F3350, 0x4F3388, "8bddb94ef8c604a21cabd80e18cd1795350ab1d98e321f6e0a199dbb9af4e07b")),
     0x53F91B: ("inventory_use", (0x53F8E0, 0x53F927, "3f0d7bbdfe0030d3edab94de84a6a862c7c81c8856c92d17d40684d6cdf52267")),
 }
+# The inventory registrations use 12-byte rows with a handler and optional
+# sound parser. The constructor copies their handlers into the live item.
+OBJECT_PICKUP_DROP_REGISTRATIONS = {
+    "pickup": (0x2C4, ("owner", "item", "report_pickup", "report_equip"), 0x5C97E0, 16, 0x5367A1, (
+        (0x4E36CD, 0x4E36DE, "f7a89f7f40f18e06575353f6270a4bf121a812affbca73df46e5893e77f973f3"),
+        (0x536710, 0x53682E, "dff03077780ba5bfd1280fdd2922ab5c11a4946ef46f3c7c2667ab3fc8002c8d"),
+        (0x5C97E0, 0x5C98AC, "96f49930aab4a2df06c68a59f451fd9f3e87783aea3a12c3f51e31037f7632c0"),
+    )),
+    "drop": (0x2C8, ("owner", "item", "position"), 0x5C9D68, 11, 0x536AB1, (
+        (0x4E36DE, 0x4E36EA, "b638dd20abd445619b51a2090094f72a4b9a4d78b40db4ede21b42526d533def"),
+        (0x536A20, 0x536B3E, "287f8f67e9fc0fdf4538eaecb473c7422e6da8e4bd19d6022b2715102ccc20d9"),
+        (0x5C9D68, 0x5C9DF8, "dee761f78e31822d280803651b5c4fe790c17a99db2110aeb7c08e65f874c046"),
+    )),
+}
+# Call address: (context, optional register load, exact instruction window).
+OBJECT_PICKUP_DROP_DISPATCH_WINDOWS = {
+    "pickup": {
+        0x4EC163: ("quest_ankh_award", None,
+                   (0x4EC159, 0x4EC16C, "2259974d3c5407d729107c16b11b02d3b962b158b71129747ee8eb7180d18072")),
+        0x4F3762: ("inventory_placement", 0x4F374B,
+                   (0x4F374B, 0x4F3777, "923e70130d75a1c9aabd71f5a5e5b4df4c0f44e66974110d1407c48a33df7f96")),
+        0x5102AB: ("single_shop_purchase", 0x51029B,
+                   (0x510292, 0x5102B2, "c58a49613b5bc3e5a8540583abf851310244307595df1c9a1434cd6fe52cc262")),
+        0x5107F7: ("bulk_shop_purchase", 0x5107E7,
+                   (0x5107E7, 0x510808, "c7524da800d4e77e43642167fc195982dc9da754545f141b1e93730890aa871a")),
+    },
+    "drop": {
+        0x4ED804: ("inventory_drop", 0x4ED7DA,
+                   (0x4ED7DA, 0x4ED80B, "f4e7f6ebd5f4d478f9f75faef0b2ce07b878a064f1600ad2c49fd1abf28f8983")),
+    },
+}
 # Each verified routine branches to the end of an unrolled pixel loop minus
 # the byte length of the operations for (clipped row width & 31) pixels.
 # Jump address: (zero-remainder address, bytes per pixel operation).
@@ -2966,7 +2997,7 @@ class EntrySearch:
                         methods[address(site)] = {"interface": interface, "method": method, "vtable_offset": offset}
         return dict(sorted(methods.items()))
 
-    def calls_object_field(self, site, offset, receiver_argument=0):
+    def calls_object_field(self, site, offset, receiver_argument=0, load_site=None):
         if self.indirect.get(site) != "call":
             return False
         for distance in range(1, receiver_argument + 2):
@@ -2978,6 +3009,17 @@ class EntrySearch:
                 return False
         receiver = push.operands[0].reg
         operand = self.instruction(site).operands[0]
+        if load_site is not None:
+            # The caller must also verify the window from the load to the call.
+            if operand.type != X86_OP_REG or load_site >= site or load_site not in self.decoded_instructions:
+                return False
+            load = self.instruction(load_site)
+            if load.mnemonic != "mov":
+                return False
+            destination, source = load.operands
+            if destination.type != X86_OP_REG or destination.reg != operand.reg:
+                return False
+            operand = source
         return (
             operand.type == X86_OP_MEM and operand.size == 4 and operand.mem.disp == offset
             and not operand.mem.index and not operand.mem.segment and operand.mem.base == receiver
@@ -3077,6 +3119,29 @@ class EntrySearch:
         }
         if self.indirect.get(parser_call) == "call":
             report["parameter_parser_call"] = address(parser_call)
+        return report
+
+    def report_object_pickup_drop_dispatches(self):
+        report = {}
+        for kind, (offset, args, table, rows, parser_call, windows) in OBJECT_PICKUP_DROP_REGISTRATIONS.items():
+            if (not self.matches_code_windows(windows) or
+                    any(self.indexed_callback_fields.get(table + field) != (table, 12, rows) for field in (4, 8))):
+                continue
+            registry = list(struct.iter_unpack("<III", self.image.read(table, rows * 12)))
+            entry = {
+                "object_field_offset": offset,
+                "arguments": list(args),
+                "registration_table": address(table),
+                "registered_targets": sorted({address(target) for _, target, _ in registry if target}),
+                "parameter_parsers": sorted({address(parser) for _, _, parser in registry if parser}),
+                "context_by_call": {
+                    address(site): context for site, (context, load, window) in sorted(OBJECT_PICKUP_DROP_DISPATCH_WINDOWS[kind].items())
+                    if self.matches_code_windows((window,)) and self.calls_object_field(site, offset, 1, load_site=load)
+                },
+            }
+            if self.indirect.get(parser_call) == "call":
+                entry["parameter_parser_call"] = address(parser_call)
+            report[kind] = entry
         return report
 
     def report(self):
@@ -3190,6 +3255,7 @@ class EntrySearch:
             "object_collision_death_dispatches": self.report_object_collision_death_dispatches(),
             "object_transfer_dispatches": self.report_object_transfer_dispatches(),
             "object_use_dispatches": self.report_object_use_dispatches(),
+            "object_pickup_drop_dispatches": self.report_object_pickup_drop_dispatches(),
             **{
                 f"{kind}_call_targets": {
                     address(site): [address(target) for target in targets]
@@ -3305,6 +3371,8 @@ def main():
           f"{sum(len(kind['calls']) for kind in report['object_collision_death_dispatches'].values())}")
     print(f"Object transfer dispatches: {len(report['object_transfer_dispatches'].get('context_by_call', ()))}")
     print(f"Object use dispatches: {len(report['object_use_dispatches'].get('context_by_call', ()))}")
+    print(f"Object pickup and drop dispatches: "
+          f"{sum(len(kind['context_by_call']) for kind in report['object_pickup_drop_dispatches'].values())}")
     print(f"Raster calls with verified stack targets: {len(report['raster_stack_call_targets'])}")
     print(f"Important sends with verified stack targets: {len(report['important_send_stack_call_targets'])}")
     print(f"Floor stamp dispatches with verified targets: {len(report['floor_draw_register_call_targets']) + len(report['floor_copy_stack_call_targets'])}")

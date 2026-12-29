@@ -13,6 +13,7 @@ import (
 
 	"github.com/opennox/libs/spell"
 
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -338,6 +339,85 @@ func TestReadObjectTypeRecordUseAttributes(t *testing.T) {
 			}
 			if got := unsafe.Slice((*int32)(typ.UseData.Ptr), len(test.words)); !slices.Equal(got, test.words) {
 				t.Fatalf("USE data = %v, want %v", got, test.words)
+			}
+		})
+	}
+}
+
+func TestReadObjectTypeRecordPickupAndDropAttributes(t *testing.T) {
+	audioPickup, defaultPickup := unsafe.Pointer(new(byte)), unsafe.Pointer(new(byte))
+	audioDrop, defaultDrop := unsafe.Pointer(new(byte)), unsafe.Pointer(new(byte))
+	RegisterObjectPickupC("AudEventPickup", audioPickup)
+	RegisterObjectPickupC("DefaultPickup", defaultPickup)
+	RegisterObjectDropC("AudEventDrop", audioDrop)
+	RegisterObjectDropC("DefaultDrop", defaultDrop)
+	t.Cleanup(func() {
+		delete(pickupFuncs, "AudEventPickup")
+		delete(pickupFuncs, "DefaultPickup")
+		delete(dropFuncs, "AudEventDrop")
+		delete(dropFuncs, "DefaultDrop")
+	})
+
+	for _, test := range []struct {
+		name      string
+		lines     []string
+		pickup    unsafe.Pointer
+		drop      unsafe.Pointer
+		wantSound sound.ID
+	}{
+		{
+			name:   "original whitespace and case insensitive sound names",
+			lines:  []string{"PICKUP = AudEventPickup\t  aPpLePickup\nignored", "DROP = AudEventDrop\r  aPpLePickup\tignored"},
+			pickup: audioPickup, drop: audioDrop, wantSound: sound.SoundApplePickup,
+		},
+		{
+			name: "nonbreaking space stays in handler name",
+			lines: []string{"PICKUP = DefaultPickup", "DROP = DefaultDrop",
+				"PICKUP = AudEventPickup\u00a0ApplePickup", "DROP = AudEventDrop\u00a0ApplePickup"},
+			pickup: defaultPickup, drop: defaultDrop,
+		},
+		{
+			name:   "nonbreaking space stays in sound name",
+			lines:  []string{"PICKUP = AudEventPickup ApplePickup\u00a0ignored", "DROP = AudEventDrop ApplePickup\u00a0ignored"},
+			pickup: audioPickup, drop: audioDrop,
+		},
+		{
+			name:   "vertical tab stays in sound name",
+			lines:  []string{"PICKUP = AudEventPickup \vApplePickup", "DROP = AudEventDrop \vApplePickup"},
+			pickup: audioPickup, drop: audioDrop,
+		},
+		{
+			name:   "no sound argument still installs callback",
+			lines:  []string{"PICKUP = AudEventPickup \t", "DROP = AudEventDrop"},
+			pickup: audioPickup, drop: audioDrop,
+		},
+		{
+			name: "handler name is case sensitive and previous sound row stays",
+			lines: []string{"PICKUP = AudEventPickup ApplePickup", "DROP = AudEventDrop ApplePickup",
+				"PICKUP = defaultpickup", "DROP = defaultdrop"},
+			pickup: audioPickup, drop: audioDrop, wantSound: sound.SoundApplePickup,
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			var definitions serverObjTypes
+			definitions.init(slog.Default())
+			definitions.Free()
+			t.Cleanup(definitions.Free)
+			lines := append([]string{"ArchivePickupDropBinding"}, test.lines...)
+			record := append(objectTypeRecordText(lines...), 0)
+			if err := definitions.ReadObjectTypeRecord(objectTypeRecordFile(t, record)); err != nil {
+				t.Fatal(err)
+			}
+			typ := definitions.ByID("ArchivePickupDropBinding")
+			if typ == nil || typ.Pickup.Ptr != test.pickup || typ.Drop.Ptr != test.drop {
+				t.Fatalf("unexpected PICKUP and DROP bindings: %v", typ)
+			}
+			wantEntry := test.wantSound != sound.SoundNone
+			if got, ok := definitions.pickupSoundTable.first(typ.ind); ok != wantEntry || sound.ID(got) != test.wantSound {
+				t.Errorf("pickup sound = %d/%t, want %d/%t", got, ok, test.wantSound, wantEntry)
+			}
+			if got, ok := definitions.dropSoundTable.first(typ.ind); ok != wantEntry || sound.ID(got) != test.wantSound {
+				t.Errorf("drop sound = %d/%t, want %d/%t", got, ok, test.wantSound, wantEntry)
 			}
 		})
 	}

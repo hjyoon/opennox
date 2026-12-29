@@ -39694,6 +39694,20 @@
       "purpose": "Copies the template fields, initializes collision bounds and prepares the instance-owned callback data before Create. PE32 file offset 0x0E348F."
     },
     {
+      "name": "InstallObjectPickupCallbackFromType_4E36CD",
+      "address": "0x004E36CD",
+      "size": 17,
+      "sha256": "f7a89f7f40f18e06575353f6270a4bf121a812affbca73df46e5893e77f973f3",
+      "purpose": "Copies the type's pickup callback from +0xB8 into Object +0x2C4."
+    },
+    {
+      "name": "InstallObjectDropCallbackFromType_4E36DE",
+      "address": "0x004E36DE",
+      "size": 12,
+      "sha256": "b638dd20abd445619b51a2090094f72a4b9a4d78b40db4ede21b42526d533def",
+      "purpose": "Copies the type's drop callback from +0xA8 into Object +0x2C8."
+    },
+    {
       "name": "InstallObjectUseCallbackFromType_4E3633",
       "address": "0x004E3633",
       "size": 12,
@@ -41894,6 +41908,13 @@
       "purpose": "preserve AnkhCollide's source InitData cache before target guards, five-slot scan, all 64 fixed-width identity records, unsigned strict 240-FPS expiration with ordered reset stores, exact-history duplicate insertion, strict 1500-millisecond feedback throttle, signed extra-life maximum with the gameplay x87 truncation, nil-tolerant award path, callback ordering, live Player and ring-index reloads, and unread collision pointer"
     },
     {
+      "name": "DispatchQuestAnkhAwardPickup_4EC159",
+      "address": "0x004EC159",
+      "size": 19,
+      "sha256": "2259974d3c5407d729107c16b11b02d3b962b158b71129747ee8eb7180d18072",
+      "purpose": "Invokes the newly created reward item's pickup callback with reports 1 and 0 if the item was created."
+    },
+    {
       "name": "nox_xxx_collideAnkhQuest_4EBF40_padding",
       "address": "0x004EC288",
       "size": 8,
@@ -42433,11 +42454,39 @@
       "purpose": "the exact eight NOP alignment bytes separating TreasureDrop from the object drop dispatcher at 004ED790"
     },
     {
-      "name": "nox_xxx_drop_4ED790",
+      "name": "DropInventoryItemWithTypeCallback_4ED790",
       "address": "0x004ED790",
       "size": 123,
       "sha256": "e10b9688323d79f1a247cd93f71467ee21cb5efaa224a37ef4ba37392abf9947",
-      "purpose": "reject a null dropped item, conditionally mark and refresh selected object classes under the exact game-mode gates, then reload and invoke the item's Drop callback or fall back to DefaultDrop while preserving the full callback result"
+      "purpose": "Refreshes eligible dropped items before loading their Drop callback, uses DefaultDrop when the field is empty, and returns the callback result."
+    },
+    {
+      "name": "RefreshMarkedInventoryDropBeforeCallback_4ED79D",
+      "address": "0x004ED79D",
+      "size": 61,
+      "sha256": "e97e06afcb62b0b7db347243f0e0a2598f2e033db83b43a07acff7c49bfd9dcf",
+      "purpose": "Sets the drop marker and refreshes eligible item classes in online non-Quest games before the callback field is read."
+    },
+    {
+      "name": "SelectLiveInventoryDropCallback_4ED7DA",
+      "address": "0x004ED7DA",
+      "size": 10,
+      "sha256": "9664b190ac8674f12142e15148ce8570d2cf3554245ee6a606ad8896279314e8",
+      "purpose": "Loads the dropped item's current callback and dispatches to the default path when that slot is empty."
+    },
+    {
+      "name": "DispatchDefaultInventoryDrop_4ED7E4",
+      "address": "0x004ED7E4",
+      "size": 21,
+      "sha256": "c4e9870a45250852759333a4882cd623dc49d58f9f8dee67fadd8bb7f5c7daf5",
+      "purpose": "Passes the owner, dropped item and position to DefaultDrop and preserves the returned DWORD."
+    },
+    {
+      "name": "DispatchRegisteredInventoryDrop_4ED7F9",
+      "address": "0x004ED7F9",
+      "size": 18,
+      "sha256": "906ce07b7f1ca503c0cbb55c0c509619c3508c80534f57ef6a71af9ebd250aeb",
+      "purpose": "Passes the owner, dropped item and position to the item's callback and preserves the returned DWORD."
     },
     {
       "name": "nox_xxx_drop_4ED790_padding",
@@ -44400,18 +44449,32 @@
       "purpose": "Returns zero for invalid holder, item, carrying capacity, type or object flags before dispatching pickup."
     },
     {
-      "name": "nox_xxx_inventoryServPlace_4F36F0_prefix",
+      "name": "ValidateInventoryPlacementAndSelectPickup_4F36F0",
       "address": "0x004F36F0",
       "size": 130,
       "sha256": "1930bb115f48684ee8d3af39451744728519f3f44db2e8469643bf8bc1558c95",
-      "purpose": "the inventory server placement entry through the byte before its independently sealed default-pickup call, preserving every owner/item/capacity/flag/type/class gate, cached pickup callback selection, arg4-before-arg3 loads, and exact callback result"
+      "purpose": "Checks owner and item eligibility, then selects the item pickup callback or the default, forwarding both report flags."
     },
     {
-      "name": "forwardPickupAndEquipReportFlags_4F3756",
+      "name": "SelectRegisteredInventoryPickup_4F374B",
+      "address": "0x004F374B",
+      "size": 11,
+      "sha256": "acbc4f56372b6e39aa2b41ed74850912cec59009d2b15a2d05b3dd5226a85aca",
+      "purpose": "Chooses between the item's pickup callback and the default handler."
+    },
+    {
+      "name": "DispatchPickupWithOriginalReportFlags_4F3756",
       "address": "0x004F3756",
       "size": 33,
       "sha256": "4bbcafef53a21fb8316693fde3d52a68736d58628b6a2f52122c4c086b9bd912",
-      "purpose": "Loads both report DWORDs from the original stack and forwards owner, item, pickup reporting and equip reporting to the registered or default pickup callback. PE32 file offset 0x0F3756."
+      "purpose": "Forwards the caller-provided pickup and equipment report flags to either the registered handler or DefaultPickup."
+    },
+    {
+      "name": "DispatchDefaultInventoryPickup_4F3766",
+      "address": "0x004F3766",
+      "size": 17,
+      "sha256": "25e9f4ccf72021d12911977a2386bda83eed3e6edbcec512fabf7a7ec5a7527a",
+      "purpose": "Passes the owner, item and both original report flags to DefaultPickup."
     },
     {
       "name": "nox_xxx_pickupDefault_4F31E0_call_4F3772",
@@ -44421,11 +44484,11 @@
       "purpose": "the exact decoded direct rel32 call from inventory server placement's nil-callback path to default pickup"
     },
     {
-      "name": "nox_xxx_inventoryServPlace_4F36F0_suffix",
+      "name": "FinishInventoryPickupAndNotifyScript_4F3777",
       "address": "0x004F3777",
       "size": 87,
       "sha256": "3b46f5681e2f157ea83d26c37e162a59e98d51cdc22dd503eed0a57490fa6625",
-      "purpose": "the inventory server placement suffix after default pickup, preserving cached exact-result gating, live NoCollide clearing and Collide reload, conditional collision refresh, live pickup-script admission, callback argument order, one-shot Func clear, and both epilogues"
+      "purpose": "Returns the pickup result and on success clears the drop mark, refreshes collision, and runs the pending pickup script callback."
     },
     {
       "name": "nox_xxx_inventoryServPlace_4F36F0_padding",
@@ -52078,6 +52141,20 @@
       "purpose": "the source single-item purchase transaction prefix through the byte before its independently sealed inventory-insertion call"
     },
     {
+      "name": "SelectSinglePurchasePickupOrDirectPlacement_510292",
+      "address": "0x00510292",
+      "size": 32,
+      "sha256": "c58a49613b5bc3e5a8540583abf851310244307595df1c9a1434cd6fe52cc262",
+      "purpose": "Uses direct inventory placement for Food and InfoBook or missing pickup callbacks, and calls a registered callback with both reports enabled."
+    },
+    {
+      "name": "DispatchSinglePurchasePickup_5102A5",
+      "address": "0x005102A5",
+      "size": 13,
+      "sha256": "fc3d954962e2a35c07209f06dcee80a34b1f037bf2ad82c12a9caf485aa046a5",
+      "purpose": "Passes the player and purchased item to the pickup handler with reports 1 and 1."
+    },
+    {
       "name": "nox_xxx_inventoryPutImpl_4F3070_call_5102B6",
       "address": "0x005102B6",
       "size": 5,
@@ -52192,11 +52269,18 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting inventory insertion at 004F3070"
     },
     {
-      "name": "deliverBulkShopPurchase_5107E7",
+      "name": "DeliverBulkShopPurchase_5107E7",
       "address": "0x005107E7",
       "size": 33,
       "sha256": "c7524da800d4e77e43642167fc195982dc9da754545f141b1e93730890aa871a",
-      "purpose": "Calls the purchased object's installed pickup handler when present, or inserts the object into the player's inventory."
+      "purpose": "Calls the purchased object's pickup callback with both reports enabled or directly inserts the object if no callback is set."
+    },
+    {
+      "name": "DispatchBulkPurchasePickup_5107F3",
+      "address": "0x005107F3",
+      "size": 11,
+      "sha256": "b28ac5377d144dd6225c76b600edffd7956b2b107457490a0190fb294664dfbf",
+      "purpose": "Passes the player and purchased item to the pickup handler with reports 1 and 1."
     },
     {
       "name": "quoteShopRepair_5108D0",
@@ -61844,18 +61928,53 @@
       "purpose": "Selects the update callback, allocates its associated data and invokes its parser. PE32 file offset 0x136620."
     },
     {
-      "name": "parsePickup_536710",
+      "name": "ParseObjectPickupCallback_536710",
       "address": "0x00536710",
       "size": 160,
       "sha256": "012118c79a3bb5634dcec2bb1a46a0fd9024f4e4faef84342bc283a8cfbb7d51",
-      "purpose": "Selects the pickup callback and invokes any associated parser. PE32 file offset 0x136710."
+      "purpose": "Selects the case-sensitive PICKUP handler, invokes its parameter parser with the type, and returns success for unknown names."
     },
     {
-      "name": "nox_objectPickupAudEventParse_5367B0",
+      "name": "ReadPickupHandlerToken_536718",
+      "address": "0x00536718",
+      "size": 11,
+      "sha256": "90c996366b2486df818f2d25a379c8c33a57115ff939a6a9a13d3dfb635c391c",
+      "purpose": "Reads the case-sensitive pickup handler name using space, tab, LF and CR delimiters."
+    },
+    {
+      "name": "FindPickupHandlerRegistration_536723",
+      "address": "0x00536723",
+      "size": 78,
+      "sha256": "fccdcb6d4f5d010f5df3f5cfc8607cc3c6239f99c768818cebfba05641c0e8a7",
+      "purpose": "Searches the 12-byte pickup registration rows for the name until the terminating zero row."
+    },
+    {
+      "name": "InstallTypePickupHandler_536786",
+      "address": "0x00536786",
+      "size": 26,
+      "sha256": "286cfd57187975cdb5bd0b3459da342a206659ac397eca77c6767ea2a8dad0eb",
+      "purpose": "Stores the registered pickup callback and checks whether the row has an audio parameter parser."
+    },
+    {
+      "name": "ParseRegisteredPickupSoundParameter_5367A0",
+      "address": "0x005367A0",
+      "size": 12,
+      "sha256": "fde8688689371176bc760735f58de126453e908ddf16df0dc539935b8fae1591",
+      "purpose": "Passes the type to the pickup parameter parser and returns success regardless of the parser's return value."
+    },
+    {
+      "name": "RegisterObjectPickupSound_5367B0",
       "address": "0x005367B0",
       "size": 126,
       "sha256": "578dc1d8af4ea69ec1e9c7cc07ff61830b74a09e3a83c7205f64ecf8d1d48d26",
-      "purpose": "lazily initialize 51 type/sound rows to the 0xffff sentinel, append at the first sentinel while limiting live rows to 50, resolve one whitespace-delimited sound name, and publish sound before type so duplicates retain first-match lookup order"
+      "purpose": "Reads the next ASCII whitespace-delimited token and registers the recognized pickup sound against the object type."
+    },
+    {
+      "name": "ResolveAndPublishTypePickupSound_5367F8",
+      "address": "0x005367F8",
+      "size": 54,
+      "sha256": "85192339d21a33fc3e844bb3dcae0c7c1a0fbf592c4c8eb81ca1d4ebbbfe5369",
+      "purpose": "Reads the next token, resolves its sound ID, and stores the sound and type together when the ID is nonzero."
     },
     {
       "name": "nox_objectPickupAudEventParse_5367B0_padding",
@@ -61935,18 +62054,53 @@
       "purpose": "Stores the init callback and bypasses allocation and the data parser when its size is zero. PE32 file offset 0x136930."
     },
     {
-      "name": "parseDrop_536A20",
+      "name": "ParseObjectDropCallback_536A20",
       "address": "0x00536A20",
       "size": 160,
       "sha256": "4c8c13bcbff8dc983d07495d4786b8393604459374a9519057ff048043addc51",
-      "purpose": "Selects the drop callback and invokes any associated parser. PE32 file offset 0x136A20."
+      "purpose": "Selects the case-sensitive DROP handler, invokes its parameter parser with the type, and returns success for unknown names."
     },
     {
-      "name": "nox_objectDropAudEventParse_536AC0",
+      "name": "ReadDropHandlerToken_536A28",
+      "address": "0x00536A28",
+      "size": 11,
+      "sha256": "481f6775f7e0b8527fb3b338db25ac352e451ac14c398c1a53c1fdb4597453b0",
+      "purpose": "Reads the case-sensitive drop handler name using space, tab, LF and CR delimiters."
+    },
+    {
+      "name": "FindDropHandlerRegistration_536A33",
+      "address": "0x00536A33",
+      "size": 78,
+      "sha256": "e84a21316841f75f89f1d2ef205974a65c9bd10d67785c08fdc71c13f4671fc5",
+      "purpose": "Searches the 12-byte drop registration rows for the name until the terminating zero row."
+    },
+    {
+      "name": "InstallTypeDropHandler_536A96",
+      "address": "0x00536A96",
+      "size": 26,
+      "sha256": "86756551f7dd87a1d5ead9e7448d387c89f3ba3aee0feef86face064dec454b8",
+      "purpose": "Stores the registered drop callback and checks whether the row has an audio parameter parser."
+    },
+    {
+      "name": "ParseRegisteredDropSoundParameter_536AB0",
+      "address": "0x00536AB0",
+      "size": 12,
+      "sha256": "fde8688689371176bc760735f58de126453e908ddf16df0dc539935b8fae1591",
+      "purpose": "Passes the type to the drop parameter parser and returns success regardless of the parser's return value."
+    },
+    {
+      "name": "RegisterObjectDropSound_536AC0",
       "address": "0x00536AC0",
       "size": 126,
       "sha256": "d8c769589af49a19efd67dc4ccf33f5f579e84db6e03903e604ce825ae4c92b1",
-      "purpose": "lazily initialize 51 type/sound rows to the 0xffff sentinel, append at the first sentinel while limiting live rows to 50, resolve one whitespace-delimited sound name, and publish sound before type so duplicates retain first-match lookup order"
+      "purpose": "Reads the next ASCII whitespace-delimited token and registers the recognized drop sound against the object type."
+    },
+    {
+      "name": "ResolveAndPublishTypeDropSound_536B08",
+      "address": "0x00536B08",
+      "size": 54,
+      "sha256": "1a4a50a73574df3d3bae8177d20f3e9508a5240a2405232ee1e6c6c27a9052f6",
+      "purpose": "Reads the next token, resolves its sound ID, and stores the sound and type together when the ID is nonzero."
     },
     {
       "name": "nox_objectDropAudEventParse_536AC0_padding",

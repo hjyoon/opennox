@@ -61,6 +61,7 @@ steps:
   - action: spawn-ground-item
     item: Diamond
     expect-handler: AudEventPickup
+    drop-handler: AudEventDrop
     x: 40
     y: 0
     name: spawn a stock AudEventPickup diamond beside the player

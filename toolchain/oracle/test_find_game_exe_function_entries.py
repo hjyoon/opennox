@@ -2535,6 +2535,52 @@ class ObjectUseDispatchTest(unittest.TestCase):
                 self.assertEqual(report["context_by_call"], {fmt(call): "inventory_use"} if recognized else {})
 
 
+class ObjectPickupDropDispatchTest(unittest.TestCase):
+    def test_register_call_requires_the_item_field_and_verified_window(self):
+        start, table = 0x402000, 0x5C2000
+        dispatch = bytes.fromhex("8B 86 C4 02 00 00 6A 01 6A 01 56 57 FF D0")
+        call, parser_call = start + 12, start + len(dispatch)
+        parser_target = parser_call + 2
+        data = struct.pack("<III", table + 24, start, parser_target) + bytes(12)
+        data_hash = hashlib.sha256(data).hexdigest()
+        table_proof = (table, table + len(data), data_hash)
+        arguments = ("owner", "item", "report_pickup", "report_equip")
+        registration = {"pickup": (0x2C4, arguments, table, 1, parser_call, (table_proof,))}
+        definitions = finder["EntrySearch"].report_object_pickup_drop_dispatches.__globals__
+        fmt = finder["address"]
+        cases = (
+            ("item pickup field", dispatch, dispatch, True),
+            ("owner pickup field", b"\x8b\x87" + dispatch[2:], None, False),
+            ("item drop field", dispatch[:2] + b"\xc8" + dispatch[3:], None, False),
+            ("unrelated call register", dispatch[:-1] + b"\xd1", None, False),
+            ("mismatched instruction window", dispatch[:11] + b"\x53" + dispatch[12:], dispatch, False),
+        )
+        for name, body, original, recognized in cases:
+            with self.subTest(name=name):
+                code = body + bytes.fromhex("FF D3 C3")
+                image = CodeImage(start, code)
+                names = data + b"PickupFixture\0"
+                image.sections.append(finder["Section"](".rdata", table, len(names), len(image.data), False, len(names)))
+                image.data += names
+                manifest = {
+                    "functions": [{"name": "fixture", "address": fmt(start), "size": len(code),
+                                   "sha256": hashlib.sha256(code).hexdigest()}],
+                    "data": [{"name": "pickup table", "address": fmt(table), "size": len(data),
+                              "sha256": data_hash, "callback_table_stride": 12, "callback_table_offsets": [4, 8]}],
+                }
+                window = (start, parser_call, hashlib.sha256(original or body).hexdigest())
+                with patch.dict(definitions, {
+                    "OBJECT_PICKUP_DROP_REGISTRATIONS": registration,
+                    "OBJECT_PICKUP_DROP_DISPATCH_WINDOWS": {"pickup": {call: ("inventory_placement", start, window)}},
+                }):
+                    report = finder["EntrySearch"](image, manifest).report()["object_pickup_drop_dispatches"]["pickup"]
+                self.assertEqual(report["registered_targets"], [fmt(start)])
+                self.assertEqual(report["parameter_parsers"], [fmt(parser_target)])
+                self.assertEqual(report["parameter_parser_call"], fmt(parser_call))
+                expected = {fmt(call): "inventory_placement"} if recognized else {}
+                self.assertEqual(report["context_by_call"], expected)
+
+
 class WestwoodEventSinkTableTest(unittest.TestCase):
     start = 0x402000
     table = 0x584000

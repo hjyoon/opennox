@@ -606,10 +606,10 @@ func (typ *ObjectType) applyObjectTypeDefinition(thg *things.Thing) error {
 	if err := typ.parseDeathCallback_536B80(thg.OnDie); err != nil {
 		return err
 	}
-	if err := typ.parseDrop_536A20(thg.OnDrop); err != nil {
+	if err := typ.parseDropCallback_536A20(thg.OnDrop); err != nil {
 		return err
 	}
-	if err := typ.parsePickup_536710(thg.OnPickup); err != nil {
+	if err := typ.parsePickupCallback_536710(thg.OnPickup); err != nil {
 		return err
 	}
 	if thg.OnXfer != nil {
@@ -1396,14 +1396,14 @@ func (t *ObjectType) parseDeathCallback_536B80(d *things.ProcFunc) error {
 	return nil
 }
 
-func (t *ObjectType) parseDrop_536A20(d *things.ProcFunc) error {
+func (t *ObjectType) parseDropCallback_536A20(d *things.ProcFunc) error {
 	if d == nil {
 		return nil
 	}
 	fnc, ok := dropFuncs[d.Name]
 	if !ok {
 		logUnknownHandler(d.Name)
-		// TODO: add "unknown" drop as a nop types
+		// 00536A94 returns success with the previous callback.
 		return nil
 	}
 	t.Drop.Ptr = fnc
@@ -1420,14 +1420,14 @@ func (s *Server) DropSound(ind uint16) sound.ID {
 	return sound.ID(v)
 }
 
-func (t *ObjectType) parsePickup_536710(d *things.ProcFunc) error {
+func (t *ObjectType) parsePickupCallback_536710(d *things.ProcFunc) error {
 	if d == nil {
 		return nil
 	}
 	fnc, ok := pickupFuncs[d.Name]
 	if !ok {
 		logUnknownHandler(d.Name)
-		// TODO: add "unknown" pickup as a nop types
+		// 00536784 returns success with the previous callback.
 		return nil
 	}
 	t.Pickup.Ptr = fnc

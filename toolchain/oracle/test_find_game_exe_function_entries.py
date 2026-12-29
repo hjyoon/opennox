@@ -2152,42 +2152,65 @@ class VQACallbackTest(unittest.TestCase):
 
     def test_movie_stream_route_requires_zero_fill_and_only_the_reviewed_option_references(self):
         slot = finder["VQA_PLAYBACK_OPTIONS"]
+        frame_mode = finder["VQA_MOVIE_FRAME_CACHE_MODE"]
         setter = 0x556280
+        fill_frame = 0x55CB20
+        base = 0x555C80
         stream_call = finder["VQA_MOVIE_STREAM_CALLS"][0]
+        frame_call = finder["VQA_MOVIE_FRAME_STREAM_CALLS"][0]
+        cache_call = finder["VQA_MOVIE_CACHE_ONLY_INPUT_CALLS"][0]
         stream_install = finder["VQA_MOVIE_STREAM_INSTALL"]
         installer_call = 0x5554AE
-        option_ref = struct.pack("<I", slot)
-        code = bytearray(b"\x90" * 0x40)
-        for reference in finder["VQA_PLAYBACK_OPTIONS_REFERENCES"]:
-            offset = reference - setter
-            code[offset:offset + 4] = option_ref
-        windows = {setter: (setter + len(code), hashlib.sha256(code).hexdigest())}
+        code = bytearray(b"\x90" * (setter + 0x40 - base))
+        for value, references in (
+            (slot, finder["VQA_PLAYBACK_OPTIONS_REFERENCES"]),
+            (frame_mode, finder["VQA_MOVIE_FRAME_CACHE_MODE_REFERENCES"]),
+        ):
+            for reference in references:
+                struct.pack_into("<I", code, reference - base, value)
+        windows = {base: (base + len(code), hashlib.sha256(code).hexdigest())}
         callers = {setter: (installer_call,)}
+        fill_call = 0x55B01D
+        frame_callers = {fill_frame: (fill_call,)}
 
-        for case in ("stock", "initialized option", "extra reference", "extra setter caller"):
+        cases = ("stock", "initialized option", "extra option reference", "extra setter caller",
+                 "initialized frame mode", "extra frame mode reference", "extra frame caller")
+        for case in cases:
             with self.subTest(case=case):
-                image = CodeImage(setter - 1, b"\xc3" + bytes(code))
-                raw_storage = bytes.fromhex("01 00 00 00") if case == "initialized option" else b""
-                image.sections.append(finder["Section"](
-                    ".data", slot, len(raw_storage), len(image.data), False, 4, True,
-                ))
-                image.data += raw_storage
-                if case == "extra reference":
+                image = CodeImage(base, bytes(code))
+                for address, initialized in ((frame_mode, "initialized frame mode"), (slot, "initialized option")):
+                    raw_storage = struct.pack("<I", 1) if case == initialized else b""
+                    image.sections.append(finder["Section"](
+                        ".data", address, len(raw_storage), len(image.data), False, 4, True,
+                    ))
+                    image.data += raw_storage
+                if case in ("extra option reference", "extra frame mode reference"):
                     image.sections.append(finder["Section"](".rdata", 0x580000, 4, len(image.data), False, 4))
-                    image.data += option_ref
+                    image.data += struct.pack("<I", slot if case == "extra option reference" else frame_mode)
 
                 search = finder["EntrySearch"](image, {"data": [], "functions": []})
                 search.entries[setter]["direct_calls"].add(installer_call)
+                search.entries[fill_frame]["direct_calls"].add(fill_call)
                 if case == "extra setter caller":
                     search.entries[setter]["direct_calls"].add(installer_call + 5)
+                if case == "extra frame caller":
+                    search.entries[fill_frame]["direct_calls"].add(fill_call + 5)
                 search.decoded_instructions[setter] = 1
-                search.indirect[stream_call] = "call"
+                search.indirect.update(dict.fromkeys((stream_call, frame_call, cache_call), "call"))
                 search.vqa_callback_installations["vqa_movie_callbacks"][stream_install] = (0x40, setter)
                 with patch.dict(finder["VQA_MOVIE_STREAM_CALLERS"], callers, clear=True), \
-                        patch.dict(finder["VQA_MOVIE_STREAM_WINDOWS"], windows, clear=True):
-                    dispatch = search.report_vqa_movie_stream_dispatches()
-                expected = {finder["address"](stream_call): finder["address"](setter)} if case == "stock" else {}
+                        patch.dict(finder["VQA_MOVIE_STREAM_WINDOWS"], windows, clear=True), \
+                        patch.dict(finder["VQA_MOVIE_FRAME_STREAM_CALLERS"], frame_callers, clear=True), \
+                        patch.dict(finder["VQA_MOVIE_FRAME_STREAM_WINDOWS"], windows, clear=True):
+                    dispatch, inactive = search.report_vqa_movie_input_dispatches()
+                calls = ()
+                if case == "stock":
+                    calls = (stream_call, frame_call)
+                elif case in ("initialized frame mode", "extra frame mode reference", "extra frame caller"):
+                    calls = (stream_call, cache_call)
+                expected = {finder["address"](site): finder["address"](setter) for site in calls}
                 self.assertEqual(dispatch, expected)
+                self.assertEqual(inactive, [finder["address"](cache_call)] if case == "stock" else [])
 
     def test_audio_buffer_dispatch_requires_the_reviewed_descriptor_slot_write(self):
         base, slot = 0x0055A200, 0x83A9A0

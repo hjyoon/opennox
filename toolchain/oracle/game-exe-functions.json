@@ -65727,6 +65727,13 @@
       "purpose": "Starts with clear movie flags and sets the whole-file cache bit if playback option zero is enabled."
     },
     {
+      "name": "selectVQAFrameCacheFlagsFromMovieMode_555C81",
+      "address": "0x00555C81",
+      "size": 24,
+      "sha256": "9dd65147a0615ab1da4ab94e32f8c8d564056883fa807f7b4e77fa79527f3a42",
+      "purpose": "Enables frame caching for movie mode one and sets the indexed buffer flag when the separate cache setting is nonzero."
+    },
+    {
       "name": "initializeVQAMovieWithGameSurfaceCallbacks_555CD1",
       "address": "0x00555CD1",
       "size": 31,
@@ -72737,6 +72744,13 @@
       "direct_call_site": "0x00555CEB"
     },
     {
+      "name": "applyVQAMovieFrameCacheFlagsToDecoderSettings_557D3C",
+      "address": "0x00557D3C",
+      "size": 60,
+      "sha256": "e86764afbd47144c3c0bed6adcb73e01d3a16a85bb0825913dcd9591f98546e7",
+      "purpose": "Transfers the movie cache flags to the decoder settings, clearing the frame cache option when that movie flag is absent."
+    },
+    {
       "name": "installVQAMovieStreamOrWholeFileCacheInput_557E20",
       "address": "0x00557E20",
       "size": 30,
@@ -74070,6 +74084,13 @@
       "direct_call_site": "0x005581D9"
     },
     {
+      "name": "allocateVQAIndexedFrameCacheWhenEnabled_55ACA7",
+      "address": "0x0055ACA7",
+      "size": 247,
+      "sha256": "35f29c49622af7314a1b0bc4cfed7e47d77a10abb3bbbabd2127a2043e67134b",
+      "purpose": "Checks the cache options and index, chooses a buffer size and allocates the optional decoder frame cache."
+    },
+    {
       "name": "configureVQAMovieAudioClockWithoutDevice_55AC93",
       "address": "0x0055AC93",
       "size": 20,
@@ -75275,6 +75296,20 @@
       "sha256": "76c248636095062d5ec509093fdd3d8f63b0f313630e2057804bf2aa46ca9385",
       "purpose": "Uses the VQA frame index and file callback to load data into the next decoder frame buffer.",
       "direct_call_site": "0x0055B01D"
+    },
+    {
+      "name": "skipVQACacheReadWhenFrameCacheDisabled_55CB41",
+      "address": "0x0055CB41",
+      "size": 25,
+      "sha256": "3c6735f918d025edb82e091e02a73ed38e7fadb460917602d5e66d78213ac407",
+      "purpose": "Starts a frame without a temporary input replacement and bypasses frame cache reads when the decoder cache option is disabled."
+    },
+    {
+      "name": "seekVQASourceBeforeExtendingFrameCache_55CCF4",
+      "address": "0x0055CCF4",
+      "size": 21,
+      "sha256": "389baf845577fbf91009b49b69ff06eaea83e0c487f2595c2251a1d5d52c9250",
+      "purpose": "Seeks to the next source frame when extending the cache from a stream rather than reading within the current frame cache."
     },
     {
       "name": "installVQAFrameCacheInput_55CD4B",

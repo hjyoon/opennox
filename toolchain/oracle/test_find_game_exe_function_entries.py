@@ -3089,6 +3089,39 @@ class WestwoodEventSinkTableTest(unittest.TestCase):
                 self.assertEqual(report["unresolved_indirect_sites"], {site: "call"})
 
 
+class ForwardedCallbackDispatchTest(unittest.TestCase):
+    def test_callback_argument_must_match_the_decoded_frame_slot(self):
+        base = 0x402000
+        fmt = finder["address"]
+        cases = (
+            ("55 8b ec ff 55 14 5d c3", 3, None, "ebp", 4, 3, True),
+            ("55 8b ec ff 55 10 5d c3", 3, None, "ebp", 4, 3, False),
+            ("53 8b 5c 24 0c ff d3 5b c3", 5, 1, "esp", 4, 1, True),
+            ("53 8b 5c 24 10 ff d3 5b c3", 5, 1, "esp", 4, 1, False),
+        )
+        for code, call, load, register, depth, argument, expected in cases:
+            with self.subTest(code=code, argument=argument):
+                code = bytes.fromhex(code)
+                window = (base, base + len(code), hashlib.sha256(code).hexdigest())
+                manifest = {"data": [], "functions": [{
+                    "name": "callback_caller", "address": fmt(base), "size": len(code), "sha256": window[2],
+                }]}
+                search = finder["EntrySearch"](CodeImage(base, code), manifest)
+                frame = finder["X86_REG_" + register.upper()]
+                site = base + call
+                load = base + load if load is not None else None
+                with patch.dict(search.report.__globals__, {
+                    "FORWARDED_CALLBACK_WINDOWS": {window: ((site, load, frame, depth, argument, "callback"),)},
+                }):
+                    report = search.report()
+                self.assertEqual(report["forwarded_callback_dispatches"], {fmt(site): {
+                    "callback": "callback", "caller": fmt(base), "callback_argument": argument,
+                    "callback_load": fmt(load if load is not None else site),
+                    "frame_register": register, "frame_offset": depth + 4 * (argument + 1),
+                }} if expected else {})
+                self.assertEqual(fmt(site) in report["unresolved_indirect_contexts"], expected)
+
+
 class ModifierDispatchTest(unittest.TestCase):
     def test_parameter_parser_uses_the_parser_column_of_a_verified_registration(self):
         base, table = 0x402000, 0x404000

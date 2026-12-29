@@ -1217,6 +1217,40 @@ PARTICLE_CALLBACK_WINDOWS = {
         (0x4B015D, None, 0x84, None, "expire_default_particle"),
     ),
 }
+# Frame depth is the distance from the source register to the return address.
+# For a register call, it applies at the target load, before forwarding values.
+FORWARDED_CALLBACK_WINDOWS = {
+    (0x420A60, 0x420A8F, "8bbb0274e5d23024e5cc0855d0c32d0c7096d0fa661a538f3bb0fd14d3bae2ab"): (
+        (0x420A7C, 0x420A71, X86_REG_ESP, 12, 1, "pending_packet_visitor"),
+    ),
+    (0x420B70, 0x420BB3, "ee8e5cf877c0d53fb849d084fb170cce14936cc4636654be901aae016ee8560b"): (
+        (0x420B8D, 0x420B71, X86_REG_ESP, 4, 2, "pending_packet_predicate"),
+    ),
+    (0x426600, 0x426641, "bf0d6e2f9967118078408fa3c84b5a32580d938839d6da193a4118e1a3a5aece"): (
+        (0x42662A, 0x426605, X86_REG_ESP, 4, 1, "balance_entry_visitor"),
+    ),
+    (0x49AB00, 0x49ABE4, "ddd75fe18e6b7fe6ee9e099e5ca07ca739cdfb2bfdf815eb562fd3da992b92ff"): (
+        (0x49ABB9, None, X86_REG_ESP, 40, 1, "drawable_rectangle_visitor"),
+    ),
+    (0x4AF690, 0x4AF85E, "1a99e4c8c33485769f75ead5976bd8134f21858dc54208bdeba90ebd73b81138"): (
+        (0x4AF7C0, 0x4AF766, X86_REG_ESP, 48, 1, "indexed_sprite_pixel_visitor"),
+        (0x4AF7FE, 0x4AF766, X86_REG_ESP, 48, 1, "word_sprite_pixel_visitor"),
+    ),
+    (0x4BEDE0, 0x4BEFF7, "60f0f8453d2aa1d2699b2b13f776cd4c10e3fb7125c1bb42bebf0383e91e6fd4"): (
+        (0x4BEFCB, 0x4BEED6, X86_REG_ESP, 80, 6, "plasma_segment_visitor"),
+    ),
+    (0x56624F, 0x56641D, "4877db96dc3695decb9416d6414e8c63fd81de6b412f459a13e4ed5113790bf9"): (
+        (0x5662F4, None, X86_REG_EBP, 4, 3, "sort_lower_partition_compare"),
+        (0x566306, None, X86_REG_EBP, 4, 3, "sort_upper_partition_compare"),
+    ),
+    (0x5663A3, 0x5663F1, "e9602fb435ba6e492a49997a9809e95763bc31dcb8f36acdd7a1bdd6620b72de"): (
+        (0x5663C7, None, X86_REG_EBP, 4, 3, "sort_small_partition_compare"),
+    ),
+    (0x56641D, 0x5664A9, "c38e4f763ca04033cae65eb55f9ef305c9c7af1cec7e720f6bfdcffaa62a5ff7"): (
+        (0x56645A, None, X86_REG_EBP, 4, 4, "binary_search_middle_compare"),
+        (0x566499, None, X86_REG_EBP, 4, 4, "binary_search_final_compare"),
+    ),
+}
 # Each reviewed iterator records its callback argument and the loads that carry it
 # to a two-argument call. Stack depths exclude the caller's return address.
 VISITOR_ARGUMENT_DISPATCHES = {
@@ -4309,6 +4343,22 @@ class EntrySearch:
                     dispatches[address(site)] = {"callback": role, "callback_field_offset": field}
         return dict(sorted(dispatches.items()))
 
+    def report_forwarded_callback_dispatches(self):
+        dispatches = {}
+        for window, sites in FORWARDED_CALLBACK_WINDOWS.items():
+            if not self.matches_code_windows((window,)):
+                continue
+            for site, load, frame, depth, argument, role in sites:
+                source = self.indirect_call_source(site, load)
+                offset = depth + 4 * (argument + 1)
+                if source is not None and is_base_relative_word(source, frame, offset):
+                    dispatches[address(site)] = {
+                        "callback": role, "caller": address(window[0]), "callback_argument": argument,
+                        "callback_load": address(load if load is not None else site),
+                        "frame_register": self.instruction(site).reg_name(frame), "frame_offset": offset,
+                    }
+        return dict(sorted(dispatches.items()))
+
     def report_quest_preview_draw_dispatches(self):
         if not self.matches_code_windows(QUEST_PREVIEW_WINDOWS):
             return {}
@@ -4516,6 +4566,7 @@ class EntrySearch:
             "drawable_render_dispatches": self.report_drawable_render_dispatches(),
             "drawable_update_dispatches": self.report_drawable_update_dispatches(),
             "particle_callback_dispatches": self.report_particle_callback_dispatches(),
+            "forwarded_callback_dispatches": self.report_forwarded_callback_dispatches(),
             "quest_preview_draw_dispatches": self.report_quest_preview_draw_dispatches(),
             "stock_object_parameter_parser_targets": dict(sorted(stock_object_parameter_parser_targets.items())),
             **{
@@ -4556,6 +4607,7 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
         "menu_animation_dispatches", "window_and_dialog_callbacks",
         "modifier_parser_dispatches", "modifier_effect_dispatches",
         "drawable_render_dispatches", "drawable_update_dispatches", "particle_callback_dispatches",
+        "forwarded_callback_dispatches",
         *(f"{kind}_call_targets" for kind in reviewed_call_targets),
     )
     for key in site_maps:

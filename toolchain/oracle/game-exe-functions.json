@@ -4417,6 +4417,13 @@
       "direct_call_site": "0x0040F10E"
     },
     {
+      "name": "VisitPendingPacket_420A7C",
+      "address": "0x00420A7C",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Calls the caller's visitor with the queued packet and context after caching the next node. A nonzero result ends the visit."
+    },
+    {
       "name": "removeFirstPendingPacket_420A90",
       "address": "0x00420A90",
       "size": 110,
@@ -4437,6 +4444,13 @@
       "size": 67,
       "sha256": "ee8e5cf877c0d53fb849d084fb170cce14936cc4636654be901aae016ee8560b",
       "purpose": "Return the first pending packet whose callback result equals one along with its length."
+    },
+    {
+      "name": "TestPendingPacketPredicate_420B8D",
+      "address": "0x00420B8D",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Passes the queued packet and context to the caller's predicate. A result of exactly one selects the packet."
     },
     {
       "name": "PendingPacketCount_420BC0",
@@ -22793,6 +22807,20 @@
       "direct_call_site": "0x004AEEC1"
     },
     {
+      "name": "VisitSampledIndexedSpritePixel_4AF7C0",
+      "address": "0x004AF7C0",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Calls the pixel sampling visitor for a selected pixel in a byte-wide sprite run."
+    },
+    {
+      "name": "VisitSampledWordSpritePixel_4AF7FE",
+      "address": "0x004AF7FE",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Calls the same pixel sampling visitor for a selected pixel in a word-wide sprite run."
+    },
+    {
       "name": "SetParticleSourceImagePosition_4AF890",
       "address": "0x004AF890",
       "size": 46,
@@ -29708,6 +29736,13 @@
       "purpose": "Derive inclusive signed cell bounds, clip to grid edges, visit row then column then list order, and follow the live next pointer after each visitor call. PE32 file offset 0x09AB00."
     },
     {
+      "name": "VisitDrawableInSpatialCell_49ABB9",
+      "address": "0x0049ABB9",
+      "size": 4,
+      "sha256": "5c2b7206a2849c4737619d123a747553aa72e3360a40bb55d6edcf49fc3929b0",
+      "purpose": "Calls the rectangle visitor from the caller's stack with the drawable and context, then reads the drawable's live spatial link."
+    },
+    {
       "name": "findNearestVisibleDrawable_49ABF0",
       "address": "0x0049ABF0",
       "size": 294,
@@ -33251,6 +33286,13 @@
       "sha256": "60f0f8453d2aa1d2699b2b13f776cd4c10e3fb7125c1bb42bebf0383e91e6fd4",
       "purpose": "Samples the fixed-point curve controls into the point list for the plasma renderer.",
       "direct_call_site": "0x0045D6D5"
+    },
+    {
+      "name": "EmitSampledPlasmaSegment_4BEFCB",
+      "address": "0x004BEFCB",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Calls the caller's segment visitor with the preceding point, sampled point and context."
     },
     {
       "name": "seedCRTRandom_4BF000",
@@ -69561,6 +69603,13 @@
       "direct_call_site": "0x005662A5"
     },
     {
+      "name": "CompareSmallPartitionRecordToMaximum_5663C7",
+      "address": "0x005663C7",
+      "size": 3,
+      "sha256": "be3b7b85367bd862fab38e497270c556c57365ed23b391505336ff127f56edec",
+      "purpose": "Compares two records when selecting the maximum in a short partition."
+    },
+    {
       "name": "SwapSortRecords_5663F1",
       "address": "0x005663F1",
       "size": 44,
@@ -72662,11 +72711,39 @@
       "purpose": "Sorts fixed-width rows, including the partition threshold, short sort and swap ordering for equal records. PE32 file offset 0x16624F."
     },
     {
+      "name": "CompareLowerPartitionRecordToPivot_5662F4",
+      "address": "0x005662F4",
+      "size": 3,
+      "sha256": "be3b7b85367bd862fab38e497270c556c57365ed23b391505336ff127f56edec",
+      "purpose": "Compares the candidate from the lower partition against the pivot with the caller's sort comparator."
+    },
+    {
+      "name": "CompareUpperPartitionRecordToPivot_566306",
+      "address": "0x00566306",
+      "size": 3,
+      "sha256": "be3b7b85367bd862fab38e497270c556c57365ed23b391505336ff127f56edec",
+      "purpose": "Compares the candidate from the upper partition against the pivot with the caller's sort comparator."
+    },
+    {
       "name": "BinarySearchSortedRecords_56641D",
       "address": "0x0056641D",
       "size": 140,
       "sha256": "c38e4f763ca04033cae65eb55f9ef305c9c7af1cec7e720f6bfdcffaa62a5ff7",
       "purpose": "Searches fixed-width records with the supplied comparison callback, starting at the lower midpoint for an even count."
+    },
+    {
+      "name": "CompareBinarySearchKeyToMiddle_56645A",
+      "address": "0x0056645A",
+      "size": 3,
+      "sha256": "4d49a41d05ca1d8347a07639d5979fce420117b6bb642560ed56e4fe66103b0f",
+      "purpose": "Compares the key against the selected middle record to choose the next search interval."
+    },
+    {
+      "name": "CompareBinarySearchKeyToFinalRecord_566499",
+      "address": "0x00566499",
+      "size": 3,
+      "sha256": "4d49a41d05ca1d8347a07639d5979fce420117b6bb642560ed56e4fe66103b0f",
+      "purpose": "Compares the key against the remaining record to decide whether the search succeeded."
     },
     {
       "name": "original_complete_player_stat_wcslen_56688d",
@@ -77394,6 +77471,13 @@
       "sha256": "bf0d6e2f9967118078408fa3c84b5a32580d938839d6da193a4118e1a3a5aece",
       "purpose": "Visits the loaded balance sections and passes each entry's name and value to the supplied callback.",
       "direct_call_site": "0x00419DBF"
+    },
+    {
+      "name": "VisitGameBalanceEntry_42662A",
+      "address": "0x0042662A",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Passes the current balance entry's two words to the caller's visitor and reloads the category count afterwards."
     },
     {
       "name": "readBackBufferDimensionsAndDepth_430BB0",

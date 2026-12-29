@@ -3146,6 +3146,28 @@ class CRTRuntimeDispatchTest(unittest.TestCase):
                 }} if expected else {})
                 self.assertEqual(fmt(site) in report["unresolved_indirect_contexts"], expected)
 
+    def test_scope_dispatch_requires_the_verified_table_field(self):
+        base = 0x402000
+        fmt = finder["address"]
+        for field, authentic, expected in ((4, True, True), (8, True, False), (4, False, False)):
+            with self.subTest(field=field, authentic=authentic):
+                code = b"\xff\x54\xb3" + bytes([field]) + b"\xc3"  # call [ebx + esi*4 + field]; ret
+                digest = hashlib.sha256(code).hexdigest()
+                manifest = {"data": [], "functions": [{
+                    "name": "seh_scope_dispatch", "address": fmt(base), "size": len(code), "sha256": digest,
+                }]}
+                search = finder["EntrySearch"](CodeImage(base, code), manifest)
+                window = (base, base + len(code), digest if authentic else "0" * 64)
+                with patch.dict(search.report.__globals__, {"CRT_SEH3_SCOPE_DISPATCHES": {window: (
+                    (base, finder["X86_REG_EBX"], finder["X86_REG_ESI"], 4, "evaluate_scope_filter"),
+                )}}):
+                    report = search.report()
+                self.assertEqual(report["crt_runtime_dispatches"].get(fmt(base)), {
+                    "callback": "evaluate_scope_filter", "scope_table_offset": 8, "scope_index_offset": 12,
+                    "scope_row_size": 12, "callback_field_offset": 4,
+                } if expected else None)
+                self.assertEqual(fmt(base) in report["unresolved_indirect_contexts"], expected)
+
 
 class SectionTransferDispatchTest(unittest.TestCase):
     def test_write_requires_the_registered_callback_column_and_advance_stride(self):

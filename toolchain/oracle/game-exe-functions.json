@@ -317,6 +317,20 @@
       "direct_call_site": "0x00402739"
     },
     {
+      "name": "DispatchCRTWindowsFloatingPointSignal_403958",
+      "address": "0x00403958",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Calls the selected SIGFPE handler with the floating-point reason mapped from the Windows exception code."
+    },
+    {
+      "name": "DispatchCRTWindowsExceptionSignal_403967",
+      "address": "0x00403967",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Calls the selected non-floating-point signal handler with the signal from the Windows exception-action row."
+    },
+    {
       "name": "SkipExecutableInWindowsCommandLine_4039BC",
       "address": "0x004039BC",
       "size": 88,
@@ -84610,6 +84624,13 @@
       "direct_call_site": "0x0056655B"
     },
     {
+      "name": "ForwardCRTCppExceptionToCompatibleHandler_56940F",
+      "address": "0x0056940F",
+      "size": 2,
+      "sha256": "a718ee5ed04f90e9b8295213930a9d1dd81229a39ba2b0dea961eef92d879f4b",
+      "purpose": "Delegates a newer C++ exception record to the compatible handler stored in its throw descriptor."
+    },
+    {
       "name": "AssignWindowsIMEWideStringSubstring_570D80",
       "address": "0x00570D80",
       "size": 378,
@@ -85648,6 +85669,13 @@
       "direct_call_site": "0x0056974F"
     },
     {
+      "name": "InvokeCRTUnwindCallbackWithRestoredFrame_569BE5",
+      "address": "0x00569BE5",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Invokes the supplied unwind callback after restoring EBP to the establisher frame and recording the nonlocal-transfer notification."
+    },
+    {
       "name": "CanReadCRTExceptionRecord_56C374",
       "address": "0x0056C374",
       "size": 28,
@@ -86228,6 +86256,13 @@
       "direct_call_site": "0x00569818"
     },
     {
+      "name": "JumpToCRTCppCatchContinuation_5664D4",
+      "address": "0x005664D4",
+      "size": 2,
+      "sha256": "b5916d40205265465cce91e2cd0704bf6e1e36263acfe53c729a06f296e9f353",
+      "purpose": "Removes the active exception registration, restores the catch frame, and jumps to its continuation argument."
+    },
+    {
       "name": "restoreCRTCatchContinuationSavedRegisters_5664D6",
       "address": "0x005664D6",
       "size": 7,
@@ -86243,12 +86278,26 @@
       "direct_call_site": "0x00569B00"
     },
     {
+      "name": "TailCallCRTCppExceptionDestructor_5664E2",
+      "address": "0x005664E2",
+      "size": 2,
+      "sha256": "b5916d40205265465cce91e2cd0704bf6e1e36263acfe53c729a06f296e9f353",
+      "purpose": "Moves the exception object to ECX and preserves the caller's return address when invoking the destructor pointer."
+    },
+    {
       "name": "InvokeCRTCppExceptionCopyConstructor_5664E4",
       "address": "0x005664E4",
       "size": 7,
       "sha256": "ccbf196d9aacc84670c54b300822f455a21100f68e6b748f305d03175df37b65",
       "purpose": "Adapts the catch copy-constructor pointer and destination object to the CRT thiscall register before the tail transfer.",
       "direct_call_site": "0x00569AE6"
+    },
+    {
+      "name": "TailCallCRTCppExceptionCopyConstructor_5664E9",
+      "address": "0x005664E9",
+      "size": 2,
+      "sha256": "b5916d40205265465cce91e2cd0704bf6e1e36263acfe53c729a06f296e9f353",
+      "purpose": "Moves the destination object to ECX and forwards the copy-constructor arguments and return address."
     },
     {
       "name": "UnwindCRTToParentExceptionFrame_5664EB",
@@ -86273,6 +86322,13 @@
       "sha256": "a3eafa46e1be1248826b0dd167d82faed70e3c8ad6f5bd3ef6212fdc5e230a4f",
       "purpose": "Builds the translation frame around the thread-local structured exception translator and restores the exception registration when it returns.",
       "direct_call_site": "0x00569613"
+    },
+    {
+      "name": "CallCRTThreadStructuredExceptionTranslator_566668",
+      "address": "0x00566668",
+      "size": 3,
+      "sha256": "3b7baa0d10379d1f23992a664e50ddd163208e9b9d9017253eab1b5ab15ebf50",
+      "purpose": "Invokes the current thread's translator with the Windows exception code and exception/context pointer pair."
     },
     {
       "name": "CanWriteCRTExceptionObjectStorage_56C390",
@@ -86920,6 +86976,13 @@
       "purpose": "Handles the structured exception translation frame, forwards ordinary dispatch and resumes through the saved continuation after restoring frame registers."
     },
     {
+      "name": "ResumeCRTExceptionTranslatorFrame_566709",
+      "address": "0x00566709",
+      "size": 3,
+      "sha256": "26147a555dbac6e27d0babb382158b2f234368ec62f8021fa8362f0afa758991",
+      "purpose": "Restores ESP and EBP from the translator registration and jumps to its saved continuation."
+    },
+    {
       "name": "setCRTTranslatorContinueSearchResult_56670C",
       "address": "0x0056670C",
       "size": 3,
@@ -87392,6 +87455,13 @@
       "direct_call_site": "0x004025D3"
     },
     {
+      "name": "RunCRTLocalUnwindCleanup_40250A",
+      "address": "0x0040250A",
+      "size": 4,
+      "sha256": "09d5eb9ece9e083681b43be7d96dd7bf8db52b5b1c4beab0aae396b020f1c394",
+      "purpose": "Invokes the cleanup in an exited SEH3 scope row whose filter is null after assigning its preceding scope index."
+    },
+    {
       "name": "IsCRTAbnormalTermination_40251E",
       "address": "0x0040251E",
       "size": 35,
@@ -87423,12 +87493,40 @@
       "purpose": "Dispatches the PE32 SEH3 filters and handlers and runs structured scope unwinding."
     },
     {
+      "name": "EvaluateCRTExceptionScopeFilter_4025B3",
+      "address": "0x004025B3",
+      "size": 4,
+      "sha256": "71a0091453f9872b354519587e77b7ad4bbd7bd1a118d085e82ddc60d2caad82",
+      "purpose": "Invokes the filter from the selected SEH3 scope row with EBP set to the establisher frame."
+    },
+    {
+      "name": "EnterCRTSelectedExceptionHandler_4025EF",
+      "address": "0x004025EF",
+      "size": 4,
+      "sha256": "fbcbcedda17d2aa59ca1a2f0cc71d756d7017eb833a93dd657eb7678aef62df8",
+      "purpose": "Transfers to the selected SEH3 handler after global and local unwinding and updating the current scope."
+    },
+    {
       "name": "RaiseCRTSignal_403204",
       "address": "0x00403204",
       "size": 386,
       "sha256": "3ed18fdab1c521f0021087a40675a99b9c2f897964283e6dab61019265d7810b",
       "purpose": "Selects the original CRT signal action using global or thread signal state and invokes the configured disposition.",
       "direct_call_site": "0x0056C302"
+    },
+    {
+      "name": "DispatchCRTRaisedFloatingPointSignal_403355",
+      "address": "0x00403355",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Calls the registered SIGFPE handler with the signal and the reason from the CRT thread record."
+    },
+    {
+      "name": "DispatchCRTRaisedSignal_40335E",
+      "address": "0x0040335E",
+      "size": 2,
+      "sha256": "a0f2635247118130ada359293eaee713c4dff99516d7c80a4614fbb6b4fa60bb",
+      "purpose": "Calls the registered single-argument signal handler selected from the CRT action record or process slot."
     },
     {
       "name": "FindCRTSignalAction_403386",

@@ -1394,6 +1394,9 @@ FORWARDED_CALLBACK_WINDOWS = {
         (0x56645A, None, X86_REG_EBP, 4, 4, "binary_search_middle_compare"),
         (0x566499, None, X86_REG_EBP, 4, 4, "binary_search_final_compare"),
     ),
+    (0x569BC0, 0x569C0C, "6e641eb7e7bdd839eacded7da6f83a26a12a834c64e67bd75e4e5426a5257e5e"): (
+        (0x569BE5, 0x569BD1, X86_REG_EBP, 4, 0, "cpp_unwind_with_establisher_frame"),
+    ),
 }
 # The fade layer uses a pointer to the second word of each slot. Offsets
 # in the call operand are therefore four bytes below the record offsets.
@@ -1503,11 +1506,46 @@ CRT_ARRAY_CALLBACK_WINDOWS = {
     ),
 }
 CRT_THREAD_RECORD_CALLBACKS = {
+    0x566668: (0x68, "translate_structured_exception",
+               (0x5665E9, 0x56669F, "a3eafa46e1be1248826b0dd167d82faed70e3c8ad6f5bd3ef6212fdc5e230a4f")),
     0x567D21: (0x48, "thread_start_routine",
                (0x567CCD, 0x567D60, "bef320aa33c4145e981b50ae31839e7e742edd04aaeb498cce212a4b23af08c1")),
     0x569327: (0x60, "thread_termination_handler",
                (0x5692E7, 0x569348, "8160b994eb3402a73e527e74bf07abb924608d502db9ad830ee7d4879dc2cd06")),
 }
+# SEH3 rows hold the previous scope index, filter, and handler (or cleanup).
+CRT_SEH3_SCOPE_DISPATCHES = {
+    (0x4024B6, 0x40251E, "19074a9900fef3cec062876f7ec2904e54e7cea6821ea69434b30d0d7479635d"): (
+        (0x40250A, X86_REG_EBX, X86_REG_ESI, 8, "unwind_scope_cleanup"),
+    ),
+    (0x40256C, 0x402629, "b27700a81fe037095e96d7cf8dd73d8494d36db5cd578edede6e0bb2495407d5"): (
+        (0x4025B3, X86_REG_EDI, X86_REG_ECX, 4, "evaluate_scope_filter"),
+        (0x4025EF, X86_REG_EDI, X86_REG_ECX, 8, "enter_selected_scope_handler"),
+    ),
+}
+CRT_SIGNAL_DISPATCHES = {
+    (0x403204, 0x403386, "3ed18fdab1c521f0021087a40675a99b9c2f897964283e6dab61019265d7810b"): (
+        (0x403355, "raised_floating_point_signal", ["signal", "floating_point_reason"]),
+        (0x40335E, "raised_signal", ["signal"]),
+    ),
+    (0x403844, 0x403982, "da8427da10a2ab5cfd5e8e6504098a6f0a940a4c3fea9b557d8817733adb3827"): (
+        (0x403958, "windows_floating_point_signal", ["signal", "floating_point_reason"]),
+        (0x403967, "windows_exception_signal", ["signal"]),
+    ),
+}
+CRT_CPP_TAIL_DISPATCHES = {
+    (0x5664A9, 0x5664D6, "b49041c40c906d03627285a28e73db85a5aa2afb30c781c280caed2ef99391b4"): (
+        0x5664D4, {"callback": "resume_cpp_catch", "callback_argument": 0, "exception_frame_argument": 1},
+    ),
+    (0x5664DD, 0x5664E4, "ccbf196d9aacc84670c54b300822f455a21100f68e6b748f305d03175df37b65"): (
+        0x5664E2, {"callback": "destroy_cpp_exception_object", "this_argument": 0, "callback_argument": 1},
+    ),
+    (0x5664E4, 0x5664EB, "ccbf196d9aacc84670c54b300822f455a21100f68e6b748f305d03175df37b65"): (
+        0x5664E9, {"callback": "copy_cpp_exception_object", "this_argument": 0, "callback_argument": 1},
+    ),
+}
+CRT_TRANSLATOR_FRAME_WINDOW = (0x56669F, 0x566714, "fb5c0175f48cd31ea5590a7480a1284ed2606540d8d9eda8772d01a930f41513")
+CRT_CPP_COMPATIBILITY_WINDOW = (0x56939E, 0x569439, "390366b722957c672688dffa7db3c657259255fa293ca514e92d30cbe480a285")
 CRT_FLOAT_FORMAT_INSTALLATION = (0x565D1D, 0x565D55, "8e9ce72dc19dbd0af34330d245bc74258dd71932775c9ec9b7487b5a705bd601")
 CRT_FLOAT_FORMAT_STORES = {
     0x565D22: None, 0x565D2C: 0x565D1D, 0x565D31: None, 0x565D3B: None,
@@ -5124,9 +5162,55 @@ class EntrySearch:
                 }
         return dispatches
 
+    def report_crt_exception_dispatches(self):
+        dispatches = {}
+        for window, sites in CRT_SEH3_SCOPE_DISPATCHES.items():
+            if not self.matches_code_windows((window,)):
+                continue
+            for site, base, index, field, role in sites:
+                operand = self.indirect_call_source(site, None)
+                if (operand is not None and operand.type == X86_OP_MEM and operand.size == 4
+                        and not operand.mem.segment and operand.mem.base == base and operand.mem.index == index
+                        and operand.mem.scale == 4 and operand.mem.disp == field):
+                    dispatches[address(site)] = {
+                        "callback": role, "scope_table_offset": 8, "scope_index_offset": 12,
+                        "scope_row_size": 12, "callback_field_offset": field,
+                    }
+        for window, sites in CRT_SIGNAL_DISPATCHES.items():
+            if not self.matches_code_windows((window,)):
+                continue
+            for site, role, arguments in sites:
+                operand = self.indirect_call_source(site, None)
+                if operand is not None and operand.type == X86_OP_REG and operand.reg == X86_REG_EBX:
+                    dispatches[address(site)] = {"callback": role, "arguments": arguments}
+        for window, (site, context) in CRT_CPP_TAIL_DISPATCHES.items():
+            if self.indirect.get(site) == "jmp" and self.matches_code_windows((window,)):
+                operand = self.instruction(site).operands[0]
+                if operand.type == X86_OP_REG and operand.reg == X86_REG_EAX:
+                    dispatches[address(site)] = context
+
+        site, field = 0x566709, 0x18
+        if (self.indirect.get(site) == "jmp" and self.matches_code_windows((
+                CRT_THREAD_RECORD_CALLBACKS[0x566668][2], CRT_TRANSLATOR_FRAME_WINDOW))
+                and is_base_relative_word(self.instruction(site).operands[0], X86_REG_EBX, field)):
+            dispatches[address(site)] = {
+                "callback": "resume_translator_frame", "continuation_offset": field,
+                "stock_continuation": address(0x566671), "installation": address(0x566625),
+            }
+        site = 0x56940F
+        if self.matches_code_windows((CRT_CPP_COMPATIBILITY_WINDOW,)):
+            operand = self.indirect_call_source(site, 0x5693F2)
+            if operand is not None and is_base_relative_word(operand, X86_REG_ECX, 8):
+                dispatches[address(site)] = {
+                    "callback": "forward_cpp_exception_to_compatible_handler",
+                    "exception_record_descriptor_offset": 0x1C, "descriptor_callback_offset": 8,
+                }
+        return dispatches
+
     def report_crt_runtime_dispatches(self):
         float_installations = self.crt_float_format_installations()
         dispatches = self.report_crt_error_dialog_dispatches()
+        dispatches.update(self.report_crt_exception_dispatches())
         for window, sites in CRT_GLOBAL_CALLBACK_WINDOWS.items():
             if not self.matches_code_windows((window,)):
                 continue

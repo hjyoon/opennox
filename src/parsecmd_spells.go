@@ -22,8 +22,8 @@ func init() {
 
 // consoleListSpells_441210 walks the valid spell IDs in order. GAME.EXE 00441210
 // selects the availability label and reads the ordinary mana cost for each row.
-func consoleListSpells_441210(_ context.Context, c *console.Console, args []string) bool {
-	s := noxServer
+func consoleListSpells_441210(ctx context.Context, c *console.Console, args []string) bool {
+	s := consoleCommandServer(ctx)
 	if s == nil {
 		return true
 	}

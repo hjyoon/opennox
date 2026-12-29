@@ -486,40 +486,149 @@ func TestConsoleListSpells441210OriginalRows(t *testing.T) {
 	}
 }
 
-func TestConsoleSetSpellAndSparseList(t *testing.T) {
+func TestConsoleSetSpell442B00MatchesOriginal(t *testing.T) {
 	consoleCommandTestFlags(t)
 	c, output := consoleCommandTestConsole(t)
-	s := NewServer(nil, nil, strman.New())
+	sm := c.Strings()
+	catalog := filepath.Join(t.TempDir(), "spell-console.json")
+	if err := os.WriteFile(catalog, []byte(`{"entries":[
+		{"id":"speltree.c:TestFireBall","vals":[{"str":"Fire Ball"}]},
+		{"id":"speltree.c:TestWall","vals":[{"str":"Wall"}]},
+		{"id":"ParseCmd.c:spellenabled","vals":[{"str":"enable %s"}]},
+		{"id":"ParseCmd.c:spelldisabled","vals":[{"str":"disable %s"}]},
+		{"id":"ParseCmd.c:invalidspell","vals":[{"str":"invalid %s"}]},
+		{"id":"ParseCmd.c:NotInChat","vals":[{"str":"chat %s"}]},
+		{"id":"ParseCmd.c:setspellhelp","vals":[{"str":"spell help"}]}
+	]}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := sm.ReadJSON(catalog); err != nil {
+		t.Fatal(err)
+	}
+	s := NewServer(nil, nil, sm)
 	oldServer := noxServer
 	noxServer = s
 	t.Cleanup(func() { s.Close(); noxServer = oldServer })
+	defer noxflags.BindGameFlagState(&s.GameFlags, &s.ServerRuleWords().Dirty_5D5360)()
 	consoleCommandTestReadSpells(t, s,
-		things.Spell{ID: "SPELL_MAGIC_MISSILE", ManaCost: 5, Title: "MagicTitle"},
-		things.Spell{ID: spell.ID(132).String(), ManaCost: 9, Title: "BallTitle"},
+		things.Spell{ID: "SPELL_FIREBALL", ManaCost: 5, Title: "TestFireBall"},
+		things.Spell{ID: "SPELL_WALL", ManaCost: 9, Title: "TestWall"},
 	)
-	for _, input := range []string{`set spell SPELL_MAGIC_MISSILE OFF`, `set spell MagicTitle ON`, `set spell spell_magic_missile off`} {
-		if !consoleCommandTestExec(c, input) {
-			t.Fatalf("rejected %q", input)
-		}
+	const fireball, wall, unloaded = spell.SPELL_FIREBALL, spell.SPELL_WALL, spell.SPELL_ARACHNAPHOBIA
+	activeRules := legacy.ActiveGameSettingsRecordInWorld_4165B0(s.Server)
+	for _, test := range []struct {
+		name, arguments string
+		id              spell.ID
+		live, rules     noxflags.GameFlag
+		initial, want   bool
+		messages        []string
+	}{
+		{"canonical", "SPELL_FIREBALL ON", fireball, 0, 0, false, true, []string{"enable SPELL_FIREBALL"}},
+		{"lowercase symbol", "spell_fireball ON", fireball, 0, 0, false, false, []string{"invalid spell_fireball", "spell help"}},
+		{"exact title", `"Fire Ball" off`, fireball, 0, 0, true, false, []string{"disable Fire Ball"}},
+		{"lowercase title", `"fire ball" off`, fireball, 0, 0, true, true, []string{"invalid fire ball", "spell help"}},
+		{"unknown spell", "SPELL_NOT_PRESENT on", fireball, 0, 0, false, false, []string{"invalid SPELL_NOT_PRESENT", "spell help"}},
+		{"unknown state", "SPELL_FIREBALL invalid", fireball, 0, 0, false, false, []string{"spell help"}},
+		{"no change", "SPELL_FIREBALL On", fireball, 0, 0, true, true, nil},
+		{"unloaded enable", "SPELL_ARACHNAPHOBIA on", unloaded, 0, 0, false, true, []string{"enable SPELL_ARACHNAPHOBIA"}},
+		{"unloaded already enabled", "SPELL_ARACHNAPHOBIA on", unloaded, 0, 0, true, true, nil},
+		{"unloaded disable", "SPELL_ARACHNAPHOBIA Off", unloaded, 0, 0, true, false, []string{"disable SPELL_ARACHNAPHOBIA"}},
+		{"chat", "SPELL_FIREBALL on", fireball, noxflags.GameModeChat, 0, false, false, []string{"chat SPELL_FIREBALL"}},
+		{"live FlagBall", "SPELL_WALL on", wall, noxflags.GameModeFlagBall, 0, false, false, nil},
+		{"rules FlagBall", "SPELL_WALL on", wall, 0, noxflags.GameModeFlagBall, false, false, nil},
+		{"disable in FlagBall", "SPELL_WALL off", wall, noxflags.GameModeFlagBall, 0, true, false, []string{"disable SPELL_WALL"}},
+		{"missing switch", "SPELL_FIREBALL", fireball, 0, 0, false, false, []string{"spell help"}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			s.GameFlags.Flags_5D53A4 = noxflags.GameHost | test.live
+			activeRules.GameFlags = uint16(test.rules)
+			s.Spells.Enable(test.id, test.initial)
+			legacy.ClearServerSettingsDirtyInWorld_40A690(s.Server)
+			output.lines, output.colors = nil, nil
+			if !consoleCommandTestExec(c, "SET SPELL "+test.arguments) {
+				t.Fatal("recognized SET SPELL command was not handled")
+			}
+			if got := s.Spells.IsEnabled_424B70(test.id); got != test.want {
+				t.Errorf("enabled = %v, want %v", got, test.want)
+			}
+			if got := s.ServerRuleWords().Dirty_5D5360 != 0; got != (test.initial != test.want) {
+				t.Errorf("dirty = %v, want %v", got, test.initial != test.want)
+			}
+			if !slices.Equal(output.lines, test.messages) {
+				t.Errorf("messages = %q, want %q", output.lines, test.messages)
+			}
+			for _, color := range output.colors {
+				if color != console.ColorRed {
+					t.Errorf("color = %v, want red", color)
+				}
+			}
+		})
 	}
-	if s.Spells.DefByInd(spell.SPELL_MAGIC_MISSILE).Enabled {
-		t.Fatal("spell disable did not apply")
+	var mask server.SpellAllowanceMask
+	mask.SetAllowed(unloaded, true)
+	s.Spells.ApplyAllowanceMask(&mask)
+	if !s.Spells.IsEnabled_424B70(unloaded) || s.Spells.IsEnabled_424B70(fireball) {
+		t.Fatal("applying the allowance mask did not update both registered slots")
 	}
-	noxflags.SetGame(noxflags.GameModeChat)
-	consoleCommandTestExec(c, "set spell SPELL_MAGIC_MISSILE on")
-	if s.Spells.DefByInd(spell.SPELL_MAGIC_MISSILE).Enabled {
-		t.Fatal("chat-only gate bypassed")
+	mask.SetAllowed(unloaded, false)
+	s.Spells.ApplyAllowanceMask(&mask)
+	if s.Spells.IsEnabled_424B70(unloaded) {
+		t.Fatal("applying the allowance mask did not clear the unloaded slot")
 	}
-	noxflags.UnsetGame(noxflags.GameModeChat)
-	s.Spells.Enable(132, false)
-	noxflags.SetGame(noxflags.GameModeFlagBall)
-	consoleCommandTestExec(c, "set spell "+spell.ID(132).String()+" on")
-	if s.Spells.DefByInd(132).Enabled {
-		t.Fatal("flagball forbidden spell enabled")
+	s.Spells.EnableAll()
+	if !s.Spells.IsEnabled_424B70(unloaded) || !s.Spells.IsEnabled_424B70(fireball) {
+		t.Fatal("enable-all skipped a registered slot")
 	}
+	if s.Spells.DefByInd(unloaded) != nil {
+		t.Fatal("changing allowance created a spell definition")
+	}
+	output.lines = nil
 	consoleCommandTestExec(c, "LIST SPELLS IDS")
-	if got := strings.Join(output.lines, "\n"); !strings.Contains(got, "132\t"+spell.ID(132).String()) {
-		t.Fatalf("sparse list used enumeration instead of spell ID: %q", got)
+	if got := strings.Join(output.lines, "\n"); !strings.Contains(got, "132\tSPELL_WALL") || strings.Contains(got, "SPELL_ARACHNAPHOBIA") {
+		t.Fatalf("sparse diagnostic list = %q, want the wall's ID and only loaded definitions", got)
+	}
+}
+
+func TestMapRuleSpellCommandsUseTheOwningWorld(t *testing.T) {
+	consoleCommandTestFlags(t)
+	c, output := consoleCommandTestConsole(t)
+	sm := c.Strings()
+	dir := t.TempDir()
+	catalog := filepath.Join(dir, "spell-list.json")
+	if err := os.WriteFile(catalog, []byte(`{"entries":[
+		{"id":"speltree.c:TestActiveFire","vals":[{"str":"Active Fire"}]},
+		{"id":"speltree.c:TestOwnerFire","vals":[{"str":"Owner Fire"}]},
+		{"id":"ParseCmd.c:SpellFmt","vals":[{"str":"%-20.20s\t\tCost:%3.3d, %s"}]},
+		{"id":"ParseCmd.c:allowed","vals":[{"str":"allowed"}]},
+		{"id":"ParseCmd.c:disallowed","vals":[{"str":"disabled"}]},
+		{"id":"ParseCmd.c:spelldisabled","vals":[{"str":"disable %s"}]}
+	]}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := sm.ReadJSON(catalog); err != nil {
+		t.Fatal(err)
+	}
+	oldServer, oldConsole, oldExec := noxServer, noxConsole, legacy.ExecConsoleCmd
+	t.Cleanup(func() { noxServer, noxConsole, legacy.ExecConsoleCmd = oldServer, oldConsole, oldExec })
+	active, owner := NewServer(nil, nil, sm), NewServer(nil, nil, sm)
+	t.Cleanup(active.Close)
+	t.Cleanup(owner.Close)
+	for _, s := range []*Server{active, owner} {
+		s.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameModeArena
+	}
+	consoleCommandTestReadSpells(t, active, things.Spell{ID: "SPELL_FIREBALL", Title: "TestActiveFire", ManaCost: 4})
+	consoleCommandTestReadSpells(t, owner, things.Spell{ID: "SPELL_FIREBALL", Title: "TestOwnerFire", ManaCost: 8})
+	noxServer, noxConsole, legacy.ExecConsoleCmd = active, c, execConsoleCmd
+	if err := os.WriteFile(filepath.Join(dir, "owner.rul"), []byte("SET SPELL SPELL_FIREBALL off\nLIST SPELLS\nLIST SPELLS IDS\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	legacy.LoadMapRulesInWorld_4D0550(owner, filepath.Join(dir, "owner.map"))
+	if !active.Spells.IsEnabled_424B70(spell.SPELL_FIREBALL) || owner.Spells.IsEnabled_424B70(spell.SPELL_FIREBALL) {
+		t.Fatal("rule command changed the wrong world's allowance")
+	}
+	if got := strings.Join(output.lines, "\n"); strings.Count(got, "Owner Fire") != 2 ||
+		!strings.Contains(got, "Cost:008, disabled") || strings.Contains(got, "Active Fire") {
+		t.Fatalf("rule output = %q, want both listings from the owning world", got)
 	}
 }
 

@@ -172,8 +172,7 @@ func nox_xxx_spellIsValid_424B50(spellID32 int32) C.bool {
 
 //export nox_xxx_spellIsEnabled_424B70
 func nox_xxx_spellIsEnabled_424B70(spellID32 int32) C.bool {
-	spellID := int(spellID32)
-	return C.bool(GetServer().S().Spells.DefByInd(spell.ID(spellID)).IsEnabled())
+	return C.bool(GetServer().S().Spells.IsEnabled_424B70(spell.ID(spellID32)))
 }
 
 //export nox_xxx_spellEnable_424B90

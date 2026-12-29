@@ -140,7 +140,8 @@ var _ = [1]struct{}{}[unsafe.Sizeof(MagicEntityClass{})-magicEntityClassNativeSi
 type serverSpells struct {
 	s                  *Server
 	byID               map[spell.ID]*SpellDef
-	phonemeRoot_597248 *PhonemeLeaf // GAME.EXE 00424820 returns the root pointer.
+	unloadedAllowance  SpellAllowanceMask // PE32 00663F04 also has an enabled word for slots without a definition.
+	phonemeRoot_597248 *PhonemeLeaf       // GAME.EXE 00424820 returns the root pointer.
 	Dur                SpellsDuration
 	AllowAll           bool // a cheat to allow all spells
 }
@@ -167,7 +168,7 @@ func (sp *serverSpells) DefByInd(i spell.ID) *SpellDef {
 
 func (sp *serverSpells) ByTitle(title string) spell.ID {
 	for i := spell.ID(1); i < SpellsMax; i++ {
-		if spl := sp.DefByInd(i); spl != nil && spl.Title == title {
+		if spl := sp.DefByInd(i); spl.IsValid() && spl.Title == title {
 			return i
 		}
 	}
@@ -203,12 +204,23 @@ func (sp *serverSpells) HasFlags(ind spell.ID, flag things.SpellFlags) bool {
 	return sp.Flags(ind).Has(flag)
 }
 
-func (sp *serverSpells) Enable(ind spell.ID, enable bool) bool {
-	spl := sp.DefByInd(ind)
-	if spl == nil {
+// IsEnabled_424B70 reads the allowance word independently of spell validity.
+func (sp *serverSpells) IsEnabled_424B70(id spell.ID) bool {
+	if spl := sp.DefByInd(id); spl != nil {
+		return spl.Enabled
+	}
+	return sp.unloadedAllowance.Allows(id)
+}
+
+func (sp *serverSpells) Enable(id spell.ID, enable bool) bool {
+	if id <= 0 || id >= SpellsMax {
 		return false
 	}
-	spl.Enabled = enable
+	if spl := sp.DefByInd(id); spl != nil {
+		spl.Enabled = enable
+	} else {
+		sp.unloadedAllowance.SetAllowed(id, enable)
+	}
 	return true
 }
 
@@ -221,8 +233,8 @@ func (sp *serverSpells) ApplyAllowanceMask(mask *SpellAllowanceMask) {
 }
 
 func (sp *serverSpells) EnableAll() {
-	for _, spl := range sp.byID {
-		spl.Enabled = true
+	for id := spell.ID(1); id < SpellsMax; id++ {
+		sp.Enable(id, true)
 	}
 }
 

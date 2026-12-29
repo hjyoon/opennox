@@ -148,10 +148,9 @@ func consoleSetSpell_442B00(ctx context.Context, c *console.Console, args []stri
 	}
 	id := s.Spells.ByTitle(args[0])
 	if id == spell.SPELL_INVALID {
-		id = spell.ParseID(strings.ToUpper(args[0]))
+		id = spell.ParseID(args[0])
 	}
-	sp := s.Spells.DefByInd(id)
-	if sp == nil {
+	if id == spell.SPELL_INVALID {
 		consoleMessage(c, "invalidspell", args[0])
 		return false
 	}
@@ -169,7 +168,7 @@ func consoleSetSpell_442B00(ctx context.Context, c *console.Console, args []stri
 	default:
 		return false
 	}
-	if sp.Enabled != enabled {
+	if s.Spells.IsEnabled_424B70(id) != enabled {
 		s.Spells.Enable(id, enabled)
 		legacy.MarkServerSettingsDirtyInWorld_40A670(s.Server)
 		consoleMessage(c, message, args[0])

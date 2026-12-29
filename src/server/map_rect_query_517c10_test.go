@@ -79,3 +79,49 @@ func TestVisitObjectsInRect517C10ReadsLiveBoundsWithinInitialCells(t *testing.T)
 		})
 	}
 }
+
+func TestVisitObjectsAndMissilesInRect517ED0ReadsBoundsAgainForMissiles(t *testing.T) {
+	var m serverMap
+	m.Init()
+	t.Cleanup(m.Free)
+	second := indexRectProbe_517C10(&m, types.Ptf(352, 340), 3)
+	first := indexRectProbe_517C10(&m, types.Ptf(341, 340), 3)
+	indexRectProbe_517C10(&m, types.Ptf(620, 340), 3)
+	addMissile := func(pos types.Pointf) *Object {
+		missile := &Object{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, WorldPosition: pos, NextPosition: pos}
+		m.AddObjectToIndex(missile)
+		return missile
+	}
+	nearMissile := addMissile(types.Ptf(345, 340))
+	farMissile := addMissile(types.Ptf(621, 340))
+	initial := types.Rectf{Min: types.Ptf(320, 320), Max: types.Ptf(370, 360)}
+	updated := types.Rectf{Min: types.Ptf(590, 320), Max: types.Ptf(650, 360)}
+	for _, moveBounds := range []bool{false, true} {
+		bounds := initial
+		var visited []*Object
+		m.VisitObjectsAndMissilesInRect_517ED0(&bounds, func(candidate *Object) {
+			visited = append(visited, candidate)
+			if moveBounds && candidate == first {
+				bounds = updated
+			}
+		})
+		want := []*Object{first, second, nearMissile}
+		if moveBounds {
+			want = []*Object{first, farMissile}
+		}
+		if !slices.Equal(visited, want) {
+			t.Fatalf("move bounds=%v: visited %v, want %v", moveBounds, visited, want)
+		}
+	}
+}
+
+func TestRectangleVisitorsSkipMissingCallback(t *testing.T) {
+	var m serverMap
+	m.Init()
+	t.Cleanup(m.Free)
+	m.VisitObjectsInRect_517C10(nil, nil)
+	m.VisitObjectsAndMissilesInRect_517ED0(nil, nil)
+	if m.rectQueryDepthIndex != -1 || m.rectQueryGenerations != [maxRectQueryDepth]uint32{} {
+		t.Fatal("missing callback changed the rectangle query state")
+	}
+}

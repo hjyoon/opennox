@@ -176,20 +176,24 @@ func nox_xxx_getMissilesInCircle_518170(center *C.float2, radius float32, callba
 }
 
 //export nox_xxx_getUnitsInRectAdv_517ED0
-func nox_xxx_getUnitsInRectAdv_517ED0(rect *C.float4, fnc unsafe.Pointer, data unsafe.Pointer) {
-	r := *(*types.Rectf)(unsafe.Pointer(rect))
-	GetServer().S().Map.EachObjAndMissileInRect(r, func(it *server.Object) bool {
-		ccall.CallVoidPtr2(fnc, it.CObj(), data)
-		return true
+func nox_xxx_getUnitsInRectAdv_517ED0(rect *C.float4, callback unsafe.Pointer, context unsafe.Pointer) {
+	if callback == nil {
+		return
+	}
+	bounds := (*types.Rectf)(unsafe.Pointer(rect))
+	GetServer().S().Map.VisitObjectsAndMissilesInRect_517ED0(bounds, func(candidate *server.Object) {
+		ccall.CallVoidPtr2(callback, candidate.CObj(), context)
 	})
 }
 
 //export nox_xxx_getUnitsInRect_517C10
-func nox_xxx_getUnitsInRect_517C10(rect *C.float4, fnc unsafe.Pointer, data unsafe.Pointer) {
-	r := *(*types.Rectf)(unsafe.Pointer(rect))
-	GetServer().S().Map.EachObjInRect(r, func(it *server.Object) bool {
-		ccall.CallVoidPtr2(fnc, it.CObj(), data)
-		return true
+func nox_xxx_getUnitsInRect_517C10(rect *C.float4, callback unsafe.Pointer, context unsafe.Pointer) {
+	if callback == nil {
+		return
+	}
+	bounds := (*types.Rectf)(unsafe.Pointer(rect))
+	GetServer().S().Map.VisitObjectsInRect_517C10(bounds, func(candidate *server.Object) {
+		ccall.CallVoidPtr2(callback, candidate.CObj(), context)
 	})
 }
 

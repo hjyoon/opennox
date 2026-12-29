@@ -624,9 +624,8 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 			}
 		}
 		updateBounds := recipientUpdate.Player.ReplicationViewBounds_519050(100) // GAME.EXE 00582A20, PE32 offset 0x182A20.
-		s.Map.EachObjAndMissileInRect(updateBounds, func(candidate *server.Object) bool {
+		s.Map.VisitObjectsAndMissilesInRect_517ED0(&updateBounds, func(candidate *server.Object) {
 			s.updateObjectForNearbyPlayer_5193B0(candidate, recipientUnit)
-			return true
 		})
 
 		visibilityBounds := recipientUpdate.Player.ReplicationViewBounds_519050(128) // GAME.EXE 00583CDC, PE32 offset 0x183CDC.

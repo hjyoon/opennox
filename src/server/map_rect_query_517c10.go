@@ -18,6 +18,19 @@ func (s *serverMap) VisitObjectsInRect_517C10(rect *types.Rectf, visit func(*Obj
 	s.VisitObjectsInBounds_517C10(&rect.Min, &rect.Max, visit)
 }
 
+// VisitObjectsAndMissilesInRect_517ED0 passes the same bounds to both queries.
+// The missile query selects its cells after the object callbacks complete.
+func (s *serverMap) VisitObjectsAndMissilesInRect_517ED0(rect *types.Rectf, visit func(*Object)) {
+	if visit == nil {
+		return
+	}
+	s.VisitObjectsInRect_517C10(rect, visit)
+	s.EachMissileInRect(*rect, func(missile *Object) bool {
+		visit(missile)
+		return true
+	})
+}
+
 // VisitObjectsInBounds_517C10 also accepts bounds stored in separate fields,
 // such as the collision bounds passed from GAME.EXE 005481D4.
 func (s *serverMap) VisitObjectsInBounds_517C10(minimum, maximum *types.Pointf, visit func(*Object)) {

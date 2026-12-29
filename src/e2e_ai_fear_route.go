@@ -69,6 +69,40 @@ func e2eAIFearInFront(player, monster types.Pointf, facing server.Dir16) bool {
 	return dot > 0.65*delta.Len()
 }
 
+func e2eAIFearCanPushDoor(door *server.Object) bool {
+	if door == nil || !door.Class().Has(object.ClassDoor) {
+		return false
+	}
+	update := door.UpdateDataDoor()
+	return update != nil && update.LockCode == 0
+}
+
+func e2eAIFearDoorLaneClear(host *server.Object, from, to types.Pointf) bool {
+	// Keep checking the segment after each unlocked door so the route still
+	// respects any wall or locked door beyond it.
+	for start := from; ; {
+		cell := image.Pt(-1, -1)
+		var contact types.Pointf
+		if noxServer.MapTraceRayAt(start, to, &contact, &cell, server.MapTraceIncludeDoors) {
+			return e2eLanePropsClear(host, from, to, e2eAIFearCanPushDoor)
+		}
+		wall := noxServer.Walls.GetWallAtGridIncludingDoors_4105E0(cell)
+		if wall == nil || !e2eAIFearCanPushDoor(wall.Door()) {
+			return false
+		}
+		remaining := to.Sub(contact)
+		const stepPastContact = 0.01
+		if remaining.Len() <= stepPastContact {
+			return e2eLanePropsClear(host, from, to, e2eAIFearCanPushDoor)
+		}
+		next := contact.Add(remaining.Normalize().Mul(stepPastContact))
+		if next == start {
+			return false
+		}
+		start = next
+	}
+}
+
 func (f *e2eAIFearFixture) approach() (types.Pointf, bool) {
 	if !f.expired || f.hit {
 		return types.Pointf{}, false
@@ -92,12 +126,6 @@ func (f *e2eAIFearFixture) approach() (types.Pointf, bool) {
 			return types.Pointf{}, false
 		}
 
-		clear := func(from, to types.Pointf) bool {
-			side := types.Ptf(-(to.Y - from.Y), to.X-from.X).Normalize().Mul(host.Shape.Circle.Radius + 4)
-			return e2eWarriorLaneClear(host, from, to) &&
-				e2eWarriorLaneClear(host, from.Add(side), to.Add(side)) &&
-				e2eWarriorLaneClear(host, from.Sub(side), to.Sub(side))
-		}
 		lineOfSight := func(from, to types.Pointf) bool {
 			return noxServer.MapTraceRayThroughNearbyWindows_5374B0(to, from)
 		}
@@ -105,9 +133,22 @@ func (f *e2eAIFearFixture) approach() (types.Pointf, bool) {
 			return (tracking || e2eAIFearInFront(from, to, target.FacingDirection)) && lineOfSight(from, to)
 		}
 		var ok bool
-		f.playerRoute, ok = e2eAIFearRoute(host.WorldPosition, target.WorldPosition, clear, inSight)
-		if !ok {
-			f.playerRoute, ok = e2eAIFearRoute(host.WorldPosition, target.WorldPosition, clear, lineOfSight)
+		for attempt, laneClear := range []func(*server.Object, types.Pointf, types.Pointf) bool{e2eWarriorLaneClear, e2eAIFearDoorLaneClear} {
+			clear := func(from, to types.Pointf) bool {
+				side := types.Ptf(-(to.Y - from.Y), to.X-from.X).Normalize().Mul(host.Shape.Circle.Radius + 4)
+				return laneClear(host, from, to) && laneClear(host, from.Add(side), to.Add(side)) &&
+					laneClear(host, from.Sub(side), to.Sub(side))
+			}
+			f.playerRoute, ok = e2eAIFearRoute(host.WorldPosition, target.WorldPosition, clear, inSight)
+			if !ok {
+				f.playerRoute, ok = e2eAIFearRoute(host.WorldPosition, target.WorldPosition, clear, lineOfSight)
+			}
+			if ok {
+				if attempt != 0 {
+					e2eLog.Printf("AI FEAR PLAYER ROUTE THROUGH UNLOCKED DOOR: mode=%s waypoints=%d", f.mode, len(f.playerRoute))
+				}
+				break
+			}
 		}
 		f.playerRouteIndex = 0
 		if !ok {

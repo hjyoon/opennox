@@ -16,7 +16,7 @@ func TestPlayerManaSubNative4EEBF0BindsCachedUpdateAndProtectionResult(t *testin
 	update2 := &PlayerUpdateData{ManaCur: 100, ManaPrev: 9, Player: player2}
 	unit := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update1)}
 	protectCalls := 0
-	result := playerManaSubNative4EEBF0(unit, 10, playerManaSubNativeDeps4EEBF0{
+	result := subtractPlayerManaNative_4EEBF0(unit, 10, playerManaSubNativeDeps4EEBF0{
 		loadEngineGodMode: func() bool {
 			unit.UpdateData = unsafe.Pointer(update2)
 			return false
@@ -54,20 +54,20 @@ func TestPlayerManaSubNative4EEBF0EntryAndGodModeReturnNativeAddresses(t *testin
 			return 0
 		},
 	}
-	if got := playerManaSubNative4EEBF0(nil, 99, forbidden); got != 0 {
+	if got := subtractPlayerManaNative_4EEBF0(nil, 99, forbidden); got != 0 {
 		t.Fatalf("nil result = %#x, want 0", got)
 	}
 
 	unit := &Object{ObjClass: object.ClassMonster}
 	wantUnit := uintptr(unsafe.Pointer(unit))
-	if got := playerManaSubNative4EEBF0(unit, 99, forbidden); got != wantUnit {
+	if got := subtractPlayerManaNative_4EEBF0(unit, 99, forbidden); got != wantUnit {
 		t.Fatalf("non-Player result = %#x, want unit address %#x", got, wantUnit)
 	}
 
 	update := &PlayerUpdateData{ManaCur: 77, ManaPrev: 3}
 	unit.ObjClass = object.ClassPlayer
 	unit.UpdateData = unsafe.Pointer(update)
-	got := playerManaSubNative4EEBF0(unit, 99, playerManaSubNativeDeps4EEBF0{
+	got := subtractPlayerManaNative_4EEBF0(unit, 99, playerManaSubNativeDeps4EEBF0{
 		loadEngineGodMode: func() bool { return true },
 		protectMana: func(uint32, int16) uintptr {
 			t.Fatal("protection update in GodMode")
@@ -90,7 +90,7 @@ func TestPlayerManaSubNative4EEBF0WholeSignedAmount(t *testing.T) {
 	update := &PlayerUpdateData{ManaCur: 100, ManaPrev: 7, Player: player}
 	unit := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	var gotDelta int16
-	result := playerManaSubNative4EEBF0(unit, -1, playerManaSubNativeDeps4EEBF0{
+	result := subtractPlayerManaNative_4EEBF0(unit, -1, playerManaSubNativeDeps4EEBF0{
 		loadEngineGodMode: func() bool { return false },
 		protectMana: func(token uint32, delta int16) uintptr {
 			if token != player.ProtUnitManaCur {
@@ -113,7 +113,7 @@ func TestPlayerManaSubNative4EEBF0HasNoUpdateOrPlayerNilGuards(t *testing.T) {
 				t.Fatal("nil update did not fault")
 			}
 		}()
-		playerManaSubNative4EEBF0(unit, 1, playerManaSubNativeDeps4EEBF0{
+		subtractPlayerManaNative_4EEBF0(unit, 1, playerManaSubNativeDeps4EEBF0{
 			loadEngineGodMode: func() bool { return false },
 			protectMana: func(uint32, int16) uintptr {
 				t.Fatal("protection after nil update")
@@ -133,7 +133,7 @@ func TestPlayerManaSubNative4EEBF0HasNoUpdateOrPlayerNilGuards(t *testing.T) {
 				t.Fatalf("mana before fault = %d/%d, want 15/5", update.ManaPrev, update.ManaCur)
 			}
 		}()
-		playerManaSubNative4EEBF0(unit, 10, playerManaSubNativeDeps4EEBF0{
+		subtractPlayerManaNative_4EEBF0(unit, 10, playerManaSubNativeDeps4EEBF0{
 			loadEngineGodMode: func() bool { return false },
 			protectMana: func(uint32, int16) uintptr {
 				t.Fatal("protection after nil player")
@@ -156,7 +156,7 @@ func TestPlayerManaSub4EEBF0ServerMethodUsesEngineGodMode(t *testing.T) {
 	unit := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	var gotToken uint32
 	var gotDelta int16
-	if got := new(Server).PlayerManaSub4EEBF0(unit, 3, func(token uint32, delta int16) uintptr {
+	if got := new(Server).SubtractPlayerMana_4EEBF0(unit, 3, func(token uint32, delta int16) uintptr {
 		gotToken, gotDelta = token, delta
 		return 0x1234
 	}); got != 0x1234 {
@@ -169,7 +169,7 @@ func TestPlayerManaSub4EEBF0ServerMethodUsesEngineGodMode(t *testing.T) {
 	update.ManaCur, update.ManaPrev = 20, 4
 	noxflags.SetEngine(noxflags.EngineGodMode)
 	want := uintptr(unsafe.Pointer(update))
-	if got := new(Server).PlayerManaSub4EEBF0(unit, 9, func(uint32, int16) uintptr {
+	if got := new(Server).SubtractPlayerMana_4EEBF0(unit, 9, func(uint32, int16) uintptr {
 		t.Fatal("protection in GodMode")
 		return 0
 	}); got != want {

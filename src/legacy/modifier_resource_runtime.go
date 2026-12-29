@@ -34,7 +34,7 @@ var modifierResourceServices = modifierResourceRuntime{
 	getMana:   UnitCurrentMana_4EEC80,
 	getHealth: server.UnitGetHP4EE780,
 	manaSub: func(unit *server.Object, amount int32) {
-		playerManaSubCall4EEBF0(unit, amount)
+		subtractPlayerMana_4EEBF0(unit, amount)
 	},
 	manaAdd: func(unit *server.Object, amount int16) {
 		playerManaAddCall4EEB80(unit, int32(amount))

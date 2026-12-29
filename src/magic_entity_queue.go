@@ -51,7 +51,7 @@ func magicEntityNextSpell(it *server.MagicEntityClass) int32 {
 
 func magicEntityChargeMana(caster *server.Object, sp spell.ID, costType int32) int32 {
 	return noxServer.SpellManaCharge4FCF90(caster, int32(sp), costType, func(unit *server.Object, cost int32) {
-		legacy.Nox_xxx_playerManaSub_4EEBF0(unit, int(cost))
+		legacy.SubtractPlayerMana_4EEBF0(unit, int(cost))
 	})
 }
 

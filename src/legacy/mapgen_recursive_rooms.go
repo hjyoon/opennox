@@ -184,12 +184,12 @@ func chooseMapgenHallExpansion_4D5D20(room *mapgenRoomGeometry, theme *mapgenThe
 	} else if height >= width {
 		return 1
 	}
-	branchDraw := mapgenRandomRange(1, 100)
+	branchDraw := mapgenRandomRange_526AC0(1, 100)
 	if branchDraw <= theme.hallBranchRate {
 		rollMapgenRange(1, 100)
 		return 32
 	}
-	roomDraw := mapgenRandomRange(1, 100)
+	roomDraw := mapgenRandomRange_526AC0(1, 100)
 	if roomDraw <= theme.hallRoomRate {
 		return 1
 	}

@@ -28,7 +28,7 @@ func manaDrainManaSubNative4EEBF0(
 	amount uint8,
 	deps manaDrainNativeDeps4E9490,
 ) {
-	_ = playerManaSubNative4EEBF0(unit, int32(amount), playerManaSubNativeDeps4EEBF0{
+	_ = subtractPlayerManaNative_4EEBF0(unit, int32(amount), playerManaSubNativeDeps4EEBF0{
 		loadEngineGodMode: deps.godMode,
 		protectMana: func(token uint32, delta int16) uintptr {
 			deps.protectMana(token, delta)

@@ -10,7 +10,7 @@ import "unsafe"
 func mapGenRoomOffsetNative(room, other *C.nox_mapgen_readonly_room_t, axis int, attach bool) C.float {
 	roomGeometry := (*mapgenRoomGeometry)(unsafe.Pointer(room))
 	otherGeometry := (*mapgenRoomGeometry)(unsafe.Pointer(other))
-	return mapgenRoomOffset(roomGeometry, otherGeometry, axis, attach, mapgenRandomRange)
+	return mapgenRoomOffset(roomGeometry, otherGeometry, axis, attach, mapgenRandomRange_526AC0)
 }
 
 //export nox_mapgenRoomRandPosXNative_521B00

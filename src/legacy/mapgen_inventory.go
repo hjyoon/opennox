@@ -101,7 +101,7 @@ func applyMapgenInventoryChoice(theme *mapgenThemeRecord, holder *server.Object,
 	}
 	choice := mapgenResolveDecorChoice(mapgenDecorAddress(choices))
 	mapGenApplyChoice521FE0(itemSets, holder, choice, mapGenChoiceServices{
-		roll:      mapgenRandomRange,
+		roll:      mapgenRandomRange_526AC0,
 		next:      func(next uint32) *mapGenChoiceRecord { return mapgenResolveDecorChoice(mapgenDecorAddress(next)) },
 		newObject: func(name *byte) *server.Object { return GetServer().S().NewObjectByTypeID(alloc.GoString(name)) },
 		enchant: func(name *byte, ref uint32, count int32) *server.Object {

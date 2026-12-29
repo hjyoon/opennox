@@ -283,7 +283,7 @@ func (r *mapgenThemeReader) readCondition_51E800(output *uint32) int32 {
 			return 0
 		}
 		chance := r.decimal()
-		passed = mapgenRandomRange(1, 100) <= chance
+		passed = mapgenRandomRange_526AC0(1, 100) <= chance
 	}
 	*output = uint32(bool2int(passed))
 	return 1

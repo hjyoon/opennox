@@ -14,7 +14,7 @@ type playerManaSubHooks4EEBF0[O comparable, U, P, R any] struct {
 	protectMana       func(uint32, int16) R
 }
 
-// playerManaSub4EEBF0 preserves GAME.EXE 004EEBF0. R carries the value that
+// subtractPlayerMana_4EEBF0 preserves GAME.EXE 004EEBF0. R carries the value that
 // the original leaves in EAX without imposing an ABI32 pointer representation
 // on native-width code. Entry gates return the loaded unit value. The Player
 // path caches the GodMode byte before loading update data, but it tests that
@@ -28,7 +28,7 @@ type playerManaSubHooks4EEBF0[O comparable, U, P, R any] struct {
 // only when new mana is greater than amount; otherwise it sends -newMana.
 // Protection observes a cached Player pointer and its return becomes the
 // function result. There are no update-data or Player nil guards.
-func playerManaSub4EEBF0[O comparable, U, P, R any](
+func subtractPlayerMana_4EEBF0[O comparable, U, P, R any](
 	hooks playerManaSubHooks4EEBF0[O, U, P, R],
 ) R {
 	unit, result := hooks.loadUnitArg()

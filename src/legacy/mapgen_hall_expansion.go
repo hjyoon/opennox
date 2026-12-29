@@ -98,7 +98,7 @@ func (layout *mapgenLayout) finishHall(theme *mapgenThemeAlgorithm, hall, parent
 			validKind = !mapgenIsHall(uint32(existing.kind))
 		}
 		if !validKind || existing.flags&2 != 0 || existing == avoid ||
-			mapgenRandomRange(1, 100) > theme.mergeRate ||
+			mapgenRandomRange_526AC0(1, 100) > theme.mergeRate ||
 			!mapgenAdjustHall(geometry, &existing.mapgenRoomGeometry) {
 			mapgenReleaseListedRoom(hall)
 			return false
@@ -147,7 +147,7 @@ func (layout *mapgenLayout) expandOrdinaryRoom(room *mapgenRoomRecord, depth, ha
 			return 0
 		}
 		hallGeometry := &hall.mapgenRoomGeometry
-		positioned := positionMapgenRoomAndHall_4D54A7(hallGeometry.kind, &room.mapgenRoomGeometry, hallGeometry, false, mapgenRandomRange)
+		positioned := positionMapgenRoomAndHall_4D54A7(hallGeometry.kind, &room.mapgenRoomGeometry, hallGeometry, false, mapgenRandomRange_526AC0)
 		setMapgenRoomPosition_521880(hallGeometry, &positioned)
 		if !mapgenRoomWithinTheme(hallGeometry, theme.radius) {
 			mapgenReleaseListedRoom(hall)
@@ -171,7 +171,7 @@ func (layout *mapgenLayout) growRoomAtHall_4D5669(theme *mapgenThemeAlgorithm, h
 			return false
 		}
 		// 004D5682 reads the parent hall kind after each room allocation.
-		point := positionMapgenRoomAndHall_4D54A7(hall.kind, &hall.mapgenRoomGeometry, &room.mapgenRoomGeometry, true, mapgenRandomRange)
+		point := positionMapgenRoomAndHall_4D54A7(hall.kind, &hall.mapgenRoomGeometry, &room.mapgenRoomGeometry, true, mapgenRandomRange_526AC0)
 		setMapgenRoomPosition_521880(&room.mapgenRoomGeometry, &point)
 		if !mapgenRoomFits(&room.mapgenRoomGeometry, theme.radius, layout.cellAt_520E60) {
 			mapgenReleaseListedRoom(room)

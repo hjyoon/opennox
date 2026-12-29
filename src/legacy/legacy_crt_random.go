@@ -52,7 +52,7 @@ func SeedLegacyRandom_4FC560() { legacyCRTSeedRand(0x22eb) }
 func SeedLegacyRandom_4FC950() { legacyCRTSeedRand(0x1446) }
 func SeedLegacyRandom_4FE840() { legacyCRTSeedRand(0x1447) }
 
-func mapgenRandomRange(low, high int32) int32 {
+func mapgenRandomRange_526AC0(low, high int32) int32 {
 	span := int32(high - low + 1)
 	// The original converts the wrapped product to unsigned for division.
 	offset := uint32(span*legacyCRTNextRand()) / 0x7fff
@@ -65,8 +65,8 @@ func mapgenRandomCentered_526B00(center, spread int32) int32 {
 	}
 	limit := 10000 / spread
 	for {
-		value := mapgenRandomRange(-spread, spread)
-		weight := mapgenRandomRange(0, limit)
+		value := mapgenRandomRange_526AC0(-spread, spread)
+		weight := mapgenRandomRange_526AC0(0, limit)
 		if weight < limit*(spread-value)/spread && weight < limit*(value+spread)/spread {
 			return value + center
 		}

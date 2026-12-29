@@ -118,7 +118,7 @@ func TestMapgenPrefabStartDrawOrderAgainstGameEXE(t *testing.T) {
 			legacyMapgenLayout.preparePrefabStarts_525DF0(&theme,
 				func(low, high int32) int32 {
 					record("range", [2]uint32{uint32(low), uint32(high)})
-					return mapgenRandomRange(low, high)
+					return mapgenRandomRange_526AC0(low, high)
 				},
 				func(low, high float32) float64 {
 					record("coordinate", [2]uint32{math.Float32bits(low), math.Float32bits(high)})

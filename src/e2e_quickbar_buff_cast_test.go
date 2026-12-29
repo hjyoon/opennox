@@ -152,7 +152,7 @@ func TestE2EQuickbarBuffObservesInsteadOfSupplyingResults(t *testing.T) {
 		"CastSpell": true, "CastSpellLvl": true, "CastSpellByUser4FDD20": true, "SpellAccept4FD400": true,
 		"PlayerSpell": true, "SpellBookInsert4FE340": true, "queueBookSpells_4FE340": true, "Nox_xxx_quickBarSetSpell": true,
 		"BuffApply": true, "BuffOff": true, "ApplyEnchant": true, "SetMana": true,
-		"SpellManaCharge4FCF90": true, "Nox_xxx_playerManaSub_4EEBF0": true,
+		"SpellManaCharge4FCF90": true, "SubtractPlayerMana_4EEBF0": true,
 		"AddToMsgListCli": true, "onPacketTrySpell51BAD0": true, "ChangeMousePos": true,
 	}
 	ast.Inspect(tree, func(n ast.Node) bool {

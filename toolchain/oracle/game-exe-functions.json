@@ -10463,7 +10463,7 @@
       "purpose": "the exact eleven NOP alignment bytes before the PE32 NoxWorld controller"
     },
     {
-      "name": "nox_xxx_windowMultiplayerSub_439E70",
+      "name": "HandleNoxWorldBrowserMessage_439E70",
       "address": "0x00439E70",
       "size": 2464,
       "sha256": "8fd255512b233a03ca18b22abde912aa714b00c75f878a3bf223994bbf8076e3",
@@ -40569,7 +40569,7 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting the current-mana getter at 004EEC80"
     },
     {
-      "name": "nox_xxx_playerManaSub_4EEBF0_call_4E078E",
+      "name": "SubtractPlayerMana_4EEBF0_call_4E078E",
       "address": "0x004E078E",
       "size": 5,
       "sha256": "c174b999ef4a4914072effe9124704e27c73689e5c9a460fe397088dcbfb842b",
@@ -40583,7 +40583,7 @@
       "purpose": "the exact decoded direct rel32 call from mana transfer that adds the requested amount after subtracting the same amount from the source"
     },
     {
-      "name": "nox_xxx_playerManaSub_4EEBF0_call_4E07A4",
+      "name": "SubtractPlayerMana_4EEBF0_call_4E07A4",
       "address": "0x004E07A4",
       "size": 5,
       "sha256": "38d1a3f5fe36becc0469f3eb75f06d93326a91a926f5cd78985575ed71b9970a",
@@ -44624,14 +44624,14 @@
       "purpose": "the exact four NOP bytes separating player mana addition at 004EEB80 from player mana subtraction at 004EEBF0"
     },
     {
-      "name": "nox_xxx_playerManaSub_4EEBF0",
+      "name": "SubtractPlayerMana_4EEBF0",
       "address": "0x004EEBF0",
       "size": 141,
       "sha256": "58ea838373ef9e62896ad9a3eba25f831b55ed723f989b01938b8d445c0e495b",
       "purpose": "preserve the null and Player gates, eager update-data load before the GodMode byte gate, whole signed-int32 amount comparisons, current-to-previous copy, saturating or wrapping low-word subtraction, live new-mana reload, counterintuitive protection-delta branch, and every observable EAX return path across all twelve decoded direct callers"
     },
     {
-      "name": "nox_xxx_playerManaSub_4EEBF0_padding_4EEC7D",
+      "name": "SubtractPlayerMana_4EEBF0_padding_4EEC7D",
       "address": "0x004EEC7D",
       "size": 3,
       "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
@@ -48873,14 +48873,14 @@
       "purpose": "the exact five NOP bytes separating spell-cancellation traversal from spell mana preflight at 004FCEF0"
     },
     {
-      "name": "nox_xxx_spellCheckSmth_4FCEF0",
+      "name": "HasEnoughManaForSpells_4FCEF0",
       "address": "0x004FCEF0",
       "size": 158,
       "sha256": "0e6bbc66f6ffb1d64631ba6c26b1c084bc786a44342f4f19baace2a123c8a67c",
       "purpose": "preflight a spell sequence against GodMode, Monster exemption, current mana, summon-specific costs, and ordinary trap costs with the original PE32 gate and signed arithmetic order"
     },
     {
-      "name": "nox_xxx_spellCheckSmth_4FCEF0_padding_4FCF8E",
+      "name": "HasEnoughManaForSpells_4FCEF0_padding_4FCF8E",
       "address": "0x004FCF8E",
       "size": 2,
       "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
@@ -49154,7 +49154,7 @@
       "purpose": "the exact entry, five signed spell-ID validations, low-byte Player gate, ordered Trade and Player loads, five known-spell checks, cast-start gate, and Glyph scan through the mana-preflight call setup"
     },
     {
-      "name": "nox_xxx_spellCheckSmth_4FCEF0_call_4FE409",
+      "name": "HasEnoughManaForSpells_4FCEF0_call_4FE409",
       "address": "0x004FE409",
       "size": 5,
       "sha256": "4b78da53126d5fab0799bb6564f7eb49949c9e44683034cb63d4e744a92d402b",
@@ -60924,7 +60924,7 @@
       "purpose": "forward the exact uint32 classic generator seed to the original CRT seed entry"
     },
     {
-      "name": "nox_xxx_mapGenRandFunc_526AC0",
+      "name": "MapgenRandomRange_526AC0",
       "address": "0x00526AC0",
       "size": 54,
       "sha256": "e2f368802703d6af501f08c6d65760ec88c552c395e9839b515af4ba84cb5f7a",
@@ -62286,7 +62286,7 @@
       "purpose": "the exact decoded direct rel32 call at 0052E232 targeting unit buff membership testing at 004FF350"
     },
     {
-      "name": "nox_xxx_playerManaSub_4EEBF0_call_52E283",
+      "name": "SubtractPlayerMana_4EEBF0_call_52E283",
       "address": "0x0052E283",
       "size": 5,
       "sha256": "5ad93cab8e776a70c317929771e57ae0e59ad464a0fcd251036ac5186c8e7c9f",
@@ -62349,14 +62349,14 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting the current-mana getter at 004EEC80"
     },
     {
-      "name": "nox_xxx_playerManaSub_4EEBF0_call_52E55E",
+      "name": "SubtractPlayerMana_4EEBF0_call_52E55E",
       "address": "0x0052E55E",
       "size": 5,
       "sha256": "31f1244f9f284c7f3490aadf84e2924d8083ec4013796d96f5f7f77f968bec57",
       "purpose": "the first exact decoded direct rel32 call from a mana-removal effect that subtracts all available mana when it does not exceed the requested amount"
     },
     {
-      "name": "nox_xxx_playerManaSub_4EEBF0_call_52E570",
+      "name": "SubtractPlayerMana_4EEBF0_call_52E570",
       "address": "0x0052E570",
       "size": 5,
       "sha256": "eb080fb8b418d0b6bd144e427e3c7366bb3c915077dc1fd2a99686580a38f8e3",
@@ -62517,7 +62517,7 @@
       "purpose": "the exact decoded direct rel32 call that starts Lightning's ray after selecting a changed target"
     },
     {
-      "name": "nox_xxx_playerManaSub_4EEBF0_call_52EBFB",
+      "name": "SubtractPlayerMana_4EEBF0_call_52EBFB",
       "address": "0x0052EBFB",
       "size": 5,
       "sha256": "b279bc2d233c50cbbe73593e5e28bd037c6a5629be6f6a7ac39dd3ae4ca2a50e",
@@ -62594,7 +62594,7 @@
       "purpose": "the exact decoded direct rel32 call from the first ChannelLife path that compares current and maximum HP"
     },
     {
-      "name": "nox_xxx_playerManaSub_4EEBF0_call_52F44C",
+      "name": "SubtractPlayerMana_4EEBF0_call_52F44C",
       "address": "0x0052F44C",
       "size": 5,
       "sha256": "56d443b74ba004c1f47977b7b0c5c8f20bb4c952350a0eb74cadf6e408a193d5",
@@ -62820,7 +62820,7 @@
       "purpose": "the second exact decoded direct rel32 call that stops a removed ChainLightning ray while rebuilding its child links"
     },
     {
-      "name": "nox_xxx_playerManaSub_4EEBF0_call_52FE40",
+      "name": "SubtractPlayerMana_4EEBF0_call_52FE40",
       "address": "0x0052FE40",
       "size": 5,
       "sha256": "685f12f009e19821fbd18cd45dcc7503adb9b83283f9a5383927fcde66e256af",
@@ -63045,7 +63045,7 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting the current-mana getter at 004EEC80"
     },
     {
-      "name": "nox_xxx_playerManaSub_4EEBF0_call_531276",
+      "name": "SubtractPlayerMana_4EEBF0_call_531276",
       "address": "0x00531276",
       "size": 5,
       "sha256": "a81219a5d4a11277e44e273d1f53c05d8e67847d082a14597b5fcd3c031b6f11",

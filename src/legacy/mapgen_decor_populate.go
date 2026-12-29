@@ -152,7 +152,7 @@ func populateMapgenRoomDecor(theme *mapgenThemeRecord, room *mapgenRoomRecord, w
 		return
 	}
 	definition := (*mapGenDecorDefinition)(resolveMapgenPointer(uintptr(room.decor)))
-	roll := mapgenRandomRange
+	roll := mapgenRandomRange_526AC0
 	resolveEntry := func(token uint32) *mapGenDecorEntry {
 		return (*mapGenDecorEntry)(resolveMapgenPointer(uintptr(token)))
 	}

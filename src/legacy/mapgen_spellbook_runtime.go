@@ -55,7 +55,7 @@ func makeMapgenSpellbook(theme *mapgenThemeRecord, name *byte) *server.Object {
 	return mapGenMakeSpellbook5220E0(theme, func() string { return alloc.GoString(name) }, mapGenSpellbookRuntime5220E0{
 		allocate: func() *server.Object { return binding.NewObjectByTypeID("SpellBook") },
 		release:  func(unit *server.Object) { binding.Objs.FreeObject(unit) },
-		random:   mapgenRandomRange,
+		random:   mapgenRandomRange_526AC0,
 		spellID:  func() int { return int(mapgenSpellIDByName(alloc.GoString(name))) },
 		finish:   func(unit *server.Object, id byte) { finishMapgenSpellbook(unit, id) },
 	})

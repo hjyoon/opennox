@@ -128,7 +128,7 @@ func mapgenPlaceFloorFill(fill *mapgenDecorFill, area mapgenFloorFillArea, kind 
 		column: func(point mapgenWorldPoint, height int32) {
 			fillMapgenTileColumn_524610(&point, height, editor.placeFillTile)
 		},
-		random:     mapgenRandomRange,
+		random:     mapgenRandomRange_526AC0,
 		selectEdge: editor.selectEdgeByName_544020,
 		paintEdge:  paintEdge,
 	})

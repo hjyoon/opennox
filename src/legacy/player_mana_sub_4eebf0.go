@@ -2,8 +2,8 @@ package legacy
 
 import "github.com/opennox/opennox/v1/server"
 
-func playerManaSubCall4EEBF0(obj *server.Object, amount int32) uintptr {
-	return GetServer().S().PlayerManaSub4EEBF0(
+func subtractPlayerMana_4EEBF0(obj *server.Object, amount int32) uintptr {
+	return GetServer().S().SubtractPlayerMana_4EEBF0(
 		obj,
 		amount,
 		func(token uint32, delta int16) uintptr {
@@ -12,10 +12,10 @@ func playerManaSubCall4EEBF0(obj *server.Object, amount int32) uintptr {
 	)
 }
 
-// Nox_xxx_playerManaSub_4EEBF0 gives Go-owned callers the restored native
+// SubtractPlayerMana_4EEBF0 gives Go-owned callers the restored native
 // path. Narrowing amount to int32 preserves the original whole C int slot.
 // The uintptr result is an observable register value only and must not be
 // converted back into a pointer.
-func Nox_xxx_playerManaSub_4EEBF0(obj *server.Object, amount int) uintptr {
-	return playerManaSubCall4EEBF0(obj, int32(amount))
+func SubtractPlayerMana_4EEBF0(obj *server.Object, amount int) uintptr {
+	return subtractPlayerMana_4EEBF0(obj, int32(amount))
 }

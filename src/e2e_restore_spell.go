@@ -96,7 +96,7 @@ func (f *e2eRestoreSpellFixture) prepare() {
 			e2eError(fmt.Errorf("restore mana requires stock player mana above 7"))
 			return
 		}
-		legacy.Nox_xxx_playerManaSub_4EEBF0(f.host, 7)
+		legacy.SubtractPlayerMana_4EEBF0(f.host, 7)
 		if f.host.UpdateDataPlayer().ManaCur != before-7 {
 			e2eError(fmt.Errorf("ordinary mana consumption did not reach the expected input"))
 			return

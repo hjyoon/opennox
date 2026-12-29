@@ -19,7 +19,7 @@ func (s *Server) SpellGreaterHealUpdate52F2E0(record *server.DurSpell) int32 {
 			legacy.AdjustUnitHP_4EE460(target, int(amount))
 		},
 		ManaSub: func(caster *server.Object, amount int32) {
-			legacy.Nox_xxx_playerManaSub_4EEBF0(caster, int(amount))
+			legacy.SubtractPlayerMana_4EEBF0(caster, int(amount))
 		},
 	})
 }

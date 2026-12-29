@@ -11,12 +11,12 @@ type playerManaSubNativeDeps4EEBF0 struct {
 	protectMana       func(uint32, int16) uintptr
 }
 
-func playerManaSubNative4EEBF0(
+func subtractPlayerManaNative_4EEBF0(
 	unit *Object,
 	amount int32,
 	deps playerManaSubNativeDeps4EEBF0,
 ) uintptr {
-	return playerManaSub4EEBF0(playerManaSubHooks4EEBF0[
+	return subtractPlayerMana_4EEBF0(playerManaSubHooks4EEBF0[
 		*Object,
 		*PlayerUpdateData,
 		*Player,
@@ -55,17 +55,17 @@ func playerManaSubNative4EEBF0(
 	})
 }
 
-// PlayerManaSub4EEBF0 binds GAME.EXE 004EEBF0 to native pointer-width server
+// SubtractPlayerMana_4EEBF0 binds GAME.EXE 004EEBF0 to native pointer-width server
 // layouts. Its uintptr result preserves the original return register without
 // turning an accidental pointer-like value into a Go pointer. It must not be
 // converted back to a pointer. The legacy protection service crosses this
 // boundary only through a fixed-width token and delta.
-func (*Server) PlayerManaSub4EEBF0(
+func (*Server) SubtractPlayerMana_4EEBF0(
 	unit *Object,
 	amount int32,
 	protectMana func(uint32, int16) uintptr,
 ) uintptr {
-	return playerManaSubNative4EEBF0(unit, amount, playerManaSubNativeDeps4EEBF0{
+	return subtractPlayerManaNative_4EEBF0(unit, amount, playerManaSubNativeDeps4EEBF0{
 		loadEngineGodMode: func() bool {
 			return noxflags.HasEngine(noxflags.EngineGodMode)
 		},

@@ -188,7 +188,7 @@ func mapgenShufflePrefabStarts(order *[5]uint32, liveCount *legacyUint32, random
 }
 
 func (layout *mapgenLayout) preparePrefabStarts(theme *mapgenPrefabTheme) {
-	layout.preparePrefabStarts_525DF0(theme, mapgenRandomRange, mapgenRandomFloat)
+	layout.preparePrefabStarts_525DF0(theme, mapgenRandomRange_526AC0, mapgenRandomFloat)
 }
 
 func (layout *mapgenLayout) preparePrefabStarts_525DF0(theme *mapgenPrefabTheme, rangeDraw func(int32, int32) int32, coordDraw func(float32, float32) float64) {

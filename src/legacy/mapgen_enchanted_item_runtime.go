@@ -86,7 +86,7 @@ func makeMapgenEnchantedItem(name *mapgenDecorChar, ref mapgenDecorAddress, coun
 	const modifierChanceOffset_5C52E0 = 0x5C52E0 - 0x587000
 	chances := (*[4]int32)(memmap.PtrOff(0x587000, modifierChanceOffset_5C52E0))
 	return mapGenMakeEnchantedItem5221A0(name, ref, count, chances, mapgenEnchantedItemRuntime5221A0{
-		roll: mapgenRandomRange,
+		roll: mapgenRandomRange_526AC0,
 		create: func(name string) *server.Object {
 			return GetServer().S().NewObjectByTypeID(name)
 		},

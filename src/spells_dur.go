@@ -406,7 +406,7 @@ func (sp *spellsDuration) manaBombRuntime530F90() server.SpellManaBombRuntime530
 			sp.s.Audio.EventObj(sound.ID(81), caster, 0, 0)
 		},
 		ManaSub: func(caster *server.Object, amount int32) {
-			legacy.Nox_xxx_playerManaSub_4EEBF0(caster, int(amount))
+			legacy.SubtractPlayerMana_4EEBF0(caster, int(amount))
 		},
 	}
 }
@@ -448,7 +448,7 @@ func (sp *spellsDuration) chainLightningRuntime52F820() server.SpellChainLightni
 			_ = setPlayerState_4FA020(caster, state)
 		},
 		ManaSub: func(caster *server.Object, amount int32) {
-			legacy.Nox_xxx_playerManaSub_4EEBF0(caster, int(amount))
+			legacy.SubtractPlayerMana_4EEBF0(caster, int(amount))
 		},
 		ReportCharges: func(caster, wand *server.Object, charge, maxCharge uint8) {
 			legacy.Nox_xxx_netReportCharges_4D82B0(caster.UpdateDataPlayer().Player.PlayerInd, wand, charge, maxCharge)
@@ -511,7 +511,7 @@ func (sp *spellsDuration) energyBoltRuntime52E820() server.SpellEnergyBoltRuntim
 			_ = setPlayerState_4FA020(caster, state)
 		},
 		ManaSub: func(caster *server.Object, amount int32) {
-			legacy.Nox_xxx_playerManaSub_4EEBF0(caster, int(amount))
+			legacy.SubtractPlayerMana_4EEBF0(caster, int(amount))
 		},
 		LoadRayTarget: func(record *server.DurSpell) *server.Object {
 			return sp.durationRayTargets[record]
@@ -558,7 +558,7 @@ func (sp *spellsDuration) drainManaRuntime52E210() server.SpellDrainManaRuntime5
 			legacy.Nox_xxx_playerManaAddFull4EEB80(caster, amount)
 		},
 		SubMana: func(target *server.Object, amount int32) {
-			legacy.Nox_xxx_playerManaSub_4EEBF0(target, int(amount))
+			legacy.SubtractPlayerMana_4EEBF0(target, int(amount))
 		},
 		StartRay: world.NetStartDurationRaySpell,
 		StopRay:  world.NetStopRaySpell,

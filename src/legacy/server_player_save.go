@@ -76,7 +76,7 @@ func loadServerPlayerSave(path string, index int32) error {
 	maximumHP := uint32(uint16(Nox_xxx_unitGetMaxHP_4EE7A0(unit)))
 	unitDamageClearCall4EE5E0(unit, int32(maximumHP-*savedHealth))
 	maximumMana := uint32(uint16(Nox_xxx_playerGetMaxMana_4EECB0(unit)))
-	playerManaSubCall4EEBF0(unit, int32(maximumMana-*savedMana))
+	subtractPlayerMana_4EEBF0(unit, int32(maximumMana-*savedMana))
 	playerHPInitCall4EE730(unit)
 	players.SetPlayerSaveLoading_419E10(unit, 0)
 	return nil

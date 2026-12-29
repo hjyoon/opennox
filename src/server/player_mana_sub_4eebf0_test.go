@@ -231,7 +231,7 @@ func playerManaSubFullTrace4EEBF0() (*playerManaSubTestWorld4EEBF0, []string) {
 
 func TestPlayerManaSub4EEBF0ExactTraceCachingAndLiveReload(t *testing.T) {
 	w, want := playerManaSubFullTrace4EEBF0()
-	if got := playerManaSub4EEBF0(w.hooks()); got != "protect-result" {
+	if got := subtractPlayerMana_4EEBF0(w.hooks()); got != "protect-result" {
 		t.Fatalf("result = %q, want protect-result", got)
 	}
 	if !reflect.DeepEqual(w.events, want) {
@@ -260,7 +260,7 @@ func TestPlayerManaSub4EEBF0AllFullPathFaultPrefixes(t *testing.T) {
 					t.Fatalf("events = %q, want %q", w.events, want[:faultAt])
 				}
 			}()
-			playerManaSub4EEBF0(w.hooks())
+			subtractPlayerMana_4EEBF0(w.hooks())
 		})
 	}
 }
@@ -268,7 +268,7 @@ func TestPlayerManaSub4EEBF0AllFullPathFaultPrefixes(t *testing.T) {
 func TestPlayerManaSub4EEBF0EntryAndGodModeResults(t *testing.T) {
 	w := newPlayerManaSubTestWorld4EEBF0()
 	w.unit = nil
-	if got := playerManaSub4EEBF0(w.hooks()); got != "unit-result" {
+	if got := subtractPlayerMana_4EEBF0(w.hooks()); got != "unit-result" {
 		t.Fatalf("nil result = %q, want unit-result", got)
 	}
 	if !reflect.DeepEqual(w.events, []string{"arg:nil:unit-result"}) {
@@ -277,7 +277,7 @@ func TestPlayerManaSub4EEBF0EntryAndGodModeResults(t *testing.T) {
 
 	w = newPlayerManaSubTestWorld4EEBF0()
 	w.unit.class = 0xfb
-	if got := playerManaSub4EEBF0(w.hooks()); got != "unit-result" {
+	if got := subtractPlayerMana_4EEBF0(w.hooks()); got != "unit-result" {
 		t.Fatalf("non-Player result = %q, want unit-result", got)
 	}
 	if !reflect.DeepEqual(w.events, []string{"arg:unit:unit-result", "class:unit:fb"}) {
@@ -287,7 +287,7 @@ func TestPlayerManaSub4EEBF0EntryAndGodModeResults(t *testing.T) {
 	w = newPlayerManaSubTestWorld4EEBF0()
 	w.engineGod = true
 	w.unit.update = nil
-	if got := playerManaSub4EEBF0(w.hooks()); got != "update-result:nil" {
+	if got := subtractPlayerMana_4EEBF0(w.hooks()); got != "update-result:nil" {
 		t.Fatalf("GodMode result = %q, want update-result:nil", got)
 	}
 	want := []string{
@@ -326,7 +326,7 @@ func TestPlayerManaSub4EEBF0SignedAmountAndLowWordRules(t *testing.T) {
 			w := newPlayerManaSubTestWorld4EEBF0()
 			w.unit.update.current = tc.current
 			w.amount = tc.amount
-			if got := playerManaSub4EEBF0(w.hooks()); got != "protect-result" {
+			if got := subtractPlayerMana_4EEBF0(w.hooks()); got != "protect-result" {
 				t.Fatalf("result = %q", got)
 			}
 			if w.unit.update.previous != tc.current || w.unit.update.current != tc.wantCurrent {
@@ -355,7 +355,7 @@ func TestPlayerManaSub4EEBF0HasNoUpdateOrPlayerNilGuards(t *testing.T) {
 				t.Fatalf("events = %q, want %q", w.events, want)
 			}
 		}()
-		playerManaSub4EEBF0(w.hooks())
+		subtractPlayerMana_4EEBF0(w.hooks())
 	})
 
 	t.Run("nil player after stores", func(t *testing.T) {
@@ -370,6 +370,6 @@ func TestPlayerManaSub4EEBF0HasNoUpdateOrPlayerNilGuards(t *testing.T) {
 				t.Fatalf("mana before fault = %d/%d, want 15/5", w.unit.update.previous, w.unit.update.current)
 			}
 		}()
-		playerManaSub4EEBF0(w.hooks())
+		subtractPlayerMana_4EEBF0(w.hooks())
 	})
 }

@@ -3061,6 +3061,33 @@ class WestwoodEventSinkTableTest(unittest.TestCase):
         invalid_target = (*proof[:3], hashlib.sha256(altered).hexdigest())
         self.assertEqual(self.scan(code, altered, invalid_target), {})
 
+    def test_marks_custom_query_inactive_only_for_the_verified_read_only_interface_map(self):
+        code = b"\xff\xd0\xc3"
+        site = finder["address"](self.start)
+        simple = struct.pack("<IIIIII", 0x584020, 0, 1, 0, 0, 0)
+        custom = struct.pack("<IIIIII", 0x584020, 0, 0x402100, 0, 0, 0)
+        proof = (self.table, self.table + len(simple), hashlib.sha256(simple).hexdigest())
+        manifest = {"data": [], "functions": [{
+            "name": "query_interface_map", "address": site, "size": len(code),
+            "sha256": hashlib.sha256(code).hexdigest(),
+        }]}
+        for content, writable, expected in ((simple, False, [site]), (simple, True, []), (custom, False, [])):
+            with self.subTest(content=content, writable=writable):
+                image = CodeImage(self.start, code)
+                image.sections.append(finder["Section"](
+                    ".rdata", self.table, len(content), len(image.data), False, len(content), writable,
+                ))
+                image.data += content
+                search = finder["EntrySearch"](image, manifest)
+                with patch.dict(search.report.__globals__, {
+                    "WESTWOOD_EVENT_SINK_INTERFACE_MAP": proof,
+                    "WESTWOOD_EVENT_SINK_WINDOWS": (proof,),
+                    "WESTWOOD_EVENT_SINK_QUERY_CALLBACKS": (self.start,),
+                }):
+                    report = search.report()
+                self.assertEqual(report["westwood_event_sink_inactive_queries"], expected)
+                self.assertEqual(report["unresolved_indirect_sites"], {site: "call"})
+
 
 class QuestPreviewDrawTest(unittest.TestCase):
     def test_links_verified_draw_to_the_cache_slot_used_after_placement(self):

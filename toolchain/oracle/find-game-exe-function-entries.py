@@ -180,6 +180,45 @@ WESTWOOD_COM_OBJECTS = {
     0x5D585C: ("IDownload", 0x14),
     0x5D7060: ("INetUtil", 0x34),
 }
+# Both helpers query IID_IConnectionPointContainer on the service and
+# use the returned container to find the supplied outgoing interface.
+WESTWOOD_CONNECTION_POINT_WINDOWS = (
+    (0x40E260, 0x40E313, "97a4ce08efe6e257bfbf5be22ddb475458a4e5eecde67ae62f6897eeb3c610cd"),
+    (0x40E320, 0x40E3CE, "9360756a726ed1b7c4663d2019af6f669d6034629b61951d083d6684f69d8dfc"),
+    (0x583FE0, 0x583FF0, "899179b9bba298e4bd2a35c7f0c63660430282351f6f61fdde1e991b3c990f8a"),
+)
+WESTWOOD_CONNECTION_POINT_METHOD_CALLS = {
+    "IUnknown": {
+        0x00: ("QueryInterface", (0x40E29E, 0x40E35E)),
+    },
+    "IConnectionPointContainer": {
+        0x08: ("Release", (0x40E2FB, 0x40E3B6)),
+        0x10: ("FindConnectionPoint", (0x40E2B7, 0x40E377)),
+    },
+    "IConnectionPoint": {
+        0x08: ("Release", (0x40E2E5, 0x40E3A0)),
+        0x14: ("Advise", (0x40E2D1,)),
+        0x18: ("Unadvise", (0x40E38C,)),
+    },
+}
+# Each stock sink interface map contains one simple interface entry and
+# a zero terminator. The custom query callback arm is inactive in all three.
+WESTWOOD_EVENT_SINK_INTERFACE_MAP = (
+    0x582B28, 0x582B70, "855f202c55cadb5bb68add7d7e7696837cb5accd867ba6ade5b3637e04d90fe2",
+)
+WESTWOOD_EVENT_SINK_WINDOWS = (
+    (0x40E4F0, 0x40E5E3, "2b5f8d855d5f49cdfa797c92d23f2485da962d739f3a6e051ab2cdc45d6671c4"),
+    (0x40E6C0, 0x40E7B3, "a96ac860e7da2e236df62bfcf49703d0c2b50e60d6831649cb47e2b90ed6a77d"),
+    (0x40E890, 0x40E983, "3f0a40c7856d0add4a5ffb93eaa6c5dc7d8b5a5977f35ee59978b0cb91e32c54"),
+    WESTWOOD_EVENT_SINK_INTERFACE_MAP,
+    (0x58D4F0, 0x58D520, "f65776278859034e685e6da6594fc0ec6f4dd2102c7f2e4248c5cb720959a3ce"),
+)
+WESTWOOD_EVENT_SINK_METHOD_CALLS = {
+    "IUnknown": {
+        0x04: ("AddRef", (0x40E546, 0x40E5D5, 0x40E716, 0x40E7A5, 0x40E8E6, 0x40E975)),
+    },
+}
+WESTWOOD_EVENT_SINK_QUERY_CALLBACKS = (0x40E5A5, 0x40E775, 0x40E945)
 # Source register, displacement, decoder offset, and installed target.
 # Open copies the settings to decoder+0x40 and fills empty slots. Movie
 # initialization uses EDI for settings and EBP for the enclosing movie state.
@@ -3421,7 +3460,7 @@ class EntrySearch:
             for site in calls if self.indirect.get(site) == "call"
         }
 
-    def report_directx_methods(self, windows, creation_thunks, method_calls):
+    def report_com_methods(self, windows, creation_thunks, method_calls):
         if not self.matches_code_windows(windows) or any(
             not self.is_import_slot(slot) or self.image.read(thunk, 6) != b"\xff\x25" + struct.pack("<I", slot)
             for thunk, slot in creation_thunks.items()
@@ -3891,20 +3930,33 @@ class EntrySearch:
         vqa_audio_dispatches = self.report_vqa_movie_audio_dispatches()
         vqa_output_dispatch = self.report_vqa_movie_output_dispatch()
         vqa_inactive_surface_callbacks = self.report_vqa_inactive_surface_callbacks()
-        vqa_directx_methods = self.report_directx_methods(
+        vqa_directx_methods = self.report_com_methods(
             VQA_DIRECTX_WINDOWS, VQA_DIRECTX_CREATION_THUNKS, VQA_DIRECTX_METHOD_CALLS,
         )
-        display_directdraw_methods = self.report_directx_methods(
+        display_directdraw_methods = self.report_com_methods(
             DISPLAY_DIRECTDRAW_WINDOWS, DIRECTDRAW_CREATION_THUNKS, DISPLAY_DIRECTDRAW_METHOD_CALLS,
         )
-        display_directdraw_methods.update(self.report_directx_methods(
+        display_directdraw_methods.update(self.report_com_methods(
             DISPLAY_DIRECTDRAW_WINDOWS + DISPLAY_DIRECTDRAW_AUXILIARY_WINDOWS,
             DIRECTDRAW_CREATION_THUNKS,
             DISPLAY_DIRECTDRAW_AUXILIARY_METHOD_CALLS,
         ))
-        directinput_methods = self.report_directx_methods(
+        directinput_methods = self.report_com_methods(
             DIRECTINPUT_WINDOWS, DIRECTINPUT_CREATION_THUNKS, DIRECTINPUT_METHOD_CALLS,
         )
+        westwood_connection_point_methods = self.report_com_methods(
+            WESTWOOD_CONNECTION_POINT_WINDOWS, {}, WESTWOOD_CONNECTION_POINT_METHOD_CALLS,
+        )
+        westwood_event_sink_add_refs = self.report_com_methods(
+            WESTWOOD_EVENT_SINK_WINDOWS, {}, WESTWOOD_EVENT_SINK_METHOD_CALLS,
+        )
+        westwood_event_sink_inactive_queries = []
+        map_start, map_end, _ = WESTWOOD_EVENT_SINK_INTERFACE_MAP
+        map_section = self.image.section(map_start, map_end - map_start)
+        if map_section is not None and not map_section.writable and self.matches_code_windows(WESTWOOD_EVENT_SINK_WINDOWS):
+            westwood_event_sink_inactive_queries = [
+                address(site) for site in WESTWOOD_EVENT_SINK_QUERY_CALLBACKS if self.indirect.get(site) == "call"
+            ]
         code_and_data = merge_intervals(self.code + self.data_ranges)
         starts = [start for start, _ in code_and_data]
         entries = []
@@ -4000,6 +4052,9 @@ class EntrySearch:
             "vqa_directx_methods": vqa_directx_methods,
             "display_directdraw_methods": dict(sorted(display_directdraw_methods.items())),
             "directinput_methods": directinput_methods,
+            "westwood_connection_point_methods": westwood_connection_point_methods,
+            "westwood_event_sink_add_refs": westwood_event_sink_add_refs,
+            "westwood_event_sink_inactive_queries": westwood_event_sink_inactive_queries,
             "object_damage_dispatches": self.report_object_damage_dispatches(),
             "object_collision_death_dispatches": self.report_object_collision_death_dispatches(),
             "object_transfer_dispatches": self.report_object_transfer_dispatches(),
@@ -4043,7 +4098,8 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
             contexts[site].add(source)
 
     site_maps = (
-        "indexed_callback_calls", "westwood_com_interface_calls", "renderer_indirect_calls",
+        "indexed_callback_calls", "westwood_com_interface_calls", "westwood_connection_point_methods",
+        "westwood_event_sink_add_refs", "westwood_event_sink_inactive_queries", "renderer_indirect_calls",
         "movie_completion_tail_dispatches", "game_loop_callback_dispatches", "game_tail_dispatches",
         "vqa_directx_methods", "display_directdraw_methods", "directinput_methods",
         "monster_action_dispatches", "quest_preview_draw_dispatches",
@@ -4148,6 +4204,10 @@ def main():
     print(f"VQA decoder buffer allocator calls: {len(report['vqa_buffer_allocator_calls'])}")
     print(f"Westwood event sink methods: {sum('westwood_event_sink_methods' in row['references'] for row in entries)}")
     print(f"Indirect Westwood COM calls with a known interface: {len(report['westwood_com_interface_calls'])}")
+    print(f"Westwood event connection and sink methods: "
+          f"{len(report['westwood_connection_point_methods']) + len(report['westwood_event_sink_add_refs'])}")
+    print(f"Westwood custom sink queries inactive in stock interface maps: "
+          f"{len(report['westwood_event_sink_inactive_queries'])}")
     print(f"Indirect calls with a verified indexed callback table: {len(report['indexed_callback_calls'])}")
     print(f"Indirect renderer branches with verified installed choices: {len(report['renderer_indirect_calls'])}")
     print(f"Movie completion tails with verified installed choices: {len(report['movie_completion_tail_dispatches'])}")

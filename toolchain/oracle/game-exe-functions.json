@@ -89616,12 +89616,82 @@
       "direct_call_site": "0x0040CFBB"
     },
     {
+      "name": "callWestwoodQueryContainerForSubscription_40E29E",
+      "address": "0x0040E29E",
+      "size": 2,
+      "sha256": "612571b57dc6ef4bdceb6323f39eddf16837a085fd0c5bb995647225ede7f830",
+      "purpose": "Original IUnknown::QueryInterface call at vtable offset 0x00. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callWestwoodFindConnectionPointForSubscription_40E2B7",
+      "address": "0x0040E2B7",
+      "size": 3,
+      "sha256": "0f817dc307181f07cbeb2e53fc5fbea7994e15eb1aaeca586a8ed774c4d0741e",
+      "purpose": "Original IConnectionPointContainer::FindConnectionPoint call at vtable offset 0x10. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callWestwoodAdviseEventSink_40E2D1",
+      "address": "0x0040E2D1",
+      "size": 3,
+      "sha256": "388fd07494ff8b8a4e82602278da834858158bb410fe587ab37a5e51f9afc453",
+      "purpose": "Original IConnectionPoint::Advise call at vtable offset 0x14. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callWestwoodReleaseConnectionPointAfterAdvise_40E2E5",
+      "address": "0x0040E2E5",
+      "size": 3,
+      "sha256": "b1f9fc4379b7a31552436d35476a0e6eea84c68c8bb8c0aed16f6f252c7bfcdb",
+      "purpose": "Original IConnectionPoint::Release call at vtable offset 0x08. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callWestwoodReleaseSubscriptionContainer_40E2FB",
+      "address": "0x0040E2FB",
+      "size": 3,
+      "sha256": "26b2e640e58d2c708a4b3194d3e4597fd6f263be00d9d8826507a86e4c564458",
+      "purpose": "Original IConnectionPointContainer::Release call at vtable offset 0x08. The Windows interface supplies the runtime target."
+    },
+    {
       "name": "unsubscribeWestwoodCOMEvents_40E320",
       "address": "0x0040E320",
       "size": 174,
       "sha256": "9360756a726ed1b7c4663d2019af6f669d6034629b61951d083d6684f69d8dfc",
       "purpose": "Looks up the connection point, unsubscribes the saved cookie and releases the temporary COM interfaces.",
       "direct_call_site": "0x0040D113"
+    },
+    {
+      "name": "callWestwoodQueryContainerForUnsubscription_40E35E",
+      "address": "0x0040E35E",
+      "size": 2,
+      "sha256": "612571b57dc6ef4bdceb6323f39eddf16837a085fd0c5bb995647225ede7f830",
+      "purpose": "Original IUnknown::QueryInterface call at vtable offset 0x00. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callWestwoodFindConnectionPointForUnsubscription_40E377",
+      "address": "0x0040E377",
+      "size": 3,
+      "sha256": "0f817dc307181f07cbeb2e53fc5fbea7994e15eb1aaeca586a8ed774c4d0741e",
+      "purpose": "Original IConnectionPointContainer::FindConnectionPoint call at vtable offset 0x10. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callWestwoodUnadviseEventSink_40E38C",
+      "address": "0x0040E38C",
+      "size": 3,
+      "sha256": "d7588cc4cdbae2c50ecff52ea1f96897271652bf93a594b181128b8104434f60",
+      "purpose": "Original IConnectionPoint::Unadvise call at vtable offset 0x18. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callWestwoodReleaseConnectionPointAfterUnadvise_40E3A0",
+      "address": "0x0040E3A0",
+      "size": 3,
+      "sha256": "b1f9fc4379b7a31552436d35476a0e6eea84c68c8bb8c0aed16f6f252c7bfcdb",
+      "purpose": "Original IConnectionPoint::Release call at vtable offset 0x08. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callWestwoodReleaseUnsubscriptionContainer_40E3B6",
+      "address": "0x0040E3B6",
+      "size": 3,
+      "sha256": "26b2e640e58d2c708a4b3194d3e4597fd6f263be00d9d8826507a86e4c564458",
+      "purpose": "Original IConnectionPointContainer::Release call at vtable offset 0x08. The Windows interface supplies the runtime target."
     },
     {
       "name": "releaseWestwoodTemporaryCOMInterface_40E3D0",
@@ -89669,6 +89739,27 @@
       "purpose": "Returns and retains the chat event sink for a supported COM interface ID."
     },
     {
+      "name": "callWestwoodChatSinkIUnknownAddRef_40E546",
+      "address": "0x0040E546",
+      "size": 3,
+      "sha256": "7a91b81e4d5efb2d4c6a540d2894c03080d5d5d0dab1d29ebba39b35fa49d7c2",
+      "purpose": "Original IUnknown::AddRef call at vtable offset 0x04. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callWestwoodChatSinkCustomInterfaceQuery_40E5A5",
+      "address": "0x0040E5A5",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Dispatches a custom QueryInterface handler from the current map entry. The stock event sink map has a simple interface entry followed by its terminator."
+    },
+    {
+      "name": "callWestwoodChatSinkEventInterfaceAddRef_40E5D5",
+      "address": "0x0040E5D5",
+      "size": 3,
+      "sha256": "6c859319848ff999b0fdd114fa0556e9f88f5e5868b7f4ae40af7ff42b1885db",
+      "purpose": "Original IUnknown::AddRef call at vtable offset 0x04. The Windows interface supplies the runtime target."
+    },
+    {
       "name": "destroyWestwoodChatEventSink_40E5F0",
       "address": "0x0040E5F0",
       "size": 49,
@@ -89699,6 +89790,27 @@
       "purpose": "Returns and retains the file transfer event sink for a supported COM interface ID."
     },
     {
+      "name": "callWestwoodTransferSinkIUnknownAddRef_40E716",
+      "address": "0x0040E716",
+      "size": 3,
+      "sha256": "7a91b81e4d5efb2d4c6a540d2894c03080d5d5d0dab1d29ebba39b35fa49d7c2",
+      "purpose": "Original IUnknown::AddRef call at vtable offset 0x04. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callWestwoodTransferSinkCustomInterfaceQuery_40E775",
+      "address": "0x0040E775",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Dispatches a custom QueryInterface handler from the current map entry. The stock event sink map has a simple interface entry followed by its terminator."
+    },
+    {
+      "name": "callWestwoodTransferSinkEventInterfaceAddRef_40E7A5",
+      "address": "0x0040E7A5",
+      "size": 3,
+      "sha256": "6c859319848ff999b0fdd114fa0556e9f88f5e5868b7f4ae40af7ff42b1885db",
+      "purpose": "Original IUnknown::AddRef call at vtable offset 0x04. The Windows interface supplies the runtime target."
+    },
+    {
       "name": "destroyWestwoodTransferEventSink_40E7C0",
       "address": "0x0040E7C0",
       "size": 49,
@@ -89727,6 +89839,27 @@
       "size": 243,
       "sha256": "3f0a40c7856d0add4a5ffb93eaa6c5dc7d8b5a5977f35ee59978b0cb91e32c54",
       "purpose": "Returns and retains the registration event sink for a supported COM interface ID."
+    },
+    {
+      "name": "callWestwoodRegistrationSinkIUnknownAddRef_40E8E6",
+      "address": "0x0040E8E6",
+      "size": 3,
+      "sha256": "7a91b81e4d5efb2d4c6a540d2894c03080d5d5d0dab1d29ebba39b35fa49d7c2",
+      "purpose": "Original IUnknown::AddRef call at vtable offset 0x04. The Windows interface supplies the runtime target."
+    },
+    {
+      "name": "callWestwoodRegistrationSinkCustomInterfaceQuery_40E945",
+      "address": "0x0040E945",
+      "size": 2,
+      "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
+      "purpose": "Dispatches a custom QueryInterface handler from the current map entry. The stock event sink map has a simple interface entry followed by its terminator."
+    },
+    {
+      "name": "callWestwoodRegistrationSinkEventInterfaceAddRef_40E975",
+      "address": "0x0040E975",
+      "size": 3,
+      "sha256": "6c859319848ff999b0fdd114fa0556e9f88f5e5868b7f4ae40af7ff42b1885db",
+      "purpose": "Original IUnknown::AddRef call at vtable offset 0x04. The Windows interface supplies the runtime target."
     },
     {
       "name": "destroyWestwoodRegistrationEventSink_40E990",

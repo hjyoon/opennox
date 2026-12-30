@@ -14,6 +14,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 //export sub_4A7A80
@@ -89,6 +90,8 @@ func sub_4A7A70(value C.int) C.int {
 func sub_4A7EF0() *C.char { return (*C.char)(memmap.PtrOff(0x5D4594, 1308732)) }
 
 //export sub_4A6B50
-func sub_4A6B50(p *C.wchar2_t) C.int {
-	return C.int(bool2int(normalizeCharacterColorProfileName_4A6B50((*uint16)(unsafe.Pointer(p)))))
+func sub_4A6B50(name *C.wchar2_t) C.int {
+	units := (*uint16)(unsafe.Pointer(name))
+	terminatedName := unsafe.Slice(units, alloc.StrLen(units)+1)
+	return C.int(bool2int(normalizeCharacterColorProfileName_4A6B50(terminatedName)))
 }

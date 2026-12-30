@@ -44,7 +44,7 @@ func nox_client_countPlayerFiles04_4DC7D0() int32 {
 }
 
 //export nox_client_countSaveFiles_4DC550
-func nox_client_countSaveFiles_4DC550() C.int { return C.int(Nox_client_countSaveFiles_4DC550()) }
+func nox_client_countSaveFiles_4DC550() C.int { return C.int(CountCampaignSaveFiles_4DC550()) }
 
 //export nox_client_countPlayerFiles02_4DC630
 func nox_client_countPlayerFiles02_4DC630() C.int {

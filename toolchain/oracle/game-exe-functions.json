@@ -23761,6 +23761,13 @@
       }
     },
     {
+      "name": "chooseCampaignStartPicker_4A1EDE",
+      "address": "0x004A1EDE",
+      "size": 78,
+      "sha256": "ee594b77fbe5bab93486ae82b39106ee5d9898132bcd421042adab53a738de57",
+      "purpose": "Uses the save count to set the extra Back state and select either the character picker or the class picker as the Solo transition callback. PE32 file offset 0x0A1EDE."
+    },
+    {
       "name": "LoadMainMenuBackground_4A2210",
       "address": "0x004A2210",
       "size": 142,
@@ -42389,8 +42396,15 @@
       "address": "0x004DC550",
       "size": 209,
       "sha256": "8820bafe791adcce3382a5fb3e98752ac63d64b988f12ceb378c657ad07341ba",
-      "purpose": "Count campaign slots with a player file, using the original auto-save and numbered-slot order.",
+      "purpose": "Probes the autosave and then makes thirteen numbered player-file access checks. The numbered sprintf call omits its decimal argument.",
       "direct_call_site": "0x004A1EDE"
+    },
+    {
+      "name": "probeCampaignSavePaths_4DC5B6",
+      "address": "0x004DC5B6",
+      "size": 95,
+      "sha256": "8dfad7251593a58f10991305e19e816d83300bde9260037d11631267b3a4eb43",
+      "purpose": "Checks the autosave with access mode zero, formats and probes numbered saves thirteen times, and counts the successful checks. PE32 file offset 0x0DC5B6."
     },
     {
       "name": "CountMultiplayerCharacterFiles_4DC630",

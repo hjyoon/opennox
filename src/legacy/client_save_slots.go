@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"fmt"
-	"os"
 	"path/filepath"
 
 	"github.com/opennox/libs/common"
@@ -16,17 +15,19 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func Nox_client_countSaveFiles_4DC550() int {
-	dir := datapath.Data("Save")
+func CountCampaignSaveFiles_4DC550() int {
+	dir := datapath.Save()
 	_ = ifs.Mkdir(dir)
 	hasPlayerFile := func(slot string) bool {
-		_, err := ifs.Stat(filepath.Join(dir, slot, "Player.plr"))
-		return !os.IsNotExist(err)
+		_, err := ifs.Stat(filepath.Join(dir, slot, common.PlayerFile))
+		return err == nil
 	}
 	count := 0
 	if hasPlayerFile(common.SaveAuto) {
 		count++
 	}
+	// The original omits the numbered slot argument to sprintf. Use the
+	// portable scan's consecutive slot index for each of the 13 probes.
 	for attempt := 0; attempt < 13; attempt++ {
 		if hasPlayerFile(fmt.Sprintf(common.SaveFormat, count)) {
 			count++

@@ -507,7 +507,7 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 					menuShellActive_69B5B0 = 0
 					return nil
 				}
-				if legacy.Nox_client_countSaveFiles_4DC550() != 0 {
+				if legacy.CountCampaignSaveFiles_4DC550() != 0 {
 					legacy.SetCharacterSelectionExtraPop_4A7A70(1)
 					_ = showCharacterSelectionLegacy_4A4DB0
 					mainMenuTopAnimation_713840.AfterSlideOutCallback = unsafe.Pointer(legacy.Get_nox_game_showSelChar_4A4DB0())

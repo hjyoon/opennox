@@ -154,9 +154,7 @@ func monsterActionRetreat545440(unit *Object, hooks monsterActionRetreatHooks545
 		return
 	}
 	update := unit.UpdateDataMonster()
-	canResume := monsterCanResumeAttack545520(unit)
-	antiMagicCaster := monsterCanCast2Data5455B0(unit, update)
-	if canResume && !antiMagicCaster {
+	if !shouldMonsterContinueRetreat_545580(unit) {
 		hooks.pop()
 		return
 	}
@@ -187,7 +185,8 @@ func monsterActionRetreat545440(unit *Object, hooks monsterActionRetreatHooks545
 		}
 		return
 	}
-	if !canResume {
+	// The branch without an enemy reads the health threshold again at 00545502.
+	if !monsterCanResumeAttack545520(unit) {
 		monsterRetreatCheckEdibles5455E0(unit, hooks)
 	}
 }

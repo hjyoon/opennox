@@ -13,20 +13,6 @@ type monsterActionRetreatToMasterHooks5456D0 struct {
 	pop  func() int
 }
 
-// monsterRetreatToMasterActive545580 restores GAME.EXE 00545580: retreating
-// continues while health is below ResumeLevel, or while a spell-casting
-// monster is prevented from casting by Anti-Magic.
-func monsterRetreatToMasterActive545580(unit *Object) bool {
-	if !monsterCanResumeAttack545520(unit) {
-		return true
-	}
-	if unit == nil || unit.UpdateData == nil {
-		return false
-	}
-	update := unit.UpdateDataMonster()
-	return monsterCanCast2Data5455B0(unit, update)
-}
-
 // monsterActionRetreatToMaster5456D0 restores GAME.EXE 005456D0 with
 // native-width owner and AI-stack pointers. When the owner is farther than the
 // configured sight range plus 30 units, it schedules the original distance
@@ -42,7 +28,7 @@ func monsterActionRetreatToMaster5456D0(unit *Object, hooks monsterActionRetreat
 	}
 	monsterRetreatToMasterCore5456D0(unit,
 		func(action ai.ActionType) *AIStackItem { return hooks.push(action) },
-		hooks.pop, monsterRetreatToMasterActive545580)
+		hooks.pop, shouldMonsterContinueRetreat_545580)
 	return true
 }
 

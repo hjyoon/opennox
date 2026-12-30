@@ -368,12 +368,11 @@ func parseThingSpriteZOffset_44C2F0(typ *ObjectType, _ *binfile.MemFile, value s
 }
 
 func parseThingZSize_44C320(typ *ObjectType, _ *binfile.MemFile, value string, _ []byte) error {
-	lower, upper, ok := thingbin.ScanDimensionPair(value)
+	bottom, top, ok := thingbin.ParseZSize(value)
 	if !ok {
 		return errors.New("expected two Z bounds")
 	}
-	typ.ZSizeMin = float32(lower)
-	typ.ZSizeMax = float32(max(lower, upper))
+	typ.ZSizeMin, typ.ZSizeMax = bottom, top
 	return nil
 }
 

@@ -61,6 +61,24 @@ func TestReadObjectTypeRecordNativeAttributes(t *testing.T) {
 	}
 }
 
+func TestReadObjectTypeRecordASCIIMaterial_535BE0(t *testing.T) {
+	var definitions serverObjTypes
+	definitions.init(slog.Default())
+	definitions.Free()
+	t.Cleanup(definitions.Free)
+	record := append(objectTypeRecordText("ArchiveMaterialFixture", "MATERIAL = ſTONE+mEtAl+ſNOW"), 0)
+	if err := definitions.ReadObjectTypeRecord(objectTypeRecordFile(t, record)); err != nil {
+		t.Fatal(err)
+	}
+	typ := definitions.ByInd(1)
+	if typ == nil {
+		t.Fatal("archive did not publish the object type")
+	}
+	if got := typ.Material(); got != object.MaterialMetal {
+		t.Errorf("material = %#x, want %#x", uint32(got), uint32(object.MaterialMetal))
+	}
+}
+
 func TestReadObjectTypeRecordDiscardsUnterminatedDefinition(t *testing.T) {
 	var definitions serverObjTypes
 	definitions.init(slog.Default())

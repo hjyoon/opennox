@@ -3,6 +3,7 @@ package thingbin
 import (
 	"fmt"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/opennox/libs/things"
 
@@ -28,12 +29,17 @@ func SplitAttribute(line string) (name, value string) {
 }
 
 // ParseMask follows GAME.EXE 00423930 and 00423A10. A leading NULL clears
-// the mask, and tokens separated by "+" retain their original whitespace.
+// the mask, and "+" separates tokens without stripping their whitespace.
+// The tables contain ASCII names, and 00407B00 folds only ASCII letters.
 func ParseMask[T ~uint32](value string, parse func(string) (T, error)) (mask T, lastError error) {
 	if strings.HasPrefix(value, "NULL") {
 		return 0, nil
 	}
 	for token := range strings.SplitSeq(value, "+") {
+		if strings.IndexFunc(token, func(r rune) bool { return r >= utf8.RuneSelf }) >= 0 {
+			lastError = fmt.Errorf("invalid non-ASCII mask name: %q", token)
+			continue
+		}
 		bit, err := parse(token)
 		if err != nil {
 			lastError = err
@@ -41,6 +47,17 @@ func ParseMask[T ~uint32](value string, parse func(string) (T, error)) (mask T, 
 		mask |= bit
 	}
 	return mask, lastError
+}
+
+// ParseZSize shares the signed bounds, upper clamp and x87 stores of
+// GAME.EXE 0044C320 and 005359B0.
+func ParseZSize(value string) (bottom, top float32, ok bool) {
+	lower, upper, ok := ScanDimensionPair(value)
+	if !ok {
+		return 0, 0, false
+	}
+	return legacycrt.Float32TowardZero(float64(lower)),
+		legacycrt.Float32TowardZero(float64(max(lower, upper))), true
 }
 
 // ParseExtent follows the shape prefixes and PE32 float scans of GAME.EXE

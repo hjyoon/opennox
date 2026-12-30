@@ -94,6 +94,37 @@ func TestReadThingAttributeTokens_44CE00(t *testing.T) {
 	}
 }
 
+func TestReadThingAttributeASCIIMasks_44CE00(t *testing.T) {
+	typ := readThingAttributeFixture(t,
+		"CLASS = ſIMPLE+MISſILE+pLaYeR",
+		"FLAGS = ſTILL+eNaBleD+ſHADOW",
+		"SUBCLASS = ſMALL_MONSTER+aPpLe",
+	)
+	if typ.ObjClass != object.ClassPlayer || typ.ObjFlags != object.FlagEnabled || typ.ObjSubClass != object.SubClass(object.FoodApple) {
+		t.Errorf("class %#x, flags %#x, subclass %#x",
+			uint32(typ.ObjClass), uint32(typ.ObjFlags), uint32(typ.ObjSubClass))
+	}
+}
+
+func TestReadThingZSizeRoundsTowardZero_44C320(t *testing.T) {
+	for _, test := range []struct {
+		value string
+		want  [2]uint32
+	}{
+		{"-2147483648 2147483647", [2]uint32{0xcf000000, 0x4effffff}},
+		{"16777219 16777223", [2]uint32{0x4b800001, 0x4b800003}},
+		{"-16777219 -16777223", [2]uint32{0xcb800001, 0xcb800001}},
+	} {
+		t.Run(test.value, func(t *testing.T) {
+			typ := readThingAttributeFixture(t, "ZSIZE = "+test.value)
+			got := [2]uint32{math.Float32bits(typ.ZSizeMin), math.Float32bits(typ.ZSizeMax)}
+			if got != test.want {
+				t.Errorf("Z bounds = %#08x, want %#08x", got, test.want)
+			}
+		})
+	}
+}
+
 func TestReadThingAudioLoop_44C3F0(t *testing.T) {
 	for _, test := range []struct {
 		name string

@@ -91,12 +91,11 @@ func (t *ObjectType) parseTypeAttribute(name, value string, file *binfile.MemFil
 		}
 		return t.setExtent_535990(extent)
 	case "ZSIZE": // 005359B0.
-		bottom, top, ok := thingbin.ScanDimensionPair(value)
+		bottom, top, ok := thingbin.ParseZSize(value)
 		if !ok {
 			return errors.New("expected two Z bounds")
 		}
-		t.CollisionHeightMin = legacycrt.Float32TowardZero(float64(bottom))
-		t.CollisionHeightMax = legacycrt.Float32TowardZero(float64(max(bottom, top)))
+		t.CollisionHeightMin, t.CollisionHeightMax = bottom, top
 	case "MASS", "EXPERIENCE": // 00535B60 and 00535970.
 		if number, _, ok := legacycrt.ScanFloat32(value); ok {
 			if name == "MASS" {

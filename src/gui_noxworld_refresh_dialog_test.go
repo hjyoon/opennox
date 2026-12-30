@@ -99,7 +99,7 @@ func TestNoxWorldBrowserSlides(t *testing.T) {
 	}
 
 	closed := false
-	st.startSlideOut(func() {
+	st.startSlideOut_438370(func() {
 		closed = true
 		root.Destroy()
 	})

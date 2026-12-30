@@ -19,6 +19,11 @@ func setQuestBriefingImage_450AD0(image unsafe.Pointer) unsafe.Pointer {
 	return image
 }
 
+func setQuestBriefingText_450AF0(text unsafe.Pointer) unsafe.Pointer {
+	*memmap.PtrPtr(0x5D4594, questBriefingTextOffset_69F964) = text
+	return text
+}
+
 func questStageEndSoundSlot_69F974() *uint32 {
 	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.questStageEndSoundPending_69F974))
 }
@@ -41,7 +46,7 @@ func questStartBriefingNativeHooks450A30() questStartBriefingHooks450A30[*byte, 
 		},
 		// This is the address of an inline empty UTF-16 string, not a pointer slot.
 		emptyText: func() unsafe.Pointer { return memmap.Ptr(0x5D4594 + 832548) },
-		setText:   func(text unsafe.Pointer) { *memmap.PtrPtr(0x5D4594, questBriefingTextOffset_69F964) = text },
+		setText:   func(text unsafe.Pointer) { setQuestBriefingText_450AF0(text) },
 		stage: func(packet *byte) uint16 {
 			return binary.LittleEndian.Uint16(unsafe.Slice((*byte)(unsafe.Add(unsafe.Pointer(packet), 2)), 2))
 		},

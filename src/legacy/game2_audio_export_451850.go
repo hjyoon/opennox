@@ -231,9 +231,7 @@ func sub_452DC0(id, volume, pan C.int) {
 
 //export sub_452E10
 func sub_452E10(id, volume, pan C.int) {
-	game2AudioMu.Lock()
-	defer game2AudioMu.Unlock()
-	game2AudioPlayAt452DC0(int32(id), int32(volume), int32(pan), 2)
+	playPannedCategoryTwoSoundEffect_452E10(int32(id), int32(volume), int32(pan))
 }
 
 //export sub_452E90

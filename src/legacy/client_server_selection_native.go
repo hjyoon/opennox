@@ -62,7 +62,7 @@ func sub_43B460() C.int {
 //export sub_43B490
 func sub_43B490() C.int {
 	if nox_game_getStateCode_43BE10() == 1700 {
-		return C.sub_438330()
+		return C.int(finishNoxWorldSlideOut_438330())
 	}
 	nox_window_set_hidden(wolWindows.root, 1)
 	nox_window_set_hidden(wolWindows.serverInfo, 1)

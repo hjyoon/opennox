@@ -20,7 +20,7 @@ func nox_xxx_bookCreatureTest_4D70C0(id C.int) C.int {
 
 //export sub_4D7100
 func sub_4D7100(id C.int) C.int {
-	return C.int(bool2int(noxflags.HasGame(noxflags.GameModeQuest) || id < 111 || id > 114))
+	return C.int(bool2int(spellAllowedInMode_4D7100(int32(id))))
 }
 
 // Cgo omits the packed info member; use the existing native Player accessor.

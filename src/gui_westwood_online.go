@@ -232,7 +232,7 @@ func (c *Client) returnToWestwoodLogin_43C260() {
 
 func startWestwoodLoginReturn_43C2A7(current gui.StateID, animation *gui.Anim) {
 	if st := noxWorldNative; st != nil && st.anim == animation {
-		st.startSlideOut(func() {
+		st.startSlideOut_438370(func() {
 			closeNoxWorldMenu()
 			showWestwoodOnline()
 		})

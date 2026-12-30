@@ -53,12 +53,12 @@ func createNPCDialogWindow() bool {
 	if npcDialogProcC != nil {
 		root.SetMessageProcC(npcDialogProcC)
 	}
-	root.SetInputProc(func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(1) })
+	root.SetInputProc(handleNPCDialogPointerEvent_479BE0)
 	root.SetDraw(drawNPCDialogBackground_479CB0)
 	if npcDialogTooltipC != nil {
 		root.SetTooltipFunc(npcDialogTooltipC)
 	} else {
-		root.SetTooltip(func(*gui.Window, *gui.WindowData, uintptr) {})
+		root.SetTooltip(ignoreNPCDialogTooltip_479D00)
 	}
 
 	slider, up, down := root.ChildByID(3904), root.ChildByID(3903), root.ChildByID(3902)
@@ -81,6 +81,12 @@ func createNPCDialogWindow() bool {
 	clientUIWords.npcDialogActive_6E6A54 = 0
 	return true
 }
+
+func handleNPCDialogPointerEvent_479BE0(*gui.Window, gui.WindowEvent) gui.WindowEventResp {
+	return gui.RawEventResp(1)
+}
+
+func ignoreNPCDialogTooltip_479D00(*gui.Window, *gui.WindowData, uintptr) {}
 
 func npcDialogWindowProc(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	if event.EventCode() != 0x4007 {

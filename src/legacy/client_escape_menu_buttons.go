@@ -16,6 +16,8 @@ func escapeMenuDescription(key string) string {
 	return alloc.GoString16(loadLocalizedString(key, escapeMenuStringsFile))
 }
 
+func resumeCoopAfterAutosaveCancel_445BA0() { SetCoopPaused_413A00(0) }
+
 func handleEscapeMenuButton_445840(root *gui.Window, event int, control *gui.Window) int {
 	if event != 16391 {
 		return 0
@@ -32,7 +34,7 @@ func handleEscapeMenuButton_445840(root *gui.Window, event int, control *gui.Win
 			message := escapeMenuDescription("GUIQuit.c:ReallyLoadMessage")
 			title := escapeMenuDescription("SelChar.c:LoadLabel")
 			OpenModalDialog_449A10(nil, title, message, 56,
-				func() { LoadCoopAutosave_445B40() }, func() { SetCoopPaused_413A00(0) })
+				func() { LoadCoopAutosave_445B40() }, resumeCoopAfterAutosaveCancel_445BA0)
 		}
 	case 9002:
 		if canAutoSaveFromEscapeMenu_445A81() {

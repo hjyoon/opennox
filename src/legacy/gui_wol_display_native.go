@@ -31,11 +31,15 @@ func sub_4379C0() { ClearLobbyServerListRows_4379C0() }
 
 //export sub_438330
 func sub_438330() C.int {
+	return C.int(finishNoxWorldSlideOut_438330())
+}
+
+func finishNoxWorldSlideOut_438330() int32 {
 	anim := asGUIAnim(legacyPointers.wolWindowAnimation)
 	callback := anim.AfterSlideOutCallback
 	anim.Free()
 	if !noxflags.HasGame(noxflags.GameSessionLoopActive) {
-		nox_client_guiXxx_43A9D0()
+		CloseLobbyBrowser_43A9D0()
 	}
 	if callback != nil {
 		gui.CallAnimationProc(callback)
@@ -47,7 +51,7 @@ func sub_438330() C.int {
 func sub_438370() C.int {
 	anim := asGUIAnim(legacyPointers.wolWindowAnimation)
 	if anim.State() == gui.AnimOutDone {
-		return sub_438330()
+		return C.int(finishNoxWorldSlideOut_438330())
 	}
 	anim.SetState(gui.AnimOut)
 	sub_43BE40(int32(gui.AnimOut))

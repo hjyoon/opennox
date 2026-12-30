@@ -45,11 +45,15 @@ func sub_45D500(show C.int) C.int { return C.int(updateBookVisibility_45D500(int
 
 //export sub_45D550
 func sub_45D550(position *C.uint32_t) C.int {
+	return C.int(spellbookPageIconPosition_45D550((*[2]uint32)(unsafe.Pointer(position))))
+}
+
+func spellbookPageIconPosition_45D550(position *[2]uint32) int32 {
 	if position == nil {
 		return 0
 	}
-	coords := unsafe.Pointer(position)
-	return nox_client_wndGetPosition_46AA60(bookDetails.page_icon, (*C.uint)(coords), (*C.uint)(unsafe.Add(coords, 4)))
+	x, y := (*C.uint)(unsafe.Pointer(&position[0])), (*C.uint)(unsafe.Pointer(&position[1]))
+	return int32(nox_client_wndGetPosition_46AA60(bookDetails.page_icon, x, y))
 }
 
 //export nox_xxx_bookFillAll_45D570

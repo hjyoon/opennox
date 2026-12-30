@@ -9,7 +9,6 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
 
@@ -42,5 +41,5 @@ func sub_41D1A0(value C.int) C.int {
 
 //export sub_41D1B0
 func sub_41D1B0() C.int {
-	return C.int(memmap.Int32(0x5D4594, questSaveTransferStatusOffset_6552FC))
+	return C.int(questSaveTransferStatus_41D1B0())
 }

@@ -117,7 +117,7 @@ func TestSoloQuestCancellationEntryPath(t *testing.T) {
 					backs = append(backs, backActivation{menu, host, st.root.Flags.IsHidden()})
 				}
 			}
-			st.suspendForPlayerSelection()
+			st.suspendForPlayerSelection_43B460()
 			noxClient.GameAddStateCode(tc.Picker)
 			gui.AnimTick()
 			if hidden := st.root.Flags.IsHidden() && st.info.Flags.IsHidden(); hidden != tc.Suspended {

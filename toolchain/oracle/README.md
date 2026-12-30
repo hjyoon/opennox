@@ -8073,3 +8073,9 @@ Fortress에서 주문 단축키를 끌어 옮기고 지웠을 때 수정 전후 
 지도 영역과 정보 상자의 포인터 판정, 방 목록의 입력·재정렬·검색, 호스트 위치와 참가 모드, 필터 창에 원본 주소 16곳을 연결했다. 방 정보 상자는 C 호환 경로와 Pure Go가 같은 32px 범위를 사용한다. 기존 목록 노드와 창 참조는 재정렬 뒤에도 유지된다. 선택 레코드가 없는 경우의 기존 보호는 Q537에 기록했다. [지도 제어](../../src/legacy/wol_map_controls.go) · [네이티브 목록 회귀](../../src/legacy/gui_wol_server_list_native_test.go) · [원본 차이 Q537](../../docs/original-differences.md#L1918)
 
 로컬 `GAME.EXE`에서 지도 경계, 참가·실행 플래그, 주변 방 창 상태와 목록 조회 52건을 실행했다. 목록 선택과 휠의 입력 순서는 원본 실행 자료로 검증했고, 프로그램의 참가 경로는 실제 루프백 UDP로 검증했다. [목록 입력 원본 대조](../../src/gui_noxworld_wheel_original_test.go) · [루프백 참가 시험](../../src/gui_noxworld_join_native_test.go)
+
+## 화면 전환, 브리핑과 저장 상태 진입점
+
+방 목록 슬라이드 완료와 캐릭터 선택, 브리핑 스크롤과 완료 그리기, 자동 저장 취소, 스크립트 음악 상태, Quest와 NPC 대화창에 원본 주소 21곳을 연결했다. 로컬 `GAME.EXE`에서 화면 전환, 저장 상태, 스크롤 값, 문자열 줄바꿈, 주문 허용 조건과 효과음 경로 95건을 실행했다. NPC 대화창에서 결과가 사용되지 않는 영역 조회는 Q538에 기록했다. [브리핑](../../src/legacy/client_briefing_screen.go) · [원본 차이 Q538](../../docs/original-differences.md#L1919)
+
+War01a의 자동 저장 선택, 복귀 직후 상태와 복귀 후 이동이 수정 전후에 일치했다. 전사 1장 브리핑부터 인게임 이동까지 여섯 화면의 픽셀과 PNG 해시도 일치했다. 저장소의 기존 참조 해시와는 두 빌드에서 같은 불일치가 재현됐다. C 호환 시험에서는 맵 순환의 현재 상태 소유자와 원본 송신 큐 한도로 시험 입력을 보완했다. [자동 저장 시험](../../scripts/e2e/solo-warrior-autosave-load.yaml) · [전사 1장 화면 시험](../../scripts/e2e/solo-warrior-chapter1.yaml)

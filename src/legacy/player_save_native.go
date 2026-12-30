@@ -1843,9 +1843,7 @@ func playerGameReadRuntime41C080(cf *cryptfile.CryptFile, unit *server.Object) e
 		transferWalls: func(_ *cryptfile.CryptFile, unit *server.Object) bool {
 			return TransferMagicWallSave_5000B0(unit) != 0
 		},
-		setStage: func(stage byte) {
-			*memmap.PtrUint8(0x5D4594, CampaignSaveStageOffset_69F4A8) = stage
-		},
+		setStage: func(stage byte) { setCampaignStageForSave_450760(stage) },
 	})
 }
 
@@ -1895,6 +1893,6 @@ func playerGameWriteNative41C080(cf *cryptfile.CryptFile, unit *server.Object, i
 	if err := cf.WriteU8(stage); err != nil {
 		return err
 	}
-	*memmap.PtrUint8(0x5D4594, CampaignSaveStageOffset_69F4A8) = stage
+	setCampaignStageForSave_450760(stage)
 	return nil
 }

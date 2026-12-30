@@ -144,25 +144,28 @@ func ShowClientMOTD_4467F0() {
 	*memmap.PtrUint32(incomingTransferBase, ClientMOTDRequestedOffset_69E068) = 0
 }
 
-// 004466F0 consumes CRLF as one terminator. 004468D8 displays a terminated
-// empty line as one space. All input bytes are taken from the received span.
+// splitClientMOTDLine_4466F0 consumes CRLF as one terminator within the received span.
+func splitClientMOTDLine_4466F0(text string) (line, rest string) {
+	end := strings.IndexAny(text, "\r\n")
+	if end < 0 {
+		return text, ""
+	}
+	next := end + 1
+	if text[end] == '\r' && next < len(text) && text[next] == '\n' {
+		next++
+	}
+	return text[:end], text[next:]
+}
+
 func appendMOTDLines(list *gui.Window, text string) {
 	for len(text) != 0 {
-		end := strings.IndexAny(text, "\r\n")
-		if end < 0 {
-			appendMOTDLine(list, text)
-			return
-		}
-		line := text[:end]
-		next := end + 1
-		if text[end] == '\r' && next < len(text) && text[next] == '\n' {
-			next++
-		}
-		text = text[next:]
+		line, rest := splitClientMOTDLine_4466F0(text)
 		if line == "" {
+			// GAME.EXE 004468D8 displays a terminated empty line as one space.
 			line = " "
 		}
 		appendMOTDLine(list, line)
+		text = rest
 	}
 }
 

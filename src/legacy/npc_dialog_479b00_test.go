@@ -237,7 +237,8 @@ func TestNPCDialogNative479B00FullQueueDoesNotUndoChoice(t *testing.T) {
 		t.Run(fmt.Sprintf("id_%d", id), func(t *testing.T) {
 			root, button, _, list := npcDialogTestState479B00(t)
 			button.SetID(id)
-			full := bytes.Repeat([]byte{0x55}, 2048)
+			// The send queue uses the original admission limit within its 2048-byte buffer.
+			full := bytes.Repeat([]byte{0x55}, 0x7f0)
 			if !list.AddToMsgListCli(31, netlist.Kind0, full) {
 				t.Fatal("could not fill queue")
 			}

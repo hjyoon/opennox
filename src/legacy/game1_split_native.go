@@ -101,12 +101,11 @@ func sub_43DA80() C.int { return C.int(pushScriptMusic_43DA80()) }
 func sub_43DAD0() { restoreScriptMusic_43DAD0() }
 
 //export sub_43DB20
-func sub_43DB20() C.int { return C.int(clientAudioStorage.musicStackDepth_69BA84) }
+func sub_43DB20() C.int { return C.int(scriptMusicStackDepth_43DB20()) }
 
 //export sub_43DB30
 func sub_43DB30(value C.int) C.int {
-	clientAudioStorage.musicStackDepth_69BA84 = uint32(value)
-	return value
+	return C.int(setScriptMusicStackDepth_43DB30(uint32(value)))
 }
 
 //export sub_43DB40
@@ -261,7 +260,7 @@ func nox_xxx_quitDialogNo_445B30() C.int {
 }
 
 //export sub_445BA0
-func sub_445BA0() { C.sub_413A00(0) }
+func sub_445BA0() { resumeCoopAfterAutosaveCancel_445BA0() }
 
 //export sub_445C20
 func sub_445C20() { HideEscapeMenu_445C20() }

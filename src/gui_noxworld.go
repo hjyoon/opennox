@@ -810,7 +810,7 @@ func (st *noxWorldNativeState) startSlideIn() {
 	st.nextRefresh = legacy.PlatformTicks() + noxWorldRefreshDelay // GAME.EXE 438013
 }
 
-func (st *noxWorldNativeState) startSlideOut(done func()) {
+func (st *noxWorldNativeState) startSlideOut_438370(done func()) {
 	// GAME.EXE 438370 starts the upward browser slide.
 	st.closeRefreshDialog()
 	st.hideInfo()
@@ -820,16 +820,18 @@ func (st *noxWorldNativeState) startSlideOut(done func()) {
 	legacy.Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundShellSlideOut, 100)
 }
 
-func (st *noxWorldNativeState) suspendForPlayerSelection() {
+func (st *noxWorldNativeState) suspendForPlayerSelection_43B460() {
 	// GAME.EXE 43B460 slides the browser out alongside the player picker
 	// and keeps the browser for a possible return.
-	st.startSlideOut(func() {
-		st.root.Hide()
-		noxClient.Nox_client_setCursorType(gui.CursorSelect)
-		if picker := gui.FindAnimForStateID(noxClient.GameGetStateCode()); picker != nil {
-			gui.SetAnimGlobalState(picker.State())
-		}
-	})
+	st.startSlideOut_438370(st.hideAfterPlayerSelectionSlide_43B490)
+}
+
+func (st *noxWorldNativeState) hideAfterPlayerSelectionSlide_43B490() {
+	st.root.Hide()
+	noxClient.Nox_client_setCursorType(gui.CursorSelect)
+	if picker := gui.FindAnimForStateID(noxClient.GameGetStateCode()); picker != nil {
+		gui.SetAnimGlobalState(picker.State())
+	}
 }
 
 func (st *noxWorldNativeState) resumeSlideIn_43823C() {
@@ -1111,7 +1113,7 @@ func showNoxWorldPlayerSelection(quest bool) error {
 }
 
 func (st *noxWorldNativeState) slideToPlayerSelection(quest bool) error {
-	st.suspendForPlayerSelection()
+	st.suspendForPlayerSelection_43B460()
 	if err := showNoxWorldPlayerSelection(quest); err != nil {
 		noxClient.GamePopState()
 		showServerBrowser_4379F0()
@@ -1203,7 +1205,7 @@ func (st *noxWorldNativeState) beginNoxWorldJoin(srv discover.Server) error {
 // which truncates their addresses on 64-bit hosts before the first frame.
 func showServerBrowser_4379F0() int {
 	// GAME.EXE 4379F0 handles request 2 by exiting Solo Quest setup.
-	if memmap.Uint32(0x5D4594, legacy.SoloQuestMenuRequestOffset_75041C) == 2 {
+	if legacy.SoloQuestMenuRequest_4D6FA0() == 2 {
 		noxServer.setQuestModeSelection_4D6F60(0)
 		legacy.SetQuestJoinSelection_4D6F80(0)
 		if st := noxWorldNative; st != nil && st.anim != nil && legacy.LobbyBrowserWindow_69B518() == st.root {
@@ -1283,7 +1285,7 @@ func showServerBrowser_4379F0() int {
 	// GAME.EXE 4379F0 handles request 1 by entering create mode, setting
 	// Quest mode, and clicking map region (408, 239). The native host path
 	// performs those same steps and chooses the Quest character picker.
-	if memmap.Uint32(0x5D4594, legacy.SoloQuestMenuRequestOffset_75041C) == 1 {
+	if legacy.SoloQuestMenuRequest_4D6FA0() == 1 {
 		gui.SetAnimGlobalState(gui.AnimInDone)
 		legacy.Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundButtonPress, 100) // GAME.EXE 00438205 activates Host Game.
 		if err := noxWorldNative.beginHost(true, false); err != nil {
@@ -1415,7 +1417,7 @@ func closeNoxWorldToPreviousMenu() {
 		noxClient.GamePopState()
 	}
 	if noxClient.GameGetStateCode() == connectionState4AA270 {
-		canceledWithoutBrowser := st == nil && memmap.Uint32(0x5D4594, legacy.SoloQuestMenuRequestOffset_75041C) == 2
+		canceledWithoutBrowser := st == nil && legacy.SoloQuestMenuRequest_4D6FA0() == 2
 		if !canceledWithoutBrowser && noxClient.GameStateSwitch() {
 			return
 		}
@@ -1686,7 +1688,7 @@ func (st *noxWorldNativeState) backFromList_4373A0() {
 		noxClient.SetMouseBounds(image.Rect(0, 0, nox_win_width-1, nox_win_height-1))
 		st.setStatus(noxWorldLocalizedString("ChooseArea"))
 	} else if phase := st.anim.State(); phase == gui.AnimIn || phase == gui.AnimInDone {
-		st.startSlideOut(closeNoxWorldToPreviousMenu)
+		st.startSlideOut_438370(closeNoxWorldToPreviousMenu)
 		if noxClient.GameGetStateCode() == client.StateServerList {
 			noxClient.GamePopState()
 		}

@@ -9,7 +9,6 @@ import (
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -35,7 +34,7 @@ func TestMapTypeQueriesNativeCEntries(t *testing.T) {
 
 func TestMapBookAndQuestQueryNativeCEntries(t *testing.T) {
 	engine, game := noxflags.GetEngine(), noxflags.GetGame()
-	mode := memmap.PtrUint32(0x5D4594, 1548484)
+	mode := mapCycleEnabledWord_74E658(activeGameSettingsWorld())
 	warp := legacyQuestStateWord(questWarpEnabledOffset_75042C)
 	oldMode, oldWarp := *mode, *warp
 	t.Cleanup(func() {
@@ -55,7 +54,7 @@ func TestMapBookAndQuestQueryNativeCEntries(t *testing.T) {
 		t.Fatalf("headless engine mode = %d, want 1", got)
 	}
 	noxflags.ResetEngine()
-	*mode = 0x80000000
+	*mode = math.MinInt32
 	if got := legacyNoRenderingC(); got != 1 {
 		t.Fatalf("headless state word = %d, want 1", got)
 	}

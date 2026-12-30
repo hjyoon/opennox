@@ -34,3 +34,8 @@ func SetCoopLoadPending_4DCC70(value int) {
 func CoopLoadPending_4DCC80() int {
 	return int(int32(*memmap.PtrUint32(0x5D4594, CoopLoadPendingOffset_751F54)))
 }
+
+func setCampaignStageForSave_450760(stage byte) byte {
+	*memmap.PtrUint8(0x5D4594, CampaignSaveStageOffset_69F4A8) = stage
+	return stage
+}

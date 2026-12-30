@@ -216,8 +216,10 @@ func setBriefingFinishedDraw(win *gui.Window) {
 		win.SetDrawC(fn)
 		return
 	}
-	win.SetDraw(func(*gui.Window, *gui.WindowData) int { return 1 })
+	win.SetDraw(acceptCompletedBriefingDraw_44E8D0)
 }
+
+func acceptCompletedBriefingDraw_44E8D0(*gui.Window, *gui.WindowData) int { return 1 }
 
 // acceptBriefingWindowFocus_44E6E0 answers the original window focus event.
 func acceptBriefingWindowFocus_44E6E0(event int) int {
@@ -242,7 +244,7 @@ func fadeInAfterBriefing() {
 }
 
 func handleBriefingInput_44E630(event int) int {
-	if memmap.Uint32(0x5D4594, briefingInputEnabledOffset_69F4A4) == 0 || event == 18 || event == 17 || memmap.Int32(0x5D4594, questSaveTransferStatusOffset_6552FC) == 1 {
+	if memmap.Uint32(0x5D4594, briefingInputEnabledOffset_69F4A4) == 0 || event == 18 || event == 17 || questSaveTransferStatus_41D1B0() == 1 {
 		return 1
 	}
 	FinishBriefingPlayback_450580()
@@ -279,10 +281,17 @@ func briefingCompletionPage_44E7D3() (flags byte, canFinish bool) {
 	return flags, ready || flags&(questBriefingPageScore|questBriefingPageInstructions) == 0
 }
 
+func briefingScrollStep_44E8B0() float64 {
+	if briefingStorage.mode == BriefingModeCredits {
+		return 1
+	}
+	return 0
+}
+
 func drawClientBriefing_44E6F0(win *gui.Window, draw *gui.WindowData) int {
 	scrollY := briefingScrollY_69F4C0()
-	if briefingStorage.mode == BriefingModeCredits {
-		*scrollY = float32(float64(*scrollY) - 1)
+	if step := briefingScrollStep_44E8B0(); step != 0 {
+		*scrollY = float32(float64(*scrollY) - step)
 	}
 	win.SetPos(image.Pt(0, int(server.X87TruncateSignedDWORD419A70(*scrollY))))
 	applyCurrentRenderClip_49F6F0(memmap.Int32(0x5D4594, briefingPanelXOffset_69F4C8), memmap.Int32(0x5D4594, briefingPanelYOffset_69F4CC), 640, 480)
@@ -366,7 +375,7 @@ func lockClientBriefing_450160(screen, mode int32, flags byte) int32 {
 	*memmap.PtrUint32(0x5D4594, BriefingReadyToFinishOffset_69F97C) = 0
 	*memmap.PtrUint32(0x5D4594, QuestBriefingPageFlagsOffset_69F96C) = 0
 	legacyWords.briefingSaveWindowOpened_69F4AC = 0
-	*memmap.PtrUint8(0x5D4594, CampaignSaveStageOffset_69F4A8) = byte(screen + 1)
+	setCampaignStageForSave_450760(byte(screen + 1))
 	class := mode
 	if player != nil {
 		class = int32(player.PlayerClass())

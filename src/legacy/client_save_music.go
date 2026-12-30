@@ -44,7 +44,7 @@ func saveClientMusicSection(cf *cryptfile.CryptFile) error {
 	var count uint32
 	if !cf.ReadOnly() {
 		*(*music.MusicState)(unsafe.Pointer(&current)) = MusicModule.CurrentMusicRequest_43DD10()
-		count = clientAudioStorage.musicStackDepth_69BA84
+		count = scriptMusicStackDepth_43DB20()
 	}
 	if err := saveMusicStateIO(cf, &current); err != nil {
 		return err
@@ -69,7 +69,7 @@ func saveClientMusicSection(cf *cryptfile.CryptFile) error {
 		}
 		if !online {
 			MusicModule.QueueMusicRequest_43D9E0(*(*music.MusicState)(unsafe.Pointer(&current)))
-			clientAudioStorage.musicStackDepth_69BA84 = count
+			setScriptMusicStackDepth_43DB30(count)
 		}
 	} else {
 		for i := range count {

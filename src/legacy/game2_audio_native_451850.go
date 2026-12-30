@@ -618,6 +618,13 @@ func game2AudioPlayAt452DC0(id, volume, pan, category int32) {
 	e.Category = category
 	advanceAudioEventPlayback_452510(e)
 }
+
+func playPannedCategoryTwoSoundEffect_452E10(id, volume, pan int32) {
+	game2AudioMu.Lock()
+	defer game2AudioMu.Unlock()
+	game2AudioPlayAt452DC0(id, volume, pan, 2)
+}
+
 func UpdateAudioEventService_4519C0() {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()

@@ -60,7 +60,7 @@ func TestNoxWorldPlayerSelectionReturnsToRetainedBrowser(t *testing.T) {
 	for _, action := range []string{"join Back", "connection Cancel", "host Back"} {
 		t.Run(action, func(t *testing.T) {
 			info.Show()
-			st.suspendForPlayerSelection()
+			st.suspendForPlayerSelection_43B460()
 			if action == "host Back" {
 				legacy.SetLobbyHostSelectionActive_69B55C(1)
 			} else {

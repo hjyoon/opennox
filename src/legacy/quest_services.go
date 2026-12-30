@@ -28,11 +28,19 @@ func legacyQuestStateWord(offset uintptr) *uint32 {
 	return memmap.PtrUint32(questStateBase_5D4594, offset)
 }
 
+func SoloQuestMenuRequest_4D6FA0() uint32 {
+	return *legacyQuestStateWord(SoloQuestMenuRequestOffset_75041C)
+}
+
 func setQuestPolygonCount4D72D0(regionCount int32) int32 {
 	previous := uint32(legacyWords.questRegionCount_750434)
 	*legacyQuestStateWord(questPreviousRegionCountOffset_750438) = previous
 	legacyWords.questRegionCount_750434 = legacyUint32(regionCount)
 	return int32(previous)
+}
+
+func previousQuestPolygonCount_4D7300() int32 {
+	return int32(*legacyQuestStateWord(questPreviousRegionCountOffset_750438))
 }
 
 func (t mapPolygonTable) setQuestRegionCount(regionCount int32) {
@@ -46,7 +54,7 @@ func (t mapPolygonTable) setQuestRegionCount(regionCount int32) {
 
 func (t mapPolygonTable) previousQuestRegionCount() uint16 {
 	if t.state == nil {
-		return uint16(*legacyQuestStateWord(questPreviousRegionCountOffset_750438))
+		return uint16(previousQuestPolygonCount_4D7300())
 	}
 	return uint16(t.state.PreviousQuestRegionCount)
 }

@@ -151,14 +151,13 @@ func sub_44E6F0(win *C.nox_window, draw *C.nox_window_data) C.int {
 
 //export sub_44E8B0
 func sub_44E8B0() C.double {
-	if briefingStorage.mode == BriefingModeCredits {
-		return 1
-	}
-	return 0
+	return C.double(briefingScrollStep_44E8B0())
 }
 
 //export sub_44E8D0
-func sub_44E8D0(unused1 *C.nox_window, unused2 *C.nox_window_data) C.int { return 1 }
+func sub_44E8D0(unused1 *C.nox_window, unused2 *C.nox_window_data) C.int {
+	return C.int(acceptCompletedBriefingDraw_44E8D0(nil, nil))
+}
 
 //export nox_client_lockScreenBriefing_450160
 func nox_client_lockScreenBriefing_450160(screen, mode C.int, flags C.char) C.int {
@@ -177,8 +176,7 @@ func sub_450750() C.uchar { return C.uchar(memmap.Uint8(0x5D4594, CampaignSaveSt
 
 //export sub_450760
 func sub_450760(value C.char) C.char {
-	*memmap.PtrUint8(0x5D4594, CampaignSaveStageOffset_69F4A8) = byte(value)
-	return value
+	return C.char(setCampaignStageForSave_450760(byte(value)))
 }
 
 //export sub_450960
@@ -193,8 +191,7 @@ func sub_450AD0(image *C.nox_video_bag_image_t) *C.nox_video_bag_image_t {
 
 //export sub_450AF0
 func sub_450AF0(text *C.wchar2_t) *C.wchar2_t {
-	*memmap.PtrPtr(0x5D4594, questBriefingTextOffset_69F964) = unsafe.Pointer(text)
-	return text
+	return (*C.wchar2_t)(setQuestBriefingText_450AF0(unsafe.Pointer(text)))
 }
 
 //export nox_gui_setQuestStage_450B00

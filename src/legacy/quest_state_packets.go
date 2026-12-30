@@ -36,7 +36,7 @@ func sub_4D6F80(value C.int) C.int {
 
 //export sub_4D6FA0
 func sub_4D6FA0() C.int {
-	return C.int(int32(*legacyQuestStateWord(SoloQuestMenuRequestOffset_75041C)))
+	return C.int(SoloQuestMenuRequest_4D6FA0())
 }
 
 //export sub_4D71E0
@@ -58,7 +58,7 @@ func sub_4D72D0(regionCount C.int) C.int {
 
 //export sub_4D7300
 func sub_4D7300() C.int {
-	return C.int(int32(*legacyQuestStateWord(questPreviousRegionCountOffset_750438)))
+	return C.int(previousQuestPolygonCount_4D7300())
 }
 
 //export sub_4D7430

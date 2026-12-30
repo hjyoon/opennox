@@ -10,6 +10,10 @@ func spellbookVisible_45CFC0() bool {
 	return windowFlags46ADA0(bookWindowStorage.list)&int32(gui.StatusHidden) == 0
 }
 
+func spellAllowedInMode_4D7100(id int32) bool {
+	return noxflags.HasGame(noxflags.GameModeQuest) || id < 111 || id > 114
+}
+
 func SetBookListVisible_45D500(show int) { updateBookVisibility_45D500(int32(show) != 0) }
 
 func updateBookVisibility_45D500(show bool) int32 {

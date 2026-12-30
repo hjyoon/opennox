@@ -309,11 +309,11 @@ func (c *Client) drawWorldScene_475810(viewport *noxrender.Viewport) {
 	c.buildWorldDrawQueues_4754F0(viewport)
 	c.drawWorldFloor_475AB3(viewport, floorReady)
 	c.drawPreWallSprites_475F10(viewport)
-	c.queueWorldWalls_475810(viewport, firstTileColumn, firstTileRow)
+	c.queueWorldWalls_475AD3(viewport, firstTileColumn, firstTileRow)
 	c.nox_client_drawBackWalls(viewport)
 	c.drawOverlaySprites_475FE0(viewport)
 	c.drawSelection_4773C0(viewport)
-	c.drawDepthSortedWorld_475810(viewport)
+	c.mergeWorldDrawQueues_475BFB(viewport)
 	renderer.partfx.Draw()
 	legacy.DrawSentryRays_4C5060(viewport)
 	c.nox_client_maybeDrawFrontWalls(viewport)
@@ -424,10 +424,11 @@ func (c *Client) drawOutsideSightScanlines_4C5500(viewport *noxrender.Viewport) 
 	}
 }
 
-func (c *Client) queueWorldWalls_475810(vp *noxrender.Viewport, xmin, ymin int) { // nox_xxx_drawAllMB_475810_draw_C
-	xend := xmin + vp.Size.X/common.GridStep + 3
-	yend := ymin + vp.Size.Y/common.GridStep + 5
-	c.srv.Walls.EachMapWallInGridRect(image.Rect(xmin, ymin, xend, yend), func(wl *server.Wall) {
+// queueWorldWalls_475AD3 derives the visible wall scan bounds after the pre-wall sprites.
+func (c *Client) queueWorldWalls_475AD3(vp *noxrender.Viewport, firstColumn, firstRow int) {
+	endColumn := firstColumn + vp.Size.X/common.GridStep + 3
+	endRow := firstRow + vp.Size.Y/common.GridStep + 5
+	c.srv.Walls.EachMapWallInGridRect(image.Rect(firstColumn, firstRow, endColumn, endRow), func(wl *server.Wall) {
 		c.queueWorldWall_475B3D(wl, c.srv.Walls.DefinitionSlot_410D40(int(wl.TileIndex)))
 	})
 }
@@ -585,7 +586,8 @@ func (c *Client) nextWallDrawY_475C6D(walls []*server.Wall) int32 {
 	return client.WallDepthForPlayer_476080(walls[0], c.ClientPlayerUnit())
 }
 
-func (c *Client) drawDepthSortedWorld_475810(vp *noxrender.Viewport) {
+// mergeWorldDrawQueues_475BFB sorts the sprite and wall queues before drawing them by depth.
+func (c *Client) mergeWorldDrawQueues_475BFB(vp *noxrender.Viewport) {
 	c.sortWorldDrawQueues_475C0F()
 	sprites := c.DrawableQueue
 	walls := c.DepthSortedWalls
@@ -755,28 +757,26 @@ func (c *Client) prepareWorldViewport_475810(vp *noxrender.Viewport) {
 	c.clearCursorOutsideViewport_477F80(vp)
 	*memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) = 0
 	r := c.r
-	if vp.Screen.Min.X != 0 {
+	if left := vp.Screen.Min.X; left != 0 {
 		c.GUI.ViewportInset_973F40 = 1
-		x := vp.Screen.Max.X + 1
-		y := vp.Screen.Max.Y
+		top := vp.Screen.Min.Y
+		right := vp.Screen.Max.X + 1
+		bottom := vp.Screen.Max.Y
 		r.SetFullRenderClip_437290()
 		data := r.Data()
 		if c.GUI.ViewportMarginsDirty_973F78 != 0 {
 			rect := r.PixBufferRect()
-			cl := nox_color_black_2650656
-			data.SetColor2(cl)
-			r.DrawRectFilledOpaque(0, 0, rect.Dx(), vp.Screen.Min.Y, cl)
-			r.DrawRectFilledOpaque(0, y, rect.Dx(), rect.Dy()-y, cl)
-			r.DrawRectFilledOpaque(0, vp.Screen.Min.Y, vp.Screen.Min.X, y-vp.Screen.Min.Y, cl)
-			r.DrawRectFilledOpaque(x, vp.Screen.Min.Y, rect.Dx()-x, y-vp.Screen.Min.Y, cl)
+			background := nox_color_black_2650656.Color32()
+			data.SetColor2Packed(background)
+			r.DrawRectFilledOpaquePacked(0, 0, rect.Dx(), top, background)
+			r.DrawRectFilledOpaquePacked(0, bottom, rect.Dx(), rect.Dy()-bottom, background)
+			r.DrawRectFilledOpaquePacked(0, top, left, bottom-top, background)
+			r.DrawRectFilledOpaquePacked(right, top, rect.Dx()-right, bottom-top, background)
 			c.GUI.ViewportMarginsDirty_973F78 = 0
 		}
-		data.SetColor2(nox_color_gray2)
-		// GAME.EXE 0049CC70 uses opaque lines for the viewport border.
-		alphaEnabled := data.IsAlphaEnabled()
-		data.SetAlphaEnabled(false)
-		r.DrawBorder(vp.Screen.Min.X-2, vp.Screen.Min.Y-2, x-vp.Screen.Min.X+4, y-vp.Screen.Min.Y+4, nox_color_gray2)
-		data.SetAlphaEnabled(alphaEnabled)
+		border := nox_color_gray2.Color32()
+		data.SetColor2Packed(border)
+		r.DrawBorderPacked(left-2, top-2, right-left+4, bottom-top+4, border)
 	} else {
 		c.GUI.ViewportInset_973F40 = 0
 	}

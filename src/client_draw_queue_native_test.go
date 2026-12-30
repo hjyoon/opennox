@@ -269,7 +269,7 @@ func TestWorldWallQueuesUseFixedDefinitions_475B3D(t *testing.T) {
 			c := &Client{Client: &client.Client{}, srv: world}
 			c.BackWalls = make([]*server.Wall, sample.before[0])
 			c.FrontWalls = make([]*server.Wall, sample.before[1])
-			c.queueWorldWalls_475810(&noxrender.Viewport{}, grid.X, grid.Y)
+			c.queueWorldWalls_475AD3(&noxrender.Viewport{}, grid.X, grid.Y)
 			if got := [2]int{len(c.BackWalls), len(c.FrontWalls)}; got != sample.after {
 				t.Fatalf("back and front queue counts = %v, want %v", got, sample.after)
 			}
@@ -349,7 +349,7 @@ func TestGroundCrownWorldDraw(t *testing.T) {
 			crown := &client.Drawable{TypeIDVal: crownType}
 			cl.DrawableQueue = []*client.Drawable{crown}
 
-			cl.drawDepthSortedWorld_475810(&noxrender.Viewport{})
+			cl.mergeWorldDrawQueues_475BFB(&noxrender.Viewport{})
 			// The world draw pass records its frame after processing the drawable.
 			if drew := crown.LastVisibleDrawFrame == world.Frame(); drew != tc.wantDraw {
 				t.Fatalf("ground crown drawn = %t, want %t", drew, tc.wantDraw)
@@ -408,7 +408,7 @@ func TestDepthSortedSpriteVisibilityAndFrame_475CC9(t *testing.T) {
 				cl.setClientPlayerUnit(sprite)
 			}
 			cl.DrawableQueue = append(cl.DrawableQueue, sprite)
-			cl.drawDepthSortedWorld_475810(&noxrender.Viewport{})
+			cl.mergeWorldDrawQueues_475BFB(&noxrender.Viewport{})
 			if drew := sprite.OnVisibleSightBoundary == 0; drew != tc.wantDraw {
 				t.Fatalf("sprite drawn = %t, want %t", drew, tc.wantDraw)
 			}

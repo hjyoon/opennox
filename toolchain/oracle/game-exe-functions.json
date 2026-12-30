@@ -92340,6 +92340,13 @@
       "purpose": "Draws the pre-wall sprites and derives the tile ranges used by the adjoining visible-wall scan."
     },
     {
+      "name": "queueWorldWalls_475AD3",
+      "address": "0x00475AD3",
+      "size": 229,
+      "sha256": "b0d3e954273df01556abe7e2b20c297f8ae5b678eeb01b5e6eaab65381ca9c00",
+      "purpose": "Derives the visible wall cell limits and feeds matching walls into the rear, front, or depth-sorted draw queues."
+    },
+    {
       "name": "AdvanceWorldWallTileScan_475BA6",
       "address": "0x00475BA6",
       "size": 85,

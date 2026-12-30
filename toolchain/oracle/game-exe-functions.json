@@ -24318,6 +24318,20 @@
       "purpose": "Formats at most six raw bytes of the UTF-16 name and probes slots 00 through 99 until the read-open fails."
     },
     {
+      "name": "ProbeCharacterSaveCandidate_4A798B",
+      "address": "0x004A798B",
+      "size": 22,
+      "sha256": "47711f5cb5f268b1f271ce1a2b9017ade3c05fff8e51e713f774b3c1c1597b78",
+      "purpose": "Opens the formatted narrow filename in binary read mode and stops the slot search when the open fails."
+    },
+    {
+      "name": "AdvancePastOccupiedCharacterSaveSlot_4A79A1",
+      "address": "0x004A79A1",
+      "size": 15,
+      "sha256": "7805ffdcb14ac848d77269da618b1a98f3dea6f1c8087a974bdab5294e242ec5",
+      "purpose": "Closes the occupied character save and advances the two-digit suffix, ending the scan at 100."
+    },
+    {
       "name": "RestoreDirectoryAfterCharacterSaveScan_4A79B6",
       "address": "0x004A79B6",
       "size": 2,
@@ -86829,6 +86843,13 @@
       "sha256": "bd72042958b9fa542e2dc5194d15293c54a1261ea88365bacfda7bf3d8456d9d",
       "purpose": "Maps the CRT file flags and sharing mode to an operating-system file and descriptor.",
       "direct_call_site": "0x00568184"
+    },
+    {
+      "name": "OpenCRTAnsiFileHandle_56832D",
+      "address": "0x0056832D",
+      "size": 25,
+      "sha256": "10a202dfe76800176765a4cf8c945a5134b54305ae90372b259d847064aff6fb",
+      "purpose": "Passes the narrow filename, derived access and sharing flags, and creation mode to CreateFileA."
     },
     {
       "name": "OpenCRTStreamWithMode_568685",

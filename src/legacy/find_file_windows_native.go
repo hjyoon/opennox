@@ -8,12 +8,10 @@ import (
 
 	"github.com/opennox/libs/ifs"
 	"golang.org/x/sys/windows"
-
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-// The ANSI system calls write the WIN32_FIND_DATAA record used by saved
-// players and audio lookup. The path and record are borrowed for one call.
+// The ANSI system calls write the WIN32_FIND_DATAA record used by legacy
+// callers such as audio lookup. The path and record are borrowed for one call.
 var (
 	findFileKernel     = windows.NewLazySystemDLL("kernel32.dll")
 	findFirstFileAProc = findFileKernel.NewProc("FindFirstFileA")
@@ -30,18 +28,19 @@ func savedCharacterPaths(dir string) []string {
 	if err := ifs.Chdir(dir); err != nil {
 		return nil
 	}
-	var entry WIN32_FIND_DATAA
-	search := FindFirstFileA(alloc.InternCString("*.plr"), &entry)
-	if search == invalidFindFileHandle {
+	pattern, _ := windows.UTF16PtrFromString("*.plr")
+	var entry windows.Win32finddata
+	search, err := windows.FindFirstFile(pattern, &entry)
+	if err != nil {
 		return nil
 	}
-	defer FindClose(search)
+	defer windows.FindClose(search)
 	var paths []string
 	for {
 		if entry.FileAttributes&findFileAttributeDirectory == 0 {
-			paths = append(paths, filepath.Join(dir, alloc.GoStringS(entry.cFileName[:])))
+			paths = append(paths, filepath.Join(dir, windows.UTF16ToString(entry.FileName[:])))
 		}
-		if FindNextFileA(search, &entry) == 0 {
+		if err := windows.FindNextFile(search, &entry); err != nil {
 			return paths
 		}
 	}

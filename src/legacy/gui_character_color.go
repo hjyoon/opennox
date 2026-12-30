@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"encoding/binary"
-	"fmt"
 	"image"
 	"unicode"
 	"unsafe"
@@ -273,27 +271,6 @@ func storeCharacterColorProfile_4A68C0() {
 	colorSelectProfile.Colors = captureColorSelection()
 }
 
-func colorSelectionSaveName(name [25]uint16, coop bool) string {
-	if coop {
-		return "Player.plr"
-	}
-	// GAME.EXE 004A7986 formats the wide name as a narrow %.6s.
-	var prefixBytes [6]byte
-	for i, unit := range name[:len(prefixBytes)/2] {
-		binary.LittleEndian.PutUint16(prefixBytes[2*i:], unit)
-	}
-	prefix := alloc.GoStringS(prefixBytes[:])
-	for i := range 100 {
-		name := fmt.Sprintf("%s%02d.plr", prefix, i)
-		file, err := ifs.Open(name)
-		if err != nil {
-			return name
-		}
-		file.Close()
-	}
-	return ""
-}
-
 func saveCharacterColorSelection_4A75C0() bool {
 	var save server.SaveGameInfo
 	coop := noxflags.HasGame(noxflags.GameModeCoop)
@@ -314,8 +291,10 @@ func saveCharacterColorSelection_4A75C0() bool {
 		return false
 	}
 	ifs.Mkdir(path)
-	ifs.Chdir(path)
-	filename := colorSelectionSaveName(save.Player.NameBuf, coop)
+	filename := "Player.plr"
+	if !coop {
+		filename = findAvailableCharacterSaveSlot_4A7971(ifs.Normalize(path), save.Player.NameBuf)
+	}
 	ifs.Chdir(root)
 	if filename == "" || len(path)+len(filename) >= len(save.PathBuf) {
 		return false

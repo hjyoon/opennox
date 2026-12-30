@@ -332,7 +332,7 @@ func saveCharacterColorSelection_4A75C0() bool {
 			SetCurrentMapFilename_409D70(firstMap[class])
 		}
 	}
-	return writeClientSaveHeader(unsafe.Pointer(&save), true) == nil
+	return WriteClientPlayerSave_41CEE0(&save, true) == nil
 }
 
 func colorSelectionEvent(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {

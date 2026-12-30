@@ -4162,11 +4162,25 @@
       "direct_call_site": "0x0046CEF7"
     },
     {
+      "name": "ReadSavePreviewSections_41A03F",
+      "address": "0x0041A03F",
+      "size": 195,
+      "sha256": "beb3b14ec00478554e679b1e153cde1b34c491794207968888ccea24820f8c54",
+      "purpose": "Reads preview section headers, loads metadata through the second registration, skips other sections, and closes the stream on transfer failure."
+    },
+    {
       "name": "ReadRegisteredSavePreview_41A0AA",
       "address": "0x0041A0AA",
       "size": 6,
       "sha256": "6ea412d30f3cf366176de3639ebce61915c4da59b44f585a7e4a4cc4c54b6d96",
       "purpose": "Invokes the client preview metadata transfer from the second client save registration row."
+    },
+    {
+      "name": "CopyPreviewAndRestoreActiveSaveInfo_41A0B7",
+      "address": "0x0041A0B7",
+      "size": 39,
+      "sha256": "97609ed23490846befc3bb75f141960eec7cd4bb9ca707740ac74479bde6d33e",
+      "purpose": "Copies 1,278 bytes to the preview destination, restores the active save record, and resumes section scanning."
     },
     {
       "name": "SavePlayerServerData_41A140",
@@ -4395,11 +4409,39 @@
       "direct_call_site": "0x004A7A40"
     },
     {
+      "name": "CopyClientSaveInfoBeforeOpen_41CEE2",
+      "address": "0x0041CEE2",
+      "size": 44,
+      "sha256": "a30a4170def384f21ffc67c7d2b8a414aeb36a4132da26ca552ed2d70a42d1a9",
+      "purpose": "Copies the 1,278-byte argument record to the active save record before attempting to open the path."
+    },
+    {
+      "name": "FilterClientSaveHeaderSection_41CF2C",
+      "address": "0x0041CF2C",
+      "size": 14,
+      "sha256": "d45269ab918e29322d348b5d92d9e6a0a306cbee51376582715e05e71bb3ba7a",
+      "purpose": "Selects every registered section for a nonzero all-sections argument or only the section with metadata ID 1."
+    },
+    {
+      "name": "TransferClientSaveHeaderSection_41CF3A",
+      "address": "0x0041CF3A",
+      "size": 32,
+      "sha256": "9c60408f8bfa012ef10c736f90e5d58e1a2cda73dd9e4f346960e579d8c850d7",
+      "purpose": "Writes the section ID, begins the section, calls the transfer, and finalizes the section before checking the transfer result."
+    },
+    {
       "name": "WriteRegisteredClientSaveSection_41CF49",
       "address": "0x0041CF49",
       "size": 3,
       "sha256": "7979a90627a9fe718b5da15365fda9dafbf11f482617f05c9b0a17175ffb60bf",
       "purpose": "Calls the selected client save transfer, including the preview-only branch used when all sections are disabled."
+    },
+    {
+      "name": "FinishClientSaveFile_41CF64",
+      "address": "0x0041CF64",
+      "size": 37,
+      "sha256": "576c380a25709227bfa4bcad5caa1d1457c3be6afb0b27e7eeceeacaf6871d44",
+      "purpose": "Writes the zero section ID, closes the client save stream, and returns success."
     },
     {
       "name": "ReadFirstSaveScriptObjectID_41D090",
@@ -8858,11 +8900,25 @@
       "purpose": "load client-owned player sections by ID, skip unknown payloads, and publish the resolved player path"
     },
     {
+      "name": "LoadClientSaveSections_41A4CB",
+      "address": "0x0041A4CB",
+      "size": 132,
+      "sha256": "674e4884fb8244f6659f6fc780637c46276b0969e0b8f2e40e733aa6ee78e31a",
+      "purpose": "Clears the quickbar, reads client sections using the registration table, skips unknown IDs, and closes on a failed transfer."
+    },
+    {
       "name": "ReadRegisteredClientSaveSection_41A52E",
       "address": "0x0041A52E",
       "size": 7,
       "sha256": "92fe380d8e1edb354f12c6004bfb2d7a30fbac403ab133ca40c5f3dc75275be8",
       "purpose": "Calls the client save transfer selected by the section ID and scaled registration index."
+    },
+    {
+      "name": "PublishLoadedClientSavePath_41A54F",
+      "address": "0x0041A54F",
+      "size": 46,
+      "sha256": "f712bf2ab26ebb256fd018e8bc9a3601d8b32cad5582888521ede87dd25b18be",
+      "purpose": "Closes the loaded client save stream and copies the caller's path into the active save record."
     },
     {
       "name": "nox_xxx_plrLoad_41A480_padding_41A587",

@@ -2,7 +2,6 @@ package opennox
 
 import (
 	"image"
-	"unsafe"
 
 	"github.com/opennox/libs/common"
 
@@ -112,7 +111,7 @@ checkWOLLobbyShutdown:
 func finishShutdown_446380() {
 	dismissActiveDialog_44A400()
 	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeQuest) && !soloQuestSelected_4D6F30() {
-		legacy.WriteClientPlayerSave_41CEE0(unsafe.Pointer(clientCurSave()), 1)
+		_ = legacy.WriteClientPlayerSave_41CEE0(clientCurSave(), true)
 	}
 	legacy.Nox_xxx_guiServerOptionsHide_4597E0(1)
 	nox_game_exit_xxx2()

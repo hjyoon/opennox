@@ -1,7 +1,6 @@
 package legacy
 
 import (
-	"fmt"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/internal/cryptfile"
@@ -23,11 +22,13 @@ var clientSaveSections = [...]struct {
 	{12, "Music Data", SaveMusicSection_41C780},
 }
 
-func transferClientSaveSection(cf *cryptfile.CryptFile, index int) error {
-	if index < 0 || index >= len(clientSaveSections) {
-		return fmt.Errorf("unknown client save section %d", index)
-	}
-	return clientSaveSections[index].transfer(cf)
+// Both 0041A291 and 0041CF42 finalize the section before checking the
+// transfer callback's result.
+func writeClientSaveSectionPayload(cf *cryptfile.CryptFile, transfer func(*cryptfile.CryptFile) error) error {
+	cf.SectionStart()
+	err := transfer(cf)
+	cf.SectionEnd()
+	return err
 }
 
 // AppendClientPlayerSaveSections_41A286 writes the client section payloads.
@@ -35,10 +36,7 @@ func transferClientSaveSection(cf *cryptfile.CryptFile, index int) error {
 func AppendClientPlayerSaveSections_41A286(cf *cryptfile.CryptFile) (string, error) {
 	for _, section := range clientSaveSections {
 		cf.WriteU32(section.id)
-		cf.SectionStart()
-		err := section.transfer(cf)
-		cf.SectionEnd()
-		if err != nil {
+		if err := writeClientSaveSectionPayload(cf, section.transfer); err != nil {
 			return section.name, err
 		}
 	}

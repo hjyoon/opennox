@@ -16,14 +16,18 @@ var (
 	_ [int(C.sizeof_nox_savegame_xxx) - server.SaveGameInfoPE32Size]struct{}
 )
 
+func readNativeSaveGameInfo(data unsafe.Pointer) (info server.SaveGameInfo) {
+	fields := (*[server.SaveGameInfoPE32Size]byte)(unsafe.Pointer(&info))
+	*fields = *(*[server.SaveGameInfoPE32Size]byte)(data)
+	return info
+}
+
 //export sub_41A000
 func sub_41A000(path *C.char, output *C.nox_savegame_xxx) C.int {
-	var info server.SaveGameInfo
-	packed := (*[server.SaveGameInfoPE32Size]byte)(unsafe.Pointer(output))
-	fields := (*[server.SaveGameInfoPE32Size]byte)(unsafe.Pointer(&info))
-	*fields = *packed
+	info := readNativeSaveGameInfo(unsafe.Pointer(output))
 	err := readPlayerSavePreview_41A000(GoString(path), &info)
-	*packed = *fields
+	packed := (*[server.SaveGameInfoPE32Size]byte)(unsafe.Pointer(output))
+	*packed = *(*[server.SaveGameInfoPE32Size]byte)(unsafe.Pointer(&info))
 	return C.int(bool2int(err == nil))
 }
 
@@ -34,5 +38,6 @@ func nox_xxx_plrLoad_41A480(path *C.char) C.int {
 
 //export sub_41CEE0
 func sub_41CEE0(data unsafe.Pointer, all C.int) C.int {
-	return C.int(bool2int(writeClientSaveHeader(data, all != 0) == nil))
+	info := readNativeSaveGameInfo(data)
+	return C.int(bool2int(WriteClientPlayerSave_41CEE0(&info, all != 0) == nil))
 }

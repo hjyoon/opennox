@@ -3,7 +3,6 @@ package legacy
 import (
 	"fmt"
 	"io"
-	"unsafe"
 
 	crypt "github.com/opennox/noxcrypt"
 
@@ -16,7 +15,6 @@ const (
 	savePreviewFileNameDefaultOffset_655304 = 527728 // GAME.EXE 0x41A006 reads the default first byte of the file name.
 )
 const (
-	clientSaveSectionCount              = len(clientSaveSections)
 	clientSaveSectionTableOffset_594A80 = 55936 // GAME.EXE 0x41A505 starts the table here.
 	clientSaveSectionDescriptorSize     = 12    // PE32 label +0, section ID +4, transfer function +8.
 	clientSaveInfoSectionID             = 1
@@ -49,15 +47,22 @@ func readPlayerSavePreview_41A000(path string, output *server.SaveGameInfo) erro
 	if err := cryptfile.OpenGlobal(path, cryptfile.ReadOnly, crypt.SaveKey); err != nil {
 		return err
 	}
+	if err := readSavePreviewSections_41A03F(cryptfile.Global(), output); err != nil {
+		return err
+	}
+	return copyClientSavePath(output.PathBuf[:], path)
+}
+
+func readSavePreviewSections_41A03F(cf *cryptfile.CryptFile, output *server.SaveGameInfo) error {
+	// The original closes the stream before copying the caller's path.
 	defer cryptfile.Close()
-	cf := cryptfile.Global()
 	for {
 		id, size, err := readSaveSectionHeader(cf)
 		if err != nil {
 			return err
 		}
 		if id == 0 {
-			break
+			return nil
 		}
 		if id != clientSaveInfoSectionID {
 			if err := cf.Seek(size, io.SeekCurrent); err != nil {
@@ -66,7 +71,8 @@ func readPlayerSavePreview_41A000(path string, output *server.SaveGameInfo) erro
 			continue
 		}
 
-		info := *clientSaveFileInfo()
+		var info server.SaveGameInfo
+		info.CopyPE32FieldsFrom(clientSaveFileInfo())
 		_, first := clientSaveSectionEntry(0)
 		_, second := clientSaveSectionEntry(1)
 		if first && second {
@@ -76,17 +82,22 @@ func readPlayerSavePreview_41A000(path string, output *server.SaveGameInfo) erro
 		} else if err := cf.Seek(size, io.SeekCurrent); err != nil {
 			return err
 		}
-		*output = info
+		output.CopyPE32FieldsFrom(&info)
 	}
-	return copyClientSavePath(output.PathBuf[:], path)
 }
 
 func loadClientSaveHeader(path string) error {
 	if err := cryptfile.OpenGlobal(path, cryptfile.ReadOnly, crypt.SaveKey); err != nil {
 		return err
 	}
+	if err := loadClientSaveSections_41A4CB(cryptfile.Global()); err != nil {
+		return err
+	}
+	return copyClientSavePath(clientSaveFileInfo().PathBuf[:], path)
+}
+
+func loadClientSaveSections_41A4CB(cf *cryptfile.CryptFile) error {
 	defer cryptfile.Close()
-	cf := cryptfile.Global()
 	ClearQuickbarSlots_4602F0()
 
 	for {
@@ -95,16 +106,16 @@ func loadClientSaveHeader(path string) error {
 			return err
 		}
 		if id == 0 {
-			break
+			return nil
 		}
 		found := false
-		for index := range clientSaveSectionCount {
-			section, present := clientSaveSectionEntry(index)
+		for index := range clientSaveSections {
+			sectionID, present := clientSaveSectionEntry(index)
 			if !present {
 				break
 			}
-			if id == section {
-				if err := transferClientSaveSection(cf, index); err != nil {
+			if id == sectionID {
+				if err := clientSaveSections[index].transfer(cf); err != nil {
 					return err
 				}
 				found = true
@@ -117,32 +128,30 @@ func loadClientSaveHeader(path string) error {
 			}
 		}
 	}
-	return copyClientSavePath(clientSaveFileInfo().PathBuf[:], path)
 }
 
-func writeClientSaveHeader(input unsafe.Pointer, all bool) error {
+// WriteClientPlayerSave_41CEE0 publishes the supplied record before opening
+// the file and writes either every registered section or just the preview.
+func WriteClientPlayerSave_41CEE0(input *server.SaveGameInfo, includeAllSections bool) error {
 	info := clientSaveFileInfo()
-	*(*[server.SaveGameInfoPE32Size]byte)(unsafe.Pointer(info)) = *(*[server.SaveGameInfoPE32Size]byte)(input)
+	info.CopyPE32FieldsFrom(input)
 	if err := cryptfile.OpenGlobal(info.Path(), cryptfile.WriteOnly, crypt.SaveKey); err != nil {
 		return err
 	}
 	defer cryptfile.Close()
 	cf := cryptfile.Global()
-	for index := range clientSaveSectionCount {
+	for index := range clientSaveSections {
 		id, present := clientSaveSectionEntry(index)
 		if !present {
 			break
 		}
-		if !all && id != clientSaveInfoSectionID {
+		if !includeAllSections && id != clientSaveInfoSectionID {
 			continue
 		}
 		if err := cf.WriteU32(id); err != nil {
 			return err
 		}
-		cf.SectionStart()
-		err := transferClientSaveSection(cf, index)
-		cf.SectionEnd()
-		if err != nil {
+		if err := writeClientSaveSectionPayload(cf, clientSaveSections[index].transfer); err != nil {
 			return err
 		}
 	}
@@ -155,8 +164,4 @@ func ReadPlayerSavePreview_41A000(path string, info *server.SaveGameInfo) int {
 
 func LoadClientPlayerSave_41A480(path string) int {
 	return bool2int(loadClientSaveHeader(path) == nil)
-}
-
-func WriteClientPlayerSave_41CEE0(info unsafe.Pointer, includeAllSections int) {
-	writeClientSaveHeader(info, includeAllSections != 0)
 }

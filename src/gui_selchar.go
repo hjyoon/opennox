@@ -631,8 +631,7 @@ func handleCharacterSelection_4A5710(window *gui.Window, event gui.WindowEvent) 
 			var loadedSave server.SaveGameInfo
 			if (!noxflags.HasGame(noxflags.GameModeCoop) || copySaveSlot_4DC100(saveName, common.SaveTmp) == nil) && legacy.ReadPlayerSavePreview_41A000(save.Path(), &loadedSave) != 0 {
 
-				currentSave := clientCurSave()
-				*currentSave = loadedSave
+				clientCurSave().CopyPE32FieldsFrom(&loadedSave)
 				noxClient.GamePopState()
 				switch clientPlayerInfo().PlayerClass() {
 				case player.Warrior:

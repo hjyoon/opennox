@@ -66,6 +66,20 @@ type SaveGameInfo struct {
 	Stage       byte           // 12257 (+1277, PE32 +0x4FD, GAME.EXE 0x4A5B45).
 }
 
+// CopyPE32FieldsFrom transfers the original record fields without writing the
+// two bytes of Go alignment padding after Stage.
+// GAME.EXE 0041CEF1 and 0041CEFC transfer 319 DWORDs and one WORD.
+func (s *SaveGameInfo) CopyPE32FieldsFrom(source *SaveGameInfo) {
+	s.Flags = source.Flags
+	s.PathBuf = source.PathBuf
+	s.FileNameBuf = source.FileNameBuf
+	s.MapNameBuf = source.MapNameBuf
+	s.Timestamp = source.Timestamp
+	s.Player = source.Player
+	s.PlayerLevel = source.PlayerLevel
+	s.Stage = source.Stage
+}
+
 func (s *SaveGameInfo) Path() string {
 	return alloc.GoStringS(s.PathBuf[:])
 }

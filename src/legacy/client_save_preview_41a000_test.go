@@ -16,6 +16,7 @@ func TestReadPlayerSavePreview_41A000(t *testing.T) {
 	InitBlobData()
 	path := filepath.Join(t.TempDir(), "preview.plr")
 	output := server.SaveGameInfo{Flags: 0x11223344, Stage: 9}
+	copy(clientSaveInfoPadding(&output), []byte{0xa1, 0x72})
 	copy(output.PathBuf[:], "prior-path")
 	if ReadPlayerSavePreview_41A000(path, &output) != 0 {
 		t.Fatal("missing file reported as readable")
@@ -66,5 +67,8 @@ func TestReadPlayerSavePreview_41A000(t *testing.T) {
 	if output.Flags != 0x12345604 || output.Stage != 5 || output.PlayerLevel != 3 || output.Player.Name() != "N" ||
 		string(output.FileNameBuf[:2]) != "W\x00" || string(output.MapNameBuf[:7]) != "war01a\x00" || output.Path() != path {
 		t.Fatalf("unexpected preview flags=%#x stage=%d level=%d name=%q map=%q path=%q", output.Flags, output.Stage, output.PlayerLevel, output.Player.Name(), output.MapNameBuf[:7], output.Path())
+	}
+	if got := clientSaveInfoPadding(&output); got[0] != 0xa1 || got[1] != 0x72 {
+		t.Fatalf("preview changed padding after the PE32 record: %x", got)
 	}
 }

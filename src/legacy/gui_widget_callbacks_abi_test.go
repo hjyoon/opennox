@@ -290,6 +290,32 @@ func TestListBoxCInputUsesSuppliedMode4A3C00(t *testing.T) {
 	}
 }
 
+func TestWindowResizeNativeUsesOriginalDWords46AB20(t *testing.T) {
+	g := newWidgetCallbackGUI(t)
+	defer g.DestroyAll()
+	win := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 1, 1, nil)
+	requireNativeWindowAddress(t, win)
+	win.SetOffs(image.Pt(math.MaxInt32-4, -2))
+	var notifications int
+	win.SetMessageProc(func(w *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+		if event.EventCode() != gui.EventWindowResized {
+			return nil
+		}
+		notifications++
+		width, height := event.EventArgsC()
+		if w != win || w.Size() != image.Pt(6, -4) || w.End() != image.Pt(math.MinInt32+1, -6) || width != 6 || height != 0xfffffffc {
+			t.Errorf("resize saw owner %p, size %v, end %v, words %#x %#x", w, w.Size(), w.End(), width, height)
+		}
+		return gui.RawEventResp(1)
+	})
+	if status := windowResizeNativeCall(win.C(), 6, -4); status != 0 || notifications != 1 {
+		t.Errorf("resize returned %d with %d notifications", status, notifications)
+	}
+	if status := windowResizeNativeCall(nil, 6, -4); status != -2 {
+		t.Errorf("nil resize returned %d, want -2", status)
+	}
+}
+
 func TestInputConfigCallbacksPreserveNativeWindowPointer(t *testing.T) {
 	for _, shell := range []bool{false, true} {
 		t.Run(map[bool]string{false: "in_game", true: "shell"}[shell], func(t *testing.T) {

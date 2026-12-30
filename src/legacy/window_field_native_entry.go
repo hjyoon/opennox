@@ -24,7 +24,7 @@ func nox_xxx_wndSetIconLit_46AEA0(win *C.nox_window, image *C.nox_video_bag_imag
 
 //export sub_46AEC0
 func sub_46AEC0(win *C.nox_window, image *C.nox_video_bag_image_t) C.int {
-	return C.int(windowFieldImage(asWindow(win), unsafe.Pointer(image), 3))
+	return C.int(setWindowSelectedImage_46AEC0(asWindow(win), unsafe.Pointer(image)))
 }
 
 //export sub_46AF40

@@ -90,8 +90,12 @@ type CtrlEventHandler struct {
 	mouseTrace                     *mouseInputTrace
 }
 
-// Reset clears the control queue indices and binding list from GAME.EXE 0042CD90.
 func (c *CtrlEventHandler) Reset() {
+	c.ResetControlBindingsAndQueues_42CD90()
+}
+
+// ResetControlBindingsAndQueues_42CD90 clears the binding list and resets the queue cursors.
+func (c *CtrlEventHandler) ResetControlBindingsAndQueues_42CD90() {
 	c.bindings = nil
 	c.mouseInputMode_68AEDC = 0
 	c.joystickBindingsBlocked_68BB00 = false

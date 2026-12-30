@@ -282,7 +282,9 @@ func (win *Window) setParent(par *Window) {
 	win.parent = par
 }
 
-func (win *Window) SetParent(par *Window) int {
+func (win *Window) SetParent(par *Window) int { return win.Reparent_46B120(par) }
+
+func (win *Window) Reparent_46B120(par *Window) int {
 	if win == nil {
 		return -2
 	}
@@ -569,18 +571,28 @@ func (win *Window) SetPos(pos image.Point) {
 	win.SetEnd(image.Pt(int(max(x, right)), int(max(y, bottom))))
 }
 
-// SetSize updates the bounds before delivering the resize event.
-// GAME.EXE 0046AB20, PE32 file offset 0x06AB20.
 func (win *Window) SetSize(size image.Point) int {
 	if win.isNilOrDead() {
 		return -2
 	}
+	return win.SetSize_46AB20(size)
+}
+
+// SetSize_46AB20 writes the signed DWORD bounds before delivering the resize event.
+func (win *Window) SetSize_46AB20(size image.Point) int {
+	if win == nil {
+		return -2
+	}
 	width, height := int32(size.X), int32(size.Y)
-	win.SizeVal = image.Pt(int(width), int(height))
-	off := win.Offs()
-	win.SetEnd(image.Pt(int(int32(off.X)+width), int(int32(off.Y)+height)))
+	win.SetResizeBounds(width, height)
 	win.DispatchWindowMessage(AsWindowEvent(EventWindowResized, uintptr(uint32(width)), uintptr(uint32(height))))
 	return 0
+}
+
+// SetResizeBounds stores the four DWORD coordinates seen by the resize callback.
+func (win *Window) SetResizeBounds(width, height int32) {
+	win.SizeVal = image.Pt(int(width), int(height))
+	win.EndPos = image.Pt(int(int32(win.Off.X)+width), int(int32(win.Off.Y)+height))
 }
 
 // DispatchInputEvent calls the input procedure from GAME.EXE 0046B4C0.
@@ -692,7 +704,9 @@ func (win *Window) ShowModal() int {
 	return win.GUI().showModal(win)
 }
 
-func (win *Window) StackPush() int {
+func (win *Window) StackPush() int { return win.PushInputStack_46C690() }
+
+func (win *Window) PushInputStack_46C690() int {
 	if win.isNilOrDead() {
 		return -2
 	}

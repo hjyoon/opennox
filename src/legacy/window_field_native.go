@@ -15,6 +15,22 @@ func windowFieldOffset46AE40(win *gui.Window, x, y int32) *gui.Window {
 	return win
 }
 
+func setWindowIDRangeHidden_46ACE0(root *gui.Window, first, last int32, hidden bool) {
+	for id := first; id <= last; id++ {
+		legacyWindowChildByID(root, id).SetHidden(hidden)
+	}
+}
+
+func setWindowIDRangeEnabled_46AD20(root *gui.Window, first, last int32, enabled bool) {
+	for id := first; id <= last; id++ {
+		legacyWindowChildByID(root, id).SetEnabled(enabled)
+	}
+}
+
+func setWindowSelectedImage_46AEC0(win *gui.Window, value unsafe.Pointer) int32 {
+	return windowFieldImage(win, value, 3)
+}
+
 func windowFieldImage(win *gui.Window, value unsafe.Pointer, index int) int32 {
 	if win == nil {
 		return -2

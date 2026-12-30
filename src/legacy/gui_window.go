@@ -260,5 +260,5 @@ func nox_xxx_wnd_46C6E0(p *nox_window) int32 {
 
 //export sub_46C690
 func sub_46C690(p *nox_window) int32 {
-	return int32(asWindow(p).StackPush())
+	return int32(asWindow(p).PushInputStack_46C690())
 }

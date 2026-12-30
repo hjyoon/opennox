@@ -134,8 +134,11 @@ func inputBindingRowText(window *gui.Window, rowIndex uintptr) *uint16 {
 	return (*uint16)(alloc.PointerFromNativeWord(word))
 }
 
-// applyBindings follows GAME.EXE 004C3620 and 004CBD30 (PE32 offsets 0x0C3620
-// and 0x0CBD30). Each iteration rereads the signed item count at WidgetData+0x2C.
+func applyGameInputBindings_4C3620() int32 { return gameInputBindings.applyBindings() }
+
+func applyMenuInputBindings_4CBD30() int32 { return shellInputBindings.applyBindings() }
+
+// applyBindings rereads the signed item count at WidgetData+0x2C for every row.
 func (p *inputBindingPanel) applyBindings() int32 {
 	labelList := inputBindingList(p.actionLabels)
 	GetClient().GetCtrlEvent().Reset()
@@ -227,6 +230,14 @@ func (p *inputBindingPanel) configurePickupButtons() {
 	dispatchBindingMessage(selectedButton, gui.EventRadioButtonSelect, 1, 0)
 }
 
+func syncGameInputBindingList_4C3CD0(window *gui.Window, eventCode int32, valueWord, detailWord uintptr) int32 {
+	return gameInputBindings.handleBindingListEvent(window, eventCode, valueWord, detailWord)
+}
+
+func syncMenuInputBindingList_4CBF60(window *gui.Window, eventCode int32, valueWord, detailWord uintptr) int32 {
+	return shellInputBindings.handleBindingListEvent(window, eventCode, valueWord, detailWord)
+}
+
 // handleBindingListEvent services GAME.EXE 004C3CD0 and 004CBF60 at PE32
 // offsets 0x0C3CD0 and 0x0CBF60.
 func (p *inputBindingPanel) handleBindingListEvent(scrollOwner *gui.Window, eventCode int32, valueWord, detailWord uintptr) int32 {
@@ -284,7 +295,7 @@ func (p *inputBindingPanel) openBindingCapture(rowIndex uintptr) {
 	}
 	p.captureDialog.ShowModal()
 	GetClient().Cli().GUI.Focus(p.captureDialog)
-	p.captureDialog.StackPush()
+	p.captureDialog.PushInputStack_46C690()
 }
 
 func (p *inputBindingPanel) closeBindingCapture() {
@@ -296,9 +307,19 @@ func (p *inputBindingPanel) closeBindingCapture() {
 	}
 }
 
+func handleGameBindingCapture_4C3EB0(eventCode int32, keyWord, keyTransition uintptr) int32 {
+	return gameInputBindings.handleBindingCaptureEvent(eventCode, keyWord, keyTransition, assignGameKeyboardBinding_4C3FC0, assignGameMouseBinding_4C4100)
+}
+
+func handleMenuBindingCapture_4CC170(eventCode int32, keyWord, keyTransition uintptr) int32 {
+	return shellInputBindings.handleBindingCaptureEvent(eventCode, keyWord, keyTransition, assignMenuKeyboardBinding_4CC280, assignMenuMouseBinding_4CC3C0)
+}
+
 // handleBindingCaptureEvent follows GAME.EXE 004C3EB0 and 004CC170 at PE32
 // offsets 0x0C3EB0 and 0x0CC170. Escape cancels on press and other keys bind on release.
-func (p *inputBindingPanel) handleBindingCaptureEvent(eventCode int32, keyWord, keyTransition uintptr) int32 {
+func (p *inputBindingPanel) handleBindingCaptureEvent(eventCode int32, keyWord, keyTransition uintptr,
+	assignKey, assignButton func(uint32) int32,
+) int32 {
 	var buttonKey keybind.Key
 	switch eventCode {
 	case int32(input.NOX_MOUSE_LEFT_DRAG_END), int32(input.NOX_MOUSE_LEFT_UP):
@@ -321,7 +342,7 @@ func (p *inputBindingPanel) handleBindingCaptureEvent(eventCode int32, keyWord, 
 			}
 			return 1
 		}
-		if keyTransition == gui.KeyReleaseWord && p.assignKeyboardKey(uint32(keyWord)) != 0 {
+		if keyTransition == gui.KeyReleaseWord && assignKey(uint32(keyWord)) != 0 {
 			// Both original callbacks continue through the left-mouse path.
 			// The keyboard assignment has already cleared the selected column.
 			buttonKey = keybind.KeyLeftMouse
@@ -331,7 +352,7 @@ func (p *inputBindingPanel) handleBindingCaptureEvent(eventCode int32, keyWord, 
 	default:
 		return 0
 	}
-	p.assignMouseButton(uint32(buttonKey))
+	assignButton(uint32(buttonKey))
 	p.closeBindingCapture()
 	return 1
 }
@@ -368,6 +389,22 @@ var KeyTitleByCode_42EA00 = func(key keybind.Key) string {
 		return key.Title(GetClient().Strings())
 	}
 	return ""
+}
+
+func assignGameKeyboardBinding_4C3FC0(key uint32) int32 {
+	return gameInputBindings.assignKeyboardKey(key)
+}
+
+func assignMenuKeyboardBinding_4CC280(key uint32) int32 {
+	return shellInputBindings.assignKeyboardKey(key)
+}
+
+func assignGameMouseBinding_4C4100(button uint32) int32 {
+	return gameInputBindings.assignMouseButton(button)
+}
+
+func assignMenuMouseBinding_4CC3C0(button uint32) int32 {
+	return shellInputBindings.assignMouseButton(button)
 }
 
 // assignKeyboardKey follows GAME.EXE 004C3FC0 and 004CC280. The primary
@@ -414,7 +451,7 @@ func closeGameInputBindings_4C35B0(cancel bool) int32 {
 	if cancel {
 		gameInputWindow_716EA0.Hide()
 	} else {
-		gameInputBindings.applyBindings()
+		applyGameInputBindings_4C3620()
 		WriteConfigLegacy("nox.cfg")
 		gameInputWindow_716EA0.Hide()
 		refreshPotionShortcutLabels_472280()
@@ -512,7 +549,7 @@ func openShellInputBindings_4CB880() int32 {
 }
 
 func startShellInputSlideOut_4CBB70() int32 {
-	shellInputBindings.applyBindings()
+	applyMenuInputBindings_4CBD30()
 	WriteConfigLegacy("nox.cfg")
 	shellInputAnimation_748144.SetState(gui.AnimOut)
 	SetMenuAnimationState_43BE40(2)
@@ -576,6 +613,10 @@ func handleBindingKeyColumn_4C3A60(column *gui.Window, eventCode int32, valueWor
 	return int32(gui.EventRespInt(gui.ScrollListBoxInput_4A28E0(column, event, false)))
 }
 
+func handleMenuBindingKeyColumn_4CC140(column *gui.Window, eventCode int32, valueWord, detailWord uintptr) int32 {
+	return handleBindingKeyColumn_4C3A60(column, eventCode, valueWord, detailWord)
+}
+
 func dispatchInputBindingRootEvent(handleEvent func(int, int, unsafe.Pointer, int) int, window *gui.Window, eventCode int32, senderWord, eventData uintptr) int32 {
 	var sender unsafe.Pointer
 	if eventCode == gui.EventControlActivated {
@@ -617,5 +658,5 @@ func MenuInputSecondaryKeyList_748158() *gui.Window {
 }
 
 func ApplyMenuInputBindings_4CBD30() {
-	shellInputBindings.applyBindings()
+	applyMenuInputBindings_4CBD30()
 }

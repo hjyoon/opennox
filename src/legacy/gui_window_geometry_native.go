@@ -5,20 +5,16 @@ package legacy
 */
 import "C"
 
+import "github.com/opennox/opennox/v1/client/gui"
+
 //export sub_46ACE0
 func sub_46ACE0(root *C.nox_window, first, last, hidden C.int) {
-	for id := first; id <= last; id++ {
-		win := nox_xxx_wndGetChildByID_46B0C0(root, int32(id))
-		nox_window_set_hidden(win, int32(hidden))
-	}
+	setWindowIDRangeHidden_46ACE0(asWindow(root), int32(first), int32(last), hidden != 0)
 }
 
 //export sub_46AD20
 func sub_46AD20(root *C.nox_window, first, last, enabled C.int) {
-	for id := first; id <= last; id++ {
-		win := nox_xxx_wndGetChildByID_46B0C0(root, int32(id))
-		nox_xxx_wnd_46ABB0_go(win, int32(enabled))
-	}
+	setWindowIDRangeEnabled_46AD20(asWindow(root), int32(first), int32(last), enabled != 0)
 }
 
 //export nox_gui_getWindowOffs_46AA20
@@ -59,9 +55,8 @@ func sub_46AB20(win *C.nox_window, width, height C.int) C.int {
 	if win == nil {
 		return -2
 	}
-	win.width, win.height = C.intptr_t(width), C.intptr_t(height)
-	win.end_x, win.end_y = win.off_x+win.width, win.off_y+win.height
-	nox_window_call_field_94_fnc(win, 16388, uintptr(width), uintptr(height), nil, 0)
+	asWindow(win).SetResizeBounds(int32(width), int32(height))
+	nox_window_call_field_94_fnc(win, gui.EventWindowResized, uintptr(uint32(width)), uintptr(uint32(height)), nil, 0)
 	return 0
 }
 

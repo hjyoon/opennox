@@ -2,6 +2,7 @@ package legacy
 
 /*
 #include "GAME2_1.h"
+#include "client__gui__window.h"
 typedef nox_window*(*window_field_offset_C)(nox_window*,int,int);
 typedef int(*window_field_image_C)(nox_window*,nox_video_bag_image_t*);
 typedef void*(*window_field_font_C)(nox_window*);
@@ -51,6 +52,10 @@ static void window_field_layout_C(uintptr_t*v){
 import "C"
 
 import "unsafe"
+
+func windowResizeNativeCall(win unsafe.Pointer, width, height int32) int32 {
+	return int32(C.sub_46AB20((*C.nox_window)(win), C.int(width), C.int(height)))
+}
 
 func windowFieldNativeLayoutC() (out [20]uintptr) {
 	C.window_field_layout_C((*C.uintptr_t)(unsafe.Pointer(&out[0])))

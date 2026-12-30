@@ -35,35 +35,35 @@ func sub_4C3A60(win *nox_window, eventCode C.int, valueWord, detailWord C.uintpt
 }
 
 //export sub_4C3620
-func sub_4C3620() C.int { return C.int(gameInputBindings.applyBindings()) }
+func sub_4C3620() C.int { return C.int(applyGameInputBindings_4C3620()) }
 
 //export sub_4CBD30
-func sub_4CBD30() C.int { return C.int(shellInputBindings.applyBindings()) }
+func sub_4CBD30() C.int { return C.int(applyMenuInputBindings_4CBD30()) }
 
 //export sub_4C3760
 func sub_4C3760() C.int { return C.int(InitGameInputBindings_4C3760()) }
 
 //export sub_4C3CD0
 func sub_4C3CD0(win *nox_window, eventCode C.int, valueWord, detailWord C.uintptr_t) C.int {
-	return C.int(gameInputBindings.handleBindingListEvent(asWindow(win), int32(eventCode), uintptr(valueWord), uintptr(detailWord)))
+	return C.int(syncGameInputBindingList_4C3CD0(asWindow(win), int32(eventCode), uintptr(valueWord), uintptr(detailWord)))
 }
 
 //export sub_4CBF60
 func sub_4CBF60(win *nox_window, eventCode C.int, valueWord, detailWord C.uintptr_t) C.int {
-	return C.int(shellInputBindings.handleBindingListEvent(asWindow(win), int32(eventCode), uintptr(valueWord), uintptr(detailWord)))
+	return C.int(syncMenuInputBindingList_4CBF60(asWindow(win), int32(eventCode), uintptr(valueWord), uintptr(detailWord)))
 }
 
 //export sub_4C3EB0
 func sub_4C3EB0(_ *nox_window, eventCode C.int, keyWord, keyTransition C.uintptr_t) C.int {
-	return C.int(gameInputBindings.handleBindingCaptureEvent(int32(eventCode), uintptr(keyWord), uintptr(keyTransition)))
+	return C.int(handleGameBindingCapture_4C3EB0(int32(eventCode), uintptr(keyWord), uintptr(keyTransition)))
 }
 
 //export sub_4C3FC0
-func sub_4C3FC0(key C.uint) C.int { return C.int(gameInputBindings.assignKeyboardKey(uint32(key))) }
+func sub_4C3FC0(key C.uint) C.int { return C.int(assignGameKeyboardBinding_4C3FC0(uint32(key))) }
 
 //export sub_4C4100
 func sub_4C4100(buttonWord C.uint) C.int {
-	return C.int(gameInputBindings.assignMouseButton(uint32(buttonWord)))
+	return C.int(assignGameMouseBinding_4C4100(uint32(buttonWord)))
 }
 
 //export sub_4C4220

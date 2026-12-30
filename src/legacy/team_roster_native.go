@@ -50,7 +50,7 @@ func sub_418A80(color C.int) *nox_team_t {
 
 //export sub_4190F0
 func sub_4190F0(name *wchar2_t) C.int {
-	return C.int(bool2int(sub_418A40(name) != nil))
+	return C.int(bool2int(hasServerRosterTeamName_4190F0((*uint16)(unsafe.Pointer(name)))))
 }
 
 //export sub_418BC0

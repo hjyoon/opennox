@@ -47,18 +47,14 @@ func sub_4196D0(member, team unsafe.Pointer, netCode, flags C.int) C.int {
 	return C.int(changeTeamMembership_4196D0((*server.ObjectTeam)(member), (*server.Team)(team), uint32(netCode), int32(flags)))
 }
 
-func requestTeamChange(team *C.nox_team_t, value *C.nox_object_team_t, netCode C.short, operation byte) C.char {
-	return C.char(requestRosterTeamChange(asTeam(team), (*server.ObjectTeam)(unsafe.Pointer(value)), uint16(netCode), operation))
-}
-
 //export sub_419900
 func sub_419900(team *C.nox_team_t, value *C.nox_object_team_t, netCode C.short) C.char {
-	return requestTeamChange(team, value, netCode, 10)
+	return C.char(requestRosterTeamJoin_419900(asTeam(team), (*server.ObjectTeam)(unsafe.Pointer(value)), uint16(netCode)))
 }
 
 //export sub_419960
 func sub_419960(team *C.nox_team_t, value *C.nox_object_team_t, netCode C.short) C.char {
-	return requestTeamChange(team, value, netCode, 11)
+	return C.char(requestRosterTeamTransfer_419960(asTeam(team), (*server.ObjectTeam)(unsafe.Pointer(value)), uint16(netCode)))
 }
 
 //export nox_xxx_countObserverPlayers_425BF0

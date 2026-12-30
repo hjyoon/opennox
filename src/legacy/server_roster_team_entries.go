@@ -33,6 +33,10 @@ type serverRosterTeamEntry struct {
 	teamColorIndex uint32               // PE32 +0x44. 0045727C copies the color from Team +0x38.
 }
 
+func hasServerRosterTeamName_4190F0(name *uint16) bool {
+	return serverRosterTeamByName_418A40(name) != nil
+}
+
 func serverRosterTeamByName_418A40(name *uint16) *server.Team {
 	if name == nil {
 		return nil
@@ -149,6 +153,13 @@ func resetServerRosterTeams_456FA0() int {
 	serverWindows.joinTeam.SetEnabled(false)
 	serverWindows.renameTeam.SetEnabled(false)
 	return refreshServerRoster_456500()
+}
+
+func refreshOpenServerRoster_4573A0(windowExists bool) int {
+	if windowExists {
+		return refreshServerRoster_456500()
+	}
+	return 0
 }
 
 func refreshServerRoster_456500() int {

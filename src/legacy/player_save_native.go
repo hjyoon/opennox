@@ -482,7 +482,7 @@ func playerStatusReadRuntime41AA30(cf *cryptfile.CryptFile, unit *server.Object)
 			setPlayerProtectedStat(token, uint32(x87TruncQwordLow(float64(experience))))
 		},
 		reportExperience: func(unit *server.Object) {
-			GetServer().S().NetReportExperience(unit)
+			GetServer().S().ReportPlayerExperience_4D81A0(unit)
 		},
 	})
 }

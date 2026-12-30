@@ -43,7 +43,7 @@ func releaseDepartureResources_4DE7D0(game Server, departingPlayer *server.Playe
 	}
 	if departingPlayer.PrivateTeamID != 0 {
 		if teamRecord := privatePlayerRecords4259C0.find(int32(departingPlayer.PrivateTeamID)); teamRecord != nil {
-			privatePlayerRecords4259C0.removeChild(teamRecord, playerIndex)
+			privatePlayerRecords4259C0.removePrivateTeamMember_425B60(teamRecord, playerIndex)
 		}
 	}
 

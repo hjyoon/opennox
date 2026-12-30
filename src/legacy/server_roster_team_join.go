@@ -17,6 +17,14 @@ func ResetRosterTeamJoinRequests_4573B0() {
 	*memmap.PtrUint32(0x5D4594, rosterTeamJoinRequestsOffset_6D3A54) = 0
 }
 
+func requestRosterTeamJoin_419900(team *server.Team, member *server.ObjectTeam, netCode uint16) int {
+	return requestRosterTeamChange(team, member, netCode, 10)
+}
+
+func requestRosterTeamTransfer_419960(team *server.Team, member *server.ObjectTeam, netCode uint16) int {
+	return requestRosterTeamChange(team, member, netCode, 11)
+}
+
 func requestRosterTeamChange(team *server.Team, member *server.ObjectTeam, netCode uint16, operation byte) int {
 	if team == nil || member == nil {
 		return 0
@@ -42,7 +50,7 @@ func joinServerRosterTeam_456BB0(team *server.Team) {
 	}
 	if member.Has() {
 		if !host {
-			requestRosterTeamChange(team, member, uint16(clientPlayerNetCode), 11)
+			requestRosterTeamTransfer_419960(team, member, uint16(clientPlayerNetCode))
 		} else {
 			changeTeamMembership_4196D0(member, team, clientPlayerNetCode, 1)
 			if !noxflags.HasGame(noxflags.GameModeChat) {
@@ -55,7 +63,7 @@ func joinServerRosterTeam_456BB0(team *server.Team) {
 	} else if host {
 		createTeamAt4191D0(team.ID(), member, 1, clientPlayerNetCode, 1)
 	} else {
-		requestRosterTeamChange(team, member, uint16(clientPlayerNetCode), 10)
+		requestRosterTeamJoin_419900(team, member, uint16(clientPlayerNetCode))
 	}
 	*memmap.PtrUint32(0x5D4594, rosterTeamJoinRequestsOffset_6D3A54)++
 }

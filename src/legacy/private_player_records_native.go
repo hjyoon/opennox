@@ -64,7 +64,7 @@ func (s *privatePlayerRecordStore4259C0) init() {
 	}
 }
 
-func (s *privatePlayerRecordStore4259C0) first() *privatePlayerRecord425AD0 {
+func (s *privatePlayerRecordStore4259C0) firstPrivateTeamRecord_425A50() *privatePlayerRecord425AD0 {
 	return (*privatePlayerRecord425AD0)(unsafe.Pointer(intrusiveListFirstSafe425890(s.root())))
 }
 
@@ -72,8 +72,12 @@ func privatePlayerRecordNext425A60(p *privatePlayerRecord425AD0) *privatePlayerR
 	return (*privatePlayerRecord425AD0)(unsafe.Pointer(intrusiveListNextSafe4258A0((*intrusiveListNode425760)(unsafe.Pointer(p)))))
 }
 
+func (s *privatePlayerRecordStore4259C0) hasPrivateTeamRecord_425AA0(id int32) bool {
+	return s.find(id) != nil
+}
+
 func (s *privatePlayerRecordStore4259C0) find(id int32) *privatePlayerRecord425AD0 {
-	for p := s.first(); p != nil; p = privatePlayerRecordNext425A60(p) {
+	for p := s.firstPrivateTeamRecord_425A50(); p != nil; p = privatePlayerRecordNext425A60(p) {
 		if p.id == id {
 			return p
 		}
@@ -82,7 +86,7 @@ func (s *privatePlayerRecordStore4259C0) find(id int32) *privatePlayerRecord425A
 }
 
 func (s *privatePlayerRecordStore4259C0) create(id int32, name *uint16) *privatePlayerRecord425AD0 {
-	if s.find(id) != nil {
+	if s.hasPrivateTeamRecord_425AA0(id) {
 		return nil
 	}
 	p := (*privatePlayerRecord425AD0)(s.malloc(unsafe.Sizeof(privatePlayerRecord425AD0{})))
@@ -121,7 +125,7 @@ func privatePlayerNextChild425BE0(p *privatePlayerChild425B30) *privatePlayerChi
 	return (*privatePlayerChild425B30)(unsafe.Pointer(intrusiveListNextSafe4258A0((*intrusiveListNode425760)(unsafe.Pointer(p)))))
 }
 
-func (s *privatePlayerRecordStore4259C0) removeChild(p *privatePlayerRecord425AD0, peer int32) unsafe.Pointer {
+func (s *privatePlayerRecordStore4259C0) removePrivateTeamMember_425B60(p *privatePlayerRecord425AD0, peer int32) unsafe.Pointer {
 	for child := privatePlayerFirstChild425BC0(p); child != nil; child = privatePlayerNextChild425BE0(child) {
 		if child.peer == peer {
 			intrusiveListRemove425920(&child.link)
@@ -139,7 +143,7 @@ func (s *privatePlayerRecordStore4259C0) removeChild(p *privatePlayerRecord425AD
 }
 
 func (s *privatePlayerRecordStore4259C0) freeAll() *privatePlayerRecord425AD0 {
-	first := s.first()
+	first := s.firstPrivateTeamRecord_425A50()
 	for p := first; p != nil; {
 		next := privatePlayerRecordNext425A60(p)
 		for child := privatePlayerFirstChild425BC0(p); child != nil; {

@@ -92,10 +92,7 @@ func sub_457350(oldID, newID C.int) {
 
 //export sub_4573A0
 func sub_4573A0() C.int {
-	if serverSharedWindows.players != nil {
-		return sub_456500()
-	}
-	return 0
+	return C.int(refreshOpenServerRoster_4573A0(serverSharedWindows.players != nil))
 }
 
 //export sub_4573B0

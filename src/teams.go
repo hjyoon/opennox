@@ -37,9 +37,12 @@ func (s *Server) createCoopTeam() {
 	legacy.UnsetGameplayFlagsInWorld_417D70(s.Server, noxflags.GameplayTeamDamage)
 }
 
-// TeamRemove follows GAME.EXE 00418F20 (PE32 0x018F20). The roster callback
-// sees the retired slot and the reduced active-team count.
 func (s *Server) TeamRemove(t *server.Team, notifyClients bool) {
+	s.RemoveTeam_418F20(t, notifyClients)
+}
+
+// RemoveTeam_418F20 retires the team before notifying the roster callback.
+func (s *Server) RemoveTeam_418F20(t *server.Team, notifyClients bool) {
 	if t == nil || s.Teams.ByID(t.ID()) == nil {
 		return
 	}
@@ -73,7 +76,7 @@ func (s *Server) TeamsRemoveActive(notifyReset bool) int {
 	for i := 1; i < len(s.Teams.Arr); i++ {
 		t := &s.Teams.Arr[i]
 		if t.Active() {
-			s.TeamRemove(t, false)
+			s.RemoveTeam_418F20(t, false)
 		}
 	}
 	if !notifyReset {

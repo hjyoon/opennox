@@ -8027,3 +8027,9 @@ macOS 헤드리스에서 상점 구매·판매·수리 버튼, 수량 선택 취
 macOS 헤드리스에서 Quest 여섯 단계의 맵 선택과 생성기 설정을 확인했고 수정 전후 화면 세 장의 PNG가 일치했다. 기존 화면 해시가 다른 사례는 앞선 Go 구현 검증에 기록되어 있다. 변경한 Go 파일에서 C 내보내기 이름과 시그니처 152개가 일치했다. Go 1.27.5 Pure Go 단축 시험 45개 패키지와 macOS ARM64, Windows AMD64, Linux 386 헤드리스 빌드가 통과했다. [Quest 여섯 단계 시험](../../scripts/e2e/host-quest-six-stages.yaml)
 
 `code-verify`는 원본 코드 범위 13,687개와 데이터 범위 2,572개를 확인했다. 독립 대조에서 확인한 원본 진입 주소 8,185곳에는 모두 의미 기반 이름이 등록되어 있다. 앱의 Go 구현에 연결한 주소는 6,253곳 중 6,020곳이며 233곳은 주소만 붙은 C 내보내기로 확인된다. 주소 검사기의 시험 196건이 통과했다. [원본 범위 매니페스트](game-exe-functions.json)
+
+## 팀 명단과 플레이어 보고 진입점
+
+팀 소속 순회, 팀 제거와 이름 조회, 명단 갱신, 비공개 팀 기록과 플레이어 보고의 원본 주소 12곳을 Go 함수에 연결했다. 원본 `00419900`과 `00419960`은 가입·이동을 각각 메시지 10·11로 보낸다. 새 Go 이름은 명단, 원격 팀 처리와 C 호환 진입점에서 같은 패킷 생성을 호출한다. [팀 요청](../../src/legacy/server_roster_team_join.go) · [팀 제거](../../src/teams.go)
+
+원본 x86에서 팀 요청의 동작 번호·팀 ID·네트워크 코드와 화면 흔들림 4건, Quest 골드 열쇠 보고 4건을 확인했다. 팀 패킷의 끝 두 바이트와 소속 레코드가 없을 때의 반환 차이는 Q529에 기록했다. macOS 헤드리스에서는 Use Teams를 켜고 Auto-Assign을 끈 상태에서 So_Beach와 So_Brin의 수동 팀 스폰을 수정 전후에 확인했다. [팀 패킷 회귀](../../src/legacy/server_roster_team_requests_test.go) · [수동 팀 스폰](../../scripts/e2e/host-game-manual-chat-teams.yaml) · [원본 차이 Q529](../../docs/original-differences.md#L1910)

@@ -168,7 +168,7 @@ func handleServerRosterEvent_4567C0(event int, sender *gui.Window) {
 	case serverRosterRenameOKID:
 		if team := selectedServerRosterTeam(); team != nil {
 			name := (*uint16)(alloc.PointerFromNativeWord(ModalDialogEntryTextPointer_449E60(serverRosterRenameEntrySelector)))
-			if name != nil && serverRosterTeamByName_418A40(name) == nil {
+			if name != nil && !hasServerRosterTeamName_4190F0(name) {
 				renameServerRosterTeam_418CD0(team, name)
 			}
 		}

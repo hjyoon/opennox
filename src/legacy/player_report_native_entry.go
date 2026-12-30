@@ -21,7 +21,7 @@ func sub_4D9DF0(recipient C.int, unit *nox_object_t, presence C.char) C.int {
 
 //export sub_4D9E30
 func sub_4D9E30(recipient C.int, unit *nox_object_t, presence C.char) C.int {
-	return C.int(GetServer().S().QuestKeyReport4D9DF0(int32(recipient), asObjectS(unit), 1, uint8(presence)))
+	return C.int(GetServer().S().ReportQuestGoldKey_4D9E30(int32(recipient), asObjectS(unit), uint8(presence)))
 }
 
 //export nox_xxx_netFxShield_0_4D9200

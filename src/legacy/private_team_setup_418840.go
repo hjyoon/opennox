@@ -26,7 +26,7 @@ func nox_xxx_unused_418840() C.int {
 
 	world := outer.S()
 	created := 0
-	for record := privatePlayerRecords4259C0.first(); record != nil && created < int(settings.PrivateTeamLimit); record = privatePlayerRecordNext425A60(record) {
+	for record := privatePlayerRecords4259C0.firstPrivateTeamRecord_425A50(); record != nil && created < int(settings.PrivateTeamLimit); record = privatePlayerRecordNext425A60(record) {
 		team := world.Teams.Create(0)
 		record.team = team.C()
 		if team == nil {

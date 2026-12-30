@@ -13,7 +13,7 @@ func nox_xxx_netReportObjectPoison_4D7F40(receiver, object *nox_object_t, poison
 
 //export sub_4D81A0
 func sub_4D81A0(player *nox_object_t) {
-	GetServer().S().NetReportExperience(asObjectS(player))
+	GetServer().S().ReportPlayerExperience_4D81A0(asObjectS(player))
 }
 
 //export nox_xxx_netReportAnimFrame_4D81F0

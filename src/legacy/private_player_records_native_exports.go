@@ -16,7 +16,7 @@ func sub_4259F0() *C.int {
 
 //export sub_425A50
 func sub_425A50() *C.int {
-	return (*C.int)(unsafe.Pointer(privatePlayerRecords4259C0.first()))
+	return (*C.int)(unsafe.Pointer(privatePlayerRecords4259C0.firstPrivateTeamRecord_425A50()))
 }
 
 //export sub_425A60
@@ -31,10 +31,7 @@ func sub_425A70(id C.int) *C.int {
 
 //export sub_425AA0
 func sub_425AA0(id C.int) C.int {
-	if privatePlayerRecords4259C0.find(int32(id)) != nil {
-		return 1
-	}
-	return 0
+	return C.int(bool2int(privatePlayerRecords4259C0.hasPrivateTeamRecord_425AA0(int32(id))))
 }
 
 //export sub_425AD0
@@ -49,7 +46,7 @@ func sub_425B30(p unsafe.Pointer, peer C.int) {
 
 //export sub_425B60
 func sub_425B60(p unsafe.Pointer, peer C.int) *C.char {
-	return (*C.char)(privatePlayerRecords4259C0.removeChild((*privatePlayerRecord425AD0)(p), int32(peer)))
+	return (*C.char)(privatePlayerRecords4259C0.removePrivateTeamMember_425B60((*privatePlayerRecord425AD0)(p), int32(peer)))
 }
 
 //export sub_425BC0

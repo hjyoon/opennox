@@ -49,12 +49,21 @@ func (s *Server) PlayerQuestKeysReport4D9A3F(unit *Object, update *PlayerUpdateD
 	})
 }
 
-// QuestKeyReport4D9DF0 preserves 004D9DF0/004D9E30's reliable five-byte
-// F0/22 and F0/23 senders. NetCode is the original object's low +36 WORD,
-// not a synthesized net code, and the signed send result is returned intact.
+// QuestKeyReport4D9DF0 selects the reliable five-byte report for the key.
 func (s *Server) QuestKeyReport4D9DF0(recipient int32, unit *Object, kind int, presence uint8) int32 {
-	code := uint16(unit.NetCode)
-	packet := [5]byte{0xf0, byte(22 + kind), presence}
+	if kind == 1 {
+		return s.ReportQuestGoldKey_4D9E30(recipient, unit, presence)
+	}
+	return s.reportQuestKey(recipient, unit, byte(22+kind), presence)
+}
+
+func (s *Server) ReportQuestGoldKey_4D9E30(recipient int32, unit *Object, presence uint8) int32 {
+	return s.reportQuestKey(recipient, unit, 23, presence)
+}
+
+func (s *Server) reportQuestKey(recipient int32, unit *Object, messageType, presence uint8) int32 {
+	code := uint16(unit.NetCode) // The original reads the low WORD at +36.
+	packet := [5]byte{0xf0, messageType, presence}
 	binary.LittleEndian.PutUint16(packet[3:], code)
 	return int32(s.QueueUnsequencedImportantPacket_4E5420(int(recipient), packet[:], nil, 1))
 }

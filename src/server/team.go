@@ -219,8 +219,12 @@ func (s *serverTeams) FirstObjectTeam(team *Team) *ObjectTeam {
 	return s.memberHeads[team]
 }
 
-// NextObjectTeam preserves 00418C70 without reading the fixed PE32 link word.
 func (s *serverTeams) NextObjectTeam(value *ObjectTeam) *ObjectTeam {
+	return s.NextObjectTeam_418C70(value)
+}
+
+// NextObjectTeam_418C70 follows the native equivalent of the PE32 link word.
+func (s *serverTeams) NextObjectTeam_418C70(value *ObjectTeam) *ObjectTeam {
 	return s.memberNext[value]
 }
 

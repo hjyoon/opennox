@@ -82,7 +82,7 @@ func receiveTeamDescriptor_492F51(packet []byte) {
 	if noxflags.HasGame(noxflags.GameHost) {
 		createTeamAt4191D0(team.IDVal, member, 1, localNetCode, 1)
 	} else {
-		requestRosterTeamChange(team, member, uint16(localNetCode), 10)
+		requestRosterTeamJoin_419900(team, member, uint16(localNetCode))
 	}
 }
 

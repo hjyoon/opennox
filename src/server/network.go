@@ -879,11 +879,15 @@ func (s *Server) QueueRayFXForVisiblePlayers_523340(from, to image.Point, packet
 }
 
 func (s *Server) NetSendFxJiggle(ind ntype.PlayerInd, dy int8) {
-	s.NetQueueFxJiggle(ind, dy)
+	s.QueueCameraShake_4D90E0(ind, dy)
 }
 
-// NetQueueFxJiggle appends a screen-shake packet and reports queue acceptance.
 func (s *Server) NetQueueFxJiggle(ind ntype.PlayerInd, dy int8) bool {
+	return s.QueueCameraShake_4D90E0(ind, dy)
+}
+
+// QueueCameraShake_4D90E0 appends the original screen-shake packet.
+func (s *Server) QueueCameraShake_4D90E0(ind ntype.PlayerInd, dy int8) bool {
 	packet := [2]byte{byte(netmsg.MSG_FX_JIGGLE), byte(dy)}
 	return s.NetList.AddToMsgListCli(ind, netlist.Kind1, packet[:])
 }
@@ -1036,9 +1040,12 @@ func (s *Server) ReportObjectPoison_4D7F40(recipient, poisonedObject *Object, po
 	return s.QueueUnsequencedImportantPacket_4E5420(int(update.Player.PlayerInd), buf[:4], nil, 1)
 }
 
-// NetReportExperience queues the original player experience packet from
-// GAME.EXE 004D81A0, PE32 file offset 0x0D81A0.
 func (s *Server) NetReportExperience(recipient *Object) {
+	s.ReportPlayerExperience_4D81A0(recipient)
+}
+
+// ReportPlayerExperience_4D81A0 queues the original player experience packet.
+func (s *Server) ReportPlayerExperience_4D81A0(recipient *Object) {
 	if !recipient.Class().Has(object.ClassPlayer) {
 		return
 	}

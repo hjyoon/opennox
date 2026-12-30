@@ -18,7 +18,7 @@ func sendEarthquakeFromNative(pos *types.Pointf, strength int) {
 
 //export sub_4D90E0
 func sub_4D90E0(recipient C.int, offset C.char) C.int {
-	return C.int(bool2int(GetServer().S().NetQueueFxJiggle(ntype.PlayerInd(recipient), int8(offset))))
+	return C.int(bool2int(GetServer().S().QueueCameraShake_4D90E0(ntype.PlayerInd(recipient), int8(offset))))
 }
 
 //export nox_xxx_earthquakeSend_4D9110

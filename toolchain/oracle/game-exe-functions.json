@@ -99477,6 +99477,20 @@
       "size": 106,
       "sha256": "2616cbce0fdd51b7f2083704140935d3a70f4aee8a04ec9160092550c104fa07",
       "purpose": "Uses the penetration, normal velocity, mass and live spring coefficient to calculate the door collision force and pass both components to the object."
+    },
+    {
+      "name": "SightRayOffsetX_414C5E",
+      "address": "0x00414C5E",
+      "size": 13,
+      "sha256": "723686a999a7a4efdaaff7ffaba9fd80b96c06e3471ea01694ede07e41bb6297",
+      "purpose": "Forms a quarter turn minus the signed angle and calls the same fixed sine lookup for the horizontal offset."
+    },
+    {
+      "name": "BuildViewRayAtWallSpanAngle_496450",
+      "address": "0x00496450",
+      "size": 118,
+      "sha256": "6f8a84fe441e6e941af7bdbad3e4ae8e5e9b591fe24ea340a042d982ef926dc0",
+      "purpose": "Converts a wall span angle to the sine-table domain, looks up the horizontal and vertical offsets, and forms the ordered ray endpoint before intersecting the wall."
     }
   ],
   "data": [

@@ -437,8 +437,8 @@ func (c *clientSight) projectSightSpan_49642C(viewport *noxrender.Viewport, span
 	viewCenter := c.sightViewCenter_6FD938
 	switch span.Kind {
 	case sightKindWall:
-		worldStart = intersectSightRayWithWall_4CA960(span.WallPos, span.WallSegmentMask, sightRayAtAngle(viewCenter, span.StartAngle))
-		worldEnd = intersectSightRayWithWall_4CA960(span.WallPos, span.WallSegmentMask, sightRayAtAngle(viewCenter, span.EndAngle))
+		worldStart = intersectSightRayWithWall_4CA960(span.WallPos, span.WallSegmentMask, sightRayAtAngle_496450(viewCenter, span.StartAngle))
+		worldEnd = intersectSightRayWithWall_4CA960(span.WallPos, span.WallSegmentMask, sightRayAtAngle_496450(viewCenter, span.EndAngle))
 	case sightKindViewportTop:
 		halfHeight := viewport.Size.Y / 2
 		edgeY := float32(viewport.World.Min.Y)
@@ -483,15 +483,15 @@ func (c *clientSight) projectSightSpan_49642C(viewport *noxrender.Viewport, span
 	return worldStart, worldEnd
 }
 
-// sightRayAtAngle builds the ordered view ray used by the wall and drawable
+// sightRayAtAngle_496450 builds the ordered view ray used by the wall and drawable
 // projection paths. GAME.EXE builds the first wall ray at PE32 file offset
 // 0x096450 and looks up its signed offsets through 0x014BD0.
-func sightRayAtAngle(viewCenter image.Point, angle sightAngle) types.Rectf {
+func sightRayAtAngle_496450(viewCenter image.Point, angle sightAngle) types.Rectf {
 	trigAngle := angle.trigTableAngle_4965A4()
 	return types.Rectf{
 		Min: types.Point2f(viewCenter),
 		Max: types.Pointf{
-			X: float32(viewCenter.X + sightRayOffsetX(trigAngle)),
+			X: float32(viewCenter.X + sightRayOffsetX_414C5E(trigAngle)),
 			Y: float32(viewCenter.Y + sightRayOffsetY_414BD0(trigAngle)),
 		},
 	}
@@ -500,11 +500,11 @@ func sightRayAtAngle(viewCenter image.Point, angle sightAngle) types.Rectf {
 // projectSightSpanOntoSegment uses the ordered segment endpoints when an
 // intersection is unavailable. GAME.EXE uses 0x497180 for the intersection.
 func projectSightSpanOntoSegment(viewCenter image.Point, span *SightObject, segment types.Rectf) (worldStart, worldEnd types.Pointf) {
-	worldStart, startIntersects := server.IntersectLines(sightRayAtAngle(viewCenter, span.StartAngle), segment)
+	worldStart, startIntersects := server.IntersectLines(sightRayAtAngle_496450(viewCenter, span.StartAngle), segment)
 	if !startIntersects {
 		worldStart = segment.Min
 	}
-	worldEnd, endIntersects := server.IntersectLines(sightRayAtAngle(viewCenter, span.EndAngle), segment)
+	worldEnd, endIntersects := server.IntersectLines(sightRayAtAngle_496450(viewCenter, span.EndAngle), segment)
 	if !endIntersects {
 		worldEnd = segment.Max
 	}
@@ -1537,8 +1537,8 @@ func sightEdgeOffset_4965E2(angle int32, halfExtent int) int {
 // fixedTangent_414C50 returns the tangent of the angle with twelve
 // fractional bits. GAME.EXE PE32 file offset 0x014C50.
 func fixedTangent_414C50(angle int32) int32 {
-	cosine := int32(sightRayOffsetX(angle))
 	sine := int32(sightRayOffsetY_414BD0(angle))
+	cosine := int32(sightRayOffsetX_414C5E(angle))
 	if cosine != 0 {
 		return (sine << 12) / cosine
 	}
@@ -1547,7 +1547,7 @@ func fixedTangent_414C50(angle int32) int32 {
 	}
 	return math.MaxInt32
 }
-func sightRayOffsetX(angle int32) int {
+func sightRayOffsetX_414C5E(angle int32) int {
 	return sightRayOffsetY_414BD0(sightTrigQuarterTurn - angle)
 }
 

@@ -120,3 +120,54 @@ func TestScrollListBoxDrawKeepsPerRowColors(t *testing.T) {
 		}
 	}
 }
+
+func TestScrollListBoxTextModeKeepsPackedRowColors(t *testing.T) {
+	const (
+		initialColor = 0x2a152a15
+		textColor    = 0x03e07c00
+	)
+	r := listBoxTestRender(t)
+	frame := noximage.NewImage16(r.Data().RenderBounds())
+	r.SetPixBuffer(frame)
+	g := New(r)
+	t.Cleanup(g.DestroyAll)
+	for _, tc := range []struct {
+		name      string
+		selection uint32
+		color     uint32
+		pixels    [4]uint16
+	}{
+		{"packed", 0x03e07c00, 0x03e07c00, [4]uint16{0x7c00, 0x03e0, 0x7c00, 0x03e0}},
+		{"packed high bit", 0x80010002, 0x80010002, [4]uint16{0x0002, 0x8001, 0x0002, 0x8001}},
+		{"transparent", noxcolor.Transparent32RGBA5551, initialColor, [4]uint16{}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			clear(frame.Pix)
+			r.Data().SetColor2Packed(initialColor)
+			draw := WindowData{Style: StyleScrollListBox, SelColorVal: tc.selection}
+			draw.SetFont(r.Fonts.FontPtrByName("default"))
+			draw.SetBackgroundColor(color.Transparent)
+			draw.SetEnabledColor(color.Transparent)
+			draw.SetTextColor(color.White)
+			win := NewScrollListBoxRaw(g, nil, StatusEnabled, 10, 20, 100, 50, &draw,
+				&ScrollListBoxData{Capacity: 1, LineHeight: 24})
+			defer func() { win.Destroy(); g.FreeDestroyed() }()
+			SetScrollListBoxTextMode(win)
+			if !insertScrollListBoxLine_4A34B8(win, "A", -1) {
+				t.Fatal("cannot add text row")
+			}
+			scrollListBoxData(win).AllocatedRows()[0].TextColor = textColor
+			scrollListBoxSetSelection(win, 0)
+			win.Draw()
+			if got := r.Data().TextColorPacked(); got != textColor {
+				t.Errorf("text color = %08x, want %08x", got, textColor)
+			}
+			if got := r.Data().Color2Packed(); got != tc.color {
+				t.Errorf("selection color = %08x, want %08x", got, tc.color)
+			}
+			if got := [4]uint16(frame.Row(20)[10:14]); got != tc.pixels {
+				t.Errorf("selection pixels = %04x, want %04x", got, tc.pixels)
+			}
+		})
+	}
+}

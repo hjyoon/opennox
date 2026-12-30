@@ -1533,13 +1533,10 @@ func drawScrollListBox(win *Window, draw *WindowData, mode listBoxDrawMode, full
 			continue
 		}
 		y := top + start - int(d.ScrollOffset)
-		if scrollListBoxSelected(d, win, i) {
-			cl := draw.SelectedColor()
-			if _, _, _, a := cl.RGBA(); a != 0 {
-				r.DrawRectFilledOpaque(pos.X, y, w, lineH, cl)
-			}
+		if scrollListBoxSelected(d, win, i) && setControlPrimitiveColor(r, draw.SelColorVal) {
+			r.DrawRectFilledOpaquePacked(pos.X, y, w, lineH, draw.SelColorVal)
 		}
-		r.Data().SetTextColor(noxcolor.RGBA5551(item.TextColor >> 16))
+		data.SetTextColorPacked(item.TextColor)
 		r.DrawStringWrappedUTF16(face, item.Text[:], image.Rect(pos.X+5, y+2, pos.X+w-2, y+lineH), noxrender.TextPlain)
 	}
 	return 1

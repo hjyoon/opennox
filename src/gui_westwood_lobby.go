@@ -472,17 +472,28 @@ func (st *westwoodLobbyScreen) joinDefaultRoom() {
 	if st.chat == nil || len(st.rooms) == 0 {
 		return
 	}
-	// GAME.EXE 0041E810 selects the first channel with fewer than 25 users
-	// and samples the group when all channels are full. 0041E870 looks up a
-	// previously saved channel. The relay supplies the fallback order here.
-	id := st.rooms[0].ID
 	for _, room := range st.rooms {
 		if strings.EqualFold(room.ID, st.lastChannel) {
-			id = room.ID
-			break
+			st.join(room.ID)
+			return
 		}
 	}
-	st.join(id)
+	st.join(st.chooseInitialWestwoodChatChannel_41E810(noxServer.RandomInt415FA0))
+}
+
+// chooseInitialWestwoodChatChannel_41E810 scans the chat list in order and
+// draws from the logic stream only after finding every channel full.
+func (st *westwoodLobbyScreen) chooseInitialWestwoodChatChannel_41E810(randomInt func(int32, int32) int32) string {
+	for _, room := range st.rooms {
+		if uint32(westwoodRoomCount(room, st.roomUsers)) < 25 {
+			return room.ID
+		}
+	}
+	if len(st.rooms) == 0 {
+		return ""
+	}
+	index := randomInt(0, int32(len(st.rooms))-1)
+	return st.rooms[index].ID
 }
 
 func (st *westwoodLobbyScreen) games() {

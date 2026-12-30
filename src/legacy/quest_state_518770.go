@@ -5,8 +5,6 @@ package legacy
 */
 import "C"
 
-import "github.com/opennox/opennox/v1/common/memmap"
-
 //export sub_518770
 func sub_518770() C.int { return C.int(LoadMapHazardTypes_518770()) }
 
@@ -23,5 +21,5 @@ func sub_51A940(value C.int) C.int {
 
 //export sub_51A950
 func sub_51A950() C.int {
-	return C.int(memmap.Uint32(0x5D4594, questMinionsEnabledOffset_81B844))
+	return C.int(questMinionsEnabled_51A950())
 }

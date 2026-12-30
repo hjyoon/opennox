@@ -45,11 +45,14 @@ func nox_xxx_netSendRewardNotify_4FAD50(unit *C.nox_object_t, kind C.int, target
 
 //export sub_4FADD0
 func sub_4FADD0(unit *C.nox_object_t, name *C.nox_cgo_const_char, flags C.char) {
-	o := asObjectS(unit)
-	if o == nil || uint8(o.ObjClass)&uint8(object.ClassPlayer) == 0 || name == nil || o.UpdateData == nil {
+	sendPlayerTextWithNumber_4FADD0(asObjectS(unit), name, byte(flags))
+}
+
+func sendPlayerTextWithNumber_4FADD0(unit *server.Object, name *C.nox_cgo_const_char, flags byte) {
+	if unit == nil || uint8(unit.ObjClass)&uint8(object.ClassPlayer) == 0 || name == nil || unit.UpdateData == nil {
 		return
 	}
-	u := (*server.PlayerUpdateData)(o.UpdateData)
+	u := (*server.PlayerUpdateData)(unit.UpdateData)
 	if u.Player == nil {
 		return
 	}
@@ -60,7 +63,7 @@ func sub_4FADD0(unit *C.nox_object_t, name *C.nox_cgo_const_char, flags C.char) 
 	}
 	packet := [52]byte{0xf0, 33}
 	copy(packet[2:], unsafe.Slice((*byte)(unsafe.Pointer(name)), n))
-	packet[51] = byte(flags)
+	packet[51] = flags
 	game4RewardServices().send(int(u.Player.PlayerInd), packet[:])
 }
 
@@ -83,14 +86,15 @@ func sub_4FB000(unit, creature *C.nox_object_t) C.int {
 
 //export sub_4FB050
 func sub_4FB050(unit, creature *C.nox_object_t, damage *C.int) C.int {
-	r := game4RewardServices()
-	level := beastGuideLevelForTarget_4FB000(asObjectS(unit), asObjectS(creature), r)
+	return C.int(applyBeastGuideDamageBonus_4FB050(asObjectS(unit), asObjectS(creature), (*int32)(damage), game4RewardServices()))
+}
+
+func applyBeastGuideDamageBonus_4FB050(unit, creature *server.Object, damage *int32, r game4RewardRuntime) int32 {
+	level := beastGuideLevelForTarget_4FB000(unit, creature, r)
 	if level == 0 {
 		return 0
 	}
-	// The original stores the double expression in float before conversion.
-	value := float32(r.bonus()*float64(*damage) + 0.5)
-	result := r.floatInt(value)
-	*damage = C.int(result)
-	return C.int(result)
+	result := r.floatInt(server.BeastGuideDamageBeforeConversion_4FB050(r.bonus(), *damage))
+	*damage = result
+	return result
 }

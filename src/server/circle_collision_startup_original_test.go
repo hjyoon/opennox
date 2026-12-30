@@ -375,7 +375,7 @@ func testCircleCollisionOriginal(t *testing.T, row circleRowOriginal, tables map
 			ret = 1
 		}
 	case "first-nearest", "second-nearest":
-		if CircleWallNearest550280(i.Kind == "second-nearest", rigidPointOriginal(i.Origin), math.Float32frombits(i.Lo), math.Float32frombits(i.Hi), i.AllowLo, i.AllowHi, rigidPointOriginal(i.Point), &normal) {
+		if NearestPointOnWallDiagonal_550280_5502F0(i.Kind == "second-nearest", rigidPointOriginal(i.Origin), math.Float32frombits(i.Lo), math.Float32frombits(i.Hi), i.AllowLo, i.AllowHi, rigidPointOriginal(i.Point), &normal) {
 			ret = 1
 		}
 	default:

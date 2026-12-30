@@ -34,21 +34,23 @@ func shopItemTypeMatches(item *server.Object, cache []uint32) bool {
 
 //export sub_510540
 func sub_510540(item *nox_object_t) C.int {
+	return C.int(bool2int(shopItemCanBeRemoved_510540(asObjectS(item))))
+}
+
+func shopItemCanBeRemoved_510540(item *server.Object) bool {
 	if !noxflags.HasGame(noxflags.GameModeQuest) {
-		return 1
+		return true
 	}
 	cache := memmap.PtrT[[4]uint32](shopTypeCacheBase, questShopTypeOff)
-	if shopItemTypeMatches(asObjectS(item), cache[:]) {
-		return 0
-	}
-	return 1
+	return !shopItemTypeMatches(item, cache[:])
 }
 
 //export sub_5105D0
 func sub_5105D0(item *nox_object_t) C.int {
+	return C.int(bool2int(isShopGemItem_5105D0(asObjectS(item))))
+}
+
+func isShopGemItem_5105D0(item *server.Object) bool {
 	cache := memmap.PtrT[[3]uint32](shopTypeCacheBase, gemShopTypeOff)
-	if shopItemTypeMatches(asObjectS(item), cache[:]) {
-		return 1
-	}
-	return 0
+	return shopItemTypeMatches(item, cache[:])
 }

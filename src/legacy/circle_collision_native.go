@@ -45,7 +45,7 @@ func sub_550380_go(_ C.int, circle *nox_object_t, contact *C.float2) C.int {
 }
 
 func circleWallNearestNative550280(negativeSlope bool, tileOrigin *C.float2, minOffset, maxOffset C.float, clampMin, clampMax C.int, circleCenter, outNearest *C.float2) C.int {
-	return C.int(bool2int(server.CircleWallNearest550280(
+	return C.int(bool2int(server.NearestPointOnWallDiagonal_550280_5502F0(
 		negativeSlope,
 		*(*types.Pointf)(unsafe.Pointer(tileOrigin)),
 		float32(minOffset), float32(maxOffset),

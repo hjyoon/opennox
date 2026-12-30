@@ -320,6 +320,13 @@ func TestGame4RewardCEntryPacketsBoundsAndGuideReload(t *testing.T) {
 	if got := cfixture.Game4DamageC(o, target, &guarded.damage); got != 10 || guarded.damage != 10 || guarded.before != 0xaabbccdd || guarded.after != 0xdeadbeef {
 		t.Fatalf("damage %+v return%d", guarded, got)
 	}
+	// GAME.EXE spills the result toward zero before the integer conversion.
+	o.UpdateData = unsafe.Pointer(u)
+	r.bonus = func() float64 { return float64(math.Float32frombits(0x3f833333)) }
+	guarded.damage = 20
+	if got := cfixture.Game4DamageC(o, target, &guarded.damage); got != 20 || guarded.damage != 20 {
+		t.Fatalf("damage rounding returned %d and stored %d, want 20", got, guarded.damage)
+	}
 	// No guide must not touch the damage pointer or resolve a game-data bonus.
 	o.UpdateData = unsafe.Pointer(u)
 	r.guide = func(string) int { return 0 }

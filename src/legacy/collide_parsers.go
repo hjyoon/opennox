@@ -42,7 +42,7 @@ func nextCollideSpaceToken(args *C.char) (string, *C.char) {
 
 //export sub_536D80
 func sub_536D80(args *C.char, data unsafe.Pointer) C.int {
-	return C.int(bool2int(parseCollideDecimal((*byte)(unsafe.Pointer(args)), (*int32)(unsafe.Pointer(data)))))
+	return C.int(bool2int(readProjectileCollisionParameter_536D80((*byte)(unsafe.Pointer(args)), (*int32)(unsafe.Pointer(data)))))
 }
 
 //export sub_536DA0

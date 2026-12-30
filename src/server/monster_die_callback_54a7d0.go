@@ -48,6 +48,22 @@ func MonsterDieCallbackRaw54A7D0(unit *Object, kind MonsterDieCallbackKind54A7D0
 	return 1
 }
 
+func UrchinShamanDie_54A850(unit *Object, runtime MonsterDieCallbackRawRuntime54A7D0) int32 {
+	return MonsterDieCallbackRaw54A7D0(unit, MonsterDieCallbackUrchinShaman54A850, runtime)
+}
+
+func ArcherDie_54A890(unit *Object, runtime MonsterDieCallbackRawRuntime54A7D0) int32 {
+	return MonsterDieCallbackRaw54A7D0(unit, MonsterDieCallbackArcher54A890, runtime)
+}
+
+func OgreDie_54A900(unit *Object, runtime MonsterDieCallbackRawRuntime54A7D0) int32 {
+	return MonsterDieCallbackRaw54A7D0(unit, MonsterDieCallbackOgre54A900, runtime)
+}
+
+func OgreWarlordDie_54A950(unit *Object, runtime MonsterDieCallbackRawRuntime54A7D0) int32 {
+	return MonsterDieCallbackRaw54A7D0(unit, MonsterDieCallbackOgreWarlord54A950, runtime)
+}
+
 func monsterDieDropForRoll54A7D0(kind MonsterDieCallbackKind54A7D0, roll int) (MonsterDieDrop54A390, bool) {
 	switch kind {
 	case MonsterDieCallbackSwordsman54A7D0:

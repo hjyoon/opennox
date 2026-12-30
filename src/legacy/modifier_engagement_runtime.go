@@ -41,16 +41,68 @@ var modifierEngagements = [...]modifierEngagement{
 }
 
 func init() {
-	for index, effect := range modifierEngagements {
-		server.RegisterNativeModifEngageEffect(effect.name+"Engage", effect.engage, effect.parse,
-			func(effect *server.ModifierEff, owner, item *server.Object) {
-				applyModifierEngagement(index, true, effect, owner, item)
-			})
-		server.RegisterNativeModifEngageEffect(effect.name+"Disengage", effect.disengage, effect.parse,
-			func(effect *server.ModifierEff, owner, item *server.Object) {
-				applyModifierEngagement(index, false, effect, owner, item)
-			})
+	callbacks := [...]struct {
+		engage, disengage func(*server.ModifierEff, *server.Object, *server.Object)
+	}{
+		{engageBrilliance_4DFB50, disengageBrilliance_4DFB80},
+		{engageSpeed_4DFC30, disengageSpeed_4DFCA0},
+		{engageFireProtection_4DFD10, disengageFireProtection_4DFD40},
+		{engageLightningProtection_4DFD80, disengageLightningProtection_4DFDB0},
+		{engagePoisonProtection_4DFDE0, disengagePoisonProtection_4DFE10},
+		{engageRegeneration_4E0140, disengageRegeneration_4E0170},
 	}
+	for index, effect := range modifierEngagements {
+		server.RegisterNativeModifEngageEffect(effect.name+"Engage", effect.engage, effect.parse, callbacks[index].engage)
+		server.RegisterNativeModifEngageEffect(effect.name+"Disengage", effect.disengage, effect.parse, callbacks[index].disengage)
+	}
+}
+
+func engageBrilliance_4DFB50(effect *server.ModifierEff, owner, item *server.Object) {
+	applyModifierEngagement(modifierBrilliance, true, effect, owner, item)
+}
+
+func disengageBrilliance_4DFB80(effect *server.ModifierEff, owner, item *server.Object) {
+	applyModifierEngagement(modifierBrilliance, false, effect, owner, item)
+}
+
+func engageSpeed_4DFC30(effect *server.ModifierEff, owner, item *server.Object) {
+	applyModifierEngagement(modifierSpeed, true, effect, owner, item)
+}
+
+func disengageSpeed_4DFCA0(effect *server.ModifierEff, owner, item *server.Object) {
+	applyModifierEngagement(modifierSpeed, false, effect, owner, item)
+}
+
+func engageFireProtection_4DFD10(effect *server.ModifierEff, owner, item *server.Object) {
+	applyModifierEngagement(modifierFire, true, effect, owner, item)
+}
+
+func disengageFireProtection_4DFD40(effect *server.ModifierEff, owner, item *server.Object) {
+	applyModifierEngagement(modifierFire, false, effect, owner, item)
+}
+
+func engageLightningProtection_4DFD80(effect *server.ModifierEff, owner, item *server.Object) {
+	applyModifierEngagement(modifierLightning, true, effect, owner, item)
+}
+
+func disengageLightningProtection_4DFDB0(effect *server.ModifierEff, owner, item *server.Object) {
+	applyModifierEngagement(modifierLightning, false, effect, owner, item)
+}
+
+func engagePoisonProtection_4DFDE0(effect *server.ModifierEff, owner, item *server.Object) {
+	applyModifierEngagement(modifierPoison, true, effect, owner, item)
+}
+
+func disengagePoisonProtection_4DFE10(effect *server.ModifierEff, owner, item *server.Object) {
+	applyModifierEngagement(modifierPoison, false, effect, owner, item)
+}
+
+func engageRegeneration_4E0140(effect *server.ModifierEff, owner, item *server.Object) {
+	applyModifierEngagement(modifierRegeneration, true, effect, owner, item)
+}
+
+func disengageRegeneration_4E0170(effect *server.ModifierEff, owner, item *server.Object) {
+	applyModifierEngagement(modifierRegeneration, false, effect, owner, item)
 }
 
 func modifierEngagePointerNative4DFBB0(flag byte) unsafe.Pointer {

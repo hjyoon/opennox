@@ -5,6 +5,8 @@ package legacy
 */
 import "C"
 
+import "github.com/opennox/opennox/v1/server"
+
 // Public ABI names share the restored Go handlers. No legacy body executes here.
 
 //export sub_5485B0
@@ -19,16 +21,24 @@ func sub_5488B0(door, circle *nox_object_t, moveCircle C.int) {
 func sub_54A7D0(unit *nox_object_t) C.int { return nox_monster_die_callback_native(1, unit) }
 
 //export sub_54A850
-func sub_54A850(unit *nox_object_t) C.int { return nox_monster_die_callback_native(2, unit) }
+func sub_54A850(unit *nox_object_t) C.int {
+	return C.int(server.UrchinShamanDie_54A850(asObjectS(unit), monsterDieCallbackRawRuntime54A7D0()))
+}
 
 //export sub_54A890
-func sub_54A890(unit *nox_object_t) C.int { return nox_monster_die_callback_native(3, unit) }
+func sub_54A890(unit *nox_object_t) C.int {
+	return C.int(server.ArcherDie_54A890(asObjectS(unit), monsterDieCallbackRawRuntime54A7D0()))
+}
 
 //export sub_54A900
-func sub_54A900(unit *nox_object_t) C.int { return nox_monster_die_callback_native(4, unit) }
+func sub_54A900(unit *nox_object_t) C.int {
+	return C.int(server.OgreDie_54A900(asObjectS(unit), monsterDieCallbackRawRuntime54A7D0()))
+}
 
 //export sub_54A950
-func sub_54A950(unit *nox_object_t) C.int { return nox_monster_die_callback_native(5, unit) }
+func sub_54A950(unit *nox_object_t) C.int {
+	return C.int(server.OgreWarlordDie_54A950(asObjectS(unit), monsterDieCallbackRawRuntime54A7D0()))
+}
 
 //export sub_54A990
 func sub_54A990(center *C.float2, radius C.float, box *nox_object_t, normal *C.float2) C.double {

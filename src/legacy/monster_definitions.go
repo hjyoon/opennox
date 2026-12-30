@@ -204,11 +204,11 @@ func (tokens *monsterTokenReader) next() (string, error) {
 }
 
 func (tokens *monsterTokenReader) skipLine() error {
-	return skipMonsterBinLine(tokens.input.ReadByte)
+	return skipMonsterBinLine_517140(tokens.input.ReadByte)
 }
 
 // GAME.EXE 00517140 (PE32 file offset 0x117140) consumes through the next LF.
-func skipMonsterBinLine(readByte func() (byte, error)) error {
+func skipMonsterBinLine_517140(readByte func() (byte, error)) error {
 	for {
 		character, err := readByte()
 		if err != nil {

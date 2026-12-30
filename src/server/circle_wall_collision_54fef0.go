@@ -28,8 +28,8 @@ type CircleWallRuntime54FEF0 struct {
 	OpenSecret   func(image.Point, *Object)
 }
 
-// CircleWallNearest550280 projects onto the positive diagonal at 00550280 or the negative diagonal at 005502F0.
-func CircleWallNearest550280(negativeSlope bool, tileOrigin types.Pointf, minOffset, maxOffset float32, clampMin, clampMax int32, circleCenter types.Pointf, outNearest *types.Pointf) bool {
+// NearestPointOnWallDiagonal_550280_5502F0 projects onto the positive diagonal at 00550280 or the negative diagonal at 005502F0.
+func NearestPointOnWallDiagonal_550280_5502F0(negativeSlope bool, tileOrigin types.Pointf, minOffset, maxOffset float32, clampMin, clampMax int32, circleCenter types.Pointf, outNearest *types.Pointf) bool {
 	add, sub, mul := objectForceAdd53_52DF80, objectForceSub53_52DF80, objectForceMul53_52DF80
 	spill, memory := experienceSpill32TowardZero, objectForceMemory32_52DF80
 	projectionScale := float64(math.Float32frombits(0x3f350481))
@@ -128,7 +128,7 @@ func CircleWallAt54FFC0(grid image.Point, circle *Object, runtime CircleWallRunt
 		}
 		definition := runtime.Definition(wallDirection)
 		var nearestPoint types.Pointf
-		if CircleWallNearest550280(false, tileOrigin, definition.PositiveSlopeMinOffset,
+		if NearestPointOnWallDiagonal_550280_5502F0(false, tileOrigin, definition.PositiveSlopeMinOffset,
 			definition.PositiveSlopeMaxOffset, clampMin, clampMax, circle.NextPosition, &nearestPoint) {
 			rememberWall()
 			if CircleWallResponse550380(circle, nearestPoint, runtime) {
@@ -152,7 +152,7 @@ func CircleWallAt54FFC0(grid image.Point, circle *Object, runtime CircleWallRunt
 		}
 		definition := runtime.Definition(wallDirection)
 		var nearestPoint types.Pointf
-		if CircleWallNearest550280(true, tileOrigin, definition.NegativeSlopeMinOffset,
+		if NearestPointOnWallDiagonal_550280_5502F0(true, tileOrigin, definition.NegativeSlopeMinOffset,
 			definition.NegativeSlopeMaxOffset, clampMin, clampMax, circle.NextPosition, &nearestPoint) {
 			rememberWall()
 			if CircleWallResponse550380(circle, nearestPoint, runtime) {

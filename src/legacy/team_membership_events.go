@@ -24,6 +24,14 @@ func sendTeamPlayerPacketInWorld(world *server.Server, recipient int, packet []b
 	world.QueueSequencedImportantPacket_4E5390(recipient, packet, nil, 1)
 }
 
+func sendClientFriendListReset_4D97E0(world *server.Server, recipient int) int {
+	if usesSharedMapState(world) {
+		packet := [1]byte{byte(netmsg.MSG_RESET_FRIENDS)}
+		return QueueImportantPacket_4E5030(recipient, packet[:], nil, 1, server.ImportantPacketSequenced)
+	}
+	return world.SendClientFriendListReset_4D97E0(recipient)
+}
+
 // teamObjectByNetCode418C80 gets the membership after a full-width object
 // lookup. GAME.EXE PE32 file offset 0x018C80.
 func teamObjectByNetCode418C80(objectNetCode uint32) *server.ObjectTeam {
@@ -117,7 +125,7 @@ func DetachTeamMemberInWorld_418E40(world *server.Server, team *server.Team, mem
 			continue
 		}
 		if player := world.Players.ByNetCode_417040(unit.NetCode); player != nil {
-			sendTeamPlayerPacketInWorld(world, int(player.PlayerInd), []byte{54})
+			sendClientFriendListReset_4D97E0(world, int(player.PlayerInd))
 			world.RebuildPlayerFriendListState_4E8110(int32(player.PlayerInd))
 		}
 		world.RefreshObjectFriendList_4E8020(unit)

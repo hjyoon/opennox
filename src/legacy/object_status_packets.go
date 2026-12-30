@@ -50,7 +50,7 @@ func nox_xxx_netFriendAddRemove_4D97A0(recipient C.int, unit *nox_object_t, add 
 
 //export sub_4D97E0
 func sub_4D97E0(recipient C.int) C.int {
-	return sendImportantPacketBytes(recipient, []byte{54}, true, true)
+	return C.int(sendClientFriendListReset_4D97E0(nil, int(recipient)))
 }
 
 //export nox_xxx_netMsgFadeBeginPlayer

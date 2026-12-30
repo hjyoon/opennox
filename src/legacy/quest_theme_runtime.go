@@ -15,6 +15,10 @@ func setQuestThemeMinions_51A940(value int32) {
 	*memmap.PtrUint32(0x5D4594, questMinionsEnabledOffset_81B844) = uint32(value)
 }
 
+func questMinionsEnabled_51A950() uint32 {
+	return memmap.Uint32(0x5D4594, questMinionsEnabledOffset_81B844)
+}
+
 func ApplyQuestTheme_51A1F0(group int) {
 	questThemeCall51A1F0(int32(group))
 }
@@ -40,7 +44,7 @@ var questThemeCall51A1F0 = func(group int32) {
 var questHecubahSpawnCall51A5A0 = func(position *types.Pointf) {
 	outer := GetServer()
 	outer.S().QuestSpawnHecubah51A5A0(position, server.QuestHecubahSpawnRuntime51A5A0{
-		HealthScale: func() float64 { return questParameterFloat(questHealthScale) },
+		HealthScale: questHealthScale_4E40F0,
 		SetHP:       Nox_xxx_unitSetHP_4E4560,
 		CreateAt:    func(unit *server.Object, position types.Pointf) { outer.CreateObjectAt(unit, nil, position) },
 		Stage:       func() uint32 { return uint32(Nox_game_getQuestStage_4E3CC0()) },
@@ -53,7 +57,7 @@ var questHecubahSpawnCall51A5A0 = func(position *types.Pointf) {
 var questNecroSpawnCall51A7A0 = func(position *types.Pointf) {
 	outer := GetServer()
 	outer.S().QuestSpawnNecro51A7A0(position, server.QuestNecroSpawnRuntime51A7A0{
-		HealthScale: func() float64 { return questParameterFloat(questHealthScale) },
+		HealthScale: questHealthScale_4E40F0,
 		SetHP:       Nox_xxx_unitSetHP_4E4560,
 		CreateAt: func(unit *server.Object, position types.Pointf) {
 			outer.CreateObjectAt(unit, nil, position)

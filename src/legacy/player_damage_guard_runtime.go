@@ -62,6 +62,10 @@ func playerBlockWear4E22A0(target, source, weapon *server.Object, mask uint32, a
 	return true
 }
 
+func applyShieldBlockWear_4E2330(target, source, weapon *server.Object, mask uint32, amount float32, typ object.DamageType) bool {
+	return playerBlockWearNative4E22A0(target, source, weapon, mask, amount, typ, true)
+}
+
 func playerBlockWearNative4E22A0(target, source, weapon *server.Object, mask uint32, amount float32,
 	typ object.DamageType, shield bool) bool {
 	damage := playerDamageWeaponNative4E1560

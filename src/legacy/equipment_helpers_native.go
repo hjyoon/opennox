@@ -15,7 +15,7 @@ func nox_xxx_playerTryReloadQuiver_539FF0(owner *nox_object_t) C.int {
 
 //export sub_53A680
 func sub_53A680(owner *nox_object_t) C.int {
-	return C.int(equipFirstInventoryWeapon(asObjectS(owner), func(flags uint32) bool { return flags&0xC != 0 }))
+	return C.int(equipFirstInventoryBow_53A680(asObjectS(owner)))
 }
 
 //export sub_53A6C0

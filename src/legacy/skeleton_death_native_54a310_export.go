@@ -104,5 +104,5 @@ func sub_54A4C0(unit *nox_object_t) {
 
 //export sub_54A750
 func sub_54A750(unit *nox_object_t) C.int {
-	return C.int(asObjectS(unit).SkeletonDeathNative54A310(true, skeletonDeathState54A310(), skeletonDeathRuntime54A310()))
+	return C.int(asObjectS(unit).SkeletonLordDeath_54A750(skeletonDeathState54A310(), skeletonDeathRuntime54A310()))
 }

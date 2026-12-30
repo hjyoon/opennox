@@ -36,72 +36,72 @@ var modifierEngagementIDs = [...]unsafe.Pointer{
 
 //export sub_4DFB50
 func sub_4DFB50(effect unsafe.Pointer, owner *nox_object_t, item *C.modifier_engage_const_item_t) {
-	applyModifierEngagement(modifierBrilliance, true, (*server.ModifierEff)(effect),
+	engageBrilliance_4DFB50((*server.ModifierEff)(effect),
 		asObjectS(owner), (*server.Object)(unsafe.Pointer(item)))
 }
 
 //export sub_4DFB80
 func sub_4DFB80(effect unsafe.Pointer, owner *nox_object_t, item *C.modifier_engage_const_item_t) {
-	applyModifierEngagement(modifierBrilliance, false, (*server.ModifierEff)(effect),
+	disengageBrilliance_4DFB80((*server.ModifierEff)(effect),
 		asObjectS(owner), (*server.Object)(unsafe.Pointer(item)))
 }
 
 //export nox_xxx_effectSpeedEngage_4DFC30
 func nox_xxx_effectSpeedEngage_4DFC30(effect unsafe.Pointer, owner *nox_object_t, item *C.modifier_engage_const_item_t) {
-	applyModifierEngagement(modifierSpeed, true, (*server.ModifierEff)(effect),
+	engageSpeed_4DFC30((*server.ModifierEff)(effect),
 		asObjectS(owner), (*server.Object)(unsafe.Pointer(item)))
 }
 
 //export nox_xxx_effectSpeedDisengage_4DFCA0
 func nox_xxx_effectSpeedDisengage_4DFCA0(effect unsafe.Pointer, owner *nox_object_t, item *C.modifier_engage_const_item_t) {
-	applyModifierEngagement(modifierSpeed, false, (*server.ModifierEff)(effect),
+	disengageSpeed_4DFCA0((*server.ModifierEff)(effect),
 		asObjectS(owner), (*server.Object)(unsafe.Pointer(item)))
 }
 
 //export sub_4DFD10
 func sub_4DFD10(effect unsafe.Pointer, owner *nox_object_t, item *C.modifier_engage_const_item_t) {
-	applyModifierEngagement(modifierFire, true, (*server.ModifierEff)(effect),
+	engageFireProtection_4DFD10((*server.ModifierEff)(effect),
 		asObjectS(owner), (*server.Object)(unsafe.Pointer(item)))
 }
 
 //export nox_xxx_modifFireProtection_4DFD40
 func nox_xxx_modifFireProtection_4DFD40(effect unsafe.Pointer, owner *nox_object_t, item *C.modifier_engage_const_item_t) {
-	applyModifierEngagement(modifierFire, false, (*server.ModifierEff)(effect),
+	disengageFireProtection_4DFD40((*server.ModifierEff)(effect),
 		asObjectS(owner), (*server.Object)(unsafe.Pointer(item)))
 }
 
 //export nox_xxx_buff_4DFD80
 func nox_xxx_buff_4DFD80(effect unsafe.Pointer, owner *nox_object_t, item *C.modifier_engage_const_item_t) {
-	applyModifierEngagement(modifierLightning, true, (*server.ModifierEff)(effect),
+	engageLightningProtection_4DFD80((*server.ModifierEff)(effect),
 		asObjectS(owner), (*server.Object)(unsafe.Pointer(item)))
 }
 
 //export sub_4DFDB0
 func sub_4DFDB0(effect unsafe.Pointer, owner *nox_object_t, item *C.modifier_engage_const_item_t) {
-	applyModifierEngagement(modifierLightning, false, (*server.ModifierEff)(effect),
+	disengageLightningProtection_4DFDB0((*server.ModifierEff)(effect),
 		asObjectS(owner), (*server.Object)(unsafe.Pointer(item)))
 }
 
 //export nox_xxx_checkPoisonProtectEnch_4DFDE0
 func nox_xxx_checkPoisonProtectEnch_4DFDE0(effect unsafe.Pointer, owner *nox_object_t, item *C.modifier_engage_const_item_t) {
-	applyModifierEngagement(modifierPoison, true, (*server.ModifierEff)(effect),
+	engagePoisonProtection_4DFDE0((*server.ModifierEff)(effect),
 		asObjectS(owner), (*server.Object)(unsafe.Pointer(item)))
 }
 
 //export sub_4DFE10
 func sub_4DFE10(effect unsafe.Pointer, owner *nox_object_t, item *C.modifier_engage_const_item_t) {
-	applyModifierEngagement(modifierPoison, false, (*server.ModifierEff)(effect),
+	disengagePoisonProtection_4DFE10((*server.ModifierEff)(effect),
 		asObjectS(owner), (*server.Object)(unsafe.Pointer(item)))
 }
 
 //export sub_4E0140
 func sub_4E0140(effect unsafe.Pointer, owner *nox_object_t, item *C.modifier_engage_const_item_t) {
-	applyModifierEngagement(modifierRegeneration, true, (*server.ModifierEff)(effect),
+	engageRegeneration_4E0140((*server.ModifierEff)(effect),
 		asObjectS(owner), (*server.Object)(unsafe.Pointer(item)))
 }
 
 //export sub_4E0170
 func sub_4E0170(effect unsafe.Pointer, owner *nox_object_t, item *C.modifier_engage_const_item_t) {
-	applyModifierEngagement(modifierRegeneration, false, (*server.ModifierEff)(effect),
+	disengageRegeneration_4E0170((*server.ModifierEff)(effect),
 		asObjectS(owner), (*server.Object)(unsafe.Pointer(item)))
 }

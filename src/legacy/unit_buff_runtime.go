@@ -8,6 +8,11 @@ import (
 var buffApplyExportImpl4FF380 = buffApplyLegacy4FF380
 var spellBuffOffExportImpl4FF5B0 = spellBuffOffLegacy4FF5B0
 
+func removeInvisibilityAndInvulnerability_5341D0(unit *server.Object) int32 {
+	spellBuffOffExportImpl4FF5B0(unit, int32(server.ENCHANT_INVISIBLE))
+	return spellBuffOffExportImpl4FF5B0(unit, int32(server.ENCHANT_INVULNERABLE))
+}
+
 func buffApplyCall4FF380(unit *server.Object, buff int32, duration int16, power int8) {
 	buffApplyExportImpl4FF380(unit, buff, duration, power)
 }

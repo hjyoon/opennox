@@ -55,6 +55,10 @@ func (unit *Object) SkeletonDeathNative54A310(lord bool, state *SkeletonDeathSta
 	return 1
 }
 
+func (unit *Object) SkeletonLordDeath_54A750(state *SkeletonDeathState54A310, rt SkeletonDeathRuntime54A310) int32 {
+	return unit.SkeletonDeathNative54A310(true, state, rt)
+}
+
 // SkeletonDropNative54A390 does not read source/name/use pointers before the
 // original flags/allocation/class gates. Class and use data stay live after
 // modifier services, while the four incoming name pointer values are cached.

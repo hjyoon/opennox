@@ -63,7 +63,7 @@ func sendQuestStagePacket(recipient int32, kind byte, ready bool) int32 {
 	if ready {
 		packet[4] |= 1
 	}
-	if memmap.Uint32(0x5D4594, questMinionsEnabledOffset_81B844) != 0 {
+	if questMinionsEnabled_51A950() != 0 {
 		packet[4] |= 2
 	}
 	binary.LittleEndian.PutUint16(packet[2:4], uint16(Nox_game_getQuestStage_4E3CC0()))

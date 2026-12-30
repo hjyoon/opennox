@@ -1,5 +1,12 @@
 package server
 
+import "github.com/opennox/libs/noxnet/netmsg"
+
+func (s *Server) SendClientFriendListReset_4D97E0(recipient int) int {
+	packet := [1]byte{byte(netmsg.MSG_RESET_FRIENDS)}
+	return s.QueueSequencedImportantPacket_4E5390(recipient, packet[:], nil, 1)
+}
+
 // TeamCreateAtRuntime4191D0 supplies client/online effects that sit between
 // the native team link and the original member-count publication point.
 type TeamCreateAtRuntime4191D0 struct {
@@ -71,7 +78,7 @@ func (s *Server) TeamCreateAtImpl4191D0(
 			return player.PlayerInd
 		},
 		resetPlayer: func(playerIndex uint8) {
-			s.QueueSequencedImportantPacket_4E5390(int(playerIndex), []byte{54}, nil, 1)
+			s.SendClientFriendListReset_4D97E0(int(playerIndex))
 		},
 		rebuildMasks: func(playerIndex uint8) {
 			_ = s.RebuildPlayerFriendListState_4E8110(int32(playerIndex))

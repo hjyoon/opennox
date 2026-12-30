@@ -218,7 +218,7 @@ func playerDamageRuntime4E17B0(s *server.Server) server.PlayerDamageRuntime4E17B
 		CoopMode:         func() bool { return noxflags.HasGame(noxflags.GameModeCoop) },
 		GameplayFlag1:    func() bool { return noxflags.HasGamePlay(noxflags.GameplayTeamDamage) },
 		QuestMode:        func() bool { return noxflags.HasGame(noxflags.GameModeQuest) },
-		QuestDamageScale: func() float32 { return float32(questParameterFloat(questDamageScale)) },
+		QuestDamageScale: func() float32 { return float32(questDamageScale_4E40B0()) },
 		GodMode:          func() bool { return noxflags.HasEngine(noxflags.EngineGodMode) },
 		IsEnemy:          s.IsEnemyTo,
 		SentryGlobeType:  uint16(s.Types.IndByID("SentryGlobe")),
@@ -365,7 +365,7 @@ func playerDamageFallbackCall4E17B0(
 		Armor: playerDamageItemsNative4E2180,
 		Block: func(target, source, weapon *server.Object, mask uint32, amount float32, typ object.DamageType) {
 			if mask == 2 {
-				playerBlockWearNative4E22A0(target, source, weapon, mask, amount, typ, true)
+				applyShieldBlockWear_4E2330(target, source, weapon, mask, amount, typ)
 			} else {
 				playerBlockWearNative4E22A0(target, source, weapon, mask, amount, typ, false)
 			}

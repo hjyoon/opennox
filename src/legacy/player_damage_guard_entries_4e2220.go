@@ -20,6 +20,6 @@ func sub_4E22A0(target, source, weapon *nox_object_t, mask C.uint32_t, amount C.
 
 //export sub_4E2330
 func sub_4E2330(target, source, weapon *nox_object_t, mask C.uint32_t, amount C.float, typ C.int) C.int {
-	return C.int(bool2int(playerBlockWearNative4E22A0(asObjectS(target), asObjectS(source), asObjectS(weapon),
-		uint32(mask), float32(amount), object.DamageType(typ), true)))
+	return C.int(bool2int(applyShieldBlockWear_4E2330(asObjectS(target), asObjectS(source), asObjectS(weapon),
+		uint32(mask), float32(amount), object.DamageType(typ))))
 }

@@ -90,7 +90,7 @@ func playerEquipWeapon53A420(owner, item *server.Object, report int32, playSound
 		Nox_xxx_playerSetState_4FA020(owner, server.PlayerStateIdle)
 	}
 	if flags == 2 {
-		if update.Player.WeaponEquip&0xC == 0 && equipFirstInventoryWeapon(owner, func(flags uint32) bool { return flags&0xC != 0 }) == 0 {
+		if update.Player.WeaponEquip&0xC == 0 && equipFirstInventoryBow_53A680(owner) == 0 {
 			return rejectEquipment(owner, "weapon.c:BowNotFound", playSound)
 		}
 		dequipEquippedQuiver53A0F0(owner, 1, 1)
@@ -268,6 +268,10 @@ func reloadPlayerQuiver(owner *server.Object) int32 {
 
 func equipNextShuriken_539FB0(owner *server.Object) int32 {
 	return equipFirstInventoryWeapon(owner, func(flags uint32) bool { return flags == 128 })
+}
+
+func equipFirstInventoryBow_53A680(owner *server.Object) int32 {
+	return equipFirstInventoryWeapon(owner, func(flags uint32) bool { return flags&0xC != 0 })
 }
 
 func equipFirstInventoryWeapon(owner *server.Object, matches func(uint32) bool) int32 {

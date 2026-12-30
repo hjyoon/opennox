@@ -69,7 +69,7 @@ func (r monsterBinFileTokens) next() (string, error) {
 }
 
 func (r monsterBinFileTokens) skipLine() error {
-	return skipMonsterBinLine(r.readByte)
+	return skipMonsterBinLine_517140(r.readByte)
 }
 
 func (r monsterBinFileTokens) readMissileName(dst []byte) error {

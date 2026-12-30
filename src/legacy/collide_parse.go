@@ -43,10 +43,10 @@ func registerParsedObjectCollide[T any](name string, address unsafe.Pointer, col
 }
 
 func parseProjectileCollideRecord(args *byte, record *server.ProjectileCollideData) bool {
-	return parseCollideDecimal(args, &record.Damage)
+	return readProjectileCollisionParameter_536D80(args, &record.Damage)
 }
 
-func parseCollideDecimal(args *byte, data *int32) bool {
+func readProjectileCollisionParameter_536D80(args *byte, data *int32) bool {
 	if value, ok := server.ParseCRTDecimal32(alloc.GoString(args)); ok {
 		*data = value
 	}

@@ -35,6 +35,10 @@ func questParameterFloat(offset uintptr) float64 {
 	return float64(math.Float32frombits(bits))
 }
 
+func questDifficulty_4E3CA0() float64  { return questParameterFloat(questDifficulty) }
+func questDamageScale_4E40B0() float64 { return questParameterFloat(questDamageScale) }
+func questHealthScale_4E40F0() float64 { return questParameterFloat(questHealthScale) }
+
 func questParameterStore(value float64) float32 {
 	bits := math.Float64bits(value)
 	payload := uint32(bits>>29) & 0x007fffff

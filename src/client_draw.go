@@ -1108,16 +1108,22 @@ func (c *Client) clipWallSegmentAcrossRows_4C4427(segmentStart, segmentEnd image
 // drawSolidFloor_4821A6 copies the visible spans from the terrain ring.
 // GAME.EXE PE32 file offset 0x0821A6.
 func (c *Client) drawSolidFloor_4821A6(worldOrigin image.Point) {
-	screenToFloorBuffer := worldOrigin.Sub(image.Pt(legacy.FloorBufferWorldX_973CB8(), legacy.FloorBufferWorldY_973CBC()))
+	screenToFloorBuffer := floorBufferPosition_480972(worldOrigin)
+	pixels := c.r.PixBuffer()
 	for screenY := c.tiles.sightFirstScanline_9569EC; screenY < c.tiles.sightLastScanline_973A20; screenY++ {
 		crossings := &c.tiles.sightScanlineCrossings_957820[screenY].crossingX
 		crossingCount := c.tiles.sightScanlineCrossingCounts_956A00[screenY]
-		destinationRow := noxPixBuffer.img.Row(screenY)
+		destinationRow := pixels.Row(screenY)
 		for crossing := 0; crossing < crossingCount; crossing += 2 {
 			spanLeft, spanRight := crossings[crossing], crossings[crossing+1]
+			if spanLeft == spanRight {
+				continue
+			}
 			bufferPosition := screenToFloorBuffer.Add(image.Pt(spanLeft, screenY))
 			sourcePixel := c.tiles.floorSpanSourcePixel_482206(bufferPosition)
-			c.tiles.copyFloorSpan_48225A(destinationRow[spanLeft:spanRight], sourcePixel)
+			left := spanLeft - pixels.Rect.Min.X
+			right := spanRight - pixels.Rect.Min.X
+			c.tiles.copyFloorSpan_48225A(destinationRow[left:right], sourcePixel)
 		}
 	}
 }
@@ -1197,12 +1203,21 @@ func copyPreviousFloorSpans_4823CC(pixels *noximage.Image16, screenY int, crossi
 	}
 }
 
-// floorSpanSourcePixel_482206 applies the physical wrap to a position
-// relative to the floor buffer origin. GAME.EXE PE32 file offset 0x082206.
+// floorBufferPosition_480972 subtracts the floor origin with DWORD wrap before
+// the textured span's signed bounds checks. The solid span uses the same offset.
+func floorBufferPosition_480972(worldPixel image.Point) image.Point {
+	x := int32(worldPixel.X) - int32(legacy.FloorBufferWorldX_973CB8())
+	y := int32(worldPixel.Y) - int32(legacy.FloorBufferWorldY_973CBC())
+	return image.Pt(int(x), int(y))
+}
+
+// floorSpanSourcePixel_482206 applies the ring offsets and computes the byte
+// displacement as a DWORD before converting it to an RGB555 pixel index.
 func (t *clientTileData) floorSpanSourcePixel_482206(bufferPosition image.Point) int {
-	bufferRow := bufferPosition.Y + legacy.FloorBufferWrapY_973CCC()
-	bufferColumn := bufferPosition.X + legacy.FloorBufferWrapX_973CC8()
-	sourcePixel := bufferRow*(t.floorBufferByteStride_973CA8/2) + bufferColumn
+	bufferRow := int32(bufferPosition.Y) + int32(legacy.FloorBufferWrapY_973CCC())
+	bufferColumn := int32(bufferPosition.X) + int32(legacy.FloorBufferWrapX_973CC8())
+	byteOffset := bufferRow*int32(t.floorBufferByteStride_973CA8) + bufferColumn*2
+	sourcePixel := int(byteOffset / 2)
 	if sourcePixel >= len(t.floorPixels) {
 		sourcePixel -= len(t.floorPixels)
 	}
@@ -1240,8 +1255,7 @@ func (c *Client) drawTexturedFloorSpan_480950(worldPixel image.Point, lightColum
 	if len(destination) == 0 {
 		return
 	}
-	bufferOrigin := image.Pt(legacy.FloorBufferWorldX_973CB8(), legacy.FloorBufferWorldY_973CBC())
-	bufferPosition := worldPixel.Sub(bufferOrigin)
+	bufferPosition := floorBufferPosition_480972(worldPixel)
 	// The MMX entry at 00480970 rejects a span whose start is outside the
 	// logical bounds, before applying the physical ring offsets.
 	if lightMask == floorMMXCoefficientMask &&

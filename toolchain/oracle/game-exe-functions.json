@@ -28372,6 +28372,20 @@
       "purpose": "Tests the unwrapped starting coordinate against the floor cache bounds. Applies the physical wrap, selects plain copying or MMX shading and advances across light cells. PE32 file offset 0x080950."
     },
     {
+      "name": "floorBufferPosition_480972",
+      "address": "0x00480972",
+      "size": 4,
+      "sha256": "1f8f964c944533aef9a2faacc292f0060f17d21dedca17460ab06d5c555276f0",
+      "purpose": "Subtracts the floor origin from the input coordinates in DWORD registers before the span bounds tests. PE32 file offset 0x080972."
+    },
+    {
+      "name": "checkTexturedFloorSpanBounds_480976",
+      "address": "0x00480976",
+      "size": 30,
+      "sha256": "8d5925cd6ddac532bcd45d63a7b98eac0971ededb21989b7921ba1b12fddd2fd",
+      "purpose": "Returns without drawing when the signed displacement falls outside the logical floor buffer. PE32 file offset 0x080976."
+    },
+    {
       "name": "checkMMXFloorSpanStart_480970",
       "address": "0x00480970",
       "size": 36,
@@ -28643,6 +28657,41 @@
       "size": 351,
       "sha256": "3abe3c0e22e59f06e6a6978ed39e07a907367b5a2c6cfe1a0192ec6993b0a1a4",
       "purpose": "Traverses the visible scanline crossings as left and right pairs and copies the corresponding terrain spans into the screen rows. PE32 file offset 0x0821A6."
+    },
+    {
+      "name": "initSolidFloorRows_4821BC",
+      "address": "0x004821BC",
+      "size": 11,
+      "sha256": "d26aa43fd2bd2a544a284767bbd5a0a17804d3617caefb5c2c152c7c1d3cf6c0",
+      "purpose": "Derives the first visible row's crossing array address. PE32 file offset 0x0821BC."
+    },
+    {
+      "name": "readSolidFloorSpan_4821EE",
+      "address": "0x004821EE",
+      "size": 24,
+      "sha256": "9e09b46ecc193cd7bed047425d9470ee5db2b2ba4897bad503d38e90247baad1",
+      "purpose": "Reads the crossing pair, computes the span width and adds its screen X to the world origin. PE32 file offset 0x0821EE."
+    },
+    {
+      "name": "wrapSolidFloorSource_482250",
+      "address": "0x00482250",
+      "size": 10,
+      "sha256": "92f3d9790ffa4d9e2343861d5cea27a3f271cd0a44a7e384b634460e54c98842",
+      "purpose": "Subtracts the terrain ring byte length when the source address reaches the end. PE32 file offset 0x082250."
+    },
+    {
+      "name": "copySolidFloorAcrossRingEnd_48227B",
+      "address": "0x0048227B",
+      "size": 59,
+      "sha256": "b64ad72ef4268d0878e8a48bff653cb7e654270b6dd44a48e8dada3ccdc2f604",
+      "purpose": "Copies the remaining bytes at the end of the terrain ring and continues at the beginning. PE32 file offset 0x08227B."
+    },
+    {
+      "name": "advanceSolidFloorRow_4822D6",
+      "address": "0x004822D6",
+      "size": 40,
+      "sha256": "afc27fd9f632016f06cb3dcd04b0d9b28838a3505e5d1f14e84ef6f2087e575b",
+      "purpose": "Advances screen Y, world Y and the sight crossings to the next row. PE32 file offset 0x0822D6."
     },
     {
       "name": "floorSpanSourcePixel_482206",

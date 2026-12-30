@@ -127,28 +127,44 @@ func TestSolidFloorScanlineAcrossBufferWrap(t *testing.T) {
 
 	const untouched uint16 = 0xdead
 	canvas := noximage.NewImage16(image.Rect(0, 0, 8, 3))
-	for i := range canvas.Pix {
-		canvas.Pix[i] = untouched
-	}
-	noxPixBuffer.img = canvas
-	var c Client
+	noxPixBuffer.img = noximage.NewImage16(canvas.Bounds())
+	renderer := noxrender.NewRender(slog.Default(), nil)
+	renderer.SetPixBuffer(canvas)
+	c := &Client{r: NewNoxRender(renderer)}
 	c.tiles.floorBufferByteStride_973CA8 = 16
 	c.tiles.floorPixels = []uint16{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16}
 	c.tiles.sightFirstScanline_9569EC, c.tiles.sightLastScanline_973A20 = 1, 2
 	c.tiles.sightScanlineCrossingCounts_956A00[1] = 2
 	c.tiles.sightScanlineCrossings_957820[1].crossingX = [sightCrossingsPerRow]int{1, 6}
 
-	c.drawSolidFloor_4821A6(image.Point{})
 	want := []uint16{untouched, 15, 16, 1, 2, 3, untouched, untouched}
-	if got := canvas.Row(1); !slices.Equal(got, want) {
-		t.Fatalf("wrapped floor row = %04x, want %04x", got, want)
-	}
-	for _, row := range []int{0, 2} {
-		for _, pixel := range canvas.Row(row) {
-			if pixel != untouched {
-				t.Fatalf("changed pixel outside the visible floor at row %d", row)
+	for _, worldOrigin := range []image.Point{{}, image.Pt(-0x80000000, 1<<28)} {
+		for i := range canvas.Pix {
+			canvas.Pix[i] = untouched
+		}
+		c.drawSolidFloor_4821A6(worldOrigin)
+		if got := canvas.Row(1); !slices.Equal(got, want) {
+			t.Fatalf("wrapped floor row at %v = %04x, want %04x", worldOrigin, got, want)
+		}
+		for _, row := range []int{0, 2} {
+			for _, pixel := range canvas.Row(row) {
+				if pixel != untouched {
+					t.Fatalf("changed pixel outside the visible floor at row %d", row)
+				}
 			}
 		}
+	}
+	for _, pixel := range noxPixBuffer.img.Pix {
+		if pixel != 0 {
+			t.Fatal("solid floor changed the inactive frame buffer")
+		}
+	}
+
+	c.tiles.sightScanlineCrossings_957820[1].crossingX[1] = 1
+	before := slices.Clone(canvas.Pix)
+	c.drawSolidFloor_4821A6(image.Pt(-100, 0))
+	if !slices.Equal(canvas.Pix, before) {
+		t.Fatal("zero-width floor span changed the frame buffer")
 	}
 }
 
@@ -205,6 +221,15 @@ func TestTexturedFloorLowResolutionRepeatsVisibleSpans482305(t *testing.T) {
 		if got := canvas.Row(1); !slices.Equal(got, tc.want) {
 			t.Fatalf("high-res %d: second row %04x, want %04x", tc.highRes, got, tc.want)
 		}
+	}
+	for i := range canvas.Pix {
+		canvas.Pix[i] = untouched
+	}
+	legacy.SetFloorBufferWorldX_973CB8(0x7fffffff)
+	c.drawTexturedFloor_482305(image.Pt(-0x80000000, 0))
+	want := []uint16{untouched, 3, 4, untouched, 6, untouched}
+	if got := canvas.Row(0); !slices.Equal(got, want) {
+		t.Fatalf("wrapped camera origin: first row %04x, want %04x", got, want)
 	}
 }
 

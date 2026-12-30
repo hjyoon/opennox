@@ -439,58 +439,8 @@ func populateCampaignSaveSlots_46CE40(saveList, dateColumn, descriptionColumn *g
 			description += autosaveLabel
 		} else {
 			description += " - "
-			var chapterLabel string
-			switch sv.Stage {
-			case 1:
-				if class == 0 {
-					chapterLabel = strMan.GetStringInFile("WolChat.c:Nox_Lobby_3", stringsFile)
-				} else if class != 1 {
-					chapterLabel = strMan.GetStringInFile("Noxworld.wnd:VillageIx", stringsFile)
-				} else {
-					chapterLabel = strMan.GetStringInFile("NPC:Horvath", stringsFile)
-				}
-			case 2:
-				if class == 0 {
-					chapterLabel = strMan.GetStringInFile("War02a.scr:Sign5", stringsFile)
-				} else if class != 1 {
-					chapterLabel = strMan.GetStringInFile("NPC:Aldwyn", stringsFile)
-				} else {
-					chapterLabel = strMan.GetStringInFile("Noxworld.wnd:Galava", stringsFile)
-				}
-			case 3:
-				if class == 0 {
-					chapterLabel = strMan.GetStringInFile("Noxworld.wnd:VillageIx", stringsFile)
-				} else if class != 1 {
-					chapterLabel = strMan.GetStringInFile("Noxworld.wnd:Mines", stringsFile)
-				} else {
-					chapterLabel = strMan.GetStringInFile("WolChat.c:Nox_Lobby_9", stringsFile)
-				}
-			case 4:
-				chapterLabel = strMan.GetStringInFile("Noxworld.wnd:FieldValor", stringsFile)
-			case 5:
-				chapterLabel = strMan.GetStringInFile("Noxworld.wnd:HamletBrin", stringsFile)
-			case 6:
-				chapterLabel = strMan.GetStringInFile("NPC:Horrendous", stringsFile)
-			case 7:
-				chapterLabel = strMan.GetStringInFile("Noxworld.wnd:Galava", stringsFile)
-			case 8:
-				chapterLabel = strMan.GetStringInFile("Noxworld.wnd:TempleIx", stringsFile)
-			case 9:
-				chapterLabel = strMan.GetStringInFile("Noxworld.wnd:DismalSwamp", stringsFile)
-			case 10:
-				chapterLabel = strMan.GetStringInFile("Noxworld.wnd:LandDead", stringsFile)
-			case 11:
-				if class == 0 {
-					chapterLabel = strMan.GetStringInFile("WolChat.c:Nox_Lobby_47", stringsFile)
-				} else if class == 1 {
-					chapterLabel = strMan.GetStringInFile("NPC:Hecubah", stringsFile)
-				} else {
-					chapterLabel = strMan.GetStringInFile("Noxworld.wnd:GrokkTorr", stringsFile)
-				}
-			default:
-				chapterLabel = strMan.GetStringInFile("GuiInv.c:IdentifyUnknown", stringsFile)
-			}
-			description += chapterLabel
+			chapterLabelID := campaignSaveChapterLabelID_46D12B(sv.Stage, class)
+			description += strMan.GetStringInFile(chapterLabelID, stringsFile)
 		}
 		rowColorIndex := saveSlotColorIndex_46CD70(sv)
 		stime := formatCampaignSaveTimestamp_46D413(sv.Timestamp)
@@ -516,6 +466,53 @@ func populateCampaignSaveSlots_46CE40(saveList, dateColumn, descriptionColumn *g
 	dateColumn.DispatchWindowMessage(ev2)
 	descriptionColumn.DispatchWindowMessage(ev2)
 	return ind
+}
+
+// campaignSaveChapterLabelID_46D12B selects the manual save's location label
+// by campaign chapter and player class. GAME.EXE PE32 file offset 0x06D12B.
+func campaignSaveChapterLabelID_46D12B(chapter byte, class player.Class) strman.ID {
+	switch chapter {
+	case 1:
+		return [...]strman.ID{
+			player.Warrior:  "WolChat.c:Nox_Lobby_3",
+			player.Wizard:   "NPC:Horvath",
+			player.Conjurer: "Noxworld.wnd:VillageIx",
+		}[class]
+	case 2:
+		return [...]strman.ID{
+			player.Warrior:  "War02a.scr:Sign5",
+			player.Wizard:   "Noxworld.wnd:Galava",
+			player.Conjurer: "NPC:Aldwyn",
+		}[class]
+	case 3:
+		return [...]strman.ID{
+			player.Warrior:  "Noxworld.wnd:VillageIx",
+			player.Wizard:   "WolChat.c:Nox_Lobby_9",
+			player.Conjurer: "Noxworld.wnd:Mines",
+		}[class]
+	case 4:
+		return "Noxworld.wnd:FieldValor"
+	case 5:
+		return "Noxworld.wnd:HamletBrin"
+	case 6:
+		return "NPC:Horrendous"
+	case 7:
+		return "Noxworld.wnd:Galava"
+	case 8:
+		return "Noxworld.wnd:TempleIx"
+	case 9:
+		return "Noxworld.wnd:DismalSwamp"
+	case 10:
+		return "Noxworld.wnd:LandDead"
+	case 11:
+		return [...]strman.ID{
+			player.Warrior:  "WolChat.c:Nox_Lobby_47",
+			player.Wizard:   "NPC:Hecubah",
+			player.Conjurer: "Noxworld.wnd:GrokkTorr",
+		}[class]
+	default:
+		return "GuiInv.c:IdentifyUnknown"
+	}
 }
 
 func saveSlotColorIndex_46CD70(sv *server.SaveGameInfo) int {

@@ -20358,6 +20358,13 @@
       "direct_call_site": "0x0046D5BC"
     },
     {
+      "name": "campaignSaveChapterLabelID_46D12B",
+      "address": "0x0046D12B",
+      "size": 685,
+      "sha256": "969028d5ee83cd5d464433fb5219888524ba81d6d974d8c0a7efcbba4a1a884b",
+      "purpose": "Selects the manual save location string by chapter and player class and appends its localized label to the description. PE32 file offset 0x06D12B."
+    },
+    {
       "name": "formatCampaignSaveTimestamp_46D413",
       "address": "0x0046D413",
       "size": 115,

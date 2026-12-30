@@ -89,8 +89,13 @@ func DrawGradientWallSprite_480EF0(frame *noximage.Image16, encoded []byte, posi
 			}
 			runCommand, runLength := runData[0], int32(runData[1])
 			runData = runData[imageRunHeaderSize:]
+			if runLength == 0 {
+				// GAME.EXE 00481365 continues after empty runs. Skip the
+				// MMX call because 00480839 writes a pixel even at width zero.
+				continue
+			}
 			runEndColumn := runStartColumn + runLength
-			if runLength == 0 || runEndColumn > sourceWidth {
+			if runEndColumn > sourceWidth {
 				return
 			}
 			// The wall decoder at 004812CE examines the entire command byte.

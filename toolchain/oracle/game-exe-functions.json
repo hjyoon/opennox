@@ -78445,6 +78445,13 @@
       "purpose": "Uses the high byte of each coefficient WORD to shade RGB555 pixels, including the short final group. PE32 file offset 0x080700."
     },
     {
+      "name": "storeShortWallLightSpan_480839",
+      "address": "0x00480839",
+      "size": 25,
+      "sha256": "b04f22fd80c637d03d5b74b7ec27ddc87327749abd8b27e4858985c9b37d362d",
+      "purpose": "Stores the last one to three shaded pixels, with the first WORD also stored for a zero-width literal. PE32 file offset 0x080839."
+    },
+    {
       "name": "shadeWallSpanScalar_480860",
       "address": "0x00480860",
       "size": 228,
@@ -78457,6 +78464,62 @@
       "size": 1300,
       "sha256": "0e0e8543c256cbbd6d2d9ff59e1342059cdad4b8540fb7f2b4b9bb5091222ae3",
       "purpose": "Reads a type-3 wall image, clips its compressed rows, applies a horizontal light gradient, and copies every other raster row in low-resolution mode. PE32 file offset 0x080EF0."
+    },
+    {
+      "name": "clipGradientWallToViewport_480F95",
+      "address": "0x00480F95",
+      "size": 170,
+      "sha256": "eaabd1a47d6877c48c462207cdffdec472d061ecc0269fdfa69f5fcf47fb2775",
+      "purpose": "Clamps a wall sprite to the viewport while retaining the source columns and rows skipped at its top and left. PE32 file offset 0x080F95."
+    },
+    {
+      "name": "clipGradientWallToSight_48103F",
+      "address": "0x0048103F",
+      "size": 93,
+      "sha256": "1697e229839a5ed4055a6e84081a65d8f373a658d770db9284c77f974c3d9dfa",
+      "purpose": "Applies the bottom and horizontal sight boundaries after clipping the wall sprite to the viewport. PE32 file offset 0x08103F."
+    },
+    {
+      "name": "initializeWallLightGradient_4810C1",
+      "address": "0x004810C1",
+      "size": 75,
+      "sha256": "240dd446b81a52c28189694c3f7605ff0d9ba9d057939a433cca8fbbef53ef83",
+      "purpose": "Builds the three 8-fractional-bit light coefficients and signed steps across the original sprite width. PE32 file offset 0x0810C1."
+    },
+    {
+      "name": "skipGradientWallTopRows_48110C",
+      "address": "0x0048110C",
+      "size": 66,
+      "sha256": "6299216d737507f5f7880d7b0cf34f771ad70938274f4ee08b9462903a9fbd71",
+      "purpose": "Consumes run headers and packed payloads for complete rows above the viewport. PE32 file offset 0x08110C."
+    },
+    {
+      "name": "copyPreviousGradientWallSpan_4811A8",
+      "address": "0x004811A8",
+      "size": 18,
+      "sha256": "f8037d9b716aef0b4c14f0baee3b14708ee26b29ce320a8bebdd9fe18cf72458",
+      "purpose": "Copies the preceding lit span into an interlaced row before reading that row's compressed sprite data. PE32 file offset 0x0811A8."
+    },
+    {
+      "name": "readGradientWallRun_4812C2",
+      "address": "0x004812C2",
+      "size": 24,
+      "sha256": "3e63e3e4a875e5e9bb57d887209974c9f7117f1933f51f35ac6d3b936126c9c1",
+      "purpose": "Consumes the command and length bytes and sends only the exact command value 2 to the packed RGB555 leaf. PE32 file offset 0x0812C2."
+    },
+    {
+      "name": "advanceGradientWallRun_481365",
+      "address": "0x00481365",
+      "size": 33,
+      "sha256": "506f9f515765796fe8c85ed6b2588576ef724ca277a9a65b856fe4ccc5172dbc",
+      "purpose": "Advances the compressed row position and the next interlaced copy length, including a zero-width skip. PE32 file offset 0x081365."
+    },
+    {
+      "name": "finishGradientWallRow_4813D2",
+      "address": "0x004813D2",
+      "size": 42,
+      "sha256": "3cadbc791ad0d6ad201b2edd62cf9125e4ed3cd5fc8eb297b21f8a853930592e",
+      "purpose": "Keeps the previous raster row address, advances by the byte pitch, and updates the interlaced phase. PE32 file offset 0x0813D2."
     },
     {
       "name": "configureWallRGB555Renderer_430CC0",

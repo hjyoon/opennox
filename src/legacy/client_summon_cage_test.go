@@ -4,6 +4,7 @@ import (
 	"image"
 	"testing"
 
+	"github.com/opennox/libs/noximage"
 	"github.com/opennox/libs/object"
 	"golang.org/x/image/font"
 
@@ -96,5 +97,37 @@ func TestSummonCage4C1FE0ReadsFillAndMouseAfterDrawing(t *testing.T) {
 	}
 	if *hover != 1 || !drawable.ObjFlags.Has(object.FlagSelected) {
 		t.Fatalf("summon hover used the previous mouse position: marker=%d flags=%v", *hover, drawable.ObjFlags)
+	}
+}
+
+func TestSummonFallbackCircleKeepsPackedColor_4C220E(t *testing.T) {
+	const outline uint32 = 0x80017c00
+	const fill uint32 = 0x135703e0
+	outlineWord := memmap.PtrUint32(0x852978, defaultDarkGrayColorOffset_85297C)
+	fillWord := memmap.PtrUint32(0x85B3FC, summonMutedColorOffset_85B7B8)
+	health := clientAllyHealthRecords_6F98A8()
+	oldOutline, oldFill, oldHealth, oldClient := *outlineWord, *fillWord, *health, GetClient
+	t.Cleanup(func() {
+		*outlineWord, *fillWord, *health, GetClient = oldOutline, oldFill, oldHealth, oldClient
+	})
+	*outlineWord, *fillWord = outline, fill
+	*health = [clientAllyHealthCount]clientAllyHealthRecord{}
+
+	frame := noximage.NewImage16(image.Rect(0, 0, 64, 64))
+	r := noxrender.NewRender(nil, nil)
+	t.Cleanup(r.Part.Free)
+	r.SetData(&noxrender.RenderData{})
+	r.SetPixBuffer(frame)
+	GetClient = func() Client {
+		return clientMeterWindowTestClient{front: &client.Client{}, render: meterRasterTestRenderer{NoxRender: r}}
+	}
+	drawSummonCell(&summonRecord{netCode: 21, footprint: summonFootprintSmall}, 0, 0)
+
+	if got := r.Data().Color2Packed(); got != outline {
+		t.Errorf("secondary color after fallback = %08x, want %08x", got, outline)
+	}
+	const center = summonGridCellPixels / 2
+	if got := frame.RGBA5551At(center+9, center).Color16(); got != 0x7c00 {
+		t.Errorf("summon outline pixel = %04x, want 7c00", got)
 	}
 }

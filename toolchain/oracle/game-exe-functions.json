@@ -36137,6 +36137,13 @@
       "purpose": "Moves the cage by twenty pixels per step and clamps and hides it at the corresponding boundary."
     },
     {
+      "name": "drawSummonFallbackOutline_4C220E",
+      "address": "0x004C220E",
+      "size": 5,
+      "sha256": "26ed668ae907563e90f67135837fe948255af6627ee23b693ac40d6889a14065",
+      "purpose": "Draws the packed dark-gray circle around the fallback icon for a summon without art."
+    },
+    {
       "name": "UpdateSummonCageAndOrderButtonPositions_4C2069",
       "address": "0x004C2069",
       "size": 59,
@@ -36771,7 +36778,21 @@
       "address": "0x004773C0",
       "size": 170,
       "sha256": "baa15aedd4954d994f5f6cbb60c259e67688690066f58c60ba22a84b7f9f1f38",
-      "purpose": "Tests the highlighted object's class and friend status, chooses a palette color and omits the circle for triggers after consuming a random value. PE32 file offset 0x0773C0."
+      "purpose": "Tests the highlighted object's class and friend status, samples a live packed palette color, and reloads the target before testing its trigger bit. PE32 file offset 0x0773C0."
+    },
+    {
+      "name": "sampleSelectionRingPalette_4773E6",
+      "address": "0x004773E6",
+      "size": 102,
+      "sha256": "aa454fcb7c7050de05e6a83f294593d58aa28ddeab63f6618583d90949c01d56",
+      "purpose": "Samples the friendly or hostile cosmetic range and reads the selected live palette DWORD."
+    },
+    {
+      "name": "reloadHighlightedDrawableForRing_47744C",
+      "address": "0x0047744C",
+      "size": 30,
+      "sha256": "2503c1e72b35b6929c7cb0a282824e23c63d347dca5bb7658f76bb5cff936c84",
+      "purpose": "Reloads the highlighted object after choosing the color, skips triggers, and otherwise draws its ring."
     },
     {
       "name": "drawSelectionRing_477470",

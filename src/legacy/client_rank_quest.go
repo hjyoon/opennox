@@ -5,8 +5,6 @@ import (
 	"math"
 	"strconv"
 
-	noxcolor "github.com/opennox/libs/color"
-
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -204,8 +202,7 @@ func clientRankDrawQuestKeys_47016E(row int32, player *server.Player) {
 			}
 		}
 		r := GetClient().R2()
-		r.Data().SetColor2Packed(ink)
-		r.DrawCircle(int(markerX), int(markerY), 2, noxcolor.RGBA5551(ink))
+		drawPackedCircle_4C3270(r, int(markerX), int(markerY), 2, ink)
 		for _, edge := range [...][4]int32{{2, 0, 9, 0}, {9, 0, 9, 3}, {7, 0, 7, 2}} {
 			r.AddPoint(image.Pt(int(markerX+edge[0]), int(markerY+edge[1])))
 			r.AddPoint(image.Pt(int(markerX+edge[2]), int(markerY+edge[3])))

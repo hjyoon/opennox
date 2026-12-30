@@ -431,11 +431,7 @@ func sub_469920(worldPosition *C.nox_point) *C.char {
 
 //export nox_video_drawCircleColored_4C3270
 func nox_video_drawCircleColored_4C3270(centerX32, centerY32, radius32, packedColor32 int32) {
-	centerX := int(centerX32)
-	centerY := int(centerY32)
-	radius := int(radius32)
-	packedColor := int(packedColor32)
-	GetClient().R2().DrawCircle(centerX, centerY, radius, noxcolor.RGBA5551(packedColor))
+	drawPackedCircle_4C3270(GetClient().R2(), int(centerX32), int(centerY32), int(radius32), uint32(packedColor32))
 }
 
 //export nox_video_drawCircle_4B0B90

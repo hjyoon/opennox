@@ -78,6 +78,24 @@ func InitializeDefaultRenderColors_4A94A0(colors [defaultRenderColorCount]noxcol
 	}
 }
 
+// SelectionRingColor_4773C0 reads the live palette word chosen by the cosmetic roll.
+func SelectionRingColor_4773C0(hostile bool, roll int) uint32 {
+	if hostile {
+		if roll == 0 {
+			return clientRenderColors.darkRed
+		}
+		return memmap.Uint32(0x85B3FC, DefaultRedColorOffset_85B7A8)
+	}
+	switch roll {
+	case 0:
+		return clientRenderColors.white
+	case 1:
+		return clientRenderColors.skyBlue
+	default:
+		return clientRenderColors.blue
+	}
+}
+
 // DefaultListBoxColor_85B480 is shared by the list insertion at 004A3AE8 and
 // roster recoloring at 00457208. Read the current reference and its color.
 func DefaultListBoxColor_85B480(index int) (uint32, bool) {

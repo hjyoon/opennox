@@ -71,4 +71,15 @@ func TestLegacyDrawingExportsKeepPackedColors(t *testing.T) {
 			t.Fatalf("border top = %04x, want %04x", frame.Row(2)[3:8], want[2*width+3:2*width+8])
 		}
 	})
+	t.Run("circle", func(t *testing.T) {
+		reset()
+		word := uint32(0x800103e0)
+		nox_video_drawCircleColored_4C3270(5, 3, 2, int32(word))
+		if got := data.Color2Packed(); got != word {
+			t.Errorf("circle color = %08x, want %08x", got, word)
+		}
+		if got := frame.RGBA5551At(7, 3).Color16(); got != green {
+			t.Errorf("circle pixel = %04x, want %04x", got, green)
+		}
+	})
 }

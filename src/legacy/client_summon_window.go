@@ -4,7 +4,6 @@ import (
 	"image"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/object"
 
 	"github.com/opennox/opennox/v1/client/gui"
@@ -321,7 +320,7 @@ func drawSummonCell(record *summonRecord, gridLeft, gridTop int32) {
 		setMeterColor(memmap.Uint32(0x85B3FC, summonMutedColorOffset_85B7B8))
 		renderer := GetClient().R2()
 		renderer.DrawPointRadPacked(image.Pt(int(centerX), int(centerY)), 9, renderer.Data().Color2Packed())
-		renderer.DrawCircle(int(centerX), int(centerY), 9, noxcolor.RGBA5551(memmap.Int32(0x852978, 4)))
+		drawPackedCircle_4C3270(renderer, int(centerX), int(centerY), 9, memmap.Uint32(0x852978, defaultDarkGrayColorOffset_85297C))
 	}
 	// GAME.EXE 004C222D reads all three values before choosing the cage palette.
 	var currentHP, maximumHP uint16

@@ -131,6 +131,13 @@ func Set_nox_color_yellow_2589772(v uint32) {
 	clientRenderColors.yellow = v
 }
 
+// drawPackedCircle_4C3270 publishes the complete secondary color before drawing.
+func drawPackedCircle_4C3270(r Render2, x, y, radius int, word uint32) {
+	data := r.Data()
+	data.SetColor2Packed(word)
+	r.DrawCircle(x, y, radius, data.Color2())
+}
+
 func QuickbarInitialized_460D40() bool {
 	return quickbarControlStorage.left != nil
 }

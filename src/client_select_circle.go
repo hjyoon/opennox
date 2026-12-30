@@ -1,8 +1,7 @@
 package opennox
 
 import (
-	"image/color"
-
+	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/object"
 
 	"github.com/opennox/opennox/v1/client"
@@ -25,33 +24,23 @@ func (c *Client) drawSelection_4773C0(viewport *noxrender.Viewport) {
 	if target == nil {
 		return
 	}
-	var ringColor color.Color
-	if target.Class().Has(object.MaskUnits) && legacy.ClientFriendListed_495A80(target.NetCode32) == 0 {
-		switch c.srv.Rand.Other.Int(0, 1) {
-		case 0:
-			ringColor = defaultDarkRed_84EB10
-		case 1:
-			ringColor = nox_color_red
-		}
-	} else {
-		switch c.srv.Rand.Other.Int(0, 2) {
-		case 0:
-			ringColor = nox_color_white_2523948
-		case 1:
-			ringColor = defaultSkyBlue_85B7D0
-		case 2:
-			ringColor = defaultBlue_85B470
-		}
+	hostile := target.Class().Has(object.MaskUnits) && legacy.ClientFriendListed_495A80(target.NetCode32) == 0
+	maxRoll := 2
+	if hostile {
+		maxRoll = 1
 	}
-	if !target.Class().Has(object.ClassTrigger) {
-		c.drawSelectionRing_477470(viewport, ringColor, target)
+	colorWord := legacy.SelectionRingColor_4773C0(hostile, c.srv.Rand.Other.Int(0, maxRoll))
+	// GAME.EXE reloads the highlighted drawable at 0047744C.
+	target = legacy.CursorHighlight_6E0154()
+	if target != nil && !target.Class().Has(object.ClassTrigger) {
+		c.drawSelectionRing_477470(viewport, colorWord, target)
 	}
 }
 
 // drawSelectionRing_477470 follows the collision shape at Drawable +0x2C.
 // GAME.EXE at PE32 file offset 0x077470 draws the two translucent edges before
 // drawing the opaque ring between them.
-func (c *Client) drawSelectionRing_477470(viewport *noxrender.Viewport, ringColor color.Color, target *client.Drawable) {
+func (c *Client) drawSelectionRing_477470(viewport *noxrender.Viewport, colorWord uint32, target *client.Drawable) {
 	if target == nil {
 		return
 	}
@@ -67,7 +56,8 @@ func (c *Client) drawSelectionRing_477470(viewport *noxrender.Viewport, ringColo
 	// 004774CD through 004774DE translate the center with DWORD arithmetic.
 	screenX, screenY := int(int32(screenCenter.X)), int(int32(screenCenter.Y))
 	drawState := c.r.Data()
-	drawState.SetColor2(ringColor)
+	drawState.SetColor2Packed(colorWord)
+	ringColor := noxcolor.RGBA5551(colorWord)
 	drawState.SetAlphaEnabled(true)
 	drawState.SetAlpha(selectionRingEdgeAlpha_4774EC)
 	c.r.DrawCircle(screenX, screenY, int(ringRadius-1), ringColor)

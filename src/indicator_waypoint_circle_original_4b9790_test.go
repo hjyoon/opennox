@@ -104,7 +104,7 @@ func TestPlayerWaypointCircleOriginal4B9790Geometry(t *testing.T) {
 						t.Errorf("original IMUL/SAR circle segment %d: got=%v want=%v", i, ring[i], want)
 					}
 				}
-				star := waypointStarEdges4B97EF(gotCenter, row.Frame)
+				star := waypointStarEdges_4B97EB(gotCenter, row.Frame)
 				for i, expected := range row.Star {
 					want := indicatorLine4B9790{
 						from: waypointOriginalPoint4B9790(expected[0], center),

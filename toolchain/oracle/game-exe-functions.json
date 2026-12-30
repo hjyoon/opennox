@@ -99372,6 +99372,111 @@
       "size": 6,
       "sha256": "e8dd43f9d33750276a14760b99dd83d900b430744a5456de5cf2a4a2ac03bb10",
       "purpose": "Reads the packed blend callback when the rectangle draw data enables blending."
+    },
+    {
+      "name": "DrawRotatingWaypointStar_4B97EB",
+      "address": "0x004B97EB",
+      "size": 158,
+      "sha256": "ad8864697025c5995407694f46e2c9ae21b1a118fef13d22e4d809d63283602e",
+      "purpose": "Starts the existing waypoint drawing loop with five edges. Forms the next angle and emits two signed, scaled points per edge."
+    },
+    {
+      "name": "ChoosePressurePlateOutlineColor_4BBC45",
+      "address": "0x004BBC45",
+      "size": 52,
+      "sha256": "edb1859d9350d42eff18fb06880c3421b6015367519c0ee9d088649327d4997a",
+      "purpose": "Reads the three drawable color bytes for the current outline layer and applies the RGB color to the drawing context."
+    },
+    {
+      "name": "RestoreMonsterMapObjectReferences_4DBAFB",
+      "address": "0x004DBAFB",
+      "size": 263,
+      "sha256": "5db34656b357a98d5b7f84758c5a02b468cf7b46bac411b4b8bb6cc9141d3b80",
+      "purpose": "Rebinds stored monster sight, enemy, action, heard source and path IDs after the map's objects are available."
+    },
+    {
+      "name": "RestoreMonsterHeardSourceNetCode_4DBB6D",
+      "address": "0x004DBB6D",
+      "size": 29,
+      "sha256": "2a5c4166bbc644d6a3ed9ec374b942c0758d046d139141526d8cce7bd3ae6614",
+      "purpose": "Resolves the saved heard-source script ID and writes the matching object's network code or zero."
+    },
+    {
+      "name": "IntegrateObjectVelocityWithDrag_51B815",
+      "address": "0x0051B815",
+      "size": 56,
+      "sha256": "75524086eaa9dad09c8059c291c2f5f0bbaa31d44e1e3458c81cf5a5e897667c",
+      "purpose": "Applies force and drag to both velocity components and updates the next position using the original X and rounded Y intermediate values."
+    },
+    {
+      "name": "UpdateObjectFallingThroughHole_51B88B",
+      "address": "0x0051B88B",
+      "size": 192,
+      "sha256": "59a0fd58757902a91809529580b29c45edd6350e1913cd7eb193393f6cb1f920",
+      "purpose": "Steps vertical speed and elevation for an object in a hole, pulls it toward its stored reference point, and transfers it to the destination below the height threshold."
+    },
+    {
+      "name": "UpdateBouncingObjectFall_51B974",
+      "address": "0x0051B974",
+      "size": 118,
+      "sha256": "91c32a89f63deff2c209c7dc41eb1334475f82dff0d6e3f172005d43c6bf8f90",
+      "purpose": "Advances the object's elevation, then applies gravity while above the ground or the scaled rebound and stopping threshold after contact."
+    },
+    {
+      "name": "TransferCreatureMapFacingDirection_528E38",
+      "address": "0x00528E38",
+      "size": 41,
+      "sha256": "6f0a6b7035fe6fc788c4642967fb0de619f3dd1f3ed6f1079ed31b9352de1903",
+      "purpose": "Writes the creature's indexed facing direction and transfers both components through the existing map transfer frame."
+    },
+    {
+      "name": "TransferMonsterMapScriptCallbacks_528E61",
+      "address": "0x00528E61",
+      "size": 406,
+      "sha256": "67257c6ab0716c200db34197c41ed2d11718554d5328022c02749b89d6343f1d",
+      "purpose": "Transfers monster map event handlers with the original version gates, choosing the old numeric or named callback path."
+    },
+    {
+      "name": "TransferMonsterEscortTargetName_529125",
+      "address": "0x00529125",
+      "size": 71,
+      "sha256": "707b52998740db63b1e940ef76eb3bb6eddbcc03a55cde60db05fb8698db3732",
+      "purpose": "Transfers the length byte and bytes of the escort target name before writing its terminator."
+    },
+    {
+      "name": "RestoreMonsterMapInventoryAndDefaults_529A6E",
+      "address": "0x00529A6E",
+      "size": 117,
+      "sha256": "f098a9c5787dac3962f72f36e2422b5a6a6d692fbe6d66d4ce7084a73155aa28",
+      "purpose": "Reads the pending inventory entries, handles an inventory transfer failure, and applies the map-specific defaults before glyph restoration."
+    },
+    {
+      "name": "RebuildMonsterMapBomberGlyph_529AE3",
+      "address": "0x00529AE3",
+      "size": 186,
+      "sha256": "9517c4c582b496a3a902e8d5a66ec85a992af508b0d34134f6911adb64854654",
+      "purpose": "Checks the Bomber subtype, searches the inventory, and prepares a new Glyph with the saved spells when one is needed."
+    },
+    {
+      "name": "TransferMonsterActionTargetAsScriptID_52A1F0",
+      "address": "0x0052A1F0",
+      "size": 68,
+      "sha256": "5d16bc545890da5284f04bbb4a915db36557b83cab793bc8c295b66e0284aa72",
+      "purpose": "Looks up an action target by network code and transfers its script ID or zero. The read branch restores the saved script-reference word."
+    },
+    {
+      "name": "SpillMonsterEscortNearThreshold_544440",
+      "address": "0x00544440",
+      "size": 4,
+      "sha256": "f6fb12bf9058937a9d73f5198702b3509ff71ed9dc895ab6e5d0b6ea91ad0d56",
+      "purpose": "Stores the computed near-running threshold as a binary32 word, retaining the wide value on the x87 stack for the far threshold."
+    },
+    {
+      "name": "ApplyDoorCollisionSpringImpulse_5489C7",
+      "address": "0x005489C7",
+      "size": 106,
+      "sha256": "2616cbce0fdd51b7f2083704140935d3a70f4aee8a04ec9160092550c104fa07",
+      "purpose": "Uses the penetration, normal velocity, mass and live spring coefficient to calculate the door collision force and pass both components to the object."
     }
   ],
   "data": [

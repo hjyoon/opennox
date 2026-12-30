@@ -9,6 +9,7 @@ import (
 	"go/token"
 	"io/fs"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -95,12 +96,20 @@ func verifyGoFunctionAddresses(root string, manifest *codeManifest, image *pe.Fi
 	}, nil
 }
 
+// Original addresses appear as _4ECCB0, _4757D0_drawable, or directly after
+// a name such as ObjectFromNetCode4ECCB0.
+var goFunctionAddressSuffix = regexp.MustCompile(`(?:_([0-9A-Fa-f]{6,8})(?:_[A-Za-z][A-Za-z0-9]*)?|[A-Za-z]([0-9][0-9A-Fa-f]{5}))$`)
+
 func goFunctionAddress(name string) (uint64, bool) {
-	separator := strings.LastIndexByte(name, '_')
-	if separator < 0 || len(name)-separator-1 < 6 || len(name)-separator-1 > 8 {
+	match := goFunctionAddressSuffix.FindStringSubmatch(name)
+	if match == nil {
 		return 0, false
 	}
-	address, err := strconv.ParseUint(name[separator+1:], 16, 32)
+	digits := match[1]
+	if digits == "" {
+		digits = match[2]
+	}
+	address, err := strconv.ParseUint(digits, 16, 32)
 	return address, err == nil
 }
 

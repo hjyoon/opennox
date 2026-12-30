@@ -22,6 +22,8 @@ func TestVerifyGoFunctionAddressesIncludesGenericLibraryCode(t *testing.T) {
 	}
 	write("main.go", `package main
 func run_401000() {}
+func step401001() {}
+func draw_401002_drawable() {}
 func setFlag_401019() {}
 /*
 func comment_401011() {}
@@ -38,15 +40,20 @@ func otherLibrary_22000000() {}`)
 	image := &pe.File{Sections: []*pe.Section{{SectionHeader: pe.SectionHeader{
 		VirtualAddress: 0x1000, Size: 32, Characteristics: pe.IMAGE_SCN_MEM_EXECUTE,
 	}}}}
-	starts := map[uint64]struct{}{0x401000: {}, 0x401008: {}}
+	starts := map[uint64]struct{}{0x401000: {}, 0x401001: {}, 0x401002: {}, 0x401008: {}}
 	result, err := verifyGoFunctionAddresses(root, manifest, image, starts)
-	want := goSourceVerification{MainAddresses: 1, LibraryAddresses: 1, DataAddresses: 1}
+	want := goSourceVerification{MainAddresses: 3, LibraryAddresses: 1, DataAddresses: 1}
 	if err != nil || result == nil || *result != want {
 		t.Fatalf("source verification = %+v, %v, want %+v", result, err, want)
 	}
-	write(library, "package maps\nfunc unmapped_40100C[T any](block T) {}")
+	write(library, "package maps\nfunc unmapped_40100C[T any](block T) {}\nfunc missing40100d() {}\nfunc absent_40100E_drawable() {}")
 	_, err = verifyGoFunctionAddresses(root, manifest, image, starts)
-	if err == nil || !strings.Contains(err.Error(), library+":2: unmapped_40100C") {
-		t.Fatalf("unregistered library function = %v", err)
+	if err == nil {
+		t.Fatal("unregistered library functions passed verification")
+	}
+	for _, expected := range []string{":2: unmapped_40100C", ":3: missing40100d", ":4: absent_40100E_drawable"} {
+		if !strings.Contains(err.Error(), library+expected) {
+			t.Fatalf("missing %q in %v", library+expected, err)
+		}
 	}
 }

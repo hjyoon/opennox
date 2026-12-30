@@ -65,7 +65,7 @@ func waypointRingEdges4C32A0(center image.Point) [16]indicatorLine4B9790 {
 	return edges
 }
 
-func waypointStarEdges4B97EF(center image.Point, frame uint32) [5]indicatorLine4B9790 {
+func waypointStarEdges_4B97EB(center image.Point, frame uint32) [5]indicatorLine4B9790 {
 	var edges [5]indicatorLine4B9790
 	angle := uint8(2 * uint8(frame))
 	for i := range edges {
@@ -100,7 +100,7 @@ func drawPlayerWaypoint4B9790(render legacy.Render2, dr *client.Drawable, vp *no
 	data.SetAlphaEnabled(false)
 
 	// GAME.EXE 004B97BC reloads the center and frame after the ring draw.
-	star := waypointStarEdges4B97EF(waypointScreenCenter4B9790(dr, vp), frame())
+	star := waypointStarEdges_4B97EB(waypointScreenCenter4B9790(dr, vp), frame())
 	data.SetAlphaEnabled(true)
 	data.SetColor2Packed(ink)
 	drawIndicatorEdges(render, star[:])

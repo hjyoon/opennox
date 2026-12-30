@@ -61,7 +61,7 @@ func TestPlayerWaypointDrawState4B9790HighAddress(t *testing.T) {
 	if got, want := ring[15], (indicatorLine4B9790{from: ring[0].from, to: ring[14].to}); got != want {
 		t.Fatalf("closing edge = %+v, want %+v", got, want)
 	}
-	if got, want := waypointStarEdges4B97EF(center, 32)[0], (indicatorLine4B9790{
+	if got, want := waypointStarEdges_4B97EB(center, 32)[0], (indicatorLine4B9790{
 		from: image.Pt(50+10*sincosTable16[64].X/16, 60+10*sincosTable16[64].Y/16),
 		to:   image.Pt(50+10*sincosTable16[166].X/16, 60+10*sincosTable16[166].Y/16),
 	}); got != want {

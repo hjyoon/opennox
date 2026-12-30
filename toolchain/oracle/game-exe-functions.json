@@ -92839,11 +92839,60 @@
       "purpose": "Reset and update the visible light grid through the RGB555 renderer's viewport callback."
     },
     {
+      "name": "alignLightGridAxis_468F91",
+      "address": "0x00468F91",
+      "size": 45,
+      "sha256": "2a5b49d5bc2258ee542163f38f5831c979cc27e650968c1335092024cbe43cd3",
+      "purpose": "Aligns the horizontal light-grid origin with a signed biased division and records the wrapped DWORD. PE32 file offset 0x068F91."
+    },
+    {
+      "name": "alignVerticalLightGridOrigin_468FBE",
+      "address": "0x00468FBE",
+      "size": 48,
+      "sha256": "1ed595209d606651820355bfbd1885bf0d2c52022496defa26803f8d50102687",
+      "purpose": "Aligns the vertical origin with the same signed bias before choosing the lighting mode. PE32 file offset 0x068FBE."
+    },
+    {
+      "name": "fillUnshadedLightGrid_468FEE",
+      "address": "0x00468FEE",
+      "size": 103,
+      "sha256": "c188a04914807187b67b5d3e1fe4bc01d81f33329bf3351698fefdd6d402ef92",
+      "purpose": "Fills the stock initialized light-grid cells with white and returns when soft lighting is disabled. PE32 file offset 0x068FEE."
+    },
+    {
+      "name": "chooseVisibleLightAmbient_469055",
+      "address": "0x00469055",
+      "size": 58,
+      "sha256": "d53dd87796ead052166587afd4e189cdf19d61b11307e8f99b53936f0109f655",
+      "purpose": "Reads the current ambient channels and substitutes RGB 50 during the pause effect. PE32 file offset 0x069055."
+    },
+    {
+      "name": "fillVisibleLightAmbient_46908F",
+      "address": "0x0046908F",
+      "size": 108,
+      "sha256": "b5a8e1ef20cce45d17aba3109556ebee41618f128742f0fb00d28283f5aaf1a0",
+      "purpose": "Shifts the three ambient DWORDs to 16.16 and fills the stock initialized area of the grid. PE32 file offset 0x06908F."
+    },
+    {
+      "name": "visibleLightSearchBounds_4690FB",
+      "address": "0x004690FB",
+      "size": 53,
+      "sha256": "10cf1817b199ad568c8f3c2dcbb4d66cce58bfd23200f616509eeb7b78308122",
+      "purpose": "Builds the padded drawable search rectangle with DWORD coordinates and visits its spatial cells. PE32 file offset 0x0690FB."
+    },
+    {
       "name": "AddDrawableLight_469140",
       "address": "0x00469140",
       "size": 1172,
       "sha256": "0f8bc5e2d5f68cdd81e0335dfa83ebada375577cd15a3929dddfd5b1c6761158",
       "purpose": "Apply a visible drawable's light to the grid during the rectangle iteration at 0046912B."
+    },
+    {
+      "name": "prepareDrawableLightRaster_46922A",
+      "address": "0x0046922A",
+      "size": 59,
+      "sha256": "3cec2e52aed0cc2077a77d6bc9f50de5522f8e17401ed3ec6e45276c79ac3511",
+      "purpose": "Forms the grid-relative position with signed DWORD subtraction and selects the cone or radial path. PE32 file offset 0x06922A."
     },
     {
       "name": "drawableLightCutoffFixed16_4691FA",
@@ -92865,6 +92914,20 @@
       "size": 444,
       "sha256": "c9072c464ffcac6f951362b9a6ada02f73aa00e06c7e5a08aaead8c1287b7b96",
       "purpose": "Clips the radial light bounds to the grid, rejects cells beyond the DWORD radius squared, and accumulates attenuated RGB contributions."
+    },
+    {
+      "name": "boundRadialLightColumns_469270",
+      "address": "0x00469270",
+      "size": 65,
+      "sha256": "fa1b0bc9dd44c4a4333056e91dc87d4251a0a4e4016bf88606678bee0b74dfe3",
+      "purpose": "Divides the lower radial column bound signed and the upper bound unsigned before clipping. PE32 file offset 0x069270."
+    },
+    {
+      "name": "boundRadialLightRows_4692B1",
+      "address": "0x004692B1",
+      "size": 65,
+      "sha256": "3889ba4bcff02ba5702ad8f1169000168c488e9a35df72acb0d15846efbf3289",
+      "purpose": "Divides the lower radial row bound signed and the upper bound unsigned before clipping. PE32 file offset 0x0692B1."
     },
     {
       "name": "lightCellIntensity_46936A",

@@ -136,6 +136,55 @@ func TestLightGridUsesOriginalDWORDCoordinatesAndFalloff(t *testing.T) {
 	}
 }
 
+func TestVisibleLightGridUsesWrappedViewportCoordinates_468F80(t *testing.T) {
+	viewport := &noxrender.Viewport{
+		World: image.Rectangle{Min: image.Pt(2147483641, 0)},
+		Size:  image.Pt(640, 480),
+	}
+	wantBounds := image.Rectangle{
+		Min: image.Pt(2147483541, -100),
+		Max: image.Pt(-2147482915, 580),
+	}
+	if got := visibleLightSearchBounds_4690FB(viewport); got != wantBounds {
+		t.Errorf("light search bounds = %v, want %v", got, wantBounds)
+	}
+	if got := alignLightGridAxis_468F91(int32(viewport.World.Min.X)); got != 2147483597 {
+		t.Errorf("light grid origin X = %d, want 2147483597", got)
+	}
+}
+
+func TestRadialLightUsesWrappedRendererBounds_46922C(t *testing.T) {
+	ambient := noxrender.RGB{R: 43 << 16, G: 66 << 16, B: 103 << 16}
+	for _, tc := range []struct {
+		name     string
+		originX  int
+		position image.Point
+		radius   uint32
+		cells    int
+		grid     string
+	}{
+		{"source position wraps", 2147483630, image.Pt(-2147483620, 46), 85, 9, "b0671c9de3c72b920974f38381167dc994c2e4622a6676c91b01e833c4ff3f86"},
+		{"upper radius bound divides unsigned", 0, image.Pt(46, 46), 0x7fffffff, 1, "0457bb1a703df6b5ff4fad943e53ad23d2ed9aabb49e2f376af82963cc9bbb0e"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var c Client
+			c.tiles.lightGridOriginX_85B7C8 = tc.originX
+			c.tiles.resetLightGrid(ambient)
+			drawable := &client.Drawable{
+				WorldPosition:         tc.position,
+				ObjClass:              object.ClassLight,
+				ObjFlags:              object.FlagActive | object.FlagEnabled,
+				LightRadius:           tc.radius,
+				LightIntensityFixed16: 20 << 16,
+				LightDirectionMode:    client.DrawableLightRadialMode,
+			}
+			drawable.SetLightColor(205, 71, 153)
+			c.addDrawableLight_469140(drawable)
+			assertStockLightGrid(t, &c, image.Point{}, ambient, tc.cells, tc.grid)
+		})
+	}
+}
+
 func TestDrawableLightGridUsesSignedMapFields(t *testing.T) {
 	ambient := noxrender.RGB{R: 43 << 16, G: 66 << 16, B: 103 << 16}
 	// GAME.EXE 00469140 skips a negative radius or fixed-point intensity in the map record.

@@ -216,8 +216,12 @@ func drawTexturedFloorEdge_481900(resources *floorRenderResources, tilePosition 
 	if len(edgeMask) < 2 {
 		return
 	}
-	firstRow, lastRow := int(edgeMask[0]), int(edgeMask[1])
 	texturePixels := floorImagePixels(resources.bag, textureHandle)
+	applyFloorEdgeMask_4819D2(buffer, *tilePosition, edgeMask, texturePixels)
+}
+
+func applyFloorEdgeMask_4819D2(buffer []byte, tilePosition image.Point, edgeMask, texturePixels []byte) {
+	firstRow, lastRow := int(edgeMask[0]), int(edgeMask[1])
 	if len(texturePixels) == 0 || firstRow > lastRow || lastRow >= floorTileRows {
 		return
 	}
@@ -236,7 +240,7 @@ func drawTexturedFloorEdge_481900(resources *floorRenderResources, tilePosition 
 			}
 			runKind, runPixels := commands[0], int(commands[1])
 			commands = commands[2:]
-			if runPixels == 0 || runPixels > pixelsRemaining {
+			if runPixels > pixelsRemaining {
 				return
 			}
 			runBytes := runPixels << pixelByteShift

@@ -335,6 +335,36 @@ func TestFloorStampUsesFrameArchiveAndDWORDOffsets_476AE0(t *testing.T) {
 	}
 }
 
+func TestFloorEdgeMaskContinuesAfterEmptyRuns_481A5D(t *testing.T) {
+	const stride, row = 64, 1
+	display := clientDisplayStorageNative
+	prevWords, prevStride := legacyWords, display.floorBufferByteStride_973CA8
+	shift := memmap.PtrUint8(0x973F18, FloorPixelByteShiftOffset_975D28)
+	source := memmap.PtrUint32(FloorTileRowTablesBase_973CE0, FloorTileRowSourceStartsOffset_973CE0+4*row)
+	start := memmap.PtrUint32(FloorTileRowTablesBase_973CE0, FloorTileRowStartXOffset_973DA0+4*row)
+	width := memmap.PtrUint32(FloorTileRowTablesBase_973CE0, FloorTileRowWidthOffset_973E60+4*row)
+	prevShift, prevSource, prevStart, prevWidth := *shift, *source, *start, *width
+	t.Cleanup(func() {
+		legacyWords, display.floorBufferByteStride_973CA8 = prevWords, prevStride
+		*shift, *source, *start, *width = prevShift, prevSource, prevStart, prevWidth
+	})
+	display.floorBufferByteStride_973CA8 = stride
+	SetFloorBufferWorldX_973CB8(0)
+	SetFloorBufferWorldY_973CBC(0)
+	SetFloorBufferWrapX_973CC8(0)
+	SetFloorBufferWrapY_973CCC(0)
+	*shift, *source, *start, *width = 1, 1, 22, 3
+
+	buffer := make([]byte, stride*2)
+	mask := []byte{row, row, 1, 0, 2, 0, 3, 0, 2, 1, 0x34, 0x12, 1, 1, 3, 1}
+	texture := []byte{0, 0, 0x11, 0x11, 0x22, 0x22, 0x78, 0x56}
+	applyFloorEdgeMask_4819D2(buffer, image.Point{}, mask, texture)
+	first := stride + int(*start)*2
+	if got, want := buffer[first:first+6], []byte{0x34, 0x12, 0, 0, 0x78, 0x56}; !bytes.Equal(got, want) {
+		t.Errorf("edge row = %x, want %x", got, want)
+	}
+}
+
 func TestFloorEdgeMarksUsageBeforeResolvingMask(t *testing.T) {
 	buffer := []byte{1, 2, 3, 4}
 	var emptyReference noxrender.ImageHandle

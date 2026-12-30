@@ -28519,6 +28519,27 @@
       "purpose": "Selects a tile texture and edge mask from their variant references, records edge use and overlays the edge command rows onto the floor diamond. PE32 file offset 0x081900."
     },
     {
+      "name": "applyFloorEdgeMask_4819D2",
+      "address": "0x004819D2",
+      "size": 95,
+      "sha256": "8784995b0864a98209118bf4017dd734ea744e58ab16e77c033ef6f5a9e395dc",
+      "purpose": "Initializes the first masked destination row, its texture byte offset and the inclusive last row. PE32 file offset 0x0819D2."
+    },
+    {
+      "name": "rejectUnknownFloorEdgeRun_481B55",
+      "address": "0x00481B55",
+      "size": 4,
+      "sha256": "ad255e80fe60420294285152af380043aeb7cd581641ec273074a3118ad522f0",
+      "purpose": "Accepts the transparent skip opcode and exits the mask renderer for unrecognized commands. PE32 file offset 0x081B55."
+    },
+    {
+      "name": "advanceFloorEdgeMaskRun_481B59",
+      "address": "0x00481B59",
+      "size": 48,
+      "sha256": "6d8f3b6a62ffba88e1ef36324b9f07fe7271c6ec444fa4223403c7a86022db9b",
+      "purpose": "Advances the mask, texture and destination through a run, including zero-width runs, and wraps the destination ring. PE32 file offset 0x081B59."
+    },
+    {
       "name": "resolveFloorEdgeImageReferences_481909",
       "address": "0x00481909",
       "size": 93,

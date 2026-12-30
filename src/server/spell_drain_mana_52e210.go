@@ -103,7 +103,7 @@ func drainManaCoefficient52E210(level uint32, rt SpellDrainManaRuntime52E210) fl
 	return float64(rt.BalanceLevel("ManaDrainCoeff", level))
 }
 
-func spellDrainManaTargetHasMana52E7C0(target *Object) bool {
+func hasDrainableMana_52E7C0(target *Object) bool {
 	class := uint32(target.ObjClass)
 	if class&0x400000 != 0 && uint8(target.ObjSubClass)&0x18 != 0 {
 		return (*ObeliskUpdateData)(target.UpdateData).Mana > 0
@@ -114,59 +114,59 @@ func spellDrainManaTargetHasMana52E7C0(target *Object) bool {
 	return class&4 != 0 && UnitCurrentMana_4EEC80(target) != 0
 }
 
-func spellDrainManaClosest52E610(center types.Pointf, caster *Object, rt SpellDrainManaRuntime52E210) *Object {
-	return spellDrainManaClosestPoint52E610(&center, caster, rt)
-}
-
 // The selector copies scratch before balance lookup, but enumeration receives
-// the original point pointer's live value after that lookup. The caster
-// callback context stays fixed. Candidate update pointers are cached before
-// enemy/same-team callbacks, while player links and flags are then reloaded.
-func spellDrainManaClosestPoint52E610(point *types.Pointf, caster *Object, rt SpellDrainManaRuntime52E210) *Object {
-	s := rt.Selection
-	if s == nil {
-		s = new(SpellDrainManaSelection52E610)
+// the original point pointer's live value after that lookup.
+func selectDrainManaTarget_52E610(point *types.Pointf, caster *Object, rt SpellDrainManaRuntime52E210) *Object {
+	selection := rt.Selection
+	if selection == nil {
+		selection = new(SpellDrainManaSelection52E610)
 	}
-	*s = SpellDrainManaSelection52E610{Center: *point, Nearest: 100000000}
+	*selection = SpellDrainManaSelection52E610{Center: *point, Nearest: 100000000}
 	radius := drainManaSpill52E210(drainManaBalance52E610(rt), rt)
 	rt.ObjectsInCircle(*point, radius, func(target *Object) bool {
-		if target == caster || !spellDrainManaTargetHasMana52E7C0(target) || uint32(target.ObjFlags)&0x8020 != 0 {
+		return considerDrainManaTarget_52E660(selection, caster, target, &rt)
+	})
+	return selection.Target
+}
+
+// Candidate update pointers are cached before enemy and same-team callbacks.
+// Player links and flags are read after those callbacks.
+func considerDrainManaTarget_52E660(selection *SpellDrainManaSelection52E610, caster, target *Object, rt *SpellDrainManaRuntime52E210) bool {
+	if target == caster || !hasDrainableMana_52E7C0(target) || uint32(target.ObjFlags)&0x8020 != 0 {
+		return true
+	}
+	class := uint32(target.ObjClass)
+	weight := float64(1)
+	if class&2 != 0 {
+		data := (*MonsterUpdateData)(target.UpdateData)
+		if caster != nil && !rt.IsEnemy(caster, target) || uint32(data.StatusFlags)&0x20 == 0 {
 			return true
 		}
-		class := uint32(target.ObjClass)
-		weight := float64(1)
-		if class&2 != 0 {
-			data := (*MonsterUpdateData)(target.UpdateData)
-			if caster != nil && !rt.IsEnemy(caster, target) || uint32(data.StatusFlags)&0x20 == 0 {
-				return true
-			}
-		} else if class&0x400000 == 0 || uint8(target.ObjSubClass)&0x18 == 0 {
-			if class&4 == 0 {
-				return true
-			}
-			data := (*PlayerUpdateData)(target.UpdateData)
-			if caster != nil && !rt.IsEnemy(caster, target) {
-				return true
-			}
-			if rt.SameTeam(target, caster) || data.Player.StatusFlags&1 != 0 {
-				return true
-			}
-			weight = .5
+	} else if class&0x400000 == 0 || uint8(target.ObjSubClass)&0x18 == 0 {
+		if class&4 == 0 {
+			return true
 		}
-		dx := drainManaSubtract52E210(float64(s.Center.X), float64(target.WorldPosition.X), rt)
-		dy := drainManaSubtract52E210(float64(s.Center.Y), float64(target.WorldPosition.Y), rt)
-		ySquare := drainManaMultiply52E450(dy, dy, rt)
-		xSquare := drainManaMultiply52E450(dx, dx, rt)
-		score := drainManaMultiply52E450(drainManaAdd52E210(ySquare, xSquare, rt), weight, rt)
-		// FST saves the binary32 score before the unspilled PC53 comparison
-		// and trace. The saved score survives callback scratch mutations.
-		stored := drainManaSpill52E210(score, rt)
-		if !(score >= float64(s.Nearest)) && rt.TraceRay(s.Center, target.WorldPosition, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
-			s.Target, s.Nearest = target, stored
+		data := (*PlayerUpdateData)(target.UpdateData)
+		if caster != nil && !rt.IsEnemy(caster, target) {
+			return true
 		}
-		return true
-	})
-	return s.Target
+		if rt.SameTeam(target, caster) || data.Player.StatusFlags&1 != 0 {
+			return true
+		}
+		weight = .5
+	}
+	dx := drainManaSubtract52E210(float64(selection.Center.X), float64(target.WorldPosition.X), *rt)
+	dy := drainManaSubtract52E210(float64(selection.Center.Y), float64(target.WorldPosition.Y), *rt)
+	ySquare := drainManaMultiply52E450(dy, dy, *rt)
+	xSquare := drainManaMultiply52E450(dx, dx, *rt)
+	score := drainManaMultiply52E450(drainManaAdd52E210(ySquare, xSquare, *rt), weight, *rt)
+	// FST saves the binary32 score before the unspilled PC53 comparison
+	// and trace. The saved score survives callback scratch mutations.
+	stored := drainManaSpill52E210(score, *rt)
+	if !(score >= float64(selection.Nearest)) && rt.TraceRay(selection.Center, target.WorldPosition, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
+		selection.Target, selection.Nearest = target, stored
+	}
+	return true
 }
 
 func drainManaCredit52E450(caster *Object, amount int32, rt SpellDrainManaRuntime52E210) {
@@ -250,7 +250,7 @@ func SpellDrainManaUpdate52E210(record *DurSpell, rt SpellDrainManaRuntime52E210
 		if caster != nil {
 			point = caster.WorldPosition
 		}
-		if target := spellDrainManaClosestPoint52E610(&point, caster, rt); target != nil {
+		if target := selectDrainManaTarget_52E610(&point, caster, rt); target != nil {
 			rt.SubMana(target, 50)
 		}
 		return 1
@@ -277,7 +277,7 @@ func SpellDrainManaUpdate52E210(record *DurSpell, rt SpellDrainManaRuntime52E210
 		return 1
 	}
 	caster = record.Caster
-	record.Target = spellDrainManaClosestPoint52E610(&caster.WorldPosition, caster, rt)
+	record.Target = selectDrainManaTarget_52E610(&caster.WorldPosition, caster, rt)
 	if record.Target == nil {
 		if previous := rt.LoadRayTarget(record); previous != nil {
 			rt.StopRay(record, previous)

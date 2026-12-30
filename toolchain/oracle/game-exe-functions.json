@@ -66196,11 +66196,17 @@
       "purpose": "Pass the object, adjusted distance and user context to the radial callback before adding the force components."
     },
     {
-      "name": "original_complete_drain_mana_update_52e210",
+      "name": "UpdateDrainManaDuration_52E210",
       "address": "0x0052E210",
       "size": 561,
       "sha256": "7d2ffb3a85bd5397b0c01a7612b92bc307a00bd1babb151c01c9053a0bdcf04f",
-      "purpose": "Complete original Drain Mana duration update: glyph and sustained paths, movement/recent/full-mana guards, fixed-context native selection, binary64 coefficient plus captured carry, actual conversion, live ray/transfer/audio links. Executed before native public C ABI port under both original PC53 profiles and declared services."
+      "purpose": "Advance glyph or sustained Drain Mana, checking cancellation, selecting a source, and updating the ray and accumulated mana transfer.",
+      "evidence": [
+        {
+          "name": "original_complete_drain_mana_update_52e210",
+          "purpose": "Complete original Drain Mana duration update: glyph and sustained paths, movement/recent/full-mana guards, fixed-context native selection, binary64 coefficient plus captured carry, actual conversion, live ray/transfer/audio links. Executed before native public C ABI port under both original PC53 profiles and declared services."
+        }
+      ]
     },
     {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_52E232",
@@ -66259,11 +66265,17 @@
       "purpose": "the exact decoded direct rel32 call that stops DrainMana's prior ray before starting a ray to a changed target"
     },
     {
-      "name": "original_complete_drain_mana_transfer_52e450",
+      "name": "TransferDrainedMana_52E450",
       "address": "0x0052E450",
       "size": 434,
       "sha256": "0420a16e62991432f0fc7e3dfb44c5ee8b6b069f46c98e08b63a6ec70c281c0f",
-      "purpose": "Complete original Drain Mana transfer: cached update pointers, signed Obelisk debit and repeated live Quest checks, actual team/sync helpers, Monster and Player amount rules, native DWORD credit argument, Quest class scaling and conversion. Declared mana effects are bounded services, not transitive full-game equivalence."
+      "purpose": "Debit the chosen Obelisk, monster, or player source and credit the caster using the original Quest scaling and team rules.",
+      "evidence": [
+        {
+          "name": "original_complete_drain_mana_transfer_52e450",
+          "purpose": "Complete original Drain Mana transfer: cached update pointers, signed Obelisk debit and repeated live Quest checks, actual team/sync helpers, Monster and Player amount rules, native DWORD credit argument, Quest class scaling and conversion. Declared mana effects are bounded services, not transitive full-game equivalence."
+        }
+      ]
     },
     {
       "name": "nox_xxx_unitGetOldMana_4EEC80_call_52E466",
@@ -66294,25 +66306,43 @@
       "purpose": "the exact decoded direct rel32 call from a mana effect that adds its computed integer amount"
     },
     {
-      "name": "original_complete_drain_mana_select_52e610",
+      "name": "SelectDrainManaTarget_52E610",
       "address": "0x0052E610",
       "size": 80,
       "sha256": "0c1858b12012126135fd49c819d0fa5cdd3fc1318efe39147c20a46beaa01114",
-      "purpose": "Complete original Drain Mana selector: initialize native-mapped selected/center/nearest scratch before binary64 balance lookup; enumerate the live point with a fixed caster context and return live selected scratch."
+      "purpose": "Initialize the center and nearest-score scratch, read ManaDrainRange, and visit each object around the live point with a fixed caster argument.",
+      "evidence": [
+        {
+          "name": "original_complete_drain_mana_select_52e610",
+          "purpose": "Complete original Drain Mana selector: initialize native-mapped selected/center/nearest scratch before binary64 balance lookup; enumerate the live point with a fixed caster context and return live selected scratch."
+        }
+      ]
     },
     {
-      "name": "original_complete_drain_mana_candidate_52e660",
+      "name": "ConsiderDrainManaTarget_52E660",
       "address": "0x0052E660",
       "size": 342,
       "sha256": "a68d01e62592b058a17a1fbc1b6978f7ffafe1843f757dff77c8eb96867104a2",
-      "purpose": "Complete original Drain Mana candidate: actual has-mana helper, self/dead/class/enemy/same-team/player flags and cached update pointers; PC53 weighted score, pre-trace binary32 spill, unordered comparison and live scratch around trace."
+      "purpose": "Filter one mana source, calculate its class-weighted distance, and record it if it beats the current score and the map trace succeeds.",
+      "evidence": [
+        {
+          "name": "original_complete_drain_mana_candidate_52e660",
+          "purpose": "Complete original Drain Mana candidate: actual has-mana helper, self/dead/class/enemy/same-team/player flags and cached update pointers; PC53 weighted score, pre-trace binary32 spill, unordered comparison and live scratch around trace."
+        }
+      ]
     },
     {
-      "name": "original_complete_drain_mana_has_mana_52e7c0",
+      "name": "HasDrainableMana_52E7C0",
       "address": "0x0052E7C0",
       "size": 89,
       "sha256": "70ad976abd31db386bbd5b7e9b6078e53ebe2bc88788676041ce013fe48a9b19",
-      "purpose": "Complete original Drain Mana has-mana helper: signed Obelisk mana, Monster status and actual original Player old-mana helper with original class priority."
+      "purpose": "Check the signed Obelisk mana total, monster mana status, or the player's current mana according to object class.",
+      "evidence": [
+        {
+          "name": "original_complete_drain_mana_has_mana_52e7c0",
+          "purpose": "Complete original Drain Mana has-mana helper: signed Obelisk mana, Monster status and actual original Player old-mana helper with original class priority."
+        }
+      ]
     },
     {
       "name": "nox_xxx_unitGetOldMana_4EEC80_call_52E803",
@@ -67109,11 +67139,17 @@
       "purpose": "the exact nine NOP bytes before the Plasma duration callback"
     },
     {
-      "name": "original_complete_plasma_create_531580",
+      "name": "CreatePlasmaDuration_531580",
       "address": "0x00531580",
       "size": 114,
       "sha256": "972b7471c6078a478749366acb35e5b02f5cb8731b6ffd3dcdc472a5c4f3aeac",
-      "purpose": "Complete original Plasma create: reset weapon/grace/target before FX, reload live caster/equipment, test plasma subclass and active wand byte, preserve unrelated flags. Whole root executed under declared services before native public entry port."
+      "purpose": "Initialize the plasma ray and target links and mark the equipped active Plasma wand.",
+      "evidence": [
+        {
+          "name": "original_complete_plasma_create_531580",
+          "purpose": "Complete original Plasma create: reset weapon/grace/target before FX, reload live caster/equipment, test plasma subclass and active wand byte, preserve unrelated flags. Whole root executed under declared services before native public entry port."
+        }
+      ]
     },
     {
       "name": "UpdatePlasmaSpell_531600",
@@ -67121,6 +67157,13 @@
       "size": 785,
       "sha256": "25fc995741c3e06640426b96c7426447357cf335fdb39f8fc5bacf3e7e812c50",
       "purpose": "Complete original Plasma update: cache lookup and live reloads; retained/cursor/candidate target selection including unordered distance; grace wrap; ray lifecycle; binary64 balance directed binary32 spill and actual419A70 conversion; damage/state/audio/expiry and native-mapped wand charges. Declared services; not transitive full-game equivalence."
+    },
+    {
+      "name": "SelectPlasmaTarget_531731",
+      "address": "0x00531731",
+      "size": 36,
+      "sha256": "9ac5aca05bb304f2715adcea45f2a3ec715ef7c1e2f154ab63ff71c85a2ace35",
+      "purpose": "Open the fallback 400-unit Plasma search by setting the squared-distance threshold and enumerating nearby objects with the candidate callback at 00531920."
     },
     {
       "name": "objectWithinFiveUnitsOnBothAxes_4FEA70_call_531654",
@@ -67151,18 +67194,30 @@
       "purpose": "the exact decoded direct rel32 call that stops Plasma's prior ray before starting a ray to a changed target"
     },
     {
-      "name": "original_complete_plasma_candidate_531920",
+      "name": "ConsiderPlasmaTarget_531920",
       "address": "0x00531920",
       "size": 181,
       "sha256": "b875a62ed2a58e809b8b5d83aa2c7045575c8e34654dad18665c0bce8dfd1094",
-      "purpose": "Complete original Plasma candidate: class/dead/self/subclass/enemy gates, original facing AND1 OR12, LOS, startup PC53/chop squared distance, live binary32 nearest spill and native-mapped selected scratch. Original callback context stays fixed across enumeration."
+      "purpose": "Filter an individual nearby enemy, call the facing and interaction predicates in order, and update the nearest Plasma target.",
+      "evidence": [
+        {
+          "name": "original_complete_plasma_candidate_531920",
+          "purpose": "Complete original Plasma candidate: class/dead/self/subclass/enemy gates, original facing AND1 OR12, LOS, startup PC53/chop squared distance, live binary32 nearest spill and native-mapped selected scratch. Original callback context stays fixed across enumeration."
+        }
+      ]
     },
     {
-      "name": "original_complete_plasma_destroy_5319E0",
+      "name": "DestroyPlasmaDuration_5319E0",
       "address": "0x005319E0",
       "size": 22,
       "sha256": "9b28b23b2c6be66535efe390342d11ccb682e25189a6d8b8a7de0298b35062d0",
-      "purpose": "Complete original Plasma destroy: clear only active wand flag4 and retain dying record weapon link. Native owner subsequently drops private sidecar as separately checked lifetime adaptation; unused EAX excluded by void consumers."
+      "purpose": "Clear the active bit on the duration's saved wand at teardown.",
+      "evidence": [
+        {
+          "name": "original_complete_plasma_destroy_5319E0",
+          "purpose": "Complete original Plasma destroy: clear only active wand flag4 and retain dying record weapon link. Native owner subsequently drops private sidecar as separately checked lifetime adaptation; unused EAX excluded by void consumers."
+        }
+      ]
     },
     {
       "name": "nox_xxx_buffApplyTo_4FF380_call_531AB7",
@@ -77627,25 +77682,43 @@
       "purpose": "Complete executed original body in declared player-stat precision context. 288 stock-derived finite class/level/flag/reward/table contexts under four FP controls,1152 raw observations,278 actual executed entries. Seven flag/solo/HP/ability/protection/name services excluded; selectors, arithmetic, conversions and string-length execute unchanged. No complete initialization, CRC/network/level gameplay or nonfinite ReadValues claim."
     },
     {
-      "name": "original_complete_greater_heal_update_52f2e0",
+      "name": "UpdateGreaterHealDuration_52F2E0",
       "address": "0x0052F2E0",
       "size": 378,
       "sha256": "62fed907999a4747a0836c4c9ce9b2821c35451e6028748933675e10490e4ed1",
-      "purpose": "Complete executed original body in bounded GreaterHeal update context:392contexts,1568FP-control context runs,3368actual original function calls;244executed entries. Three CanInteract/AdjustHP/ManaSub service bodies excluded; original buff/mana/position/recent-damage/HP getters and integer conversion execute unchanged. Stock coefficients1-5, declared multiplier1/3, finite edges/early gates. No complete service effects/visibility/gameplay/nonfinite claim."
+      "purpose": "Check interaction with the target and cancellation conditions, apply the accumulated healing, and debit caster mana.",
+      "evidence": [
+        {
+          "name": "original_complete_greater_heal_update_52f2e0",
+          "purpose": "Complete executed original body in bounded GreaterHeal update context:392contexts,1568FP-control context runs,3368actual original function calls;244executed entries. Three CanInteract/AdjustHP/ManaSub service bodies excluded; original buff/mana/position/recent-damage/HP getters and integer conversion execute unchanged. Stock coefficients1-5, declared multiplier1/3, finite edges/early gates. No complete service effects/visibility/gameplay/nonfinite claim."
+        }
+      ]
     },
     {
-      "name": "original_complete_channel_life_update_52f460",
+      "name": "UpdateChannelLifeDuration_52F460",
       "address": "0x0052F460",
       "size": 318,
       "sha256": "4f3c2391b5d8e928ca9a88927acf128043e5c07106da7ffafed9f21ce37eb317",
-      "purpose": "Complete executed original body in bounded ChannelLife update context.322contexts/1288FP-control runs/3088original calls,234executed entries. Original indexed F32 getter/FLD, FISTP and buff/position/max/currentMana/HP helpers execute unchanged; dictionary lookup returns declared entry pointer, AddMana/ClearDamage effects excluded. Stock coefficients and finite/early/class controls. No FP service return/arithmetic/conversion substitution. No complete lookup/effect bodies or actual map spell/network/audio/nonfinite claim."
+      "purpose": "Convert caster health to target mana during sustained Channel Life, or apply the fixed mana and health effects in glyph mode.",
+      "evidence": [
+        {
+          "name": "original_complete_channel_life_update_52f460",
+          "purpose": "Complete executed original body in bounded ChannelLife update context.322contexts/1288FP-control runs/3088original calls,234executed entries. Original indexed F32 getter/FLD, FISTP and buff/position/max/currentMana/HP helpers execute unchanged; dictionary lookup returns declared entry pointer, AddMana/ClearDamage effects excluded. Stock coefficients and finite/early/class controls. No FP service return/arithmetic/conversion substitution. No complete lookup/effect bodies or actual map spell/network/audio/nonfinite claim."
+        }
+      ]
     },
     {
-      "name": "original_complete_lesser_heal_52dd50",
+      "name": "CastLesserHeal_52DD50",
       "address": "0x0052DD50",
       "size": 240,
       "sha256": "43ba43496e806d16565b7a27810cc1fdc1ed02272185b70822982babd99bdc1b",
-      "purpose": "Complete executed original LesserHeal bounded native-width generic-root context.406contexts/1624FP-control calls,129executed entries. ActualoriginalgetterFLD/FMUL/FSTPS/FISTP and HP/maxHP bodies execute; acceptance-target memoryreads independently observed. Actualspelltoken41. Sixexcluded lookup/cost/refund/AdjustHP/soundID/audio bodies, no FP return/arithmetic/conversion substituted. No runtimecastwrapper/effectbodies/mapspell/audio/fullinitialization/generalAI or whole nonfinite arithmetic claim."
+      "purpose": "Heal the selected unit using the owning player's class multiplier. Refund the spell cost for a full-health self cast.",
+      "evidence": [
+        {
+          "name": "original_complete_lesser_heal_52dd50",
+          "purpose": "Complete executed original LesserHeal bounded native-width generic-root context.406contexts/1624FP-control calls,129executed entries. ActualoriginalgetterFLD/FMUL/FSTPS/FISTP and HP/maxHP bodies execute; acceptance-target memoryreads independently observed. Actualspelltoken41. Sixexcluded lookup/cost/refund/AdjustHP/soundID/audio bodies, no FP return/arithmetic/conversion substituted. No runtimecastwrapper/effectbodies/mapspell/audio/fullinitialization/generalAI or whole nonfinite arithmetic claim."
+        }
+      ]
     },
     {
       "name": "original_complete_water_barrel_update_53cb90",
@@ -79219,53 +79292,95 @@
       "purpose": "Whole original GreaterHeal create executed in346 identical startupPC53/chop and nearestPC53 contexts with full instruction/ABI/canary coverage. Flags/search/adjust/enemy/ray/message are declared services; argument caching, caster/self reloads, target stores and branching execute. Existing complete-update392-context reference and seven helpers are preserved; no transitive world-service/visibility equivalence claim."
     },
     {
-      "name": "original_complete_force_of_nature_create_52ef30",
+      "name": "CreateForceOfNatureDuration_52EF30",
       "address": "0x0052EF30",
       "size": 149,
       "sha256": "5c8609cfe461fba5d39d424eb5334ae69bd3b525883b768da46736ce8e63e6bc",
-      "purpose": "Complete executed original ForceOfNature root:925 contexts under startup and nearest profiles,1850 root runs,193 profile differences; all727 root instruction bytes, original buff helper34/35 reachable bytes, register/stack/FPCW/TOP/heap canaries verified. Six allocation/CreateAt/delete/ray/player-state/audio service bodies declared. Original raw destructor EAX/dead charge slot retained but excluded from native semantic comparison because duration manager discards them. Stock directions0-255, shape/finite/nonfinite/callback controls; no complete world-service/earned-gameplay claim."
+      "purpose": "Initialize Force of Nature charging state and create the charge object at the resolved cast position.",
+      "evidence": [
+        {
+          "name": "original_complete_force_of_nature_create_52ef30",
+          "purpose": "Complete executed original ForceOfNature root:925 contexts under startup and nearest profiles,1850 root runs,193 profile differences; all727 root instruction bytes, original buff helper34/35 reachable bytes, register/stack/FPCW/TOP/heap canaries verified. Six allocation/CreateAt/delete/ray/player-state/audio service bodies declared. Original raw destructor EAX/dead charge slot retained but excluded from native semantic comparison because duration manager discards them. Stock directions0-255, shape/finite/nonfinite/callback controls; no complete world-service/earned-gameplay claim."
+        }
+      ]
     },
     {
-      "name": "original_complete_force_of_nature_update_52efd0",
+      "name": "UpdateForceOfNatureCharge_52EFD0",
       "address": "0x0052EFD0",
       "size": 510,
       "sha256": "c7942ca28f5ed4dd40f717abd31c8dbbb73c6fd2bed96099aabb67a126c3f63b",
-      "purpose": "Complete executed original ForceOfNature root:925 contexts under startup and nearest profiles,1850 root runs,193 profile differences; all727 root instruction bytes, original buff helper34/35 reachable bytes, register/stack/FPCW/TOP/heap canaries verified. Six allocation/CreateAt/delete/ray/player-state/audio service bodies declared. Original raw destructor EAX/dead charge slot retained but excluded from native semantic comparison because duration manager discards them. Stock directions0-255, shape/finite/nonfinite/callback controls; no complete world-service/earned-gameplay claim."
+      "purpose": "Advance Force of Nature charging, remove the charge at the early deadline, and launch the DeathBall before duration expiry.",
+      "evidence": [
+        {
+          "name": "original_complete_force_of_nature_update_52efd0",
+          "purpose": "Complete executed original ForceOfNature root:925 contexts under startup and nearest profiles,1850 root runs,193 profile differences; all727 root instruction bytes, original buff helper34/35 reachable bytes, register/stack/FPCW/TOP/heap canaries verified. Six allocation/CreateAt/delete/ray/player-state/audio service bodies declared. Original raw destructor EAX/dead charge slot retained but excluded from native semantic comparison because duration manager discards them. Stock directions0-255, shape/finite/nonfinite/callback controls; no complete world-service/earned-gameplay claim."
+        }
+      ]
     },
     {
-      "name": "original_complete_force_of_nature_destroy_52f1d0",
+      "name": "DestroyForceOfNatureDuration_52F1D0",
       "address": "0x0052F1D0",
       "size": 68,
       "sha256": "c7d11f20f1dd2e24f4bcc24918fd818f0e7b789d7346e35d3921477281ddc838",
-      "purpose": "Complete executed original ForceOfNature root:925 contexts under startup and nearest profiles,1850 root runs,193 profile differences; all727 root instruction bytes, original buff helper34/35 reachable bytes, register/stack/FPCW/TOP/heap canaries verified. Six allocation/CreateAt/delete/ray/player-state/audio service bodies declared. Original raw destructor EAX/dead charge slot retained but excluded from native semantic comparison because duration manager discards them. Stock directions0-255, shape/finite/nonfinite/callback controls; no complete world-service/earned-gameplay claim."
+      "purpose": "Delete a remaining charge object and clear the active charge flag on the equipped Force of Nature wand.",
+      "evidence": [
+        {
+          "name": "original_complete_force_of_nature_destroy_52f1d0",
+          "purpose": "Complete executed original ForceOfNature root:925 contexts under startup and nearest profiles,1850 root runs,193 profile differences; all727 root instruction bytes, original buff helper34/35 reachable bytes, register/stack/FPCW/TOP/heap canaries verified. Six allocation/CreateAt/delete/ray/player-state/audio service bodies declared. Original raw destructor EAX/dead charge slot retained but excluded from native semantic comparison because duration manager discards them. Stock directions0-255, shape/finite/nonfinite/callback controls; no complete world-service/earned-gameplay claim."
+        }
+      ]
     },
     {
-      "name": "original_complete_mana_bomb_create_530f90",
+      "name": "CreateManaBombDuration_530F90",
       "address": "0x00530F90",
       "size": 303,
       "sha256": "81b1a9316e2bde21f85f05efe5435a539b2c9a882ffc7a6e396c489bf871690a",
-      "purpose": "Complete original Mana Bomb roots:1969 contexts per startup PC53/chop and nearest profile,3938 root runs,1607 profile-sensitive results. All873 root bytes plus17-byte FISTP converter and complete scalar/indexed/isPlayer/walls helpers execute; current-mana executes26/39 player-reachable bytes. Twelve declared lookup/type/allocation/create/buff/delete/damage/quake/FX/audio/mana world-service bodies. Destructor EAX retained but discarded by duration manager. Stock-range FPS/durations and levels1-6; invalid nil-caster non-glyph create excluded. No transitive world-service or earned campaign equivalence claim."
+      "purpose": "Initialize Mana Bomb power and charge, set the glyph deadline or immobilize the player, and create ManaBombCharge.",
+      "evidence": [
+        {
+          "name": "original_complete_mana_bomb_create_530f90",
+          "purpose": "Complete original Mana Bomb roots:1969 contexts per startup PC53/chop and nearest profile,3938 root runs,1607 profile-sensitive results. All873 root bytes plus17-byte FISTP converter and complete scalar/indexed/isPlayer/walls helpers execute; current-mana executes26/39 player-reachable bytes. Twelve declared lookup/type/allocation/create/buff/delete/damage/quake/FX/audio/mana world-service bodies. Destructor EAX retained but discarded by duration manager. Stock-range FPS/durations and levels1-6; invalid nil-caster non-glyph create excluded. No transitive world-service or earned campaign equivalence claim."
+        }
+      ]
     },
     {
-      "name": "original_complete_mana_bomb_update_5310c0",
+      "name": "UpdateManaBombDuration_5310C0",
       "address": "0x005310C0",
       "size": 454,
       "sha256": "6c410793981c8a21cecca5448c30f4fc18109d2a67a9cdf2287f5620bf506ef5",
-      "purpose": "Complete original Mana Bomb roots:1969 contexts per startup PC53/chop and nearest profile,3938 root runs,1607 profile-sensitive results. All873 root bytes plus17-byte FISTP converter and complete scalar/indexed/isPlayer/walls helpers execute; current-mana executes26/39 player-reachable bytes. Twelve declared lookup/type/allocation/create/buff/delete/damage/quake/FX/audio/mana world-service bodies. Destructor EAX retained but discarded by duration manager. Stock-range FPS/durations and levels1-6; invalid nil-caster non-glyph create excluded. No transitive world-service or earned campaign equivalence claim."
+      "purpose": "Advance Mana Bomb power and mana cost, remove the charge effect when depleted, and dispatch area damage and effects on detonation.",
+      "evidence": [
+        {
+          "name": "original_complete_mana_bomb_update_5310c0",
+          "purpose": "Complete original Mana Bomb roots:1969 contexts per startup PC53/chop and nearest profile,3938 root runs,1607 profile-sensitive results. All873 root bytes plus17-byte FISTP converter and complete scalar/indexed/isPlayer/walls helpers execute; current-mana executes26/39 player-reachable bytes. Twelve declared lookup/type/allocation/create/buff/delete/damage/quake/FX/audio/mana world-service bodies. Destructor EAX retained but discarded by duration manager. Stock-range FPS/durations and levels1-6; invalid nil-caster non-glyph create excluded. No transitive world-service or earned campaign equivalence claim."
+        }
+      ]
     },
     {
-      "name": "original_complete_mana_bomb_destroy_531290",
+      "name": "DestroyManaBombDuration_531290",
       "address": "0x00531290",
       "size": 116,
       "sha256": "c9e613a92e49c66974b2ceff744f4c8a3545b62391ab59ac25f656b67c7d13c2",
-      "purpose": "Complete original Mana Bomb roots:1969 contexts per startup PC53/chop and nearest profile,3938 root runs,1607 profile-sensitive results. All873 root bytes plus17-byte FISTP converter and complete scalar/indexed/isPlayer/walls helpers execute; current-mana executes26/39 player-reachable bytes. Twelve declared lookup/type/allocation/create/buff/delete/damage/quake/FX/audio/mana world-service bodies. Destructor EAX retained but discarded by duration manager. Stock-range FPS/durations and levels1-6; invalid nil-caster non-glyph create excluded. No transitive world-service or earned campaign equivalence claim."
+      "purpose": "Remove a charge, clear the player buffs and restore mass, and emit a cancellation effect when the charge did not detonate.",
+      "evidence": [
+        {
+          "name": "original_complete_mana_bomb_destroy_531290",
+          "purpose": "Complete original Mana Bomb roots:1969 contexts per startup PC53/chop and nearest profile,3938 root runs,1607 profile-sensitive results. All873 root bytes plus17-byte FISTP converter and complete scalar/indexed/isPlayer/walls helpers execute; current-mana executes26/39 player-reachable bytes. Twelve declared lookup/type/allocation/create/buff/delete/damage/quake/FX/audio/mana world-service bodies. Destructor EAX retained but discarded by duration manager. Stock-range FPS/durations and levels1-6; invalid nil-caster non-glyph create excluded. No transitive world-service or earned campaign equivalence claim."
+        }
+      ]
     },
     {
-      "name": "original_complete_mana_bomb_walls_damage_setter_4e25a0",
+      "name": "SetWallDamageEnabled_4E25A0",
       "address": "0x004E25A0",
       "size": 10,
       "sha256": "6ebd8ed71236bf1c7824a9010b6d0f0298f8741f6db9888b6aee3ce1ecbe8102",
-      "purpose": "Complete original Mana Bomb roots:1969 contexts per startup PC53/chop and nearest profile,3938 root runs,1607 profile-sensitive results. All873 root bytes plus17-byte FISTP converter and complete scalar/indexed/isPlayer/walls helpers execute; current-mana executes26/39 player-reachable bytes. Twelve declared lookup/type/allocation/create/buff/delete/damage/quake/FX/audio/mana world-service bodies. Destructor EAX retained but discarded by duration manager. Stock-range FPS/durations and levels1-6; invalid nil-caster non-glyph create excluded. No transitive world-service or earned campaign equivalence claim."
+      "purpose": "Set the game flag that allows wall damage. The Mana Bomb explosion invokes this setter before area damage.",
+      "evidence": [
+        {
+          "name": "original_complete_mana_bomb_walls_damage_setter_4e25a0",
+          "purpose": "Complete original Mana Bomb roots:1969 contexts per startup PC53/chop and nearest profile,3938 root runs,1607 profile-sensitive results. All873 root bytes plus17-byte FISTP converter and complete scalar/indexed/isPlayer/walls helpers execute; current-mana executes26/39 player-reachable bytes. Twelve declared lookup/type/allocation/create/buff/delete/damage/quake/FX/audio/mana world-service bodies. Destructor EAX retained but discarded by duration manager. Stock-range FPS/durations and levels1-6; invalid nil-caster non-glyph create excluded. No transitive world-service or earned campaign equivalence claim."
+        }
+      ]
     },
     {
       "name": "original_complete_monster_facing_location_545210",

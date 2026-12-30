@@ -82,35 +82,39 @@ func plasmaBalanceRuntime531600(key string, rt SpellPlasmaRuntime531580) int32 {
 	return plasmaBalanceInt531600(rt.Balance(key))
 }
 
-func plasmaClosest531920(caster *Object, rt SpellPlasmaRuntime531580) *Object {
+func selectPlasmaTarget_531731(caster *Object, rt SpellPlasmaRuntime531580) *Object {
 	if rt.Selection == nil {
 		rt.Selection = new(SpellPlasmaSelection531920)
 	}
 	rt.Selection.Nearest = 160000 // Original 481C4000 DWORD, 400 squared.
 	rt.ObjectsInCircle(caster.WorldPosition, 400, func(target *Object) bool {
-		class := uint32(target.ObjClass)
-		if class&0x20006 == 0 || uint32(target.ObjFlags)&0x8020 != 0 || target == caster ||
-			class&2 != 0 && uint32(target.ObjSubClass)&0x8000 != 0 || !rt.IsEnemy(caster, target) {
-			return true
-		}
-		// 00531979 AND EAX,1 / OR AL,12 still calls the facing service, but
-		// its result cannot reject a candidate. Do not turn this into '&13'.
-		_ = rt.Facing(caster, target)
-		if !rt.CanInteract(caster, target) {
-			return true
-		}
-		dx := monsterMoveToRunAddChop53_544434(float64(target.WorldPosition.X), -float64(caster.WorldPosition.X))
-		dy := monsterMoveToRunAddChop53_544434(float64(target.WorldPosition.Y), -float64(caster.WorldPosition.Y))
-		square := monsterMoveToRunAddChop53_544434(monsterMoveToRunSquareChop53_544434(dy), monsterMoveToRunSquareChop53_544434(dx))
-		// FCOM tests C0 only: less or unordered selects. Compare the live
-		// binary64 register with the previous binary32 spill, before spilling.
-		if !(square >= float64(rt.Selection.Nearest)) {
-			rt.Selection.Nearest = float32(monsterMoveToRunSpill544440(square))
-			rt.Selection.Target = target
-		}
-		return true
+		return considerPlasmaTarget_531920(caster, target, &rt)
 	})
 	return rt.Selection.Target
+}
+
+func considerPlasmaTarget_531920(caster, target *Object, rt *SpellPlasmaRuntime531580) bool {
+	class := uint32(target.ObjClass)
+	if class&0x20006 == 0 || uint32(target.ObjFlags)&0x8020 != 0 || target == caster ||
+		class&2 != 0 && uint32(target.ObjSubClass)&0x8000 != 0 || !rt.IsEnemy(caster, target) {
+		return true
+	}
+	// 00531979 AND EAX,1 / OR AL,12 calls the facing service and accepts
+	// both outcomes.
+	_ = rt.Facing(caster, target)
+	if !rt.CanInteract(caster, target) {
+		return true
+	}
+	dx := monsterMoveToRunAddChop53_544434(float64(target.WorldPosition.X), -float64(caster.WorldPosition.X))
+	dy := monsterMoveToRunAddChop53_544434(float64(target.WorldPosition.Y), -float64(caster.WorldPosition.Y))
+	square := monsterMoveToRunAddChop53_544434(monsterMoveToRunSquareChop53_544434(dy), monsterMoveToRunSquareChop53_544434(dx))
+	// FCOM tests C0 only. Compare the live binary64 register with the
+	// previous binary32 spill before storing the new score.
+	if !(square >= float64(rt.Selection.Nearest)) {
+		rt.Selection.Nearest = float32(monsterMoveToRunSpill544440(square))
+		rt.Selection.Target = target
+	}
+	return true
 }
 
 // SpellPlasmaUpdate531600 restores the retained-target grace period, ray
@@ -161,7 +165,7 @@ func SpellPlasmaUpdate531600(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 			rt.Selection.Target = cursor
 		}
 		if rt.Selection.Target == nil {
-			plasmaClosest531920(record.Caster, rt)
+			selectPlasmaTarget_531731(record.Caster, rt)
 		}
 		record.Target = rt.Selection.Target
 		record.EffectData1 = 0

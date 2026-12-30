@@ -341,7 +341,7 @@ func TestSpellPlasmaUpdate531600CursorUsesSurfaceDistanceWithoutLOS(t *testing.T
 	}
 }
 
-func TestSpellPlasmaClosest531920EligibilityAndOriginalFacing(t *testing.T) {
+func TestSelectPlasmaTarget531731EligibilityAndOriginalFacing(t *testing.T) {
 	for _, facing := range []int{0, 1, 2, 4, 8, 12, 13, 15} {
 		t.Run(fmt.Sprint(facing), func(t *testing.T) {
 			w := newPlasmaTestWorld531580()
@@ -359,27 +359,27 @@ func TestSpellPlasmaClosest531920EligibilityAndOriginalFacing(t *testing.T) {
 			rt := w.runtime()
 			rt.IsEnemy = func(a, b *Object) bool { return w.names[b] != "ally" }
 			rt.CanInteract = func(a, b *Object) bool { return w.names[b] != "blocked" }
-			if got := plasmaClosest531920(caster, rt); got != want {
+			if got := selectPlasmaTarget_531731(caster, rt); got != want {
 				t.Fatalf("closest = %s", w.names[got])
 			}
 		})
 	}
 }
 
-func TestSpellPlasmaClosest531920StrictBoundaryTieAndUnordered(t *testing.T) {
+func TestSelectPlasmaTarget531731StrictBoundaryTieAndUnordered(t *testing.T) {
 	w := newPlasmaTestWorld531580()
 	caster := w.unit("caster", object.ClassPlayer, 0, 0)
 	boundary := w.unit("boundary", object.ClassMonster, 400, 0)
-	if got := plasmaClosest531920(caster, w.runtime()); got != nil {
+	if got := selectPlasmaTarget_531731(caster, w.runtime()); got != nil {
 		t.Fatalf("strict 400^2 bound selected %p", got)
 	}
 	boundary.WorldPosition.X = 20
 	tie := w.unit("tie", object.ClassMonster, -20, 0)
-	if got := plasmaClosest531920(caster, w.runtime()); got != boundary {
+	if got := selectPlasmaTarget_531731(caster, w.runtime()); got != boundary {
 		t.Fatal("equal distance replaced first target", got, tie)
 	}
 	nan := w.unit("unordered", object.ClassMonster, float32(math.NaN()), 0)
-	if got := plasmaClosest531920(caster, w.runtime()); got != nan {
+	if got := selectPlasmaTarget_531731(caster, w.runtime()); got != nan {
 		t.Fatal("FCOM unordered branch not preserved")
 	}
 }

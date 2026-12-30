@@ -20,7 +20,7 @@ func drainManaTestObelisk52E210(pos types.Pointf, mana int32) (*Object, *Obelisk
 	return &Object{ObjClass: object.ClassImmobile, ObjSubClass: object.SubClass(object.OtherVisibleObelisk), WorldPosition: pos, UpdateData: unsafe.Pointer(update)}, update
 }
 
-func TestSpellDrainManaClosest52E610WeightedAndBlocked(t *testing.T) {
+func TestSelectDrainManaTarget52E610WeightedAndBlocked(t *testing.T) {
 	caster, _ := drainManaTestPlayer52E210(types.Ptf(0, 0), 2, 10)
 	obelisk, _ := drainManaTestObelisk52E210(types.Ptf(4, 0), 5)
 	player, _ := drainManaTestPlayer52E210(types.Ptf(5, 0), 6, 10)
@@ -45,11 +45,11 @@ func TestSpellDrainManaClosest52E610WeightedAndBlocked(t *testing.T) {
 			return !blocked || to != player.WorldPosition
 		},
 	}
-	if got := spellDrainManaClosest52E610(caster.WorldPosition, caster, rt); got != player {
+	if got := selectDrainManaTarget_52E610(&caster.WorldPosition, caster, rt); got != player {
 		t.Fatalf("weighted target = %p, want player %p", got, player)
 	}
 	blocked = true
-	if got := spellDrainManaClosest52E610(caster.WorldPosition, caster, rt); got != obelisk {
+	if got := selectDrainManaTarget_52E610(&caster.WorldPosition, caster, rt); got != obelisk {
 		t.Fatalf("blocked target = %p, want obelisk %p", got, obelisk)
 	}
 }

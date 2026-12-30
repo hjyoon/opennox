@@ -403,7 +403,7 @@ func requestShutdown_446140() {
 
 func finishQuestShutdownSaves_4DCE30() {
 	if !questHostWasClosedBeforeSaving_751F3C {
-		serverSetOpen()
+		clearPublishedServerClosed_4169F0()
 	}
 	requestShutdown_446140()
 }
@@ -635,8 +635,8 @@ func (s *Server) beginSoloMapRestore() {
 
 // GAME.EXE 004DCDE2 advances through the live player list after each save.
 func beginQuestShutdownSaves_4DCD40() {
-	questHostWasClosedBeforeSaving_751F3C = gameIsClosed()
-	serverSetClosed()
+	questHostWasClosedBeforeSaving_751F3C = publishedServerClosed_416A00()
+	setPublishedServerClosed_4169E0()
 	questShutdownAfterSaveTransfers_751F38 = true
 	path := datapath.Save("_temp_.dat")
 	s := noxServer

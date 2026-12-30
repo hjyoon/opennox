@@ -231,7 +231,7 @@ func (s *Server) switchQuestIfRequested_4D6FD0() {
 	s.SwitchMap(mapFile)
 	s.setQuestMapName("")
 	s.nox_game_setQuestStage_4E3CD0(0)
-	serverSetOpen()
+	clearPublishedServerClosed_4169F0()
 }
 
 // setupQuestGame_4D6C70 resets the current roster, prepares each player,
@@ -342,8 +342,8 @@ func (s *Server) questStartDelay_4D6FC0() int {
 func (s *Server) startSoloQuestCountdown_4D7080() {
 	legacy.SetQuestStartOverlayActive_750424(1)
 	noxClient.showBlackScreen_44E0B0(true)
-	*memmap.PtrUint32(0x5D4594, legacy.QuestServerWasClosedOffset_75044C) = uint32(bool2int(gameIsClosed()))
-	serverSetClosed()
+	*memmap.PtrUint32(0x5D4594, legacy.QuestServerWasClosedOffset_75044C) = uint32(bool2int(publishedServerClosed_416A00()))
+	setPublishedServerClosed_4169E0()
 	noxServer.setQuestStartDelay_4D6FB0(30)
 }
 

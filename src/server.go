@@ -516,15 +516,15 @@ func getServerSettings() *server.Settings {
 	return legacy.PublishedServerSettings_416640()
 }
 
-func gameIsClosed() bool { // sub_416A00
+func publishedServerClosed_416A00() bool {
 	return getServerSettings().AccessFlags.Has(server.ServerClosed)
 }
 
-func serverSetClosed() { // sub_4169E0
+func setPublishedServerClosed_4169E0() {
 	getServerSettings().AccessFlags |= server.ServerClosed
 }
 
-func serverSetOpen() { // sub_4169F0
+func clearPublishedServerClosed_4169F0() {
 	getServerSettings().AccessFlags &^= server.ServerClosed
 }
 

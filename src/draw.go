@@ -234,10 +234,6 @@ func (c *Client) Nox_video_drawAnimatedImageOrCursorAt(ref *legacy.ImageRef, pos
 	}
 }
 
-const (
-	lightMinIntensity = 1.0
-)
-
 func (c *Client) SampleWorldLight_469920(p image.Point) []uint32 {
 	if noxflags.HasEngine(noxflags.EngineNoSoftLights) {
 		return c.tiles.lightsOutBuf

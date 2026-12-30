@@ -792,6 +792,8 @@ const (
 	lightMaxIntensity_5A9BE4  = 0x1f0000 // Radial: 005A9BF0.
 	lightDistanceScale_5A9BE8 = 961      // Radial: 005A9BF4.
 	lightBias_5A9BEC          = 0x40000  // Radial: 005A9BF8.
+
+	minimumDrawableLightIntensityOffset_5ACD58 = 0x5ACD58 - 0x587000
 )
 
 func (c *Client) applyDrawableLightOverrides_45A840(dr *client.Drawable) bool {
@@ -842,7 +844,7 @@ func (c *Client) addDrawableLight_469140(dr *client.Drawable) {
 		// GAME.EXE 004691ED stores this radius argument in binary32 toward zero.
 		radius = client.LightRadius(legacycrt.Float32TowardZero(float64(intensityFixed) / 0x10000))
 	}
-	if intensityFixed <= int32(lightMinIntensity*0x10000) {
+	if intensityFixed <= drawableLightCutoffFixed16_4691FA() {
 		return
 	}
 	gridOrigin := image.Pt(c.tiles.lightGridOriginX_85B7C8, c.tiles.lightGridOriginY_85B7CC)
@@ -852,6 +854,14 @@ func (c *Client) addDrawableLight_469140(dr *client.Drawable) {
 		return
 	}
 	c.accumulateDirectionalLight_469421(dr, gridOffset, radius, uint32(intensityFixed))
+}
+
+// drawableLightCutoffFixed16_4691FA reads the live minimum before converting
+// it to a signed 16.16 intensity. Keep the minimum of one for a raw value
+// outside that range, so a fractional intensity cannot reach the divisor.
+func drawableLightCutoffFixed16_4691FA() int32 {
+	minimum := memmap.Float32(0x587000, minimumDrawableLightIntensityOffset_5ACD58)
+	return max(legacycrt.TruncateSignedDWORD(minimum*0x10000), 0x10000)
 }
 
 // accumulateRadialLight_469265 shades grid cells inside the light's radius.

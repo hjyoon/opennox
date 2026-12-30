@@ -92846,6 +92846,20 @@
       "purpose": "Apply a visible drawable's light to the grid during the rectangle iteration at 0046912B."
     },
     {
+      "name": "drawableLightCutoffFixed16_4691FA",
+      "address": "0x004691FA",
+      "size": 23,
+      "sha256": "3e9d29af139b2c0356ef8289788f162cc199d9b006433b83b2c419d44de24bb3",
+      "purpose": "Reads the live minimum and truncates its scaled binary32 value to signed 16.16 intensity. PE32 file offset 0x0691FA."
+    },
+    {
+      "name": "testDrawableLightCutoff_469211",
+      "address": "0x00469211",
+      "size": 8,
+      "sha256": "afc5c78275d408b731efe28ff33b032296a52fbc382e61f3a4c3ff547bb3c9d5",
+      "purpose": "Skips the drawable when the signed intensity is at or below the converted minimum. PE32 file offset 0x069211."
+    },
+    {
       "name": "accumulateRadialLight_469265",
       "address": "0x00469265",
       "size": 444,
@@ -93111,6 +93125,20 @@
       "size": 38,
       "sha256": "6bfd9ef39e20c9b229d560681c1ea7d6ef54c4a2230a1fd09a623321cb8e3d5a",
       "purpose": "Stores the renderer's light intensity threshold, clamping it to at least one."
+    },
+    {
+      "name": "clampMinimumDrawableLightIntensity_484BB1",
+      "address": "0x00484BB1",
+      "size": 11,
+      "sha256": "97a9e41e653648fabd14d7eda86b569295ae111e717fc26bb91fe12e9196793d",
+      "purpose": "Stores binary32 one when the input is below the supported intensity floor. PE32 file offset 0x084BB1."
+    },
+    {
+      "name": "storeMinimumDrawableLightIntensity_484BBC",
+      "address": "0x00484BBC",
+      "size": 10,
+      "sha256": "ee3a4059bd541c0b497b54a203946790d70350352f371cbe5f3fbc955bf7815a",
+      "purpose": "Stores the supplied binary32 threshold in the live light configuration. PE32 file offset 0x084BBC."
     },
     {
       "name": "GetDrawableLightMinIntensity_484BD0",
@@ -119173,6 +119201,20 @@
       "size": 16,
       "sha256": "8e4ef987b7344639114534a9119bfb8bac66885610cc218a2e2865686230663f",
       "purpose": "The General tab has no refresh callback. Spells refreshes the spell list and Weapons and Armor share the object filter refresh callback. PE32 file offset 0x1B2F30."
+    },
+    {
+      "name": "minimumDrawableLightIntensity_5ACD58",
+      "address": "0x005ACD58",
+      "size": 4,
+      "sha256": "e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c",
+      "purpose": "Live minimum drawable intensity initialized to binary32 one. PE32 file offset 0x1ACD58."
+    },
+    {
+      "name": "drawableLightFixedScale_5839E0",
+      "address": "0x005839E0",
+      "size": 4,
+      "sha256": "c57897b6c9d44e8cb9a73227a9e206cdb59cc4c3fc5094fdb3815bbb6a885cf8",
+      "purpose": "Binary32 factor 65536 used to convert intensity to 16.16 units. PE32 file offset 0x1839E0."
     }
   ],
   "jump_continuations": [

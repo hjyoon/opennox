@@ -15,6 +15,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -175,6 +176,42 @@ func TestDrawableLightGridUsesSignedMapFields(t *testing.T) {
 			want.R = tc.nearRed
 			if got := cl.tiles.lightGrid_853BC0[13][15]; got != want {
 				t.Fatalf("light next to center = %+v, want %+v", got, want)
+			}
+		})
+	}
+}
+
+func TestDrawableLightReadsCurrentMinimum_4691FA(t *testing.T) {
+	minimum := memmap.PtrFloat32(0x587000, minimumDrawableLightIntensityOffset_5ACD58)
+	previous := *minimum
+	t.Cleanup(func() { *minimum = previous })
+	for _, tc := range []struct {
+		name      string
+		minimum   float32
+		intensity uint32
+		lit       bool
+	}{
+		{"exact minimum", 2.5, 0x28000, false},
+		{"one unit above minimum", 2.5, 0x28001, true},
+		{"fractional minimum truncates", 1.0000238418579102, 0x10002, true},
+		{"larger minimum rejects an earlier light", 31.25, 0x28001, false},
+		{"unrepresentable minimum retains the one-unit floor", 32768, 0x10000, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			*minimum = tc.minimum
+			var cl Client
+			drawable := &client.Drawable{
+				WorldPosition:         image.Pt(12*common.GridStep, 15*common.GridStep),
+				ObjClass:              object.ClassLight,
+				ObjFlags:              object.FlagActive | object.FlagEnabled,
+				LightRadius:           65,
+				LightIntensityFixed16: tc.intensity,
+				LightDirectionMode:    client.DrawableLightRadialMode,
+			}
+			drawable.SetLightColor(255, 0, 0)
+			cl.addDrawableLight_469140(drawable)
+			if lit := cl.tiles.lightGrid_853BC0[12][15].R != 0; lit != tc.lit {
+				t.Errorf("light with minimum %g and intensity %08x = %t, want %t", tc.minimum, tc.intensity, lit, tc.lit)
 			}
 		})
 	}

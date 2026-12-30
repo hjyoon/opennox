@@ -133,7 +133,7 @@ var noxMemmap = []struct {
 	{0x587000, 154952, 4, "nox_client_highResFloors_154952"},              // 0x5ACD48
 	{0x587000, 154956, 4, "nox_client_texturedFloors_154956"},             // 0x5ACD4C
 	{0x587000, 154960, 4, "nox_client_texturedFloors2_154960"},            // 0x5ACD50
-	{0x587000, 154968, 4, "dword_587000_154968"},                          // 0x5ACD58
+	{0x587000, 154968, 4, "minimumDrawableLightIntensity_5ACD58"},         // 0x5ACD58
 	{0x587000, 155144, 4, "dword_587000_155144"},                          // 0x5ACE08
 	{0x587000, 166704, 4, "nox_wol_servers_sorting_166704"},               // 0x5AFB30
 	{0x587000, 166840, 144, "nox_parseWindowFuncs"},                       // 0x5AFBB8

@@ -342,7 +342,7 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 		if direct {
 			result = dr.CallDraw(vp)
 		} else {
-			result = c.callDrawableDraw4B6B80(dr, vp)
+			result = c.dispatchDrawableDraw(dr, vp)
 		}
 		var tail *client.Drawable
 		if spawned {
@@ -392,7 +392,7 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 			if direct {
 				returned = tail.CallDraw(vp)
 			} else {
-				returned = c.callDrawableDraw4B6B80(tail, vp)
+				returned = c.dispatchDrawableDraw(tail, vp)
 			}
 			if returned != 1 || !bytes.Equal(beforeTail, registeredEffectBytes4B7540(tail)) {
 				t.Fatal("actual spawned tail draw mutated lifetime/native record")

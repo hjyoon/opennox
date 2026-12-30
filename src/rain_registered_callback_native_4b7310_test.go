@@ -268,7 +268,7 @@ func testRegisteredRainChild4B7310(t *testing.T, name string) {
 		if spawner {
 			for _, dr := range cl.Objs.AllDrawables() {
 				if dr != source {
-					c.callDrawableDraw4B6B80(dr, vp)
+					c.dispatchDrawableDraw(dr, vp)
 				}
 			}
 		}

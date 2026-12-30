@@ -316,7 +316,7 @@ func testRegisteredTriggerChild4BB9D0(t *testing.T, name string) {
 			if direct {
 				got = dr.CallDraw(vp)
 			} else {
-				got = c.callDrawableDraw4B6B80(dr, vp)
+				got = c.dispatchDrawableDraw(dr, vp)
 			}
 			if got != 1 {
 				t.Fatalf("real TriggerDraw return=%d direct=%t", got, direct)

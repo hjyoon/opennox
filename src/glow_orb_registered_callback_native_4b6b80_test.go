@@ -181,7 +181,7 @@ func testRegisteredGlowOrbChild4B6B80(t *testing.T, name string) {
 		if direct {
 			result = dr.CallDraw(vp)
 		} else {
-			result = c.callDrawableDraw4B6B80(dr, vp)
+			result = c.dispatchDrawableDraw(dr, vp)
 		}
 		wantResult, wantCount := 1, 1
 		if style == "fade-last" || moving && style == "arrival" {

@@ -205,7 +205,7 @@ func testRegisteredSimpleProjectileChild4B9D70(t *testing.T, name string) {
 		if direct {
 			result = dr.CallDraw(vp)
 		} else {
-			result = c.callDrawableDraw4B6B80(dr, vp)
+			result = c.dispatchDrawableDraw(dr, vp)
 		}
 		if result != 1 || cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr || cl.Objs.EvictableTail_6D3DCC != nil || cl.Objs.ExpiryHead_712940 != nil || !bytes.Equal(beforeDR, registeredEffectBytes4B7540(dr)) {
 			t.Fatal("draw callback mutated native drawable/lifetime/pool/list or return")

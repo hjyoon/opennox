@@ -312,7 +312,7 @@ func testRegisteredSummonChild4B7D00(t *testing.T, style string) {
 		if direct {
 			result = parent.CallDraw(vp)
 		} else {
-			result = c.callDrawableDraw4B6B80(parent, vp)
+			result = c.dispatchDrawableDraw(parent, vp)
 		}
 		got := observation{Returned: result, Count: cl.Objs.Count, ListLength: len(cl.Objs.AllDrawables()), Pixels: slices.Clone(pix.Pix), Alpha: d.Alpha(), Data: registeredEffectBytes4B7540(anim), Draw: registeredEffectBytes4B7540(d), OtherRNG: int(s.Rand.Other.Index())}
 		live := elapsed < uint32(lifetime)

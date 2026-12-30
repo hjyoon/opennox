@@ -112,7 +112,7 @@ func (c *Client) drawSummonEffect4B7D00(dr *client.Drawable, vp *noxrender.Viewp
 			c.r.Data().SetAlpha(alpha)
 		},
 		drawChild: func(child *client.Drawable) int {
-			return c.callDrawableDraw4B6B80(child, vp)
+			return c.dispatchDrawableDraw(child, vp)
 		},
 		pointSpark: c.spawnSummonBlueSparks_499610,
 		trig: func(i int) image.Point {

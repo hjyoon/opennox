@@ -336,7 +336,7 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 			if direct {
 				got.Returned = shield.CallDraw(vp)
 			} else {
-				got.Returned = c.callDrawableDraw4B6B80(shield, vp)
+				got.Returned = c.dispatchDrawableDraw(shield, vp)
 			}
 			removed := style == "missing-target" || style == "animation-end"
 			if removed {

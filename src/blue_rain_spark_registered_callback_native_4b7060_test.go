@@ -200,7 +200,7 @@ func testRegisteredBlueRainSparkChild4B7060(t *testing.T, name string) {
 		if direct {
 			result = source.CallDraw(vp)
 		} else {
-			result = c.callDrawableDraw4B6B80(source, vp)
+			result = c.dispatchDrawableDraw(source, vp)
 		}
 		wantResult, wantCount, steps := 1, 1, 0
 		if name == "expired" || name == "zero-life" || name == "pool-full" {
@@ -230,7 +230,7 @@ func testRegisteredBlueRainSparkChild4B7060(t *testing.T, name string) {
 		// Render the actual replacement through the existing native world route
 		// and snapshot again after its natural movement/altitude update.
 		if replacement {
-			if c.callDrawableDraw4B6B80(cl.Objs.DrawableHead_6D3DC0, vp) != 1 || cl.Objs.Count != 1 || s.Rand.Other.Index() != 22 {
+			if c.dispatchDrawableDraw(cl.Objs.DrawableHead_6D3DC0, vp) != 1 || cl.Objs.Count != 1 || s.Rand.Other.Index() != 22 {
 				t.Fatal("real emitted WhiteSpark did not render without extra RNG")
 			}
 		}

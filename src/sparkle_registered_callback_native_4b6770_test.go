@@ -208,7 +208,7 @@ func testRegisteredSparkleChild4B6770(t *testing.T, name string) {
 		if direct {
 			result = dr.CallDraw(vp)
 		} else {
-			result = c.callDrawableDraw4B6B80(dr, vp)
+			result = c.dispatchDrawableDraw(dr, vp)
 		}
 		wantResult, wantCount, steps := 1, 1, 2
 		if style == "expired" || style == "zero-life" || style == "negative-life" {

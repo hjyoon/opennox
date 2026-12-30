@@ -477,7 +477,7 @@ func (c *Client) drawPreWallSprites_475F10(viewport *noxrender.Viewport) {
 			continue
 		}
 		drawable.PreviouslyVisible = 1
-		c.callDrawableDraw4B6B80(drawable, viewport)
+		c.dispatchDrawableDraw(drawable, viewport)
 		c.drawVisibleSpriteEffects_474646(viewport, drawable)
 		c.finishQueuedSpriteDraw_474681(drawable)
 	}
@@ -492,7 +492,7 @@ func (c *Client) drawOverlaySprites_475FE0(viewport *noxrender.Viewport) {
 			continue
 		}
 		drawable.PreviouslyVisible = 1
-		c.callDrawableDraw4B6B80(drawable, viewport)
+		c.dispatchDrawableDraw(drawable, viewport)
 		if noxflags.HasEngine(noxflags.EngineShowExtents) {
 			nox_thing_debug_draw(viewport, drawable)
 		}
@@ -639,7 +639,7 @@ func (c *Client) canDrawDepthSortedSprite_475CC9(sprite *client.Drawable) bool {
 // updates the sight boundary, last visible frame, minimap, and health effects.
 func (c *Client) drawDepthSortedSprite_475D4C(vp *noxrender.Viewport, sprite *client.Drawable) {
 	c.drawCreatureBackEffects_4746C0(vp, sprite)
-	if c.callDrawableDraw4B6B80(sprite, vp) == 0 {
+	if c.dispatchDrawableDraw(sprite, vp) == 0 {
 		return
 	}
 	if noxflags.HasEngine(noxflags.EngineShowExtents) {

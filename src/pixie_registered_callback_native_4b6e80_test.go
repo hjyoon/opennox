@@ -219,7 +219,7 @@ func testRegisteredPixieChild4B6E80(t *testing.T, name string) {
 		if direct {
 			result = dr.CallDraw(vp)
 		} else {
-			result = c.callDrawableDraw4B6B80(dr, vp)
+			result = c.dispatchDrawableDraw(dr, vp)
 		}
 		if result != 1 || cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr || s.Rand.Other.Index() != seed+1 || dr.Elevation != uint16(wantZ) {
 			t.Fatalf("real altitude/return/lifetime/RNG differs: Z=%d result=%d count=%d Other=%d want=%d/1/1/%d", int16(dr.Elevation), result, cl.Objs.Count, s.Rand.Other.Index(), wantZ, seed+1)

@@ -237,7 +237,7 @@ func TestGhostAndGlyphVisibilityMatchesGAMEEXE(t *testing.T) {
 						t.Errorf("glyph alpha/tint = %d/%t, want %d/%t", state.Alpha, state.Colorize, want.Alpha, want.Colorize)
 					}
 				}
-				draw = func() int { return c.callDrawableDraw4B6B80(subject, viewport) }
+				draw = func() int { return c.dispatchDrawableDraw(subject, viewport) }
 			}
 			// OpenNox draws into a 16-bit RGB555 game backbuffer.
 			if tc.Depth != 16 {

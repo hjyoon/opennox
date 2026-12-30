@@ -274,7 +274,7 @@ func testRegisteredGlyphChild4B9C70(t *testing.T, style string) {
 		if direct {
 			returned = dr.CallDraw(vp)
 		} else {
-			returned = c.callDrawableDraw4B6B80(dr, vp)
+			returned = c.dispatchDrawableDraw(dr, vp)
 		}
 		got := observation{returned, registeredEffectBytes4B7540(d), registeredEffectBytes4B7540(dr),
 			slices.Clone(pix.Pix), cl.Objs.Count, uint32(s.Rand.Other.Index()), uint32(s.Rand.Logic.Index())}

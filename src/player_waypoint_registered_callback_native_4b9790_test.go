@@ -217,7 +217,7 @@ func testRegisteredWaypointChild4B9790(t *testing.T, name string) {
 			}
 		}
 		resetRender()
-		if got := c.callDrawableDraw4B6B80(dr, vp); got != 1 {
+		if got := c.dispatchDrawableDraw(dr, vp); got != 1 {
 			t.Fatalf("native world return=%d", got)
 		}
 		assertInputs("native-world")

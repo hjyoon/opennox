@@ -61507,11 +61507,11 @@
       "purpose": "Reset the shared archive and transfer counts, then initialize all 31 remote map-transfer records."
     },
     {
-      "name": "QueueMapTransfersForPlayers_5198B0",
+      "name": "AbortAllActiveMapTransfers_5198B0",
       "address": "0x005198B0",
       "size": 102,
       "sha256": "7cc9684c87ce5d136350ece69eefd64fea9135c53a720dab450296613095d14c",
-      "purpose": "Walks the player transfer slots, queues each selected slot, then clears its previous send state.",
+      "purpose": "Walks the 31 map-transfer slots, marks each active record inactive before sending the abort, and releases its private buffer and record.",
       "direct_call_site": "0x004D255F"
     },
     {
@@ -61545,7 +61545,7 @@
       "direct_call_site": "0x005199D0"
     },
     {
-      "name": "original_offer_shared_map_5199F0",
+      "name": "OfferMapArchiveBeforeFirstBlock_5199F0",
       "address": "0x005199F0",
       "size": 191,
       "sha256": "b160274a535189de65ce2a7df40bb242fceb27d6a3a7a02fd36feb7d8702c3b8",
@@ -61628,15 +61628,15 @@
       "address": "0x0051A100",
       "size": 48,
       "sha256": "7fabe0b998c238b565a7735991127ee862225d7704c9e9e17c28ff49c51a07ec",
-      "purpose": "Frees the cached map-transfer payload and clears its tracked size and state.",
+      "purpose": "Aborts any active map transfers and then frees the shared archive and clears its tracked size.",
       "direct_call_site": "0x004D2428"
     },
     {
-      "name": "HasCachedMapTransfer_51A130",
+      "name": "ActiveMapTransferCount_51A130",
       "address": "0x0051A130",
       "size": 6,
       "sha256": "80c20f0aaf6cd9880a09bf7faa55e895bb7a486d4c5bfbfed0b576288f8bd2e8",
-      "purpose": "Returns the flag indicating whether the current map payload is cached for transfer.",
+      "purpose": "Returns the full DWORD active map-transfer count at 0081B83C.",
       "direct_call_site": "0x004D2551"
     },
     {

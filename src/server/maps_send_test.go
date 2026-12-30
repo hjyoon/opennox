@@ -8,13 +8,69 @@ import (
 	"testing"
 	"time"
 
+	"github.com/opennox/libs/console"
 	netmapsend "github.com/opennox/libs/noxnet/mapsend"
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/platform"
+	"github.com/opennox/libs/strman"
 
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/cnxz"
 )
+
+type mapAbortObserver func()
+
+func (observe mapAbortObserver) Print(console.Color, string)          { observe() }
+func (observe mapAbortObserver) Printf(console.Color, string, ...any) { observe() }
+
+func TestMapSendAbortDeactivatesBeforeNotification5198B0(t *testing.T) {
+	world := New(nil, nil, strman.New())
+	t.Cleanup(world.Close)
+	sender := &world.MapSend
+	sender.compressedMap_81B834 = []byte{1, 2, 3}
+	slots := []ntype.PlayerInd{0, 30}
+	for _, slot := range slots {
+		sender.StartSendShared(slot)
+		sender.playerTransfers_81B260[slot].nextBlock = 7
+	}
+	notified := 0
+	world.Printer = mapAbortObserver(func() {
+		if notified >= len(slots) {
+			t.Fatal("unexpected map abort notification")
+		}
+		slot := slots[notified]
+		transfer := &sender.playerTransfers_81B260[slot]
+		notified++
+		if transfer.active || transfer.nextBlock != 7 || sender.Active() != len(slots)-notified {
+			t.Fatalf("slot %d at notification: active=%t, next block=%d, transfers=%d",
+				slot, transfer.active, transfer.nextBlock, sender.Active())
+		}
+	})
+	sender.AbortAll(1)
+	if notified != len(slots) {
+		t.Fatalf("notified %d slots, want %d", notified, len(slots))
+	}
+	for _, slot := range slots {
+		transfer := &sender.playerTransfers_81B260[slot]
+		if transfer.active || transfer.nextBlock != 1 || transfer.compressedMap != nil {
+			t.Fatalf("slot %d was not reset: %+v", slot, transfer)
+		}
+	}
+}
+
+func TestMapSendStartFailurePreservesOtherTransferCount519D20(t *testing.T) {
+	world := New(nil, mapAbortObserver(func() {}), strman.New())
+	t.Cleanup(world.Close)
+	world.CurrentMapFilename_409B30 = func() string { return "missing.map" }
+	sender := &world.MapSend
+	sender.compressedMap_81B834 = []byte{1}
+	sender.StartSendShared(0)
+	sender.SetMapFile(filepath.Join(t.TempDir(), "missing.map"))
+	sender.StartSendShared(30)
+	if !sender.playerTransfers_81B260[0].active || sender.playerTransfers_81B260[30].active || sender.Active() != 1 {
+		t.Fatalf("failed start changed a live transfer: active count %d", sender.Active())
+	}
+}
 
 func TestMapSendDataMatchesLoadedMap(t *testing.T) {
 	mapData := []byte("the current map")

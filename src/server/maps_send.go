@@ -52,7 +52,7 @@ type playerMapSend struct {
 	startedAtMillis uint64          // PE32 +0x28, recorded at 00519DC0.
 }
 
-// Active reports the number of live map transfers. GAME.EXE PE32 file offset 0x11A130.
+// Active returns the live transfer count at 0081B83C. GAME.EXE PE32 file offset 0x11A130.
 func (s *serverMapSend) Active() int {
 	return s.activeTransfers_81B83C
 }
@@ -118,8 +118,11 @@ func (s *serverMapSend) sendMapTransferAbort_519C80(transfer *playerMapSend, rea
 	if transfer == nil {
 		return
 	}
+	// GAME.EXE 005198C8 marks the slot inactive before invoking the sender.
+	wasActive := transfer.active
+	transfer.active = false
 	s.server.NetStr.ConnByPlayerInd(transfer.playerIndex).SendReliableMsg(&netmapsend.MsgMapSendAbort{Code: reason})
-	if transfer.active && s.activeTransfers_81B83C != 0 {
+	if wasActive && s.activeTransfers_81B83C != 0 {
 		s.activeTransfers_81B83C--
 	}
 	format := s.server.Strings().GetStringInFile("downloadaborted", "mapsend.c")
@@ -192,7 +195,8 @@ func mapSendStatistics_519B83(size uint32, startedMillis, nowMillis uint64) (ela
 	return elapsedSeconds, bytesPerSecond
 }
 
-// AbortAll terminates every active transfer. GAME.EXE PE32 file offset 0x1198B0.
+// AbortAll sends an abort for each active slot and then resets its record.
+// GAME.EXE PE32 file offset 0x1198B0.
 func (s *serverMapSend) AbortAll(reason byte) {
 	for slot := range s.playerTransfers_81B260 {
 		transfer := &s.playerTransfers_81B260[slot]

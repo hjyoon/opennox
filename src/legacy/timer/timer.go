@@ -32,34 +32,58 @@ func (timerGroup *TimerGroup) C() unsafe.Pointer {
 }
 
 func (t *Timer) Init(target int32) bool {
+	return t.Initialize_4862E0(target)
+}
+
+func (t *Timer) Initialize_4862E0(target int32) bool {
 	t.Flags = 0
 	t.LastUpdated = uint64(PlatformTicks())
-	t.SetParams(uint32(0x3E8), uint32(0x4000))
-	t.SetRaw(uint32(target))
-	return t.Update()
+	t.SetInterpolationParams_486380(0x3E8, 0, 0x4000)
+	t.SetRawTarget_486320(uint32(target))
+	return t.Advance_4863B0()
 }
 
 func (t *Timer) SetParams(maxTickDelta, interpolationRange uint32) {
-	t.MaxTickDelta = uint64(maxTickDelta)
-	t.DeltaPerTick = (uint32(interpolationRange) << 16) / maxTickDelta
+	t.SetInterpolationParams_486380(maxTickDelta, 0, interpolationRange)
+}
+
+func (t *Timer) SetInterpolationParams_486380(maxTickDeltaLow uint32, maxTickDeltaHigh int32, interpolationRange uint32) {
+	delta := (interpolationRange << 16) / maxTickDeltaLow
+	t.MaxTickDelta = uint64(maxTickDeltaLow) | uint64(uint32(maxTickDeltaHigh))<<32
+	t.DeltaPerTick = delta
 }
 
 func (t *Timer) SetRaw(target uint32) {
+	t.SetRawTarget_486320(target)
+}
+
+func (t *Timer) SetRawTarget_486320(target uint32) {
 	t.Flags |= 1
 	t.Target = target << 16
 }
 
 func (t *Timer) SetInterp(target uint32) {
-	t.Flags &= 0xFFFFFFFE
-	if t.Current == t.Target {
-		ticks := uint64(PlatformTicks())
-		t.LastUpdated = ticks
-	}
-	t.Target = target << 16
+	t.SetInterpolatedTarget_486350(target)
 }
 
-// Based on self's mode(raw or interp), it will update the value to be current tick
+func (t *Timer) SetInterpolatedTarget_486350(target uint32) uint32 {
+	previousTarget := t.Target
+	result := previousTarget
+	t.Flags &= 0xFFFFFFFE
+	if t.Current == previousTarget {
+		t.LastUpdated = PlatformTicks()
+		result = uint32(t.LastUpdated)
+	}
+	t.Target = target << 16
+	return result
+}
+
 func (t *Timer) Update() bool {
+	return t.Advance_4863B0()
+}
+
+// Advance_4863B0 applies the raw target or advances the interpolated value to the current tick.
+func (t *Timer) Advance_4863B0() bool {
 	diff := int32(t.Target) - int32(t.Current)
 	if diff == 0 {
 		return false
@@ -88,34 +112,51 @@ func (t *Timer) Update() bool {
 }
 
 func (t *TimerGroup) Init() {
-	t.Timers[0].Init(int32(0x4000))
-	t.Timers[1].Init(int32(100))
-	t.Timers[2].Init(int32(0x2000))
-	t.Timers[0].SetParams(uint32(0x3E8), uint32(0x4000))
-	t.Timers[1].SetParams(uint32(0x3E8), uint32(10))
-	t.Timers[2].SetParams(uint32(0x3E8), uint32(0x4000))
-	t.Timers[0].SetRaw(uint32(0x4000))
+	t.Initialize_4864A0()
+}
+
+func (t *TimerGroup) Initialize_4864A0() {
+	t.Timers[0].Initialize_4862E0(0x4000)
+	t.Timers[1].Initialize_4862E0(100)
+	t.Timers[2].Initialize_4862E0(0x2000)
+	t.Timers[1].SetInterpolationParams_486380(0x3E8, 0, 10)
+	t.Timers[0].SetInterpolationParams_486380(0x3E8, 0, 0x4000)
+	t.Timers[2].SetInterpolationParams_486380(0x3E8, 0, 0x4000)
+	t.Timers[0].SetRawTarget_486320(0x4000)
 }
 
 func (t *TimerGroup) Update() {
-	t.Timers[0].Update()
-	t.Timers[1].Update()
-	t.Timers[2].Update()
+	t.Advance_486520()
 }
 
-// Return true if any of self has been updated
+func (t *TimerGroup) Advance_486520() bool {
+	t.Timers[0].Advance_4863B0()
+	t.Timers[1].Advance_4863B0()
+	return t.Timers[2].Advance_4863B0()
+}
+
 func (t *TimerGroup) IsUpdated() bool {
+	return t.HasUpdates_486550()
+}
+
+func (t *TimerGroup) HasUpdates_486550() bool {
 	return t.Timers[0].Flags&2 != 0 || t.Timers[1].Flags&2 != 0 || t.Timers[2].Flags&2 != 0
 }
 
-// Mix applies the gain, playback-rate percentage, and pan from source as in GAME.EXE 00486570.
 func (t *TimerGroup) Mix(source *TimerGroup) {
-	t.Timers[0].SetRaw(((source.Timers[0].Current) >> 16) * ((t.Timers[0].Current) >> 16) / 0x4000)
-	t.Timers[0].Update()
-	t.Timers[1].SetRaw(((source.Timers[1].Current) >> 16) * ((t.Timers[1].Current) >> 16) / 100)
-	t.Timers[1].Update()
+	t.Mix_486570(source)
+}
+
+// Mix_486570 applies the source gain, playback-rate percentage, and pan in order.
+func (t *TimerGroup) Mix_486570(source *TimerGroup) {
+	t.Timers[0].SetRawTarget_486320(((source.Timers[0].Current) >> 16) * ((t.Timers[0].Current) >> 16) / 0x4000)
+	t.Timers[0].Advance_4863B0()
+	rateProduct := (source.Timers[1].Current >> 16) * (t.Timers[1].Current >> 16)
+	// 004865B1 divides the wrapped product as a signed DWORD.
+	t.Timers[1].SetRawTarget_486320(uint32(int32(rateProduct) / 100))
+	t.Timers[1].Advance_4863B0()
 	if source.Timers[2].Current>>16 == 0x2000 {
-		t.Timers[2].Update()
+		t.Timers[2].Advance_4863B0()
 		return
 	}
 	mixedPan := int32((t.Timers[2].Current >> 16) + (source.Timers[2].Current >> 16) - 0x2000)
@@ -126,16 +167,19 @@ func (t *TimerGroup) Mix(source *TimerGroup) {
 	} else {
 		mixedPan = 0
 	}
-	t.Timers[2].SetRaw(uint32(mixedPan))
-	t.Timers[2].Update()
+	t.Timers[2].SetRawTarget_486320(uint32(mixedPan))
+	t.Timers[2].Advance_4863B0()
 }
 
 func TimerGroupClearUpdated(self *TimerGroup) {
-	self.ClearUpdated()
+	self.ClearUpdates_486620()
 }
 
-// Remove clear bit of all timers in self
 func (t *TimerGroup) ClearUpdated() {
+	t.ClearUpdates_486620()
+}
+
+func (t *TimerGroup) ClearUpdates_486620() {
 	t.Timers[0].Flags &= 0xFFFFFFFD
 	t.Timers[2].Flags &= 0xFFFFFFFD
 	t.Timers[1].Flags &= 0xFFFFFFFD

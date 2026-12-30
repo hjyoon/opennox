@@ -18,6 +18,37 @@ import (
 	"unsafe"
 )
 
+func TestAudioTimerPublicResults486320Through486520(t *testing.T) {
+	previousTicks := timer.PlatformTicks
+	t.Cleanup(func() { timer.PlatformTicks = previousTicks })
+	timer.PlatformTicks = func() uint64 { return 0x130000417 }
+
+	state := timer.Timer{Current: 0x12340000, Target: 0x24680000}
+	if got := sub_486350(unsafe.Pointer(&state), 0x1357); got != 0x24680000 {
+		t.Errorf("interpolating target returned %#x", got)
+	}
+	state.Current = state.Target
+	if got := sub_486350(unsafe.Pointer(&state), 0x2468); got != 0x30000417 {
+		t.Errorf("settled target returned %#x", got)
+	}
+	if got := sub_486320(unsafe.Pointer(&state), 0x1234); got != unsafe.Pointer(&state) {
+		t.Error("raw target did not return the timer")
+	}
+	var group timer.TimerGroup
+	if got := sub_4864A0(unsafe.Pointer(&group)); got != unsafe.Pointer(&group) {
+		t.Error("initialization did not return the timer group")
+	}
+	group.Timers[0].SetRawTarget_486320(0x3333)
+	group.Timers[2].SetRawTarget_486320(0xffff)
+	if got := sub_486520(unsafe.Pointer(&group)); got != 1 {
+		t.Errorf("pan update returned %d", got)
+	}
+	group.Timers[0].SetRawTarget_486320(0x5555)
+	if got := sub_486520(unsafe.Pointer(&group)); got != 0 || group.Timers[0].Current != 0x55550000 {
+		t.Errorf("gain-only update returned %d with gain %#x", got, group.Timers[0].Current)
+	}
+}
+
 func TestAudioTimerInterpolationLimitWords486380(t *testing.T) {
 	for _, tc := range []struct {
 		high  int32

@@ -46,12 +46,12 @@ func sub_43E910(_ C.int) { setAudioFocusPaused(false) }
 
 //export sub_43F050
 func sub_43F050() C.int {
-	return C.int(audioDeviceNoop(nil))
+	return C.int(audioVoiceStatus_43F050(nil))
 }
 
 //export sub_43F0D0
 func sub_43F0D0() C.int {
-	return C.int(audioDeviceNoop(nil))
+	return C.int(restartAudioVoice_43F0D0(nil))
 }
 
 //export sub_43F030
@@ -170,61 +170,57 @@ func sub_43ECB0(voice unsafe.Pointer) C.int {
 
 //export sub_486620
 func sub_486620(group unsafe.Pointer) {
-	(*timer.TimerGroup)(group).ClearUpdated()
+	(*timer.TimerGroup)(group).ClearUpdates_486620()
 }
 
 //export sub_486570
 func sub_486570(destination, source unsafe.Pointer) {
-	(*timer.TimerGroup)(destination).Mix((*timer.TimerGroup)(source))
+	(*timer.TimerGroup)(destination).Mix_486570((*timer.TimerGroup)(source))
 }
 
 //export sub_486550
 func sub_486550(group unsafe.Pointer) C.int {
-	return C.int(bool2int((*timer.TimerGroup)(group).IsUpdated()))
+	return C.int(bool2int((*timer.TimerGroup)(group).HasUpdates_486550()))
 }
 
 //export sub_486520
 func sub_486520(group unsafe.Pointer) C.int {
-	(*timer.TimerGroup)(group).Update()
-	return 0
+	return C.int(bool2int((*timer.TimerGroup)(group).Advance_486520()))
 }
 
 //export sub_486320
 func sub_486320(record unsafe.Pointer, target C.int) unsafe.Pointer {
-	(*timer.Timer)(record).SetRaw(uint32(target))
-	return nil
+	(*timer.Timer)(record).SetRawTarget_486320(uint32(target))
+	return record
 }
 
 //export sub_486350
 func sub_486350(record unsafe.Pointer, target C.int) C.int {
-	(*timer.Timer)(record).SetInterp(uint32(target))
-	return 0
+	return C.int((*timer.Timer)(record).SetInterpolatedTarget_486350(uint32(target)))
 }
 
 //export sub_4863B0
 func sub_4863B0(record unsafe.Pointer) C.int {
-	return C.int(bool2int((*timer.Timer)(record).Update()))
+	return C.int(bool2int((*timer.Timer)(record).Advance_4863B0()))
 }
 
 //export sub_4864A0
 func sub_4864A0(group unsafe.Pointer) unsafe.Pointer {
-	(*timer.TimerGroup)(group).Init()
-	return nil
+	(*timer.TimerGroup)(group).Initialize_4864A0()
+	return group
 }
 
 // GAME.EXE 0048639F stores the high word of the tick limit at PE32 +0x14.
 //
 //export sub_486380
 func sub_486380(record unsafe.Pointer, maxTickDeltaLow uint32, maxTickDeltaHigh int32, interpolationRange uint32) C.int {
-	state := (*timer.Timer)(record)
-	state.SetParams(maxTickDeltaLow, interpolationRange)
-	state.MaxTickDelta |= uint64(uint32(maxTickDeltaHigh)) << 32
+	(*timer.Timer)(record).SetInterpolationParams_486380(maxTickDeltaLow, maxTickDeltaHigh, interpolationRange)
 	return C.int(maxTickDeltaHigh)
 }
 
 //export sub_4862E0
 func sub_4862E0(record unsafe.Pointer, initialTarget int32) C.int {
-	return C.int(bool2int((*timer.Timer)(record).Init(initialTarget)))
+	return C.int(bool2int((*timer.Timer)(record).Initialize_4862E0(initialTarget)))
 }
 
 //export sub_44D8F0

@@ -13,6 +13,38 @@ func platformTicks() uint64 {
 	return uint64(platform.Ticks() / time.Millisecond)
 }
 
+func TestMixOriginalSignedRateProduct_486570(t *testing.T) {
+	for _, tc := range []struct {
+		destination, source [3]uint32
+		want                [3]uint32
+	}{
+		{[3]uint32{0x4000, 100, 0x2000}, [3]uint32{0x2000, 85, 0x2000}, [3]uint32{0x20000000, 0x00550000, 0x20000000}},
+		{[3]uint32{0x4000, 0xffff, 0x3000}, [3]uint32{0x2000, 0xffff, 0x3fff}, [3]uint32{0x20000000, 0xfae20000, 0x40000000}},
+		{[3]uint32{0x2200, 0xc000, 0x0100}, [3]uint32{0x3000, 0xc000, 0}, [3]uint32{0x19800000, 0x47af0000, 0}},
+		{[3]uint32{0x1234, 0xa000, 0x2aaa}, [3]uint32{0x1000, 0xa001, 0x1555}, [3]uint32{0x048d0000, 0x01990000, 0x1fff0000}},
+	} {
+		var gainAndPan, source TimerGroup
+		for index, value := range tc.destination {
+			gainAndPan.Timers[index] = Timer{Flags: 1, Current: value << 16, Target: value << 16}
+			sourceValue := tc.source[index] << 16
+			source.Timers[index] = Timer{Flags: 1, Current: sourceValue, Target: sourceValue}
+		}
+		gainAndPan.Mix_486570(&source)
+		for index, want := range tc.want {
+			if got := gainAndPan.Timers[index].Current; got != want {
+				t.Errorf("mix %v with %v, timer %d = %#x, want %#x", tc.destination, tc.source, index, got, want)
+			}
+		}
+	}
+}
+
+func TestInterpolationParamsFaultBeforeStores_486380(t *testing.T) {
+	want := Timer{Flags: 2, Current: 0x12340000, Target: 0x24680000, DeltaPerTick: 7, MaxTickDelta: 0x900000008, LastUpdated: 0xb0000000a}
+	state := want
+	require.Panics(t, func() { state.SetInterpolationParams_486380(0, 4, 0x4000) })
+	require.Equal(t, want, state)
+}
+
 func TestUpdateOriginalSignedStep(t *testing.T) {
 	oldTicks := PlatformTicks
 	t.Cleanup(func() { PlatformTicks = oldTicks })

@@ -58,6 +58,9 @@ func Game2AudioLayout() []uintptr {
 	return v
 }
 func Game2AudioMix(out, voice, owner, fx, base, adaptive *timer.TimerGroup) {
+	var pin runtime.Pinner
+	pin.Pin(out) // The original initializer returns this pointer through C.
+	defer pin.Unpin()
 	C.ga_fixture_mix((*C.game2_audio_group)(unsafe.Pointer(out)), (*C.game2_audio_group)(unsafe.Pointer(voice)), (*C.game2_audio_group)(unsafe.Pointer(owner)), (*C.game2_audio_group)(unsafe.Pointer(fx)), (*C.game2_audio_group)(unsafe.Pointer(base)), (*C.game2_audio_group)(unsafe.Pointer(adaptive)))
 }
 func Game2AudioMixedParameters(group *timer.TimerGroup, rate uint32) [3]int32 {

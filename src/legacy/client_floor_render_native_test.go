@@ -11,6 +11,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -29,6 +30,59 @@ func TestFloorViewportProbeTruncatesLikeGAMEEXE_475A7B(t *testing.T) {
 		if got := floorProbePoint_475A7B(test.center); got != test.want {
 			t.Errorf("floor probe at %v = %v, want %v", test.center, got, test.want)
 		}
+	}
+}
+
+type floorViewportTestServer struct {
+	Server
+	world *server.Server
+}
+
+func (s floorViewportTestServer) S() *server.Server { return s.world }
+
+func TestFloorViewportProbeUsesViewWorld_475A67(t *testing.T) {
+	previousServer := GetServer
+	previouslyDisabled := noxflags.HasEngine(noxflags.EngineNoFloorRendering)
+	noxflags.UnsetEngine(noxflags.EngineNoFloorRendering)
+	t.Cleanup(func() {
+		GetServer = previousServer
+		if previouslyDisabled {
+			noxflags.SetEngine(noxflags.EngineNoFloorRendering)
+		} else {
+			noxflags.UnsetEngine(noxflags.EngineNoFloorRendering)
+		}
+	})
+
+	newWorld := func(tile int32) *server.Server {
+		world := new(server.Server)
+		world.Floor.Init()
+		t.Cleanup(world.Floor.Free)
+		world.Floor.Columns()[2][2].Lower.TileIndex = tile
+		return world
+	}
+	active, empty := newWorld(15), newWorld(255)
+	GetServer = func() Server { return floorViewportTestServer{world: active} }
+	viewport := &noxrender.Viewport{World: image.Rectangle{Max: image.Pt(113, 121)}}
+
+	if got := CanDrawFloorAtViewportCenter_475A67(viewport); got != 1 {
+		t.Errorf("legacy floor probe = %d, want 1 for an active tile", got)
+	}
+	if got := CanDrawFloorAtViewportCenterInWorld_475A67(viewport, empty); got != 0 {
+		t.Errorf("floor probe = %d, want 0 for tile index 255", got)
+	}
+	if got := CanDrawFloorAtViewportCenterInWorld_475A67(viewport, new(server.Server)); got != 0 {
+		t.Errorf("floor probe = %d, want 0 for an unloaded world", got)
+	}
+	GetServer = func() Server {
+		t.Fatal("explicit floor probe consulted the active map")
+		return nil
+	}
+	if got := CanDrawFloorAtViewportCenterInWorld_475A67(viewport, active); got != 1 {
+		t.Errorf("floor probe = %d, want 1 for the view's tile", got)
+	}
+	noxflags.SetEngine(noxflags.EngineNoFloorRendering)
+	if got := CanDrawFloorAtViewportCenter_475A67(viewport); got != 0 {
+		t.Errorf("floor probe = %d, want 0 when floor drawing is disabled", got)
 	}
 }
 

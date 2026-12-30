@@ -5,8 +5,12 @@ import (
 	"image"
 	"unsafe"
 
+	"github.com/opennox/libs/types"
+
 	"github.com/opennox/opennox/v1/client/noxrender"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -194,6 +198,33 @@ func floorVisibleCellBounds_482577(viewport *noxrender.Viewport, columns, rows, 
 
 func floorTileNeedsTextures_482634(tiles []server.TileDef, tileIndex int32) bool {
 	return uint(tileIndex) < uint(len(tiles)) && tiles[tileIndex].TextureFlags&1 != 0
+}
+
+func CanDrawFloorAtViewportCenter_475A67(viewport *noxrender.Viewport) int {
+	return CanDrawFloorAtViewportCenterInWorld_475A67(viewport, nil)
+}
+
+// CanDrawFloorAtViewportCenterInWorld_475A67 probes the map used by the view.
+// The legacy entry uses the active map when no world is supplied.
+func CanDrawFloorAtViewportCenterInWorld_475A67(viewport *noxrender.Viewport, world *server.Server) int {
+	if noxflags.HasEngine(noxflags.EngineNoFloorRendering) {
+		return 0
+	}
+	center := floorProbePoint_475A7B(viewport.World.Max)
+	if world == nil {
+		world = activeFloorWorld()
+	}
+	tileIndex := tileFromPointInWorld411160(&center, world)
+	return bool2int(tileIndex != 255 && tileIndex != -1)
+}
+
+// floorProbePoint_475A7B stores the signed camera coordinates using the
+// original startup x87 rounding mode before calling the floor tile lookup.
+func floorProbePoint_475A7B(center image.Point) types.Pointf {
+	return types.Ptf(
+		legacycrt.Float32TowardZero(float64(int32(center.X))),
+		legacycrt.Float32TowardZero(float64(int32(center.Y))),
+	)
 }
 
 // VisibleFloorRequiresTextures_482570 checks the active layers in cache order.

@@ -28561,6 +28561,34 @@
       "purpose": "Advances the stamp pass, calculates the viewport's screen-to-world offset and handles transitions between required and preferred floor textures before refreshing the terrain cache. PE32 file offset 0x081C20."
     },
     {
+      "name": "updateFloorTextureMode_481C49",
+      "address": "0x00481C49",
+      "size": 118,
+      "sha256": "3824db79ebc3f600b6d9aa988ff0dd5a18a275320d10fa869da850e7601732e3",
+      "purpose": "Selects forced or preferred floor drawing callbacks before checking the terrain cache. PE32 file offset 0x081C49."
+    },
+    {
+      "name": "forceTexturedFloorMode_481C64",
+      "address": "0x00481C64",
+      "size": 21,
+      "sha256": "7e4795601b9b7300e6b808b155b072980f23ae1ef7c8710870758222b92201b9",
+      "purpose": "Remembers the solid-floor preference and switches the current drawing callbacks to textured floors. PE32 file offset 0x081C64."
+    },
+    {
+      "name": "probeTemporaryFloorTextureMode_481C8A",
+      "address": "0x00481C8A",
+      "size": 31,
+      "sha256": "f31aade51fbb9a816a9b7e619e887484d5036af9b8a39ed966b0b8ac7e9b5a14",
+      "purpose": "Every 30 frames, checks whether the visible floor still requires the temporary textured mode. PE32 file offset 0x081C8A."
+    },
+    {
+      "name": "restorePreferredFloorTextureMode_481CA9",
+      "address": "0x00481CA9",
+      "size": 22,
+      "sha256": "5f44660057f577eb70fe6accf63155e83744769ea66302317ccb797dc77f7bda",
+      "purpose": "Clears the texture requirement and reinstalls the callbacks for the preferred floor mode. PE32 file offset 0x081CA9."
+    },
+    {
       "name": "redrawDirtyFloorBuffer_481CBF",
       "address": "0x00481CBF",
       "size": 33,
@@ -93041,6 +93069,13 @@
       "size": 61,
       "sha256": "c0d806a479322db958629ee5dab30fed1202fbfef51b09a94fb6e94fc428a787",
       "purpose": "Check the floor rendering engine flag and sample the camera center, suppressing the floor when the tile is absent or has index two hundred fifty-five."
+    },
+    {
+      "name": "checkFloorProbeResult_475A96",
+      "address": "0x00475A96",
+      "size": 14,
+      "sha256": "9865e106e4caa53dc089558cbaeb47bee5dbdc845d1d29364c1bfbfbd3d0505a",
+      "purpose": "Rejects the floor when the center lookup returns the missing tile sentinel or index 255. PE32 file offset 0x075A96."
     },
     {
       "name": "FloorProbePoint_475A7B",

@@ -269,7 +269,7 @@ func (c *Client) drawWorldScene_475810(viewport *noxrender.Viewport) {
 		return
 	}
 	c.updateVisibleLightGrid_468F80(viewport)
-	floorReady := legacy.CanDrawFloorAtViewportCenter_475A67(viewport) != 0
+	floorReady := legacy.CanDrawFloorAtViewportCenterInWorld_475A67(viewport, c.srv.Server) != 0
 	c.applyMotionDrawQuality_4765F0(viewport)
 	c.buildWorldDrawQueues_4754F0(viewport)
 	c.drawWorldFloor_475AB3(viewport, floorReady)
@@ -786,7 +786,21 @@ func (c *Client) prepareWorldViewport_475810(vp *noxrender.Viewport) {
 // before compositing the visible floor. GAME.EXE PE32 file offset 0x081C20.
 func (c *Client) drawFloor_481C20(viewport *noxrender.Viewport) {
 	legacy.AdvanceFloorStampPass_5ACD44()
-	worldOrigin := viewport.ToWorldPos(image.Pt(0, 0))
+	worldOrigin := viewport.ToWorldPos(image.Point{})
+	c.updateFloorTextureMode_481C49(viewport)
+	legacy.BeginFloorFrameInWorld(viewport, c.srv.Server, c.r.GetBag())
+	defer legacy.EndFloorFrame()
+	c.drawPreFloorSprites_4745F0(viewport)
+	if texturedFloors_5ACD4C {
+		c.drawTexturedFloor_482305(worldOrigin)
+	} else {
+		c.drawSolidFloor_4821A6(worldOrigin)
+	}
+}
+
+// updateFloorTextureMode_481C49 temporarily forces textures and rechecks that
+// requirement every 30 frames when textures are disabled in the preferences.
+func (c *Client) updateFloorTextureMode_481C49(viewport *noxrender.Viewport) {
 	if !texturedFloors_5ACD4C && legacy.FloorTexturesRequired_6F7A58() == 1 {
 		texturedFloorPreference_5ACD50 = false
 		texturedFloors_5ACD4C = true
@@ -796,14 +810,6 @@ func (c *Client) drawFloor_481C20(viewport *noxrender.Viewport) {
 		legacy.SetFloorTexturesRequired_6F7A58(0)
 		texturedFloors_5ACD4C = texturedFloorPreference_5ACD50
 		selectFloorDrawFunctions_481420()
-	}
-	legacy.BeginFloorFrameInWorld(viewport, c.srv.Server, c.r.GetBag())
-	defer legacy.EndFloorFrame()
-	c.drawPreFloorSprites_4745F0(viewport)
-	if texturedFloors_5ACD4C {
-		c.drawTexturedFloor_482305(worldOrigin)
-	} else {
-		c.drawSolidFloor_4821A6(worldOrigin)
 	}
 }
 

@@ -65,16 +65,16 @@ var (
 
 func init() {
 	RegisterObjectCreate("NoCreate", nil)
-	RegisterObjectCreateGo("PlayerCreate", unsafe.Pointer(&playerCreateToken_54CA40), playerCreate_54CA40)
+	RegisterObjectCreateGo("PlayerCreate", unsafe.Pointer(&playerCreateToken_54CA40), playerCreateNoOp_54CA40)
 
 	RegisterObjectInit("NoInit", nil, 0)
 	registerObjectInitRecord[RewardMarkerInitData]("RewardMarkerInit", nil)
 	registerObjectInitRecord[AnkhInitData]("AnkhInit", nil)
 
 	RegisterObjectUpdate("NoUpdate", nil, 0)
-	RegisterObjectUpdateGo("HomingProjectileUpdate", unsafe.Pointer(&homingProjectileUpdateToken_53AC00), homingProjectileUpdate_53AC00, 4)
-	RegisterObjectUpdateGo("SpikeBlockUpdate", unsafe.Pointer(&spikeBlockUpdateToken_54FCC0), spikeBlockUpdate_54FCC0, 2200)
-	RegisterObjectUpdateGo("TowerUpdate", unsafe.Pointer(&towerUpdateToken_54FCB0), towerUpdate_54FCB0, 8)
+	RegisterObjectUpdateGo("HomingProjectileUpdate", unsafe.Pointer(&homingProjectileUpdateToken_53AC00), homingProjectileUpdateNoOp_53AC00, 4)
+	RegisterObjectUpdateGo("SpikeBlockUpdate", unsafe.Pointer(&spikeBlockUpdateToken_54FCC0), spikeBlockUpdateNoOp_54FCC0, 2200)
+	RegisterObjectUpdateGo("TowerUpdate", unsafe.Pointer(&towerUpdateToken_54FCB0), towerUpdateNoOp_54FCB0, 8)
 	RegisterObjectUpdate("WeaponArmorUpdate", nil, unsafe.Sizeof(WeaponArmorUpdateData{}))
 	RegisterObjectUpdate("DamageRoundoffUpdate", nil, unsafe.Sizeof(WeaponArmorUpdateData{})) // used in demo instead of WeaponArmorUpdate
 
@@ -86,10 +86,10 @@ func init() {
 
 // These four GAME.EXE handlers consist of RET at their PE32 entry. Their
 // distinct callback identities still participate in type and object setup.
-func playerCreate_54CA40(*Object)           {}
-func homingProjectileUpdate_53AC00(*Object) {}
-func spikeBlockUpdate_54FCC0(*Object)       {}
-func towerUpdate_54FCB0(*Object)            {}
+func playerCreateNoOp_54CA40(*Object)           {}
+func homingProjectileUpdateNoOp_53AC00(*Object) {}
+func spikeBlockUpdateNoOp_54FCC0(*Object)       {}
+func towerUpdateNoOp_54FCB0(*Object)            {}
 
 type ObjectParseFunc func(objt *ObjectType, args []string) error
 

@@ -22476,7 +22476,7 @@
       "purpose": "Subtracts the signed X and Y offsets in the pixel record from the two cursor coordinates."
     },
     {
-      "name": "ReleaseCursorGraphicsHook_48C570",
+      "name": "CursorGraphicsCleanupNoOp_48C570",
       "address": "0x0048C570",
       "size": 1,
       "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
@@ -22946,7 +22946,7 @@
       "direct_call_site": "0x0044DD4D"
     },
     {
-      "name": "ReleaseLineDrawingHook_49E4A0",
+      "name": "LineDrawingCleanupNoOp_49E4A0",
       "address": "0x0049E4A0",
       "size": 1,
       "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
@@ -23053,7 +23053,7 @@
       "direct_call_site": "0x00444A1E"
     },
     {
-      "name": "ReleasePrimitiveClipHook_49F6C0",
+      "name": "PrimitiveClipCleanupNoOp_49F6C0",
       "address": "0x0049F6C0",
       "size": 1,
       "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
@@ -24650,7 +24650,7 @@
       "purpose": "Returns the image data pointer contained in the temporary particle sprite descriptor. Original callback argument at 004B0828."
     },
     {
-      "name": "ReleaseParticleSpriteDrawHook_4B0B80",
+      "name": "ParticleSpriteDrawCleanupNoOp_4B0B80",
       "address": "0x004B0B80",
       "size": 1,
       "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
@@ -73056,14 +73056,14 @@
       "purpose": "resolve the mover target and transient waypoint pointers from the fixed 36-byte PE32 update record, preserve the four-state mover machine and live waypoint reloads, and steer the mover with the original x87 arithmetic through the jump table ending at 0054F99F"
     },
     {
-      "name": "towerUpdate_54FCB0",
+      "name": "TowerUpdateNoOp_54FCB0",
       "address": "0x0054FCB0",
       "size": 1,
       "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
       "purpose": "The registered TowerUpdate callback immediately returns. PE32 file offset 0x14FCB0."
     },
     {
-      "name": "spikeBlockUpdate_54FCC0",
+      "name": "SpikeBlockUpdateNoOp_54FCC0",
       "address": "0x0054FCC0",
       "size": 1,
       "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
@@ -79618,7 +79618,7 @@
       "purpose": "Complete unchanged frame-copy body executes its actual global read/write during FightStart; read-only entry observation records ordering. No patched instructions or substituted frame-copy service."
     },
     {
-      "name": "homingProjectileUpdate_53AC00",
+      "name": "HomingProjectileUpdateNoOp_53AC00",
       "address": "0x0053AC00",
       "size": 1,
       "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
@@ -80404,7 +80404,7 @@
       "purpose": "Complete original MechGolem/Golem death raw C callback, independently executed before native engine changes: 164 inputs per PC53-tozero/nearest profile; all 691 instruction bytes, 22 original reentrant calls/profile, ten memory faults and two CPU divide errors/profile; complete image/heap/caller/nonvolatile/FPU guards. Only named world services replaced. Six complete outputs differ between FPU profiles. Alignment NOPs excluded."
     },
     {
-      "name": "playerCreate_54CA40",
+      "name": "PlayerCreateNoOp_54CA40",
       "address": "0x0054CA40",
       "size": 1,
       "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
@@ -81668,11 +81668,11 @@
       "direct_call_site": "0x0042C555"
     },
     {
-      "name": "InitializeVQASurfaceBase_5562C0",
+      "name": "ReturnVQASurfaceBasePointer_5562C0",
       "address": "0x005562C0",
       "size": 3,
       "sha256": "58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f",
-      "purpose": "Returns the surface base object supplied by the constructor.",
+      "purpose": "Returns the constructor's incoming surface base pointer from ECX without initializing any fields.",
       "direct_call_site": "0x0055651D"
     },
     {
@@ -98055,11 +98055,11 @@
       "purpose": "Duration create callback selected by original spell acceptance for SPELL_WALL."
     },
     {
-      "name": "updateWallSpell_500070",
+      "name": "WallDurationUpdateNoOp_500070",
       "address": "0x00500070",
       "size": 3,
       "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
-      "purpose": "Duration update callback selected by original spell acceptance for SPELL_WALL."
+      "purpose": "The Wall duration update callback returns zero without writing to the spell record. The duration processor treats zero as continuing the spell."
     },
     {
       "name": "cleanupWallSpell_500080",
@@ -98482,11 +98482,11 @@
       "purpose": "Duration create callback selected by original spell acceptance for SPELL_TURN_UNDEAD."
     },
     {
-      "name": "updateTurnUndeadSpell_531410",
+      "name": "TurnUndeadDurationUpdateNoOp_531410",
       "address": "0x00531410",
       "size": 3,
       "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
-      "purpose": "Duration update callback selected by original spell acceptance for SPELL_TURN_UNDEAD."
+      "purpose": "The Turn Undead duration update callback returns zero without writing to the spell record. The duration processor treats zero as continuing the spell."
     },
     {
       "name": "cleanupTurnUndeadSpell_531420",

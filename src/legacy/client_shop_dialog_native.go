@@ -32,20 +32,18 @@ func sub_478730(point *C.int) {
 
 //export sub_478A70
 func sub_478A70(pos *C.int2) C.int {
-	return C.int(drawShopInstructions(int32(pos.field_0), int32(pos.field_4), &shopDialogText.buy, "", true))
+	return C.int(drawShopBuyInstructions_478A70(int32(pos.field_0), int32(pos.field_4)))
 }
 
 //export sub_478B10
 func sub_478B10(pos *C.int2) *wchar2_t {
-	drawShopInstructions(int32(pos.field_0), int32(pos.field_4), &shopDialogText.sell, "SellInstructions", false)
-	return (*wchar2_t)(unsafe.Pointer(shopDialogText.sell))
+	return (*wchar2_t)(unsafe.Pointer(drawShopSellInstructions_478B10(int32(pos.field_0), int32(pos.field_4))))
 }
 
 //export sub_478BC0
 func sub_478BC0(pos *C.int) *wchar2_t {
 	point := (*ntype.Point32)(unsafe.Pointer(pos))
-	drawShopInstructions(point.X, point.Y, &shopDialogText.repair, "RepairInstructions", true)
-	return (*wchar2_t)(unsafe.Pointer(shopDialogText.repair))
+	return (*wchar2_t)(unsafe.Pointer(drawShopRepairInstructions_478BC0(point.X, point.Y)))
 }
 
 //export nox_xxx_cliStartShopDlg_478FD0

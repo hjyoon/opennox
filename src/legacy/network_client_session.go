@@ -34,10 +34,9 @@ func clientSessionPacketSize(op netmsg.Op) int {
 }
 
 func clientItemEnchantPacket(value byte) {
-	enchantment := memmap.PtrUint8(0x5D4594, inventoryItemEnchantmentsOffset_6D7C1C)
-	hadLight := *enchantment&ClientItemLightEnchantment != 0
-	*enchantment = value
-	if !hadLight || *enchantment&ClientItemLightEnchantment != 0 {
+	hadLight := ClientItemEnchantments_467430()&ClientItemLightEnchantment != 0
+	setClientItemEnchantmentFlags_467420(value)
+	if !hadLight || ClientItemEnchantments_467430()&ClientItemLightEnchantment != 0 {
 		return
 	}
 	player := AsDrawableP(*memmap.PtrPtr(0x852978, 8))

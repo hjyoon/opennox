@@ -12,7 +12,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
-	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 )
 
 //export sub_461F90
@@ -62,21 +62,19 @@ func sub_4625D0(win *C.nox_window, draw *C.nox_window_data) C.int {
 
 //export sub_4626C0
 func sub_4626C0(drawable *C.inventory_const_drawable_t) C.double {
-	return C.double(inventoryPreHitAmount(asDrawable((*nox_drawable)(unsafe.Pointer(drawable))), inventoryIdentifyAttackIDs[0]))
+	return C.double(inventoryLightningHitModifierAmount_4626C0(asDrawable((*nox_drawable)(unsafe.Pointer(drawable)))))
 }
 
 //export sub_462700
 func sub_462700(drawable *C.inventory_const_drawable_t) C.double {
-	return C.double(inventoryPreHitAmount(asDrawable((*nox_drawable)(unsafe.Pointer(drawable))), inventoryIdentifyAttackIDs[1]))
+	return C.double(inventoryFireHitModifierAmount_462700(asDrawable((*nox_drawable)(unsafe.Pointer(drawable)))))
 }
 
 //export sub_463370
 func sub_463370(win *C.nox_window, pos *C.nox_point, output *C.uint32_t) C.int {
 	x, y := meterWindowPosition(win)
-	out := unsafe.Slice(output, 2)
-	out[0] = C.uint32_t(pos.x) - C.uint32_t(x)
-	out[1] = C.uint32_t(pos.y) - C.uint32_t(y)
-	return C.int(out[1])
+	origin := ntype.Point32{X: int32(x), Y: int32(y)}
+	return C.int(inventoryPointerWindowCoordinates_463370(origin, (*ntype.Point32)(unsafe.Pointer(pos)), (*ntype.Point32)(unsafe.Pointer(output))))
 }
 
 //export sub_4633B0
@@ -87,6 +85,6 @@ func sub_4633B0(drawable *C.inventory_const_drawable_t, current, maximum *C.floa
 
 //export sub_463420
 func sub_463420(value C.int) C.int {
-	*memmap.PtrUint32(0x5D4594, 1050012) = uint32(value)
+	setInventoryQuestExtraLives_463420(uint32(value))
 	return value
 }

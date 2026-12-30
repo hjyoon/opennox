@@ -8,6 +8,7 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -119,18 +120,36 @@ func shopStockAt(row, col int) *shopStockCell {
 	return &shopInventoryRuntime[row+shopRows*col]
 }
 
-func findShopDrawable(code uint32) *client.Drawable {
-	if cell := activeShopStock(code); cell != nil {
+func findActiveShopItemDrawable_478080(code uint32) *client.Drawable {
+	if clientUIWords.shopActive_6E0914 == 0 {
+		return nil
+	}
+	if cell := findShopStockCellByNetCode_4780A0(code); cell != nil {
 		return cell.drawable
 	}
 	return nil
 }
 
-func activeShopStock(code uint32) *shopStockCell {
-	if clientUIWords.shopActive_6E0914 == 0 {
-		return nil
+func pointInShopStockGrid_479880(point *ntype.Point32) bool {
+	return inventoryPointInRect(point, 0x5D4594, shopStockBoundsOffset_6E0820)
+}
+
+func shopStockCellAtPoint(point *ntype.Point32) *shopStockCell {
+	column := (uint32(point.X) - memmap.Uint32(0x5D4594, shopStockBoundsOffset_6E0820)) / shopStockCellSize
+	row := (uint32(point.Y) - memmap.Uint32(0x5D4594, shopStockBoundsOffset_6E0820+4) + clientItemStorageNative.shopScroll) / shopStockCellSize
+	return shopStockAt(int(min(row, shopRows-1)), int(min(column, shopCols-1)))
+}
+
+func findShopItemDrawableAtPoint_4798A0(point *ntype.Point32) (item *client.Drawable, inside bool) {
+	if !pointInShopStockGrid_479880(point) {
+		return nil, false
 	}
-	return findShopStockCellByNetCode_4780A0(code)
+	cell := shopStockCellAtPoint(point)
+	if cell.count == 0 {
+		return nil, true
+	}
+	cell.drawable.NetCode32 = cell.netCodes[0]
+	return cell.drawable, true
 }
 
 func findShopStockCellByNetCode_4780A0(code uint32) *shopStockCell {

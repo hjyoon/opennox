@@ -12,6 +12,10 @@ import (
 	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 )
 
+func shopCell(row, col int) *shopInventoryCell {
+	return &shopInventory[row+shopRows*col]
+}
+
 func TestShopCellNativeLayout(t *testing.T) {
 	size, countOffset, codesOffset, priceOffset := cfixture.ShopCellNativeLayout()
 	if unsafe.Sizeof(uintptr(0)) == 4 {

@@ -31,6 +31,26 @@ func ClientItemEnchantments_467430() byte {
 	return memmap.Uint8(0x5D4594, inventoryItemEnchantmentsOffset_6D7C1C)
 }
 
+func setInventoryPlayerEnchantments_467410(flags uint32) {
+	*memmap.PtrUint32(0x5D4594, inventoryPlayerEnchantmentsOffset_6D7C20) = flags
+}
+
+func setClientItemEnchantmentFlags_467420(flags byte) {
+	*memmap.PtrUint8(0x5D4594, inventoryItemEnchantmentsOffset_6D7C1C) = flags
+}
+
+func setInventoryArmorFactorBits_467450(bits uint32) {
+	*memmap.PtrUint32(0x5D4594, inventoryArmorFactorOffset_6D7C28) = bits
+}
+
+func SetInventoryStatModifier_467470(index byte, value float32) {
+	*memmap.PtrFloat32(0x5D4594, InventoryStatModifiersOffset_6D7E50+4*uintptr(index)) = value
+}
+
+func setClientGoldAmount_467490(gold uint32) {
+	clientUIWords.localPlayerGold_6D7C2C = gold
+}
+
 func inventoryLocalizedString(id string) *uint16 {
 	return loadLocalizedString(id, inventoryStringSource_5A9108)
 }

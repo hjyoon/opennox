@@ -564,7 +564,7 @@ func playerInventoryWriteNative41AC30(cf *cryptfile.CryptFile, unit *server.Obje
 
 	gridCount := 0
 	if noxflags.HasGame(noxflags.GameModeCoop) {
-		gridCount = playerInventoryGridCount41AC30()
+		gridCount = countInventoryGridItems_41B3B0()
 	}
 	if count == gridCount && noxflags.HasGame(noxflags.GameModeCoop) {
 		for row := 0; row < 20; row++ {

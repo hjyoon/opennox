@@ -192,7 +192,7 @@ func handleShopStockPointer_478650(event int, packed uintptr) int {
 	switch event {
 	case 5:
 		point := tradePackedPoint(packed)
-		if clientUIWords.shopMode_6E0918 == ShopModeStock && guiGeometryPointInRect4281F0(&point, memmap.PtrT[[4]int32](0x5D4594, shopStockBoundsOffset_6E0820)) != 0 {
+		if clientUIWords.shopMode_6E0918 == ShopModeStock && pointInShopStockGrid_479880(&point) {
 			openShopBuyAmountDialog_478730(point)
 		}
 	case 19, 20:
@@ -220,19 +220,31 @@ func drawClientShop_478970(_ *gui.Window, _ *gui.WindowData) int {
 		drawShopStock_478C80()
 	case ShopModeSell:
 		render.DrawImageAt(shopImages.sellOverlay, at)
-		drawShopInstructions(x, y, &shopDialogText.sell, "SellInstructions", false)
+		drawShopSellInstructions_478B10(x, y)
 	case ShopModeGreeting:
 		render.DrawImageAt(shopImages.repairOverlay, at)
-		drawShopInstructions(x, y, &shopDialogText.buy, "", true)
+		drawShopBuyInstructions_478A70(x, y)
 	case ShopModeRepair:
 		render.DrawImageAt(shopImages.repairOverlay, at)
-		drawShopInstructions(x, y, &shopDialogText.repair, "RepairInstructions", true)
+		drawShopRepairInstructions_478BC0(x, y)
 	}
 	return 1
 }
 
-// The greeting, selling and repair instruction paths share the panel layout
-// at GAME.EXE PE32 file offsets 0x078A70, 0x078B10 and 0x078BC0.
+func drawShopBuyInstructions_478A70(x, y int32) int {
+	return drawShopInstructions(x, y, &shopDialogText.buy, "", true)
+}
+
+func drawShopSellInstructions_478B10(x, y int32) *uint16 {
+	drawShopInstructions(x, y, &shopDialogText.sell, "SellInstructions", false)
+	return shopDialogText.sell
+}
+
+func drawShopRepairInstructions_478BC0(x, y int32) *uint16 {
+	drawShopInstructions(x, y, &shopDialogText.repair, "RepairInstructions", true)
+	return shopDialogText.repair
+}
+
 func drawShopInstructions(x, y int32, text **uint16, key string, white bool) int {
 	inventory := legacyWindowChildByID(shopWindow, 3806)
 	origin, size := inventory.GlobalPos(), inventory.Size()

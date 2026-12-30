@@ -16,29 +16,21 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func clientInventoryPlayableCell(column, row C.int) *C.nox_inventory_cell_t {
-	if column < 0 || row < 0 || int(column) >= inventoryColumns || int(row) >= inventoryRows-1 {
-		return nil
-	}
-	return inventoryGridCell(int(row), int(column))
-}
-
 //export sub_4673F0
 func sub_4673F0(x, y C.int) C.int {
-	*memmap.PtrInt32(0x5D4594, 1062580) = int32(x)
-	*memmap.PtrInt32(0x5D4594, 1062584) = int32(y)
+	setInventoryPickupCell_4673F0(int32(x), int32(y))
 	return x
 }
 
 //export sub_467410
 func sub_467410(value C.int) C.int {
-	*memmap.PtrInt32(0x5D4594, inventoryPlayerEnchantmentsOffset_6D7C20) = int32(value)
+	setInventoryPlayerEnchantments_467410(uint32(value))
 	return value
 }
 
 //export sub_467420
 func sub_467420(value C.char) C.char {
-	*memmap.PtrUint8(0x5D4594, inventoryItemEnchantmentsOffset_6D7C1C) = byte(value)
+	setClientItemEnchantmentFlags_467420(byte(value))
 	return value
 }
 
@@ -55,20 +47,20 @@ func sub_467440(value C.int) C.int {
 
 //export sub_467450
 func sub_467450(value C.int) C.int {
-	*memmap.PtrInt32(0x5D4594, inventoryArmorFactorOffset_6D7C28) = int32(value)
+	setInventoryArmorFactorBits_467450(uint32(value))
 	return value
 }
 
 //export sub_467470
 func sub_467470(index C.int, value C.float) C.int {
-	index = C.int(byte(index))
-	*memmap.PtrFloat32(0x5D4594, InventoryStatModifiersOffset_6D7E50+4*uintptr(index)) = float32(value)
-	return index
+	stat := byte(index)
+	SetInventoryStatModifier_467470(stat, float32(value))
+	return C.int(stat)
 }
 
 //export sub_467490
 func sub_467490(value C.int) C.int {
-	clientUIWords.localPlayerGold_6D7C2C = uint32(value)
+	setClientGoldAmount_467490(uint32(value))
 	return value
 }
 
@@ -105,26 +97,17 @@ func sub_467700(code C.int) C.int { return C.int(countItemsInInventoryCodeStack_
 
 //export sub_467810
 func sub_467810(column, row C.int) C.int {
-	if cell := clientInventoryPlayableCell(column, row); cell != nil {
-		return C.int(cell.field_140)
-	}
-	return 0
+	return C.int(inventoryCellItemCount_467810(int(column), int(row)))
 }
 
 //export sub_467850
 func sub_467850(thingType C.int) C.int {
-	if cell := nox_xxx_cliInventoryFirstItemByTT_467520(thingType); cell != nil {
-		return C.int(cell.field_140)
-	}
-	return 0
+	return C.int(firstInventoryStackCount_467850(uint32(thingType)))
 }
 
 //export sub_467870
 func sub_467870(column, row C.int) *C.char {
-	if cell := clientInventoryPlayableCell(column, row); cell != nil {
-		return (*C.char)(unsafe.Pointer(&cell.field_4))
-	}
-	return nil
+	return (*C.char)(unsafe.Pointer(inventoryCellItemCodes_467870(int(column), int(row))))
 }
 
 //export sub_4678D0

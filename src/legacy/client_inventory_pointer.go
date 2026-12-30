@@ -97,8 +97,10 @@ func clientInventoryPress(local *ntype.Point32) int32 {
 			if inventoryStateBounds464B40(column, row) != 0 {
 				inventoryIdentifyItem_6D7E60 = inventoryTooltipDrawable(saveInventoryCell(int(row), int(column)))
 			}
-		} else if clientUIWords.shopActive_6E0914 != 0 && clientUIWords.shopMode_6E0918 == ShopModeStock && inventoryPointInRect(local, 0x5D4594, shopStockBoundsOffset_6E0820) {
-			inventoryIdentifyItem_6D7E60 = shopInventoryTooltipDrawable(local)
+		} else if clientUIWords.shopActive_6E0914 != 0 && clientUIWords.shopMode_6E0918 == ShopModeStock {
+			if item, inside := findShopItemDrawableAtPoint_4798A0(local); inside {
+				inventoryIdentifyItem_6D7E60 = item
+			}
 		}
 	case inventoryShopMode:
 		if inventoryPointInRect(local, 0x587000, inventoryStorageBoundsOffset_5A84A0) {
@@ -402,7 +404,15 @@ func inventoryImagePoint(point *ntype.Point32) image.Point {
 
 func inventoryLocalPoint(point ntype.Point32) ntype.Point32 {
 	pos := inventoryWindowOwner.panel.GlobalPos()
-	return ntype.Point32{X: point.X - int32(pos.X), Y: point.Y - int32(pos.Y)}
+	var local ntype.Point32
+	inventoryPointerWindowCoordinates_463370(ntype.Point32{X: int32(pos.X), Y: int32(pos.Y)}, &point, &local)
+	return local
+}
+
+func inventoryPointerWindowCoordinates_463370(origin ntype.Point32, point, local *ntype.Point32) int32 {
+	local.X = point.X - origin.X
+	local.Y = point.Y - origin.Y
+	return local.Y
 }
 
 func inventoryPanelContains(point *ntype.Point32) bool {
@@ -418,17 +428,6 @@ func inventoryTooltipDrawable(cell *inventoryCell) *client.Drawable {
 		return nil
 	}
 	cell.drawable.NetCode32 = cell.codes[0]
-	return cell.drawable
-}
-
-func shopInventoryTooltipDrawable(point *ntype.Point32) *client.Drawable {
-	column := (uint32(point.X) - memmap.Uint32(0x5D4594, shopStockBoundsOffset_6E0820)) / 50
-	row := (uint32(point.Y) - memmap.Uint32(0x5D4594, shopStockBoundsOffset_6E0820+4) + clientItemStorageNative.shopScroll) / 50
-	cell := shopStockAt(int(min(row, shopRows-1)), int(min(column, shopCols-1)))
-	if cell.count == 0 {
-		return nil
-	}
-	cell.drawable.NetCode32 = cell.netCodes[0]
 	return cell.drawable
 }
 

@@ -58,7 +58,7 @@ func clientInventoryReportPickup(op netmsg.Op, code uint32, data []byte) {
 
 func clientInventoryReportBook(rawCode uint16, entryID byte) {
 	code := uint32(rawCode & inventoryReportObjectCodeMask_578B30)
-	drawable := findShopDrawable(code)
+	drawable := findActiveShopItemDrawable_478080(code)
 	if drawable == nil {
 		drawable = findClientInventoryDrawable_4676D0(code)
 	}
@@ -124,9 +124,9 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 			guiBarStateNative(4, int32(word(3)), 0)
 		}
 	case netmsg.MSG_REPORT_ARMOR_VALUE:
-		*memmap.PtrUint32(0x5D4594, inventoryArmorFactorOffset_6D7C28) = binary.LittleEndian.Uint32(data[1:5])
+		setInventoryArmorFactorBits_467450(binary.LittleEndian.Uint32(data[1:5]))
 	case netmsg.MSG_REPORT_GOLD:
-		clientUIWords.localPlayerGold_6D7C2C = binary.LittleEndian.Uint32(data[1:5])
+		setClientGoldAmount_467490(binary.LittleEndian.Uint32(data[1:5]))
 	case netmsg.MSG_REPORT_PICKUP, netmsg.MSG_REPORT_MODIFIABLE_PICKUP:
 		clientInventoryReportPickup(op, objectCode, data)
 	case netmsg.MSG_REPORT_DROP:

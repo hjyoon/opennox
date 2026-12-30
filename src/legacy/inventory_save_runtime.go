@@ -33,7 +33,7 @@ func saveInventoryCell(row, column int) *inventoryCell {
 	return &inventoryGrid[row+inventoryRows*column]
 }
 
-func playerInventoryGridCount41AC30() int {
+func countInventoryGridItems_41B3B0() int {
 	var count int
 	for row := range inventoryBagRows {
 		for column := range inventoryColumns {
@@ -43,15 +43,33 @@ func playerInventoryGridCount41AC30() int {
 	return count
 }
 
-func playerInventoryGridCodes41AC30(column, row int) []uint32 {
+func inventoryPlayableCell(column, row int) *inventoryCell {
 	if column < 0 || column >= inventoryColumns || row < 0 || row >= inventoryBagRows {
 		return nil
 	}
-	cell := saveInventoryCell(row, column)
-	if cell.count == 0 {
+	return saveInventoryCell(row, column)
+}
+
+func inventoryCellItemCount_467810(column, row int) byte {
+	if cell := inventoryPlayableCell(column, row); cell != nil {
+		return cell.count
+	}
+	return 0
+}
+
+func inventoryCellItemCodes_467870(column, row int) *uint32 {
+	if cell := inventoryPlayableCell(column, row); cell != nil {
+		return &cell.codes[0]
+	}
+	return nil
+}
+
+func playerInventoryGridCodes41AC30(column, row int) []uint32 {
+	count := inventoryCellItemCount_467810(column, row)
+	if count == 0 {
 		return nil
 	}
-	return append([]uint32(nil), unsafe.Slice(&cell.codes[0], int(cell.count))...)
+	return append([]uint32(nil), unsafe.Slice(inventoryCellItemCodes_467870(column, row), int(count))...)
 }
 
 func savedAlternateWeaponCell() *inventoryCell {

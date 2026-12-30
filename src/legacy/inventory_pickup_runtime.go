@@ -149,7 +149,7 @@ func pickupInventoryItem(code, typeID uint32, attrs *itemAmountAttributes) bool 
 		}
 	}
 	if thing := GetClient().Cli().Things.TypeByInd(int(int32(typeID))); thing != nil && thing.ObjClass&0x01001000 != 0 {
-		setInventoryPickupPosition(int32(column), int32(row))
+		setInventoryPickupCell_4673F0(int32(column), int32(row))
 	}
 	return true
 }
@@ -184,7 +184,7 @@ func selectPickedUpWeaponAndShield(code, typeID uint32) {
 	}
 }
 
-func setInventoryPickupPosition(column, row int32) {
+func setInventoryPickupCell_4673F0(column, row int32) {
 	*memmap.PtrInt32(0x5D4594, 1062580) = column
 	*memmap.PtrInt32(0x5D4594, 1062584) = row
 }

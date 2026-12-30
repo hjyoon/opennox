@@ -30,6 +30,13 @@ func firstInventoryItem(typeID uint32) *inventoryCell {
 	return nil
 }
 
+func firstInventoryStackCount_467850(typeID uint32) byte {
+	if cell := firstInventoryItem(typeID); cell != nil {
+		return cell.count
+	}
+	return 0
+}
+
 func useInventoryPotion(typeID int32) {
 	if memmap.Int32(0x5D4594, InGameHUDHiddenOffset_6E0174) == 1 || checkPauseNative413A50() != 0 {
 		return

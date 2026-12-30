@@ -25,7 +25,7 @@ func sub_41C780(_ C.int) C.int {
 
 //export sub_41B3B0
 func sub_41B3B0() C.int {
-	return C.int(playerInventoryGridCount41AC30())
+	return C.int(countInventoryGridItems_41B3B0())
 }
 
 //export nox_xxx_netSavePlayer_41CE00

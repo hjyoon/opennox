@@ -18,36 +18,58 @@ const shopSource = `C:\NoxPost\src\client\Gui\GUIShop.c`
 var shopScrollLimit uint32
 
 var (
-	shopBuyAction = itemAmountAction{run: func(_ *ntype.Point32, item, thing, amount, _ uint32) {
-		switch amount {
-		case 0:
-		case 1:
-			acceptShopBuy(thing, uint16(item), 1)
-		default:
-			confirmBulkShopPurchase_4788F0(thing, int32(amount))
-		}
-	}}
-	shopCancelSellAction = itemAmountAction{run: func(*ntype.Point32, uint32, uint32, uint32, uint32) {
-		legacyWords.shopSellDialogActive_6E090C = 0
-	}}
-	shopSellAction = itemAmountAction{run: func(_ *ntype.Point32, item, thing, amount, _ uint32) {
-		legacyWords.shopSellDialogActive_6E090C = 0
-		switch amount {
-		case 0:
-		case 1:
-			sendShopItemPacket(24, uint16(item))
-		default:
-			sendShopItemPacket(25, uint16(thing), byte(amount))
-		}
-	}}
-	shopCancelRepairAction = itemAmountAction{run: func(*ntype.Point32, uint32, uint32, uint32, uint32) {
-		legacyWords.shopRepairDialogActive_6E0910 = 0
-	}}
-	shopRepairAction = itemAmountAction{run: func(_ *ntype.Point32, item, _, _, _ uint32) {
-		sendShopItemPacket(26, uint16(item))
-		legacyWords.shopRepairDialogActive_6E0910 = 0
-	}}
+	shopBuyAction          = itemAmountAction{run: acceptShopBuyAmount_478850}
+	shopCancelSellAction   = itemAmountAction{run: cancelShopSellAmount_479680}
+	shopSellAction         = itemAmountAction{run: acceptShopSellAmount_479690}
+	shopCancelRepairAction = itemAmountAction{run: cancelShopRepairAmount_479810}
+	shopRepairAction       = itemAmountAction{run: acceptShopRepairAmount_479820}
 )
+
+func acceptShopBuyAmount_478850(_ *ntype.Point32, item, thing, amount, _ uint32) {
+	switch amount {
+	case 0:
+	case 1:
+		acceptShopBuy_478880(thing, uint16(item), 1)
+	default:
+		confirmBulkShopPurchase_4788F0(thing, int32(amount))
+	}
+}
+
+func cancelShopSellAmount_479680(*ntype.Point32, uint32, uint32, uint32, uint32) {
+	legacyWords.shopSellDialogActive_6E090C = 0
+}
+
+func acceptShopSellAmount_479690(_ *ntype.Point32, item, thing, amount, _ uint32) {
+	legacyWords.shopSellDialogActive_6E090C = 0
+	switch amount {
+	case 0:
+	case 1:
+		confirmSingleShopSale_4796D0(uint16(item))
+	default:
+		confirmBulkShopSale_479700(uint16(thing), byte(amount))
+	}
+}
+
+func confirmSingleShopSale_4796D0(item uint16) int32 {
+	return sendShopItemPacket(24, item)
+}
+
+func confirmBulkShopSale_479700(thing uint16, amount byte) int32 {
+	return sendShopItemPacket(25, thing, amount)
+}
+
+func cancelShopRepairAmount_479810(*ntype.Point32, uint32, uint32, uint32, uint32) {
+	legacyWords.shopRepairDialogActive_6E0910 = 0
+}
+
+func acceptShopRepairAmount_479820(_ *ntype.Point32, item, _, _, _ uint32) {
+	confirmShopItemRepair_479840(uint16(item))
+	legacyWords.shopRepairDialogActive_6E0910 = 0
+}
+
+func confirmShopItemRepair_479840(item uint16) int32 {
+	return sendShopItemPacket(26, item)
+}
 
 func clientShopText(key string) *uint16 { return loadLocalizedString(key, shopSource) }
 
@@ -75,7 +97,7 @@ func sendShopItemPacket(command byte, item uint16, amount ...byte) int32 {
 	return int32(bool2int(GetServer().S().NetList.AddToMsgListCli(31, netlist.Kind0, packet[:n])))
 }
 
-func acceptShopBuy(thing uint32, item uint16, count int32) {
+func acceptShopBuy_478880(thing uint32, item uint16, count int32) {
 	if checkInventoryItemCapacity_467B00(thing, count) != 0 {
 		sendShopItemPacket(22, item)
 	} else {
@@ -97,9 +119,7 @@ func shopBuyTooHeavy() {
 }
 
 func openShopBuyAmountDialog_478730(point ntype.Point32) {
-	col := (uint32(point.X) - memmap.Uint32(0x5D4594, shopStockBoundsOffset_6E0820)) / 50
-	row := (uint32(point.Y) - memmap.Uint32(0x5D4594, shopStockBoundsOffset_6E0820+4) + clientItemStorageNative.shopScroll) / 50
-	cell := shopStockAt(int(min(row, shopRows-1)), int(min(col, shopCols-1)))
+	cell := shopStockCellAtPoint(&point)
 	if cell.count == 0 {
 		return
 	}

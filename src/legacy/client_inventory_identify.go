@@ -274,8 +274,8 @@ func appendIdentifyWeapon_462CD4(list inventoryIdentifyList, item *client.Drawab
 		list.spacer(inventoryDamageSpacerOffset_6D8088)
 		return
 	}
-	lightning := inventoryPreHitAmount(item, inventoryIdentifyAttackIDs[0])
-	fire := inventoryPreHitAmount(item, inventoryIdentifyAttackIDs[1])
+	lightning := inventoryLightningHitModifierAmount_4626C0(item)
+	fire := inventoryFireHitModifierAmount_462700(item)
 	scale := 1.0
 	modifier := (*server.ModifierEff)(inventoryDrawableItemData(item).EffectivenessModifier)
 	if modifier != nil && modifier.Attack.Callback == inventoryIdentifyAttackIDs[2] {
@@ -356,6 +356,14 @@ func appendIdentifyEnchantments_4630D9(list inventoryIdentifyList, item *client.
 	if first != nil || second != nil {
 		list.spacer(inventoryEnchantmentSpacerOffset_6D808C)
 	}
+}
+
+func inventoryLightningHitModifierAmount_4626C0(drawable *client.Drawable) float32 {
+	return inventoryPreHitAmount(drawable, inventoryIdentifyAttackIDs[0])
+}
+
+func inventoryFireHitModifierAmount_462700(drawable *client.Drawable) float32 {
+	return inventoryPreHitAmount(drawable, inventoryIdentifyAttackIDs[1])
 }
 
 func inventoryPreHitAmount(drawable *client.Drawable, effect unsafe.Pointer) float32 {

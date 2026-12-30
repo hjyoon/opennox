@@ -14,6 +14,10 @@ const (
 var inventoryImageHandles [25]noxrender.ImageHandle
 var inventoryExtraLives *ImageRef
 
+func setInventoryQuestExtraLives_463420(lives uint32) {
+	*memmap.PtrUint32(0x5D4594, 0x6D4B30-0x5D4594) = lives
+}
+
 func loadInventoryImages() *ImageRef {
 	names := [len(inventoryImageHandles)]string{
 		"InventoryBase", "InventoryIdentifyBase", "InventoryTray1", "InventoryTray2", "InventoryTray3",
@@ -55,11 +59,11 @@ func resetClientInventory_467980() int32 {
 	clear(inventoryStateNativeHeads()[:])
 	weaponAwaitingDequip_6D7BF0 = nil
 	legacyWords.pendingReturnWeaponCode_6D7BF4 = 0
-	*memmap.PtrUint8(0x5D4594, inventoryItemEnchantmentsOffset_6D7C1C) = 0
-	*memmap.PtrUint32(0x5D4594, inventoryPlayerEnchantmentsOffset_6D7C20) = 0
+	setClientItemEnchantmentFlags_467420(0)
+	setInventoryPlayerEnchantments_467410(0)
 	*memmap.PtrUint32(0x5D4594, InventoryExperienceOffset_6D7C24) = 0
-	*memmap.PtrUint32(0x5D4594, inventoryArmorFactorOffset_6D7C28) = 0
-	clientUIWords.localPlayerGold_6D7C2C = 0
+	setInventoryArmorFactorBits_467450(0)
+	setClientGoldAmount_467490(0)
 	refreshQuickPotionItems_472310()
 	return resetInventoryPane_467A1F()
 }

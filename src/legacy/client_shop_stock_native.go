@@ -12,6 +12,8 @@ import "C"
 
 import (
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/common/ntype"
 )
 
 type shopInventoryCell = C.nox_shop_inventory_cell_t
@@ -33,16 +35,9 @@ func nox_client_shop_inventory_storage() *C.nox_shop_inventory_t {
 
 func shopRoot() *nox_window { return (*nox_window)(shopWindow.C()) }
 
-func shopCell(row, col int) *shopInventoryCell {
-	return &shopInventory[row+shopRows*col]
-}
-
 //export sub_478080
 func sub_478080(code C.uint32_t) *nox_drawable {
-	if cell := activeShopStock(uint32(code)); cell != nil {
-		return (*shopInventoryCell)(unsafe.Pointer(cell)).drawable
-	}
-	return nil
+	return (*nox_drawable)(findActiveShopItemDrawable_478080(uint32(code)).C())
 }
 
 //export sub_4780A0
@@ -104,24 +99,11 @@ func sub_4795A0(mode C.int) { setShopMode_4795A0(int32(mode)) }
 
 //export sub_479880
 func sub_479880(point *C.uint32_t) C.bool {
-	return C.bool(nox_xxx_pointInRect_4281F0((*C.int2)(unsafe.Pointer(point)), (*C.int4)(g2ServerMem(1098380))) != 0)
-}
-
-func shopCellAt(point *C.int2) *shopInventoryCell {
-	col := (uint32(point.field_0) - *g2ServerWord(1098380)) / 50
-	row := (uint32(point.field_4) - *g2ServerWord(1098384) + uint32(clientItemStorage.shop_scroll)) / 50
-	return shopCell(int(min(row, shopRows-1)), int(min(col, shopCols-1)))
+	return C.bool(pointInShopStockGrid_479880((*ntype.Point32)(unsafe.Pointer(point))))
 }
 
 //export sub_4798A0
 func sub_4798A0(point *C.nox_shop_position_word_t) *nox_drawable {
-	if !sub_479880((*C.uint32_t)(unsafe.Pointer(point))) {
-		return nil
-	}
-	cell := shopCellAt((*C.int2)(unsafe.Pointer(point)))
-	if cell.count == 0 {
-		return nil
-	}
-	cell.drawable.field_32 = cell.net_codes[0]
-	return cell.drawable
+	item, _ := findShopItemDrawableAtPoint_4798A0((*ntype.Point32)(unsafe.Pointer(point)))
+	return (*nox_drawable)(item.C())
 }

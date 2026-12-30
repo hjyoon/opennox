@@ -97,7 +97,7 @@ func clientQuestPacket(data []byte) int {
 			player.QuestClientRank = player.QuestClientRank&^255 | uint32(data[2])
 		}
 		if uint32(code) == uint32(ClientPlayerNetCode()) {
-			*memmap.PtrUint32(0x5D4594, 1050012) = uint32(data[2])
+			setInventoryQuestExtraLives_463420(uint32(data[2]))
 		}
 	case 15:
 		if drawable := GetClient().Cli().Objs.ByNetCodeStatic(int(word(2))); drawable != nil {

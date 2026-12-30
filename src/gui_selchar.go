@@ -97,8 +97,9 @@ func finishCharacterSelectionSlideOut_4A50D0() int {
 	onSlideOutComplete := characterSelectionAnimation_7139F8.AfterSlideOutCallback
 	characterSelectionAnimation_7139F8.Free()
 	characterSelectionAnimation_7139F8 = nil
-	characterSelectionWindow_713A08.Destroy()
-	characterSelectionWindow_713A08 = nil
+	window := characterSelectionWindow_713A08
+	window.Destroy()
+	clearCharacterSelection(window)
 	if onSlideOutComplete != nil {
 		gui.CallAnimationProc(onSlideOutComplete)
 		return 1
@@ -107,6 +108,18 @@ func finishCharacterSelectionSlideOut_4A50D0() int {
 	noxClient.GUI.Draw()
 	finishPlayerSelection_4A5104()
 	return 1
+}
+
+func clearCharacterSelection(window *gui.Window) {
+	// Deferred destruction can finish after another picker has opened.
+	if window == nil || window != characterSelectionWindow_713A08 {
+		return
+	}
+	characterSelectionWindow_713A08 = nil
+	characterSelectionSaves_713A18 = nil
+	characterSelectionList_7139F4 = nil
+	characterSelectionDetailColumn_713A14 = nil
+	characterSelectionDescriptionColumn_713A0C = nil
 }
 
 // GAME.EXE 004A5104 and 004A6CC7 share this dispatch after the player pickers.
@@ -271,14 +284,14 @@ func populateCharacterSelectionSaves_4A5150() {
 	saveDirectory := datapath.Save()
 	if noxflags.HasGame(noxflags.GameModeCoop) {
 		saveLog.Printf("scanning path for coop saves: %q", saveDirectory)
-		characterSelectionSaves_713A18, _ = alloc.Make([]server.SaveGameInfo{}, maxSaveSlots)
+		characterSelectionSaves_713A18 = make([]server.SaveGameInfo, maxSaveSlots)
 		populateCampaignSaveSlots_46CE40(characterList, saveDetailColumn, descriptionColumn, characterSelectionSaves_713A18)
 		return
 	}
 	saveLog.Printf("scanning path for saves: %q", saveDirectory)
 	paths := legacy.SavedCharacterPaths()
 	if len(paths) != 0 {
-		characterSelectionSaves_713A18, _ = alloc.Make([]server.SaveGameInfo{}, len(paths))
+		characterSelectionSaves_713A18 = make([]server.SaveGameInfo, len(paths))
 	} else {
 		characterSelectionSaves_713A18 = nil
 	}
@@ -365,10 +378,16 @@ func saveMatchesSelectedMode_4A5690(sv *server.SaveGameInfo) int {
 // deleteSelectedSave_4A5C70 is the confirmation callback passed to the dialog
 // at GAME.EXE 004A58CC for a campaign slot or multiplayer character.
 func deleteSelectedSave_4A5C70() {
+	if characterSelectionWindow_713A08 == nil {
+		return
+	}
 	if noxflags.HasGame(noxflags.GameModeCoop) {
 		_ = deleteCoopSaveSlot_4DBE10(saveNamePendingDeletion_7139FC, true)
 	} else {
 		slotIndex := memmap.Uint32(0x5D4594, characterDeleteSlotOffset_713A10)
+		if uint64(slotIndex) >= uint64(len(characterSelectionSaves_713A18)) {
+			return
+		}
 		path := characterSelectionSaves_713A18[slotIndex].Path()
 		ifs.Remove(path)
 	}
@@ -603,9 +622,7 @@ func showCampaignSaveWindow_46D580() {
 func handleCharacterSelection_4A5710(window *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	switch event := event.(type) {
 	case gui.WindowDestroy:
-		if event.Targ.ID() == 500 {
-			characterSelectionSaves_713A18 = nil
-		}
+		clearCharacterSelection(event.Targ)
 		return nil
 	case *WindowControlMouseEnter:
 		clientPlaySoundSpecial(sound.SoundShellSelect, 100)

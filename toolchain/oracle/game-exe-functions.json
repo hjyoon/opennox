@@ -23955,6 +23955,20 @@
       "tail_jump_site": "0x004A5CF1"
     },
     {
+      "name": "AssignCampaignPickerSaveRecords_4A5206",
+      "address": "0x004A5206",
+      "size": 5,
+      "sha256": "cdae6bf3054cd6920f3ee7d79d27bf741c58512483f4e8b849cf1f1fa5998511",
+      "purpose": "Publishes the newly allocated fourteen campaign save records at 00713A18 without releasing the previous array."
+    },
+    {
+      "name": "AssignMultiplayerPickerSaveRecords_4A52C4",
+      "address": "0x004A52C4",
+      "size": 5,
+      "sha256": "cdae6bf3054cd6920f3ee7d79d27bf741c58512483f4e8b849cf1f1fa5998511",
+      "purpose": "Publishes the newly allocated character save records at 00713A18 after the counting pass without releasing the previous array."
+    },
+    {
       "name": "StartCharacterSaveFileSearch_4A52D1",
       "address": "0x004A52D1",
       "size": 2,
@@ -33548,21 +33562,28 @@
       "purpose": "the exact twelve NOP alignment bytes after the PE32 initial-spell selector"
     },
     {
-      "name": "nox_xxx_windowSelCharProc_4A5710",
+      "name": "handleCharacterSelection_4A5710",
       "address": "0x004A5710",
       "size": 1350,
       "sha256": "4e3a657b6e9eea943e7a2e7d8e8f91998d6c17401291c5bcb0c2d627de7f5ab4",
-      "purpose": "synchronize character/save columns and dispatch New, Load, Delete and scroll events; use the signed list selection, preserve save metadata and map/script-ID restoration, protect campaign AUTOSAVE deletion and retain original confirmation and animation order"
+      "purpose": "Synchronizes character and save columns and dispatches New, Load, Delete, scroll, and destroy events. Uses the signed list selection, restores the map and script ID, and protects campaign autosave deletion."
     },
     {
-      "name": "nox_xxx_windowSelCharProc_4A5710_alignment_4A5C56",
+      "name": "ReleaseCharacterPickerRecordsOnDestroy_4A5754",
+      "address": "0x004A5754",
+      "size": 52,
+      "sha256": "1059444dd1505ab810800835d7aeb4f53e6974050e9db0a3d1a65fa2eead3777",
+      "purpose": "Releases the array at 00713A18 only when the destroy event's first argument refers to window ID 500. The normal destroy dispatch at 0046C272 passes zero for this argument."
+    },
+    {
+      "name": "handleCharacterSelection_4A5710_alignment_4A5C56",
       "address": "0x004A5C56",
       "size": 2,
       "sha256": "a904529e1b089420ec3656cc6483691fb43d23dd29a47f2fb7602832df5f2489",
       "purpose": "the exact two-byte MOV EDI,EDI alignment between the character/save procedure and its five-entry dispatch table"
     },
     {
-      "name": "nox_xxx_windowSelCharProc_4A5710_padding_4A5C6C",
+      "name": "handleCharacterSelection_4A5710_padding_4A5C6C",
       "address": "0x004A5C6C",
       "size": 4,
       "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",

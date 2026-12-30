@@ -1764,6 +1764,9 @@ WIN32_CALLBACK_ARGUMENTS = {
 # Each key identifies the routine, call site and zero-based argument. After
 # the digest, a window can list its reviewed internal (source, target) edges.
 REVIEWED_CALLBACK_ARGUMENT_WINDOWS = {
+    # F4 saves both response pointers before looking up the dialog text.
+    (0x42D6B0, 0x42E342, 4): (0x42E303, 0x42E308, "d9aec12e7c4fb9b956bf0ab2527df6d0a53bc6457142632adf31eb43fea6b559"),
+    (0x42D6B0, 0x42E342, 5): (0x42E303, 0x42E303, "d9aec12e7c4fb9b956bf0ab2527df6d0a53bc6457142632adf31eb43fea6b559"),
     # The autosave confirmation prepares two localized strings after the callbacks.
     (0x445840, 0x445A5A, 4): (0x445A19, 0x445A1E, "4c1c78d2ac68d4ddf6a19a3f71519022220b7e7289406493f77d89af85b2ae01"),
     (0x445840, 0x445A5A, 5): (0x445A19, 0x445A19, "4c1c78d2ac68d4ddf6a19a3f71519022220b7e7289406493f77d89af85b2ae01"),

@@ -557,7 +557,7 @@ func handleCoopAutosaveControl_42E282(code player.CtrlCode) {
 	if !noxflags.HasGame(noxflags.GameModeCoop) {
 		return
 	}
-	if legacy.CanStartCoopSaveLoad_4DCCB0() == 0 {
+	if legacy.CanStartCoopSaveLoad_4DCCB0() != 1 {
 		clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
 		return
 	}
@@ -569,14 +569,17 @@ func handleCoopAutosaveControl_42E282(code player.CtrlCode) {
 	setCoopPaused_413A00(1)
 	message := strMan.GetStringInFile("GUIQuit.c:ReallyLoadMessage", "Ctrlevnt.c")
 	title := strMan.GetStringInFile("SelChar.c:LoadLabel", "Ctrlevnt.c")
-	NewDialogWindow(nil, title, message, gui.DialogYesButton|gui.DialogNoButton|gui.DialogCloseOnResponse, func() {
-		// 0042E600 resumes the current game before loading the autosave.
-		setCoopPaused_413A00(0)
-		clientLoadCoopGame(common.SaveAuto)
-	}, func() {
-		// 0042E620 resumes the current game when the user cancels.
-		setCoopPaused_413A00(0)
-	})
+	NewDialogWindow(nil, title, message, gui.DialogYesButton|gui.DialogNoButton|gui.DialogCloseOnResponse,
+		confirmCoopAutosaveLoad_42E600, cancelCoopAutosaveLoad_42E620)
+}
+
+func confirmCoopAutosaveLoad_42E600() {
+	setCoopPaused_413A00(0)
+	clientLoadCoopGame_4DB790(common.SaveAuto)
+}
+
+func cancelCoopAutosaveLoad_42E620() {
+	setCoopPaused_413A00(0)
 }
 
 func clientToggleRank() {

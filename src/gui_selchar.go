@@ -911,7 +911,7 @@ func loadSelectedCampaignSave_46CBD0() {
 		return
 	}
 	saveName := datapath.SaveNameFromPath(alloc.GoStringS(campaignSaveSlots_6D8588[i].PathBuf[:]))
-	if !clientLoadCoopGame(saveName) {
+	if !clientLoadCoopGame_4DB790(saveName) {
 		errorTitle := strMan.GetStringInFile("SaveErrorTitle", "GUISave.c")
 		NewDialogWindow(nil, errorTitle, errorTitle, gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
 	}

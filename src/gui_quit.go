@@ -121,7 +121,7 @@ func finishShutdown_446380() {
 
 func loadCoopAutosave_445B40() int {
 	setCoopPaused_413A00(0)
-	if clientLoadCoopGame(common.SaveAuto) {
+	if clientLoadCoopGame_4DB790(common.SaveAuto) {
 		return 1
 	}
 	str := strMan.GetStringInFile("GUISave.c:SaveErrorTitle", "guiquit.c")

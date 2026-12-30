@@ -51,7 +51,9 @@ var coopSave struct {
 	delayFrames  uint32         // GAME.EXE VA 0x751F68, written at PE32 file offset 0x0DB179.
 }
 
-func clientLoadCoopGame(name string) bool {
+// clientLoadCoopGame_4DB790 services audio around the load and records the
+// current frame after the attempt. GAME.EXE PE32 file offset 0x0DB790.
+func clientLoadCoopGame_4DB790(name string) bool {
 	legacy.SetCoopLoadPending_4DCC70(1)
 	noxflags.SetGame(noxflags.GameMapIOInProgress)
 	serviceAudioDuringBlockingWork_43F140(500)

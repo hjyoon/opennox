@@ -42507,14 +42507,14 @@
       "purpose": "Reports an active cooperative save request or a nonzero delay."
     },
     {
-      "name": "nox_xxx_game_4DCCB0",
+      "name": "CanStartCoopSaveLoad_4DCCB0",
       "address": "0x004DCCB0",
       "size": 125,
       "sha256": "d22d376859ce382645b29b9e1bb460b592bcf47cafcaf06dc77c786cd72a0ed9",
-      "purpose": "admit in-game Escape handling from solo mode by reading player 31's unit pointer, state flags, transition delays, and animation admission result"
+      "purpose": "Admits cooperative campaign save, load and Escape actions by testing the host player's unit, save and pause state, time since loading, HUD visibility, airborne flag, and action admission."
     },
     {
-      "name": "nox_xxx_game_4DCCB0_padding_4DCD2D",
+      "name": "canStartCoopSaveLoadPadding_4DCD2D",
       "address": "0x004DCD2D",
       "size": 3,
       "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",

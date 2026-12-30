@@ -63,11 +63,13 @@ func Nox_client_countPlayerFiles02_4DC630() int {
 		}
 	}
 }
+
+// CanStartCoopSaveLoad_4DCCB0 guards campaign saving, loading, and Escape.
 func CanStartCoopSaveLoad_4DCCB0() int {
 	if !noxflags.HasGame(noxflags.GameModeCoop) {
 		return 1
 	}
-	host := GetServer().S().Players.ByInd(31)
+	host := GetServer().S().Players.ByInd(server.HostPlayerIndex)
 	if host == nil || host.PlayerUnit == nil {
 		return 0
 	}

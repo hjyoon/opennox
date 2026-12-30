@@ -79,7 +79,7 @@ func TestNoxWorldAndWestwoodListInputMatchesOriginal438EF0(t *testing.T) {
 			list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListSetSelection, 0, 0))
 			if tc.Address == "00438ef0" {
 				st := &noxWorldNativeState{root: owner, list: list}
-				list.SetInputProc(st.listInput)
+				list.SetInputProc(st.handleGameListInput_438EF0)
 			} else {
 				list.SetInputProc(handleWestwoodLobbyListInput_447BF0)
 			}
@@ -112,14 +112,14 @@ func TestNoxWorldWheelScrollsAllColumns(t *testing.T) {
 	st.down = g.NewWindowRaw(master, gui.StatusEnabled, 90, 50, 10, 10, nil)
 	st.up.SetID(10043)
 	st.down.SetID(10044)
-	master.SetInputProc(st.listInput)
+	master.SetInputProc(st.handleGameListInput_438EF0)
 	st.bindGameListScrollbar(master)
 	for i := range st.columns {
 		draw := gui.WindowData{Window: root, Style: gui.StyleScrollListBox}
 		data := gui.ScrollListBoxData{Capacity: 10, LineHeight: 10}
 		col := gui.NewScrollListBoxRaw(g, master, gui.StatusEnabled, i*15, 0, 15, 60, &draw, &data)
 		col.SetID(uint(10038 + i))
-		col.SetInputProc(st.listInput)
+		col.SetInputProc(st.handleGameListInput_438EF0)
 		st.bindGameListScrollbar(col)
 		for range 10 {
 			gui.AddScrollListBoxLine(col, "row")

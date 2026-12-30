@@ -40,7 +40,7 @@ func wolFilterSelected(win *gui.Window) uint32 {
 	return win.DrawData().StateFlags >> 2 & 1
 }
 
-func HideWOLFilter() int32 {
+func HideWOLFilter_489870() int32 {
 	win := wolFilterWindow
 	if win == nil {
 		return -2
@@ -69,7 +69,7 @@ func HideWOLFilter() int32 {
 	return 0
 }
 
-func NewWOLFilter(parent *gui.Window, internet bool) *gui.Window {
+func NewWOLFilter_489B80(parent *gui.Window, internet bool) *gui.Window {
 	initialize := wolFilterEvent
 	if wolFilterProcC != nil {
 		initialize = gui.WrapFuncC(wolFilterProcC)
@@ -178,12 +178,12 @@ func handleWOLFilterEvent(event int, control *gui.Window) int {
 	return 0
 }
 
-func DestroyWOLFilter() int32 {
+func DestroyWOLFilter_489FB0() int32 {
 	win := wolFilterWindow
 	if win == nil {
 		return 0
 	}
-	HideWOLFilter()
+	HideWOLFilter_489870()
 	win.Capture(false)
 	ret := destroyClientWindow(win)
 	wolFilterWindow, wolFilterOptions = nil, nil

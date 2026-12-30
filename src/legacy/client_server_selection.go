@@ -254,6 +254,13 @@ func SelectedLobbyPort_43B320() int {
 	return int(memmap.Int32(0x5D4594, LobbySelectedPortOffset_69B3A0))
 }
 
+func SelectedLobbyServerMode_43B340() noxflags.GameFlag {
+	if record := selectedLegacyServer(); record != nil {
+		return record.Flags()
+	}
+	return 0
+}
+
 func int2ip(word uint32) netip.Addr {
 	var bytes [4]byte
 	binary.NativeEndian.PutUint32(bytes[:], word)

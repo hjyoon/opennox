@@ -48,10 +48,7 @@ func nox_client_getServerPort_43B320() C.int { return C.int(SelectedLobbyPort_43
 
 //export sub_43B340
 func sub_43B340() C.int {
-	if server := selectedLegacyServer(); server != nil {
-		return C.int(server.Flags())
-	}
-	return 0
+	return C.int(SelectedLobbyServerMode_43B340())
 }
 
 //export sub_43B460

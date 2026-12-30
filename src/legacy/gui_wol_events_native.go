@@ -37,9 +37,9 @@ func wolSelectWorldRegion(region int32) {
 	nox_client_refreshServerList_4378B0()
 	if noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
 		point := (*[2]C.uint)(unsafe.Pointer(sub_4A7EF0()))
-		sub_439D90(point[0]+216, point[1]+27)
+		chooseLobbyHostPosition_439D90(uint32(point[0]+216), uint32(point[1]+27))
 	} else {
-		sub_439D90(408, 239)
+		chooseLobbyHostPosition_439D90(408, 239)
 	}
 }
 
@@ -111,7 +111,7 @@ func wolJoinLegacySelected() {
 	if LobbyJoinPending_69B558() != 0 {
 		return
 	}
-	if noxflags.GameFlag(sub_43B340()).Has(noxflags.GameModeQuest) {
+	if SelectedLobbyServerMode_43B340().Has(noxflags.GameModeQuest) {
 		sub_4D6F80(1)
 		nox_xxx_cliShowHideTubes_470AA0(1)
 	}
@@ -163,7 +163,7 @@ func nox_xxx_windowMultiplayerSub_439E70(_ *C.nox_window, event C.uint, arg, val
 		case id >= 10047 && id <= 10051:
 			sub_4379C0()
 			nox_wol_servers_sortBtnHandler_4A0290(C.int(id))
-			sub_4A0390()
+			resortLobbyResults_4A0390()
 		default:
 			switch id {
 			case 4001:

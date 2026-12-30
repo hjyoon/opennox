@@ -23,7 +23,7 @@ func sub_439D00(raw *C.int, event C.int, key C.uint, action C.int) C.int {
 	switch event {
 	case 5:
 		if nox_xxx_wndGetID_46B0A0(win) == 10020 && LobbyHostSelectionActive_69B55C() == 1 {
-			sub_439D90(C.uint(uint16(key)), key>>16)
+			chooseLobbyHostPosition_439D90(uint32(uint16(key)), uint32(key>>16))
 			return 1
 		}
 	case 21:
@@ -43,15 +43,18 @@ func sub_439D00(raw *C.int, event C.int, key C.uint, action C.int) C.int {
 
 //export sub_439D90
 func sub_439D90(x, y C.uint) C.int {
-	result := sub_438DD0(x, y)
-	if result == 0 {
-		return result
+	return C.int(chooseLobbyHostPosition_439D90(uint32(x), uint32(y)))
+}
+
+func chooseLobbyHostPosition_439D90(x, y uint32) int32 {
+	if !lobbyMapPanelContainsPoint_438DD0(x, y) {
+		return 0
 	}
 	region := uintptr(lobbyRegionBoundsOffset_59C5E8 + 8*LobbySelectedRegion_59C574())
 	*memmap.PtrUint16(0x5D4594, lobbyHostMapXOffset_69B4D8) = uint16(x) + memmap.Uint16(0x587000, region) - 216
 	*memmap.PtrUint16(0x5D4594, lobbyHostMapYOffset_69B4DA) = uint16(y) + memmap.Uint16(0x587000, region+2) - 27
 	sub_43B460()
-	if sub_43BDB0()&2 != 0 {
+	if lobbyLaunchFlags_43BDB0()&2 != 0 {
 		nox_xxx_setQuest_4D6F60(1)
 	}
 	hasSave := false
@@ -61,14 +64,14 @@ func sub_439D90(x, y C.uint) C.int {
 		hasSave = nox_client_countPlayerFiles02_4DC630() != 0
 	}
 	if hasSave {
-		C.sub_4A7A70(1)
-		C.nox_game_showSelChar_4A4DB0()
-		return C.nox_client_setCursorType_477610(0)
+		SetCharacterSelectionExtraPop_4A7A70(1)
+		ShowCharacterSelection_4A4DB0()
+		return nox_client_setCursorType_477610(0)
 	}
-	C.sub_4A7A70(0)
-	C.nox_game_showSelClass_4A4840()
-	C.nox_client_setCursorType_477610(0)
-	return result
+	SetCharacterSelectionExtraPop_4A7A70(0)
+	showCharacterClass_4A4840()
+	nox_client_setCursorType_477610(0)
+	return 1
 }
 
 //export sub_43A920

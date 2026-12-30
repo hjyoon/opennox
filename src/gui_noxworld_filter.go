@@ -9,7 +9,7 @@ import (
 func (st *noxWorldNativeState) showGameList_4383A0() {
 	if st.filter != nil && !st.filter.GetFlags().IsHidden() {
 		st.filter.Hide()
-		legacy.HideWOLFilter()
+		legacy.HideWOLFilter_489870()
 	}
 	st.list.Show()
 	st.hideWorldMapViews()

@@ -18,6 +18,8 @@ type wolServerListNode struct {
 
 var wolServerList intrusiveListNode425760
 
+func lobbyServerListHead_4A0020() *intrusiveListNode425760 { return &wolServerList }
+
 // WOLServerSortMode_5AFB30 is shared by every browser opened in this process.
 func WOLServerSortMode_5AFB30() *uint32 {
 	return &legacyAddressableWords.wolServerSortMode_5AFB30
@@ -46,7 +48,7 @@ func ensureWOLServerList() {
 func ClearLobbyServerList_49FFA0(destroy int) { clearWOLServers(int32(destroy) != 0) }
 
 func clearWOLServers(destroy bool) {
-	head := &wolServerList
+	head := lobbyServerListHead_4A0020()
 	initialized := memmap.PtrUint32(0x5D4594, 1305808)
 	if *initialized == 0 {
 		intrusiveListClear425760(head)
@@ -112,8 +114,9 @@ func insertWOLServerNode(node *intrusiveListNode425760) int32 {
 	record := &(*wolServerListNode)(unsafe.Pointer(node)).record
 	mode := *WOLServerSortMode_5AFB30()
 	assignWOLSortKey(record, mode)
+	head := lobbyServerListHead_4A0020()
 	var index int32
-	for item := intrusiveListFirstSafe425890(&wolServerList); item != nil; item = intrusiveListNextSafe4258A0(item) {
+	for item := intrusiveListFirstSafe425890(head); item != nil; item = intrusiveListNextSafe4258A0(item) {
 		candidate := &(*wolServerListNode)(unsafe.Pointer(item)).record
 		if wolServerSortsBefore(record, candidate, mode) {
 			intrusiveListBefore4258E0(item, node)
@@ -121,7 +124,7 @@ func insertWOLServerNode(node *intrusiveListNode425760) int32 {
 		}
 		index++
 	}
-	intrusiveListBefore4258E0(&wolServerList, node)
+	intrusiveListBefore4258E0(head, node)
 	return index
 }
 
@@ -142,17 +145,52 @@ func addWOLServer(record *Nox_gui_server_ent_t) int32 {
 	return insertWOLServerNode(&node.link)
 }
 
+func resortLobbyResults_4A0390() {
+	head := lobbyServerListHead_4A0020()
+	var items []*intrusiveListNode425760
+	for item := intrusiveListFirstSafe425890(head); item != nil; {
+		next := intrusiveListNextSafe4258A0(item)
+		intrusiveListRemove425920(item)
+		items = append(items, item)
+		item = next
+	}
+	for _, item := range items {
+		insertWOLServerNode(item)
+	}
+	RefreshLobbyMapRows_4A0360()
+}
+
 func IsNewLobbyServerEndpoint_4A0410(address string, port int) bool {
 	if end := strings.IndexByte(address, 0); end >= 0 {
 		address = address[:end]
 	}
 	// GAME.EXE 004A0462 compares the complete port WORD without sign extension.
 	portWord := int(uint16(port))
-	for item := intrusiveListFirstSafe425890(&wolServerList); item != nil; item = intrusiveListNextSafe4258A0(item) {
+	for item := intrusiveListFirstSafe425890(lobbyServerListHead_4A0020()); item != nil; item = intrusiveListNextSafe4258A0(item) {
 		server := &(*wolServerListNode)(unsafe.Pointer(item)).record
 		if server.Addr() == address && server.Port() == portWord {
 			return false
 		}
 	}
 	return true
+}
+
+func findLobbyServerByResultID_4A0490(id uint32) *Nox_gui_server_ent_t {
+	for item := intrusiveListFirstSafe425890(lobbyServerListHead_4A0020()); item != nil; item = intrusiveListNextSafe4258A0(item) {
+		record := &(*wolServerListNode)(unsafe.Pointer(item)).record
+		if record.ResultIndex == id {
+			return record
+		}
+	}
+	return nil
+}
+
+func lobbyServerAtIndex_4A04C0(index int32) *Nox_gui_server_ent_t {
+	for item := intrusiveListFirstSafe425890(lobbyServerListHead_4A0020()); item != nil; item = intrusiveListNextSafe4258A0(item) {
+		if index == 0 {
+			return &(*wolServerListNode)(unsafe.Pointer(item)).record
+		}
+		index--
+	}
+	return nil
 }

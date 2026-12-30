@@ -18,7 +18,7 @@ func ResetLobbyJoinState_43A920() {
 func CloseLobbyBrowser_43A9D0() {
 	win := &wolWindowStorage
 	win.mapPanel.Capture(false)
-	DestroyWOLFilter()
+	DestroyWOLFilter_489FB0()
 	closeNearbyWOLServers_4A2890()
 	if popup := win.serverInfo; popup != nil && popup.Parent() == nil {
 		popup.StackPop()

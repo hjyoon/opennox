@@ -130,7 +130,7 @@ func TestWOLFilterWindowEditsOnlyItsBrowserProfile(t *testing.T) {
 		return root
 	}
 	parent := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
-	win := NewWOLFilter(parent, true)
+	win := NewWOLFilter_489B80(parent, true)
 	ping := win.ChildByID(10031)
 	if got := gui.EntryFieldValue(ping); got != "100" || wolFilterSelected(win.ChildByID(10026)) != 1 {
 		t.Fatalf("Internet filter dialog opened with ping %q and wrong selection or profile", got)
@@ -141,7 +141,7 @@ func TestWOLFilterWindowEditsOnlyItsBrowserProfile(t *testing.T) {
 	}
 	handleWOLFilterEvent(16391, win.ChildByID(10026))
 	gui.SetEntryFieldValue(ping, "180")
-	HideWOLFilter()
+	HideWOLFilter_489870()
 	internet.MaxLatency = 180
 	if mode, got := ServerBrowserFilter_48A020(1); mode != 2 || got != internet {
 		t.Fatalf("Internet profile = (%d, %+v), want (2, %+v)", mode, got, internet)
@@ -179,10 +179,10 @@ func testWOLFilterLatencyReadback(t *testing.T, parent *gui.Window) {
 			const otherLatency = 5678
 			StoreServerBrowserFilter_489FF0(tc.SetIndex, tc.Mode, WOLServerFilter{MaxLatency: tc.Initial})
 			StoreServerBrowserFilter_489FF0(1-tc.SetIndex, 2, WOLServerFilter{MaxLatency: otherLatency})
-			win := NewWOLFilter(parent, tc.SetIndex == 1)
+			win := NewWOLFilter_489B80(parent, tc.SetIndex == 1)
 			t.Cleanup(win.Destroy)
 			gui.SetEntryFieldValue(win.ChildByID(10031), tc.Text)
-			if status := HideWOLFilter(); status != 0 || !win.GetFlags().IsHidden() {
+			if status := HideWOLFilter_489870(); status != 0 || !win.GetFlags().IsHidden() {
 				t.Errorf("filter hide returned %d with hidden flag %t", status, win.GetFlags().IsHidden())
 			}
 			if mode, filter := ServerBrowserFilter_48A020(tc.SetIndex); mode != tc.Mode || filter.MaxLatency != tc.Stored {

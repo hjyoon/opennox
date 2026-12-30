@@ -63,7 +63,7 @@ func TestWOLNativeWheelReloadsSender438EF0(t *testing.T) {
 }
 
 func TestWOLServerListKeepsPackedRecordsAndNativeRows(t *testing.T) {
-	head := wolServerHead()
+	head := sub_4A0020()
 	initialized := memmap.PtrUint32(0x5D4594, 1305808)
 	sortMode := WOLServerSortMode_5AFB30()
 	savedHead, savedInit, savedSort := *head, *initialized, *sortMode
@@ -105,5 +105,22 @@ func TestWOLServerListKeepsPackedRecordsAndNativeRows(t *testing.T) {
 	}
 	if sub_4A0410(internCStr("127.0.0.1"), 18590) != 0 || sub_4A0410(internCStr("127.0.0.1"), 18591) != 1 {
 		t.Fatal("address/port lookup missed the inserted records")
+	}
+
+	secondEntry := sub_4A0490(2)
+	secondRow, freeSecondRow := alloc.NewHigh(nox_window{})
+	t.Cleanup(freeSecondRow)
+	nox_wol_server_row_set(secondEntry, secondRow)
+	listMode := LobbyListMode_59C570()
+	SetLobbyListMode_59C570(0)
+	t.Cleanup(func() { SetLobbyListMode_59C570(listMode) })
+	if got := sub_4A0390(); got != nil {
+		t.Fatalf("resort result = %p, want nil", got)
+	}
+	if sub_4A04C0(0) != entry || sub_4A04C0(1) != secondEntry {
+		t.Fatal("reinserting two equal sort keys inverts their relative order")
+	}
+	if nox_wol_server_row_get(entry) != row || nox_wol_server_row_get(secondEntry) != secondRow {
+		t.Fatal("resort replaced a row owner")
 	}
 }

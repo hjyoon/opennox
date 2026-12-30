@@ -46,7 +46,9 @@ func sub_438770() C.int { return C.int(bool2int(UpdateServerBrowserConnection_43
 func sub_438BD0() C.int { return C.int(showWOLConnectionError_438BD0()) }
 
 //export sub_43A810
-func sub_43A810() {
+func sub_43A810() { showLobbyMapPanel_43A810() }
+
+func showLobbyMapPanel_43A810() {
 	nox_window_set_hidden(wolWindows.mapPanel, 0)
 	nox_window_set_hidden(wolWindows.regionPanel, 1)
 	region := C.int(LobbySelectedRegion_59C574())

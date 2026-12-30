@@ -101,7 +101,7 @@ func TestNoxWorldWheelBroadcastMatchesOriginal438EF0(t *testing.T) {
 				sourceData.ScrollDownButton = nil
 			}
 			alternativeData = &gui.ScrollListBoxData{ScrollUpButton: arrows[10143].C(), ScrollDownButton: arrows[10144].C()}
-			source.SetInputProc(st.listInput)
+			source.SetInputProc(st.handleGameListInput_438EF0)
 			got := gui.EventRespInt(source.DispatchInputEvent(gui.AsWindowEvent(tc.Event, 0, 0)))
 			if got != tc.Response || !slices.Equal(calls, tc.Calls) {
 				t.Errorf("response %d and calls %v, want %d and %v", got, calls, tc.Response, tc.Calls)

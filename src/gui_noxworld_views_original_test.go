@@ -99,7 +99,7 @@ func TestNoxWorldViewControlsMatchOriginal439E70(t *testing.T) {
 			}
 			noxWorldNative = st
 			if tc.HaveFilter {
-				st.filter = legacy.NewWOLFilter(root, tc.Mode == 1)
+				st.filter = legacy.NewWOLFilter_489B80(root, tc.Mode == 1)
 			}
 			if tc.Initial.Selected {
 				st.selected = 2
@@ -163,7 +163,7 @@ func TestNoxWorldViewControlsMatchOriginal439E70(t *testing.T) {
 				})
 				t.Cleanup(func() {
 					ping.SetMessageProc(gui.EntryFieldProcPre)
-					legacy.DestroyWOLFilter()
+					legacy.DestroyWOLFilter_489FB0()
 				})
 			}
 			st.status.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {

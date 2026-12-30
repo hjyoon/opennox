@@ -196,7 +196,7 @@ func addWOLServerRow(record *Nox_gui_server_ent_t) {
 }
 
 func RefreshLobbyMapRows_4A0360() {
-	for item := intrusiveListFirstSafe425890(&wolServerList); item != nil; item = intrusiveListNextSafe4258A0(item) {
+	for item := intrusiveListFirstSafe425890(lobbyServerListHead_4A0020()); item != nil; item = intrusiveListNextSafe4258A0(item) {
 		addWOLServerRow(&(*wolServerListNode)(unsafe.Pointer(item)).record)
 	}
 }

@@ -10,6 +10,10 @@ import "github.com/opennox/opennox/v1/client/gui"
 
 //export sub_438E30
 func sub_438E30(win *C.nox_window, _ *C.nox_window_data) C.int {
+	return C.int(drawNoxWorldRegionWindow_438E30(win))
+}
+
+func drawNoxWorldRegionWindow_438E30(win *C.nox_window) int32 {
 	var ux, uy C.uint
 	nox_client_wndGetPosition_46AA60(win, &ux, &uy)
 	x, y := int32(ux), int32(uy)

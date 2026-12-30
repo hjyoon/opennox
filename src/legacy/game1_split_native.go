@@ -67,7 +67,7 @@ func nox_client_xxx_switchChatMap_43B510() { Nox_client_xxx_switchChatMap_43B510
 func sub_43B6D0() C.int { return C.int(LobbyJoinRequestPending_43B6D0()) }
 
 //export sub_43BDB0
-func sub_43BDB0() C.int { return C.int(memmap.Uint32(0x5D4594, 815092)) }
+func sub_43BDB0() C.int { return C.int(lobbyLaunchFlags_43BDB0()) }
 
 //export sub_43BC10
 func sub_43BC10(text *wchar2_t, limit C.uchar) *C.ushort {

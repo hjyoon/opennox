@@ -105,6 +105,8 @@ func nearbyWOLPopupPosition_4A2830(x, y int32) (int32, int32) {
 	return max(left, 216), max(top, 27)
 }
 
+func nearbyWOLServersOpen_4A28B0() bool { return nearbyWOLPopup_7139D8 != nil }
+
 func nearbyWOLServerAtIndex_4A28C0(index int32) *Nox_gui_server_ent_t {
 	if index < 0 || index >= int32(worldWordStorage.nearbyServerCount_7139DC) || int(index) >= len(nearbyWOLRecords_713848) {
 		return nil

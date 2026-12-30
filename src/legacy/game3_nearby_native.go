@@ -60,10 +60,7 @@ func sub_4A2890() C.int { return C.int(closeNearbyWOLServers_4A2890()) }
 
 //export sub_4A28B0
 func sub_4A28B0() C.int {
-	if nearbyWOLPopup_7139D8 != nil {
-		return 1
-	}
-	return 0
+	return C.int(bool2int(nearbyWOLServersOpen_4A28B0()))
 }
 
 //export sub_4A28C0

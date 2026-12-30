@@ -31,12 +31,6 @@ func wolServerNode(record unsafe.Pointer) *C.nox_gui_server_node_t {
 	return (*C.nox_gui_server_node_t)(unsafe.Add(record, -int(C.nox_wol_record_offset)))
 }
 
-func wolServerRecord(item *C.nox_list_item_t) *Nox_gui_server_ent_t {
-	return (*Nox_gui_server_ent_t)(unsafe.Add(unsafe.Pointer(item), C.nox_wol_record_offset))
-}
-
-func wolServerHead() *C.nox_list_item_t { return (*C.nox_list_item_t)(unsafe.Pointer(&wolServerList)) }
-
 //export nox_wol_server_row_get
 func nox_wol_server_row_get(record *C.nox_wol_const_server_t) *nox_window {
 	if record == nil {
@@ -56,10 +50,8 @@ func nox_wol_server_row_set(record *C.nox_gui_server_ent_t, row *nox_window) {
 func sub_49FFA0(destroy C.int) *C.nox_list_item_t { clearWOLServers(destroy != 0); return nil }
 
 //export sub_4A0020
-func sub_4A0020() *C.nox_list_item_t { return wolServerHead() }
-
-func insertWOLServer(node *C.nox_list_item_t) C.int {
-	return C.int(insertWOLServerNode((*intrusiveListNode425760)(unsafe.Pointer(node))))
+func sub_4A0020() *C.nox_list_item_t {
+	return (*C.nox_list_item_t)(unsafe.Pointer(lobbyServerListHead_4A0020()))
 }
 
 //export nox_wol_servers_addResult_4A0030
@@ -80,17 +72,8 @@ func sub_4A0360() *C.nox_list_item_t {
 
 //export sub_4A0390
 func sub_4A0390() *C.nox_list_item_t {
-	var items []*C.nox_list_item_t
-	for item := nox_common_list_getFirstSafe_425890(wolServerHead()); item != nil; {
-		next := nox_common_list_getNextSafe_4258A0(item)
-		nox_common_list_remove_425920(unsafe.Pointer(item))
-		items = append(items, item)
-		item = next
-	}
-	for _, item := range items {
-		insertWOLServer(item)
-	}
-	return sub_4A0360()
+	resortLobbyResults_4A0390()
+	return nil
 }
 
 //export sub_4A0410
@@ -100,21 +83,10 @@ func sub_4A0410(address *C.nox_cgo_const_char, port C.short) C.int {
 
 //export sub_4A0490
 func sub_4A0490(id C.int) *C.nox_gui_server_ent_t {
-	for item := nox_common_list_getFirstSafe_425890(wolServerHead()); item != nil; item = nox_common_list_getNextSafe_4258A0(item) {
-		if record := wolServerRecord(item); record.ResultIndex == uint32(id) {
-			return record.C()
-		}
-	}
-	return nil
+	return findLobbyServerByResultID_4A0490(uint32(id)).C()
 }
 
 //export sub_4A04C0
 func sub_4A04C0(index C.int) *C.nox_gui_server_ent_t {
-	for item := nox_common_list_getFirstSafe_425890(wolServerHead()); item != nil; item = nox_common_list_getNextSafe_4258A0(item) {
-		if index == 0 {
-			return wolServerRecord(item).C()
-		}
-		index--
-	}
-	return nil
+	return lobbyServerAtIndex_4A04C0(int32(index)).C()
 }

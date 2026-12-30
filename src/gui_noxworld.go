@@ -481,7 +481,7 @@ func newNoxWorldNativeState(win *gui.Window, online bool) *noxWorldNativeState {
 	st.bindGameListControls_437F09()
 	// The browser starts with an empty list and a shared zero-range slider.
 	st.slider.DispatchWindowMessage(gui.AsWindowEvent(gui.EventSliderSetRange, 0, 0))
-	st.list.SetInputProc(st.listInput)
+	st.list.SetInputProc(st.handleGameListInput_438EF0)
 	st.bindServerInfoScrollControls_437F9F()
 	st.join.DrawData().Window = win
 	// GAME.EXE sub_439370 detaches this popup before making it modal. As a
@@ -494,7 +494,7 @@ func newNoxWorldNativeState(win *gui.Window, online bool) *noxWorldNativeState {
 		st.dismissInfoOutside(noxClient.GetMousePos())
 		return 1
 	})
-	st.filter = legacy.NewWOLFilter(win, st.online)
+	st.filter = legacy.NewWOLFilter_489B80(win, st.online)
 
 	// The native controller opens directly in the original list-mode view.
 	st.info.Hide()
@@ -521,7 +521,7 @@ func (st *noxWorldNativeState) bindGameListScrollbar(list *gui.Window) {
 }
 
 func (st *noxWorldNativeState) bindGameListColumn_438480(column *gui.Window) {
-	column.SetInputProc(st.listInput)
+	column.SetInputProc(st.handleGameListInput_438EF0)
 	column.DrawData().Window = st.list
 	st.bindGameListScrollbar(column)
 }
@@ -627,7 +627,7 @@ func (st *noxWorldNativeState) scrollControlInputBlocked(code int) bool {
 	return (code == gui.EventControlHeld || code == gui.EventControlActivated || code == gui.EventSliderChanged) && st.inputBlocked()
 }
 
-func (st *noxWorldNativeState) listInput(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+func (st *noxWorldNativeState) handleGameListInput_438EF0(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	code := ev.EventCode()
 	if code != int(input.NOX_MOUSE_WHEEL_UP) && code != int(input.NOX_MOUSE_WHEEL_DOWN) {
 		return gui.ScrollListBoxInput_4A28E0(win, ev, false)
@@ -680,23 +680,16 @@ func (st *noxWorldNativeState) hideInfo() {
 
 func (st *noxWorldNativeState) dismissInfoOutside(mouse image.Point) {
 	info := st.info
-	if info == nil || info.GetFlags().IsHidden() || legacy.LobbyJoinPending_69B558() != 0 {
+	if !legacy.LobbyServerInfoPointerOutside(info, mouse) {
 		return
 	}
-	// GAME.EXE 438C80 expands the hit area by 32 pixels on each side.
-	margin := image.Pt(32, 32)
-	origin := info.GlobalPos()
-	lo := origin.Sub(margin)
-	hi := origin.Add(info.Size()).Add(margin)
-	if mouse.X < lo.X || mouse.X > hi.X || mouse.Y < lo.Y || mouse.Y > hi.Y {
-		info.Hide()
-		// GAME.EXE 00438D2A clears the selection while the hidden popup is still stacked.
-		st.list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListSetSelection, uintptr(^uint32(0)), 0))
-		st.selected = -1
-		noxWorldClearSelectedServer()
-		info.StackPop()
-		st.root.Focus()
-	}
+	info.Hide()
+	// GAME.EXE 00438D2A clears the selection while the hidden popup is still stacked.
+	st.list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListSetSelection, uintptr(^uint32(0)), 0))
+	st.selected = -1
+	noxWorldClearSelectedServer()
+	info.StackPop()
+	st.root.Focus()
 }
 
 func (st *noxWorldNativeState) selectGameListRow_4392B4(index uint32, mousePos func() image.Point) error {
@@ -1078,7 +1071,7 @@ func closeNoxWorldNativeState() {
 			noxClient.Nox_client_setCursorType(gui.CursorSelect)
 		}
 		if noxWorldNative.filter != nil {
-			legacy.DestroyWOLFilter()
+			legacy.DestroyWOLFilter_489FB0()
 		}
 		if noxWorldNative.info != nil {
 			noxWorldNative.info.Destroy()
@@ -1183,7 +1176,7 @@ func (st *noxWorldNativeState) beginNoxWorldJoin(srv discover.Server) error {
 	const modeMask = noxflags.GameModeMask | noxflags.GameModeCoop
 	noxflags.UnsetGame(noxflags.GameHost | modeMask)
 	// GAME.EXE 00439FD3 reads the selected record's Quest bit via 0043B340.
-	mode := noxWorldSelected.Flags() & modeMask
+	mode := legacy.SelectedLobbyServerMode_43B340() & modeMask
 	noxflags.SetGame(mode)
 	quest := mode.Has(noxflags.GameModeQuest)
 	if quest {

@@ -8067,3 +8067,9 @@ macOS 헤드리스 Fortress에서 거미·트롤·어친의 Fear 도주와 재�
 로컬 `GAME.EXE`에서 주문책 플래그, 슬롯 교환, 소환 우리 ID, HUD 기포 좌표와 미니맵 점 크기 24건을 실행했다. 슬롯이 겹치는 경우의 쓰기 순서와 툴팁에 전달되는 결과를 Go 회귀 시험으로 고정했다. [단축바 회귀](../../src/legacy/gui_quickbar_controls_test.go) · [원본 차이 Q534–Q536](../../docs/original-differences.md#L1915)
 
 Fortress에서 주문 단축키를 끌어 옮기고 지웠을 때 수정 전후 화면 4장과 슬롯 관측 12건이 일치했다. 함정 설정의 실제 마우스 드롭, 행 전환, 열기·닫기와 F11로 HUD를 숨기고 복원하는 시험을 통과했다. [슬롯 이동 시험](../../scripts/e2e/host-game-quickbar-drag-out-v2.yaml) · [함정 아이콘 시험](../../scripts/e2e/host-game-trap-quickbar-icons.yaml)
+
+## Nox World 지도·방 목록과 필터 진입점
+
+지도 영역과 정보 상자의 포인터 판정, 방 목록의 입력·재정렬·검색, 호스트 위치와 참가 모드, 필터 창에 원본 주소 16곳을 연결했다. 방 정보 상자는 C 호환 경로와 Pure Go가 같은 32px 범위를 사용한다. 기존 목록 노드와 창 참조는 재정렬 뒤에도 유지된다. 선택 레코드가 없는 경우의 기존 보호는 Q537에 기록했다. [지도 제어](../../src/legacy/wol_map_controls.go) · [네이티브 목록 회귀](../../src/legacy/gui_wol_server_list_native_test.go) · [원본 차이 Q537](../../docs/original-differences.md#L1918)
+
+로컬 `GAME.EXE`에서 지도 경계, 참가·실행 플래그, 주변 방 창 상태와 목록 조회 52건을 실행했다. 목록 선택과 휠의 입력 순서는 원본 실행 자료로 검증했고, 프로그램의 참가 경로는 실제 루프백 UDP로 검증했다. [목록 입력 원본 대조](../../src/gui_noxworld_wheel_original_test.go) · [루프백 참가 시험](../../src/gui_noxworld_join_native_test.go)

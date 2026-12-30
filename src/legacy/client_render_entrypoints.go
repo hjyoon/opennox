@@ -140,7 +140,7 @@ func UpdateCameraPolygonLightingAndAudioInWorld_421B80(world *server.Server) {
 			if previousPolygonID != polygon.Index {
 				player.SetAudioZone(polygon.AudioZone)
 				player.SetLocalPolygonID(polygon.Index)
-				front.R2().Data().SetLightColor(noxrender.RGB{
+				front.R2().Data().SetLightColor_434990(noxrender.RGB{
 					R: int(polygon.Color[0]), G: int(polygon.Color[1]), B: int(polygon.Color[2]),
 				})
 			}

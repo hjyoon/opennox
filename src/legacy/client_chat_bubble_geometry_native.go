@@ -38,6 +38,6 @@ func sub_48E5C0(ptr *C.uint32_t, x, y C.int) C.int {
 //export sub_48E6A0
 func sub_48E6A0(direction C.char, moving, earlier *C.uint32_t, x, y *C.int) C.uintptr_t {
 	gap := 2 * chatBubbleDefaultFontHeight()
-	return C.uintptr_t(chatBubbleCandidate(byte(direction), gap, (*chatBubble)(unsafe.Pointer(moving)),
+	return C.uintptr_t(chatBubbleCandidate_48E6A0(byte(direction), gap, (*chatBubble)(unsafe.Pointer(moving)),
 		(*chatBubble)(unsafe.Pointer(earlier)), (*int32)(x), (*int32)(y)))
 }

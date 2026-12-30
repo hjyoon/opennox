@@ -63,6 +63,16 @@ func (q *ClientSequenceQueue) find(sequence uint16) (before *list.Element, index
 	return before, index
 }
 
+func (q *ClientSequenceQueue) alreadyQueued_48D560(sequence uint16) bool {
+	match, _ := q.find(sequence)
+	return match != nil && match.Value.(clientSequencePacket).sequence == sequence
+}
+
+func clientSequenceQueueEnd_48D7B0() *int32 {
+	// GAME.EXE walks to the end of the queue without mutating it and returns nil.
+	return nil
+}
+
 func (q *ClientSequenceQueue) add(sequence uint16, data []byte) int {
 	expected := q.expected
 	if clientSequenceAlreadyPassed_48D4F0(expected, sequence) {

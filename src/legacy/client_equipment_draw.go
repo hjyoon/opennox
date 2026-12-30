@@ -131,6 +131,12 @@ func applyWeaponDrawableMaterials_4B95D0(drawable *client.Drawable) *server.Modi
 	return def
 }
 
+func applyDefaultWeaponMaterials_4B9650(thing int) *server.Modifier {
+	def := GetServer().S().Modif.WeaponDefinitionByType_413250(thing)
+	applyDrawableEquipmentMaterials(def, nil)
+	return def
+}
+
 func applyArmorDrawableMaterials_4B96F0(drawable *client.Drawable) *server.Modifier {
 	def := GetServer().S().Modif.ArmorDefinitionByType_413270(int(int32(drawable.TypeIDVal)))
 	applyDrawableEquipmentMaterials(def, drawable)

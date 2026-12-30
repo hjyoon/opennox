@@ -202,9 +202,9 @@ func showTradeOfferTooltip_4C1120(_ *gui.Window, _ *gui.WindowData, packedPositi
 	point := tradePackedPoint(packedPosition)
 	var slot *tradeOfferSlot
 	if tradePointInWindow(tradeChildWindow(tradeLocalItemsID), point) {
-		slot = tradeOfferAtPoint(false, point)
+		slot = tradeLocalOfferAtPoint_4C0910(point)
 	} else if tradePointInWindow(tradeChildWindow(tradeRemoteItemsID), point) {
-		slot = tradeOfferAtPoint(true, point)
+		slot = tradeRemoteOfferAtPoint_4C11E0(point)
 	}
 	if slot != nil && slot.displayDrawable != nil {
 		item := slot.displayDrawable

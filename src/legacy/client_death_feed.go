@@ -179,8 +179,7 @@ func deathFeedSourceIcon_4955E4(entry *deathFeedEntry) *noxrender.Image {
 		thing := GetClient().Cli().Things.TypeByInd(int(entry.sourceCode))
 		if thing != nil {
 			if thing.ObjClass.HasAny(object.ClassWeapon | object.ClassWand) {
-				def := GetServer().S().Modif.WeaponDefinitionByType_413250(int(int32(entry.sourceCode)))
-				applyDrawableEquipmentMaterials(def, nil)
+				applyDefaultWeaponMaterials_4B9650(int(int32(entry.sourceCode)))
 			}
 			icon = noxrender.ImageHandle(alloc.PointerFromNativeWord(uintptr(thing.PrettyImage)))
 		}

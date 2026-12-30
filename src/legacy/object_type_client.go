@@ -23,11 +23,7 @@ func nox_xxx_getTTByNameSpriteMB_44CFC0(name *C.nox_cgo_const_char) int32 {
 
 //export sub_44D330
 func sub_44D330(name *C.char) *nox_thing {
-	if name == nil {
-		return nil
-	}
-	id := GoString(name)
-	return (*C.nox_thing)(GetClient().Cli().Things.TypeByID(id).C())
+	return (*C.nox_thing)(lookupClientObjectTypeByName_44D330((*byte)(unsafe.Pointer(name))).C())
 }
 
 //export nox_get_thing_name

@@ -118,7 +118,16 @@ func setSummonCallbacks(win *gui.Window, callbackGroup int, event gui.WindowFunc
 	win.SetAllFuncs(event, draw, nil)
 	win.SetTooltip(tooltip)
 }
-func drawBlankSummonWindow(*gui.Window, *gui.WindowData) int { return 1 }
+func drawBlankSummonWindow_4C24A0(*gui.Window, *gui.WindowData) int { return 1 }
+
+func ignoreSummonControlRootInput_4C2BD0(*gui.Window, gui.WindowEvent) gui.WindowEventResp {
+	return nil
+}
+
+func consumeSummonControlInput_4C2BE0(*gui.Window, gui.WindowEvent) gui.WindowEventResp {
+	return gui.RawEventResp(1)
+}
+
 func summonButtonEvent(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	packed, _ := ev.EventArgsC()
 	return gui.RawEventResp(handleSummonOrderButton_4C24B0(ev.EventCode(), packed))
@@ -215,7 +224,7 @@ func Nox_xxx_guiSummonCreatureLoad_4C1D80() int {
 			summonWindowOwner.root, summonWindowOwner.grid = nil, nil
 		}
 	})
-	setSummonCallbacks(root, summonCageRootCallbacks, nil, drawBlankSummonWindow, nil)
+	setSummonCallbacks(root, summonCageRootCallbacks, ignoreSummonControlRootInput_4C2BD0, drawBlankSummonWindow_4C24A0, nil)
 	const gridPixels = summonGridSide * summonGridCellPixels
 	grid := newSummonWindow(root, gui.StatusEnabled|gui.StatusImage, 5, 38, gridPixels, gridPixels)
 	summonWindowOwner.grid = grid
@@ -226,7 +235,7 @@ func Nox_xxx_guiSummonCreatureLoad_4C1D80() int {
 	top.DrawData().SetBackgroundImage(Nox_xxx_gLoadImg("CreatureCageTop"))
 	top.DrawData().SetImagePoint(image.Pt(-5, -38))
 	cage := newSummonWindow(root, gui.StatusEnabled, 19, 0, 48, 39)
-	setSummonCallbacks(cage, summonCageFrameCallbacks, func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(1) }, drawBlankSummonWindow, nil)
+	setSummonCallbacks(cage, summonCageFrameCallbacks, consumeSummonControlInput_4C2BE0, drawBlankSummonWindow_4C24A0, nil)
 	images := [...]struct {
 		name string
 		slot uintptr

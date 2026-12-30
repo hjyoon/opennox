@@ -3699,7 +3699,7 @@ func (sc *e2eScenario) AssertPolygons(name string) {
 			player.SetLocalPolygonID(oldLocal)
 			player.SetCurrentPolygonID(oldCurrent)
 			player.SetAudioZone(oldZone)
-			noxClient.R2().Data().SetLightColor(oldLight)
+			noxClient.R2().Data().SetLightColor_434990(oldLight)
 			*cache = oldCache
 		}()
 
@@ -3714,7 +3714,7 @@ func (sc *e2eScenario) AssertPolygons(name string) {
 		vp.World.Max = image.Pt(int(inside[0]), int(inside[1]))
 		player.SetLocalPolygonID(playerPolygonUninitialized421C70)
 		player.SetAudioZone(0xA5)
-		noxClient.R2().Data().SetLightColor(sentinelLight)
+		noxClient.R2().Data().SetLightColor_434990(sentinelLight)
 		if !e2eRunClientPolygonDrawColor() {
 			return
 		}
@@ -3743,7 +3743,7 @@ func (sc *e2eScenario) AssertPolygons(name string) {
 		vp.World.Max = image.Pt(int(outside[0]), int(outside[1]))
 		player.SetLocalPolygonID(playerPolygonUninitialized421C70)
 		player.SetAudioZone(0xA5)
-		noxClient.R2().Data().SetLightColor(sentinelLight)
+		noxClient.R2().Data().SetLightColor_434990(sentinelLight)
 		if !e2eRunClientPolygonDrawColor() {
 			return
 		}

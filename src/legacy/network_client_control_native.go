@@ -77,9 +77,9 @@ func clientControlPacket(ind ntype.PlayerInd, op netmsg.Op, data []byte) (int, b
 	case netmsg.MSG_CHAT_KILL:
 		code := binary.LittleEndian.Uint16(data[1:3])
 		if int16(code) == -8531 {
-			ResetChatBubbles()
+			ResetChatBubbles_48E940()
 		} else {
-			RemoveChatBubble(int(code))
+			RemoveChatBubble_48E8E0(int(code))
 		}
 	case netmsg.MSG_MESSAGES_KILL:
 		ResetCenterMessages_445450()

@@ -66,6 +66,14 @@ func tradeSlotAcceptsThing_4C18E0(slot *tradeOfferSlot, thing uint32) bool {
 	return drawable != nil && drawable.TypeIDVal == thing && drawable.ObjClass&tradeUnstackable == 0
 }
 
+func findLocalTradeOfferSlot_4C1910(thing uint32) *tradeOfferSlot {
+	return findTradeOfferSlot(false, thing)
+}
+
+func findRemoteTradeOfferSlot_4C19C0(thing uint32) *tradeOfferSlot {
+	return findTradeOfferSlot(true, thing)
+}
+
 func findTradeOfferSlot(remote bool, thing uint32) *tradeOfferSlot {
 	for _, index := range tradeSlotVisualOrder {
 		slot := tradeOfferAt(remote, index)
@@ -96,7 +104,11 @@ func addTradeOffer_4C1790(packet []byte) *tradeOfferSlot {
 		slot, remote = (*tradeOfferSlot)(storage.tradeLocal), false
 	}
 	if !tradeSlotAcceptsThing_4C18E0(slot, thingIndex) || slot.itemCount >= tradeSlotCapacity {
-		slot = findTradeOfferSlot(remote, thingIndex)
+		if remote {
+			slot = findRemoteTradeOfferSlot_4C19C0(thingIndex)
+		} else {
+			slot = findLocalTradeOfferSlot_4C1910(thingIndex)
+		}
 	}
 	if slot == nil || slot.itemCount >= tradeSlotCapacity {
 		return nil

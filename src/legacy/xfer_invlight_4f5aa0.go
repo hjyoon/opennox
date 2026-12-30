@@ -179,5 +179,5 @@ func invLightLegacyTooBright4F5AA0(light *[invLightXferPayloadSize4F5AA0]byte) b
 // GAME.EXE 00484CE0 writes the visible intensity and its radius.
 func clampLegacyMapLight_484CE0(light *[invLightXferPayloadSize4F5AA0]byte) {
 	binary.LittleEndian.PutUint32(light[lightMapIntensityOffset:], math.Float32bits(legacyMapLightMaxIntensity))
-	binary.LittleEndian.PutUint32(light[lightMapRadiusOffset:], uint32(client.LightRadius(legacyMapLightMaxIntensity)))
+	binary.LittleEndian.PutUint32(light[lightMapRadiusOffset:], uint32(client.LightRadius_484C60(legacyMapLightMaxIntensity)))
 }

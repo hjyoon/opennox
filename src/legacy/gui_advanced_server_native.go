@@ -11,6 +11,7 @@ import "C"
 import (
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -29,7 +30,7 @@ func sub_4BDD10() C.int { return C.int(openAdvancedServerTab_4BDD10()) }
 
 //export sub_4BDDA0
 func sub_4BDDA0(win *nox_window, event C.int, control *nox_window, eventArg C.uintptr_t) C.int {
-	return 1
+	return C.int(gui.EventRespInt(consumeAdvancedServerTabInput_4BDDA0(asWindow(win), nil)))
 }
 
 //export nox_xxx_windowAdvancedServProc_4BDDB0
@@ -67,7 +68,7 @@ func sub_4BE120(ptr unsafe.Pointer) C.int {
 
 //export sub_4BE320
 func sub_4BE320(win *nox_window, event C.int, eventData, eventValue C.uintptr_t) C.int {
-	return 1
+	return C.int(gui.EventRespInt(consumeServerPerformanceInput_4BE320(asWindow(win), nil)))
 }
 
 //export sub_4BE330

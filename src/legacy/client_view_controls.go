@@ -4,6 +4,20 @@ import "github.com/opennox/opennox/v1/common/memmap"
 
 const deferredEscapeRequestOffset_68C718 = 754052 // GAME.EXE 0042EB94 stores the pending Escape action.
 
+func copyPreviousCameraCenter_435690(dst *[2]int32) *[2]int32 {
+	if dst == nil {
+		return nil
+	}
+	var center [2]int32
+	if GetClient != nil {
+		if front := GetClient(); front != nil {
+			center = front.Cli().PreviousCameraCenter_69A6F8()
+		}
+	}
+	*dst = center
+	return dst
+}
+
 func HighlightedDrawableNetCode_476F40() uint32 {
 	return objectFieldDrawableCode578B00(CursorHighlight_6E0154())
 }

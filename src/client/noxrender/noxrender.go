@@ -361,7 +361,7 @@ func (p *RenderData) SetColor2Packed(word uint32) {
 	p.secondaryPrimitiveColor = word
 }
 
-func (p *RenderData) SetLightColor(c RGB) {
+func (p *RenderData) SetLightColor_434990(c RGB) {
 	if p == nil {
 		return
 	}
@@ -556,8 +556,8 @@ func (r *NoxRender) SetSpriteBottomCrop_47D370(rows int) {
 	r.spriteBottomCrop_973F50 = uint32(max(0, int32(rows)))
 }
 
-// SetInterlacing records the row parity and enable flag from GAME.EXE 0047D400.
-func (r *NoxRender) SetInterlacing(enabled bool, initialRow int) {
+// SetInterlacing_47D400 records the row parity and enable flag from GAME.EXE 0047D400.
+func (r *NoxRender) SetInterlacing_47D400(enabled bool, initialRow int) {
 	r.interlacingEnabled_973F94 = enabled
 	r.interlacedRowParity_973F68 = initialRow & 0x1
 }

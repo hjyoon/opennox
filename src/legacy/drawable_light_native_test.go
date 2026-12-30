@@ -212,7 +212,7 @@ func TestDrawableLightRadiusOriginalIntegerBoundaries(t *testing.T) {
 		{0x4276c5c0, 177},
 		{0x427828a9, 178},
 	} {
-		if got := client.LightRadius(math.Float32frombits(tc.input)); got != tc.radius {
+		if got := client.LightRadius_484C60(math.Float32frombits(tc.input)); got != tc.radius {
 			t.Errorf("intensity %#08x: radius = %d, want %d", tc.input, got, tc.radius)
 		}
 	}

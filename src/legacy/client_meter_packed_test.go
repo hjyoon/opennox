@@ -37,7 +37,7 @@ func (meterRasterTestRenderer) SetColorMultAndIntensityRGB(_, _, _ byte) byte {
 	panic("unexpected sprite tint in meter raster test")
 }
 
-func (meterRasterTestRenderer) DrawCircleSegment(_, _, _, _ int, _ color.Color) {
+func (meterRasterTestRenderer) DrawCircleSegment_4AE6F0(_, _, _, _ int, _ color.Color) {
 	panic("unexpected circle segment in meter raster test")
 }
 

@@ -12,9 +12,10 @@ package legacy
 import "C"
 
 import (
+	"image"
 	"unsafe"
 
-	"image"
+	"github.com/opennox/opennox/v1/client/gui"
 )
 
 type summonNativeWindows struct {
@@ -49,7 +50,9 @@ func nox_xxx_guiHideSummonWindow_4C2470() C.int {
 }
 
 //export sub_4C24A0
-func sub_4C24A0(win *nox_window, draw *C.nox_window_data) C.int { return 1 }
+func sub_4C24A0(win *nox_window, draw *C.nox_window_data) C.int {
+	return C.int(drawBlankSummonWindow_4C24A0(asWindow(win), asWindowData(draw)))
+}
 
 //export nox_xxx_wndSummonBigButtonProc_4C24B0
 func nox_xxx_wndSummonBigButtonProc_4C24B0(win *nox_window, event C.int, packed, unused C.uintptr_t) C.int {
@@ -87,10 +90,14 @@ func nox_xxx_wndSummonProc_4C2B10(win *nox_window, event C.int, packed, unused C
 }
 
 //export sub_4C2BD0
-func sub_4C2BD0(win *nox_window, event C.int, a, b C.uintptr_t) C.int { return 0 }
+func sub_4C2BD0(win *nox_window, event C.int, a, b C.uintptr_t) C.int {
+	return C.int(gui.EventRespInt(ignoreSummonControlRootInput_4C2BD0(asWindow(win), nil)))
+}
 
 //export sub_4C2BE0
-func sub_4C2BE0(win *nox_window, event C.int, a, b C.uintptr_t) C.int { return 1 }
+func sub_4C2BE0(win *nox_window, event C.int, a, b C.uintptr_t) C.int {
+	return C.int(gui.EventRespInt(consumeSummonControlInput_4C2BE0(asWindow(win), nil)))
+}
 
 //export sub_4C2C20
 func sub_4C2C20(win *nox_window, draw *C.nox_window_data, packed C.uintptr_t) C.int {

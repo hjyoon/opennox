@@ -171,7 +171,7 @@ func r284LinkedChatChild(t *testing.T, index int) {
 	pool := alloc.NewClassHigh("linked-chat-r284", legacy.ChatBubbleSize(), 2)
 	legacy.SetChatBubbleAllocator_6F8AC8(pool.UPtr())
 	t.Cleanup(func() {
-		legacy.ResetChatBubbles()
+		legacy.ResetChatBubbles_48E940()
 		legacy.SetChatBubbleAllocator_6F8AC8(nil)
 		pool.Free()
 	})

@@ -278,11 +278,11 @@ func TestVideoTrigActualCircleSegmentHeadless4AEE30(t *testing.T) {
 			for _, clipped := range []bool{false, true} {
 				reset(clipped)
 				copy(actual, original)
-				c.r.DrawCircleSegment(32, 32, radius, angle, noxcolor.RGBA5551(0x03e0))
+				c.r.DrawCircleSegment_4AE6F0(32, 32, radius, angle, noxcolor.RGBA5551(0x03e0))
 				want := slices.Clone(pix.Pix)
 				copy(actual, snapshot)
 				reset(clipped)
-				c.r.DrawCircleSegment(32, 32, radius, angle, noxcolor.RGBA5551(0x03e0))
+				c.r.DrawCircleSegment_4AE6F0(32, 32, radius, angle, noxcolor.RGBA5551(0x03e0))
 				if !slices.Equal(pix.Pix, want) {
 					t.Fatalf("actual initialized circle raster angle=%d radius=%d clip=%t", angle, radius, clipped)
 				}

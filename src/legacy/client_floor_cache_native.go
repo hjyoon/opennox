@@ -6,7 +6,6 @@ package legacy
 import "C"
 
 import (
-	"encoding/binary"
 	"image"
 	"unsafe"
 
@@ -15,23 +14,7 @@ import (
 
 //export sub_476D70
 func sub_476D70(dst *C.uint32_t, src *C.int, size C.uint) C.short {
-	var last uint16
-	offset := 0
-	for range size >> 2 {
-		from := unsafe.Slice((*byte)(unsafe.Add(unsafe.Pointer(src), offset)), 4)
-		to := unsafe.Slice((*byte)(unsafe.Add(unsafe.Pointer(dst), offset)), 4)
-		word := binary.LittleEndian.Uint32(from)
-		binary.LittleEndian.PutUint32(to, word)
-		last = uint16(word)
-		offset += 4
-	}
-	if size&3 != 0 {
-		from := unsafe.Slice((*byte)(unsafe.Add(unsafe.Pointer(src), offset)), 2)
-		to := unsafe.Slice((*byte)(unsafe.Add(unsafe.Pointer(dst), offset)), 2)
-		last = binary.LittleEndian.Uint16(from)
-		binary.LittleEndian.PutUint16(to, last)
-	}
-	return C.short(last)
+	return C.short(copyRGB555StampPixels_476D70(unsafe.Pointer(dst), unsafe.Pointer(src), uint32(size)))
 }
 
 var floorDrawIDs = floorDrawIdentities{

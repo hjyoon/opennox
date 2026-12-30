@@ -459,7 +459,7 @@ func resetSpriteRenderState_47D200() {
 	*memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) = 0
 	noxClient.GUI.ViewportMarginsDirty_973F78 = 0
 	noxClient.GUI.ViewportInset_973F40 = 0
-	noxClient.r.SetInterlacing(false, 0)
+	noxClient.r.SetInterlacing_47D400(false, 0)
 }
 
 func (r *NoxRender) initColorTables() {
@@ -919,8 +919,8 @@ func (r *NoxRender) addCircleEdgeIntersections_4AEC20(start, end image.Point, in
 	}
 }
 
-// DrawCircleSegment rasterizes the weapon meter sector from GAME.EXE 004AE6F0.
-func (r *NoxRender) DrawCircleSegment(centerX, centerY, radius, angle int, fill color.Color) {
+// DrawCircleSegment_4AE6F0 rasterizes the weapon meter sector from GAME.EXE 004AE6F0.
+func (r *NoxRender) DrawCircleSegment_4AE6F0(centerX, centerY, radius, angle int, fill color.Color) {
 	r.Data().SetColor2(fill)
 	if angle < 0 {
 		angle = 0

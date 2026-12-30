@@ -20,6 +20,32 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+func TestCopyRGB555StampPixels_476D70(t *testing.T) {
+	src := [8]byte{0x01, 0x12, 0x23, 0x34, 0x45, 0x56, 0x67, 0x78}
+	for _, tc := range []struct {
+		size, copied uint32
+		last         uint16
+	}{
+		{0, 0, 0},
+		{1, 0, 0},
+		{2, 2, 0x1201},
+		{3, 2, 0x1201},
+		{4, 4, 0x1201},
+		{5, 4, 0x1201},
+		{6, 6, 0x5645},
+		{7, 6, 0x5645},
+		{8, 8, 0x5645},
+	} {
+		dst := [8]byte{}
+		want := [8]byte{}
+		copy(want[:], src[:tc.copied])
+		last := copyRGB555StampPixels_476D70(unsafe.Pointer(&dst), unsafe.Pointer(&src), tc.size)
+		if dst != want || last != tc.last {
+			t.Errorf("size %d: got bytes %x and AX %04x, want %x and %04x", tc.size, dst, last, want, tc.last)
+		}
+	}
+}
+
 func TestFloorViewportProbeTruncatesLikeGAMEEXE_475A7B(t *testing.T) {
 	for _, test := range []struct {
 		center image.Point

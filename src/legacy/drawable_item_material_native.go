@@ -6,8 +6,9 @@ package legacy
 import "C"
 
 import (
-	"github.com/opennox/opennox/v1/server"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/server"
 )
 
 //export sub_4B9470
@@ -27,9 +28,7 @@ func sub_4B95D0(dr *nox_drawable) *C.uint32_t {
 
 //export sub_4B9650
 func sub_4B9650(thing C.int) *C.uint32_t {
-	def := GetServer().S().Modif.WeaponDefinitionByType_413250(int(thing))
-	applyDrawableEquipmentMaterials(def, nil)
-	return (*C.uint32_t)(def.C())
+	return (*C.uint32_t)(applyDefaultWeaponMaterials_4B9650(int(thing)).C())
 }
 
 //export sub_4B96F0

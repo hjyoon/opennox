@@ -16,7 +16,7 @@ import (
 // setRenderAmbientColor_4349C0 writes this client's three renderer channels.
 // GAME.EXE PE32 file offset 0x0349C0.
 func (c *Client) setRenderAmbientColor_4349C0(rgb [3]uint32) {
-	c.r.Data().SetLightColor(noxrender.RGB{
+	c.r.Data().SetLightColor_434990(noxrender.RGB{
 		R: int(rgb[0]),
 		G: int(rgb[1]),
 		B: int(rgb[2]),

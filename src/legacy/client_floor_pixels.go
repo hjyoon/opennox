@@ -99,6 +99,46 @@ func copyFloorStamp_476CCE(buffer []byte, destinationOffset int, spritePixels []
 	}
 }
 
+func copyRGB555StampPixels_476D70(dst, src unsafe.Pointer, size uint32) uint16 {
+	var last uint16
+	offset := 0
+	for range size >> 2 {
+		from := unsafe.Slice((*byte)(unsafe.Add(src, offset)), 4)
+		to := unsafe.Slice((*byte)(unsafe.Add(dst, offset)), 4)
+		word := binary.LittleEndian.Uint32(from)
+		binary.LittleEndian.PutUint32(to, word)
+		last = uint16(word)
+		offset += 4
+	}
+	// SHR ECX, 2 leaves size bit 1 in carry. The copy loop preserves carry.
+	if size&2 != 0 {
+		from := unsafe.Slice((*byte)(unsafe.Add(src, offset)), 2)
+		to := unsafe.Slice((*byte)(unsafe.Add(dst, offset)), 2)
+		last = binary.LittleEndian.Uint16(from)
+		binary.LittleEndian.PutUint16(to, last)
+	}
+	return last
+}
+
+func dispatchFloorSpanFill_49D1C0(dst unsafe.Pointer, color uint32, size int32) {
+	// The Go floor buffer uses the RGB555 target of the original dispatch.
+	fillRGB555FloorSpan_49E3C0(dst, color, size)
+}
+
+func fillRGB555FloorSpan_49E3C0(dst unsafe.Pointer, color uint32, size int32) {
+	if size <= 0 {
+		return
+	}
+	pixels := unsafe.Slice((*byte)(dst), int(size))
+	for len(pixels) >= 4 {
+		binary.LittleEndian.PutUint32(pixels, color)
+		pixels = pixels[4:]
+	}
+	if len(pixels) >= 2 {
+		binary.LittleEndian.PutUint16(pixels, uint16(color))
+	}
+}
+
 func fillFloorSpan(buffer []byte, offset int, color uint32, size int) {
 	index := floorBufferIndex(offset, len(buffer))
 	var pattern [4]byte

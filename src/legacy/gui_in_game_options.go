@@ -138,6 +138,12 @@ func Nox_game_initOptionsInGame_4ADAD0() int {
 	return 1
 }
 
+func drawInGameOptionsShadedArea_4ADEF0(win *gui.Window, _ *gui.WindowData) int {
+	pos, size := win.GlobalPos(), win.Size()
+	GetClient().R2().DrawRectFilledAlpha(pos.X, pos.Y, size.X, size.Y)
+	return 1
+}
+
 func inGameOptionsProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	event := ev.EventCode()
 	var sender *gui.Window

@@ -46,17 +46,5 @@ func nox_xxx_sprite_49C4F0() {
 
 //export sub_49C520
 func sub_49C520(dr *C.nox_drawable) C.int {
-	if dr == nil {
-		return 0
-	}
-	drawable := asDrawable(dr)
-	if GetClient != nil {
-		if cli := GetClient(); cli != nil && cli.IsDurationRayDrawable(drawable) {
-			return 1
-		}
-	}
-	if ClientTransientRayContains(drawable) {
-		return 1
-	}
-	return 0
+	return C.int(bool2int(registeredRayContainsDrawable_49C520(asDrawable(dr))))
 }

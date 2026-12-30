@@ -116,7 +116,7 @@ func (c *Client) addDrawableLight_469140(dr *client.Drawable) {
 		}
 		intensityFixed += int32(c.srv.Rand.Other.Int(0, maximumFlicker)) << 16
 		// GAME.EXE 004691ED stores this radius argument in binary32 toward zero.
-		radius = client.LightRadius(legacycrt.Float32TowardZero(float64(intensityFixed) / 0x10000))
+		radius = client.LightRadius_484C60(legacycrt.Float32TowardZero(float64(intensityFixed) / 0x10000))
 	}
 	if intensityFixed <= drawableLightCutoffFixed16_4691FA() {
 		return

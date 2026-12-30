@@ -65,7 +65,7 @@ func (s *Drawable) SetLightIntensity(intensity float32) {
 	}
 	s.LightIntensity = intensity
 	s.LightIntensityFixed16 = encodeDrawableLightIntensity_484D70(intensity)
-	s.LightRadius = uint32(LightRadius(intensity))
+	s.LightRadius = uint32(LightRadius_484C60(intensity))
 }
 
 func encodeDrawableLightIntensity_484D70(intensity float32) uint32 {
@@ -82,8 +82,8 @@ func encodeDrawableLightIntensity_484D70(intensity float32) uint32 {
 	return uint32(int64(biased))
 }
 
-// LightRadius computes the world-pixel radius at GAME.EXE 00484C60.
-func LightRadius(intensity float32) int {
+// LightRadius_484C60 computes the world-pixel radius at GAME.EXE 00484C60.
+func LightRadius_484C60(intensity float32) int {
 	const (
 		minIntensity = 1.0
 		bias         = 4.0

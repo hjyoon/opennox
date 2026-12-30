@@ -9,7 +9,6 @@ package legacy
 import "C"
 
 import (
-	"encoding/binary"
 	"unsafe"
 )
 
@@ -23,25 +22,11 @@ func sub_49CD30(x, y, width, height, color, level C.int) {
 
 //export sub_49D1C0
 func sub_49D1C0(dst unsafe.Pointer, color, size C.int) C.int {
-	fillPixelWords(dst, uint32(color), int32(size))
+	dispatchFloorSpanFill_49D1C0(dst, uint32(color), int32(size))
 	return 0
 }
 
 //export sub_49E3C0
 func sub_49E3C0(dst *C.uint32_t, color C.int, size C.uint) {
-	fillPixelWords(unsafe.Pointer(dst), uint32(color), int32(size))
-}
-
-func fillPixelWords(dst unsafe.Pointer, color uint32, size int32) {
-	if size <= 0 {
-		return
-	}
-	pixels := unsafe.Slice((*byte)(dst), int(size))
-	for len(pixels) >= 4 {
-		binary.LittleEndian.PutUint32(pixels, color)
-		pixels = pixels[4:]
-	}
-	if len(pixels) >= 2 {
-		binary.LittleEndian.PutUint16(pixels, uint16(color))
-	}
+	fillRGB555FloorSpan_49E3C0(unsafe.Pointer(dst), uint32(color), int32(size))
 }

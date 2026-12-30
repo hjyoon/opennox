@@ -147,7 +147,7 @@ func TestLuaCompatMuteNativeLifecycle(t *testing.T) {
 									handle := pool.UPtr()
 									legacy.SetChatBubbleAllocator_6F8AC8(handle)
 									t.Cleanup(func() {
-										legacy.ResetChatBubbles()
+										legacy.ResetChatBubbles_48E940()
 										legacy.SetChatBubbleAllocator_6F8AC8(nil)
 										pool.Free()
 									})
@@ -167,7 +167,7 @@ func TestLuaCompatMuteNativeLifecycle(t *testing.T) {
 									initialGame, initialEngine := noxflags.GetGame(), noxflags.GetEngine()
 									for _, route := range []string{"native-control", "legacy-interface", "real-Lua"} {
 										list.ResetAll()
-										legacy.ResetChatBubbles()
+										legacy.ResetChatBubbles_48E940()
 										order := []uint16{0x5678, wantCode ^ 0x8000}
 										switch position {
 										case "head":

@@ -164,7 +164,7 @@ func TestMagicOrb416090ActualCallbackWholeTable(t *testing.T) {
 					before.LightIntensityFixed16 = uint32(wantIntensity*65536 + 0.5)
 					// The unchanged light-radius implementation has its own tests;
 					// this comparison checks only that the actual callback applies it.
-					before.LightRadius = uint32(client.LightRadius(wantIntensity))
+					before.LightRadius = uint32(client.LightRadius_484C60(wantIntensity))
 					if !reflect.DeepEqual(*dr, before) {
 						t.Fatalf("start=%d: callback changed unrelated drawable fields", index)
 					}

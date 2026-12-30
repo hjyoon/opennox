@@ -8087,3 +8087,9 @@ War01a의 자동 저장 선택, 복귀 직후 상태와 복귀 후 이동이 수
 로컬 `GAME.EXE`에서 지역 지도, 편집용 값과 꼭짓점, 폴리곤 완성, 맵 순환 줄 끝 36건을 실행했다. 원본 지역 지도 실행에서 읽은 이름과 좌표는 기존 Go 데이터 표와 모두 일치했다. Go 및 C 호환 회귀는 공통 지도와 네 인터넷 지역의 실제 좌표와 중복 로드 방지, 버전별 벽 형식과 맵 오브젝트 읽기를 검증한다. [지역 지도 회귀](../../src/legacy/gui_wol_map_geometry_native_test.go) · [벽 형식 회귀](../../src/legacy/map_wall_grid_native_test.go) · [오브젝트 읽기 회귀](../../src/legacy/client_map_shapes_original_test.go)
 
 Fortress의 호스트 게임에서 수정 전후 화면 4장과 주문 슬롯 결과 12건이 일치했다. War01a의 자동 저장 복귀와 복귀 후 이동도 일치했다. [Fortress 시험](../../scripts/e2e/host-game-quickbar-drag-out-v2.yaml) · [자동 저장 복귀 시험](../../scripts/e2e/solo-warrior-autosave-load.yaml)
+
+## 렌더링, 입력, 거래와 소환창 진입점
+
+렌더러 조명과 카메라, 애니메이션 프레임, 입력 도우미, 시퀀스 큐, 채팅 말풍선, 광선 조회, 바닥, 서버 옵션, 거래와 소환창의 원본 주소 33곳에 의미 이름을 연결했다. 변경한 파일의 C export 221개가 기존 심벌과 시그니처에 일치한다.
+
+로컬 `GAME.EXE`에서 RGB555 복사 길이 13개, 채우기 길이와 디스패치 26건, 카메라 3건, 근사 거리 5건, GUI 콜백 5건, 광선 조회 4건을 대조했다. RGB555 복사에서 홀수 바이트가 남을 때 원본과 같은 픽셀만 복사하도록 고쳤다. Go 1.27.5 Pure Go 전체 short 시험과 C 호환 거래·서버 옵션·채팅·렌더링 시험을 통과했다. [바닥 픽셀 회귀](../../src/legacy/client_floor_render_native_test.go) · [원본 차이 Q541–Q546](../../docs/original-differences.md#L1923)

@@ -50,7 +50,7 @@ func (c *Client) applyPendingGameResolution() error {
 	// caches the camera's current lighting zone.
 	lightColor := c.r.Data().GetLightColor()
 	defer func() {
-		c.r.Data().SetLightColor(lightColor)
+		c.r.Data().SetLightColor_434990(lightColor)
 	}()
 	view := gameVideoView{
 		canvasSize: previousCanvasSize,

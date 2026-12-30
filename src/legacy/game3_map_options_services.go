@@ -106,11 +106,8 @@ func sub_4ADA40() C.int { return C.int(showInGameOptions_4ADA40()) }
 func nox_game_initOptionsInGame_4ADAD0() C.int { return C.int(Nox_game_initOptionsInGame_4ADAD0()) }
 
 //export sub_4ADEF0
-func sub_4ADEF0(win *C.nox_window, _ *C.nox_window_data) C.int {
-	w := asWindow(win)
-	pos, size := w.GlobalPos(), w.Size()
-	GetClient().R2().DrawRectFilledAlpha(pos.X, pos.Y, size.X, size.Y)
-	return 1
+func sub_4ADEF0(win *C.nox_window, draw *C.nox_window_data) C.int {
+	return C.int(drawInGameOptionsShadedArea_4ADEF0(asWindow(win), asWindowData(draw)))
 }
 
 //export nox_xxx_windowOptionsProc_4ADF30

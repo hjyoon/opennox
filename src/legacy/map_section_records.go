@@ -143,7 +143,7 @@ func setMapWallOrigin_426A80(source *mapWallGridOriginPE32) {
 func SetMapWallOffset(column, row uint32) { SetMapWallOrigin_426A80(column, row) }
 
 func setRenderLightColor4349C0(arr *[3]uint32) {
-	GetClient().R2().Data().SetLightColor(noxrender.RGB{
+	GetClient().R2().Data().SetLightColor_434990(noxrender.RGB{
 		R: int(arr[0]),
 		G: int(arr[1]),
 		B: int(arr[2]),

@@ -58,6 +58,14 @@ func tradePointInWindow(win *gui.Window, point ntype.Point32) bool {
 	return point.X >= x && point.X <= x+int32(size.X) && point.Y >= y && point.Y <= y+int32(size.Y)
 }
 
+func tradeLocalOfferAtPoint_4C0910(point ntype.Point32) *tradeOfferSlot {
+	return tradeOfferAtPoint(false, point)
+}
+
+func tradeRemoteOfferAtPoint_4C11E0(point ntype.Point32) *tradeOfferSlot {
+	return tradeOfferAtPoint(true, point)
+}
+
 // tradeOfferAtPoint follows the cell search at 004C0910 and 004C11E0
 // (PE32 0x0C0910 and 0x0C11E0). Scan rows left to right over column-major slots.
 func tradeOfferAtPoint(remote bool, point ntype.Point32) *tradeOfferSlot {
@@ -83,7 +91,7 @@ func handleTradePointer_4C0630(event int, point ntype.Point32) int {
 	switch event {
 	case int(input.NOX_MOUSE_LEFT_DOWN):
 		if tradePointInWindow(tradeChildWindow(tradeLocalItemsID), point) {
-			if slot := tradeOfferAtPoint(false, point); slot != nil && slot.itemCount != 0 && slot.displayDrawable != nil {
+			if slot := tradeLocalOfferAtPoint_4C0910(point); slot != nil && slot.itemCount != 0 && slot.displayDrawable != nil {
 				startTradeDrag(slot, point)
 			}
 		}

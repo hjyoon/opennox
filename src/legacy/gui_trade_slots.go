@@ -49,12 +49,12 @@ func sub_4C18E0(thing C.uint32_t, slot *C.nox_trade_const_slot_t) C.int {
 
 //export sub_4C1910
 func sub_4C1910(thing C.uint32_t) *tradeClientSlot {
-	return (*tradeClientSlot)(unsafe.Pointer(findTradeOfferSlot(false, uint32(thing))))
+	return (*tradeClientSlot)(unsafe.Pointer(findLocalTradeOfferSlot_4C1910(uint32(thing))))
 }
 
 //export sub_4C19C0
 func sub_4C19C0(thing C.uint32_t) *tradeClientSlot {
-	return (*tradeClientSlot)(unsafe.Pointer(findTradeOfferSlot(true, uint32(thing))))
+	return (*tradeClientSlot)(unsafe.Pointer(findRemoteTradeOfferSlot_4C19C0(uint32(thing))))
 }
 
 //export sub_4C1B50

@@ -58,7 +58,7 @@ func sub_484CE0(light unsafe.Pointer, intensity C.float) C.int {
 	}
 	data := unsafe.Slice((*byte)(light), 12)
 	binary.LittleEndian.PutUint32(data[4:8], math.Float32bits(value))
-	radius := client.LightRadius(value)
+	radius := client.LightRadius_484C60(value)
 	binary.LittleEndian.PutUint32(data[8:12], uint32(radius))
 	return C.int(radius)
 }

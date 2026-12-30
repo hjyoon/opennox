@@ -136,7 +136,7 @@ func drawEquippedWeaponMeter_470F40(win *gui.Window, _ *gui.WindowData) int {
 		render := GetClient().R2()
 		render.Data().SetAlphaEnabled(true)
 		render.Data().SetAlpha(0x40)
-		render.DrawCircleSegment(int(x+w/2), int(y+h/2), int(w/2), int(angle), noxcolor.RGBA5551(meter.shadow))
+		render.DrawCircleSegment_4AE6F0(int(x+w/2), int(y+h/2), int(w/2), int(angle), noxcolor.RGBA5551(meter.shadow))
 		render.Data().SetAlphaEnabled(false)
 	}
 	return drawInventoryCurrentWeapon_465D50(win)

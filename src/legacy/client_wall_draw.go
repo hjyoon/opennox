@@ -113,10 +113,10 @@ func DrawWallSprite_473C10(viewport *noxrender.Viewport, wallCell *server.Wall) 
 			render.Data().SetAlphaEnabled(true)
 			render.Data().SetAlpha(0x80)
 		}
-		render.SetInterlacing(Get_nox_client_highResFrontWalls_80820() == 0, int(int8(viewport.World.Min.Y)))
+		render.SetInterlacing_47D400(Get_nox_client_highResFrontWalls_80820() == 0, int(int8(viewport.World.Min.Y)))
 		sprite := noxrender.ImageHandle(definition.Sprite(int(spriteDirection), variation, int(spriteVariant)))
 		render.DrawImageAt(render.GetBag().AsImage(sprite), image.Pt(int(spriteScreenX), int(spriteScreenY)))
-		render.SetInterlacing(false, 0)
+		render.SetInterlacing_47D400(false, 0)
 		if drawTranslucent {
 			render.Data().SetAlphaEnabled(false)
 		}

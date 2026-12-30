@@ -15,8 +15,7 @@ func sub_48D4F0(expected, sequence C.ushort) C.int {
 
 //export sub_48D560
 func sub_48D560(sequence C.ushort) C.int {
-	match, _ := activeClientSequenceQueue().find(uint16(sequence))
-	return C.int(bool2int(match != nil && match.Value.(clientSequencePacket).sequence == uint16(sequence)))
+	return C.int(bool2int(activeClientSequenceQueue().alreadyQueued_48D560(uint16(sequence))))
 }
 
 //export sub_48D5A0
@@ -47,6 +46,5 @@ func sub_48D760() {
 
 //export sub_48D7B0
 func sub_48D7B0() *C.int {
-	// GAME.EXE 0048D7B0 walks to the end of the queue and returns nil.
-	return nil
+	return (*C.int)(clientSequenceQueueEnd_48D7B0())
 }

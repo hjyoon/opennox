@@ -31,13 +31,13 @@ func sub_4C0D00(win *nox_window, draw *C.nox_window_data) C.int {
 //export sub_4C0910
 func sub_4C0910(pos *C.int2) *tradeClientSlot {
 	point := ntype.Point32{X: int32(pos.field_0), Y: int32(pos.field_4)}
-	return (*tradeClientSlot)(unsafe.Pointer(tradeOfferAtPoint(false, point)))
+	return (*tradeClientSlot)(unsafe.Pointer(tradeLocalOfferAtPoint_4C0910(point)))
 }
 
 //export sub_4C11E0
 func sub_4C11E0(pos *C.int2) *tradeClientSlot {
 	point := ntype.Point32{X: int32(pos.field_0), Y: int32(pos.field_4)}
-	return (*tradeClientSlot)(unsafe.Pointer(tradeOfferAtPoint(true, point)))
+	return (*tradeClientSlot)(unsafe.Pointer(tradeRemoteOfferAtPoint_4C11E0(point)))
 }
 
 //export sub_4C1120

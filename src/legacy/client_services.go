@@ -61,7 +61,7 @@ type Client interface {
 type Render2 interface {
 	Data() *noxrender.RenderData
 	SetFullRenderClip_437290()
-	SetInterlacing(enable bool, y int)
+	SetInterlacing_47D400(enable bool, y int)
 	SetTextSmooting(enabled bool)
 	SetColorMultAndIntensityRGB(cr, cg, cb byte) byte
 	ClearPoints()
@@ -81,7 +81,7 @@ type Render2 interface {
 	DrawPoint(pos image.Point, rad int, cl color.Color)
 	DrawPointPacked(pos image.Point, rad int, word uint32)
 	DrawCircle(x, y, rad int, cl color.Color)
-	DrawCircleSegment(cx, cy, rad, ang int, cl color.Color)
+	DrawCircleSegment_4AE6F0(cx, cy, rad, ang int, cl color.Color)
 	DrawImageAt(img *noxrender.Image, pos image.Point)
 	DrawGlow_4B6720(pos image.Point, glowColor color.Color, radius int, brightnessStep int)
 	FontHeight(fnt font.Face) int

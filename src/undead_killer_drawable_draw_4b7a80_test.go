@@ -24,7 +24,7 @@ func TestUndeadKillerSqrtTable4B7A80(t *testing.T) {
 	const offset = 155956
 	for index := uint32(64); index < 256; index++ {
 		want := uint32(undeadKillerBlob587000Test[offset+index]) << 8
-		if got := blobdata.ApproxSqrt32(index << 24); got != want {
+		if got := blobdata.ApproxSqrt32_48C730(index << 24); got != want {
 			t.Fatalf("square root table entry %d = %#x, want %#x", index, got, want)
 		}
 	}

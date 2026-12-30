@@ -72,7 +72,7 @@ func TestChatBubbleNativeListLifecycle(t *testing.T) {
 	handle := pool.UPtr()
 	SetChatBubbleAllocator_6F8AC8(handle)
 	t.Cleanup(func() {
-		ResetChatBubbles()
+		ResetChatBubbles_48E940()
 		SetChatBubbleAllocator_6F8AC8(nil)
 		if alloc.AsClass(handle) != nil {
 			pool.Free()
@@ -105,7 +105,7 @@ func TestChatBubbleNativeListLifecycle(t *testing.T) {
 	if got := Nox_xxx_netCode2ChatBubble_48D850(0x1234); got != first {
 		t.Fatalf("updated chat bubble = %#x, want stable pointer %#x", got, first)
 	}
-	RemoveChatBubble(0x1234)
+	RemoveChatBubble_48E8E0(0x1234)
 	if got := Nox_xxx_netCode2ChatBubble_48D850(0x1234); got != 0 {
 		t.Fatalf("removed chat bubble still linked at %#x", got)
 	}
@@ -113,7 +113,7 @@ func TestChatBubbleNativeListLifecycle(t *testing.T) {
 		t.Fatalf("remaining chat bubble = %#x, want %#x", got, second)
 	}
 
-	ResetChatBubbles()
+	ResetChatBubbles_48E940()
 	if got := Nox_xxx_netCode2ChatBubble_48D850(0x5678); got != 0 {
 		t.Fatalf("reset chat bubble still linked at %#x", got)
 	}

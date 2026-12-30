@@ -75,7 +75,7 @@ func TestDrawImageReportedSprite(t *testing.T) {
 			r := NewRender(slog.Default(), nil)
 			r.SetPixBuffer(pix)
 			r.SetData(d)
-			r.SetInterlacing(true, phase)
+			r.SetInterlacing_47D400(true, phase)
 			require.NotPanics(t, func() {
 				r.DrawImage16(NewRawImage16(int(img.Type), data[:cut]), pos)
 			}, "phase=%d bytes=%d", phase, cut)

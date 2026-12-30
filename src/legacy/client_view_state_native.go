@@ -31,13 +31,13 @@ func sub_430B50(left, top, right, bottom C.int) C.int {
 
 //export sub_431370
 func sub_431370() C.int {
-	return C.int(bool2int(sub_488B60() != 0))
+	return C.int(initEntryFieldInputHelper_488B60())
 }
 
 //export sub_431380
 func sub_431380() {
-	sub_488BA0()
-	sub_4896E0()
+	freeEntryFieldInputHelper_488BA0()
+	releaseStaticTextLineBuffer_4896E0()
 }
 
 //export nox_xxx_getHostInfoPtr_431770
@@ -50,18 +50,7 @@ func nox_xxx_initTime_435570() C.longlong { return C.longlong(resetRoundEndDispl
 
 //export sub_435690
 func sub_435690(dst *C.uint32_t) *C.uint32_t {
-	if dst != nil {
-		var center [2]int32
-		if GetClient != nil {
-			if front := GetClient(); front != nil {
-				center = front.Cli().PreviousCameraCenter_69A6F8()
-			}
-		}
-		previousCenter := unsafe.Slice(dst, 2)
-		previousCenter[0] = C.uint32_t(center[0])
-		previousCenter[1] = C.uint32_t(center[1])
-	}
-	return dst
+	return (*C.uint32_t)(unsafe.Pointer(copyPreviousCameraCenter_435690((*[2]int32)(unsafe.Pointer(dst)))))
 }
 
 //export sub_435700

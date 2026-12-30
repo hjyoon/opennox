@@ -2,8 +2,8 @@ package blobdata
 
 import "math/bits"
 
-// ApproxSqrt32 uses the original 0048C730 table to approximate a square root.
-func ApproxSqrt32(value uint32) uint32 {
+// ApproxSqrt32_48C730 uses the original 0048C730 table to approximate a square root.
+func ApproxSqrt32_48C730(value uint32) uint32 {
 	// Normalize by powers of four so each pair of input bits corresponds to
 	// one shift of the resulting root.
 	power := (bits.Len32(value|1) - 1) / 2
@@ -25,5 +25,9 @@ func ApproxSqrt32(value uint32) uint32 {
 // GAME.EXE 0048C690 and 0048C6B0 both pass that word to 0048C730.
 func ApproxDistance32_48C6B0(deltaX, deltaY int32) uint32 {
 	squared := uint32(deltaX)*uint32(deltaX) + uint32(deltaY)*uint32(deltaY)
-	return ApproxSqrt32(squared)
+	return ApproxSqrt32_48C730(squared)
+}
+
+func ApproxPointDistance32_48C690(x1, y1, x2, y2 int32) uint32 {
+	return ApproxDistance32_48C6B0(x2-x1, y2-y1)
 }

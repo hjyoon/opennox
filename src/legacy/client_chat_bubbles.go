@@ -154,7 +154,7 @@ func unlinkChatBubble(bubble *chatBubble) {
 	}
 }
 
-func RemoveChatBubble(code int) {
+func RemoveChatBubble_48E8E0(code int) {
 	bubble := chatBubbleByCode(uint32(code))
 	if bubble != nil {
 		unlinkChatBubble(bubble)
@@ -162,7 +162,7 @@ func RemoveChatBubble(code int) {
 	}
 }
 
-func ResetChatBubbles() {
+func ResetChatBubbles_48E940() {
 	chatBubblePool().FreeAllObjects()
 	resetChatBubbleList()
 }

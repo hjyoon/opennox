@@ -88,7 +88,7 @@ func positionChatBubble_48E240(bubble *chatBubble) byte {
 				}
 				gap := 2 * chatBubbleDefaultFontHeight()
 				var x, y int32
-				chatBubbleCandidate(result, gap, bubble, earlier, &x, &y)
+				chatBubbleCandidate_48E6A0(result, gap, bubble, earlier, &x, &y)
 				if canPlaceChatBubbleAt_48E5C0(bubble, x, y) {
 					bubble.x, bubble.y = x, y
 					return 1
@@ -151,7 +151,7 @@ func canPlaceChatBubbleAt_48E5C0(bubble *chatBubble, x, y int32) bool {
 	return true
 }
 
-func chatBubbleCandidate(direction byte, gap int32, moving, earlier *chatBubble, x, y *int32) uintptr {
+func chatBubbleCandidate_48E6A0(direction byte, gap int32, moving, earlier *chatBubble, x, y *int32) uintptr {
 	switch direction {
 	case 0x01, 0x04, 0x40:
 		*x = earlier.x - moving.width - gap

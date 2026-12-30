@@ -40,10 +40,14 @@ func openAdvancedServerOptions(settings *server.GameSettingsRecord) int {
 	if advancedServerClickC != nil {
 		root.SetInputProcC(advancedServerClickC)
 	} else {
-		root.SetInputProc(func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(1) })
+		root.SetInputProc(consumeAdvancedServerTabInput_4BDDA0)
 	}
 	GetClient().Cli().GUI.Focus(root)
 	return initializeAdvancedServerOptions_4BDC70(settings)
+}
+
+func consumeAdvancedServerTabInput_4BDDA0(*gui.Window, gui.WindowEvent) gui.WindowEventResp {
+	return gui.RawEventResp(1)
 }
 
 func initializeAdvancedServerOptions_4BDC70(settings *server.GameSettingsRecord) int {

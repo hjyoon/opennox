@@ -61,12 +61,12 @@ func TestClientMapResetOwnsItsAmbientRenderer_467DF0(t *testing.T) {
 	initialMap := [3]uint32{11, 17, 30}
 	initialRenderer := noxrender.RGB{R: 100, G: 110, B: 120}
 	unrelatedRenderer := noxrender.RGB{R: 40, G: 60, B: 80}
-	other.r.Data().SetLightColor(unrelatedRenderer)
+	other.r.Data().SetLightColor_434990(unrelatedRenderer)
 
 	noxflags.ResetGame()
 	legacy.SetMapAmbientColor_469B90(initialMap)
 	legacy.SetMapAmbientColorInWorld_469B90(initialMap, receiving.srv.Server)
-	receiving.r.Data().SetLightColor(initialRenderer)
+	receiving.r.Data().SetLightColor_434990(initialRenderer)
 	receiving.clearClientMapState_467DF0(true)
 	if got := legacy.MapAmbientColorInWorld_469BB0(receiving.srv.Server); got != [3]uint32{25, 25, 25} {
 		t.Errorf("map ambient = %v, want [25 25 25]", got)
@@ -83,7 +83,7 @@ func TestClientMapResetOwnsItsAmbientRenderer_467DF0(t *testing.T) {
 
 	noxflags.SetGame(noxflags.GameHost)
 	legacy.SetMapAmbientColorInWorld_469B90(initialMap, receiving.srv.Server)
-	receiving.r.Data().SetLightColor(initialRenderer)
+	receiving.r.Data().SetLightColor_434990(initialRenderer)
 	receiving.clearClientMapState_467DF0(false)
 	if got := legacy.MapAmbientColorInWorld_469BB0(receiving.srv.Server); got != initialMap {
 		t.Errorf("host map ambient = %v, want %v", got, initialMap)
@@ -135,8 +135,8 @@ func TestClientMapAmbientDataUsesReceivingRenderer_429200(t *testing.T) {
 			noxflags.SetGame(tc.flags)
 			legacy.SetMapAmbientColor_469B90(initialAmbient)
 			legacy.SetMapAmbientColorInWorld_469B90(initialAmbient, receiving.srv.Server)
-			receiving.r.Data().SetLightColor(initialRenderer)
-			other.r.Data().SetLightColor(otherRenderer)
+			receiving.r.Data().SetLightColor_434990(initialRenderer)
+			other.r.Data().SetLightColor_434990(otherRenderer)
 
 			path := filepath.Join(t.TempDir(), "ambient.map")
 			file, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, crypt.MapKey)

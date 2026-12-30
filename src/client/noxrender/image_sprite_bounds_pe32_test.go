@@ -95,7 +95,7 @@ func TestDrawSpriteRunsInFramebufferSubimage(t *testing.T) {
 			data.SetImageClipBounds(view.Rect)
 			render.SetData(data)
 			render.SetPixBuffer(view)
-			render.SetInterlacing(true, 0)
+			render.SetInterlacing_47D400(true, 0)
 			render.DrawImage16(testSequential4x4Sprite(4, 0), image.Pt(tc.x, 3))
 
 			expected := make([]uint16, len(frame.Pix))

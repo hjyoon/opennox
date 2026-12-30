@@ -158,7 +158,7 @@ func TestAmbientMapArchiveUpdatesSharedColorAndClientLight(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			noxflags.ResetGame()
 			noxflags.SetGame(test.flags)
-			renderer.data.SetLightColor(noxrender.RGB{R: 7})
+			renderer.data.SetLightColor_434990(noxrender.RGB{R: 7})
 			SetMapAmbientColor_469B90(initialMapAmbientColor)
 			cf, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, -1)
 			if err != nil {
@@ -186,7 +186,7 @@ func TestAmbientMapArchiveUpdatesSharedColorAndClientLight(t *testing.T) {
 		legacyColor := [3]uint32{100, 120, 150}
 		legacyLight := noxrender.RGB{R: 7}
 		SetMapAmbientColor_469B90(legacyColor)
-		renderer.data.SetLightColor(legacyLight)
+		renderer.data.SetLightColor_434990(legacyLight)
 		cf, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, -1)
 		if err != nil {
 			t.Fatal(err)

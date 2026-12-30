@@ -21,4 +21,4 @@ func sub_4AD4B0() C.int { return C.int(sizeServerGeneralConnectionList_4AD4B0())
 func sub_4AD840() C.int { return C.int(refreshServerGeneral4AD840()) }
 
 //export sub_4BE2C0
-func sub_4BE2C0(value C.int) C.int { return C.int(updateServerAudioFalloff(int32(value))) }
+func sub_4BE2C0(value C.int) C.int { return C.int(updateServerAudioFalloff_4BE2C0(int32(value))) }

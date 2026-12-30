@@ -285,7 +285,9 @@ func drawEntryFieldPE32(win *gui.Window, native *C.nox_window_data, imageBacked 
 }
 
 //export sub_488B60
-func sub_488B60() C.int {
+func sub_488B60() C.int { return C.int(initEntryFieldInputHelper_488B60()) }
+
+func initEntryFieldInputHelper_488B60() int {
 	if legacyPointers.entryFieldState == nil {
 		legacyPointers.entryFieldState = C.calloc(1, 4)
 	}
@@ -293,7 +295,9 @@ func sub_488B60() C.int {
 }
 
 //export sub_488BA0
-func sub_488BA0() C.int {
+func sub_488BA0() C.int { return C.int(freeEntryFieldInputHelper_488BA0()) }
+
+func freeEntryFieldInputHelper_488BA0() int {
 	C.free(legacyPointers.entryFieldState)
 	legacyPointers.entryFieldState = nil
 	return 1
@@ -335,7 +339,9 @@ func nox_xxx_onChar_488BD0(ch C.ushort) {
 }
 
 //export sub_4896E0
-func sub_4896E0() C.int {
+func sub_4896E0() C.int { return C.int(releaseStaticTextLineBuffer_4896E0()) }
+
+func releaseStaticTextLineBuffer_4896E0() int {
 	C.free(legacyPointers.entryFieldBuffer)
 	legacyPointers.entryFieldBuffer = nil
 	return 1

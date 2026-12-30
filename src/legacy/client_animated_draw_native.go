@@ -65,14 +65,7 @@ func nox_xxx_loadVectorAnimated_44B8B0(vectorData unsafe.Pointer, file *C.nox_me
 
 //export sub_44BE90
 func sub_44BE90(vectorData unsafe.Pointer, file *C.nox_memfile) C.int {
-	vector := (*client.AnimationVector)(vectorData)
-	var scratch [drawParserScratchSize]byte
-	images, err := readDrawImageList(asMemfile(file), scratch[:], int(vector.FrameCount), 830848, false)
-	if err != nil {
-		return 0
-	}
-	vector.Frames[0] = images
-	return 1
+	return C.int(bool2int(readSingleAnimationFrames_44BE90((*client.AnimationVector)(vectorData), asMemfile(file)) == nil))
 }
 
 //export nox_xxx_loadVectorAnimated_44BC50

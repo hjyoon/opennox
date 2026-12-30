@@ -10,6 +10,7 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 type staticDrawRecord struct {
@@ -54,6 +55,13 @@ const drawParserScratchSize = 256
 
 var errDrawRecordAllocation = errors.New("cannot allocate draw record")
 
+func lookupClientObjectTypeByName_44D330(name *byte) *client.ObjectType {
+	if name == nil {
+		return nil
+	}
+	return GetClient().Cli().Things.TypeByID(alloc.GoString(name))
+}
+
 func wrapDrawParse(parse func(*client.ObjectType, *binfile.MemFile, []byte, bool) error) client.ThingFieldFunc {
 	return func(typ *client.ObjectType, file *binfile.MemFile, value string, scratch []byte) error {
 		if len(scratch) < drawParserScratchSize {
@@ -94,6 +102,16 @@ func readDrawImageList(file *binfile.MemFile, scratch []byte, count int, nameOff
 		images[i] = image
 	}
 	return base, nil
+}
+
+func readSingleAnimationFrames_44BE90(vector *client.AnimationVector, file *binfile.MemFile) error {
+	var scratch [drawParserScratchSize]byte
+	images, err := readDrawImageList(file, scratch[:], int(vector.FrameCount), 830848, false)
+	if err != nil {
+		return err
+	}
+	vector.Frames[0] = images
+	return nil
 }
 
 func loadStaticRandomDrawData_44C000(file *binfile.MemFile, scratch []byte, high bool) (_ *randomDrawRecord, err error) {

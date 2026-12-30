@@ -61,7 +61,7 @@ func openServerPerformanceOptions_4BDFD0() int32 {
 	if serverPerformanceClickC != nil {
 		root.SetInputProcC(serverPerformanceClickC)
 	} else {
-		root.SetInputProc(func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(1) })
+		root.SetInputProc(consumeServerPerformanceInput_4BE320)
 	}
 	host := serverOptionChild(nil, 10100)
 	position := image.Pt(15, 80)
@@ -122,7 +122,7 @@ func refreshServerPerformance_4BE120(settings *server.Settings) int32 {
 	}
 	audioSlider := root.ChildByID(performanceAudioThresholdSliderID)
 	serverOptionEvent(audioSlider, gui.EventSliderSetValue, uintptr(binary.LittleEndian.Uint32(settings.AudioThreshold[:])), 0)
-	return updateServerAudioFalloff(int32(binary.LittleEndian.Uint32(settings.AudioThreshold[:])))
+	return updateServerAudioFalloff_4BE2C0(int32(binary.LittleEndian.Uint32(settings.AudioThreshold[:])))
 }
 
 func readServerPerformanceDelay(entry *gui.Window) (uint32, bool) {
@@ -160,7 +160,7 @@ func handleServerPerformanceEvent_4BE330(event int32, first, second uintptr) int
 		}
 	case gui.EventSliderChanged:
 		threshold := int32(second)
-		updateServerAudioFalloff(threshold)
+		updateServerAudioFalloff_4BE2C0(threshold)
 		Nox_xxx_gameSetAudioFadeoutMb_501AC0(int(threshold))
 	case gui.EventControlActivated:
 		control := AsWindowP(alloc.PointerFromNativeWord(first))
@@ -189,7 +189,11 @@ func pressServerPerformanceControl_4BE3E6(id uint) {
 	}
 }
 
-func updateServerAudioFalloff(value int32) int32 {
+func consumeServerPerformanceInput_4BE320(*gui.Window, gui.WindowEvent) gui.WindowEventResp {
+	return gui.RawEventResp(1)
+}
+
+func updateServerAudioFalloff_4BE2C0(value int32) int32 {
 	settings := PublishedServerSettings_416640()
 	binary.LittleEndian.PutUint32(settings.AudioThreshold[:], uint32(value))
 	dst := serverOptionsTextBuffer(performanceAudioCaptionOffset_715D00)

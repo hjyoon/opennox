@@ -39,7 +39,7 @@ func TestPlayerSelectorOriginalObservationsR282(t *testing.T) {
 	pool := alloc.NewClassHigh("player-selector-original-r282", legacy.ChatBubbleSize(), 1)
 	legacy.SetChatBubbleAllocator_6F8AC8(pool.UPtr())
 	t.Cleanup(func() {
-		legacy.ResetChatBubbles()
+		legacy.ResetChatBubbles_48E940()
 		legacy.SetChatBubbleAllocator_6F8AC8(nil)
 		pool.Free()
 	})
@@ -123,8 +123,8 @@ func TestPlayerSelectorOriginalObservationsR282(t *testing.T) {
 			oldClient, oldServer := noxClient, noxServer
 			noxClient, noxServer = f.c, f.c.srv
 			t.Cleanup(func() { noxClient, noxServer = oldClient, oldServer })
-			legacy.ResetChatBubbles()
-			t.Cleanup(legacy.ResetChatBubbles)
+			legacy.ResetChatBubbles_48E940()
+			t.Cleanup(legacy.ResetChatBubbles_48E940)
 			if tc.chat {
 				if tc.code > 0xffff {
 					t.Fatal("native chat packet fixture only admits uint16 netcodes")

@@ -29,7 +29,7 @@ func FuzzDrawImagePixdata(f *testing.F) {
 		r := NewRender(slog.Default(), nil)
 		r.SetPixBuffer(pix)
 		r.SetData(d)
-		r.SetInterlacing(interlaced, int(typ>>7))
+		r.SetInterlacing_47D400(interlaced, int(typ>>7))
 		imgTypes := [...]int{3, 4, 5, 6, 8}
 		r.DrawImage16(NewRawImage16(imgTypes[int(typ)%len(imgTypes)], data), image.Pt(int(x%9), int(y%9)))
 	})

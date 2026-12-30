@@ -17,7 +17,7 @@ type equippedWeaponGaugeTestRenderer struct {
 
 func (render *equippedWeaponGaugeTestRenderer) Data() *noxrender.RenderData { return &render.data }
 
-func (render *equippedWeaponGaugeTestRenderer) DrawCircleSegment(x, y, radius, angle int, _ color.Color) {
+func (render *equippedWeaponGaugeTestRenderer) DrawCircleSegment_4AE6F0(x, y, radius, angle int, _ color.Color) {
 	render.sectors = append(render.sectors, [4]int{x, y, radius, angle})
 }
 

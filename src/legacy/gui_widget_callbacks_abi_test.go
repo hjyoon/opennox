@@ -26,7 +26,7 @@ import (
 type widgetCallbackUnusedRender interface {
 	SetFullRenderClip_437290()
 	SetColorMultAndIntensityRGB(cr, cg, cb byte) byte
-	DrawCircleSegment(cx, cy, rad, ang int, cl color.Color)
+	DrawCircleSegment_4AE6F0(cx, cy, rad, ang int, cl color.Color)
 	DrawImageAt(img *noxrender.Image, pos image.Point)
 	ClipToCroppedSpriteBottom_49F7C0()
 }

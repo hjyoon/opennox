@@ -121,7 +121,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		noxflags.SetGame(noxflags.GameFlag29 | noxflags.GameClient)
 		gameSetPlayState(3)
 		light := noxrender.RGB{R: 83, G: 107, B: 139}
-		c.r.Data().SetLightColor(light)
+		c.r.Data().SetLightColor_434990(light)
 		root.Show()
 		writeSentinel()
 		var resetSizes []image.Point

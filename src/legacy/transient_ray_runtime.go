@@ -48,6 +48,18 @@ func transientRayCount_712C88() int { return transientRays.count_712C88 }
 
 // ClientTransientRayContains is the transient-list check in GAME.EXE 0049C538
 // at PE32 file offset 0x09C538.
+func registeredRayContainsDrawable_49C520(drawable *client.Drawable) bool {
+	if drawable == nil {
+		return false
+	}
+	if GetClient != nil {
+		if cli := GetClient(); cli != nil && cli.IsDurationRayDrawable(drawable) {
+			return true
+		}
+	}
+	return ClientTransientRayContains(drawable)
+}
+
 func ClientTransientRayContains(drawable *client.Drawable) bool {
 	return drawable != nil && slices.Contains(transientRays.drawables_712988[:transientRays.count_712C88], drawable)
 }

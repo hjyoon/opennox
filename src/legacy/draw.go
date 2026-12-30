@@ -157,7 +157,7 @@ func sub_434990(red32, green32, blue32 int32) {
 	red := int(red32)
 	green := int(green32)
 	blue := int(blue32)
-	GetClient().R2().Data().SetLightColor(noxrender.RGB{
+	GetClient().R2().Data().SetLightColor_434990(noxrender.RGB{
 		R: red,
 		G: green,
 		B: blue,
@@ -180,7 +180,7 @@ func sub_47D370(cropRows32 int32) {
 //export sub_47D400
 func sub_47D400(enableFlag32 int32, initialRow C.char) {
 	enableFlag := int(enableFlag32)
-	GetClient().R2().SetInterlacing(enableFlag != 0, int(initialRow))
+	GetClient().R2().SetInterlacing_47D400(enableFlag != 0, int(initialRow))
 }
 
 //export sub_49F7C0_def
@@ -420,7 +420,7 @@ func nox_video_drawAnimatedImageOrCursorAt_4BE6D0(imageRef uintptr, screenX32, s
 
 //export sub_484C60
 func sub_484C60(lightIntensity C.float) int32 {
-	return int32(client.LightRadius(float32(lightIntensity)))
+	return int32(client.LightRadius_484C60(float32(lightIntensity)))
 }
 
 //export sub_469920
@@ -497,7 +497,7 @@ func sub_4AE6F0(centerX32, centerY32, radius32, angle32, packedColor32 int32) {
 	radius := int(radius32)
 	angle := int(angle32)
 	packedColor := int(packedColor32)
-	GetClient().R2().DrawCircleSegment(centerX, centerY, radius, angle, noxcolor.RGBA5551(packedColor))
+	GetClient().R2().DrawCircleSegment_4AE6F0(centerX, centerY, radius, angle, noxcolor.RGBA5551(packedColor))
 }
 
 // GAME.EXE 00473970 adds the viewport offset at 006E0080 and 006E0084.

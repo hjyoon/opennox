@@ -44,7 +44,7 @@ func nox_chat_bubble_unlink_48DCF0(bubble *C.nox_chat_bubble) {
 }
 
 //export sub_48E8E0
-func sub_48E8E0(code C.int) { RemoveChatBubble(int(code)) }
+func sub_48E8E0(code C.int) { RemoveChatBubble_48E8E0(int(code)) }
 
 //export sub_48E940
-func sub_48E940() { ResetChatBubbles() }
+func sub_48E940() { ResetChatBubbles_48E940() }

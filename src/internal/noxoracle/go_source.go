@@ -51,30 +51,27 @@ func verifyGoFunctionAddresses(root string, manifest *codeManifest, image *pe.Fi
 			named = libraryAddresses
 		}
 		for _, declaration := range file.Decls {
-			function, ok := declaration.(*ast.FuncDecl)
-			if !ok {
-				continue
-			}
-			name := function.Name.Name
-			address, ok := goFunctionAddress(name)
-			if !ok {
-				continue
-			}
-			if _, ok := starts[address]; ok {
-				named[address] = struct{}{}
-				continue
-			}
-			if !fileBackedExecutableAddress(image, base, address) {
-				continue
-			}
-			switch {
-			case isExecutableDataAddress(manifest.Data, address):
-				data[address] = struct{}{}
-			case isLegacyGoAddressAlias(manifest.Functions, rel, name, address):
-				aliases[address] = struct{}{}
-			default:
-				missing = append(missing, fmt.Errorf("%s:%d: %s has unregistered executable address 0x%08X",
-					rel, positions.Position(function.Name.Pos()).Line, name, address))
+			for _, name := range goCallableNames(declaration) {
+				address, ok := goFunctionAddress(name.Name)
+				if !ok {
+					continue
+				}
+				if _, ok := starts[address]; ok {
+					named[address] = struct{}{}
+					continue
+				}
+				if !fileBackedExecutableAddress(image, base, address) {
+					continue
+				}
+				switch {
+				case isExecutableDataAddress(manifest.Data, address):
+					data[address] = struct{}{}
+				case isLegacyGoAddressAlias(manifest.Functions, rel, name.Name, address):
+					aliases[address] = struct{}{}
+				default:
+					missing = append(missing, fmt.Errorf("%s:%d: %s has unregistered executable address 0x%08X",
+						rel, positions.Position(name.Pos()).Line, name.Name, address))
+				}
 			}
 		}
 		return nil
@@ -94,6 +91,33 @@ func verifyGoFunctionAddresses(root string, manifest *codeManifest, image *pe.Fi
 		LegacyAliases:    len(aliases),
 		DataAddresses:    len(data),
 	}, nil
+}
+
+func goCallableNames(declaration ast.Decl) []*ast.Ident {
+	if function, ok := declaration.(*ast.FuncDecl); ok {
+		return []*ast.Ident{function.Name}
+	}
+	group, ok := declaration.(*ast.GenDecl)
+	if !ok || group.Tok != token.VAR {
+		return nil
+	}
+	var names []*ast.Ident
+	for _, spec := range group.Specs {
+		variable := spec.(*ast.ValueSpec)
+		if _, ok := variable.Type.(*ast.FuncType); ok {
+			names = append(names, variable.Names...)
+			continue
+		}
+		for index, name := range variable.Names {
+			if index >= len(variable.Values) {
+				break
+			}
+			if _, ok := variable.Values[index].(*ast.FuncLit); ok {
+				names = append(names, name)
+			}
+		}
+	}
+	return names
 }
 
 // Original addresses appear as _4ECCB0, _4757D0_drawable, or directly after

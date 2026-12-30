@@ -287,7 +287,7 @@ func finishMoviePlayback_4B05D0() {
 		moviePlaybackActive_714A54 = false
 		queuedMovieCount_714A4C = 0
 		if movieCompletionCallback_714A48 != nil {
-			nox_client_clearScreen_440900()
+			clearClientScreen_440900()
 			movieCompletionCallback_714A48()
 		}
 	}
@@ -349,7 +349,7 @@ func recreateRenderTarget_47FD70(sz image.Point) error {
 	loadCursorImages_477710()
 	c.Nox_client_setCursorType(previousCursor)
 	setSoftwareCursorVisible_48B3E0(wasCursorVisible)
-	c.r.ClearScreen(c.r.Data().BgColor())
+	c.r.ClearPackedScreen_440900()
 	legacy.InitRGB565PixelConversion_47FEF0()
 	legacy.SwapRenderClipFlag_49F6D0(1)
 	c.r.SetFullRenderClip_437290()
@@ -418,9 +418,8 @@ func resetClientRenderBounds_49F610(size image.Point) {
 	legacy.SetRenderClipSnapshotActive_713228(0)
 }
 
-func nox_client_clearScreen_440900() {
-	r := noxClient.r
-	r.ClearScreen(r.Data().BgColor())
+func clearClientScreen_440900() {
+	noxClient.r.ClearPackedScreen_440900()
 }
 
 func nox_free_pixbuffers_486110() {

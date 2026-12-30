@@ -228,9 +228,8 @@ func (c *Client) publishScenePlayerDrawable_436232() {
 
 func (c *Client) drawWorldOrBlank_436339(viewport *noxrender.Viewport) {
 	if c.ClientPlayerUnit() == nil || !c.isConnected_43C700() {
-		data := c.r.Data()
-		data.SetSelectColor(nox_color_black_2650656.Color32())
-		c.r.ClearScreen(data.BgColor())
+		c.r.Data().SetBackgroundColorPacked(nox_color_black_2650656.Color32())
+		c.r.ClearPackedScreen_440900()
 		return
 	}
 	c.drawWorldScene_475810(viewport)
@@ -243,7 +242,7 @@ func (c *Client) finishSceneViewportRefit_43650E() {
 		return
 	}
 	legacy.SetViewportClipBounds_430B50(0, 0, nox_win_width-1, nox_win_height-1)
-	c.r.ClearScreen(c.r.Data().BgColor())
+	c.r.ClearPackedScreen_440900()
 	*pending = 0
 }
 
@@ -336,16 +335,16 @@ func (c *Client) drawWorldBackground_4759E5(worldDrawSuppressed bool) bool {
 	renderer := c.r
 	data := renderer.Data()
 	if legacy.QuestStartOverlayActive_750424() != 0 || worldDrawSuppressed {
-		data.SetSelectColor(nox_color_black_2650656.Color32())
-		renderer.ClearScreen(data.BgColor())
+		data.SetBackgroundColorPacked(nox_color_black_2650656.Color32())
+		renderer.ClearPackedScreen_440900()
 	} else {
 		pendingFlash := memmap.PtrUint32(0x5D4594, legacy.WorldWhiteFlashPendingOffset_6E00DC)
 		if *pendingFlash == 0 {
 			return false
 		}
-		data.SetSelectColor(nox_color_white_2523948.Color32())
-		renderer.ClearScreen(data.BgColor())
-		data.SetSelectColor(nox_color_black_2650656.Color32())
+		data.SetBackgroundColorPacked(nox_color_white_2523948.Color32())
+		renderer.ClearPackedScreen_440900()
+		data.SetBackgroundColorPacked(nox_color_black_2650656.Color32())
 		*pendingFlash = 0
 	}
 	renderer.SetFullRenderClip_437290()
@@ -355,7 +354,7 @@ func (c *Client) drawWorldBackground_4759E5(worldDrawSuppressed bool) bool {
 
 func (c *Client) drawWorldFloor_475AB3(viewport *noxrender.Viewport, floorReady bool) {
 	if !floorReady {
-		c.r.ClearScreen(c.r.Data().BgColor())
+		c.r.ClearPackedScreen_440900()
 		return
 	}
 	c.drawFloor_481C20(viewport)

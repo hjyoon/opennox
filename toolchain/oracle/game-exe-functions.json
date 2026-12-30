@@ -7416,18 +7416,18 @@
       "purpose": "Compares the full packed material word and writes scalar RGB and optional channel lanes to a 48-byte material slot."
     },
     {
-      "name": "setSelectionColorFromRGB_434320",
+      "name": "setScreenBackgroundFromRGB_434320",
       "address": "0x00434320",
       "size": 43,
       "sha256": "0079193d315149597a4270d096072467811830c29d135332ba899e1ebba8e365",
-      "purpose": "Use the current RGB packer at 0069A014 to store the renderer's selection color at offset 0xE8 if a packer is installed."
+      "purpose": "Uses the current RGB packer at 0069A014 to store the screen background at renderer offset 0xE8 when a packer is installed."
     },
     {
-      "name": "SetWorldBackgroundRenderFlag_434350",
+      "name": "setPackedScreenBackground_434350",
       "address": "0x00434350",
       "size": 17,
       "sha256": "4bc633e96543e4a638e25aa90236aadda9e79193b033229ba373f51007c61952",
-      "purpose": "Updates the renderer state flag used during world and blank-background drawing.",
+      "purpose": "Stores the full packed screen background DWORD at renderer offset 0xE8.",
       "direct_call_site": "0x00436365"
     },
     {
@@ -12789,7 +12789,7 @@
       "address": "0x00440900",
       "size": 76,
       "sha256": "5e7adb73b00f643af2827109483e65c8f25c6c94d38ae5d08c128d0dcfed1f0d",
-      "purpose": "Repeats the full primary color DWORD across each framebuffer row. PE32 file offset 0x040900."
+      "purpose": "Repeats the background DWORD from renderer offset 0xE8 across each framebuffer row in sixteen-pixel blocks. PE32 file offset 0x040900."
     },
     {
       "name": "SendServerConsoleCommand_440950",
@@ -21289,6 +21289,13 @@
       "size": 18,
       "sha256": "c02a647642edb701b91820c1837867428aed90a19529bc43afce8988cc931ba4",
       "purpose": "Sets the windowed surface flag and adds the small-window flags before adding the remaining render-target options."
+    },
+    {
+      "name": "ClearRestoredVideoTarget_47FE7D",
+      "address": "0x0047FE7D",
+      "size": 5,
+      "sha256": "340c92a2a6a989d7dda5e98aa6894740fadc7fa332fcea089ba429a8bf469aa7",
+      "purpose": "Clears the restored video target with the current packed background before rebuilding RGB conversion."
     },
     {
       "name": "initializePackedPixelConversion_47FEF0",
@@ -34404,7 +34411,7 @@
       "address": "0x004B0600",
       "size": 11,
       "sha256": "5ddcdb12e141aa7427b5bbd2b1f6f273761afa189e6b3aa066b2d05c7d0a3f09",
-      "purpose": "Clear the screen before tail-dispatching to the installed movie completion procedure."
+      "purpose": "Clears the screen with the current packed background before tail-dispatching to the installed movie completion procedure."
     },
     {
       "name": "movieSkipPermitted_4B0610",
@@ -77966,6 +77973,13 @@
       "size": 26,
       "sha256": "4e5ad97ecbe014a1aead62aed218848d2eed0a1b0b76abe4d1fe048105defda9",
       "purpose": "Draws the floor and its sight mask, or clears to the current background. PE32 file offset 0x075AB3."
+    },
+    {
+      "name": "ClearUndrawableFloorBackground_475AC8",
+      "address": "0x00475AC8",
+      "size": 5,
+      "sha256": "82b0d6c26e145ff5b7d8c83b14702855e56c9ddbb3c894d1312b64f77be61e14",
+      "purpose": "Clears the scene to the current packed background when the floor probe rejects the camera tile."
     },
     {
       "name": "drawOffsetCursorWithMarkers_477EA0",

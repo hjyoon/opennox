@@ -96,7 +96,7 @@ type RenderData struct {
 	particleBlueLanesHigh     uint32          // PE32 offset 212. Original 00434035.
 	particleColor             RGB             // PE32 offset 216. Scalar RGB written by 00433F10.
 	particleColorPadding      uint32          // PE32 offset 228.
-	selectionColor            uint32          // PE32 offset 232.
+	backgroundColor           uint32          // PE32 offset 232. Screen fill at 0044091B.
 	textColor                 uint32          // PE32 offset 236.
 	primitiveColor            uint32          // PE32 offset 240.
 	secondaryPrimitiveColor   uint32          // PE32 offset 244.
@@ -225,7 +225,7 @@ func (p *RenderData) Reset() {
 	p.spriteColorMultiplier = RGB{}
 	p.secondaryRGB = RGB{}
 	p.particleColor = RGB{}
-	p.selectionColor = 0
+	p.backgroundColor = 0
 	p.textColor = 0
 	p.primitiveColor = 0
 	p.secondaryPrimitiveColor = 0
@@ -293,11 +293,21 @@ func (p *RenderData) SetParticleColor_433F10(color RGB) { // nox_draw_set54RGB_4
 }
 
 func (p *RenderData) BgColor() color.Color {
-	return noxcolor.RGBA5551(p.selectionColor)
+	return noxcolor.RGBA5551(p.backgroundColor)
 }
 
+func (p *RenderData) BackgroundColorPacked() uint32 {
+	return p.backgroundColor
+}
+
+// SetBackgroundColorPacked sets the screen fill color at GAME.EXE 00434350.
+func (p *RenderData) SetBackgroundColorPacked(word uint32) {
+	p.backgroundColor = word
+}
+
+// SetSelectColor is the original Go name for the packed background setter.
 func (p *RenderData) SetSelectColor(packed uint32) {
-	p.selectionColor = packed
+	p.SetBackgroundColorPacked(packed)
 }
 
 func (p *RenderData) TextColor() color.Color {
@@ -524,6 +534,22 @@ func (r *NoxRender) CopyPixBuffer() *image.NRGBA {
 
 func (r *NoxRender) ClearScreen(cl color.Color) {
 	fillPackedPixels(r.pix.Pix, noxcolor.ModelRGBA5551.Convert16(cl).Color16())
+}
+
+// ClearPackedScreen_440900 repeats the background DWORD from the start of each row.
+// OpenNox fills the entire visible row on surfaces whose width is outside the
+// original renderer's 16-pixel block sizes.
+func (r *NoxRender) ClearPackedScreen_440900() {
+	pix := r.pix
+	word := r.Data().BackgroundColorPacked()
+	width := pix.Rect.Dx()
+	if pix.Stride == width && (width&1 == 0 || uint16(word) == uint16(word>>16)) {
+		fillPackedPixelPairs(pix.Pix[:width*pix.Rect.Dy()], word)
+		return
+	}
+	for y := pix.Rect.Min.Y; y < pix.Rect.Max.Y; y++ {
+		fillPackedPixelPairs(pix.Row(y), word)
+	}
 }
 
 func (r *NoxRender) SetSpriteBottomCrop_47D370(rows int) {

@@ -135,7 +135,7 @@ func init() {
 	legacy.VideoGetMaxSize = videoGetMaxSize
 	legacy.Nox_video_callCopyBackBuffer_4AD170 = nox_video_callCopyBackBuffer_4AD170
 	legacy.Nox_getBackbufferPitch = nox_getBackbufferPitch
-	legacy.Nox_client_clearScreen_440900 = nox_client_clearScreen_440900
+	legacy.Nox_client_clearScreen_440900 = clearClientScreen_440900
 	legacy.Nox_draw_setCutSize_476700 = resizeGameplayViewport_476700
 	legacy.Nox_xxx_GetEndgameDialog = campaignEndingNarration_578D80
 	legacy.GameGetPlayState = gameGetPlayState

@@ -21,7 +21,7 @@ func newWorldBackgroundTestClient(t *testing.T) *Client {
 	data := new(noxrender.RenderData)
 	data.SetRenderBounds(pix.Rect)
 	data.SetClip(true)
-	data.SetSelectColor(nox_color_green.Color32())
+	data.SetBackgroundColorPacked(nox_color_green.Color32())
 	data.SetColor2(nox_color_red)
 	data.SetAlpha(96)
 	core := noxrender.NewRender(nil, nil)
@@ -83,17 +83,73 @@ func TestWorldBackdropMatchesGAMEEXE_4759E5(t *testing.T) {
 }
 
 func TestWorldFloorFallbackUsesBackground_475AC8(t *testing.T) {
+	const background uint32 = 0x13574e21
+	const initial uint16 = 0x001f
+	for _, tc := range []struct {
+		name    string
+		surface image.Rectangle
+		visible image.Rectangle
+	}{
+		{"tight native width", image.Rect(0, 0, 64, 48), image.Rect(0, 0, 64, 48)},
+		{"padded native width", image.Rect(0, 0, 71, 50), image.Rect(3, 1, 67, 49)},
+		{"odd OpenNox width", image.Rect(0, 0, 65, 48), image.Rect(0, 0, 65, 48)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c := newWorldBackgroundTestClient(t)
+			surface := noximage.NewImage16(tc.surface)
+			for i := range surface.Pix {
+				surface.Pix[i] = initial
+			}
+			c.r.SetPixBuffer(surface.SubImage(tc.visible))
+			data := c.r.Data()
+			data.SetRenderBounds(tc.visible)
+			data.SetBackgroundColorPacked(background)
+			data.SetAlphaEnabled(true)
+			clip := image.Rect(6, 5, 56, 41)
+			data.SetRenderClipRect_49F6F0(clip.Min, clip.Size())
+			c.drawWorldFloor_475AB3(nil, false)
+			for y := tc.surface.Min.Y; y < tc.surface.Max.Y; y++ {
+				for x, pixel := range surface.Row(y) {
+					want := initial
+					if image.Pt(x, y).In(tc.visible) {
+						want = uint16(background >> (16 * ((x - tc.visible.Min.X) & 1)))
+					}
+					if pixel != want {
+						t.Fatalf("first differing pixel on row %d at x=%d: %#04x, want %#04x", y, x, pixel, want)
+					}
+				}
+			}
+			if data.BackgroundColorPacked() != background || data.ImageClipBounds() != clip || !data.IsAlphaEnabled() {
+				t.Fatalf("floor fallback changed background, clip, or alpha: %08x, %v, %t",
+					data.BackgroundColorPacked(), data.ImageClipBounds(), data.IsAlphaEnabled())
+			}
+		})
+	}
+}
+
+func TestMovieCompletionClearsPackedBackground_4B0600(t *testing.T) {
 	c := newWorldBackgroundTestClient(t)
-	clip := image.Rect(6, 5, 56, 41)
-	c.r.Data().SetRenderClipRect_49F6F0(clip.Min, clip.Size())
-	c.drawWorldFloor_475AB3(nil, false)
-	for i, pixel := range c.r.PixBuffer().Pix {
-		if pixel != nox_color_green.Color16() {
-			t.Fatalf("pixel %d = %#04x, want green", i, pixel)
+	const background = 0x13574e21
+	c.r.Data().SetBackgroundColorPacked(background)
+	oldClient := noxClient
+	oldActive, oldCount, oldCallback := moviePlaybackActive_714A54, queuedMovieCount_714A4C, movieCompletionCallback_714A48
+	t.Cleanup(func() {
+		noxClient = oldClient
+		moviePlaybackActive_714A54, queuedMovieCount_714A4C, movieCompletionCallback_714A48 = oldActive, oldCount, oldCallback
+	})
+	noxClient = c
+	moviePlaybackActive_714A54, queuedMovieCount_714A4C = true, 3
+	calls := 0
+	movieCompletionCallback_714A48 = func() {
+		calls++
+		pixels := c.r.PixBuffer().Row(0)
+		if moviePlaybackActive_714A54 || queuedMovieCount_714A4C != 0 || pixels[0] != 0x4e21 || pixels[1] != 0x1357 {
+			t.Errorf("state at completion: active=%t queued=%d pixels=%04x", moviePlaybackActive_714A54, queuedMovieCount_714A4C, pixels[:2])
 		}
 	}
-	if data := c.r.Data(); data.BgColor() != nox_color_green || data.ImageClipBounds() != clip {
-		t.Fatalf("floor fallback changed background or clip: %v, %v", data.BgColor(), data.ImageClipBounds())
+	finishMoviePlayback_4B05D0()
+	if calls != 1 {
+		t.Errorf("completion callbacks = %d, want 1", calls)
 	}
 }
 

@@ -8033,3 +8033,9 @@ macOS 헤드리스에서 Quest 여섯 단계의 맵 선택과 생성기 설정�
 팀 소속 순회, 팀 제거와 이름 조회, 명단 갱신, 비공개 팀 기록과 플레이어 보고의 원본 주소 12곳을 Go 함수에 연결했다. 원본 `00419900`과 `00419960`은 가입·이동을 각각 메시지 10·11로 보낸다. 새 Go 이름은 명단, 원격 팀 처리와 C 호환 진입점에서 같은 패킷 생성을 호출한다. [팀 요청](../../src/legacy/server_roster_team_join.go) · [팀 제거](../../src/teams.go)
 
 원본 x86에서 팀 요청의 동작 번호·팀 ID·네트워크 코드와 화면 흔들림 4건, Quest 골드 열쇠 보고 4건을 확인했다. 팀 패킷의 끝 두 바이트와 소속 레코드가 없을 때의 반환 차이는 Q529에 기록했다. macOS 헤드리스에서는 Use Teams를 켜고 Auto-Assign을 끈 상태에서 So_Beach와 So_Brin의 수동 팀 스폰을 수정 전후에 확인했다. [팀 패킷 회귀](../../src/legacy/server_roster_team_requests_test.go) · [수동 팀 스폰](../../scripts/e2e/host-game-manual-chat-teams.yaml) · [원본 차이 Q529](../../docs/original-differences.md#L1910)
+
+## 몬스터의 달리기 상태와 사망 콜백
+
+도주, 귀환, 주인에게 후퇴, 호위는 각자의 원본 시작·종료·취소 진입점을 통해 공통 달리기 상태를 갱신한다. 몬스터의 부상 플래그 조회와 데몬·임프·거미의 사망 처리까지 12개 주소에 의미 기반 이름을 추가했다. 원본 자료를 사용하는 C ABI 회귀에서 상태 DWORD, 데몬의 밀치기·피해·효과·삭제 순서와 임프·거미의 효과 호출을 확인했다. [행동 처리](../../src/legacy/unit_ai_runtime.go) · [달리기 상태 회귀](../../src/legacy/monster_fight_run_state_native_entry_531e20_test.go) · [사망 효과 회귀](../../src/legacy/monster_death_explosion_original_549d80_test.go)
+
+macOS 헤드리스 Fortress에서 거미·트롤·어친의 Fear 도주와 재교전 여섯 건을 확인했다. Fear 면역 NPC 두 건은 버프 없이 계속 싸웠다. 수정 전후의 여덟 실행에서 확인한 조건과 피해 결과가 일치했다. [Fear 통합 시험](../../scripts/e2e/host-game-ai-fear.yaml)

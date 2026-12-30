@@ -22,16 +22,33 @@ func (unit *Object) MonsterDeathExplosionNative549D80(entry uint32, runtime Mons
 		runtime.Audio(42, unit, 0, 0)
 		runtime.Delete(unit)
 	case 0x549e00:
-		runtime.Push(unit, 150, 10, 150, unit, 0, 0)
-		runtime.Damage(unit, 150, 10, 148, 7, unit, nil)
-		runtime.Spark(unit, 255)
-		runtime.Audio(42, unit, 0, 0)
-		runtime.Delete(unit)
-	case 0x549e70, 0x54a250:
-		runtime.Point(129, unit)
+		return unit.ExplodeDemonOnDeath_549E00(runtime)
+	case 0x549e70:
+		return unit.ShowImpDeathEffect_549E70(runtime)
+	case 0x54a250:
+		return unit.ShowSpiderDeathEffect_54A250(runtime)
 	default:
 		panic("unsupported raw monster-death entry")
 	}
+	return 1
+}
+
+func (unit *Object) ExplodeDemonOnDeath_549E00(runtime MonsterDeathExplosionRuntime549D80) int32 {
+	runtime.Push(unit, 150, 10, 150, unit, 0, 0)
+	runtime.Damage(unit, 150, 10, 148, 7, unit, nil)
+	runtime.Spark(unit, 255)
+	runtime.Audio(42, unit, 0, 0)
+	runtime.Delete(unit)
+	return 1
+}
+
+func (unit *Object) ShowImpDeathEffect_549E70(runtime MonsterDeathExplosionRuntime549D80) int32 {
+	runtime.Point(129, unit)
+	return 1
+}
+
+func (unit *Object) ShowSpiderDeathEffect_54A250(runtime MonsterDeathExplosionRuntime549D80) int32 {
+	runtime.Point(129, unit)
 	return 1
 }
 

@@ -42,33 +42,49 @@ func sub_534780(unit *C.nox_object_t) C.int {
 }
 
 //export sub_544740
-func sub_544740(unit *C.nox_object_t) C.int { return sub_534750(unit) }
+func sub_544740(unit *C.nox_object_t) C.int {
+	return C.int(int32(GetServer().S().StartMonsterFlee_544740(asObjectS(unit))))
+}
 
 //export sub_544750
-func sub_544750(unit *C.nox_object_t) C.int { return sub_534780(unit) }
+func sub_544750(unit *C.nox_object_t) C.int {
+	return C.int(int32(GetServer().S().EndMonsterFlee_544750(asObjectS(unit))))
+}
 
 //export nox_xxx_mobActionReturnToHome_544920
 func nox_xxx_mobActionReturnToHome_544920(unit *C.nox_object_t) C.int {
-	return sub_534750(unit)
+	return C.int(int32(GetServer().S().StartMonsterReturnToHome_544920(asObjectS(unit))))
 }
 
 //export sub_544930
-func sub_544930(unit *C.nox_object_t) C.int { return sub_534780(unit) }
+func sub_544930(unit *C.nox_object_t) C.int {
+	return C.int(int32(GetServer().S().EndMonsterReturnToHome_544930(asObjectS(unit))))
+}
 
 //export sub_544940
-func sub_544940(unit *C.nox_object_t) C.int { return sub_534780(unit) }
+func sub_544940(unit *C.nox_object_t) C.int {
+	return C.int(int32(GetServer().S().CancelMonsterReturnToHome_544940(asObjectS(unit))))
+}
 
 //export sub_5456B0
-func sub_5456B0(unit *C.nox_object_t) C.int { return sub_534750(unit) }
+func sub_5456B0(unit *C.nox_object_t) C.int {
+	return C.int(int32(GetServer().S().StartMonsterRetreatToMaster_5456B0(asObjectS(unit))))
+}
 
 //export sub_5456C0
-func sub_5456C0(unit *C.nox_object_t) C.int { return sub_534780(unit) }
+func sub_5456C0(unit *C.nox_object_t) C.int {
+	return C.int(int32(GetServer().S().EndMonsterRetreatToMaster_5456C0(asObjectS(unit))))
+}
 
 //export sub_546410
-func sub_546410(unit *C.nox_object_t) C.int { return sub_534780(unit) }
+func sub_546410(unit *C.nox_object_t) C.int {
+	return C.int(int32(GetServer().S().EndMonsterEscort_546410(asObjectS(unit))))
+}
 
 //export sub_546420
-func sub_546420(unit *C.nox_object_t) C.int { return sub_534780(unit) }
+func sub_546420(unit *C.nox_object_t) C.int {
+	return C.int(int32(GetServer().S().CancelMonsterEscort_546420(asObjectS(unit))))
+}
 
 func monsterFightRunStatePublicC531E20(entry uint32) unsafe.Pointer {
 	switch entry {

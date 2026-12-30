@@ -81,15 +81,15 @@ func sub_549D80(unit *nox_object_t) C.int {
 
 //export sub_549E00
 func sub_549E00(unit *nox_object_t) C.int {
-	return C.int(asObjectS(unit).MonsterDeathExplosionNative549D80(0x549e00, monsterDeathExplosionRuntime549D80()))
+	return C.int(asObjectS(unit).ExplodeDemonOnDeath_549E00(monsterDeathExplosionRuntime549D80()))
 }
 
 //export sub_549E70
 func sub_549E70(unit *nox_object_t) C.int {
-	return C.int(asObjectS(unit).MonsterDeathExplosionNative549D80(0x549e70, monsterDeathExplosionRuntime549D80()))
+	return C.int(asObjectS(unit).ShowImpDeathEffect_549E70(monsterDeathExplosionRuntime549D80()))
 }
 
 //export sub_54A250
 func sub_54A250(unit *nox_object_t) C.int {
-	return C.int(asObjectS(unit).MonsterDeathExplosionNative549D80(0x54a250, monsterDeathExplosionRuntime549D80()))
+	return C.int(asObjectS(unit).ShowSpiderDeathEffect_54A250(monsterDeathExplosionRuntime549D80()))
 }

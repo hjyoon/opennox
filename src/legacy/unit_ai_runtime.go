@@ -83,8 +83,14 @@ func (a monsterAIAction) Start(u *server.Object) {
 	case ai.ACTION_MISSILE_ATTACK:
 		GetServer().S().MonsterActionMissileStart532540(u, monsterActionMissileRuntime532540())
 		return
-	case ai.ACTION_FLEE, ai.ACTION_MOVE_TO_HOME, ai.ACTION_RETREAT_TO_MASTER:
-		GetServer().S().MonsterActionRunStart534750(u)
+	case ai.ACTION_FLEE:
+		GetServer().S().StartMonsterFlee_544740(u)
+		return
+	case ai.ACTION_MOVE_TO_HOME:
+		GetServer().S().StartMonsterReturnToHome_544920(u)
+		return
+	case ai.ACTION_RETREAT_TO_MASTER:
+		GetServer().S().StartMonsterRetreatToMaster_5456B0(u)
 		return
 	case ai.ACTION_ROAM:
 		GetServer().S().MonsterActionRoamStart545790(u)
@@ -221,8 +227,17 @@ func (a monsterAIAction) End(u *server.Object) {
 	case ai.ACTION_FIGHT:
 		GetServer().S().MonsterActionFightEnd531E90(u)
 		return
-	case ai.ACTION_ESCORT, ai.ACTION_FLEE, ai.ACTION_MOVE_TO_HOME, ai.ACTION_RETREAT_TO_MASTER:
-		GetServer().S().MonsterActionRunEnd534780(u)
+	case ai.ACTION_ESCORT:
+		GetServer().S().EndMonsterEscort_546410(u)
+		return
+	case ai.ACTION_FLEE:
+		GetServer().S().EndMonsterFlee_544750(u)
+		return
+	case ai.ACTION_MOVE_TO_HOME:
+		GetServer().S().EndMonsterReturnToHome_544930(u)
+		return
+	case ai.ACTION_RETREAT_TO_MASTER:
+		GetServer().S().EndMonsterRetreatToMaster_5456C0(u)
 		return
 	case ai.ACTION_DYING:
 		if GetServer().S().MonsterActionDyingEnd544CA0(u, monsterActionDyingRuntime544C40()) {
@@ -241,7 +256,7 @@ func (a monsterAIAction) End(u *server.Object) {
 func (a monsterAIAction) Cancel(u *server.Object) {
 	switch a.typ {
 	case ai.ACTION_ESCORT:
-		GetServer().S().MonsterActionRunEnd534780(u)
+		GetServer().S().CancelMonsterEscort_546420(u)
 		return
 	case ai.ACTION_MELEE_ATTACK, ai.ACTION_MISSILE_ATTACK,
 		ai.ACTION_BLOCK_ATTACK, ai.ACTION_BLOCK_FINISH, ai.ACTION_WEAPON_BLOCK:
@@ -251,7 +266,7 @@ func (a monsterAIAction) Cancel(u *server.Object) {
 		u.MonsterPopAction()
 		return
 	case ai.ACTION_MOVE_TO_HOME:
-		GetServer().S().MonsterActionRunEnd534780(u)
+		GetServer().S().CancelMonsterReturnToHome_544940(u)
 		return
 	}
 	if a.typ == ai.ACTION_ROAM {

@@ -23,7 +23,7 @@ func sub_534710(unit *C.nox_object_t) C.int {
 
 //export sub_5347A0
 func sub_5347A0(unit *C.nox_object_t) C.int {
-	return monsterPredicateResultC534020(server.MonsterStatusBit95347A0(asObjectS((*nox_object_t)(unit))))
+	return monsterPredicateResultC534020(server.HasMonsterInjuryFlag_5347A0(asObjectS((*nox_object_t)(unit))))
 }
 
 //export sub_5347C0

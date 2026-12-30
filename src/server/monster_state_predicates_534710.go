@@ -24,7 +24,11 @@ func MonsterHoldPosition534710(unit *Object) bool {
 }
 
 func MonsterStatusBit95347A0(unit *Object) bool {
-	return unit != nil && unit.UpdateData != nil && uint32((*MonsterUpdateData)(unit.UpdateData).StatusFlags)&0x200 != 0
+	return HasMonsterInjuryFlag_5347A0(unit)
+}
+
+func HasMonsterInjuryFlag_5347A0(unit *Object) bool {
+	return unit != nil && unit.UpdateData != nil && (*MonsterUpdateData)(unit.UpdateData).StatusFlags.Has(object.MonStatusInjured)
 }
 
 func UnitInjured5347C0(unit *Object) bool {

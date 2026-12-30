@@ -39,6 +39,42 @@ func (s *Server) MonsterActionRunEnd534780(unit *Object) uint32 {
 	return monsterActionRunEnd534780(unit)
 }
 
+func (s *Server) StartMonsterFlee_544740(unit *Object) uint32 {
+	return s.MonsterActionRunStart534750(unit)
+}
+
+func (s *Server) EndMonsterFlee_544750(unit *Object) uint32 {
+	return s.MonsterActionRunEnd534780(unit)
+}
+
+func (s *Server) StartMonsterReturnToHome_544920(unit *Object) uint32 {
+	return s.MonsterActionRunStart534750(unit)
+}
+
+func (s *Server) EndMonsterReturnToHome_544930(unit *Object) uint32 {
+	return s.MonsterActionRunEnd534780(unit)
+}
+
+func (s *Server) CancelMonsterReturnToHome_544940(unit *Object) uint32 {
+	return s.MonsterActionRunEnd534780(unit)
+}
+
+func (s *Server) StartMonsterRetreatToMaster_5456B0(unit *Object) uint32 {
+	return s.MonsterActionRunStart534750(unit)
+}
+
+func (s *Server) EndMonsterRetreatToMaster_5456C0(unit *Object) uint32 {
+	return s.MonsterActionRunEnd534780(unit)
+}
+
+func (s *Server) EndMonsterEscort_546410(unit *Object) uint32 {
+	return s.MonsterActionRunEnd534780(unit)
+}
+
+func (s *Server) CancelMonsterEscort_546420(unit *Object) uint32 {
+	return s.MonsterActionRunEnd534780(unit)
+}
+
 type monsterActionFleeHooks544760 struct {
 	frame              func() uint32
 	tickRate           func() uint32

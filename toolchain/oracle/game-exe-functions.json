@@ -80494,11 +80494,74 @@
       "purpose": "ConditionalAnimateDraw body at PE32 offset 0x0BC930. Selects the object state, reads a signed frame quotient and passes the frame count to the inclusive cosmetic RNG."
     },
     {
-      "name": "drawQuestDoorLock_4BC9E0",
+      "name": "drawDoor_4BC9E0",
       "address": "0x004BC9E0",
       "size": 572,
       "sha256": "9821d934a02ee2834b8d8a0dba1f0ce0d121d285ab2b1f925259245e579aa8ee",
       "purpose": "Complete DoorDraw body at PE32 offset 0x0BC9E0. Draws the direction frame, gates the overlay on Quest and state 1, caches four images, samples world light and re-reads the angle before drawing the lock."
+    },
+    {
+      "name": "drawDoorDirectionFrame_4BC9F0",
+      "address": "0x004BC9F0",
+      "size": 26,
+      "sha256": "e568823b68a91699bc8acff300abc91398dd69615b8a9185604eacfd4c87ad42",
+      "purpose": "Uses the current door angle to look up the base frame and submits it with world lighting. PE32 file offset 0x0BC9F0."
+    },
+    {
+      "name": "testQuestDoorLockOverlay_4BCA0A",
+      "address": "0x004BCA0A",
+      "size": 38,
+      "sha256": "a09f73154ad95bd2883856aaa96f7d55d4bd8c65482bb22bad068d672b624d04",
+      "purpose": "Requires the Quest game flag and the door lock overlay state value one. PE32 file offset 0x0BCA0A."
+    },
+    {
+      "name": "drawQuestDoorLock_4BCA30",
+      "address": "0x004BCA30",
+      "size": 483,
+      "sha256": "770ed9472950f2de43ca509f3a2900f1f255dcd74d9ce3d3e527da2c445f979e",
+      "purpose": "Ensures the four lock images are cached and draws the world-lit lock matching the door's current angle and lock material. PE32 file offset 0x0BCA30."
+    },
+    {
+      "name": "loadQuestDoorLockImages_4BCA3A",
+      "address": "0x004BCA3A",
+      "size": 67,
+      "sha256": "f52fe7dcfdeef21210ae27b14c327c25e1af160dcd57113a1226e5ecbe0abf18",
+      "purpose": "Loads silver SW, silver SE, gold SW and gold SE images if the silver SE cache handle is empty. PE32 file offset 0x0BCA3A."
+    },
+    {
+      "name": "lightQuestDoorLockSprite_4BCA7D",
+      "address": "0x004BCA7D",
+      "size": 69,
+      "sha256": "a876253dcbd10754545b08a1670cf8ad1b5332276ecc4991590ee88790709289",
+      "purpose": "Moves the door lock anchor into the viewport and applies the sampled world light before re-reading the door angle. PE32 file offset 0x0BCA7D."
+    },
+    {
+      "name": "drawQuestDoorLockAtAngleZero_4BCAD0",
+      "address": "0x004BCAD0",
+      "size": 82,
+      "sha256": "50ecd6c65915c59c07cfa40e157481c9a1e640bd6372e3386a59616786639d75",
+      "purpose": "Draws the SW lock with the first upper offset and chooses silver if the lock kind equals one. PE32 file offset 0x0BCAD0."
+    },
+    {
+      "name": "drawQuestDoorLockAtAngleEight_4BCB26",
+      "address": "0x004BCB26",
+      "size": 82,
+      "sha256": "5b9b9e79d025ccec9efdcb969c52b65b9999dc3559ac4116d0f2a6109c5213b6",
+      "purpose": "Draws the SE lock with the second upper offset and selects the lock material. PE32 file offset 0x0BCB26."
+    },
+    {
+      "name": "drawQuestDoorLockAtAngleSixteen_4BCB80",
+      "address": "0x004BCB80",
+      "size": 78,
+      "sha256": "27c381371dbbeac102f2513f3ff02b537a78ddd937caba315ddcd46b6d204a80",
+      "purpose": "Draws the SW lock with its lower offset and the selected lock material. PE32 file offset 0x0BCB80."
+    },
+    {
+      "name": "drawQuestDoorLockAtOtherAngles_4BCBCE",
+      "address": "0x004BCBCE",
+      "size": 69,
+      "sha256": "60da92daf2f9b78aef9289379246cf62eed6547affd99714d0feb58efaaf919d",
+      "purpose": "Draws the SE lock with its lower offset for all other angles. PE32 file offset 0x0BCBCE."
     },
     {
       "name": "doorSpriteSightClip_4C488E",

@@ -17,13 +17,15 @@ func drawDoor_4BC9E0(viewport *noxrender.Viewport, drawable *client.Drawable) in
 	}
 	overlay := drawable.UnionDoor()
 	if noxflags.HasGame(noxflags.GameModeQuest) && overlay.LockOverlayState == 1 {
-		drawQuestDoorLock(viewport, drawable, overlay)
+		drawQuestDoorLock_4BCA30(viewport, drawable, overlay)
 	}
 	return 1
 }
 
-func drawQuestDoorLock(viewport *noxrender.Viewport, drawable *client.Drawable, overlay *client.DrawableUnionDoor) {
-	// GAME.EXE 004BCA30 uses Silver SE as the per-door cache sentinel.
+// drawQuestDoorLock_4BCA30 caches and draws the lit lock for the door's angle.
+// GAME.EXE PE32 file offset 0x0BCA30.
+func drawQuestDoorLock_4BCA30(viewport *noxrender.Viewport, drawable *client.Drawable, overlay *client.DrawableUnionDoor) {
+	// The Silver SE handle marks a populated per-door lock cache.
 	if overlay.SilverLockSEImage == nil {
 		overlay.SilverLockSWImage = Nox_xxx_gLoadImg("DoorLockSilverSW").C()
 		overlay.SilverLockSEImage = Nox_xxx_gLoadImg("DoorLockSilverSE").C()

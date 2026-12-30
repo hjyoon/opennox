@@ -33,15 +33,15 @@ import (
 	"github.com/opennox/opennox/v1/client"
 )
 
-func Nox_xxx_sprite_4756E0_drawable(dr *client.Drawable) int {
+func CanQueueBackWallDrawable_4756E0(dr *client.Drawable) int {
 	return int(C.nox_xxx_sprite_4756E0_drawable((*nox_drawable)(dr.C())))
 }
-func Nox_xxx_sprite_475740_drawable(dr *client.Drawable) int {
+func CanQueueFrontLayerDrawable_475740(dr *client.Drawable) int {
 	return int(C.nox_xxx_sprite_475740_drawable((*nox_drawable)(dr.C())))
 }
-func Nox_xxx_sprite_4757A0_drawable(dr *client.Drawable) int {
+func CanQueueOverlayDrawable_4757A0(dr *client.Drawable) int {
 	return int(C.nox_xxx_sprite_4757A0_drawable((*nox_drawable)(dr.C())))
 }
-func Sub_4757D0_drawable(dr *client.Drawable) int {
+func CanQueueWorldDrawable_4757D0(dr *client.Drawable) int {
 	return int(C.sub_4757D0_drawable((*nox_drawable)(dr.C())))
 }

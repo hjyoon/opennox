@@ -14,13 +14,13 @@ func TestDrawablePredicateNativeWrapper(t *testing.T) {
 		dr := (*client.Drawable)(owner)
 		switch index {
 		case 0:
-			return int32(Nox_xxx_sprite_4756E0_drawable(dr))
+			return int32(CanQueueBackWallDrawable_4756E0(dr))
 		case 1:
-			return int32(Nox_xxx_sprite_475740_drawable(dr))
+			return int32(CanQueueFrontLayerDrawable_475740(dr))
 		case 2:
-			return int32(Nox_xxx_sprite_4757A0_drawable(dr))
+			return int32(CanQueueOverlayDrawable_4757A0(dr))
 		case 3:
-			return int32(Sub_4757D0_drawable(dr))
+			return int32(CanQueueWorldDrawable_4757D0(dr))
 		default:
 			panic("invalid original Drawable wrapper")
 		}

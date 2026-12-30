@@ -676,25 +676,25 @@ func (c *Client) buildWorldDrawQueues_4754F0(vp *noxrender.Viewport) {
 // queueWorldDrawable_475560 routes a drawable through the original layer
 // predicates and sight fade. GAME.EXE starts at PE32 file offset 0x075560.
 func (c *Client) queueWorldDrawable_475560(drawable *client.Drawable) {
-	if spriteBackWallQueueNative4756E0(drawable) {
+	if canQueueBackWallDrawable_4756E0(drawable) {
 		if len(c.PreFloorDrawables) < client.LayerDrawableQueueLimit_475577 {
 			c.PreFloorDrawables = append(c.PreFloorDrawables, drawable)
 		}
 		return
 	}
-	if spriteFrontQueueNative475740(drawable) {
+	if canQueueFrontLayerDrawable_475740(drawable) {
 		if len(c.PreWallDrawables) < client.LayerDrawableQueueLimit_475577 {
 			c.PreWallDrawables = append(c.PreWallDrawables, drawable)
 		}
 		return
 	}
-	if spriteOverlayQueueNative4757A0(drawable) {
+	if canQueueOverlayDrawable_4757A0(drawable) {
 		if len(c.OverlayDrawables) < client.LayerDrawableQueueLimit_475577 {
 			c.OverlayDrawables = append(c.OverlayDrawables, drawable)
 		}
 		return
 	}
-	if !spriteWorldQueueNative4757D0(drawable) {
+	if !canQueueWorldDrawable_4757D0(drawable) {
 		return
 	}
 	if legacy.FadeObjects_59ABC4() == 0 && drawable != c.ClientPlayerUnit() && !c.DrawableInSight_4984B0(drawable) {
@@ -721,7 +721,7 @@ func (c *Client) queueWorldDrawable_475560(drawable *client.Drawable) {
 	}
 }
 
-func spriteBackWallQueueNative4756E0(dr *client.Drawable) bool {
+func canQueueBackWallDrawable_4756E0(dr *client.Drawable) bool {
 	if dr == nil || dr.DrawFuncPtr == nil {
 		return false
 	}
@@ -729,7 +729,7 @@ func spriteBackWallQueueNative4756E0(dr *client.Drawable) bool {
 	return client.DrawableBackWallQueue(dr, staticDraw)
 }
 
-func spriteFrontQueueNative475740(dr *client.Drawable) bool {
+func canQueueFrontLayerDrawable_475740(dr *client.Drawable) bool {
 	if dr == nil || dr.DrawFuncPtr == nil {
 		return false
 	}
@@ -741,11 +741,11 @@ func spriteFrontQueueNative475740(dr *client.Drawable) bool {
 	return client.DrawableFrontQueue(dr, staticDraw)
 }
 
-func spriteOverlayQueueNative4757A0(dr *client.Drawable) bool {
+func canQueueOverlayDrawable_4757A0(dr *client.Drawable) bool {
 	return client.DrawableOverlayQueue(dr)
 }
 
-func spriteWorldQueueNative4757D0(dr *client.Drawable) bool {
+func canQueueWorldDrawable_4757D0(dr *client.Drawable) bool {
 	return client.DrawableWorldQueue(dr)
 }
 

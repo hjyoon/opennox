@@ -70,7 +70,7 @@ func TestSpriteDrawPredicatesOriginal4756E0(t *testing.T) {
 			}
 			memory := unsafe.Slice((*byte)(unsafe.Pointer(guard)), int(unsafe.Sizeof(*guard)))
 			before := append([]byte(nil), memory...)
-			got := [2]int{Nox_xxx_sprite_4756E0_drawable(&guard.Drawable), Nox_xxx_sprite_475740_drawable(&guard.Drawable)}
+			got := [2]int{CanQueueBackWallDrawable_4756E0(&guard.Drawable), CanQueueFrontLayerDrawable_475740(&guard.Drawable)}
 			if got != row.Returns {
 				t.Fatalf("actual native C returns %v; unchanged original %v", got, row.Returns)
 			}

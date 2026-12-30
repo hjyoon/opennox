@@ -68,7 +68,7 @@ func TestDrawableQueueNativeOriginal(t *testing.T) {
 	callbacks := [5]unsafe.Pointer{nil, legacy.Get_nox_thing_static_draw(), legacy.Get_nox_thing_static_random_draw(), legacy.Get_nox_thing_animate_draw(), legacy.Get_nox_thing_animate_state_draw()}
 	original := [5]uint32{0, 0x4bcc20, 0x4bcc60, 0x4bbd60, 0x4bbf10}
 	names := [5]string{"nil", "static", "random", "animate", "animate_state"}
-	functions := [4]func(*client.Drawable) bool{spriteBackWallQueueNative4756E0, spriteFrontQueueNative475740, spriteOverlayQueueNative4757A0, spriteWorldQueueNative4757D0}
+	functions := [4]func(*client.Drawable) bool{canQueueBackWallDrawable_4756E0, canQueueFrontLayerDrawable_475740, canQueueOverlayDrawable_4757A0, canQueueWorldDrawable_4757D0}
 	for index, fn := range functions {
 		if fn(nil) {
 			t.Fatal("existing Go nil guard", index)

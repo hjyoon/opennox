@@ -20637,19 +20637,19 @@
       "direct_call_site": "0x00475AAB"
     },
     {
-      "name": "AppendSpriteToOverlayQueue_4757A0",
+      "name": "CanQueueOverlayDrawable_4757A0",
       "address": "0x004757A0",
       "size": 40,
       "sha256": "3e89fdf3e006b4075041df6914905d72559b648c0cc0d2adcd1db3f663597b3d",
-      "purpose": "Append a drawable to the overlay draw queue subject to its capacity limit.",
+      "purpose": "Tests the draw callback and flags for the overlay drawable queue. The router at 00475560 owns queue insertion.",
       "direct_call_site": "0x004755CC"
     },
     {
-      "name": "AppendSpriteToWorldQueue_4757D0",
+      "name": "CanQueueWorldDrawable_4757D0",
       "address": "0x004757D0",
       "size": 56,
       "sha256": "a17af07224a0ca511784e84742babd452b52c14e26f0095d86478a3a756cdae3",
-      "purpose": "Append a drawable to the world draw queue subject to its capacity limit.",
+      "purpose": "Tests the draw callback, class and flags for the world drawable queue. The router at 00475560 owns queue insertion.",
       "direct_call_site": "0x004755FF"
     },
     {
@@ -80164,18 +80164,20 @@
       "purpose": "Selects a sprite queue, updates sight state for world sprites and applies the queue limit. PE32 file offset 0x075560."
     },
     {
-      "name": "nox_xxx_sprite_drawable_4756E0",
+      "name": "CanQueueBackWallDrawable_4756E0",
       "address": "0x004756E0",
       "size": 82,
       "sha256": "d62d285c4b6f5c568e5bd145be5550fd888bbc5113f251cecd4e5afe7cc8e317",
-      "purpose": "Complete draw-kind predicate; independent original1280contexts with actual C native callback/class/flags comparison. Callback bodies are compared only, never called."
+      "purpose": "Tests the object class, flags and static draw callback identity for the back-wall drawable queue. The router at 00475560 owns queue insertion.",
+      "direct_call_site": "0x00475566"
     },
     {
-      "name": "nox_xxx_sprite_drawable_475740",
+      "name": "CanQueueFrontLayerDrawable_475740",
       "address": "0x00475740",
       "size": 84,
       "sha256": "44a366dfe0030d6758680858f6acec7c201ec103b9767d2ea7ce33bf26bca23d",
-      "purpose": "Complete draw-kind predicate; independent original1280contexts with actual C native callback/class/flags comparison. Callback bodies are compared only, never called."
+      "purpose": "Tests the object class, flags and static draw callback identity for the front-layer drawable queue. The router at 00475560 owns queue insertion.",
+      "direct_call_site": "0x00475599"
     },
     {
       "name": "nox_xxx_netPlayerObjSend_518C30",

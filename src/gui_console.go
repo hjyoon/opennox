@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/opennox/libs/client/keybind"
+	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/console"
 	"github.com/opennox/libs/log"
 
@@ -146,6 +147,28 @@ func consoleWindowDimensions_69FE3C() *consoleWindowDimensions {
 	return memmap.PtrT[consoleWindowDimensions](0x5D4594, 0x69FE3C-0x5D4594)
 }
 
+// drawConsoleWindowBackground_450E90 is the original console root draw callback.
+// GAME.EXE PE32 file offset 0x050E90.
+func drawConsoleWindowBackground_450E90(r *NoxRender, win *gui.Window, draw *gui.WindowData, translucent bool) int {
+	pos := win.GlobalPos()
+	if win.GetFlags().Has(gui.StatusImage) {
+		r.DrawImageAt(draw.BackgroundImage(), pos)
+		return 1
+	}
+	background := draw.BgColorVal
+	if background == noxcolor.Transparent32RGBA5551 {
+		return 1
+	}
+	size := win.Size()
+	if translucent {
+		r.DrawRectFilledAlpha(pos.X, pos.Y, size.X, size.Y)
+		return 1
+	}
+	r.Data().SetColor2Packed(background)
+	r.DrawRectFilledOpaquePacked(pos.X, pos.Y, size.X, size.Y, background)
+	return 1
+}
+
 func (c *guiConsole) Init(canvas image.Point) *gui.Window {
 	const rootFlags = gui.StatusEnabled | gui.StatusHidden | gui.StatusAbove
 	const listFlags = gui.StatusImage | gui.StatusNoFocus
@@ -156,21 +179,7 @@ func (c *guiConsole) Init(canvas image.Point) *gui.Window {
 	c.root.SetAllFuncs(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		return nil
 	}, func(win *gui.Window, draw *gui.WindowData) int {
-		r := noxClient.r
-		pos := win.GlobalPos()
-		if win.GetFlags().Has(gui.StatusImage) {
-			r.DrawImageAt(draw.BackgroundImage(), pos)
-			return 1
-		}
-		wsz := win.Size()
-		if _, _, _, alpha := draw.BackgroundColor().RGBA(); alpha != 0 {
-			if c.translucent {
-				r.DrawRectFilledAlpha(pos.X, pos.Y, wsz.X, wsz.Y)
-				return 1
-			}
-			r.DrawRectFilledOpaque(pos.X, pos.Y, wsz.X, wsz.Y, draw.BackgroundColor())
-		}
-		return 1
+		return drawConsoleWindowBackground_450E90(noxClient.r, win, draw, c.translucent)
 	}, nil)
 	c.root.DrawData().SetBackgroundColor(color.Black)
 

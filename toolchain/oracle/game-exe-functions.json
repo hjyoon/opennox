@@ -93407,7 +93407,7 @@
       "address": "0x00450E90",
       "size": 174,
       "sha256": "9edd59cb3097fb30b0e766f8809b7571ea98b9dfe884345ef8786ce4c36e1d4a",
-      "purpose": "Draw an image, dimmed rectangle or solid rectangle for the console root according to its original flags."
+      "purpose": "Draw the console image or rectangle. Compare the full background word with the transparency sentinel and preserve both pixel words for the solid fill."
     },
     {
       "name": "UpdateLinearPredictedDrawable_4CA540",

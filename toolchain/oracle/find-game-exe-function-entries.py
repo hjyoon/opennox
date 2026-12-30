@@ -1623,6 +1623,9 @@ VISITOR_CONTEXT_DISPATCHES = {
         0x518051, 0x518059, 0x518079, 0x5180C1, 24,
     ),
 }
+VISITOR_RECTANGLE_FORWARD_WINDOW = (
+    0x517ED0, 0x517EF6, "e79430669f5d75b3f0c54e725034848b6e8d6f926f3dec918ab24083e1a0d71b",
+)
 # For the start procedure, the final address is the state lookup call.
 # For completion and continuation calls, it is the animation pointer slot.
 MENU_ANIMATION_DISPATCH_PROOFS = {
@@ -1789,8 +1792,13 @@ REVIEWED_CALLBACK_ARGUMENT_WINDOWS = {
     (0x44E630, 0x44E6AB, 2): (0x44E694, 0x44E694, "c2c3de364969418e057d34b83dac941010345a514b6c7bbd171d9f00406fc6d6"),
     (0x44E6F0, 0x44E84F, 2): (0x44E839, 0x44E839, "8e8fe0ff510b39206611d0eed3a81679bc158b2db5c7cf5be6b0b59fd085e279"),
     (0x450160, 0x45053C, 2): (0x45051E, 0x45051E, "9fc121a5d3f918754b4886fa669479c41d837fbd60503dd76d57de01962f84e2"),
+    # Target search stores the caster in the callback context before the scan.
+    (0x4E6EA0, 0x4E6ED7, 2): (0x4E6EBF, 0x4E6EC0, "02955ed64c77bcf8632c830e18b0909580ed2078026a4625d6b619eab26a19f6"),
+    # The radius lookup leaves the callback in place for the circle scan.
+    (0x52BEB0, 0x52BED0, 2): (0x52BEB5, 0x52BEB6, "196e8d28118c8b0f61ec65e0e7caefa86a83ae3ddfeca435d748f68685aab44b"),
     (0x52D060, 0x52D0F7, 1): (0x52D069, 0x52D069, "0d5305e89d211578c91b95a5caf7f3888c543e7f6506d3d64c273354b5543ed7"),
     (0x52DE40, 0x52DE68, 2): (0x52DE4C, 0x52DE4C, "11cf92d28613b86fe81c682ece70cba2dc4f73ffa776fc707d22b0067846ea52"),
+    (0x52E610, 0x52E651, 2): (0x52E62D, 0x52E630, "3abf0629b5fe7eca7d1155e65f4e3662c2232337a1f1456720ae4de9f868500f"),
     # Death Ball pushes the missile visitor before loading the cancel radius.
     (0x53D080, 0x53D0D2, 2): (0x53D0B2, 0x53D0B2, "42926d4ac960964044cd853c022cfc59b5191d58c3c2eb7b2d445a3156c50706"),
     (0x4505B0, 0x4505CC, 2): (0x4505B5, 0x4505B5, "0910415cd22f366b90c6c18507dd52f3043de01e03e17dd0ab19a64e74aa860b"),
@@ -2672,7 +2680,7 @@ class EntrySearch:
         self.raster_register_call_slots = {}
         self.renderer_call_slot_observations = defaultdict(set)
         self.game_loop_argument_pushes = defaultdict(set)
-        self.comparison_argument_pushes = defaultdict(set)
+        self.callback_argument_pushes = defaultdict(set)
         self.reviewed_absolute_writes = defaultdict(set)
         self.reviewed_call_targets = {kind: {} for kind, *_ in REVIEWED_CALLBACK_CHOICES.values()}
         self.drawable_update_installations = {}
@@ -3754,10 +3762,10 @@ class EntrySearch:
                                                              allow_imm8=game_loop)
                     if game_loop and push is not None:
                         self.game_loop_argument_pushes[va].add((push.address, immediate(push)))
-                    if dest in CRT_COMPARISON_ARGUMENTS and push is not None:
+                    if push is not None:
                         target = immediate(push)
                         if push.address in self.entries.get(target, {}).get(source, ()):
-                            self.comparison_argument_pushes[va].add((push.address, target))
+                            self.callback_argument_pushes[va].add((push.address, target))
         self.record_register_import_calls(start, end, reached, branch_targets)
 
     def report_renderer_callbacks(self):
@@ -4629,6 +4637,30 @@ class EntrySearch:
                 }
         return dict(sorted(dispatches.items()))
 
+    def report_visitor_callers(self, dispatches):
+        iterators = {
+            int(row["iterator"], 16): row["callback_argument"] for row in dispatches.values()
+        }
+        forwarding = []
+        # Group recursion passes the saved third argument in EBP.
+        if 0x502670 in iterators:
+            forwarding.append((0x502670, 0x502670, 0x50276A, 0x502767))
+        # Both rectangle calls use the same second argument saved in EDI.
+        if self.matches_code_windows((VISITOR_RECTANGLE_FORWARD_WINDOW,)):
+            iterators[0x517ED0] = 1
+            forwarding.extend((
+                (0x517ED0, 0x517C10, 0x517EE2, 0x517EE0),
+                (0x517ED0, 0x517DC0, 0x517EEA, 0x517EE8),
+            ))
+
+        callers = self.report_direct_callback_callers(iterators, "iterator", "callback_argument")
+        for parent, child, site, push in forwarding:
+            row = callers.get(address(site))
+            if (row is not None and row["iterator"] == address(child) and not row["origins"] and
+                    self.decoded_instructions.get(push) == 1):
+                row["forwarded_from"] = {"iterator": address(parent), "push": address(push)}
+        return callers
+
     def report_object_damage_dispatches(self):
         if not self.matches_code_windows(OBJECT_DAMAGE_REGISTRATION_WINDOWS):
             return {}
@@ -5010,16 +5042,16 @@ class EntrySearch:
                     }
         return dict(sorted(dispatches.items()))
 
-    def report_crt_comparison_callers(self):
+    def report_direct_callback_callers(self, routines, routine_field, argument_field):
         callers = {}
-        for routine, index in CRT_COMPARISON_ARGUMENTS.items():
+        for routine, index in routines.items():
             for site in self.entries.get(routine, {}).get("direct_calls", ()):
                 callers[address(site)] = {
-                    "routine": address(routine),
-                    "comparator_argument": index,
+                    routine_field: address(routine),
+                    argument_field: index,
                     "origins": [
                         {"push": address(push), "target": address(target)}
-                        for push, target in sorted(self.comparison_argument_pushes.get(site, ()))
+                        for push, target in sorted(self.callback_argument_pushes.get(site, ()))
                     ],
                 }
         return dict(sorted(callers.items()))
@@ -5454,7 +5486,10 @@ class EntrySearch:
                 address(site) for site in AUDIO_DIAGNOSTIC_CALLBACK_CALLS if self.indirect.get(site) == "call"
             ]
         forwarded_callbacks = self.report_forwarded_callback_dispatches()
-        comparison_callers = self.report_crt_comparison_callers()
+        comparison_callers = self.report_direct_callback_callers(
+            CRT_COMPARISON_ARGUMENTS, "routine", "comparator_argument",
+        )
+        visitor_dispatches = self.report_visitor_dispatches()
         code_and_data = merge_intervals(self.code + self.data_ranges)
         starts = [start for start, _ in code_and_data]
         entries = []
@@ -5583,7 +5618,8 @@ class EntrySearch:
             "window_procedure_dispatches": self.report_window_procedure_dispatches(),
             "windows_ime_dispatches": self.report_windows_ime_dispatches(),
             "options_audio_checkbox_dispatches": self.report_options_audio_checkbox_dispatches(),
-            "iterator_visitor_dispatches": self.report_visitor_dispatches(),
+            "iterator_visitor_dispatches": visitor_dispatches,
+            "iterator_visitor_callers": self.report_visitor_callers(visitor_dispatches),
             "menu_animation_dispatches": self.report_menu_animation_dispatches(),
             "registered_game_dispatches": self.report_registered_game_dispatches(),
             "pending_packet_disposal_dispatches": pending_packet_disposal_dispatches,

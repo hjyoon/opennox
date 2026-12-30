@@ -169,9 +169,8 @@ func nox_xxx_getMissilesInCircle_518170(center *C.float2, radius float32, callba
 	if callback == nil {
 		return
 	}
-	GetServer().S().Map.EachMissileInCirclePtr518170((*types.Pointf)(unsafe.Pointer(center)), radius, func(missile *server.Object) bool {
+	GetServer().S().Map.VisitMissilesInCircle_518170((*types.Pointf)(unsafe.Pointer(center)), radius, func(missile *server.Object) {
 		ccall.CallVoidPtr2(callback, missile.CObj(), unsafe.Pointer(contextObject))
-		return true
 	})
 }
 
@@ -200,9 +199,8 @@ func nox_xxx_getUnitsInRect_517C10(rect *C.float4, callback unsafe.Pointer, cont
 //export nox_xxx_unitsGetInCircle_517F90
 func nox_xxx_unitsGetInCircle_517F90(pos *C.float2, r C.float, fnc unsafe.Pointer, data unsafe.Pointer) {
 	p := (*types.Pointf)(unsafe.Pointer(pos))
-	GetServer().S().Map.EachObjInCirclePtr517F90(p, float32(r), func(it *server.Object) bool {
+	GetServer().S().Map.VisitObjectsInCircle_517F90(p, float32(r), func(it *server.Object) {
 		ccall.CallVoidPtr2(fnc, it.CObj(), data)
-		return true
 	})
 }
 

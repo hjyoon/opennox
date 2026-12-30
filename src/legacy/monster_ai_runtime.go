@@ -68,9 +68,8 @@ func monsterTestBlockShield533E70(defender *server.Object) int {
 	// The radius is 100. GAME.EXE 00533E8D seeds the best distance with
 	// different bits (0x4e6e6b28, or 1e9), admitting the radius boundary.
 	*memmap.PtrUint32(0x5D4594, shieldBlockNearestDistanceOffset_833C48) = 0x4e6e6b28
-	GetServer().S().Map.EachMissileInCirclePtr518170(&defender.WorldPosition, 100, func(missile *server.Object) bool {
+	GetServer().S().Map.VisitMissilesInCircle_518170(&defender.WorldPosition, 100, func(missile *server.Object) {
 		considerShieldBlockMissile533EB0(defender, missile)
-		return true
 	})
 	return int(*found)
 }

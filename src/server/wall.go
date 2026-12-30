@@ -305,18 +305,19 @@ func (s *serverWalls) EachMapWallInGridRect(r image.Rectangle, fnc func(*Wall)) 
 	}
 }
 
-// EachMapWall_410640 visits serializable walls in native list order.
-// GAME.EXE PE32 file offset 0x10640.
+// VisitMapWalls_410640 runs the original serializable wall walk to completion.
+func (s *serverWalls) VisitMapWalls_410640(visit func(*Wall)) {
+	s.EachMapWall_410640(func(tile *Wall) bool {
+		visit(tile)
+		return true
+	})
+}
+
+// EachMapWall_410640 also allows a Go caller to stop the walk.
 func (s *serverWalls) EachMapWall_410640(visit func(*Wall) bool) {
-	var nextWall *Wall
-	for wallTile := s.head; wallTile != nil; wallTile = nextWall {
-		nextWall = wallTile.NextInList
-		if !wallTile.WallFlags.HasAny(wall.FlagDoor | wall.FlagBroken) {
-			if !visit(wallTile) {
-				return
-			}
-		}
-	}
+	s.EachWallRaw(func(tile *Wall) bool {
+		return tile.WallFlags.HasAny(wall.FlagDoor|wall.FlagBroken) || visit(tile)
+	})
 }
 
 func (s *serverWalls) EachWallRaw(fnc func(it *Wall) bool) {

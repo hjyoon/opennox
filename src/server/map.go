@@ -378,6 +378,17 @@ func (s *serverMap) EachObjInCircle(pos types.Pointf, r float32, fnc func(it *Ob
 	s.EachObjInCirclePtr517F90(&pos, r, fnc)
 }
 
+// VisitObjectsInCircle_517F90 visits every match using the caller's live center.
+func (s *serverMap) VisitObjectsInCircle_517F90(center *types.Pointf, radius float32, visit func(*Object)) {
+	if visit == nil {
+		return
+	}
+	s.EachObjInCirclePtr517F90(center, radius, func(obj *Object) bool {
+		visit(obj)
+		return true
+	})
+}
+
 // EachObjInCirclePtr517F90 caches the search bounds but reads the center
 // again for each candidate. GAME.EXE 00518000 uses a strict radius test.
 func (s *serverMap) EachObjInCirclePtr517F90(center *types.Pointf, r float32, fnc func(*Object) bool) {

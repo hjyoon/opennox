@@ -21,7 +21,7 @@ type targetSearchArg4E6EA0[T comparable] struct {
 }
 
 type targetSearch4E6EA0Hooks[T comparable] struct {
-	eachInCircle    func(types.Pointf, float32, func(T) bool)
+	eachInCircle    func(T, float32, func(T))
 	class           func(T) object.Class
 	subClass        func(T) object.SubClass
 	flags           func(T) object.Flags
@@ -46,9 +46,8 @@ func targetSearch4E6EA0[T comparable](source T, radius float32, arg *targetSearc
 	var nearestTarget T
 	bestDistanceSquared := radius * radius
 	arg.Source = source
-	h.eachInCircle(h.position(source), radius, func(candidate T) bool {
+	h.eachInCircle(source, radius, func(candidate T) {
 		targetSearchCandidate4E6EF0(candidate, arg, &bestDistanceSquared, &nearestTarget, h)
-		return true
 	})
 	return nearestTarget
 }

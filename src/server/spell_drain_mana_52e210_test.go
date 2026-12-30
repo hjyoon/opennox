@@ -54,6 +54,37 @@ func TestSelectDrainManaTarget52E610WeightedAndBlocked(t *testing.T) {
 	}
 }
 
+func TestSelectDrainManaTarget52E610ReadsLivePointAndScoresFromInitialCenter(t *testing.T) {
+	world := newDirectedVisionMap(t)
+	center := types.Ptf(1000, 1000)
+	caster, _ := drainManaTestPlayer52E210(center, 2, 10)
+	first, _ := drainManaTestObelisk52E210(types.Ptf(1000, 925), 5)
+	later, _ := drainManaTestObelisk52E210(types.Ptf(1000, 1060), 5)
+	for _, target := range []*Object{first, later} {
+		target.ObjFlags = object.FlagActive
+		target.NextPosition = target.WorldPosition
+		target.Shape.Kind = ShapeKindCircle
+		target.Shape.Circle.Radius = 1
+		world.Map.AddObjectToIndex(target)
+	}
+	traces := 0
+	rt := SpellDrainManaRuntime52E210{
+		Balance:              func(string) float32 { return 90 },
+		VisitObjectsInCircle: world.Map.VisitObjectsInCircle_517F90,
+		TraceRay: func(from, to types.Pointf, _ MapTraceFlags) bool {
+			traces++
+			if from != center || to != first.WorldPosition {
+				t.Errorf("trace was %v to %v, want %v to %v", from, to, center, first.WorldPosition)
+			}
+			caster.WorldPosition = first.WorldPosition
+			return true
+		},
+	}
+	if got := selectDrainManaTarget_52E610(&caster.WorldPosition, caster, rt); got != first || traces != 1 {
+		t.Fatalf("target=%p traces=%d, want the first target %p and one trace", got, traces, first)
+	}
+}
+
 func TestSpellDrainManaUpdate52E210RayAndTransfer(t *testing.T) {
 	caster, mana := drainManaTestPlayer52E210(types.Ptf(2, 3), 3, 10)
 	target, supply := drainManaTestObelisk52E210(types.Ptf(5, 3), 7)

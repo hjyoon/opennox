@@ -119,9 +119,8 @@ func writeSavedMapPayload_51E140(mapFile *cryptfile.CryptFile, world *server.Ser
 		minimum = savedMapMinimumWallOrigin_833968()
 	}
 	minimum.Column, minimum.Row = server.WallGridSize, server.WallGridSize
-	mapgenServerInWorld(world).Walls.EachMapWall_410640(func(wallTile *server.Wall) bool {
+	mapgenServerInWorld(world).Walls.VisitMapWalls_410640(func(wallTile *server.Wall) {
 		includeWallInSavedMapOrigin_51DEA0(wallTile, minimum)
-		return true
 	})
 	for _, coordinate := range [...]*uint32{&minimum.Column, &minimum.Row} {
 		value, err := mapFile.ReadWriteU32(*coordinate)

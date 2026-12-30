@@ -290,7 +290,9 @@ type trapSearchArg = targetSearchArg4E6EA0[*server.Object]
 func findNearestSpellTarget_4E6EA0(source *server.Object, radius float32, filter *trapSearchArg) *server.Object {
 	s := noxServer
 	return targetSearch4E6EA0(source, radius, filter, targetSearch4E6EA0Hooks[*server.Object]{
-		eachInCircle:    s.Map.EachObjInCircle,
+		eachInCircle: func(origin *server.Object, radius float32, visit func(*server.Object)) {
+			s.Map.VisitObjectsInCircle_517F90(&origin.WorldPosition, radius, visit)
+		},
 		class:           func(unit *server.Object) object.Class { return unit.ObjClass },
 		subClass:        func(unit *server.Object) object.SubClass { return unit.ObjSubClass },
 		flags:           func(unit *server.Object) object.Flags { return unit.ObjFlags },

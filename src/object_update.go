@@ -398,17 +398,16 @@ func updatePixie_53CD20(pixie *server.Object) {
 	if target := update.Target; target != nil {
 		steerPixieTowardPosition(pixie, target.Pos(), 32)
 	} else {
-		s.Map.EachMissileInCirclePtr518170(&pixie.WorldPosition, 200.0, func(neighbor *server.Object) bool {
+		s.Map.VisitMissilesInCircle_518170(&pixie.WorldPosition, 200.0, func(neighbor *server.Object) {
 			if nearbyPixieTypeIndex_833F08 == 0 {
 				nearbyPixieTypeIndex_833F08 = uint32(s.Types.IndByID("Pixie"))
 			}
 			if uint32(neighbor.TypeInd) != nearbyPixieTypeIndex_833F08 {
-				return true
+				return
 			}
 			if neighbor != pixie && pixie.ObjOwner == neighbor.ObjOwner {
 				steerPixieTowardPosition(pixie, neighbor.Pos(), 16)
 			}
-			return true
 		})
 		if owner := pixie.ObjOwner; owner != nil {
 			if s.MapTraceRayThroughNearbyWindows_5374B0(pixie.Pos(), owner.Pos()) {

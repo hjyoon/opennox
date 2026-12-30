@@ -88,7 +88,7 @@ func TestInversionOriginalRangeReference52BEB0(t *testing.T) {
 				defer func() { caught = recover() }()
 				got = inversionCast52BEB0(38, nil, caster, inversionCastDeps52BEB0{
 					balance: func(string) float64 { balanced++; return math.Float64frombits(c.Input.RangeBits) },
-					eachMissile: func(_ types.Pointf, radius float32, _ func(*Object) bool) {
+					eachMissile: func(_ *types.Pointf, radius float32, _ func(*Object)) {
 						queries++
 						if len(c.Spills) != 1 || math.Float32bits(radius) != c.Spills[0] {
 							t.Fatalf("original radius=%08x, got=%08x", c.Spills[0], math.Float32bits(radius))

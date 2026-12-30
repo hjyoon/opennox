@@ -538,13 +538,13 @@ func (sp *spellsDuration) drainManaRuntime52E210() server.SpellDrainManaRuntime5
 		BalanceLevel: func(key string, level uint32) float32 {
 			return sp.s.Balance.Float32Ind(key, int(int32(level)))
 		},
-		Selection:       &sp.drainManaSelection,
-		RoundTowardZero: true,
-		ObjectsInCircle: world.EachChainLightningObject52F8A0,
-		IsEnemy:         world.IsEnemyTo,
-		SameTeam:        server.UnitsHaveSameTeam4EC520,
-		TraceRay:        world.MapTraceRay,
-		PositionDelta:   world.PositionDelta4FEA70,
+		Selection:            &sp.drainManaSelection,
+		RoundTowardZero:      true,
+		VisitObjectsInCircle: world.Map.VisitObjectsInCircle_517F90,
+		IsEnemy:              world.IsEnemyTo,
+		SameTeam:             server.UnitsHaveSameTeam4EC520,
+		TraceRay:             world.MapTraceRay,
+		PositionDelta:        world.PositionDelta4FEA70,
 		QuestMode: func() bool {
 			return noxflags.HasGame(noxflags.GameModeQuest)
 		},

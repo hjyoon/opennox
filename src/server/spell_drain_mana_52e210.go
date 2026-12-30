@@ -33,6 +33,9 @@ type SpellDrainManaRuntime52E210 struct {
 	Audio           func(uint16, *Object)
 	LoadRayTarget   func(*DurSpell) *Object
 	StoreRayTarget  func(*DurSpell, *Object)
+
+	// VisitObjectsInCircle supplies the live point for the default map scan.
+	VisitObjectsInCircle func(*types.Pointf, float32, func(*Object))
 }
 
 type SpellDrainManaSelection52E610 struct {
@@ -114,8 +117,8 @@ func hasDrainableMana_52E7C0(target *Object) bool {
 	return class&4 != 0 && UnitCurrentMana_4EEC80(target) != 0
 }
 
-// The selector copies scratch before balance lookup, but enumeration receives
-// the original point pointer's live value after that lookup.
+// The selector copies the scoring center before balance lookup and passes the
+// original point by address to the map scan.
 func selectDrainManaTarget_52E610(point *types.Pointf, caster *Object, rt SpellDrainManaRuntime52E210) *Object {
 	selection := rt.Selection
 	if selection == nil {
@@ -123,35 +126,43 @@ func selectDrainManaTarget_52E610(point *types.Pointf, caster *Object, rt SpellD
 	}
 	*selection = SpellDrainManaSelection52E610{Center: *point, Nearest: 100000000}
 	radius := drainManaSpill52E210(drainManaBalance52E610(rt), rt)
-	rt.ObjectsInCircle(*point, radius, func(target *Object) bool {
-		return considerDrainManaTarget_52E660(selection, caster, target, &rt)
-	})
+	visit := func(target *Object) {
+		considerDrainManaTarget_52E660(selection, caster, target, &rt)
+	}
+	if rt.ObjectsInCircle != nil {
+		rt.ObjectsInCircle(*point, radius, func(target *Object) bool {
+			visit(target)
+			return true
+		})
+	} else {
+		rt.VisitObjectsInCircle(point, radius, visit)
+	}
 	return selection.Target
 }
 
 // Candidate update pointers are cached before enemy and same-team callbacks.
 // Player links and flags are read after those callbacks.
-func considerDrainManaTarget_52E660(selection *SpellDrainManaSelection52E610, caster, target *Object, rt *SpellDrainManaRuntime52E210) bool {
+func considerDrainManaTarget_52E660(selection *SpellDrainManaSelection52E610, caster, target *Object, rt *SpellDrainManaRuntime52E210) {
 	if target == caster || !hasDrainableMana_52E7C0(target) || uint32(target.ObjFlags)&0x8020 != 0 {
-		return true
+		return
 	}
 	class := uint32(target.ObjClass)
 	weight := float64(1)
 	if class&2 != 0 {
 		data := (*MonsterUpdateData)(target.UpdateData)
 		if caster != nil && !rt.IsEnemy(caster, target) || uint32(data.StatusFlags)&0x20 == 0 {
-			return true
+			return
 		}
 	} else if class&0x400000 == 0 || uint8(target.ObjSubClass)&0x18 == 0 {
 		if class&4 == 0 {
-			return true
+			return
 		}
 		data := (*PlayerUpdateData)(target.UpdateData)
 		if caster != nil && !rt.IsEnemy(caster, target) {
-			return true
+			return
 		}
 		if rt.SameTeam(target, caster) || data.Player.StatusFlags&1 != 0 {
-			return true
+			return
 		}
 		weight = .5
 	}
@@ -166,7 +177,6 @@ func considerDrainManaTarget_52E660(selection *SpellDrainManaSelection52E610, ca
 	if !(score >= float64(selection.Nearest)) && rt.TraceRay(selection.Center, target.WorldPosition, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
 		selection.Target, selection.Nearest = target, stored
 	}
-	return true
 }
 
 func drainManaCredit52E450(caster *Object, amount int32, rt SpellDrainManaRuntime52E210) {

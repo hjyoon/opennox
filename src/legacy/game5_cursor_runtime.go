@@ -27,9 +27,8 @@ func FindServerObjectAtCursor_54AF40(cursorOwner *server.Object) *server.Object 
 	cursorWorld := serverCursorWorldPosition_54AF57(cursorOwner.UpdateDataPlayer().Player)
 	serverCursorScan.owner, serverCursorScan.target = cursorOwner, nil
 	*memmap.PtrUint32(0x5D4594, serverCursorBestHeightOffset_834A64) = 0
-	GetServer().S().Map.EachObjInCirclePtr517F90(&cursorWorld, serverCursorSearchRadius_54AF7B, func(candidate *server.Object) bool {
+	GetServer().S().Map.VisitObjectsInCircle_517F90(&cursorWorld, serverCursorSearchRadius_54AF7B, func(candidate *server.Object) {
 		considerServerCursorObject_54AFB0(candidate, &cursorWorld)
-		return true
 	})
 	return serverCursorScan.target
 }

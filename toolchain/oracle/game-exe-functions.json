@@ -7,6 +7,104 @@
   "image_base": "0x00400000",
   "functions": [
     {
+      "name": "countSerializableWindowWalls_429302",
+      "address": "0x00429302",
+      "size": 10,
+      "sha256": "448f247aed6988afebd27e4061e388786fef38858f4110dfc2d5a33c4f002f8f",
+      "purpose": "Walks serializable walls with the window-wall count callback before writing the section count."
+    },
+    {
+      "name": "writeSerializableWindowWalls_429318",
+      "address": "0x00429318",
+      "size": 10,
+      "sha256": "08ae8ef62b80d4e1329aa876ef9995f625bd327bc9570fa29f668a65646d18ee",
+      "purpose": "Walks the live wall list again to write the selected window-wall records."
+    },
+    {
+      "name": "countSerializableDestructibleWalls_429571",
+      "address": "0x00429571",
+      "size": 10,
+      "sha256": "f461c4491d3f8fb28b8526d66e86e89baa4e11d91a16e1cd9bd380cff80abf03",
+      "purpose": "Walks serializable walls with the destructible-wall count callback."
+    },
+    {
+      "name": "writeSerializableDestructibleWalls_429588",
+      "address": "0x00429588",
+      "size": 10,
+      "sha256": "9e454f33ce4415d1dc3a488d2cd62078318887f663e7980068229e91d729905c",
+      "purpose": "Starts the second wall walk after writing the destructible-wall count."
+    },
+    {
+      "name": "countSerializableSecretWalls_429801",
+      "address": "0x00429801",
+      "size": 10,
+      "sha256": "2ca88a52f353bd901a1eff7231a6ca2ae8fc276a21ff3822dc71d399a3622042",
+      "purpose": "Walks serializable walls with the secret-wall count callback."
+    },
+    {
+      "name": "writeSerializableSecretWalls_429817",
+      "address": "0x00429817",
+      "size": 10,
+      "sha256": "52e211a2cd95066827986bcb98045f0ef47b06f802b1a43a66fbc3ccf64e62e8",
+      "purpose": "Walks the live wall list to write the selected secret-wall records."
+    },
+    {
+      "name": "findWallMapWriteBounds_429C43",
+      "address": "0x00429C43",
+      "size": 32,
+      "sha256": "bb3238fd0103c9b455622c365b67d6e92be0c933c54b832df8bc34cdc874e933",
+      "purpose": "Passes the full-wall bounds reducer before transferring the wall map frame."
+    },
+    {
+      "name": "findSparseWallGridWriteBounds_42A207",
+      "address": "0x0042A207",
+      "size": 32,
+      "sha256": "f7ccada98e00b6d32b2c171a9bcabc98a76b267539e569b0c7ef7c6467736766",
+      "purpose": "Passes the same bounds reducer before transferring the sparse wall grid frame."
+    },
+    {
+      "name": "visitSpellTargetCandidates_4E6EC0",
+      "address": "0x004E6EC0",
+      "size": 28,
+      "sha256": "e73fc13f17d22fdce24aa5873359b48e298c9dc3285d9a1f06d8d179c56da360",
+      "purpose": "Stores the source in the search record and passes its live position to the candidate scan."
+    },
+    {
+      "name": "findSavedMapWallOrigin_51E148",
+      "address": "0x0051E148",
+      "size": 20,
+      "sha256": "a33e2d7e6beef48e21a6eb61b8fa22c87bf49ab77fdeabd87d3c1a47801a22f3",
+      "purpose": "Passes the wall-coordinate reducer to the serializable wall walk before writing the saved map origin."
+    },
+    {
+      "name": "visitCounterspellMissiles_52BBCD",
+      "address": "0x0052BBCD",
+      "size": 15,
+      "sha256": "20ffb9d545ac0a719a294364768c08589ea6c84c5199ba016e58501021cd5c7f",
+      "purpose": "Passes the caster position by address to the missile scan with the counterspell dispel callback."
+    },
+    {
+      "name": "visitCounterspellBuffTargets_52BC4E",
+      "address": "0x0052BC4E",
+      "size": 12,
+      "sha256": "808c909d5701118499bc24f370d8385f70391918ded4d26a25fe66e189a68885",
+      "purpose": "Passes the same caster position address to the object scan after visiting missiles and duration records."
+    },
+    {
+      "name": "visitInversionMissiles_52BEB6",
+      "address": "0x0052BEB6",
+      "size": 31,
+      "sha256": "41654645c0e007be8ec3182ecd324b283834b927637a1fc8ef6cdedda16a9943",
+      "purpose": "Keeps the inversion callback on the stack across the radius lookup and passes the live caster position."
+    },
+    {
+      "name": "visitDrainManaCandidates_52E630",
+      "address": "0x0052E630",
+      "size": 38,
+      "sha256": "dcbafa703d7f1963f2ae8a00e0b515fd2705e6c56c8ca8bfb1fe38eaec5a665b",
+      "purpose": "Looks up the search radius and passes the original point address to the Drain Mana candidate scan."
+    },
+    {
       "name": "original_startup_control_word_call_4014B5",
       "address": "0x004014B5",
       "size": 15,

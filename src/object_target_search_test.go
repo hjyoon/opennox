@@ -31,7 +31,7 @@ func targetSearchTestArg4E6EA0(source *targetSearchTestObject) *targetSearchTest
 	}
 }
 
-func targetSearchTestHooks4E6EA0(each func(types.Pointf, float32, func(*targetSearchTestObject) bool)) targetSearchTestHooks {
+func targetSearchTestHooks4E6EA0(each func(*targetSearchTestObject, float32, func(*targetSearchTestObject))) targetSearchTestHooks {
 	return targetSearchTestHooks{
 		eachInCircle:    each,
 		class:           func(it *targetSearchTestObject) object.Class { return it.ObjClass },
@@ -58,7 +58,7 @@ func targetSearchTestCandidate4E6EA0(x, y float32) *targetSearchTestObject {
 
 func TestTargetSearch4E6EA0NilArgument(t *testing.T) {
 	called := false
-	h := targetSearchTestHooks4E6EA0(func(types.Pointf, float32, func(*targetSearchTestObject) bool) {
+	h := targetSearchTestHooks4E6EA0(func(*targetSearchTestObject, float32, func(*targetSearchTestObject)) {
 		called = true
 	})
 	if got := targetSearch4E6EA0((*targetSearchTestObject)(nil), 5, nil, h); got != nil {
@@ -74,9 +74,9 @@ func TestTargetSearch4E6EA0ClosestAndFloat32Best(t *testing.T) {
 	first := targetSearchTestCandidate4E6EA0(11, 20+float32(math.Ldexp(1, -13)))
 	tieAfterFloat32Spill := targetSearchTestCandidate4E6EA0(11, 20)
 	arg := targetSearchTestArg4E6EA0(nil)
-	h := targetSearchTestHooks4E6EA0(func(center types.Pointf, radius float32, visit func(*targetSearchTestObject) bool) {
-		if center != source.WorldPosition || radius != 5 {
-			t.Fatalf("iterator got center/radius %v/%v, want %v/5", center, radius, source.WorldPosition)
+	h := targetSearchTestHooks4E6EA0(func(origin *targetSearchTestObject, radius float32, visit func(*targetSearchTestObject)) {
+		if origin != source || radius != 5 {
+			t.Fatalf("iterator got source/radius %p/%v, want %p/5", origin, radius, source)
 		}
 		if arg.Source != source {
 			t.Fatalf("source was not stored before iteration: %p", arg.Source)
@@ -94,7 +94,7 @@ func TestTargetSearch4E6EA0UnorderedBest(t *testing.T) {
 	near := targetSearchTestCandidate4E6EA0(1, 0)
 	unordered := targetSearchTestCandidate4E6EA0(float32(math.NaN()), 0)
 	farAfterNaN := targetSearchTestCandidate4E6EA0(4, 0)
-	h := targetSearchTestHooks4E6EA0(func(_ types.Pointf, _ float32, visit func(*targetSearchTestObject) bool) {
+	h := targetSearchTestHooks4E6EA0(func(_ *targetSearchTestObject, _ float32, visit func(*targetSearchTestObject)) {
 		visit(near)
 		visit(unordered)
 		visit(farAfterNaN)
@@ -114,7 +114,7 @@ func TestTargetSearch4E6EF0ReloadsSourceAroundCalls(t *testing.T) {
 	arg := targetSearchTestArg4E6EA0(nil)
 	arg.EnemiesOnly = 1
 	var calls []string
-	h := targetSearchTestHooks4E6EA0(func(_ types.Pointf, _ float32, visit func(*targetSearchTestObject) bool) {
+	h := targetSearchTestHooks4E6EA0(func(_ *targetSearchTestObject, _ float32, visit func(*targetSearchTestObject)) {
 		visit(candidate)
 	})
 	h.sameTeam = func(gotCandidate, gotSource *targetSearchTestObject) bool {

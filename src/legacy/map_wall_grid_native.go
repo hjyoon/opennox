@@ -45,9 +45,8 @@ func writeMapWallFrame(region *ntype.MapRegionCorners, world *server.Server) map
 	} else {
 		bounds.MinRow, bounds.MinColumn = server.WallGridSize, server.WallGridSize
 		bounds.MaxRow, bounds.MaxColumn = 0, 0
-		mapWallSectionWorld(world).Walls.EachMapWall_410640(func(wallTile *server.Wall) bool {
+		mapWallSectionWorld(world).Walls.VisitMapWalls_410640(func(wallTile *server.Wall) {
 			includeWallInMapBounds_42A0F0(wallTile, bounds)
-			return true
 		})
 	}
 	return mapWallFrame{

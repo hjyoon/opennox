@@ -136,9 +136,8 @@ func UpdateMonsterSight_5281F0(monster *server.Object) {
 	frame = world.Frame()
 	if (update.CurrentEnemy == nil || frame-update.LastEnemyScanFrame > 2*world.TickRate()) &&
 		(update.NextEnemyScanFrame <= frame || frame == server.MonsterSightScanOverrideFrame_833B18()) {
-		world.Map.EachObjInCirclePtr517F90(&monster.WorldPosition, sightRange, func(candidate *server.Object) bool {
+		world.Map.VisitObjectsInCircle_517F90(&monster.WorldPosition, sightRange, func(candidate *server.Object) {
 			considerMonsterSightCandidate_5286D0(candidate, monster)
-			return true
 		})
 		scanFrame := world.Frame() // GAME.EXE 005283CE–005283E2, after the sighted callbacks.
 		update.LastEnemyScanFrame = scanFrame

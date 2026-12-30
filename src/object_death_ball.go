@@ -21,11 +21,10 @@ func updateDeathBall_53D080(obj *server.Object) {
 	if s.Frame()%(s.TickRate()/3) != 0 {
 		found := false
 		cancelRange := s.Balance.Float32("DeathBallCancelRange")
-		s.Map.EachMissileInCirclePtr518170(&obj.WorldPosition, cancelRange, func(candidate *server.Object) bool {
+		s.Map.VisitMissilesInCircle_518170(&obj.WorldPosition, cancelRange, func(candidate *server.Object) {
 			if s.cancelNearbyDeathBall_53D170(obj, candidate) {
 				found = true
 			}
-			return true
 		})
 		if found {
 			legacy.Nox_xxx_sMakeScorch_537AF0(obj.WorldPosition, 1)

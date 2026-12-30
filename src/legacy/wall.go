@@ -143,9 +143,8 @@ func nox_server_wallNextByY_4106B0(wallPtr unsafe.Pointer) unsafe.Pointer {
 
 //export nox_xxx_wallForeachFn_410640
 func nox_xxx_wallForeachFn_410640(callback unsafe.Pointer, callbackData unsafe.Pointer) {
-	GetServer().S().Walls.EachMapWall_410640(func(wallTile *server.Wall) bool {
+	GetServer().S().Walls.VisitMapWalls_410640(func(wallTile *server.Wall) {
 		ccall.CallVoidPtr2(callback, wallTile.C(), callbackData)
-		return true
 	})
 }
 

@@ -31,14 +31,17 @@ func TestInversionCast52BEB0NativePointersLiveOriginAndOrder(t *testing.T) {
 			caster.WorldPosition = types.Ptf(123.5, 456.25)
 			return 100.000004
 		},
-		eachMissile: func(origin types.Pointf, radius float32, visit func(*Object) bool) {
+		eachMissile: func(origin *types.Pointf, radius float32, visit func(*Object)) {
 			events = append(events, "query")
-			if origin != caster.WorldPosition || math.Float32bits(radius) != inversionOriginalRangeBits52BEB0(t, 100.000004) {
+			if origin != &caster.WorldPosition || *origin != types.Ptf(123.5, 456.25) ||
+				math.Float32bits(radius) != inversionOriginalRangeBits52BEB0(t, 100.000004) {
 				t.Fatal("query did not use live native caster position and final binary32 range")
 			}
-			if !visit(first) || !visit(second) {
-				t.Fatal("ownership callback stopped full missile enumeration")
+			visit(first)
+			if *origin != types.Ptf(11, 12) {
+				t.Fatal("query did not observe the caster's position after the first callback")
 			}
+			visit(second)
 		},
 		changeOwner: func(missile, gotOwner *Object) {
 			if gotOwner != owner {
@@ -74,7 +77,7 @@ func TestInversionCast52BEB0Binary32RangeAndEmptyEnumeration(t *testing.T) {
 			queries, audio := 0, 0
 			if inversionCast52BEB0(-1, nil, &Object{}, inversionCastDeps52BEB0{
 				balance: func(string) float64 { return radius },
-				eachMissile: func(_ types.Pointf, got float32, _ func(*Object) bool) {
+				eachMissile: func(_ *types.Pointf, got float32, _ func(*Object)) {
 					queries++
 					if !math.IsNaN(radius) && math.Float32bits(got) != inversionOriginalRangeBits52BEB0(t, radius) || math.IsNaN(radius) && !math.IsNaN(float64(got)) {
 						t.Fatal("range spill was clamped or rounded differently")
@@ -147,7 +150,7 @@ func TestInversionCast52BEB0MissingCasterFaultAfterBalance(t *testing.T) {
 	}()
 	inversionCast52BEB0(38, nil, nil, inversionCastDeps52BEB0{
 		balance:     func(string) float64 { balanced++; return 50 },
-		eachMissile: func(types.Pointf, float32, func(*Object) bool) { t.Fatal("missing caster reached query") },
+		eachMissile: func(*types.Pointf, float32, func(*Object)) { t.Fatal("missing caster reached query") },
 		castAudio:   func(int32, *Object) { t.Fatal("missing caster reached audio") },
 	})
 }

@@ -1,6 +1,7 @@
 package opennox
 
 import (
+	"fmt"
 	"math"
 	"testing"
 	"unsafe"
@@ -17,7 +18,8 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func TestCounterspellDurationDistanceMatchesOriginal52BC0B(t *testing.T) {
+func newCounterspellTestServer(t *testing.T) *Server {
+	t.Helper()
 	s := newSpellBalanceTestServer(t, "CounterspellRange: 90\n")
 	s.Map.Init()
 	t.Cleanup(s.Map.Free)
@@ -35,6 +37,11 @@ func TestCounterspellDurationDistanceMatchesOriginal52BC0B(t *testing.T) {
 	if err := s.Spells.Read(emptySection, nil, false); err != nil {
 		t.Fatal(err)
 	}
+	return s
+}
+
+func TestCounterspellDurationDistanceMatchesOriginal52BC0B(t *testing.T) {
+	s := newCounterspellTestServer(t)
 	for _, tc := range []struct {
 		name    string
 		casterX float32
@@ -63,6 +70,44 @@ func TestCounterspellDurationDistanceMatchesOriginal52BC0B(t *testing.T) {
 				t.Fatalf("result=%d cancelled=%t want=%t", got, removed, tc.dispel)
 			}
 		})
+	}
+}
+
+func TestCounterspellMissileScanUsesLiveCasterPosition52BBD7(t *testing.T) {
+	s := newCounterspellTestServer(t)
+	if !s.Objs.InitHigh(2) {
+		t.Fatal("initialize missile objects")
+	}
+	t.Cleanup(s.Objs.FreeObjects)
+	caster := &server.Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(1000, 1000)}
+	callback := unsafe.Pointer(new(byte))
+	collisions := 0
+	server.RegisterObjectCollideGo(fmt.Sprintf("%s %p", t.Name(), callback), callback, func(missile, _ *server.Object, _ unsafe.Pointer) {
+		collisions++
+		caster.WorldPosition = types.Ptf(1000, 930)
+		missile.ObjFlags |= object.FlagDestroyed
+	}, 0)
+	missiles := [2]*server.Object{}
+	for i, y := range [2]float32{930, 1075} {
+		missile := s.Objs.NewObject(&server.ObjectType{})
+		if missile == nil {
+			t.Fatal("allocate a missile")
+		}
+		missile.TypeInd = 1
+		missile.ObjClass = object.ClassMissile
+		missile.ObjSubClass = object.SubClass(object.MissileMissileCounterSpell)
+		missile.ObjFlags = object.FlagActive
+		missile.WorldPosition = types.Ptf(1000, y)
+		missile.NextPosition = missile.WorldPosition
+		missile.Collide = callback
+		s.Map.AddObjectToIndex(missile)
+		missiles[i] = missile
+	}
+	got := s.SpellAccept4FD400(spell.SPELL_COUNTERSPELL, caster, caster, caster, &server.SpellAcceptArg{}, 1)
+	if got != 1 || collisions != 1 || !missiles[0].ObjFlags.Has(object.FlagDestroyed) ||
+		missiles[1].ObjFlags.Has(object.FlagDestroyed) {
+		t.Fatalf("result=%d collisions=%d missile flags=(%v, %v), want only the first missile dispelled",
+			got, collisions, missiles[0].ObjFlags, missiles[1].ObjFlags)
 	}
 }
 

@@ -31,6 +31,32 @@ func wallLifecycleFixture410430(t *testing.T) *serverWalls {
 	return s
 }
 
+func TestVisitMapWalls410640CachesNextBeforeCallback(t *testing.T) {
+	last := new(Wall)
+	broken := &Wall{WallFlags: wall.FlagBroken, NextInList: last}
+	first := &Wall{NextInList: broken}
+	door := &Wall{WallFlags: wall.FlagDoor, NextInList: first}
+	walls := &serverWalls{head: door}
+	var visits []*Wall
+	walls.VisitMapWalls_410640(func(tile *Wall) {
+		visits = append(visits, tile)
+		tile.NextInList = nil
+	})
+	if !slices.Equal(visits, []*Wall{first, last}) {
+		t.Fatalf("visited %v, want the two serializable walls", visits)
+	}
+
+	first.NextInList = broken
+	visits = nil
+	walls.EachMapWall_410640(func(tile *Wall) bool {
+		visits = append(visits, tile)
+		return false
+	})
+	if !slices.Equal(visits, []*Wall{first}) {
+		t.Fatalf("early stop visited %v, want only the first wall", visits)
+	}
+}
+
 func checkWallLifecycle410430(t *testing.T, s *serverWalls, live map[image.Point]*Wall) {
 	t.Helper()
 	seen := make(map[*Wall]bool)

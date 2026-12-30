@@ -6,7 +6,18 @@ import (
 	"github.com/opennox/libs/types"
 )
 
-// EachMissileInCirclePtr518170 retains the original borrowed-origin API.
+// VisitMissilesInCircle_518170 visits every match using the caller's live center.
+func (s *serverMap) VisitMissilesInCircle_518170(origin *types.Pointf, radius float32, visit func(*Object)) {
+	if visit == nil {
+		return
+	}
+	s.EachMissileInCirclePtr518170(origin, radius, func(obj *Object) bool {
+		visit(obj)
+		return true
+	})
+}
+
+// EachMissileInCirclePtr518170 also allows a Go caller to stop the scan.
 func (s *serverMap) EachMissileInCirclePtr518170(origin *types.Pointf, radius float32, fnc func(*Object) bool) {
 	if fnc == nil {
 		return

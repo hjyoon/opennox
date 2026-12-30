@@ -35,16 +35,14 @@ func dispelMissile_52BC90(missile *server.Object) {
 	}
 }
 
-// GAME.EXE 0052BBD2 uses the fourth argument's PE32 position at +0x38.
+// GAME.EXE 0052BBD2 passes the address of the fourth argument's PE32 position at +0x38.
 func castCounterspell_52BBB0(spellID spell.ID, source, owner, castingObject *server.Object, arg *server.SpellAcceptArg, level int) int {
 	s := noxServer
 	radius := s.Balance.Float32("CounterspellRange")
 	radiusSquared := float64(radius) * float64(radius)
 	def := s.Spells.DefByInd(spellID)
-	s.Map.EachMissileInCircle(castingObject.WorldPosition, radius, func(missile *server.Object) bool {
-		dispelMissile_52BC90(missile)
-		return true
-	})
+	center := &castingObject.WorldPosition
+	s.Map.VisitMissilesInCircle_518170(center, radius, dispelMissile_52BC90)
 	for record := s.Spells.Dur.ListHead_753954; record != nil; record = record.Next {
 		durationSpell := spell.ID(record.Spell)
 		if s.Spells.HasFlags(durationSpell, things.SpellCanCounter) &&
@@ -58,9 +56,8 @@ func castCounterspell_52BBB0(spellID spell.ID, source, owner, castingObject *ser
 			}
 		}
 	}
-	s.Map.EachObjInCircle(castingObject.WorldPosition, radius, func(target *server.Object) bool {
+	s.Map.VisitObjectsInCircle_517F90(center, radius, func(target *server.Object) {
 		s.dispelCounterspellBuffs_52BDB0(target, castingObject)
-		return true
 	})
 	s.Audio.EventObj(def.GetCastSound(), castingObject, 0, 0)
 	return 1

@@ -215,6 +215,38 @@ class MenuAnimationDispatchTest(unittest.TestCase):
 
 
 class IteratorVisitorDispatchTest(unittest.TestCase):
+    def test_records_the_argument_origin_for_each_direct_caller(self):
+        start, caller, callback = 0x410000, 0x410040, 0x410080
+        iterator = b"\x53\x8b\x5c\x24\x08\x52\x51\xff\xd3\x83\xc4\x08\x5b\xc3"
+        context = b"\x68" + struct.pack("<I", callback + 1)
+        known_argument = b"\x68" + struct.pack("<I", callback)
+
+        def call_iterator(site):
+            return b"\xe8" + struct.pack("<i", start - site - 5) + b"\x83\xc4\x08"
+
+        first = context + known_argument + call_iterator(caller + 10)
+        second_site = caller + len(first) + len(context) + 1
+        callers = first + context + b"\x50" + call_iterator(second_site) + b"\xc3"
+        code = (iterator.ljust(caller - start, b"\xcc") + callers).ljust(callback - start, b"\xcc")
+        image = CodeImage(start, code + b"\xc3\xc3")
+        manifest = {"data": [], "functions": [
+            {"name": name, "address": f"0x{address:08X}", "size": len(body), "sha256": hashlib.sha256(body).hexdigest()}
+            for name, address, body in (("iterator", start, iterator), ("caller", caller, callers))
+        ]}
+        proof = {start: (
+            start + len(iterator), hashlib.sha256(iterator).hexdigest(), 0,
+            ((start + 7, start + 1, 4, "fixture_visitor"),),
+        )}
+        with patch.dict(finder["VISITOR_ARGUMENT_DISPATCHES"], proof, clear=True), \
+                patch.dict(finder["FUNCTION_POINTER_ARGUMENTS"], {start: ("map_wall_callbacks", 0)}):
+            report = finder["EntrySearch"](image, manifest).report()
+        self.assertEqual(report["iterator_visitor_callers"], {
+            "0x0041004A": {"iterator": "0x00410000", "callback_argument": 0, "origins": [
+                {"push": "0x00410045", "target": "0x00410080"},
+            ]},
+            f"0x{second_site:08X}": {"iterator": "0x00410000", "callback_argument": 0, "origins": []},
+        })
+
     def test_requires_the_reviewed_callback_argument_and_two_word_call(self):
         start, load, site = 0x410000, 0x410004, 0x41000A
         for offset, call_register, valid in ((0x14, 0xD3, True), (0x18, 0xD3, False), (0x14, 0xD5, False)):

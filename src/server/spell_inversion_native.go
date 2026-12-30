@@ -17,7 +17,14 @@ type InversionNativeRuntime52BEB0 struct {
 
 func InversionCastNative52BEB0(id int32, owner, caster *Object, rt InversionNativeRuntime52BEB0) int32 {
 	return inversionCast52BEB0(id, owner, caster, inversionCastDeps52BEB0{
-		balance: rt.Balance, eachMissile: rt.EachMissile, changeOwner: rt.ChangeOwner,
-		castAudio: func(id int32, caster *Object) { rt.Audio(rt.CastSound(id), caster, 0, 0) },
+		balance: rt.Balance,
+		eachMissile: func(center *types.Pointf, radius float32, visit func(*Object)) {
+			rt.EachMissile(*center, radius, func(obj *Object) bool {
+				visit(obj)
+				return true
+			})
+		},
+		changeOwner: rt.ChangeOwner,
+		castAudio:   func(id int32, caster *Object) { rt.Audio(rt.CastSound(id), caster, 0, 0) },
 	})
 }

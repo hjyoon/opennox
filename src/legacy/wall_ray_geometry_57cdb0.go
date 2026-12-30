@@ -22,7 +22,7 @@ var (
 
 //export sub_57C790
 func sub_57C790(line *C.float4, point, out *C.float2, length C.float) {
-	server.ClampPointToSegment((*types.Rectf)(unsafe.Pointer(line)), *(*types.Pointf)(unsafe.Pointer(point)),
+	server.ClampPointToSegment_57C790((*types.Rectf)(unsafe.Pointer(line)), *(*types.Pointf)(unsafe.Pointer(point)),
 		float32(length), (*types.Pointf)(unsafe.Pointer(out)))
 }
 
@@ -35,7 +35,7 @@ func nox_xxx_mathPointOnTheLine_57C8A0(line *C.float4, point, out *C.float2) C.i
 //export sub_57CDB0
 func sub_57CDB0(grid *C.int2, ray *C.float, out *C.float2) C.int {
 	cell := image.Pt(int(grid.field_0), int(grid.field_4))
-	normal, ok := GetServer().S().ProjectileWallNormal(cell, *(*types.Rectf)(unsafe.Pointer(ray)))
+	normal, ok := GetServer().S().ProjectileWallNormal_57CDB0(cell, *(*types.Rectf)(unsafe.Pointer(ray)))
 	if ok {
 		*(*types.Pointf)(unsafe.Pointer(out)) = normal
 		return 1

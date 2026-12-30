@@ -51,7 +51,7 @@ func sub_5046A0(d *uint32, ind uint32) int32 {
 //export sub_4CFFE0
 func sub_4CFFE0(sid_cgo int32) *nox_object_t {
 	sid := int(sid_cgo)
-	return asObjectC(GetServer().S().Objs.PendingByScriptID(sid))
+	return asObjectC(GetServer().S().Objs.FindPendingObjectByScriptID_4CFFE0(sid))
 }
 
 //export sub_579C60

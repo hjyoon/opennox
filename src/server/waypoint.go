@@ -126,8 +126,12 @@ func (s *serverWaypoints) ByID(query string) *Waypoint {
 	return nil
 }
 
-func (s *serverWaypoints) PendingByInd(waypointIndex int) *Waypoint { // GAME.EXE 00579C80.
-	for it := s.Pending; it != nil; it = it.WpNext {
+func (s *serverWaypoints) PendingByInd(waypointIndex int) *Waypoint {
+	return s.FindPendingWaypointByIndex_579C80(waypointIndex)
+}
+
+func (s *serverWaypoints) FindPendingWaypointByIndex_579C80(waypointIndex int) *Waypoint {
+	for it := s.Pending; it != nil; it = it.NextPendingWaypoint_5798A0() {
 		if it.Index == uint32(waypointIndex) {
 			return it
 		}
@@ -138,7 +142,7 @@ func (s *serverWaypoints) PendingByInd(waypointIndex int) *Waypoint { // GAME.EX
 // PendingByOriginalIndex_579C60 resolves a saved index by pending list order.
 // GAME.EXE PE32 file offset 0x179C60.
 func (s *serverWaypoints) PendingByOriginalIndex_579C60(originalIndex uint32) *Waypoint {
-	for waypoint := s.FirstPendingWaypoint_579890(); waypoint != nil; waypoint = waypoint.Next() {
+	for waypoint := s.FirstPendingWaypoint_579890(); waypoint != nil; waypoint = waypoint.NextPendingWaypoint_5798A0() {
 		if waypoint.OriginalIndex == originalIndex {
 			return waypoint
 		}
@@ -254,6 +258,11 @@ func (w *Waypoint) Next() *Waypoint {
 		return nil
 	}
 	return w.WpNext
+}
+
+// NextPendingWaypoint_5798A0 follows the same link in the pending list.
+func (w *Waypoint) NextPendingWaypoint_5798A0() *Waypoint {
+	return w.Next()
 }
 
 func (w *Waypoint) Ind() int {

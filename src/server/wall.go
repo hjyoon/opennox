@@ -273,6 +273,10 @@ func (s *serverWalls) GetWallAt(pos types.Pointf) *Wall {
 }
 
 func (s *serverWalls) IndexByY(y int) *Wall {
+	return s.FirstWallInRow_4106A0(y)
+}
+
+func (s *serverWalls) FirstWallInRow_4106A0(y int) *Wall {
 	if y < 0 || y >= WallGridSize {
 		return nil
 	}
@@ -284,7 +288,7 @@ func (s *serverWalls) IndexByY(y int) *Wall {
 func (s *serverWalls) EachMapWallInGridRect(r image.Rectangle, fnc func(*Wall)) {
 	r = r.Intersect(image.Rect(0, 0, WallGridSize, WallGridSize))
 	for y := r.Min.Y; y < r.Max.Y; y++ {
-		it := s.indexY[y]
+		it := s.FirstWallInRow_4106A0(y)
 		for it != nil && int(it.GridX) < r.Min.X {
 			it = it.NextInRow
 		}
@@ -444,7 +448,7 @@ func (s *serverWalls) add(wl *Wall) {
 
 func (s *serverWalls) addByY(wl *Wall, y int) {
 	var prev *Wall
-	for it := s.indexY[y]; it != nil; it = it.NextInRow {
+	for it := s.FirstWallInRow_4106A0(y); it != nil; it = it.NextInRow {
 		if wl.GridX < it.GridX {
 			if prev != nil {
 				prev.NextInRow = wl

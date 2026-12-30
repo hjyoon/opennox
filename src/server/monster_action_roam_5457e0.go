@@ -280,7 +280,7 @@ func (s *Server) MonsterActionRoam5457E0(unit *Object, interestingSound func(*Ob
 		noticeThreat:     unit.ReactToRecentDamage_545E60,
 		interestingSound: func() int { return interestingSound(unit) },
 		nearestWaypoint: func(pos types.Pointf, mask byte) *Waypoint {
-			return s.FindNearestVisibleWaypoint_518460(pos, mask, true)
+			return s.FindNearestLinkedVisibleWaypoint_518740(pos, mask)
 		},
 		fallbackWaypoint: fallbackWaypoint,
 		setDetailedPath:  setDetailedPath,

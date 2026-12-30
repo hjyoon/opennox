@@ -21,10 +21,7 @@ func sub_537580(o *nox_object_t) C.int {
 
 //export sub_537590
 func sub_537590() C.int {
-	if pendingCollisionQueue537580.Empty() {
-		return 1
-	}
-	return 0
+	return C.int(bool2int(pendingCollisionQueue537580.IsPendingCollisionQueueEmpty_537590()))
 }
 
 //export sub_5375A0
@@ -44,7 +41,7 @@ func sub_537700() *nox_object_t {
 
 //export sub_537740
 func sub_537740() *nox_object_t {
-	return asObjectC(pendingCollisionQueue537580.Head())
+	return asObjectC(pendingCollisionQueue537580.FirstPendingCollision_537740())
 }
 
 //export sub_537750
@@ -52,7 +49,7 @@ func sub_537750(o *nox_object_t) C.uintptr_t {
 	if o == nil {
 		return 0
 	}
-	if next, known := pendingCollisionQueue537580.Next(asObjectS(o)); known {
+	if next, known := pendingCollisionQueue537580.NextPendingCollision_537750(asObjectS(o)); known {
 		return C.uintptr_t(uintptr(unsafe.Pointer(next)))
 	}
 	// Preserve an unowned object's raw PE32 link/sentinel as an integer. It is

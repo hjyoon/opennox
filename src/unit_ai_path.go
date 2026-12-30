@@ -313,7 +313,7 @@ func (s *Server) FindReachableWaypoint_50CB20(creature *server.Object, origin *t
 				var cellCenter types.Pointf
 				cellCenter.X = float32(float64(currentX*23 + 11))
 				cellCenter.Y = float32(float64(currentY*23 + 11))
-				return s.FindNearestVisibleWaypoint_518460(cellCenter, 0x80, true)
+				return s.FindNearestLinkedVisibleWaypoint_518740(cellCenter, 0x80)
 			}
 			for _, off := range waypointNeighborOffsets_5C0328 {
 				neighborX := int32(currentNode.CellX) + off.X

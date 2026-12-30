@@ -62,6 +62,10 @@ type serverPlayers struct {
 }
 
 func (s *serverPlayers) BaseStats() *ClassStats {
+	return s.BasePlayerStats_57B350()
+}
+
+func (s *serverPlayers) BasePlayerStats_57B350() *ClassStats {
 	return &s.Stats.Base
 }
 
@@ -74,7 +78,7 @@ func (s *serverPlayers) ClassStats(c player.Class) *ClassStats {
 	case player.Conjurer:
 		return &s.Stats.Conjurer
 	default:
-		return s.BaseStats()
+		return s.BasePlayerStats_57B350()
 	}
 }
 

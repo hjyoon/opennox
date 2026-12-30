@@ -245,7 +245,7 @@ func (s *Server) resolveQueuedObjectCollisions_511850() {
 		legacy.UpdateWorldObjectsVelocity_5118A0(s.Server, 0.2, s.springs.updateMapSprings_5113A0, s.reindexObjectAfterMovement_517970)
 		s.DoorSwings.Apply_548B60()
 	}
-	for !s.PendingCollisions.Empty() {
+	for !s.PendingCollisions.IsPendingCollisionQueueEmpty_537590() {
 		obj := s.PendingCollisions.Pop()
 		if !obj.Class().Has(object.ClassDoor) {
 			s.Objs.AddToUpdatable(obj)
@@ -1240,7 +1240,7 @@ func (s *Server) applyCompetitiveMapMode_4CFAEB(settings *server.GameSettingsRec
 // GAME.EXE 00517970 (PE32 offset 0x117970) moves the object's spatial links.
 func (s *Server) reindexObjectAfterMovement_517970(movedObject *server.Object) {
 	s.Map.RemoveObjectFromIndex(movedObject)
-	if s.Map.ValidIndexPos(movedObject.NextPosition) {
+	if s.Map.PositionInsideObjectGrid_517590(movedObject.NextPosition) {
 		s.Map.AddObjectToIndex(movedObject)
 		return
 	}

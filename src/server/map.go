@@ -336,6 +336,10 @@ func (s *serverMap) LastObjectOfClassInMapCell(pos types.Pointf, filter object.C
 }
 
 func (s *serverMap) ValidIndexPos(p types.Pointf) bool {
+	return s.PositionInsideObjectGrid_517590(p)
+}
+
+func (s *serverMap) PositionInsideObjectGrid_517590(p types.Pointf) bool {
 	pi := RoundPos(p)
 	return pi.X >= 0 && pi.X < s.indexSize && pi.Y >= 0 && pi.Y < s.indexSize
 }
@@ -501,9 +505,12 @@ func (s *serverMap) VisitWaypointsInSearchRect_518550(rect image.Rectangle, link
 	}
 }
 
-// IntersectLines returns the line intersection when the ordered segments have
-// overlapping bounds. GAME.EXE 0x497180, PE32 file offset 0x097180.
 func IntersectLines(first, second types.Rectf) (types.Pointf, bool) {
+	return IntersectLines_497180(first, second)
+}
+
+// IntersectLines_497180 checks the segments' bounds before intersecting them.
+func IntersectLines_497180(first, second types.Rectf) (types.Pointf, bool) {
 	firstBounds := first.Canon()
 	secondBounds := second.Canon()
 	if firstBounds.Max.X < secondBounds.Min.X || firstBounds.Min.X > secondBounds.Max.X ||

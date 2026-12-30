@@ -16,16 +16,27 @@ type PendingCollisionRuntime537610 struct {
 	PreparePath        func()
 }
 
-func (q *PendingCollisionQueue537580) Head() *Object { return q.head }
+func (q *PendingCollisionQueue537580) Head() *Object { return q.FirstPendingCollision_537740() }
 func (q *PendingCollisionQueue537580) Tail() *Object { return q.tail }
-func (q *PendingCollisionQueue537580) Empty() bool   { return q.head == nil }
+func (q *PendingCollisionQueue537580) Empty() bool   { return q.IsPendingCollisionQueueEmpty_537590() }
+
+func (q *PendingCollisionQueue537580) FirstPendingCollision_537740() *Object { return q.head }
+
+func (q *PendingCollisionQueue537580) IsPendingCollisionQueueEmpty_537590() bool {
+	return q.head == nil
+}
+
 func (q *PendingCollisionQueue537580) Contains(obj *Object) uint32 {
 	return obj.CollisionQueueFlags & 1
 }
 
-// Next reports whether a native link exists, including a known nil tail link.
-// The C adapter retains raw DWORD results for objects outside this owner.
 func (q *PendingCollisionQueue537580) Next(obj *Object) (*Object, bool) {
+	return q.NextPendingCollision_537750(obj)
+}
+
+// NextPendingCollision_537750 reports a known nil tail as a native link.
+// The C adapter retains raw DWORD results for objects outside this owner.
+func (q *PendingCollisionQueue537580) NextPendingCollision_537750(obj *Object) (*Object, bool) {
 	if obj == nil {
 		return nil, true
 	}

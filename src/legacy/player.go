@@ -93,7 +93,7 @@ func get_nox_xxx_conjurerMaxMana_587000_312804() C.float {
 
 //export sub_57B350
 func sub_57B350() C.float4 {
-	return *(*C.float4)(unsafe.Pointer(GetServer().S().Players.BaseStats()))
+	return *(*C.float4)(unsafe.Pointer(GetServer().S().Players.BasePlayerStats_57B350()))
 }
 
 //export nox_xxx_plrGetMaxVarsPtr_57B360

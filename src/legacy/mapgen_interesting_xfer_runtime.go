@@ -177,7 +177,7 @@ func interestingXferRuntimeDepsInWorld_4D0010(world *server.Server) interestingX
 			return s.Types.ByID(id).XferFunc()
 		},
 		findPendingObject: func(scriptID uint32) *server.Object {
-			return s.Objs.PendingByScriptID(int(int32(scriptID)))
+			return s.Objs.FindPendingObjectByScriptID_4CFFE0(int(int32(scriptID)))
 		},
 		findPendingWaypoint: s.WPs.PendingByOriginalIndex_579C60,
 		mapWallOrigin:       func() *mapWallGridOriginPE32 { return stagedMapSourceWallOriginInWorld(world) },

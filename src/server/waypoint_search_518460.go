@@ -35,6 +35,11 @@ func (s *Server) FindNearestVisibleWaypoint_518460(pos types.Pointf, linkMask by
 	return found
 }
 
+// FindNearestLinkedVisibleWaypoint_518740 uses the original linked-waypoint filter.
+func (s *Server) FindNearestLinkedVisibleWaypoint_518740(pos types.Pointf, linkMask byte) *Waypoint {
+	return s.FindNearestVisibleWaypoint_518460(pos, linkMask, true)
+}
+
 // 0051849E, 005184B6, 005184CD and 005184E5 store the world bounds as
 // binary32 toward zero before converting them to spatial bucket indices.
 func waypointSearchRect_518492(pos types.Pointf, radius float32) image.Rectangle {

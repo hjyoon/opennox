@@ -435,6 +435,10 @@ func (s *serverObjects) ObjectsClearPending() {
 }
 
 func (s *serverObjects) PendingByScriptID(sid int) *Object {
+	return s.FindPendingObjectByScriptID_4CFFE0(sid)
+}
+
+func (s *serverObjects) FindPendingObjectByScriptID_4CFFE0(sid int) *Object {
 	for it := s.Pending; it != nil; it = it.Next() {
 		if int(it.ScriptIDVal) == sid {
 			return it

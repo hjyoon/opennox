@@ -44,7 +44,7 @@ func nox_xxx_waypointNext_579870(wp *nox_waypoint_t) *nox_waypoint_t {
 
 //export sub_5798A0
 func sub_5798A0(wp *nox_waypoint_t) *nox_waypoint_t {
-	return asWaypointC(waypointNext579870(asWaypointS(wp)))
+	return asWaypointC(asWaypointS(wp).NextPendingWaypoint_5798A0())
 }
 
 //export sub_579890
@@ -59,7 +59,7 @@ func nox_xxx_waypoint_579F00(destination *C.float2, unit *nox_object_t) int32 {
 
 //export sub_579C80
 func sub_579C80(waypointIndex uint32) *nox_waypoint_t {
-	return asWaypointC(GetServer().S().WPs.PendingByInd(int(waypointIndex)))
+	return asWaypointC(GetServer().S().WPs.FindPendingWaypointByIndex_579C80(int(waypointIndex)))
 }
 
 //export sub_579E70

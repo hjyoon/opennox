@@ -33,7 +33,7 @@ func PendingCollisionHeadWord_833EB0() int {
 func pendingCollisionSync537580() {
 	pendingCollisionPresence.headPresent = 0
 	pendingCollisionPresence.tailPresent = 0
-	if pendingCollisionQueue537580.Head() != nil {
+	if pendingCollisionQueue537580.FirstPendingCollision_537740() != nil {
 		pendingCollisionPresence.headPresent = 1
 	}
 	if pendingCollisionQueue537580.Tail() != nil {

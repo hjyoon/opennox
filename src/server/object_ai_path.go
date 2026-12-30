@@ -162,6 +162,10 @@ func (s *serverAIPaths) swapPoints() {
 	}
 }
 
+func (s *serverAIPaths) WorkingPathPointCount_50CB00() int {
+	return len(s.WorkingPathPoints_50CB10())
+}
+
 func (s *serverAIPaths) WorkingPathPoints_50CB10() []types.Pointf {
 	return s.workingPathPoints_81AE94[:s.workingPointCount_81AE98]
 }

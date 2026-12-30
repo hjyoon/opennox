@@ -182,8 +182,7 @@ func sub_50B510() {
 
 //export sub_50CB00
 func sub_50CB00() int32 {
-	points := GetServer().S().AI.Paths.WorkingPathPoints_50CB10()
-	return int32(len(points))
+	return int32(GetServer().S().AI.Paths.WorkingPathPointCount_50CB00())
 }
 
 //export sub_50CB10

@@ -59,7 +59,7 @@ func playerReadValuesNative4EEDC0(
 			return update.Player
 		},
 		loadBaseStats: func() *ClassStats {
-			return players.BaseStats()
+			return players.BasePlayerStats_57B350()
 		},
 		loadPlayerClass: func(player *Player) uint8 {
 			return uint8(player.info.PlayerClass())

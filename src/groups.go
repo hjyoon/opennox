@@ -46,7 +46,7 @@ func (s *Server) relocateStagedMapGroups_504760(deltaX, deltaY uint32, readPlace
 		for member := group.First(); member != nil; member = member.Next() {
 			switch kind {
 			case server.MapGroupObjects:
-				if object := s.Objs.PendingByScriptID(member.IndexOrWallX()); object != nil {
+				if object := s.Objs.FindPendingObjectByScriptID_4CFFE0(member.IndexOrWallX()); object != nil {
 					member.IndexOrWallXWord = object.Extent
 				}
 			case server.MapGroupWaypoints:

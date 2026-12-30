@@ -167,7 +167,7 @@ func monsterXferActionPathState529CE0(cf *cryptfile.CryptFile, obj *server.Objec
 			return fmt.Errorf("waypoint[%d]: %w", i, err)
 		}
 		if cf.ReadOnly() {
-			ud.Waypoints[i] = obj.Server().WPs.PendingByInd(int(ind))
+			ud.Waypoints[i] = obj.Server().WPs.FindPendingWaypointByIndex_579C80(int(ind))
 		}
 	}
 	if ud.WaypointIndex, err = monsterRWU32(cf, ud.WaypointIndex); err != nil {

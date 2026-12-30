@@ -271,7 +271,7 @@ func (c *Client) handleUpdateStreamPacketNative494A60(ind ntype.PlayerInd, data 
 			var packet [10]byte
 			packet[0] = byte(netmsg.MSG_NEW_ALIAS)
 			packet[1] = alias
-			entry.PutRecord(packet[2:])
+			entry.StoreObjectAliasRecord_57BA10(packet[2:])
 			c.srv.NetList.AddToMsgListCli(ind, netlist.Kind0, packet[:])
 		},
 		placeDrawable:     c.CreateNetworkDrawable_48E970,

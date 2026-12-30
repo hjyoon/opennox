@@ -20,10 +20,10 @@ func nox_xxx_getObjectByScrName_4DA4F0(query *C.char) *nox_object_t {
 
 //export sub_4DA5C0
 func sub_4DA5C0(root *nox_object_t, query *C.nox_cgo_const_char) *nox_object_t {
-	return asObjectC(asObjectS(root).FindByScriptName(GoStringP(unsafe.Pointer(query)), true))
+	return asObjectC(asObjectS(root).FindObjectByQualifiedScriptName_4DA5C0(GoStringP(unsafe.Pointer(query))))
 }
 
 //export sub_4DA660
 func sub_4DA660(root *nox_object_t, query *C.nox_cgo_const_char) *nox_object_t {
-	return asObjectC(asObjectS(root).FindByScriptName(GoStringP(unsafe.Pointer(query)), false))
+	return asObjectC(asObjectS(root).FindObjectByUnqualifiedScriptName_4DA660(GoStringP(unsafe.Pointer(query))))
 }

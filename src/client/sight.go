@@ -500,11 +500,11 @@ func sightRayAtAngle_496450(viewCenter image.Point, angle sightAngle) types.Rect
 // projectSightSpanOntoSegment uses the ordered segment endpoints when an
 // intersection is unavailable. GAME.EXE uses 0x497180 for the intersection.
 func projectSightSpanOntoSegment(viewCenter image.Point, span *SightObject, segment types.Rectf) (worldStart, worldEnd types.Pointf) {
-	worldStart, startIntersects := server.IntersectLines(sightRayAtAngle_496450(viewCenter, span.StartAngle), segment)
+	worldStart, startIntersects := server.IntersectLines_497180(sightRayAtAngle_496450(viewCenter, span.StartAngle), segment)
 	if !startIntersects {
 		worldStart = segment.Min
 	}
-	worldEnd, endIntersects := server.IntersectLines(sightRayAtAngle_496450(viewCenter, span.EndAngle), segment)
+	worldEnd, endIntersects := server.IntersectLines_497180(sightRayAtAngle_496450(viewCenter, span.EndAngle), segment)
 	if !endIntersects {
 		worldEnd = segment.Max
 	}

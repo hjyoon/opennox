@@ -92,8 +92,12 @@ func projectionBounds(from, to float32) (min, max float32) {
 	return from, to
 }
 
-// ClampPointToSegment projects p with the supplied segment length.
 func ClampPointToSegment(line *types.Rectf, p types.Pointf, length float32, out *types.Pointf) {
+	ClampPointToSegment_57C790(line, p, length, out)
+}
+
+// ClampPointToSegment_57C790 projects p with the supplied segment length.
+func ClampPointToSegment_57C790(line *types.Rectf, p types.Pointf, length float32, out *types.Pointf) {
 	p1, p2 := line.Min, line.Max
 	dx := float64(pointOnLineSpill57C8A0(pointOnLineAddChop53_57C8A0(float64(p2.X), -float64(p1.X))))
 	dy := pointOnLineAddChop53_57C8A0(float64(p2.Y), -float64(p1.Y))

@@ -31,7 +31,7 @@ var lifetimeEffectRuntime53CC90 = func() server.LifetimeEffectRuntime53CC90 {
 			}
 			mapDamageUnitsAround4E25B0(p, a, b, int32(d), typ, o, nil)
 		},
-		ValidPosition: func(p types.Pointf) bool { return GetServer().S().Map.ValidIndexPos(p) },
+		ValidPosition: func(p types.Pointf) bool { return GetServer().S().Map.PositionInsideObjectGrid_517590(p) },
 		Move: func(o *server.Object, p *types.Pointf) {
 			C.nox_xxx_unitMove_4E7010(asObjectC(o), (*C.float2)(unsafe.Pointer(p)))
 		},

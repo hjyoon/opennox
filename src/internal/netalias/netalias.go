@@ -15,7 +15,7 @@ type Entry struct {
 	Deadline uint32 // PE32 +0x04. Last valid server frame, tested at 0057B98A.
 }
 
-func (e Entry) PutRecord(dst []byte) {
+func (e Entry) StoreObjectAliasRecord_57BA10(dst []byte) {
 	binary.LittleEndian.PutUint16(dst, e.Code)
 	binary.LittleEndian.PutUint16(dst[2:], e.TypeID)
 	binary.LittleEndian.PutUint32(dst[4:], e.Deadline)
@@ -33,7 +33,7 @@ func (t Table) Lookup(ind byte) Entry {
 }
 
 func (t Table) Store(ind byte, entry Entry) {
-	entry.PutRecord(t[int(ind)*RecordSize:])
+	entry.StoreObjectAliasRecord_57BA10(t[int(ind)*RecordSize:])
 }
 
 // FindAvailable selects the first matching or expired slot. The original

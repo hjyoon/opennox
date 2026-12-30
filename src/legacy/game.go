@@ -156,12 +156,12 @@ func sub_517B70(pos *C.float2, callback unsafe.Pointer, context unsafe.Pointer) 
 
 //export sub_517590
 func sub_517590(x float32, y float32) int32 {
-	return int32(bool2int(GetServer().S().Map.ValidIndexPos(types.Ptf(x, y))))
+	return int32(bool2int(GetServer().S().Map.PositionInsideObjectGrid_517590(types.Ptf(x, y))))
 }
 
 //export sub_518740
 func sub_518740(pos *C.float2, linkMask uint8) *nox_waypoint_t {
-	return (*nox_waypoint_t)(GetServer().S().FindNearestVisibleWaypoint_518460(*(*types.Pointf)(unsafe.Pointer(pos)), linkMask, true).C())
+	return (*nox_waypoint_t)(GetServer().S().FindNearestLinkedVisibleWaypoint_518740(*(*types.Pointf)(unsafe.Pointer(pos)), linkMask).C())
 }
 
 //export nox_xxx_getMissilesInCircle_518170
@@ -284,7 +284,7 @@ func nox_xxx_mapCheck_537110(observer, target *nox_object_t) int32 {
 
 //export sub_497180
 func sub_497180(firstSegment, secondSegment *C.float4, outIntersection *C.float2) int32 {
-	intersection, ok := server.IntersectLines(*(*types.Rectf)(unsafe.Pointer(firstSegment)), *(*types.Rectf)(unsafe.Pointer(secondSegment)))
+	intersection, ok := server.IntersectLines_497180(*(*types.Rectf)(unsafe.Pointer(firstSegment)), *(*types.Rectf)(unsafe.Pointer(secondSegment)))
 	if !ok {
 		return 0
 	}

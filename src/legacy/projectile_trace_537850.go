@@ -24,5 +24,5 @@ func StoreProjectileTraceGrid537850(point image.Point) {
 
 // ProjectileWallNormal537850 resolves the wall struck by the ray.
 func ProjectileWallNormal537850(grid image.Point, ray types.Rectf) (types.Pointf, bool) {
-	return GetServer().S().ProjectileWallNormal(grid, ray)
+	return GetServer().S().ProjectileWallNormal_57CDB0(grid, ray)
 }

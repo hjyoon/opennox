@@ -27,6 +27,6 @@ func nox_xxx_cliGenerateAlias_57B9A0(data unsafe.Pointer, code, typeID C.int, no
 //export sub_57BA10
 func sub_57BA10(data unsafe.Pointer, code, typeID C.short, deadline C.int) unsafe.Pointer {
 	entry := netalias.Entry{Code: uint16(code), TypeID: uint16(typeID), Deadline: uint32(deadline)}
-	entry.PutRecord(unsafe.Slice((*byte)(data), netalias.RecordSize))
+	entry.StoreObjectAliasRecord_57BA10(unsafe.Slice((*byte)(data), netalias.RecordSize))
 	return data
 }

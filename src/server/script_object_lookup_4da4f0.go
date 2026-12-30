@@ -18,9 +18,22 @@ func (objects *serverObjects) FindByScriptName(query string) *Object {
 }
 
 // FindByScriptName compares the object and then its immediate inventory.
-// GAME.EXE 004DA5C0 compares full names. 004DA660 skips the first namespace
-// in each stored name. Both comparisons are case-sensitive.
 func (root *Object) FindByScriptName(query string, qualified bool) *Object {
+	if qualified {
+		return root.FindObjectByQualifiedScriptName_4DA5C0(query)
+	}
+	return root.FindObjectByUnqualifiedScriptName_4DA660(query)
+}
+
+func (root *Object) FindObjectByQualifiedScriptName_4DA5C0(query string) *Object {
+	return root.findObjectByScriptName(query, true)
+}
+
+func (root *Object) FindObjectByUnqualifiedScriptName_4DA660(query string) *Object {
+	return root.findObjectByScriptName(query, false)
+}
+
+func (root *Object) findObjectByScriptName(query string, qualified bool) *Object {
 	if root.matchesScriptName(query, qualified) {
 		return root
 	}

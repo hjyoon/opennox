@@ -128,6 +128,10 @@ var wallNormalDirections = [11][4][4]wallNormalDirection{
 
 // ProjectileWallNormal finds the original diagonal normal of the struck wall.
 func (s *Server) ProjectileWallNormal(grid image.Point, ray types.Rectf) (types.Pointf, bool) {
+	return s.ProjectileWallNormal_57CDB0(grid, ray)
+}
+
+func (s *Server) ProjectileWallNormal_57CDB0(grid image.Point, ray types.Rectf) (types.Pointf, bool) {
 	x, y := int32(grid.X), int32(grid.Y)
 	region := uint8(WallRayRegion57F2A0(ray.Min, x, y))
 	quadrant := bits.TrailingZeros8(WallRayTargetQuadrant57F1D0(ray.Max))

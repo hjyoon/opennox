@@ -127,7 +127,7 @@ func nox_xxx_mapDelWallAtPt_410430(gridX32, gridY32 int32) {
 //export sub_4106A0
 func sub_4106A0(gridY32 int32) unsafe.Pointer {
 	gridY := int(gridY32)
-	return GetServer().S().Walls.IndexByY(gridY).C()
+	return GetServer().S().Walls.FirstWallInRow_4106A0(gridY).C()
 }
 
 // nox_server_wallNextByY_4106B0 preserves the legacy C entry for the row link

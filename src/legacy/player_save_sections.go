@@ -43,16 +43,20 @@ var serverSaveSections = [...]serverSaveSection{
 		return playerGameReadRuntime41C080(cf, unit)
 	}, TransferSaveGameData_41C080},
 	{11, "PAD_DATA", func(cf *cryptfile.CryptFile, _ *server.Object, _ *server.PlayerInfo) error {
-		if cf.ReadWriteAlign() == 0 {
+		if alignPlayerSaveSection_41C200(cf) == 0 {
 			return io.ErrUnexpectedEOF
 		}
 		return nil
 	}, func(cf *cryptfile.CryptFile, _ *server.Object, _ *server.PlayerInfo) error {
-		if cf.ReadWriteAlign() == 0 {
+		if alignPlayerSaveSection_41C200(cf) == 0 {
 			return errors.New("alignment failed")
 		}
 		return nil
 	}},
+}
+
+func alignPlayerSaveSection_41C200(cf *cryptfile.CryptFile) int32 {
+	return int32(cf.ReadWriteAlign())
 }
 
 func findServerSaveSection(id uint32) *serverSaveSection {

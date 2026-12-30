@@ -21,8 +21,8 @@ func BeginGameStats_426060() {
 	SetTrackedStatsPlayerCount_668DD0(0)
 	statsStartedUnix_666DC8 = uint32(time.Now().Unix())
 	srv := GetServer().S()
-	port := int32(int16(srv.ServerPort()))
-	setStatsDestination_4282D0([]byte(srv.GetOwnIP()), port)
+	port := int32(srv.GameListenerPort_5545A0())
+	setStatsDestination_4282D0([]byte(srv.GameListenerAddressText_554230()), port)
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		fillQuestStatsHeader_426320()
 		return

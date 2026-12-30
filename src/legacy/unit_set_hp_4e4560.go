@@ -8,7 +8,7 @@ func unitSetHPNative4E4560(obj *server.Object, amount uint16) uintptr {
 			updatePlayerProtectionItem(int32(token), item)
 		},
 		SetPlayerHP: func(token uint32, value uint16) {
-			setPlayerProtectedStat(token, uint32(value))
+			setPlayerProtectedIntegerStat_56F780(token, uint32(value))
 		},
 		ProtectHeld: func(token uint32, item *server.Object) int32 {
 			return updatePlayerProtectionItem(int32(token), item)

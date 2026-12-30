@@ -242,7 +242,7 @@ func obeliskUpdateRuntime53C580() server.ObeliskUpdateRuntime53C580 {
 			addPlayerProtectedStat(token, uint32(delta))
 		},
 		ProtectPlayerHPMana: func(token uint32, value uint16) {
-			setPlayerProtectedStat(token, uint32(value))
+			setPlayerProtectedIntegerStat_56F780(token, uint32(value))
 		},
 		ReportCharges: Nox_xxx_netReportCharges_4D82B0,
 	}

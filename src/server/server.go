@@ -471,6 +471,10 @@ func (s *Server) ServerPort() int {
 	return s.port
 }
 
+func (s *Server) GameListenerPort_5545A0() int16 {
+	return int16(s.ServerPort())
+}
+
 func (s *Server) HTTPPort() int {
 	return InferHTTPPort(s.ServerPort())
 }

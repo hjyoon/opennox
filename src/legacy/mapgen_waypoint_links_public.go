@@ -44,7 +44,7 @@ func nox_mapgenWaypointLinkNative_51D300(from, to *C.nox_waypoint_t, kind C.ucha
 
 //export sub_51D2C0
 func sub_51D2C0(from, to C.int) C.int {
-	return sub_51D300(from, to, C.char(mapgenTileState_97CB60().waypointKind))
+	return C.int(bool2int(linkMapgenWaypointsWithCurrentKind_51D2C0(uint32(from), uint32(to))))
 }
 
 //export sub_51D300

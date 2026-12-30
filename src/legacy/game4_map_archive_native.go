@@ -38,7 +38,9 @@ func sub_5029F0(index C.int) *C.char {
 func sub_502A20() C.int { return C.int(int32(mapArchive.archiveRecordCount)) }
 
 //export sub_502A30
-func sub_502A30(name *C.char) C.int { return sub_502D70(sub_5029A0(name)) }
+func sub_502A30(name *C.char) C.int {
+	return C.int(selectMapgenArchiveRecordByName_502A30((*byte)(unsafe.Pointer(name))))
+}
 
 //export sub_502A50
 func sub_502A50(name *C.char) C.int {
@@ -47,11 +49,7 @@ func sub_502A50(name *C.char) C.int {
 
 //export sub_502A90
 func sub_502A90() *C.char {
-	path := mapStaging.archivePath
-	if path[0] == 0 {
-		return nil
-	}
-	return (*C.char)(unsafe.Pointer(path))
+	return (*C.char)(unsafe.Pointer(currentMapgenArchivePath_502A90()))
 }
 
 //export sub_502AB0
@@ -61,11 +59,7 @@ func sub_502AB0(name *C.char) C.int {
 
 //export sub_502AF0
 func sub_502AF0() *C.char {
-	path := mapStaging.stagingPath
-	if path[0] == 0 {
-		return nil
-	}
-	return (*C.char)(unsafe.Pointer(path))
+	return (*C.char)(unsafe.Pointer(currentMapgenStagingPath_502AF0()))
 }
 
 // A FILE* is the existing filesystem registry's native-width handle. Never
@@ -105,10 +99,7 @@ func sub_502E10(index C.int) *C.FILE {
 
 //export sub_502E50
 func sub_502E50(name *C.char) *C.FILE {
-	if name == nil {
-		return nil
-	}
-	return sub_502E10(sub_5029A0(name))
+	return (*C.FILE)(seekMapgenArchiveRecordByName_502E50((*byte)(unsafe.Pointer(name))))
 }
 
 //export sub_502E70
@@ -253,6 +244,10 @@ func sub_5034B0(name *C.char) C.int {
 
 //export sub_5036D0
 func sub_5036D0(name, outputPath *C.char) C.int {
+	return C.int(extractMapgenArchiveAttachment_5036D0(name, outputPath))
+}
+
+func extractMapgenArchiveAttachment_5036D0(name, outputPath *C.char) int {
 	if name == nil || outputPath == nil {
 		return 0
 	}
@@ -289,7 +284,7 @@ func sub_5036D0(name, outputPath *C.char) C.int {
 	if !ok {
 		nox_fs_remove(outputPath)
 	}
-	return C.int(bool2int(ok))
+	return bool2int(ok)
 }
 
 //export nox_xxx_mapgenSaveMap_503830

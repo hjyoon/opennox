@@ -24,12 +24,12 @@ func nox_xxx_protectionStringCRCLen_56FAE0(data *C.int, length C.uint) C.int {
 
 //export sub_56FB00
 func sub_56FB00(data *C.int, length C.uint, token C.int) C.int {
-	return C.int(checkPlayerStringProtection(unsafe.Pointer(data), uint32(length), int32(token)))
+	return C.int(checkPlayerValuesRecord_56FB00(unsafe.Pointer(data), uint32(length), int32(token)))
 }
 
 //export sub_56FB60
 func sub_56FB60(item *C.nox_object_t) C.int {
-	return C.int(playerProtectionItemChecksum(asObjectS((*nox_object_t)(item))))
+	return C.int(inventoryItemStateChecksum_56FB60(asObjectS((*nox_object_t)(item))))
 }
 
 //export nox_xxx_protect_56FBF0
@@ -44,7 +44,7 @@ func nox_xxx_protect_56FC50(token C.int, item *C.protection_const_object_t) C.in
 
 //export sub_56FCB0
 func sub_56FCB0(index, level C.int) C.int {
-	return C.int(playerProtectionIndexBit(int32(index), int32(level)))
+	return C.int(learnedLevelRecordContribution_56FCB0(int32(index), int32(level)))
 }
 
 //export nox_xxx_playerAwardSpellProtectionCRC_56FCE0

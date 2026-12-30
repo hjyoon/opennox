@@ -10,7 +10,7 @@ func playerManaAddCall4EEB80(obj *server.Object, amount int32) uint16 {
 			addPlayerProtectedStat(token, uint32(delta))
 		},
 		func(token uint32, maximum uint16) uint16 {
-			return uint16(setPlayerProtectedStat(token, uint32(maximum)))
+			return uint16(setPlayerProtectedIntegerStat_56F780(token, uint32(maximum)))
 		},
 	)
 }

@@ -42,6 +42,25 @@ parameters, and state, and keep the original symbol on the ABI entry.
 Record confirmed behavior differences and their resolution in the
 [original Nox behavior record](original-differences.md).
 
+### Verifying original address names
+
+Run the address verifier from the repository root with the original Nox data
+directory. It checks the executable ranges and links registered addresses to
+semantic Go declarations.
+
+```sh
+CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxoracle code-verify \
+  -root ../../Nox \
+  -manifest ../toolchain/oracle/game-exe-functions.json \
+  -oracle-manifest ../toolchain/oracle/nox-2023-1003-01.json \
+  -go-source .
+```
+
+The Go source audit covers 6,253 application addresses and 13 addresses in
+bundled libraries. Every address in those counts has a semantic Go declaration.
+The original executable entry scan separately covers 8,118 referenced
+addresses with registered names, including Windows and runtime entries.
+
 ## Go regression tests
 
 Use the pinned Go toolchain to run the regression suite without a C toolchain.

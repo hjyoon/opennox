@@ -40616,11 +40616,11 @@
       "purpose": "Lays out a 20-by-20 test tile grid and three prefabs, then moves the blend object file into the temporary object path."
     },
     {
-      "name": "MapgenRoomListHead_4D42C0",
+      "name": "mapgenStartingRoomToken_4D42C0",
       "address": "0x004D42C0",
       "size": 6,
       "sha256": "877a3a44dd46e9d5e5176dca33819c873cef770d13d35bb3ae07c0b10ed55415",
-      "purpose": "Returns the generated room list head used by room placement and population.",
+      "purpose": "Reads the starting room pointer at 0x0074EFD8 for generated room population.",
       "direct_call_site": "0x00522936"
     },
     {

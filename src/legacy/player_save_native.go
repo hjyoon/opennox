@@ -265,13 +265,13 @@ func playerAttribReadRuntime41A590(cf *cryptfile.CryptFile, unit *server.Object,
 		},
 		protectName: func(token uint32, name []byte) {
 			crc := PlayerProtectionChecksum(name)
-			setPlayerProtectedStat(token, crc)
+			setPlayerProtectedIntegerStat_56F780(token, crc)
 		},
 		protectInt: func(token, value uint32) {
-			setPlayerProtectedStat(uint32(token), uint32(value))
+			setPlayerProtectedIntegerStat_56F780(uint32(token), uint32(value))
 		},
 		protectClass: func(token uint32, class byte) {
-			setPlayerProtectedStat(token, uint32(class))
+			setPlayerProtectedIntegerStat_56F780(token, uint32(class))
 		},
 		initColors: func(netCode uint32) {
 			if player := GetServer().S().Players.ByID(int(netCode)); player != nil {
@@ -479,7 +479,7 @@ func playerStatusReadRuntime41AA30(cf *cryptfile.CryptFile, unit *server.Object)
 			setSomePoisonDataCall4EEA90(unit, int32(poison))
 		},
 		protectExperience: func(token uint32, experience float32) {
-			setPlayerProtectedStat(token, uint32(x87TruncQwordLow(float64(experience))))
+			setPlayerProtectedIntegerStat_56F780(token, uint32(x87TruncQwordLow(float64(experience))))
 		},
 		reportExperience: func(unit *server.Object) {
 			GetServer().S().ReportPlayerExperience_4D81A0(unit)

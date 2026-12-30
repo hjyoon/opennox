@@ -10,16 +10,16 @@ func playerReadValuesRuntime4EEDC0() server.PlayerReadValuesRuntime4EEDC0 {
 		},
 		Ability: abilityGivePlayerAllRuntime4EED40(),
 		ProtectInt: func(token, value uint32) {
-			setPlayerProtectedStat(token, value)
+			setPlayerProtectedIntegerStat_56F780(token, value)
 		},
 		ProtectUint16: func(token uint32, value uint16) {
-			setPlayerProtectedStat(token, uint32(value))
+			setPlayerProtectedIntegerStat_56F780(token, uint32(value))
 		},
 		WideLen: func(info *server.PlayerInfo) uint32 {
 			return uint32(legacyWideStringLength((*uint16)(info.C())))
 		},
 		ProtectName: func(info *server.PlayerInfo, size, token uint32) int32 {
-			return checkPlayerStringProtection(info.C(), size, int32(token))
+			return checkPlayerValuesRecord_56FB00(info.C(), size, int32(token))
 		},
 	}
 }

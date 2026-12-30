@@ -19,6 +19,10 @@ type mapArchiveState struct {
 
 var mapArchive, _ = alloc.New(mapArchiveState{})
 
+func (archive *mapArchiveState) mapgenStartingRoomToken_4D42C0() uint32 {
+	return archive.startingRoomToken_74EFD8
+}
+
 // SetMapCompiledScriptSize_75AE30 records the ScriptObject payload length.
 // GAME.EXE writes it at 00505B7C and tests it before prefab script merging at 00503DF8.
 func SetMapCompiledScriptSize_75AE30(size int) {

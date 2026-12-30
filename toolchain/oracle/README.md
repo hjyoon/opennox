@@ -8092,10 +8092,20 @@ Fortress의 호스트 게임에서 수정 전후 화면 4장과 주문 슬롯 �
 
 렌더러 조명과 카메라, 애니메이션 프레임, 입력 도우미, 시퀀스 큐, 채팅 말풍선, 광선 조회, 바닥, 서버 옵션, 거래와 소환창의 원본 주소 33곳에 의미 이름을 연결했다. 변경한 파일의 C export 221개가 기존 심벌과 시그니처에 일치한다.
 
-로컬 `GAME.EXE`에서 RGB555 복사 길이 13개, 채우기 길이와 디스패치 26건, 카메라 3건, 근사 거리 5건, GUI 콜백 5건, 광선 조회 4건을 대조했다. RGB555 복사에서 홀수 바이트가 남을 때 원본과 같은 픽셀만 복사하도록 고쳤다. Go 1.27.5 Pure Go 전체 short 시험과 C 호환 거래·서버 옵션·채팅·렌더링 시험을 통과했다. [바닥 픽셀 회귀](../../src/legacy/client_floor_render_native_test.go) · [원본 차이 Q541–Q546](../../docs/original-differences.md#L1923)
+로컬 `GAME.EXE`에서 RGB555 복사 길이 13개, 채우기 길이와 디스패치 26건, 카메라 3건, 근사 거리 5건, GUI 콜백 5건, 광선 조회 4건을 대조했다. RGB555 복사에서 홀수 바이트가 남을 때 원본과 같은 픽셀만 복사하도록 고쳤다. Go 1.27.5 Pure Go 전체 short 시험과 C 호환 거래·서버 옵션·채팅·렌더링 시험을 통과했다. [바닥 픽셀 회귀](../../src/legacy/client_floor_render_native_test.go) · [원본 차이 Q541–Q546](../../docs/original-differences.md#L1922)
 
 ## 장비, 몬스터, 퀘스트와 전투 진입점
 
 친구 명단 초기화, 장비 강화 효과, 방패 마모, 퀘스트 조회, 야수 도감, 상점 분류, 몬스터와 벽 대각선 투영의 원본 주소 27곳에 Go 의미 이름을 연결했다. 장비 강화는 기존 C 콜백 주소와 같은 Go 함수를 등록한다. 벽 투영은 원본 `00550280`·`005502F0`이 선택하는 두 대각선을 같은 함수에서 처리한다. [강화 콜백](../../src/legacy/modifier_engagement_runtime.go) · [벽 투영](../../src/server/circle_wall_collision_54fef0.go)
 
-원본 실행에서 친구 명단 초기화 전송 3건, 퀘스트 난이도·배율 9건, 하수인 플래그 3건, 야수 도감 피해 5건과 도감이 없는 경우를 대조했다. 야수 도감 배율의 x87 중간 반올림은 Pure Go와 C 호환 경로에서 공유한다. [피해 회귀](../../src/legacy/game4_player_native_test.go) · [원본 차이 Q547](../../docs/original-differences.md#L1930)
+원본 실행에서 친구 명단 초기화 전송 3건, 퀘스트 난이도·배율 9건, 하수인 플래그 3건, 야수 도감 피해 5건과 도감이 없는 경우를 대조했다. 야수 도감 배율의 x87 중간 반올림은 Pure Go와 C 호환 경로에서 공유한다. [피해 회귀](../../src/legacy/game4_player_native_test.go) · [원본 차이 Q547](../../docs/original-differences.md#L1928)
+
+## 저장, 아카이브와 원본 주소 명명 검증
+
+저장 정렬, 통계 압축과 패킷 구성, 맵 아카이브와 임시 오브젝트, 웨이포인트, 리스너 주소와 포트, 플레이어 상태의 원본 주소 22곳에 의미 이름을 연결했다. `004D42C0`은 `0074EFD8`의 시작 방을 읽는다고 매니페스트 설명을 바로잡았다. 리스너의 주소 문자열과 미설정 포트 차이는 Q548에 기록했다. [시작 방](../../src/legacy/map_archive_state.go) · [원본 차이 Q548](../../docs/original-differences.md#L1929)
+
+Go 소스 검증에서 OpenNox 주소 6,253개와 번들 라이브러리 주소 13개 모두에 의미 이름이 연결됐다. 주소만 있는 C 호환 진입점은 2,014개 주소에서 기존 이름을 유지하고, 모두 의미가 있는 Go 선언에 대응한다. 전체 변경 파일의 C export 450개에서 이전 호출 시그니처를 확인했다. `GAME.EXE`의 코드 범위 13,687개와 데이터 범위 2,572개를 검증했다. 시작 방 진입점의 이름을 정정한 후에도 원본 참조 주소 8,118개와 코드 범위가 일치했다. [검증 명령](../../docs/refactoring.md#verifying-original-address-names)
+
+Go 1.27.5로 macOS ARM64, Linux AMD64·386과 Windows AMD64의 Pure Go 실행 파일을 빌드했다. Mac에서 호스트 게임의 Advanced Server 옵션과 전사 1장 자동 저장의 생성·복귀·복귀 후 이동을 헤드리스로 검증했다. 로컬 포터블의 `video.bag`을 사용했고 원본 설치본과 포터블의 `video.idx` SHA-256이 일치했다. [호스트 옵션 시험](../../scripts/e2e/host-game-advanced-server-options.yaml) · [자동 저장 시험](../../scripts/e2e/solo-warrior-autosave-load.yaml)
+
+Pure Go 전체 short 시험과 변경 구간의 C 호환 회귀 시험을 통과했다. 선택적 C 빌드의 전체 short 시험은 실패 8건이 변경 전 `281f7250b`에서도 같은 항목에서 재현됐다. 전체 시험 중 바닥 브러시 sanitizer 시험은 패키지의 3분 제한 시간에 도달했다.

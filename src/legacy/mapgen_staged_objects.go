@@ -43,6 +43,13 @@ func nextMapgenStagedObject_5049C0(object *server.Object) *server.Object {
 	return object.ObjNext
 }
 
+func nextMapgenStagedObjectNode_5049E0(node *mapStagedObject) *mapStagedObject {
+	if node == nil {
+		return nil
+	}
+	return node.Next
+}
+
 func positionMapgenStagedObject503EC0(unit *server.Object, out *mapgenWorldPoint) bool {
 	return positionMapgenStagedObjectInWorld_503EC0(unit, out, nil)
 }

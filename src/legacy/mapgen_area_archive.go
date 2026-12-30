@@ -426,6 +426,25 @@ func mapgenArchiveNameAddress_5029F0(index int32) *byte {
 	return (*byte)(mapgenArchiveRecordAddress(uint32(index)))
 }
 
+func selectMapgenArchiveRecordByName_502A30(name *byte) int32 {
+	return selectMapgenArchiveRecord_502D70(lookupMapgenArchiveRecord_5029A0(name))
+}
+
+func currentMapgenArchivePath_502A90() *byte {
+	return mapgenPathIfSet(mapStaging.archivePath)
+}
+
+func currentMapgenStagingPath_502AF0() *byte {
+	return mapgenPathIfSet(mapStaging.stagingPath)
+}
+
+func mapgenPathIfSet(path *mapgenPathBuffer) *byte {
+	if path[0] == 0 {
+		return nil
+	}
+	return &path[0]
+}
+
 // selectMapgenArchiveRecord_502D70 prepares the selected area.
 // GAME.EXE PE32 file offset 0x102D70.
 func selectMapgenArchiveRecord_502D70(index int32) int32 {
@@ -472,6 +491,13 @@ func seekMapgenArchiveRecord_502E10(index int32) unsafe.Pointer {
 	offset := int32(binary.LittleEndian.Uint32(record.fileOffset[:]))
 	_, _ = nativeFileByHandle(mapStaging.archiveHandle).Seek(int64(offset), io.SeekStart)
 	return mapStaging.archiveHandle
+}
+
+func seekMapgenArchiveRecordByName_502E50(name *byte) unsafe.Pointer {
+	if name == nil {
+		return nil
+	}
+	return seekMapgenArchiveRecord_502E10(lookupMapgenArchiveRecord_5029A0(name))
 }
 
 func mapgenArchiveWidth_502E70(index int32) float64 {

@@ -128,7 +128,7 @@ func (s *Server) NetReportAllLatency4D3050(readLatency func(ntype.PlayerInd) int
 	}
 }
 
-func (s *Server) GetOwnIP() string {
+func (s *Server) GameListenerAddressText_554230() string {
 	return s.OwnIPStr
 }
 

@@ -29,7 +29,7 @@ func playerProtectionChecksumRecord(token int32) *playerProtectionRecord {
 	return findPlayerProtectionRecord_56F590(uint32(token))
 }
 
-func playerProtectionItemChecksum(item *server.Object) uint32 {
+func inventoryItemStateChecksum_56FB60(item *server.Object) uint32 {
 	if item == nil {
 		return 0
 	}
@@ -54,13 +54,13 @@ func updatePlayerProtectionItem(token int32, item *server.Object) int32 {
 		return 0
 	}
 	playerProtectionState.checksum ^= record.value
-	checksum := playerProtectionItemChecksum(item)
+	checksum := inventoryItemStateChecksum_56FB60(item)
 	record.value ^= checksum
 	playerProtectionState.checksum ^= record.value
 	return int32(playerProtectionState.checksum)
 }
 
-func playerProtectionIndexBit(index, level int32) uint32 {
+func learnedLevelRecordContribution_56FCB0(index, level int32) uint32 {
 	if level == 0 {
 		return 0
 	}
@@ -78,7 +78,7 @@ func awardPlayerSpellProtection(token, index, level int32) int32 {
 	}
 	playerProtectionState.checksum ^= record.value
 	key := playerProtectionState.key
-	record.value = ((record.value ^ key) | playerProtectionIndexBit(index, level)) ^ key
+	record.value = ((record.value ^ key) | learnedLevelRecordContribution_56FCB0(index, level)) ^ key
 	playerProtectionState.checksum ^= record.value
 	return int32(record.value)
 }
@@ -91,7 +91,7 @@ func checkPlayerSpellProtection(token int32, levels unsafe.Pointer, count int32)
 	var bits uint32
 	for i := int32(1); i < count; i++ {
 		word := (*[4]byte)(unsafe.Add(levels, uintptr(i)*4))
-		bits |= playerProtectionIndexBit(i, int32(binary.LittleEndian.Uint32(word[:])))
+		bits |= learnedLevelRecordContribution_56FCB0(i, int32(binary.LittleEndian.Uint32(word[:])))
 	}
 	return bits^playerProtectionState.key == record.value
 }
@@ -104,7 +104,7 @@ func Nox_xxx_playerApplyProtectionCRC_56FD50(token uint32, levels unsafe.Pointer
 	checkPlayerSpellProtection(int32(token), levels, int32(count))
 }
 
-func checkPlayerStringProtection(data unsafe.Pointer, length uint32, token int32) int32 {
+func checkPlayerValuesRecord_56FB00(data unsafe.Pointer, length uint32, token int32) int32 {
 	record := playerProtectionChecksumRecord(token)
 	if record == nil {
 		return 0

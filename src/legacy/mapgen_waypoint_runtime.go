@@ -20,6 +20,13 @@ var (
 	_ = [1]struct{}{}[4-unsafe.Offsetof(mapgenWaypointPoint{}.y)]
 )
 
+func linkMapgenWaypointsWithCurrentKind_51D2C0(fromToken, toToken uint32) bool {
+	kind := mapgenTileState_97CB60().waypointKind
+	source := (*server.Waypoint)(resolveMapgenPointer(uintptr(fromToken)))
+	target := (*server.Waypoint)(resolveMapgenPointer(uintptr(toToken)))
+	return appendMapgenWaypointLink_51D300(source, target, kind)
+}
+
 // appendMapgenWaypointLink_51D300 adds a directed edge. GAME.EXE 0051D30D
 // limits the 32-slot array to 31 active links.
 func appendMapgenWaypointLink_51D300(source, target *server.Waypoint, kind byte) bool {

@@ -227,15 +227,17 @@ func game4SupportTargetCacheControl(t *testing.T) {
 }
 
 var game4SupportFixture = cfixture.Game4SupportServices{
-	HighMemory:       game4SupportHighFixtureMemory,
-	Allocate:         game4SupportAllocate,
-	Release:          game4SupportReleaseMemory,
-	WallHead:         func() unsafe.Pointer { return unsafe.Pointer(game4WallHead()) },
-	SetWallHead:      func(p unsafe.Pointer) { game4SetWallHead(game4FixturePointer(p, game4WallHead())) },
-	MapObjectHead:    func() unsafe.Pointer { return unsafe.Pointer(game4MapObjectHead()) },
-	SetMapObjectHead: func(p unsafe.Pointer) { game4SetMapObjectHead(game4FixturePointer(p, game4MapObjectHead())) },
-	VoteHead:         func() unsafe.Pointer { return unsafe.Pointer(activeVoteHead_75AE3C) },
-	SetVoteHead:      func(p unsafe.Pointer) { activeVoteHead_75AE3C = game4FixturePointer(p, activeVoteHead_75AE3C) },
+	HighMemory:    game4SupportHighFixtureMemory,
+	Allocate:      game4SupportAllocate,
+	Release:       game4SupportReleaseMemory,
+	WallHead:      func() unsafe.Pointer { return unsafe.Pointer(game4WallHead()) },
+	SetWallHead:   func(p unsafe.Pointer) { game4SetWallHead(game4FixturePointer(p, game4WallHead())) },
+	MapObjectHead: func() unsafe.Pointer { return unsafe.Pointer(firstMapgenStagedObjectNode_5049D0()) },
+	SetMapObjectHead: func(p unsafe.Pointer) {
+		game4SetMapObjectHead(game4FixturePointer(p, firstMapgenStagedObjectNode_5049D0()))
+	},
+	VoteHead:    func() unsafe.Pointer { return unsafe.Pointer(activeVoteHead_75AE3C) },
+	SetVoteHead: func(p unsafe.Pointer) { activeVoteHead_75AE3C = game4FixturePointer(p, activeVoteHead_75AE3C) },
 	ObserveFree: func(next func(unsafe.Pointer)) func() {
 		previous := game4SupportFreeObserver
 		game4SupportFreeObserver = next

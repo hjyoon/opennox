@@ -78,10 +78,10 @@ func sub_5550D0(addr_cgo int32, port C.uint16_t, cdata *C.char) int32 {
 }
 
 //export sub_5545A0
-func sub_5545A0() C.short { return C.short(GetServer().S().ServerPort()) }
+func sub_5545A0() C.short { return C.short(GetServer().S().GameListenerPort_5545A0()) }
 
 //export sub_554230
-func sub_554230() *C.char { return internCStr(GetServer().S().GetOwnIP()) }
+func sub_554230() *C.char { return internCStr(GetServer().S().GameListenerAddressText_554230()) }
 
 //export nox_xxx_netStatsMultiplier_4D9C20
 func nox_xxx_netStatsMultiplier_4D9C20(unit *nox_object_t) int32 {

@@ -8,7 +8,7 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func statsCompressRLE(input []byte) []byte {
+func compressWestwoodStatsRLE_42A970(input []byte) []byte {
 	var frequency [256]int
 	for _, value := range input {
 		frequency[value]++
@@ -156,8 +156,8 @@ func encodeWestwoodStatsBlock_42AC50(input []byte, currentTime func() int64) []b
 
 func statsPacketUnixTime() int64 { return time.Now().Unix() }
 
-func statsPacketEnvelope(data []byte) []byte {
-	encoded := encodeWestwoodStatsBlock_42AC50(statsCompressRLE(data), statsPacketUnixTime)
+func buildWestwoodStatsEnvelope_42A8B0(data []byte) []byte {
+	encoded := encodeWestwoodStatsBlock_42AC50(compressWestwoodStatsRLE_42A970(data), statsPacketUnixTime)
 	if encoded == nil {
 		return nil
 	}

@@ -131,6 +131,14 @@ func AdvancePlayerProtectionToken_83AB18() {
 	playerProtectionState.nextToken++
 }
 
+func releasePlayerProtectionToken_56F4F0(token *uint32) int32 {
+	result := removePlayerProtectionRecord_56F510(*token)
+	if result != 0 {
+		*token = 0
+	}
+	return result
+}
+
 func removePlayerProtectionRecord_56F510(token uint32) int32 {
 	node := findPlayerProtectionRecord_56F590(token)
 	if node == nil {

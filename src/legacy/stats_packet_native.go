@@ -17,7 +17,7 @@ func sub_42AAA0(seed *C.int) C.double {
 //export sub_42A970
 func sub_42A970(input, output *C.uint8_t, length *C.int) C.int {
 	data := unsafe.Slice((*byte)(unsafe.Pointer(input)), max(0, int(*length)))
-	encoded := statsCompressRLE(data)
+	encoded := compressWestwoodStatsRLE_42A970(data)
 	copy(unsafe.Slice((*byte)(unsafe.Pointer(output)), len(encoded)), encoded)
 	*length = C.int(len(encoded))
 	return *length
@@ -48,7 +48,7 @@ func sub_42A8B0(input *C.uint8_t, length *C.int) *C.uint16_t {
 		return nil
 	}
 	data := unsafe.Slice((*byte)(unsafe.Pointer(input)), max(0, int(*length)))
-	packet := statsPacketEnvelope(data)
+	packet := buildWestwoodStatsEnvelope_42A8B0(data)
 	if packet == nil {
 		*length = -2
 		return nil

@@ -7,7 +7,7 @@ import "C"
 
 import "unsafe"
 
-func game4MapObjectHead() *C.nox_map_object_list_node_5048A0 {
+func firstMapgenStagedObjectNode_5049D0() *C.nox_map_object_list_node_5048A0 {
 	return game4Mapgen.object_head
 }
 func game4SetMapObjectHead(node *C.nox_map_object_list_node_5048A0) {
@@ -35,14 +35,12 @@ func sub_5049C0(object *C.nox_object_t) *C.nox_object_t {
 }
 
 //export sub_5049D0
-func sub_5049D0() *C.nox_map_object_list_node_5048A0 { return game4MapObjectHead() }
+func sub_5049D0() *C.nox_map_object_list_node_5048A0 { return firstMapgenStagedObjectNode_5049D0() }
 
 //export sub_5049E0
 func sub_5049E0(node *C.nox_map_object_list_node_5048A0) *C.nox_map_object_list_node_5048A0 {
-	if node == nil {
-		return nil
-	}
-	return node.next
+	next := nextMapgenStagedObjectNode_5049E0((*mapStagedObject)(unsafe.Pointer(node)))
+	return (*C.nox_map_object_list_node_5048A0)(unsafe.Pointer(next))
 }
 
 //export sub_504A10

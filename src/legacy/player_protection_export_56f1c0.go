@@ -54,11 +54,7 @@ func nox_xxx_protectionCreateStructForFloat_56F480(token C.int, value C.float) C
 
 //export sub_56F4F0
 func sub_56F4F0(token *C.int) C.int {
-	result := removePlayerProtectionRecord_56F510(uint32(*token))
-	if result != 0 {
-		*token = 0
-	}
-	return C.int(result)
+	return C.int(releasePlayerProtectionToken_56F4F0((*uint32)(unsafe.Pointer(token))))
 }
 
 //export sub_56F510

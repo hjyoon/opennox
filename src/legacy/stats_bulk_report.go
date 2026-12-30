@@ -259,7 +259,7 @@ func statsReport(columns *nativeStatsColumns, header []byte, mode int) int32 {
 }
 
 func encodeStatsReportNative(packet []byte, length *uint32) int32 {
-	encoded := statsPacketEnvelope(packet)
+	encoded := buildWestwoodStatsEnvelope_42A8B0(packet)
 	if encoded != nil {
 		*length = uint32(len(encoded))
 	} else {

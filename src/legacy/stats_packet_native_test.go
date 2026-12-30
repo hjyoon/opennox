@@ -51,7 +51,7 @@ func testStatsPacketRLEOnLinkedGo(t *testing.T, transcript []byte) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := statsCompressRLE(data); !bytes.Equal(got, want) {
+		if got := compressWestwoodStatsRLE_42A970(data); !bytes.Equal(got, want) {
 			t.Fatalf("row %d, length %#x, kind %d: %x, want %x", count, row.Length, row.Kind, got, want)
 		}
 		count++

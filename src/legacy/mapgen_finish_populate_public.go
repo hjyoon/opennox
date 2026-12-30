@@ -16,7 +16,8 @@ import (
 
 //export sub_4D42C0
 func sub_4D42C0() C.int {
-	return C.int(archiveAndMapgenStorage.room_head)
+	archive := (*mapArchiveState)(unsafe.Pointer(archiveAndMapgenStorage))
+	return C.int(archive.mapgenStartingRoomToken_4D42C0())
 }
 
 //export sub_5259D0

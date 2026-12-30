@@ -95,5 +95,5 @@ func nox_xxx_crypt_426D40() {
 //
 //export sub_41C200
 func sub_41C200(playerUnit unsafe.Pointer, playerInfoPE32 int32) int32 {
-	return int32(cryptfile.Global().ReadWriteAlign())
+	return alignPlayerSaveSection_41C200(cryptfile.Global())
 }

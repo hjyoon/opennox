@@ -14,7 +14,7 @@ func playerResetRuntime4EFF10() server.PlayerResetRuntime4EFF10 {
 		},
 		AwardWarriorAbilities: Nox_xxx_spellAwardAll3_4EFE10,
 		ProtectMana: func(token uint32, value uint16) {
-			setPlayerProtectedStat(token, uint32(value))
+			setPlayerProtectedIntegerStat_56F780(token, uint32(value))
 		},
 		SetHealthMaximum: Nox_xxx_unitHPsetOnMax_4EE6F0,
 		SetPlayerState: func(unit *server.Object, state server.PlayerState) {

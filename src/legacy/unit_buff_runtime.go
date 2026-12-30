@@ -18,7 +18,7 @@ func buffApplyCall4FF380(unit *server.Object, buff int32, duration int16, power 
 }
 
 func resetUnitBuffProtection(player *server.Player, flags uint32) {
-	setPlayerProtectedStat(player.ProtUnitBuffs, flags)
+	setPlayerProtectedIntegerStat_56F780(player.ProtUnitBuffs, flags)
 }
 
 func spellBuffOffRuntime4FF5B0() server.SpellBuffOffRuntime4FF5B0 {

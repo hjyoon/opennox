@@ -6,7 +6,8 @@ import (
 )
 
 const (
-	imageTypeMask = 0x3F // Low six bits of the PE32 bag image type at offset 0x0A.
+	imageTypeMask               = 0x3F // Low six bits of the PE32 bag image type at offset 0x0A.
+	imageTypeUnavailable_42FB5A = 7
 
 	// Width, height, X offset and Y offset are four PE32 words, followed by one unused byte.
 	imagePixelHeaderSize = 17

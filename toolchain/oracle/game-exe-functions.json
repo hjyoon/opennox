@@ -6467,6 +6467,20 @@
       "direct_call_site": "0x00480F45"
     },
     {
+      "name": "rejectUnavailableImageType_42FB52",
+      "address": "0x0042FB52",
+      "size": 26,
+      "sha256": "3ec7187985e7e7372c5a5b820ccc2e406c5b37611719bcea1543c8cf52c256ef",
+      "purpose": "Reads the low six image type bits and returns a null pixel pointer for type 7. PE32 file offset 0x02FB52."
+    },
+    {
+      "name": "getAuxiliaryImagePixels_42FB6C",
+      "address": "0x0042FB6C",
+      "size": 10,
+      "sha256": "7c58628e013847ecec529b8ebcb364d696352acdda98fe32d0e679b372a3fd94",
+      "purpose": "Returns the pixels attached to an auxiliary image handle without reading a video bag segment. PE32 file offset 0x02FB6C."
+    },
+    {
       "name": "LoadVideoBagImageBlock_42FE30",
       "address": "0x0042FE30",
       "size": 347,
@@ -78620,6 +78634,48 @@
       "purpose": "Composites a packed sprite into the RGB555 floor buffer, choosing a word copy or RGB565 conversion according to the display format and textured-floor flag."
     },
     {
+      "name": "selectFloorStampPixelConversion_476B3F",
+      "address": "0x00476B3F",
+      "size": 34,
+      "sha256": "a24f590750401d1a89680206d710c3ebf1687bc96067ff2a8ce491703638c32e",
+      "purpose": "Chooses the RGB555 word copy, or the RGB565 conversion for a textured floor in another 16-bit display format. PE32 file offset 0x076B3F."
+    },
+    {
+      "name": "beginFloorStampRows_476C73",
+      "address": "0x00476C73",
+      "size": 38,
+      "sha256": "8f9f64e624d19161e33ac5c8336abc485d32eddf6a2c816be5e3986ac75355bf",
+      "purpose": "Stops for zero height, then loads the sprite width and destination at the beginning of a row. PE32 file offset 0x076C73."
+    },
+    {
+      "name": "copyContiguousFloorStamp_476CEE",
+      "address": "0x00476CEE",
+      "size": 16,
+      "sha256": "eac542c7b4c73860bde2a40453af5a527fa9398365653ead51961464e96f04cb",
+      "purpose": "Copies one literal run and advances both the packed sprite pointer and the destination. PE32 file offset 0x076CEE."
+    },
+    {
+      "name": "advanceTransparentFloorStampRun_476CFE",
+      "address": "0x00476CFE",
+      "size": 10,
+      "sha256": "3948689e5929bc6c591e7c0e8e0282d2ca56b846d27673e4a14e2a21aa2b2045",
+      "purpose": "Advances past transparent pixels and wraps the destination at the end of the terrain ring. PE32 file offset 0x076CFE."
+    },
+    {
+      "name": "advanceFloorStampRow_476D1E",
+      "address": "0x00476D1E",
+      "size": 41,
+      "sha256": "eba137da358ee4d23268ff5e5e94f77eb875cfec2345ce17715c2dac21aa0407",
+      "purpose": "Moves to the next destination row with ring wrap and counts down the remaining sprite rows. PE32 file offset 0x076D1E."
+    },
+    {
+      "name": "clearRejectedFloorStampPass_476D4F",
+      "address": "0x00476D4F",
+      "size": 10,
+      "sha256": "62d1a47e432a94302b3961ecd01ae5851c7b6a2ae59b5359276db7933dce05bc",
+      "purpose": "Clears the drawable stamp marker when its sprite bounds fall outside the cached floor. PE32 file offset 0x076D4F."
+    },
+    {
       "name": "resolveFloorStampImage_476AF1",
       "address": "0x00476AF1",
       "size": 78,
@@ -80380,6 +80436,13 @@
       "size": 208,
       "sha256": "ca4c14a018c842f75cf63d32e1b6b43b9d782943efcef8f0b4340b10ae7b30d1",
       "purpose": "Selects the floor stamp by display format and walks the pre-floor queue. Draws the back effects, checks sight, stamps the sprite and draws its front effects before updating visibility. PE32 file offset 0x0745F0."
+    },
+    {
+      "name": "advancePreFloorDrawableQueue_4746AA",
+      "address": "0x004746AA",
+      "size": 17,
+      "sha256": "4eee422de1c7167eb70b783ef4fd8ff924bceaf488e83f62a54193b78e5fb1ef",
+      "purpose": "Decrements the shared pre-floor drawable count and advances to the next entry while work remains. PE32 file offset 0x0746AA."
     },
     {
       "name": "drawSpriteShinySpot_47464F",

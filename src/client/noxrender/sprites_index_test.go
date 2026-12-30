@@ -15,6 +15,15 @@ import (
 	"github.com/opennox/libs/datapath"
 )
 
+func TestUnavailableImageHasNoPixels_42FB5A(t *testing.T) {
+	for _, imageType := range []int{7, 0x87} {
+		sprite := NewRawImage(imageType, []byte{1, 2, 3})
+		if pixels := sprite.Pixdata(); pixels != nil {
+			t.Errorf("image type %#x returned pixels %v", imageType, pixels)
+		}
+	}
+}
+
 func TestSpriteOverridesReuseVideoBag(t *testing.T) {
 	dir := t.TempDir()
 	t.Chdir(dir)

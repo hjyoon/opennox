@@ -112,12 +112,13 @@ func fillFloorSpan(buffer []byte, offset int, color uint32, size int) {
 	}
 }
 
-// floorTileByteOffset_4815E6 converts a world position to a byte offset using
-// the floor buffer's origin and wrap offsets. GAME.EXE PE32 offset 0x0815E6.
+// floorTileByteOffset_4815E6 uses DWORD arithmetic for the floor ring's origin,
+// wrap offsets and stride. GAME.EXE PE32 file offset 0x0815E6.
 func floorTileByteOffset_4815E6(worldX, worldY int32, pixelByteShift uint8) int {
 	bufferX := int32(legacyWords.floorBufferWrapX_973CC8) + worldX - int32(legacyWords.floorBufferWorldX_973CB8)
 	bufferY := int32(legacyWords.floorBufferWrapY_973CCC) + worldY - int32(legacyWords.floorBufferWorldY_973CBC)
-	return int(clientDisplayStorageNative.floorBufferByteStride_973CA8)*int(bufferY) + int(bufferX<<pixelByteShift)
+	stride := int32(clientDisplayStorageNative.floorBufferByteStride_973CA8)
+	return int(stride*bufferY + bufferX<<pixelByteShift)
 }
 
 // floorTileScanline_481674 resolves the destination start and width of a
@@ -282,20 +283,28 @@ func StampDrawableIntoFloor_476AE0(_ *noxrender.Viewport, drawable *client.Drawa
 	if drawable == nil || drawable.DrawData == nil || len(buffer) == 0 {
 		return
 	}
-	var spriteHandle noxrender.ImageHandle
+	var bag *noxrender.RenderSprites
+	if floorCache.active {
+		bag = floorCache.bag
+	}
+	sprite := resolveFloorStampImage_476AF1(drawable, bag)
+	stampFloorSpritePixels_476B61(buffer, sprite, drawable)
+}
+
+// resolveFloorStampImage_476AF1 selects a static or random-frame image from
+// the active terrain frame's sprite archive.
+func resolveFloorStampImage_476AF1(drawable *client.Drawable, bag *noxrender.RenderSprites) []byte {
 	if drawable.DrawFuncPtr == clientDrawParserIDs.static {
 		if drawable.ObjClass&object.ClassReadable != 0 && drawable.ObjFlags&object.FlagEnabled == 0 {
-			return
+			return nil
 		}
-		spriteHandle = (*staticDrawRecord)(drawable.DrawData).image
-	} else {
-		variants := (*randomDrawRecord)(drawable.DrawData)
-		if variants.images == nil || drawable.AnimationFrame >= uint32(variants.count) {
-			return
-		}
-		spriteHandle = floorImageHandleAt(unsafe.Pointer(variants.images), int(drawable.AnimationFrame))
+		return floorImagePixels(bag, (*staticDrawRecord)(drawable.DrawData).image)
 	}
-	sprite := floorImagePixels(nil, spriteHandle)
+	handle, _ := (*randomDrawRecord)(drawable.DrawData).frameImage(drawable.AnimationFrame)
+	return floorImagePixels(bag, handle)
+}
+
+func stampFloorSpritePixels_476B61(buffer, sprite []byte, drawable *client.Drawable) {
 	const spriteHeaderBytes = 17
 	if len(sprite) < spriteHeaderBytes {
 		return
@@ -328,8 +337,11 @@ func StampDrawableIntoFloor_476AE0(_ *noxrender.Viewport, drawable *client.Drawa
 			}
 			runKind, runPixels := commands[0]&0xf, int32(commands[1])
 			commands = commands[2:]
-			if runPixels == 0 || runPixels > pixelsRemaining {
+			if runPixels > pixelsRemaining {
 				return
+			}
+			if runPixels == 0 {
+				continue
 			}
 			runBytes := 2 * int(runPixels)
 			switch runKind {

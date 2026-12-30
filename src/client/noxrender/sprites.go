@@ -125,7 +125,7 @@ func (img *Image) loadOverride() []byte {
 }
 
 func (img *Image) Pixdata() []byte {
-	if img == nil {
+	if img == nil || img.Type()&imageTypeMask == imageTypeUnavailable_42FB5A {
 		return nil
 	}
 	if img.cdata != nil {
@@ -145,9 +145,6 @@ func (img *Image) Pixdata() []byte {
 
 func (img *Image) bagPixdata() []byte { // nox_video_getImagePixdata_42FB30
 	if img == nil {
-		return nil
-	}
-	if img.Type()&imageTypeMask == 7 {
 		return nil
 	}
 	if img.raw != nil {

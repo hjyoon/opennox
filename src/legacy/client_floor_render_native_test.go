@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"image"
+	"log/slog"
 	"testing"
 	"unsafe"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -265,6 +267,71 @@ func TestFloorStampUsesSignedHeightOffsets(t *testing.T) {
 	x, y := floorStampWorldPosition_476B66(&drawable, -7, 11)
 	if got, want := image.Pt(int(x), int(y)), image.Pt(104, 170); got != want {
 		t.Fatalf("floor stamp position = %v, want %v", got, want)
+	}
+}
+
+func TestFloorStampUsesFrameArchiveAndDWORDOffsets_476AE0(t *testing.T) {
+	const width, height = 8, 6
+	previousCache, start, end := floorCache, floorBufferStart_973CA0, floorBufferEnd_973CD0
+	previousWords, display := legacyWords, *clientDisplayStorageNative
+	previousPass, previousClient := FloorStampPass_5ACD44(), GetClient
+	t.Cleanup(func() {
+		floorCache, floorBufferStart_973CA0, floorBufferEnd_973CD0 = previousCache, start, end
+		legacyWords, *clientDisplayStorageNative = previousWords, display
+		legacyAddressableWords.floorStampPass_5ACD44 = previousPass
+		GetClient = previousClient
+	})
+	handles.Init()
+	t.Cleanup(handles.Release)
+	render := &shopTradeTestRender{
+		meterRasterTestRenderer: meterRasterTestRenderer{NoxRender: noxrender.NewRender(slog.Default(), nil)},
+		images:                  make(map[*noxrender.Image]string),
+	}
+	t.Cleanup(render.GetBag().Free)
+	img := loadRenderTestImages(t, render, []string{"floor-stamp"})[0]
+	GetClient = func() Client {
+		t.Fatal("floor stamp consulted the global client")
+		return nil
+	}
+
+	buffer := make([]byte, width*height*2)
+	p := unsafe.Pointer(&buffer[0])
+	SetFloorBufferStart_973CA0(p)
+	SetFloorBufferEnd_973CD0(unsafe.Add(p, len(buffer)))
+	SetFloorBufferWorldX_973CB8(0)
+	SetFloorBufferWorldY_973CBC(0)
+	SetFloorBufferWrapX_973CC8(0)
+	SetFloorBufferWrapY_973CCC(0)
+	clientDisplayStorageNative.floorBufferPixelWidth_973CA4 = width
+	clientDisplayStorageNative.floorBufferPixelHeight_973CAC = height
+	clientDisplayStorageNative.floorBufferByteStride_973CA8 = width * 2
+	legacyAddressableWords.floorStampPass_5ACD44 = 0
+	floorCache.active, floorCache.bag = true, render.GetBag()
+	drawable := &client.Drawable{
+		WorldPosition: image.Pt(1, 1),
+		DrawFuncPtr:   clientDrawParserIDs.static,
+		DrawData:      unsafe.Pointer(&staticDrawRecord{image: img.C()}),
+	}
+	clearTerrain := bytes.Clone(buffer)
+	StampDrawableIntoFloor_476AE0(nil, drawable)
+	if bytes.Equal(buffer, clearTerrain) {
+		t.Fatal("floor stamp did not draw the sprite from the active frame archive")
+	}
+	EndFloorFrame()
+	if !bytes.Equal(buffer, clearTerrain) {
+		t.Fatal("floor stamp was not restored after the frame")
+	}
+
+	SetFloorBufferWrapY_973CCC(-0x80000000)
+	sprite := make([]byte, 17)
+	binary.LittleEndian.PutUint32(sprite, 2)
+	binary.LittleEndian.PutUint32(sprite[4:], 1)
+	sprite = append(sprite, 1, 0, 2, 0, 2, 2, 0x34, 0x12, 0x78, 0x56)
+	stampFloorSpritePixels_476B61(buffer, sprite, drawable)
+	want := bytes.Clone(clearTerrain)
+	copy(want[width*2+2:], []byte{0x34, 0x12, 0x78, 0x56})
+	if !bytes.Equal(buffer, want) {
+		t.Fatalf("unexpected terrain after the zero-length runs and wrapped row offset")
 	}
 }
 

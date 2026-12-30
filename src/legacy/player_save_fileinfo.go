@@ -1,10 +1,12 @@
 package legacy
 
 import (
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"io"
-	"unsafe"
+
+	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -15,6 +17,8 @@ import (
 
 const (
 	CurrentPlayerSaveInfoOffset_85DEE0 = 10980 // GAME.EXE 0x41C44D supplies the file info record.
+	playerFileInfoMapVersion           = 11    // GAME.EXE 0x41C6CD.
+	playerFileInfoStageVersion         = 12    // GAME.EXE 0x41C743.
 )
 
 func clientSaveFileInfo() *server.SaveGameInfo {
@@ -65,33 +69,83 @@ func saveFileInfoString(cf *cryptfile.CryptFile, buf []byte, path bool) error {
 	return nil
 }
 
-func saveFileInfoName(cf *cryptfile.CryptFile, buf []uint16) error {
-	size, err := cf.ReadWriteU8(byte(alloc.StrLenS(buf)))
+func transferSaveFileInfoTime_41C528(cf *cryptfile.CryptFile, timestamp *server.SystemTime) error {
+	*timestamp = systemLocalTime()
+	for _, word := range [...]*uint16{
+		&timestamp.Year, &timestamp.Month, &timestamp.DayOfWeek, &timestamp.Day,
+		&timestamp.Hour, &timestamp.Minute, &timestamp.Second, &timestamp.Milliseconds,
+	} {
+		value, err := cf.ReadWriteU16(*word)
+		*word = value
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func transferSaveFileInfoAppearance_41C596(cf *cryptfile.CryptFile, player *server.SavePlayerInfo) error {
+	// The serialized RGB order starts with hair at PE32 +3, then skin at +0.
+	for _, color := range [...]*types.RGB{
+		&player.HairColor, &player.SkinColor, &player.MustacheColor, &player.GoateeColor, &player.BeardColor,
+	} {
+		item := [3]byte{color.R, color.G, color.B}
+		err := saveFileInfoBytes(cf, item[:])
+		if cf.ReadOnly() {
+			*color = types.RGB{R: item[0], G: item[1], B: item[2]}
+		}
+		if err != nil {
+			return err
+		}
+	}
+	for _, index := range [...]*byte{
+		&player.PantsColor, &player.Shirt1Color, &player.Shirt2Color, &player.Shoes1Color, &player.Shoes2Color,
+	} {
+		value, err := cf.ReadWriteU8(*index)
+		*index = value
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func transferSaveFileInfoName_41C611(cf *cryptfile.CryptFile, player *server.SavePlayerInfo) error {
+	size, err := cf.ReadWriteU8(byte(alloc.StrLenS(player.NameBuf[:])))
 	if err != nil {
 		return err
 	}
-	if int(size) >= len(buf) {
-		return fmt.Errorf("save player name length %d exceeds %d code units", size, len(buf)-1)
+	if int(size) >= len(player.NameBuf) {
+		return fmt.Errorf("save player name length %d exceeds %d code units", size, len(player.NameBuf)-1)
 	}
-	raw := unsafe.Slice((*byte)(unsafe.Pointer(&buf[0])), 2*int(size))
-	if err := saveFileInfoBytes(cf, raw); err != nil {
-		return err
+	var encoded [2 * len(server.SavePlayerInfo{}.NameBuf)]byte
+	words := player.NameBuf[:size]
+	item := encoded[:2*len(words)]
+	for i, word := range words {
+		binary.LittleEndian.PutUint16(item[2*i:], word)
 	}
+	// 0041C649 and 0041C670 transfer the complete name as one item.
+	err = saveFileInfoBytes(cf, item)
 	if cf.ReadOnly() {
-		buf[size] = 0
+		for i := range words {
+			words[i] = binary.LittleEndian.Uint16(item[2*i:])
+		}
+		if err == nil {
+			player.NameBuf[size] = 0
+		}
 	}
-	return nil
+	return err
 }
 
 func saveFileInfoSection(cf *cryptfile.CryptFile, info *server.SaveGameInfo) error {
 	if cf == nil {
 		return errors.New("player file info requires an open crypt file")
 	}
-	version, err := cf.ReadWriteU16(12)
+	version, err := cf.ReadWriteU16(playerFileInfoStageVersion)
 	if err != nil {
 		return err
 	}
-	if int16(version) > 12 {
+	if int16(version) > playerFileInfoStageVersion {
 		return fmt.Errorf("unsupported player file info version %d", version)
 	}
 
@@ -116,27 +170,13 @@ func saveFileInfoSection(cf *cryptfile.CryptFile, info *server.SaveGameInfo) err
 		return err
 	}
 
-	info.Timestamp = systemLocalTime()
-	timestamp := (*[8]uint16)(unsafe.Pointer(&info.Timestamp))
-	for i := range timestamp {
-		timestamp[i], err = cf.ReadWriteU16(timestamp[i])
-		if err != nil {
-			return err
-		}
+	if err := transferSaveFileInfoTime_41C528(cf, &info.Timestamp); err != nil {
+		return err
 	}
-	appearance := (*[20]byte)(unsafe.Pointer(&info.Player))
-	for _, offset := range [...]int{3, 0, 6, 9, 12} {
-		if err := saveFileInfoBytes(cf, appearance[offset:offset+3]); err != nil {
-			return err
-		}
+	if err := transferSaveFileInfoAppearance_41C596(cf, &info.Player); err != nil {
+		return err
 	}
-	for i := 15; i < len(appearance); i++ {
-		appearance[i], err = cf.ReadWriteU8(appearance[i])
-		if err != nil {
-			return err
-		}
-	}
-	if err := saveFileInfoName(cf, info.Player.NameBuf[:]); err != nil {
+	if err := transferSaveFileInfoName_41C611(cf, &info.Player); err != nil {
 		return err
 	}
 	info.Player.PlayerClassVal, err = cf.ReadWriteU8(info.Player.PlayerClassVal)
@@ -148,20 +188,20 @@ func saveFileInfoSection(cf *cryptfile.CryptFile, info *server.SaveGameInfo) err
 		return err
 	}
 	if !cf.ReadOnly() {
-		info.PlayerLevel = byte(localPlayerSaveLevel())
+		info.PlayerLevel = byte(localPlayerSaveLevel_467590())
 	}
 	info.PlayerLevel, err = cf.ReadWriteU8(info.PlayerLevel)
 	if err != nil {
 		return err
 	}
-	if int16(version) >= 11 {
+	if int16(version) >= playerFileInfoMapVersion {
 		length := copy(info.MapNameBuf[:len(info.MapNameBuf)-1], CurrentMapName_409B40())
 		info.MapNameBuf[length] = 0
 		if err := saveFileInfoString(cf, info.MapNameBuf[:], false); err != nil {
 			return err
 		}
 	}
-	if int16(version) < 12 {
+	if int16(version) < playerFileInfoStageVersion {
 		info.Stage = 0
 		return nil
 	}
@@ -173,8 +213,8 @@ func TransferSaveFileInfo_41C3B0(cf *cryptfile.CryptFile) error {
 	return saveFileInfoSection(cf, clientSaveFileInfo())
 }
 
-func localPlayerSaveLevel() int32 {
-	player := *(**server.Player)(unsafe.Pointer(&worldOwnerStorage.localClientPlayerWord_853BB0))
+func localPlayerSaveLevel_467590() int32 {
+	player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.localClientPlayerWord_853BB0))
 	if player == nil {
 		return 1
 	}

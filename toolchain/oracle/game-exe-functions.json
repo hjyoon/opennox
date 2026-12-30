@@ -4236,6 +4236,48 @@
       "purpose": "Reads or writes the versioned player save metadata, including campaign and Quest information."
     },
     {
+      "name": "TransferSaveFileInfoTime_41C528",
+      "address": "0x0041C528",
+      "size": 110,
+      "sha256": "f0e39d8861d17d1dfc607f6ac9bc0bdc9c1de583487e910551fb22c2a683c6ac",
+      "purpose": "Initializes the local timestamp and transfers the eight SYSTEMTIME words separately in PE32 field order."
+    },
+    {
+      "name": "TransferSaveFileInfoAppearance_41C596",
+      "address": "0x0041C596",
+      "size": 123,
+      "sha256": "c6ea44b247b8845971ce6c41a0069d008808878954bc10110bad2b8555587540",
+      "purpose": "Transfers hair and skin RGB in that order, then the three facial RGB colors and five clothing palette indices."
+    },
+    {
+      "name": "TransferSaveFileInfoName_41C611",
+      "address": "0x0041C611",
+      "size": 121,
+      "sha256": "b5647b1d1a65b31cabe5d4de60cd2da6c38bf2efd5f145b672550d06f19fec63",
+      "purpose": "Transfers a one-byte count of UTF-16 units followed by one item containing the name, and terminates the destination in read mode."
+    },
+    {
+      "name": "TransferSaveFileInfoClassSexAndLevel_41C68A",
+      "address": "0x0041C68A",
+      "size": 67,
+      "sha256": "ab6eae92aaaafc454f215a609fb90edef282b0666c0f2abbd24a33cffba72e22",
+      "purpose": "Transfers the class byte, initializes and transfers the sex byte, and on write obtains the level from the local player."
+    },
+    {
+      "name": "TransferSaveFileInfoMapName_41C6CD",
+      "address": "0x0041C6CD",
+      "size": 118,
+      "sha256": "1914273ebfee854020bea03378bd6893b9ef5b38da5e60098541c422bdf20636",
+      "purpose": "From signed version eleven onward, initializes the map name from the current map and transfers its byte length and text."
+    },
+    {
+      "name": "TransferSaveFileInfoQuestStage_41C743",
+      "address": "0x0041C743",
+      "size": 51,
+      "sha256": "4ef4d6784740ff808a259bd12fcd91de112ae2f57a88eceebd111aa64952fcd4",
+      "purpose": "Transfers the Quest stage byte from signed version twelve onward and clears it for earlier versions."
+    },
+    {
       "name": "transferMusicSaveSection_41C780",
       "address": "0x0041C780",
       "size": 366,

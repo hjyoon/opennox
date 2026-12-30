@@ -59,7 +59,7 @@ func globalStateNativeValue(index int) int32 {
 	case 0:
 		return int32(Nox_xxx_clientIsObserver_4372E0())
 	case 1:
-		return localPlayerSaveLevel()
+		return localPlayerSaveLevel_467590()
 	case 2:
 		if cell := (*C.nox_inventory_cell_t)(globalStateNativePointer(2)); cell != nil {
 			return int32(cell.field_4)

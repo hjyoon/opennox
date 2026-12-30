@@ -76,9 +76,9 @@ func TestShopDefinitionNativeCABI510320(t *testing.T) {
 		}
 	}
 	game4ConsumerServices(t, game4TradeServices{world: world})
-	field, ok := reflect.TypeFor[server.ModifierEff]().FieldByName("ind4")
+	field, ok := reflect.TypeFor[server.ModifierEff]().FieldByName("index")
 	if !ok || field.Type.Kind() != reflect.Uint32 {
-		t.Fatal("modifier index field")
+		t.Fatal("ModifierEff.index must be a uint32")
 	}
 	for route := range 2 {
 		for _, row := range rows {

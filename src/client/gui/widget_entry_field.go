@@ -88,11 +88,19 @@ func EntryFieldIMEPreview(win *Window) (text string, usesPreview bool) {
 	return g.inp.GetTextEditBuf(), true
 }
 
-func EntryFieldValue(win *Window) string {
-	if d := entryFieldData(win); d != nil {
-		return alloc.GoString16S(d.Text[:entryFieldTextBlockUnits])
+// EntryFieldTextBuffer returns the committed block exposed by event 0x401D.
+func EntryFieldTextBuffer(win *Window) []uint16 {
+	if win.isNilOrDead() {
+		return nil
 	}
-	return ""
+	if d := entryFieldData(win); d != nil {
+		return d.Text[:entryFieldTextBlockUnits:entryFieldTextBlockUnits]
+	}
+	return nil
+}
+
+func EntryFieldValue(win *Window) string {
+	return alloc.GoString16S(EntryFieldTextBuffer(win))
 }
 
 func SetEntryFieldValue(win *Window, text string) {
@@ -106,7 +114,21 @@ func ReplaceEntryFieldText_4887EC(win *Window, text *uint16) {
 	if data == nil {
 		return
 	}
-	units := alloc.String16UnitsN(text, entryFieldTextBlockUnits-1)
+	replaceEntryFieldText(data, alloc.String16UnitsN(text, entryFieldTextBlockUnits-1))
+}
+
+// ReplaceEntryFieldTextUTF16 applies the 0x401E replacement to UTF-16 code units.
+func ReplaceEntryFieldTextUTF16(win *Window, text []uint16) {
+	if win.isNilOrDead() {
+		return
+	}
+	if data := entryFieldData(win); data != nil {
+		length := min(alloc.StrLenS(text), entryFieldTextBlockUnits-1)
+		replaceEntryFieldText(data, text[:length])
+	}
+}
+
+func replaceEntryFieldText(data *EntryFieldData, units []uint16) {
 	committed := data.Text[:entryFieldTextBlockUnits]
 	count := copy(committed, units)
 	clear(committed[count:])

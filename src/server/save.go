@@ -30,6 +30,28 @@ type SavePlayerInfo struct {
 	IsFemaleVal    byte       // 12255 (+71)
 }
 
+func (p *SavePlayerInfo) Colors() PlayerColors {
+	return PlayerColors{
+		Skin: p.SkinColor, Hair: p.HairColor, Mustache: p.MustacheColor,
+		Goatee: p.GoateeColor, Beard: p.BeardColor,
+		Pants: p.PantsColor, Shirt1: p.Shirt1Color, Shirt2: p.Shirt2Color,
+		Shoes1: p.Shoes1Color, Shoes2: p.Shoes2Color,
+	}
+}
+
+func (p *SavePlayerInfo) SetColors(colors PlayerColors) {
+	p.SkinColor = colors.Skin
+	p.HairColor = colors.Hair
+	p.MustacheColor = colors.Mustache
+	p.GoateeColor = colors.Goatee
+	p.BeardColor = colors.Beard
+	p.PantsColor = colors.Pants
+	p.Shirt1Color = colors.Shirt1
+	p.Shirt2Color = colors.Shirt2
+	p.Shoes1Color = colors.Shoes1
+	p.Shoes2Color = colors.Shoes2
+}
+
 func (p *SavePlayerInfo) Name() string {
 	return alloc.GoString16S(p.NameBuf[:])
 }

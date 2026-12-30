@@ -879,16 +879,7 @@ func prepareGameSessionPlayerOptions_435A28() PlayerOpts {
 	connectionProfile.SetName(character.Name())
 	connectionProfile.SetPlayerClass(character.PlayerClass())
 	connectionProfile.SetIsFemale(character.IsFemaleVal)
-	connectionProfile.Colors.Skin = character.SkinColor
-	connectionProfile.Colors.Hair = character.HairColor
-	connectionProfile.Colors.Mustache = character.MustacheColor
-	connectionProfile.Colors.Goatee = character.GoateeColor
-	connectionProfile.Colors.Beard = character.BeardColor
-	connectionProfile.Colors.Pants = character.PantsColor
-	connectionProfile.Colors.Shirt1 = character.Shirt1Color
-	connectionProfile.Colors.Shirt2 = character.Shirt2Color
-	connectionProfile.Colors.Shoes1 = character.Shoes1Color
-	connectionProfile.Colors.Shoes2 = character.Shoes2Color
+	connectionProfile.Colors = character.Colors()
 	noxClient.receivedSequences.Reset_48D740()
 
 	var playerOptions PlayerOpts

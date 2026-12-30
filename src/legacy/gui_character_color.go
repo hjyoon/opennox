@@ -1,13 +1,16 @@
 package legacy
 
 import (
+	"encoding/binary"
 	"fmt"
 	"image"
+	"unicode"
 	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/ifs"
+	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
@@ -120,7 +123,7 @@ func showCharacterColor() int32 {
 	}
 	if legacyWords.colorSelectionUseDefaults_5B0D7C != 0 {
 		name := loadLocalizedString("DefaultName", colorSelectionStringsFile)
-		colorSelectName.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventEntrySetText, unsafe.Pointer(name), 0))
+		gui.ReplaceEntryFieldText_4887EC(colorSelectName, name)
 	}
 	palette := root.ChildByID(760)
 	colorSelectPalette = palette
@@ -158,19 +161,20 @@ func initializeColorSelectionControls_4A5E90() int32 {
 }
 
 func populateCharacterNameAndSwatches_4A60D0() int32 {
-	base := colorSelectProfile.C()
-	colorSelectName.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventEntrySetText, base, 0))
-	for i, off := range [...]int{71, 68, 74, 77, 80} {
+	name := colorSelectProfile.NameBuffer()
+	gui.ReplaceEntryFieldTextUTF16(colorSelectName, name[:])
+	colors := colorSelectProfile.Colors
+	for i, rgb := range [...]types.RGB{colors.Skin, colors.Hair, colors.Mustache, colors.Goatee, colors.Beard} {
 		group := int32(1)
 		if i == 0 {
 			group = 2
 		}
-		matchCharacterColorSwatch_4A61E0(colorSelectSwatches[i], group, (*[3]byte)(unsafe.Add(base, off)))
+		matchCharacterColorSwatch_4A61E0(colorSelectSwatches[i], group, &[3]byte{rgb.R, rgb.G, rgb.B})
 	}
 	var result int32
-	for i := 5; i < len(colorSelectSwatches); i++ {
-		result = int32(uint32(*(*byte)(unsafe.Add(base, 78+i))) << 16)
-		setColorSelectionPacked(colorSelectSwatches[i], uint32(result))
+	for i, index := range [...]byte{colors.Pants, colors.Shirt1, colors.Shirt2, colors.Shoes1, colors.Shoes2} {
+		result = int32(uint32(index) << 16)
+		setColorSelectionPacked(colorSelectSwatches[i+5], uint32(result))
 	}
 	return result
 }
@@ -232,62 +236,53 @@ func colorSelectionDoneOut() int32 {
 	return 1
 }
 
-func copyColorSelectionName(dst, src *uint16) {
-	n := alloc.StrLen(src) + 1
-	copy(unsafe.Slice(dst, n), unsafe.Slice(src, n))
-}
-
-func colorSelectionName(dst *uint16) {
-	var name *uint16
-	if result := colorSelectName.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0)); result != nil {
-		name = (*uint16)(alloc.PointerFromNativeWord(result.EventRespC()))
+func colorSelectionName(dst []uint16) {
+	name := gui.EntryFieldTextBuffer(colorSelectName)
+	if len(name) == 0 {
+		name = alloc.String16Units(loadLocalizedString("DefaultName", colorSelectionStringsFile))
+	} else if name[0] == 0 {
+		alloc.StrCopyZero16P(name, loadLocalizedString("DefaultName", colorSelectionStringsFile))
 	}
-	if name == nil {
-		name = loadLocalizedString("DefaultName", colorSelectionStringsFile)
-	} else if *name == 0 {
-		copyColorSelectionName(name, loadLocalizedString("DefaultName", colorSelectionStringsFile))
-	}
-	copyColorSelectionName(dst, name)
+	alloc.StrCopyZero16S(dst, name)
 	if !normalizeCharacterColorProfileName_4A6B50(dst) {
-		copyColorSelectionName(dst, loadLocalizedString("DefaultName", colorSelectionStringsFile))
+		alloc.StrCopyZero16P(dst, loadLocalizedString("DefaultName", colorSelectionStringsFile))
 	}
 }
 
-func captureColorSelection() [20]byte {
-	var colors [20]byte
-	primary := colorSelectionRGB(colorSelectSwatches[0])
-	copy(colors[:3], primary[:])
-	for i, toggle := range colorSelectPreviewControls {
-		color := primary
-		if toggle.GetFlags().IsEnabled() {
-			color = colorSelectionRGB(colorSelectSwatches[i+1])
+func captureColorSelection() server.PlayerColors {
+	var colors server.PlayerColors
+	skin := colorSelectionRGB(colorSelectSwatches[0])
+	colors.Skin = types.RGB{R: skin[0], G: skin[1], B: skin[2]}
+	for i, feature := range [...]*types.RGB{&colors.Hair, &colors.Mustache, &colors.Goatee, &colors.Beard} {
+		*feature = colors.Skin
+		if colorSelectPreviewControls[i].GetFlags().IsEnabled() {
+			rgb := colorSelectionRGB(colorSelectSwatches[i+1])
+			*feature = types.RGB{R: rgb[0], G: rgb[1], B: rgb[2]}
 		}
-		copy(colors[3+3*i:6+3*i], color[:])
 	}
-	for i, window := range colorSelectSwatches[5:] {
-		colors[15+i] = byte(colorSelectionPacked(window) >> 16)
+	for i, index := range [...]*byte{&colors.Pants, &colors.Shirt1, &colors.Shirt2, &colors.Shoes1, &colors.Shoes2} {
+		*index = byte(colorSelectionPacked(colorSelectSwatches[i+5]) >> 16)
 	}
 	return colors
 }
 
-func storeCharacterColorProfile_4A68C0() *uint16 {
-	base := colorSelectProfile.C()
-	name := (*uint16)(base)
-	colorSelectionName(name)
-	profile := unsafe.Slice((*byte)(base), 88)
-	colors := captureColorSelection()
-	for i, off := range [...]int{71, 68, 74, 77, 80} {
-		copy(profile[off:off+3], colors[3*i:3*i+3])
-	}
-	copy(profile[83:88], colors[15:])
-	return name
+func storeCharacterColorProfile_4A68C0() {
+	name := colorSelectProfile.NameBuffer()
+	colorSelectionName(name[:])
+	colorSelectProfile.SetNameBuffer(name)
+	colorSelectProfile.Colors = captureColorSelection()
 }
 
-func colorSelectionSaveName(save *server.SaveGameInfo) string {
-	if noxflags.HasGame(noxflags.GameModeCoop) {
+func colorSelectionSaveName(name [25]uint16, coop bool) string {
+	if coop {
 		return "Player.plr"
 	}
-	prefix := alloc.GoStringS(unsafe.Slice((*byte)(unsafe.Pointer(&save.Player.NameBuf[0])), 6))
+	// GAME.EXE 004A7986 formats the wide name as a narrow %.6s.
+	var prefixBytes [6]byte
+	for i, unit := range name[:len(prefixBytes)/2] {
+		binary.LittleEndian.PutUint16(prefixBytes[2*i:], unit)
+	}
+	prefix := alloc.GoStringS(prefixBytes[:])
 	for i := range 100 {
 		name := fmt.Sprintf("%s%02d.plr", prefix, i)
 		file, err := ifs.Open(name)
@@ -305,10 +300,10 @@ func saveCharacterColorSelection_4A75C0() bool {
 	if coop {
 		Nox_savegame_rm("WORKING", false)
 	}
-	colorSelectionName(&save.Player.NameBuf[0])
+	colorSelectionName(save.Player.NameBuf[:])
 	save.PlayerLevel = 1
 	save.Player.PlayerClassVal = byte(colorSelectProfile.PlayerClass())
-	*(*[20]byte)(unsafe.Pointer(&save.Player)) = captureColorSelection()
+	save.Player.SetColors(captureColorSelection())
 
 	root := datapath.Data()
 	path := root + "\\Save\\"
@@ -320,7 +315,7 @@ func saveCharacterColorSelection_4A75C0() bool {
 	}
 	ifs.Mkdir(path)
 	ifs.Chdir(path)
-	filename := colorSelectionSaveName(&save)
+	filename := colorSelectionSaveName(save.Player.NameBuf, coop)
 	ifs.Chdir(root)
 	if filename == "" || len(path)+len(filename) >= len(save.PathBuf) {
 		return false
@@ -514,28 +509,32 @@ func drawColorSelectionModel_4A6DC0(win *gui.Window, _ *gui.WindowData) int {
 	return 1
 }
 
-func normalizeCharacterColorProfileName_4A6B50(p *uint16) bool {
-	n := alloc.StrLen(p)
-	s := unsafe.Slice(p, n+1)
-	space := func(c uint16) bool { return c == ' ' || (c >= '\t' && c <= '\r') }
+func normalizeCharacterColorProfileName_4A6B50(name []uint16) bool {
+	n := alloc.StrLenS(name)
 	first := 0
-	for first < n && space(s[first]) {
+	for first < n && isCharacterProfileSpace(name[first]) {
 		first++
 	}
 	if first == n {
 		return false
 	}
-	switch s[first] {
+	switch name[first] {
 	case '*', '?', '<', '>', '\\', '/', ':', '"', '|':
-		s[first] = '-'
+		name[first] = '-'
 	}
-	text := append([]uint16(nil), s[first:n]...)
-	copy(s, text)
-	s[len(text)] = 0
-	last := len(text) - 1
-	for last >= 0 && space(text[last]) {
-		last--
+	length := copy(name, name[first:n])
+	name[length] = 0
+	for length > 0 && isCharacterProfileSpace(name[length-1]) {
+		length--
 	}
-	s[last+1] = 0
+	name[length] = 0
 	return true
+}
+
+func isCharacterProfileSpace(unit uint16) bool {
+	// 0056683B reads the default CRT table below 256 and asks Windows for wider units.
+	if unit < 256 {
+		return unit == ' ' || (unit >= '\t' && unit <= '\r')
+	}
+	return unicode.IsSpace(rune(unit))
 }

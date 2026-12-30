@@ -1330,6 +1330,20 @@ func (p *PlayerInfo) SetName(v string) {
 	writePackedPlayerName(p.nameUTF16[:], v)
 }
 
+// NameBuffer returns the original UTF-16 field, including units after the NUL.
+func (p *PlayerInfo) NameBuffer() (name [packedPlayerNameUnits]uint16) {
+	for i := range name {
+		name[i] = binary.LittleEndian.Uint16(p.nameUTF16[2*i:])
+	}
+	return name
+}
+
+func (p *PlayerInfo) SetNameBuffer(name [packedPlayerNameUnits]uint16) {
+	for i, unit := range name {
+		binary.LittleEndian.PutUint16(p.nameUTF16[2*i:], unit)
+	}
+}
+
 func (p *PlayerInfo) NameSuff() string {
 	return readPackedPlayerName(p.nameSuffixUTF16[:])
 }

@@ -24164,6 +24164,13 @@
       "tail_jump_site": "0x004A60C6"
     },
     {
+      "name": "RestoreCharacterProfileClothingSwatches_4A6161",
+      "address": "0x004A6161",
+      "size": 119,
+      "sha256": "f8f4c95f67295aebe5ddda4c80e4db84021cabb6bf4c00e0e8505570a68a50b9",
+      "purpose": "Restores the five clothing palette words from the packed profile's indices at +0x53 through +0x57."
+    },
+    {
       "name": "MatchCharacterColorSwatch_4A61E0",
       "address": "0x004A61E0",
       "size": 193,
@@ -24196,12 +24203,33 @@
       "direct_call_site": "0x004A68AF"
     },
     {
+      "name": "CaptureCharacterProfileFacialColors_4A6945",
+      "address": "0x004A6945",
+      "size": 415,
+      "sha256": "b25abc924b5409a854f2487e7efb3a4e88234889983b7eab5707eec6dc887035",
+      "purpose": "Stores the skin RGB and substitutes it for each disabled facial feature in the packed character profile."
+    },
+    {
+      "name": "CaptureCharacterProfileClothingColors_4A6AE4",
+      "address": "0x004A6AE4",
+      "size": 101,
+      "sha256": "c02d574a13d4f70bfdd332822c2f36897b1d81d4b382dfc1abbe51f3e7d03f49",
+      "purpose": "Stores the upper words of the five clothing selections as the profile's palette index bytes."
+    },
+    {
       "name": "NormalizeCharacterColorProfileName_4A6B50",
       "address": "0x004A6B50",
       "size": 315,
       "sha256": "977b7312cd3d9cf001dae32e03322dedf1f0b2cf90fba5ddb689c5ffcbbdbbc0",
       "purpose": "Normalizes the edited wide-character player name before the profile is recorded.",
       "direct_call_site": "0x004A6915"
+    },
+    {
+      "name": "TrimCharacterProfileNameTrailingSpace_4A6C32",
+      "address": "0x004A6C32",
+      "size": 79,
+      "sha256": "bcc4c95aa44c8c19055838559b1b5f5111de59820147083f268108f72de7b2f7",
+      "purpose": "Copies the normalized name back and scans from its end for the terminator position using the CRT space mask."
     },
     {
       "name": "DrawColorSelectionSwatch_4A6D20",
@@ -24269,11 +24297,32 @@
       "direct_call_site": "0x004A73A7"
     },
     {
+      "name": "CaptureCharacterSaveFacialColors_4A76A4",
+      "address": "0x004A76A4",
+      "size": 393,
+      "sha256": "0976334eda3aba88d3294fdd684027f757572e0465432d070e656720ef5d6ccc",
+      "purpose": "Writes skin first in the save record and uses its RGB for each disabled facial feature."
+    },
+    {
+      "name": "CaptureCharacterSaveClothingColors_4A782D",
+      "address": "0x004A782D",
+      "size": 93,
+      "sha256": "2f2235238591eb80a62ba9a517596f1f1f2d3b4804e521a3d2ea16dcd99b3f46",
+      "purpose": "Writes the five clothing palette indices into the original save record."
+    },
+    {
+      "name": "FindAvailableCharacterSaveSlot_4A7971",
+      "address": "0x004A7971",
+      "size": 63,
+      "sha256": "9151a2b462a6c03188b0e606c15c41a67c978421c13a6db2bc1b0e005b9cf543",
+      "purpose": "Formats at most six raw bytes of the UTF-16 name and probes slots 00 through 99 until the read-open fails."
+    },
+    {
       "name": "RestoreDirectoryAfterCharacterSaveScan_4A79B6",
       "address": "0x004A79B6",
       "size": 2,
       "sha256": "7592d0fabc9e647414da30e303ba239e1b6047b0a3d102ac1f3a7223f131eac1",
-      "purpose": "Calls SetCurrentDirectoryA with the saved working directory after choosing a free character save name."
+      "purpose": "Restores the configured data directory after the character save name scan."
     },
     {
       "name": "SetColorSelectionUseDefaults_4A7A60",

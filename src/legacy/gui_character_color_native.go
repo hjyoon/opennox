@@ -6,8 +6,6 @@ package legacy
 */
 import "C"
 
-import "unsafe"
-
 var colorSelectionIDs = colorSelectionIdentities{
 	event:        C.sub_4A7330,
 	paletteEvent: C.sub_4A7270,
@@ -27,7 +25,8 @@ func nox_game_showSelColor_4A5D00() C.int { return C.int(showCharacterColor()) }
 
 //export sub_4A68C0
 func sub_4A68C0() *C.wchar2_t {
-	return (*C.wchar2_t)(unsafe.Pointer(storeCharacterColorProfile_4A68C0()))
+	storeCharacterColorProfile_4A68C0()
+	return (*C.wchar2_t)(colorSelectProfile.C())
 }
 
 //export sub_4A75C0

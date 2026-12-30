@@ -198,15 +198,32 @@ func (c *Client) ToggleFiltering() {
 	writeConfigLater()
 }
 
-func (c *Client) processInput() {
+// pollFramePlatformInput_43E2FD collects platform events before the game tick.
+// GAME.EXE PE32 file offset 0x03E2FD.
+func (c *Client) pollFramePlatformInput_43E2FD() {
+	if c != nil && c.Inp != nil {
+		c.Inp.PollPlatformInputEvents_4453A0()
+	}
+}
+
+// dispatchFrameInput_43E32A handles buffered input after a successful tick.
+// The map transfer loop uses the same input steps at 004AB615.
+func (c *Client) dispatchFrameInput_43E32A() {
 	if c == nil || c.Inp == nil {
 		return
 	}
-	c.Inp.Tick()
-	c.checkClientInactivityTimeout_4308A0()
+	c.Inp.ReadMouseAndKeyboardEvents_4308A5()
+	c.checkClientInactivityTimeout_4308C1()
 	c.updateCursor_46B740()
 	c.GUI.ProcessKeys(c.Inp)
 	legacy.UpdateInventoryAlternateHands()
+}
+
+// processMapDownloadInput_4AB610 drives input while map transfer owns the loop.
+// GAME.EXE PE32 file offset 0x0AB610.
+func (c *Client) processMapDownloadInput_4AB610() {
+	c.pollFramePlatformInput_43E2FD()
+	c.dispatchFrameInput_43E32A()
 }
 
 func (c *Client) setClientPlayerUnit(dr *client.Drawable) {
@@ -217,15 +234,22 @@ func (c *Client) ClientPlayerUnit() *client.Drawable {
 	return legacy.AsDrawableP(*memmap.PtrPtr(0x852978, 8))
 }
 
+// Update dispatches client input and draws after the server accepts the frame.
 func (c *Client) Update() bool {
 	defer c.perfmon.startProfileClient()()
 	timing := c.currentFrameTiming()
 	var mark time.Time
-	if timing != nil {
-		mark = time.Now()
-	}
 	if !isDedicatedServer {
 		c.frameCallbackActive_699144 = true
+		c.dispatchFrameInput_43E32A()
+		if err := c.applyPendingGameResolution(); err != nil {
+			videoLog.Printf("cannot restore game resolution: %v", err)
+			mainloopStopError = true
+			return false
+		}
+		if timing != nil {
+			mark = time.Now()
+		}
 		if !c.RunClientIdleDrawCallback_43E363() {
 			if debugMainloop {
 				gameLog.Println("call_nox_draw_unk1 exit")
@@ -236,7 +260,9 @@ func (c *Client) Update() bool {
 	}
 	if timing != nil {
 		now := time.Now()
-		timing.draw = now.Sub(mark)
+		if !mark.IsZero() {
+			timing.draw = now.Sub(mark)
+		}
 		mark = now
 	}
 	if !c.srv.RunMainLoopCallback_43E37B() {

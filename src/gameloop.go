@@ -510,12 +510,7 @@ func (c *Client) runClientFrame(timing *frameTiming) bool {
 		return true
 	}
 	c.prepareFrameLimit()
-	c.processInput()
-	if err := c.applyPendingGameResolution(); err != nil {
-		videoLog.Printf("cannot restore game resolution: %v", err)
-		mainloopStopError = true
-		return false
-	}
+	c.pollFramePlatformInput_43E2FD()
 	c.switchInitialGameplayState_413800()
 
 	var serverStarted time.Time

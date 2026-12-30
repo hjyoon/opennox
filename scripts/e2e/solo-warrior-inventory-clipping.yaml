@@ -25,11 +25,11 @@ screen-references:
       language: 8
       original-english-font: false
     frames:
-      "inventory 4x3 clipped": 44c9520a254eb64f96808dd629ded4db0e1712b781f325ac0b41d493d644e408
-      "inventory scrolled clipped": 0459e755d5a5de57d1c463d096619226aaaa4c3959ee5be4d5349206722f2fbc
-      "inventory weapon icons": e8c678a7f456990153f1401318dc5fdf75501c1759c827e524ee8febc20f35e7
-      "item description clipped": 39115b573c20b82a4f81325d71679ef6e574dbfb71317d22c8c8b66447951177
-      "item description scrolled clipped": 56c86a6a772aea394ce83c064462f44962d2cbd220b3c72f5c7ad437b8e11fb3
+      "inventory 4x3 clipped": f45d531eb31416436b817ab9c08b98a8d65adfd99af23a12f66c3b65f58c30eb
+      "inventory scrolled clipped": a1782676731b7b2940a89c8f0503afcab8cddecdf4274184634fe244e601a29c
+      "inventory weapon icons": 531041712d1ceb590c43272f74fd6716860eb783c7a8ecccbee05591065f8df1
+      "item description clipped": 58756491d47cfb1e18543120a1fef47b84aac0b6964bfa8d6a4a1a78eb91e8f3
+      "item description scrolled clipped": 804a8639ceef092b34bee52074832a2016f10f1c103d6ebcf959488eded7673a
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
     environment:
@@ -39,11 +39,11 @@ screen-references:
       language: 8
       original-english-font: true
     frames:
-      "inventory 4x3 clipped": 59ff069f2bf6c38f75d96a6c27d33aadbf97f9c11cdb097e8b78f4e75d1b34a3
-      "inventory scrolled clipped": 15e3ff094f3a9ec6a52a8ee147ad4f635d6110d45fa284a30562da78492aff2a
-      "inventory weapon icons": 8664dbbcb440e02c83a56903a7170b2a4d7bf42fdf49dedbd1823b8e6ddd4d98
-      "item description clipped": 3621335cad4f9da3a245e70bb0552302000520c5109009f3cd18291017874fed
-      "item description scrolled clipped": 793d91b8fde207421cdb9c4c2bf74af8e1999b5a03a9da7b8b30bd434005707a
+      "inventory 4x3 clipped": 36d408ee6ce8ac705e00d8b05e4046b343c027d67c4e7001103016f4c6b10590
+      "inventory scrolled clipped": a694735890f558d53d0dcddb0a14ccb490134eac3f9f1ee470cda54b4e7e522f
+      "inventory weapon icons": c9261dda684377942381b5e686585fe43fb23cbe46f7537aaca2d48960f574b5
+      "item description clipped": e1680ef3db0028369200076b322702dc8a1b3fbab26a0dec329fe798fb0dcbbd
+      "item description scrolled clipped": 5a6609609c31edaf05194621c7aaec6f911ed3fbecf6296414e2366e0c213f91
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
     environment:
@@ -53,11 +53,11 @@ screen-references:
       language: 8
       original-english-font: false
     frames:
-      "inventory 4x3 clipped": f95912cdae6fcd3880171896a35c5add33a7d671ed3017c244be9d2abf5c1069
-      "inventory scrolled clipped": cccbb18bc3480e5fac9816e003af20e2def486d1c08debd89a51628e1a2bdbed
-      "inventory weapon icons": 420b303c0a129a4c45df82ab5219f8ba6b0a6649cee995ef21a08665dc5b98db
-      "item description clipped": 4096b06d55af7608c5dee7760d08d9dd07aa431b67e633585b819be77a29f41b
-      "item description scrolled clipped": 0c8873f805c08ea4fdf4fd0586a07f19b27e55232390dfe26d8a2b454af14954
+      "inventory 4x3 clipped": d2dc2e5c8665a1d9bc0c55f57896fa0bbaa79e0fb4ec5e6a8f1aed43d244132c
+      "inventory scrolled clipped": 6dfc5ce253df01df7e7d5266c23319062ec7d8fbc99607c1e8dedf239b6a1d52
+      "inventory weapon icons": 631ad297375b43c95b4da2499494f24170646f2d833a4ba3d07140752e5c9cc2
+      "item description clipped": b48a7e2737261da883841abbfc0325efffd64cc805d6cbe0ca6e4e2f223cfafc
+      "item description scrolled clipped": c6d71773773239412c0b3dc4b227b922523af0ebeae3e43302a4ed42306cc3c1
 
 steps:
   - action: slow

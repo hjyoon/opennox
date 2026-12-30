@@ -7,13 +7,17 @@ import (
 	"testing"
 	"unicode/utf16"
 
+	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/client/seat"
+	"github.com/opennox/libs/strman"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/input"
 	seatheadless "github.com/opennox/opennox/v1/client/seat/headless"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func TestMenuClickCompletesInTheFrameThatPollsBothEdges(t *testing.T) {
@@ -26,6 +30,101 @@ func TestMenuClickCompletesInTheFrameThatPollsBothEdges(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			testMenuClick(t, tc.captured)
+		})
+	}
+}
+
+func TestClientFrameDispatchesInputAfterSuccessfulTick_43E32A(t *testing.T) {
+	if isDedicatedServer {
+		t.Skip("requires client input and drawing")
+	}
+	for _, tc := range []struct {
+		name           string
+		tickOK, drawOK bool
+		order          []string
+	}{
+		{name: "tick stops", order: []string{"platform", "tick"}},
+		{name: "draw stops", tickOK: true, order: []string{"platform", "tick", "mouse", "key", "draw"}},
+		{name: "service stops", tickOK: true, drawOK: true, order: []string{"platform", "tick", "mouse", "key", "draw", "service"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var gameFlags noxflags.GameFlagState
+			var settingsDirty int32
+			t.Cleanup(noxflags.BindGameFlagState(&gameFlags, &settingsDirty))
+			oldStarted, oldHook := initialGameplayStateSwitched_611CE0, mainloopHook
+			initialGameplayStateSwitched_611CE0, mainloopHook = true, nil
+			t.Cleanup(func() {
+				initialGameplayStateSwitched_611CE0, mainloopHook = oldStarted, oldHook
+			})
+			world := &Server{Server: server.New(nil, nil, strman.New())}
+			t.Cleanup(world.Server.Close)
+			size := image.Pt(640, 480)
+			screen := seatheadless.New(size)
+			t.Cleanup(func() { _ = screen.Close() })
+			inp := input.New(slog.Default(), screen, false, 0)
+			inp.SetDrawWinSize(size)
+			g := gui.New(nil)
+			t.Cleanup(g.DestroyAll)
+			c := &Client{Client: &client.Client{GUI: g, Inp: inp}, srv: world}
+			var order []string
+			screen.OnInput(func(ev seat.InputEvent) {
+				if _, ok := ev.(*seat.KeyboardEvent); ok {
+					order = append(order, "platform")
+				}
+			})
+			win := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 200, 100, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+				if ev == gui.WindowFocusGained {
+					return gui.RawEventResp(1)
+				}
+				return nil
+			})
+			win.SetInputProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+				switch ev := ev.(type) {
+				case *gui.WindowMouseState:
+					if ev.State != input.NOX_MOUSE_LEFT_DOWN {
+						return nil
+					}
+					order = append(order, "mouse")
+				case gui.WindowKeyPress:
+					order = append(order, "key")
+				default:
+					return nil
+				}
+				if !c.frameCallbackActive_699144 {
+					t.Error("GUI input dispatched outside the active client frame")
+				}
+				return gui.RawEventResp(1)
+			})
+			g.Focus(win)
+			world.SetGameTickHandler_43DDF0(func() bool {
+				order = append(order, "tick")
+				if seq := inp.CurrentSeq(); seq != 0 {
+					t.Errorf("input advanced to tick %d before the server callback", seq)
+				}
+				return tc.tickOK
+			})
+			c.DrawFunc = func() bool {
+				order = append(order, "draw")
+				return tc.drawOK
+			}
+			world.SetMainLoopCallback_43DE40(func() bool {
+				order = append(order, "service")
+				return false
+			})
+			screen.QueueInput(
+				&seat.MouseMoveEvent{Pos: image.Pt(20, 20)},
+				&seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true},
+				&seat.KeyboardEvent{Key: keybind.KeyF9, Pressed: true},
+			)
+			if c.runClientFrame(nil) {
+				t.Fatal("frame continued after its last callback returned false")
+			}
+			if !slices.Equal(order, tc.order) {
+				t.Errorf("frame events = %v, want %v", order, tc.order)
+			}
+			if want := uint(bool2int(tc.tickOK)); inp.CurrentSeq() != want {
+				t.Errorf("input tick after the frame = %d, want %d", inp.CurrentSeq(), want)
+			}
 		})
 	}
 }
@@ -195,14 +294,14 @@ func testMenuClick(t *testing.T, captured bool) {
 		&seat.MouseButtonEvent{Button: seat.MouseButtonLeft},
 		&seat.MouseMoveEvent{Pos: image.Pt(20, 40)},
 	)
-	c.processInput()
+	c.processMapDownloadInput_4AB610()
 	if activations != 1 {
 		t.Fatalf("a complete tap delivered %d GUI activations in the first frame, want 1", activations)
 	}
 	if got := inp.GetMouseState(seat.MouseButtonRight); got != input.NOX_MOUSE_RIGHT_DOWN {
 		t.Fatalf("independent right press state = %v, want right down", got)
 	}
-	c.processInput()
+	c.processMapDownloadInput_4AB610()
 	if pos := inp.GetMousePos(); activations != 1 || pos != (image.Pt(20, 40)) {
 		t.Fatalf("following frame has %d activations and position %v", activations, pos)
 	}

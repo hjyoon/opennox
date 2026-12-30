@@ -6569,12 +6569,26 @@
       "direct_call_site": "0x0043E325"
     },
     {
-      "name": "CheckClientInactivityTimeout_4308A0",
+      "name": "PollClientInputAndCheckInactivity_4308A0",
       "address": "0x004308A0",
       "size": 149,
       "sha256": "78ce20cf65c501aa3628285654198ad3a8fd295053a03f33527c452b4ac6b11a",
-      "purpose": "Tests the online inactivity threshold and dispatches the appropriate client or host command.",
+      "purpose": "Applies buffered mouse and keyboard input, advances the input clock, and checks the online inactivity threshold before selecting a return or console command path.",
       "direct_call_site": "0x0043E32B"
+    },
+    {
+      "name": "readMouseAndKeyboardEvents_4308A5",
+      "address": "0x004308A5",
+      "size": 28,
+      "sha256": "2dd954cc461862a47610bf00700ec43dadaa1f0171ea882d6dabf9cc2f110ab7",
+      "purpose": "Applies the mouse and key buffers and advances the unsigned input clock before checking inactivity. PE32 file offset 0x0308A5."
+    },
+    {
+      "name": "checkClientInactivityTimeout_4308C1",
+      "address": "0x004308C1",
+      "size": 116,
+      "sha256": "bbdd290b7049090216a51c5e78dc3cfdc810d3bd9c2ab2a091c8f2f68b866626",
+      "purpose": "Checks the online inactivity limit except in Quest and sends the selected command via the local-host or remote route. PE32 file offset 0x0308C1."
     },
     {
       "name": "CheckUnsignedClientIdleTickGap_4308DE",
@@ -12316,6 +12330,27 @@
       "direct_call_site": "0x004016AD"
     },
     {
+      "name": "pollFramePlatformInput_43E2FD",
+      "address": "0x0043E2FD",
+      "size": 5,
+      "sha256": "a5e2dea5d1982eb2146cf94da1310d1901f8088a88925eee96cfc9bfe450cd6d",
+      "purpose": "Pumps platform messages before the game tick; buffered mouse and keyboard state is applied after the tick. PE32 file offset 0x03E2FD."
+    },
+    {
+      "name": "activateClientFrameCallbacks_43E324",
+      "address": "0x0043E324",
+      "size": 6,
+      "sha256": "72be1f706e01bf2b3261abc85182184bacf0deb97f105f6a776a897792612239",
+      "purpose": "Marks the accepted client frame active before input and drawing. PE32 file offset 0x03E324."
+    },
+    {
+      "name": "dispatchFrameInput_43E32A",
+      "address": "0x0043E32A",
+      "size": 57,
+      "sha256": "1f977409b84fa9db7d40773d0ede1f89059ec967090701d948306d5053c089c8",
+      "purpose": "Applies input and its inactivity check, dispatches cursor events, and dispatches each buffered key before client drawing. PE32 file offset 0x03E32A."
+    },
+    {
       "name": "InitServerRulesPublishFrame_43E299",
       "address": "0x0043E299",
       "size": 40,
@@ -13867,6 +13902,27 @@
       "sha256": "dd77150ecc72b6e2fe557eb84e0d44cfcb95d3d486a65ceefaa335e22c9233ce",
       "purpose": "Dispatch pending Windows messages and signal when a pending application close should be delivered to the window.",
       "direct_call_site": "0x0043E2FD"
+    },
+    {
+      "name": "peekPlatformWindowMessage_4453A8",
+      "address": "0x004453A8",
+      "size": 21,
+      "sha256": "48d07e0d87410e6aa0790ed4fa3ef5ee7a00cff62959b734ae16f324d7f1ad47",
+      "purpose": "Checks for an available Win32 message without removing it before entering the dispatch loop. PE32 file offset 0x0453A8."
+    },
+    {
+      "name": "dispatchPlatformWindowMessages_4453D2",
+      "address": "0x004453D2",
+      "size": 50,
+      "sha256": "87bfcdc53b855cf11bee7bfc4e1a3d984897e2fb26bc0951cdc19cda0ef7dbeb",
+      "purpose": "Retrieves, translates, and dispatches each Win32 message until the queue is empty or GetMessage reports exit. PE32 file offset 0x0453D2."
+    },
+    {
+      "name": "postPendingPlatformClose_445407",
+      "address": "0x00445407",
+      "size": 44,
+      "sha256": "d4db34cf407ceeda8eb85f36d969aac3b34cfbbef69dc2de90bfc175a50b8740",
+      "purpose": "Reads the pending application close flag and conditionally posts WM_CLOSE to the main window. PE32 file offset 0x045407."
     },
     {
       "name": "returnOneInPlatformInputCode_445440",
@@ -24246,6 +24302,13 @@
       "size": 188,
       "sha256": "ea33fefd22e8fc5d83834116432cd7c2eff91a99fcbc9b2fea1f8978ce2d22c0",
       "purpose": "Sets the frame period, processes input and messages, sends the initial request and selected keep-alives, and presents the frame before reading the download flag."
+    },
+    {
+      "name": "processMapDownloadInput_4AB610",
+      "address": "0x004AB610",
+      "size": 83,
+      "sha256": "82cc1f21d53425a23f672143dc94a8953b996626378eca18a48993706640055a",
+      "purpose": "Pumps platform messages, applies cursor input, services Westwood when selected and dispatches buffered keys before transfer. PE32 file offset 0x0AB610."
     },
     {
       "name": "FinishClientMapDownload_4AB6C5",

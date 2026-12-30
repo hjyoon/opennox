@@ -156,9 +156,9 @@ const (
 	clientInactivityHostCommand_59AB98   = 0x59AB98 - 0x587000 // 0043091F dispatches it to the local host.
 )
 
-// checkClientInactivityTimeout_4308A0 handles the idle-session branch of GAME.EXE.
-// The PE32 entry starts at file offset 0x0308A0.
-func (c *Client) checkClientInactivityTimeout_4308A0() {
+// checkClientInactivityTimeout_4308C1 checks the idle-session branch after
+// applying input. GAME.EXE PE32 file offset 0x0308C1.
+func (c *Client) checkClientInactivityTimeout_4308C1() {
 	if !noxflags.HasGame(noxflags.GameOnline) || noxflags.HasGame(noxflags.GameModeQuest) ||
 		c.Inp.IdleTicks_4308DE() <= clientInactivityLimitTicks_4308EC {
 		return

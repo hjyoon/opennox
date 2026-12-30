@@ -352,14 +352,24 @@ func (h *Handler) Reset() {
 // PollPendingControls collects seat events without applying them or advancing
 // the input sequence. Button, key and wheel events can wake a gameplay frame.
 func (h *Handler) PollPendingControls() bool {
-	h.inp.InputTick()
+	h.PollPlatformInputEvents_4453A0()
 	return h.pendingKey || h.m.hasPendingControls()
 }
 
-func (h *Handler) Tick() {
-	// poll events
+// PollPlatformInputEvents_4453A0 delivers platform events to the input queues.
+// GAME.EXE PE32 file offset 0x0453A0.
+func (h *Handler) PollPlatformInputEvents_4453A0() {
 	h.inp.InputTick()
-	// process events
+}
+
+func (h *Handler) Tick() {
+	h.PollPlatformInputEvents_4453A0()
+	h.ReadMouseAndKeyboardEvents_4308A5()
+}
+
+// ReadMouseAndKeyboardEvents_4308A5 applies buffered input and advances its
+// clock as in GAME.EXE 004308A5 through 004308BB.
+func (h *Handler) ReadMouseAndKeyboardEvents_4308A5() {
 	if h.m.readMouseEvents_4306A0(h.inputTick_699148, true) {
 		h.lastInputActivityTick_69914C = h.inputTick_699148
 	}

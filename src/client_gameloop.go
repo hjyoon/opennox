@@ -55,7 +55,7 @@ func (c *Client) pollMapDownload_4AB609(firstFrame bool) (bool, error) {
 	}
 
 	c.srv.SetRateLimit(mapDownloadFrameRate_4AB609)
-	c.processInput()
+	c.processMapDownloadInput_4AB610()
 	c.processClientNetworkFrame_43CCA0()
 	if c.mapsend.retireSupersededHTTPMapDownload() {
 		return false, nil

@@ -32,7 +32,7 @@ func RandomSpellExcluded4FE100(spellID int32) int32 {
 	return randomSpellExcluded4FE100(spellID)
 }
 
-// randomSpellSelection4FE060 reconstructs GAME.EXE 004FE060. Valid spells
+// selectRandomSpellByFlags_4FE060 reconstructs GAME.EXE 004FE060. Valid spells
 // are traversed in registry order. The exclusion helper runs before the sole
 // flags load, and NextValid runs for every nonzero spell regardless of which
 // gate rejects it. A spell is retained only when its flags intersect the
@@ -41,7 +41,7 @@ func RandomSpellExcluded4FE100(spellID int32) int32 {
 // The original fixed candidate array contains 137 signed dwords. Its RNG is
 // called only for a nonempty result and is contractually inclusive, so its
 // return is used directly as the candidate index.
-func randomSpellSelection4FE060(
+func selectRandomSpellByFlags_4FE060(
 	firstMask uint32,
 	secondMask uint32,
 	hooks randomSpellSelectionHooks4FE060,

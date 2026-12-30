@@ -101,7 +101,7 @@ func init() {
 	legacy.Nox_xxx_collide_4FDF90 = func(source, target *server.Object) {
 		noxServer.CollisionEnchant4FDF90(source, target)
 	}
-	legacy.Nox_xxx_unused_4FE060 = func(firstMask, secondMask uint32) int32 {
+	legacy.SelectRandomSpellByFlags_4FE060 = func(firstMask, secondMask uint32) int32 {
 		return noxServer.RandomSpell4FE060(firstMask, secondMask)
 	}
 	legacy.Nox_xxx_spellWallCreate_4FFA90 = func(sp *server.DurSpell) int {

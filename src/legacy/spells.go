@@ -305,7 +305,7 @@ func collisionEnchantExportCall4FDF90(source, target *server.Object) {
 
 //export nox_xxx_unused_4FE060
 func nox_xxx_unused_4FE060(firstMask, secondMask C.uint32_t) C.int32_t {
-	return C.int32_t(Nox_xxx_unused_4FE060(uint32(firstMask), uint32(secondMask)))
+	return C.int32_t(SelectRandomSpellByFlags_4FE060(uint32(firstMask), uint32(secondMask)))
 }
 
 func randomSpellSelectionExportCall4FE060(firstMask, secondMask uint32) int32 {

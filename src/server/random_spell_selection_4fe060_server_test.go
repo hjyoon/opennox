@@ -14,7 +14,7 @@ func TestRandomSpellSelectionNative4FE060PreservesDwordsAndOrder(t *testing.T) {
 	var events []string
 	sequence := []spell.ID{133, spell.ID(math.MinInt32), spell.ID(math.MaxInt32), 0}
 	next := 1
-	got := randomSpellSelectionNative4FE060(0x80000000, 0x40000000, randomSpellSelectionNativeDeps4FE060{
+	got := selectRandomRegistrySpellByFlags_4FE060(0x80000000, 0x40000000, randomSpellSelectionNativeDeps4FE060{
 		firstValid: func() spell.ID {
 			events = append(events, "first")
 			return sequence[0]

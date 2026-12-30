@@ -3242,7 +3242,8 @@
       "address": "0x00415FA0",
       "size": 67,
       "sha256": "980160ad95ee2695d9a2b0840c318f0ee870d028506a639f92b18799bb275fa7",
-      "purpose": "Samples an inclusive signed integer range from the gameplay logic stream, preserving the maximum and stream cursor when the span wraps to zero."
+      "purpose": "Samples an inclusive signed integer range from the gameplay logic stream, preserving the maximum and stream cursor when the span wraps to zero.",
+      "direct_call_site": "0x004FE0E2"
     },
     {
       "name": "sampleSignedLogicInteger_415FB2",
@@ -51711,7 +51712,8 @@
       "address": "0x004FE100",
       "size": 36,
       "sha256": "a46e74c4a36f549a0fcfb0d2be086eaf78a3876d726bde4c5f2329c596378f95",
-      "purpose": "subtract one from a signed dword spell ID, reject the resulting unsigned value above 132, and dispatch through the exact selector tables to identify the twenty-one excluded spells"
+      "purpose": "subtract one from a signed dword spell ID, reject the resulting unsigned value above 132, and dispatch through the exact selector tables to identify the twenty-one excluded spells",
+      "direct_call_site": "0x004FE083"
     },
     {
       "name": "randomSpellExcluded_4FE100_padding_4FE1B1",

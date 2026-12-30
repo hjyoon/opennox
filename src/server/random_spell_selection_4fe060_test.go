@@ -84,7 +84,7 @@ func TestRandomSpellSelection4FE060ExactOrderAndCandidateOrder(t *testing.T) {
 			return 1
 		},
 	}
-	if got := randomSpellSelection4FE060(0x2, 0x4, hooks); got != 8 {
+	if got := selectRandomSpellByFlags_4FE060(0x2, 0x4, hooks); got != 8 {
 		t.Fatalf("selected spell = %d, want second retained spell 8", got)
 	}
 	wantEvents := []string{
@@ -145,7 +145,7 @@ func TestRandomSpellSelection4FE060ExactMaskGates(t *testing.T) {
 					return 0
 				},
 			}
-			if got := randomSpellSelection4FE060(test.firstMask, test.secondMask, hooks); got != test.want {
+			if got := selectRandomSpellByFlags_4FE060(test.firstMask, test.secondMask, hooks); got != test.want {
 				t.Fatalf("selected spell = %d, want %d", got, test.want)
 			}
 			wantRandomCalls := 0
@@ -168,7 +168,7 @@ func TestRandomSpellSelection4FE060ZeroFirstAndEmptyResultSkipRNG(t *testing.T) 
 			nextValid:  func(int32) int32 { t.Fatal("zero first called NextValid"); return 0 },
 			randomInt:  func(int32, int32) int32 { t.Fatal("zero first called RNG"); return 0 },
 		}
-		if got := randomSpellSelection4FE060(0xffffffff, 0xffffffff, hooks); got != 0 {
+		if got := selectRandomSpellByFlags_4FE060(0xffffffff, 0xffffffff, hooks); got != 0 {
 			t.Fatalf("selected spell = %d, want 0", got)
 		}
 	})
@@ -188,7 +188,7 @@ func TestRandomSpellSelection4FE060ZeroFirstAndEmptyResultSkipRNG(t *testing.T) 
 			},
 			randomInt: func(int32, int32) int32 { t.Fatal("empty candidates called RNG"); return 0 },
 		}
-		if got := randomSpellSelection4FE060(1, 1, hooks); got != 0 || nextCalls != 1 {
+		if got := selectRandomSpellByFlags_4FE060(1, 1, hooks); got != 0 || nextCalls != 1 {
 			t.Fatalf("selected spell/next calls = %d/%d, want 0/1", got, nextCalls)
 		}
 	})
@@ -208,7 +208,7 @@ func TestRandomSpellSelection4FE060TreatsAnyNonzeroHelperResultAsExcluded(t *tes
 				},
 				randomInt: func(int32, int32) int32 { t.Fatal("excluded spell called RNG"); return 0 },
 			}
-			if got := randomSpellSelection4FE060(1, 1, hooks); got != 0 || nextCalls != 1 {
+			if got := selectRandomSpellByFlags_4FE060(1, 1, hooks); got != 0 || nextCalls != 1 {
 				t.Fatalf("selected spell/next calls = %d/%d, want 0/1", got, nextCalls)
 			}
 		})
@@ -240,7 +240,7 @@ func TestRandomSpellSelection4FE060PreservesSignedDwordIDsAndFixedCapacity(t *te
 				return 2
 			},
 		}
-		if got := randomSpellSelection4FE060(0x80000000, 0x80000000, hooks); got != -1 {
+		if got := selectRandomSpellByFlags_4FE060(0x80000000, 0x80000000, hooks); got != -1 {
 			t.Fatalf("selected spell = %d, want -1", got)
 		}
 	})
@@ -271,7 +271,7 @@ func TestRandomSpellSelection4FE060PreservesSignedDwordIDsAndFixedCapacity(t *te
 				return maximum
 			},
 		}
-		if got := randomSpellSelection4FE060(1, 1, hooks); got != 7 {
+		if got := selectRandomSpellByFlags_4FE060(1, 1, hooks); got != 7 {
 			t.Fatalf("selected spell = %d, want 7", got)
 		}
 		if flagsCalls != randomSpellCandidateCapacity4FE060 || nextCalls != randomSpellCandidateCapacity4FE060 {
@@ -340,7 +340,7 @@ func TestRandomSpellSelection4FE060ExactFaultPrefixes(t *testing.T) {
 			panicked := false
 			func() {
 				defer func() { panicked = recover() != nil }()
-				randomSpellSelection4FE060(2, 4, state.hooks())
+				selectRandomSpellByFlags_4FE060(2, 4, state.hooks())
 			}()
 			if !panicked {
 				t.Fatal("expected injected fault")

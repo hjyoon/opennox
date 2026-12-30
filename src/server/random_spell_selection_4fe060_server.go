@@ -12,12 +12,12 @@ type randomSpellSelectionNativeDeps4FE060 struct {
 	randomInt  func(int32, int32) int32
 }
 
-func randomSpellSelectionNative4FE060(
+func selectRandomRegistrySpellByFlags_4FE060(
 	firstMask uint32,
 	secondMask uint32,
 	deps randomSpellSelectionNativeDeps4FE060,
 ) int32 {
-	return randomSpellSelection4FE060(firstMask, secondMask, randomSpellSelectionHooks4FE060{
+	return selectRandomSpellByFlags_4FE060(firstMask, secondMask, randomSpellSelectionHooks4FE060{
 		firstValid: func() int32 {
 			return int32(deps.firstValid())
 		},
@@ -38,7 +38,7 @@ func randomSpellSelectionNative4FE060(
 //
 //go:noinline
 func (s *Server) RandomSpell4FE060(firstMask, secondMask uint32) int32 {
-	return randomSpellSelectionNative4FE060(firstMask, secondMask, randomSpellSelectionNativeDeps4FE060{
+	return selectRandomRegistrySpellByFlags_4FE060(firstMask, secondMask, randomSpellSelectionNativeDeps4FE060{
 		firstValid: s.Spells.FirstValid,
 		flags:      s.Spells.Flags,
 		nextValid:  s.Spells.NextValid,

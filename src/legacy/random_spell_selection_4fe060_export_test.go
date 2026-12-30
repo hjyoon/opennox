@@ -8,11 +8,11 @@ import (
 )
 
 func TestRandomSpellSelectionExport4FE060PreservesUnsignedMasksAndSignedResult(t *testing.T) {
-	oldSelect := Nox_xxx_unused_4FE060
-	t.Cleanup(func() { Nox_xxx_unused_4FE060 = oldSelect })
+	oldSelect := SelectRandomSpellByFlags_4FE060
+	t.Cleanup(func() { SelectRandomSpellByFlags_4FE060 = oldSelect })
 
 	var gotFirst, gotSecond uint32
-	Nox_xxx_unused_4FE060 = func(firstMask, secondMask uint32) int32 {
+	SelectRandomSpellByFlags_4FE060 = func(firstMask, secondMask uint32) int32 {
 		gotFirst, gotSecond = firstMask, secondMask
 		return math.MinInt32
 	}
@@ -23,7 +23,7 @@ func TestRandomSpellSelectionExport4FE060PreservesUnsignedMasksAndSignedResult(t
 		t.Fatalf("export masks = %#x/%#x, want %#x/0x80000000", gotFirst, gotSecond, uint32(math.MaxUint32))
 	}
 
-	Nox_xxx_unused_4FE060 = func(firstMask, secondMask uint32) int32 {
+	SelectRandomSpellByFlags_4FE060 = func(firstMask, secondMask uint32) int32 {
 		gotFirst, gotSecond = firstMask, secondMask
 		return math.MaxInt32
 	}

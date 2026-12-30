@@ -676,8 +676,7 @@ func (s *Server) cullWorldObjectsOutsideView_5191B8(recipientUpdate *server.Play
 			if worldObject.Class().HasAny(server.ObjectMapSyncClasses) {
 				continue
 			}
-			recipient := s.Players.ByIndRaw(recipientUpdate.Player.PlayerIndex())
-			if recipient.MinimapTracks(worldObject) {
+			if s.Players.PlayerMinimapTracksObject_4173D0(recipientUpdate.Player.PlayerIndex(), worldObject) {
 				continue
 			}
 			if objectBoundsOutsideView_51920A(worldObject, viewBounds) && worldObject.KnownPlayerMask&recipientBit != 0 {

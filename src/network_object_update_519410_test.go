@@ -15,6 +15,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -663,22 +664,24 @@ func TestObjectEnchantVisualStateNative48EA70(t *testing.T) {
 }
 
 func TestPlayerMapTracksObjectNative519410CircularList(t *testing.T) {
+	s := server.New(nil, nil, strMan)
+	t.Cleanup(s.Close)
 	want := &server.Object{}
 	first := &server.MinimapItem{Object: &server.Object{}}
 	second := &server.MinimapItem{Object: want}
 	first.Next = second
 	second.Next = first
-	pl := &server.Player{MinimapTrackHead: first}
-	if !playerMapTracksObjectNative519410(pl, want) {
+	s.Players.ByIndRaw(31).MinimapTrackHead = first
+	if !s.Players.PlayerMinimapTracksObject_4173D0(31, want) {
 		t.Fatal("tracked object was not found")
 	}
-	if playerMapTracksObjectNative519410(pl, &server.Object{}) {
+	if s.Players.PlayerMinimapTracksObject_4173D0(31, &server.Object{}) {
 		t.Fatal("untracked object was found")
 	}
-	if got := playerTrackedObjectCountNative519710(pl); got != 2 {
+	if got := s.Players.MinimapTrackedObjectCount_417270(31); got != 2 {
 		t.Fatalf("tracked count = %d, want 2", got)
 	}
-	if playerTrackedObjectCountNative519710(&server.Player{}) != 0 {
+	if s.Players.MinimapTrackedObjectCount_417270(0) != 0 {
 		t.Fatal("empty tracked list has a nonzero count")
 	}
 }
@@ -724,16 +727,62 @@ func TestOrdinaryObjectDispatchTracksByOriginalPlayerSlot_4173F8(t *testing.T) {
 }
 
 func TestNetTrackedObjectRefreshDueNative519710(t *testing.T) {
-	if netTrackedObjectRefreshDueNative519710(100, 80, 0) {
+	if server.TrackedRefreshDue519710(100, 80, 0) {
 		t.Fatal("zero tracked objects requested a refresh")
 	}
-	if !netTrackedObjectRefreshDueNative519710(100, 80, 4) {
+	if !server.TrackedRefreshDue519710(100, 80, 4) {
 		t.Fatal("elapsed refresh window was not detected")
 	}
-	if netTrackedObjectRefreshDueNative519710(95, 80, 4) {
+	if server.TrackedRefreshDue519710(95, 80, 4) {
 		t.Fatal("the strict GAME.EXE time comparison became inclusive")
 	}
-	if !netTrackedObjectRefreshDueNative519710(1, 1, 61) {
+	if !server.TrackedRefreshDue519710(1, 1, 61) {
 		t.Fatal("more than sixty tracked objects did not force a refresh")
+	}
+}
+
+func TestOrdinaryTrackedRefreshCountsOriginalPlayerSlot519710(t *testing.T) {
+	s := &Server{Server: server.New(nil, nil, strMan)}
+	t.Cleanup(s.Server.Close)
+	ring := func(count int) *server.MinimapItem {
+		if count == 0 {
+			return nil
+		}
+		items := make([]server.MinimapItem, count)
+		for i := range items {
+			items[i].Next = &items[(i+1)%count]
+		}
+		return &items[0]
+	}
+	for _, tc := range []struct {
+		name       string
+		index      uint8
+		registered int
+		view       int
+		last       uint32
+		frame      uint32
+		due        bool
+	}{
+		{"registered-list-only", 31, 4, 0, 80, 96, true},
+		{"view-list-only", 31, 0, 4, 80, 96, false},
+		{"registered-count-at-limit", 31, 2, 4, 80, 110, false},
+		{"registered-count-after-limit", 31, 2, 1, 80, 111, true},
+		{"registered-count-above-sixty", 31, 61, 1, 80, 80, true},
+		{"wrapped-frame", 31, 30, 0, 0xfffffffe, 1, true},
+		{"out-of-range", 32, 0, 61, 80, 145, false},
+		{"last-byte-out-of-range", 255, 0, 61, 80, 145, false},
+		{"first-slot", 0, 2, 0, 0, 31, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if slot := s.Players.ByIndRaw(ntype.PlayerInd(tc.index)); slot != nil {
+				slot.MinimapTrackHead = ring(tc.registered)
+			}
+			view := &server.Player{PlayerInd: tc.index, MinimapTrackHead: ring(tc.view)}
+			update := &server.PlayerUpdateData{Player: view, LastTrackedObjectRefreshFrame: tc.last}
+			s.SetFrame(tc.frame)
+			if got := s.netTrackedObjectRefreshDueNative519710(update); got != tc.due {
+				t.Fatalf("tracked refresh due = %v, want %v for slot count %d and view count %d", got, tc.due, tc.registered, tc.view)
+			}
+		})
 	}
 }

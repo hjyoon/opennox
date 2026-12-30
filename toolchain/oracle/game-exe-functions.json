@@ -3784,6 +3784,20 @@
       "direct_call_site": "0x004174D1"
     },
     {
+      "name": "LoadMinimapCountPlayerSlot_41727F",
+      "address": "0x0041727F",
+      "size": 34,
+      "sha256": "124e9b14c7bc1d8302b1b74b08fa4d0763635c7cc59f963c69f11171046e3813",
+      "purpose": "Indexes the original 32-slot player table and reads the circular minimap list head."
+    },
+    {
+      "name": "CountTrackedMinimapListEntries_4172A1",
+      "address": "0x004172A1",
+      "size": 21,
+      "sha256": "434f75bfb108af796c98c2bc5e9e839de96d63bf89717e9538f9d3e93ddcde27",
+      "purpose": "Counts the head and follows successor links until returning to that head."
+    },
+    {
       "name": "MinimapTrackedObjectCount_417270",
       "address": "0x00417270",
       "size": 70,
@@ -3806,6 +3820,20 @@
       "sha256": "b8d90ca755d4465fffef029ad7633a308888739fa4c7a15416d1d6d961c8ea66",
       "purpose": "Removes the specified tracking reasons or unlinks the marker once all reasons have cleared.",
       "direct_call_site": "0x0041744D"
+    },
+    {
+      "name": "LoadMinimapMembershipPlayerSlot_4173E8",
+      "address": "0x004173E8",
+      "size": 36,
+      "sha256": "f00540e9e038f7b8497a00482488246da4f65ebfcf19f360f65a3d50692bfc88",
+      "purpose": "Reads the minimap list of the indexed player and checks for an empty head."
+    },
+    {
+      "name": "SearchMinimapRingForObject_41740C",
+      "address": "0x0041740C",
+      "size": 25,
+      "sha256": "77772e8e88586311faaf2c8ac03cb13acb4eaec7ac9c1f4ecb30be4303061f2e",
+      "purpose": "Compares each tracked object and stops at a match, a null successor, or the starting entry."
     },
     {
       "name": "PlayerMinimapTracksObject_4173D0",
@@ -62365,6 +62393,27 @@
       "size": 147,
       "sha256": "ffb3f4719c60158418bc243d057b63a70f2cb14613c86fd3560e809507030e91",
       "purpose": "Compares a viewed secret wall with the recipient's recorded state, broadcasts a transition, and updates that recipient's bit using the live mask."
+    },
+    {
+      "name": "QueryIndexedMinimapCountForRefresh_51971D",
+      "address": "0x0051971D",
+      "size": 23,
+      "sha256": "0870b746fe3211b13d57cad61035cfe507cec53b3379ad5f30d1e59847a35c26",
+      "purpose": "Reads the player slot from the update record, queries its registered list, and returns early for zero tracked objects."
+    },
+    {
+      "name": "CheckOffscreenRefreshCountLimit_519734",
+      "address": "0x00519734",
+      "size": 5,
+      "sha256": "d53fcacaca7beffbc71ad109439c643747c1ca258dfee2cd862b2500075fd9d3",
+      "purpose": "Requests immediate refresh when the signed tracked-object count exceeds sixty."
+    },
+    {
+      "name": "CompareOffscreenRefreshFrameInterval_519739",
+      "address": "0x00519739",
+      "size": 39,
+      "sha256": "07dcdc7012fce367f190d121ea4dd91eba71f0fbea0059c9991dea72a6732c17",
+      "purpose": "Loads the last and current frame, divides sixty by the tracked count, and tests the unsigned elapsed frames strictly against the quotient."
     },
     {
       "name": "tracked_object_refresh_due_519710",

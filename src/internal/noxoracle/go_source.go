@@ -21,6 +21,7 @@ type goSourceVerification struct {
 	MainNamedAddresses    int
 	LibraryNamedAddresses int
 	AddressOnlyCExports   int
+	CExportOnlyAddresses  int
 	AddressOnlyGoNames    int
 	LegacyAliases         int
 	DataAddresses         int
@@ -62,34 +63,32 @@ func verifyGoFunctionAddresses(root string, manifest *codeManifest, image *pe.Fi
 		})
 		for _, declaration := range file.Decls {
 			for _, name := range goCallableNames(declaration) {
-				address, ok := goFunctionAddress(name.Name)
-				if !ok {
-					continue
-				}
-				if _, ok := starts[address]; ok {
-					addressOnly := goAddressOnlyName.MatchString(name.Name)
-					addresses[address] = addresses[address] || !addressOnly
-					if !addressOnly {
+				for _, address := range goFunctionAddresses(name.Name) {
+					if _, ok := starts[address]; ok {
+						addressOnly := goAddressOnlyName.MatchString(name.Name)
+						addresses[address] = addresses[address] || !addressOnly
+						if !addressOnly {
+							continue
+						}
+						if importsC && hasMatchingCExport(declaration, name.Name) {
+							addressOnlyExports[address] = struct{}{}
+						} else {
+							addressOnlyGo[address] = struct{}{}
+						}
 						continue
 					}
-					if importsC && hasMatchingCExport(declaration, name.Name) {
-						addressOnlyExports[address] = struct{}{}
-					} else {
-						addressOnlyGo[address] = struct{}{}
+					if !fileBackedExecutableAddress(image, base, address) {
+						continue
 					}
-					continue
-				}
-				if !fileBackedExecutableAddress(image, base, address) {
-					continue
-				}
-				switch {
-				case isExecutableDataAddress(manifest.Data, address):
-					data[address] = struct{}{}
-				case isLegacyGoAddressAlias(manifest.Functions, rel, name.Name, address):
-					aliases[address] = struct{}{}
-				default:
-					missing = append(missing, fmt.Errorf("%s:%d: %s has unregistered executable address 0x%08X",
-						rel, positions.Position(name.Pos()).Line, name.Name, address))
+					switch {
+					case isExecutableDataAddress(manifest.Data, address):
+						data[address] = struct{}{}
+					case isLegacyGoAddressAlias(manifest.Functions, rel, name.Name, address):
+						aliases[address] = struct{}{}
+					default:
+						missing = append(missing, fmt.Errorf("%s:%d: %s has unregistered executable address 0x%08X",
+							rel, positions.Position(name.Pos()).Line, name.Name, address))
+					}
 				}
 			}
 		}
@@ -104,12 +103,19 @@ func verifyGoFunctionAddresses(root string, manifest *codeManifest, image *pe.Fi
 	if len(mainAddresses)+len(libraryAddresses) == 0 {
 		return nil, fmt.Errorf("no declarations with registered original code addresses in %s", root)
 	}
+	cExportOnlyAddresses := 0
+	for address := range addressOnlyExports {
+		if !mainAddresses[address] && !libraryAddresses[address] {
+			cExportOnlyAddresses++
+		}
+	}
 	return &goSourceVerification{
 		MainAddresses:         len(mainAddresses),
 		LibraryAddresses:      len(libraryAddresses),
 		MainNamedAddresses:    countNamedGoAddresses(mainAddresses),
 		LibraryNamedAddresses: countNamedGoAddresses(libraryAddresses),
 		AddressOnlyCExports:   len(addressOnlyExports),
+		CExportOnlyAddresses:  cExportOnlyAddresses,
 		AddressOnlyGoNames:    len(addressOnlyGo),
 		LegacyAliases:         len(aliases),
 		DataAddresses:         len(data),
@@ -164,22 +170,34 @@ func goCallableNames(declaration ast.Decl) []*ast.Ident {
 	return names
 }
 
-// Original addresses appear as _4ECCB0, _4757D0_drawable, or directly after
-// a name such as ObjectFromNetCode4ECCB0.
-var goFunctionAddressSuffix = regexp.MustCompile(`(?:_([0-9A-Fa-f]{6,8})(?:_[A-Za-z][A-Za-z0-9]*)?|[A-Za-z]([0-9][0-9A-Fa-f]{5}))$`)
-var goAddressOnlyName = regexp.MustCompile(`(?i)^(?:(?:nox_)?xxx_)?(?:sub|fn|nullsub|fun|loc)_?[0-9a-f]{6,8}$`)
+var goAddressToken = regexp.MustCompile(`^[0-9A-Fa-f]{6,8}$`)
+var goJoinedAddressSuffix = regexp.MustCompile(`[A-Za-z]([0-9][0-9A-Fa-f]{5})$`)
+var goAddressOnlyName = regexp.MustCompile(`(?i)^(?:(?:nox_)?xxx_)?(?:sub|fn|nullsub|fun|loc)_?[0-9a-f]{6,8}(?:_(?:go|[0-9]+))?$`)
 
-func goFunctionAddress(name string) (uint64, bool) {
-	match := goFunctionAddressSuffix.FindStringSubmatch(name)
-	if match == nil {
-		return 0, false
+// Some declarations carry several original addresses or put qualifiers after them.
+// A name such as ObjectFromNetCode4ECCB0 can also end with an address directly.
+func goFunctionAddresses(name string) []uint64 {
+	parts := strings.Split(name, "_")
+	var addresses []uint64
+	for index, part := range parts {
+		var digits string
+		switch {
+		case index > 0 && goAddressToken.MatchString(part):
+			digits = part
+		case index == len(parts)-1:
+			if match := goJoinedAddressSuffix.FindStringSubmatch(part); match != nil {
+				digits = match[1]
+			}
+		}
+		if digits == "" {
+			continue
+		}
+		address, _ := strconv.ParseUint(digits, 16, 32)
+		if !slices.Contains(addresses, address) {
+			addresses = append(addresses, address)
+		}
 	}
-	digits := match[1]
-	if digits == "" {
-		digits = match[2]
-	}
-	address, err := strconv.ParseUint(digits, 16, 32)
-	return address, err == nil
+	return addresses
 }
 
 func fileBackedExecutableAddress(image *pe.File, base, address uint64) bool {

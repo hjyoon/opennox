@@ -594,6 +594,16 @@ func (s *serverPlayers) UnmarkMinimapObjectForAll_417430(obj *Object) {
 	}
 }
 
+// MinimapTrackedObjectCount_417270 counts the list in the indexed player slot.
+func (s *serverPlayers) MinimapTrackedObjectCount_417270(recipientIndex int32) int32 {
+	return int32(s.ByIndRaw(ntype.PlayerInd(recipientIndex)).MinimapTrackCount())
+}
+
+// PlayerMinimapTracksObject_4173D0 looks up the target in the indexed slot.
+func (s *serverPlayers) PlayerMinimapTracksObject_4173D0(recipientIndex ntype.PlayerInd, obj *Object) bool {
+	return s.ByIndRaw(recipientIndex).MinimapTracks(obj)
+}
+
 // NextMinimapObject_4172C0 advances the circular tracking head after reading
 // its object. GAME.EXE at PE32 file offset 0x172C0 accepts indices 0 through 31.
 func (s *serverPlayers) NextMinimapObject_4172C0(recipientIndex ntype.PlayerInd) *Object {

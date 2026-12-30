@@ -138,6 +138,8 @@ func run(args []string, stdout io.Writer) error {
 				result.GoSource.MainNamedAddresses, result.GoSource.LibraryNamedAddresses)
 			fmt.Fprintf(stdout, "classified %d address-only C export addresses and %d address-only Go addresses\n",
 				result.GoSource.AddressOnlyCExports, result.GoSource.AddressOnlyGoNames)
+			fmt.Fprintf(stdout, "found %d C export addresses without a semantic Go declaration\n",
+				result.GoSource.CExportOnlyAddresses)
 			fmt.Fprintf(stdout, "classified legacy ABI aliases (%d) and executable-section data addresses (%d)\n",
 				result.GoSource.LegacyAliases, result.GoSource.DataAddresses)
 		}

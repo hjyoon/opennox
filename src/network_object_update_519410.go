@@ -279,25 +279,12 @@ func (s *Server) complexObjectPacketNative518960(obj *server.Object) [11]byte {
 	return s.ComplexObjectPacket518960(obj)
 }
 
-func playerMapTracksObjectNative519410(recipient *server.Player, worldObject *server.Object) bool {
-	return recipient.MinimapTracks(worldObject)
-}
-
-func playerTrackedObjectCountNative519710(recipient *server.Player) int {
-	return recipient.MinimapTrackCount()
-}
-
-func netTrackedObjectRefreshDueNative519710(frame, lastRefreshFrame uint32, trackedObjectCount int) bool {
-	return server.TrackedRefreshDue519710(frame, lastRefreshFrame, trackedObjectCount)
-}
-
 func (s *Server) netTrackedObjectRefreshDueNative519710(recipientUpdate *server.PlayerUpdateData) bool {
 	if recipientUpdate == nil || recipientUpdate.Player == nil {
 		return false
 	}
-	recipient := recipientUpdate.Player
 	return server.TrackedRefreshNative519710(recipientUpdate, server.TrackedRefreshRuntime519710{
-		MinimapCount: func(int32) int32 { return int32(playerTrackedObjectCountNative519710(recipient)) },
+		MinimapCount: s.Players.MinimapTrackedObjectCount_417270,
 		ServerFrame:  s.Frame,
 	}) != 0
 }

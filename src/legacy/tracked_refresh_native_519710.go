@@ -13,7 +13,7 @@ import (
 
 var trackedRefreshRuntimeNative519710 = func() server.TrackedRefreshRuntime519710 {
 	s := GetServer().S()
-	return server.TrackedRefreshRuntime519710{MinimapCount: sub_417270, ServerFrame: s.Frame}
+	return server.TrackedRefreshRuntime519710{MinimapCount: s.Players.MinimapTrackedObjectCount_417270, ServerFrame: s.Frame}
 }
 
 func TrackedObjectRefresh519710(recipientUpdate *server.PlayerUpdateData) int32 {

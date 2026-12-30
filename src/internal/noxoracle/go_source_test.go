@@ -29,6 +29,7 @@ var reset_401004 = func() {}
 var data_401005 uint32
 //export sub_401006
 func sub_401006() {}
+func choose_401009_40100A() {}
 func setFlag_401019() {}
 /*
 func comment_401011() {}
@@ -43,6 +44,10 @@ import "C"
 func sub_401000() {}
 //export sub_401007
 func sub_401007() {}
+//export sub_40100A_2
+func sub_40100A_2() {}
+//export sub_40100B_go
+func sub_40100B_go() {}
 `
 	write(bridge, exports)
 	const library = "third_party/opennox-libs/maps/block.go"
@@ -56,11 +61,12 @@ func sub_401007() {}
 	}}}}
 	starts := map[uint64]struct{}{
 		0x401000: {}, 0x401001: {}, 0x401002: {}, 0x401003: {}, 0x401004: {}, 0x401006: {}, 0x401007: {}, 0x401008: {},
+		0x401009: {}, 0x40100A: {}, 0x40100B: {},
 	}
 	result, err := verifyGoFunctionAddresses(root, manifest, image, starts)
 	want := goSourceVerification{
-		MainAddresses: 7, LibraryAddresses: 1, MainNamedAddresses: 5, LibraryNamedAddresses: 1,
-		AddressOnlyCExports: 2, AddressOnlyGoNames: 1, DataAddresses: 1,
+		MainAddresses: 10, LibraryAddresses: 1, MainNamedAddresses: 7, LibraryNamedAddresses: 1,
+		AddressOnlyCExports: 4, CExportOnlyAddresses: 2, AddressOnlyGoNames: 1, DataAddresses: 1,
 	}
 	if err != nil || result == nil || *result != want {
 		t.Fatalf("source verification = %+v, %v, want %+v", result, err, want)
@@ -71,6 +77,8 @@ func missing40100d() {}
 func absent_40100E_drawable() {}
 var absentCallback40100F func()
 var missingCallback_401010 = func() {}
+func transfer_401013_401008() {}
+func render_401015_write_on_flush() {}
 `)
 	write(bridge, exports+"//export sub_401014\nfunc sub_401014() {}\n")
 	_, err = verifyGoFunctionAddresses(root, manifest, image, starts)
@@ -80,12 +88,14 @@ var missingCallback_401010 = func() {}
 	for _, expected := range []string{
 		":2: unmapped_40100C", ":3: missing40100d", ":4: absent_40100E_drawable",
 		":5: absentCallback40100F", ":6: missingCallback_401010",
+		":7: transfer_401013_401008 has unregistered executable address 0x00401013",
+		":8: render_401015_write_on_flush has unregistered executable address 0x00401015",
 	} {
 		if !strings.Contains(err.Error(), library+expected) {
 			t.Fatalf("missing %q in %v", library+expected, err)
 		}
 	}
-	if !strings.Contains(err.Error(), bridge+":8: sub_401014 has unregistered executable address 0x00401014") {
+	if !strings.Contains(err.Error(), bridge+":12: sub_401014 has unregistered executable address 0x00401014") {
 		t.Fatalf("missing address-only export in %v", err)
 	}
 }

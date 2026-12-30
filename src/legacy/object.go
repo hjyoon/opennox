@@ -232,14 +232,12 @@ func nox_xxx_netUnmarkMinimapObj_417300(playerSlot int32, object *nox_object_t, 
 
 //export sub_417270
 func sub_417270(playerInd int32) int32 {
-	pl := GetServer().S().Players.ByIndRaw(ntype.PlayerInd(playerInd))
-	return int32(pl.MinimapTrackCount())
+	return GetServer().S().Players.MinimapTrackedObjectCount_417270(playerInd)
 }
 
 //export nox_xxx_playerMapTracksObj_4173D0
 func nox_xxx_playerMapTracksObj_4173D0(playerInd int32, obj *nox_object_t) int32 {
-	pl := GetServer().S().Players.ByIndRaw(ntype.PlayerInd(playerInd))
-	return int32(bool2int(pl.MinimapTracks(asObjectS(obj))))
+	return int32(bool2int(GetServer().S().Players.PlayerMinimapTracksObject_4173D0(ntype.PlayerInd(playerInd), asObjectS(obj))))
 }
 
 //export nox_xxx_monsterMarkUpdate_4E8020

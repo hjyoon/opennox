@@ -198,16 +198,27 @@ type Color struct {
 func (Color) isValue() {}
 
 func ReadFile(path string) (*File, error) {
+	var out *File
+	err := ReadDefinitionText(path, func(r io.Reader) (err error) {
+		out, err = Parse(r)
+		return err
+	})
+	return out, err
+}
+
+// ReadDefinitionText supplies a modifier file to read. The reader is valid
+// for the duration of the call.
+func ReadDefinitionText(path string, read func(io.Reader) error) error {
 	f, err := ifs.Open(path)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	defer f.Close()
 	r, err := crypt.NewReader(f, crypt.ModifierBin)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	return Parse(r)
+	return read(r)
 }
 
 func replaceSpace(s []byte) []byte {

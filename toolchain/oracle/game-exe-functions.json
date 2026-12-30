@@ -2356,12 +2356,61 @@
       "direct_call_site": "0x0041549A"
     },
     {
+      "name": "finishModifierDefinitionLoad_412A73",
+      "address": "0x00412A73",
+      "size": 106,
+      "sha256": "c930d75da7bea9cef086b88d134a0adcd9308adff12225d7e174a6b5e5ae4ea7",
+      "purpose": "Closes the input, traverses the equipment and effect lists and returns success. PE32 file offset 0x012A73."
+    },
+    {
+      "name": "loadModifierEffectSection_412A57",
+      "address": "0x00412A57",
+      "size": 28,
+      "sha256": "394806800d5c92e201250f5cd3b3121bceafd95d793319f59417a2d2052106e9",
+      "purpose": "Passes the recognized effectiveness, material or enchantment section name to the effect loader. PE32 file offset 0x012A57."
+    },
+    {
+      "name": "loadArmorModifierSection_412A02",
+      "address": "0x00412A02",
+      "size": 21,
+      "sha256": "a710ffd8f185a2ba6f57c632629d7d16736dd6cd15f44652aab95ddbe49cc16b",
+      "purpose": "Calls the armor definition loader and reads the next header only on success. PE32 file offset 0x012A02."
+    },
+    {
+      "name": "loadWeaponModifierSection_4129D9",
+      "address": "0x004129D9",
+      "size": 21,
+      "sha256": "ba90f89f61a6d7f61202d4851049ca08efc14beed63af700b747544132020963",
+      "purpose": "Calls the weapon definition loader and reads the next header only on success. PE32 file offset 0x0129D9."
+    },
+    {
+      "name": "loadModifierDefinitionText_4129AF",
+      "address": "0x004129AF",
+      "size": 196,
+      "sha256": "319266ac576e727f35e1bd55db3e18ee0db6252b7689ead63d2481c9b94e5d03",
+      "purpose": "Reads and dispatches modifier section names in file order and stops if a section loader fails. PE32 file offset 0x0129AF."
+    },
+    {
       "name": "LoadModifierEffectDefinitions_412AE0",
       "address": "0x00412AE0",
       "size": 383,
       "sha256": "49eaffc0ae79293fdf5e28f9da7bf81d8607b0832194de368cec1024d66b1573",
       "purpose": "Parses modifier effects and registers their definitions for lookup.",
       "direct_call_site": "0x00412A5E"
+    },
+    {
+      "name": "readModifierEffectPropertyText_412C13",
+      "address": "0x00412C13",
+      "size": 19,
+      "sha256": "e9c566e6f096a6437f61d52f05dc174f05f3d1191d097a6333ace6b57a2b9e37",
+      "purpose": "Reads value text for a recognized effect property using the caller's value buffer. PE32 file offset 0x012C13."
+    },
+    {
+      "name": "assignModifierEffectIndex_412B30",
+      "address": "0x00412B30",
+      "size": 28,
+      "sha256": "9fd1b2847cc0877e35a377bdc94e8ef1edd6b64924cd199998b6c9bc9d0ccb87",
+      "purpose": "Stores and increments the shared effect index before linking the definition in its category. PE32 file offset 0x012B30."
     },
     {
       "name": "ApplyRegisteredModifierDefinitionProperty_412C2D",
@@ -2377,6 +2426,13 @@
       "sha256": "8a94728d47431931e501966dcfa2605ad9d85bdeb8b61546e80e46830fa36c51",
       "purpose": "Reads the weapon section of the modifier archive and dispatches properties using the table shared with the armor loader at 00412ED0.",
       "direct_call_site": "0x004129E0"
+    },
+    {
+      "name": "readWeaponModifierPropertyText_412E78",
+      "address": "0x00412E78",
+      "size": 26,
+      "sha256": "c5c6782194353fb289eb704a44c01902cadd9c213a92ac3d5f346dcb33364a0b",
+      "purpose": "Reads value text for a recognized weapon property before the shared equipment callback. PE32 file offset 0x012E78."
     },
     {
       "name": "ApplyRegisteredWeaponDefinitionProperty_412E99",
@@ -83042,6 +83098,13 @@
       "sha256": "839dc675f3b542a0cbfc87481e1e4768f9f8d1aeb525618094813c964ad400bc",
       "purpose": "Reads armor records, allocates their definitions, and dispatches the recognized modifier properties.",
       "direct_call_site": "0x00412A09"
+    },
+    {
+      "name": "readArmorModifierPropertyText_413008",
+      "address": "0x00413008",
+      "size": 26,
+      "sha256": "e260cd8902827a48be0bcda6c07d0647390438cf51e10967e50eebc6ea9edf00",
+      "purpose": "Reads value text for a recognized armor property before the shared equipment callback. PE32 file offset 0x013008."
     },
     {
       "name": "ApplyRegisteredArmorDefinitionProperty_413029",

@@ -6,8 +6,6 @@ import (
 	"strings"
 	"unsafe"
 
-	"github.com/opennox/libs/datapath"
-	"github.com/opennox/libs/modifiers"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
@@ -184,8 +182,9 @@ func (s *serverModifiers) init(sm *strman.StringManager) {
 }
 
 func (s *serverModifiers) setLocalizedDescription(dst **uint16, key string) {
-	if key == "" {
-		return
+	// A later property can replace this description while the record is loading.
+	if *dst != nil {
+		alloc.Free(*dst)
 	}
 	if s.descriptions == nil {
 		s.descriptions = make(map[**uint16]*modifierDescription)
@@ -265,10 +264,10 @@ type Modifier struct {
 	TypeInd                   uint32       // PE32 offset 4. Object type index stored at 004131EA and 00413232.
 	DescriptionPtr            *uint16      // PE32 offset 8.
 	Colors                    [8]types.RGB // PE32 offset 12. Configured equipment colors.
-	EffectivenessIndex        int32        // PE32 offset 36. One-based effectiveness color slot. A missing slot uses -1.
-	MaterialIndex             int32        // PE32 offset 40. One-based material color slot.
-	PrimaryEnchantmentIndex   int32        // PE32 offset 44. One-based primary enchantment color slot.
-	SecondaryEnchantmentIndex int32        // PE32 offset 48. One-based secondary enchantment color slot.
+	EffectivenessIndex        int32        // PE32 offset 36. Effectiveness color slot. Zero is UNUSED.
+	MaterialIndex             int32        // PE32 offset 40. Material color slot.
+	PrimaryEnchantmentIndex   int32        // PE32 offset 44. Primary enchantment color slot.
+	SecondaryEnchantmentIndex int32        // PE32 offset 48. Secondary enchantment color slot.
 	Durability                uint32       // PE32 offset 52. Configured durability stored at 00411F0F.
 	ReservedAfterDurability   uint32       // PE32 +0x38. The equipment parser table at 0058DFB8 has no setter for this word.
 	RequiredStrength          uint16       // PE32 +0x3C. 00411F5F stores one WORD.
@@ -384,206 +383,6 @@ func (p *ModifierEff) CallUpdateNil(obj *Object) {
 	if p.Update.Callback != nil {
 		callModifierUpdateEffect(p.Update.Callback, p, obj)
 	}
-}
-
-func modParseBitList(table []string, arr []string) (uint32, error) {
-	val := uint32(0)
-	for _, s := range arr {
-		ind := -1
-		s = strings.ToUpper(s)
-		for i, t := range table {
-			if strings.ToUpper(t) == s {
-				ind = i
-				break
-			}
-		}
-		if ind < 0 {
-			return val, fmt.Errorf("unsupported list item: %q", s)
-		}
-		val |= 1 << ind
-	}
-	return val, nil
-}
-
-func modParseAllowed(table map[string]uint32, l modifiers.AllowList) (uint32, error) {
-	if l.Base == "" && len(l.Terms) == 0 {
-		return 0, nil
-	}
-	val, ok := table[strings.ToUpper(l.Base)]
-	if !ok {
-		return 0, fmt.Errorf("unsupported allow list: %q", l.Base)
-	}
-	for _, t := range l.Terms {
-		v, ok := table[strings.ToUpper(t.Val)]
-		if !ok {
-			return val, fmt.Errorf("unsupported allow list: %q", t.Val)
-		}
-		if t.Add {
-			val |= v
-		} else {
-			val &^= v
-		}
-	}
-	return val, nil
-}
-
-// loadEquipmentDefinitions_412D40 reads the record shared by the original
-// weapon parser at 00412D40 and armor parser at 00412ED0.
-func (s *serverModifiers) loadEquipmentDefinitions_412D40(listHead **Modifier, records []modifiers.WeaponOrArmor) error {
-	for _, record := range records {
-		definition, _ := alloc.New(Modifier{})
-		definition.Prev = nil
-		definition.Next = *listHead
-		if *listHead != nil {
-			(*listHead).Prev = definition
-		}
-		*listHead = definition
-		definition.NamePtr, _ = alloc.CString(record.Name)
-		s.setLocalizedDescription(&definition.DescriptionPtr, record.Desc)
-		for colorIndex := range definition.Colors {
-			definition.Colors[colorIndex] = types.RGB{R: 0xff, G: 0xff, B: 0xff}
-		}
-		for colorIndex, colorSlot := range record.Colors {
-			rgb := colorSlot.Color
-			definition.Colors[colorIndex+1] = types.RGB{R: byte(rgb.R), G: byte(rgb.G), B: byte(rgb.B)}
-		}
-		if record.Effectiveness >= 0 {
-			definition.EffectivenessIndex = int32(record.Effectiveness) + 1
-		} else {
-			definition.EffectivenessIndex = -1
-		}
-		if record.Material >= 0 {
-			definition.MaterialIndex = int32(record.Material) + 1
-		} else {
-			definition.MaterialIndex = -1
-		}
-		if record.PriEnchant >= 0 {
-			definition.PrimaryEnchantmentIndex = int32(record.PriEnchant) + 1
-		} else {
-			definition.PrimaryEnchantmentIndex = -1
-		}
-		if record.SecondEnchant >= 0 {
-			definition.SecondaryEnchantmentIndex = int32(record.SecondEnchant) + 1
-		} else {
-			definition.SecondaryEnchantmentIndex = -1
-		}
-		var err error
-		classMask, err := modParseBitList([]string{"Warrior", "Wizard", "Conjurer"}, record.Class)
-		if err != nil {
-			return err
-		}
-		definition.AllowedClassMask = byte(classMask)
-		definition.Durability = uint32(record.Durability)
-		definition.RequiredStrength = uint16(record.ReqStrength)
-		definition.MinimumDamage = uint16(record.DamageMin)
-		damageType, _ := object.ParseDamageType(record.DamageType)
-		definition.DamageType = uint32(damageType)
-		definition.Range = float32(record.Range)
-		if record.DamageCoeff != 0 {
-			definition.DamageCoefficientOrArmor = float32(record.DamageCoeff)
-		} else {
-			definition.DamageCoefficientOrArmor = float32(record.Armor)
-		}
-	}
-	return nil
-}
-
-func (s *serverModifiers) loadModifierEffectDefinitions_412AE0(category int, records []modifiers.Effect) error {
-	for _, record := range records {
-		definition, _ := alloc.New(ModifierEff{})
-		definition.index = s.nextEffectIndex_611C60
-		s.nextEffectIndex_611C60++
-
-		definition.prev = nil
-		definition.next = s.effectsByCategory_611C54[category]
-		if s.effectsByCategory_611C54[category] != nil {
-			s.effectsByCategory_611C54[category].prev = definition
-		}
-		s.effectsByCategory_611C54[category] = definition
-
-		definition.name, _ = alloc.CString(record.Name)
-		primary := record.Desc
-		if primary == "" {
-			primary = record.PriDesc
-		}
-		s.setLocalizedDescription(&definition.description, primary)
-		s.setLocalizedDescription(&definition.secondaryDescription, record.SecondDesc)
-		s.setLocalizedDescription(&definition.identifyDescription, record.IdentifyDesc)
-		definition.PriceBonus = int32(record.Price)
-		definition.Color = types.RGB{R: byte(record.Color.R), G: byte(record.Color.G), B: byte(record.Color.B)}
-		for _, callback := range []struct {
-			text       string
-			table      map[string]modifierEffectRegistration
-			address    *unsafe.Pointer
-			floatArg   *float32
-			intArg     *int32
-			expression string
-		}{
-			{"damage", modDamageEffects, &definition.Attack.Callback, &definition.Attack.FloatArg, &definition.Attack.IntArg, record.Attack},
-			{"damage", modDamageEffects, &definition.AttackPreHit.Callback, &definition.AttackPreHit.FloatArg, &definition.AttackPreHit.IntArg, record.AttackPreHit},
-			{"damage", modDamageEffects, &definition.AttackPreDamage.Callback, &definition.AttackPreDamage.FloatArg, &definition.AttackPreDamage.IntArg, record.AttackPreDamage},
-			{"defend", modDefendEffects, &definition.Defend.Callback, &definition.Defend.FloatArg, &definition.Defend.IntArg, record.Defend},
-			{"defend", modDefendEffects, &definition.DefendCollide.Callback, &definition.DefendCollide.FloatArg, &definition.DefendCollide.IntArg, record.DefendCollide},
-			{"update", modUpdateEffects, &definition.Update.Callback, &definition.Update.FloatArg, &definition.Update.IntArg, record.Update},
-			{"engage", modEngageEffects, &definition.Engage, &definition.EngageFloatArg, &definition.EngageIntArg, record.Engage},
-			{"engage", modEngageEffects, &definition.Disengage, &definition.DisengageFloatArg, &definition.DisengageIntArg, record.Disengage},
-		} {
-			if err := parseModifierEffectExpression(callback.text, callback.table, definition, ModParseTarg{callback.address, callback.floatArg, callback.intArg}, callback.expression); err != nil {
-				return err
-			}
-		}
-		var err error
-		definition.AllowedWeaponMask, err = modParseAllowed(modAllowList, record.AllowWeapons)
-		if err != nil {
-			return err
-		}
-		definition.AllowedArmorMask, err = modParseAllowed(modAllowList, record.AllowArmor)
-		if err != nil {
-			return err
-		}
-		definition.AllowedSlotMask, err = modParseBitList([]string{"PRIMARY", "SECONDARY"}, record.AllowPos)
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func (s *serverModifiers) LoadModifierDefinitions_412930(fileName string) error {
-	s.material7Effect_611C78 = nil
-	s.effectsByCategory_611C54[0] = nil
-	s.effectsByCategory_611C54[1] = nil
-	s.effectsByCategory_611C54[2] = nil
-	s.nextEffectIndex_611C60 = 0
-	s.WeaponDefinitions_611C64 = nil
-	s.ArmorDefinitions_611C6C = nil
-	definitions, err := modifiers.ReadFile(datapath.Data(fileName))
-	if err != nil {
-		return err
-	}
-	if err := s.loadEquipmentDefinitions_412D40(&s.WeaponDefinitions_611C64, definitions.Weapons); err != nil {
-		return err
-	}
-	if err := s.loadEquipmentDefinitions_412D40(&s.ArmorDefinitions_611C6C, definitions.Armor); err != nil {
-		return err
-	}
-	if err := s.loadModifierEffectDefinitions_412AE0(0, definitions.Effectiveness); err != nil {
-		return err
-	}
-	if err := s.loadModifierEffectDefinitions_412AE0(1, definitions.Materials); err != nil {
-		return err
-	}
-	if err := s.loadModifierEffectDefinitions_412AE0(2, definitions.Enchants); err != nil {
-		return err
-	}
-	effectCount := 0
-	for category := 0; category < 3; category++ {
-		for effect := s.effectsByCategory_611C54[category]; effect != nil; effect = effect.next {
-			effectCount++
-		}
-	}
-	s.initColors()
-	return nil
 }
 
 func (s *serverModifiers) ListByType(category int) *ModifierEff {

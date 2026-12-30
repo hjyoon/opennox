@@ -121,14 +121,12 @@ func sub_434080(radius32 int32) {
 
 //export nox_xxx_drawSetTextColor_434390
 func nox_xxx_drawSetTextColor_434390(packedColor32 int32) {
-	packedColor := int(packedColor32)
-	GetClient().R2().Data().SetTextColor(noxcolor.RGBA5551(packedColor))
+	GetClient().R2().Data().SetTextColorPacked(uint32(packedColor32))
 }
 
 //export nox_xxx_drawSetColor_4343E0
 func nox_xxx_drawSetColor_4343E0(packedColor32 int32) {
-	packedColor := int(packedColor32)
-	GetClient().R2().Data().SetColor(noxcolor.RGBA5551(packedColor))
+	GetClient().R2().Data().SetColorPacked(uint32(packedColor32))
 }
 
 //export nox_client_drawSetColor_434460
@@ -278,7 +276,7 @@ func nox_client_drawRectFilledOpaque_49CE30(left32, top32, width32, height32 int
 	width := int(width32)
 	height := int(height32)
 	r := GetClient().R2()
-	r.DrawRectFilledOpaque(left, top, width, height, r.Data().Color2())
+	r.DrawRectFilledOpaquePacked(left, top, width, height, r.Data().Color2Packed())
 }
 
 //export nox_client_drawRectFilledAlpha_49CF10
@@ -297,7 +295,7 @@ func nox_client_drawBorderLines_49CC70(left32, top32, width32, height32 int32) {
 	width := int(width32)
 	height := int(height32)
 	r := GetClient().R2()
-	r.DrawBorder(left, top, width, height, r.Data().Color2())
+	r.DrawBorderPacked(left, top, width, height, r.Data().Color2Packed())
 }
 
 //export nox_client_drawPixel_49EFA0

@@ -310,13 +310,13 @@ func (c *Client) drawWorldScene_475810(viewport *noxrender.Viewport) {
 	c.drawWorldFloor_475AB3(viewport, floorReady)
 	c.drawPreWallSprites_475F10(viewport)
 	c.queueWorldWalls_475AD3(viewport, firstTileColumn, firstTileRow)
-	c.nox_client_drawBackWalls(viewport)
+	c.drawBackWalls_475BB8(viewport)
 	c.drawOverlaySprites_475FE0(viewport)
 	c.drawSelection_4773C0(viewport)
 	c.mergeWorldDrawQueues_475BFB(viewport)
 	renderer.partfx.Draw()
 	legacy.DrawSentryRays_4C5060(viewport)
-	c.nox_client_maybeDrawFrontWalls(viewport)
+	c.drawOrClearFrontWalls_475E52(viewport)
 	renderer.DrawFade(false)
 	if noxflags.HasEngine(noxflags.EngineShowAI) {
 		drawDebugAI_476270(viewport)
@@ -449,14 +449,17 @@ func (c *Client) queueWorldWall_475B3D(wl *server.Wall, definition *server.WallD
 	}
 }
 
-func (c *Client) nox_client_drawBackWalls(vp *noxrender.Viewport) {
+// drawBackWalls_475BB8 draws the rear wall queue before the sprite overlay.
+func (c *Client) drawBackWalls_475BB8(vp *noxrender.Viewport) {
 	for _, wall := range c.BackWalls {
 		legacy.DrawWallSprite_473C10(vp, wall)
 	}
 	c.BackWalls = c.BackWalls[:0]
 }
 
-func (c *Client) nox_client_maybeDrawFrontWalls(vp *noxrender.Viewport) { // nox_client_maybeDrawFrontWalls_475810_F
+// drawOrClearFrontWalls_475E52 drains the front queue after the sentry rays.
+// When front walls are hidden, 00475EAB clears their per-frame visibility.
+func (c *Client) drawOrClearFrontWalls_475E52(vp *noxrender.Viewport) {
 	if drawFrontWalls_59ABAC {
 		for _, wl := range c.FrontWalls {
 			legacy.DrawWallSprite_473C10(vp, wl)

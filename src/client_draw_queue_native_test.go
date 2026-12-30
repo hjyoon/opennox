@@ -311,6 +311,29 @@ func TestWallSpriteIgnoresDefinitionOutsideFixedTable(t *testing.T) {
 	}
 }
 
+func TestFrontWallPassClearsVisibilityWhenHidden_475E52(t *testing.T) {
+	previous := drawFrontWalls_59ABAC
+	t.Cleanup(func() { drawFrontWalls_59ABAC = previous })
+	viewport := new(noxrender.Viewport)
+	for _, enabled := range []bool{false, true} {
+		cell := &server.Wall{SightSegments: 9, WallFlags: wall.FlagFront | wall.FlagWindow, Explored: 1}
+		c := &Client{Client: &client.Client{}}
+		c.FrontWalls = append(c.FrontWalls, cell)
+		drawFrontWalls_59ABAC = enabled
+		c.drawOrClearFrontWalls_475E52(viewport)
+
+		wantFlags, wantSegments := wall.FlagWindow, byte(0)
+		if enabled {
+			// The ordinary wall draw skips a wall with no draw-this-pass flag.
+			wantFlags, wantSegments = wantFlags|wall.FlagFront, 9
+		}
+		if cell.WallFlags != wantFlags || cell.SightSegments != wantSegments || cell.Explored != 1 || len(c.FrontWalls) != 0 {
+			t.Errorf("front walls enabled=%v left flags=%#x segments=%d explored=%d queued=%d", enabled,
+				cell.WallFlags, cell.SightSegments, cell.Explored, len(c.FrontWalls))
+		}
+	}
+}
+
 func TestGroundCrownWorldDraw(t *testing.T) {
 	if len(memmap.BlobByAddr(0x5D4594).Data) == 0 {
 		blobdata.InitData()

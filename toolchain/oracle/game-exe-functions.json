@@ -92882,6 +92882,27 @@
       "direct_call_site": "0x00436350"
     },
     {
+      "name": "drawBackWalls_475BB8",
+      "address": "0x00475BB8",
+      "size": 55,
+      "sha256": "adfbb212e3367904a7742f766682437dcb580b75790af214bb85ba846edc19bc",
+      "purpose": "Consumes the rear wall queue in order before drawing the overlay sprites. PE32 file offset 0x075BB8."
+    },
+    {
+      "name": "drawOrClearFrontWalls_475E52",
+      "address": "0x00475E52",
+      "size": 115,
+      "sha256": "9c794111eb1ab60c2d622ff1442198025c6ddf5039f34414cf7aa9ac0b973508",
+      "purpose": "Draws or clears each front wall according to the front-wall option after the sentry rays. PE32 file offset 0x075E52."
+    },
+    {
+      "name": "clearFrontWallVisibility_475EA1",
+      "address": "0x00475EA1",
+      "size": 36,
+      "sha256": "4354017b915de6ee67f1b35911f4f052ae4dfd797931272f6c214beb087243b8",
+      "purpose": "Clears each queued wall's sight segments and both per-pass flag bits when front walls are hidden. PE32 file offset 0x075EA1."
+    },
+    {
       "name": "CanDrawFloorAtViewportCenter_475A67",
       "address": "0x00475A67",
       "size": 61,

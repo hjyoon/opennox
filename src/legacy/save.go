@@ -40,7 +40,7 @@ func nox_savegame_rm_4DBE10(cname *C.char, rmDir_cgo int32) {
 
 //export nox_client_countPlayerFiles04_4DC7D0
 func nox_client_countPlayerFiles04_4DC7D0() int32 {
-	return int32(Nox_client_countPlayerFiles04_4DC7D0())
+	return int32(CountQuestCharacterFiles_4DC7D0())
 }
 
 //export nox_client_countSaveFiles_4DC550
@@ -48,7 +48,7 @@ func nox_client_countSaveFiles_4DC550() C.int { return C.int(CountCampaignSaveFi
 
 //export nox_client_countPlayerFiles02_4DC630
 func nox_client_countPlayerFiles02_4DC630() C.int {
-	return C.int(Nox_client_countPlayerFiles02_4DC630())
+	return C.int(CountMultiplayerCharacterFiles_4DC630())
 }
 
 //export nox_xxx_gameGet_4DB1B0

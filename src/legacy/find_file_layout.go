@@ -16,6 +16,9 @@ type WIN32_FIND_DATAA struct {
 	cAlternateFileName [14]byte
 }
 
-const invalidFindFileHandle = ^uintptr(0)
+const (
+	findFileAttributeDirectory = 0x10
+	invalidFindFileHandle      = ^uintptr(0)
+)
 
 func FindClose(handle uintptr) { closeFileSearch(handle) }

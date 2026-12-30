@@ -470,7 +470,7 @@ func testNoxWorldAdvertisedJoinMode(t *testing.T, g *gui.GUI, room discover.Serv
 	legacy.ResetLobbyJoin()
 	noxServer.SetUpdateFunc2(noxWorldPoll)
 	questChecks := 0
-	legacy.Nox_client_countPlayerFiles04_4DC7D0 = func() int {
+	legacy.CountQuestCharacterFiles_4DC7D0 = func() int {
 		questChecks++
 		return 0
 	}

@@ -42415,6 +42415,13 @@
       "direct_call_site": "0x00439E24"
     },
     {
+      "name": "scanMultiplayerCharacterFiles_4DC6F6",
+      "address": "0x004DC6F6",
+      "size": 182,
+      "sha256": "e19e8b7bb3ef1216fad7e41fbfbbe5912656b01ea5ffd47c0bfc4b7f6c0147ba",
+      "purpose": "Skips directory matches, reads each character preview, tests the multiplayer flag, and advances the file search. PE32 file offset 0x0DC6F6."
+    },
+    {
       "name": "AdvanceMultiplayerCharacterFileSearch_4DC7A6",
       "address": "0x004DC7A6",
       "size": 2,
@@ -42435,6 +42442,13 @@
       "sha256": "90b679a66606abe84f131c2561d84e740ed585752695f368b2168edf4e97d511",
       "purpose": "Count saved character files marked with the Quest flag.",
       "direct_call_site": "0x00439DFF"
+    },
+    {
+      "name": "scanQuestCharacterFiles_4DC896",
+      "address": "0x004DC896",
+      "size": 182,
+      "sha256": "fc552a739fe99d28299e3c36b25f908137bc049ca8d0ea3beb5daf3e2d557fb0",
+      "purpose": "Skips directory matches, reads each character preview, tests the Quest flag, and advances the file search. PE32 file offset 0x0DC896."
     },
     {
       "name": "AdvanceQuestCharacterFileSearch_4DC946",

@@ -221,7 +221,6 @@ func init() {
 		return noxServer.Types.HasMapIcon_4E3B80(typeIndex)
 	}
 	legacy.Nox_savegame_rm = deleteCoopSaveSlot_4DBE10
-	legacy.Nox_client_countPlayerFiles04_4DC7D0 = nox_client_countPlayerFiles04_4DC7D0
 	legacy.CoopSaveRequested_4DB1B0 = coopSaveRequested_4DB1B0
 	legacy.TryPickupItem_51BAD0 = tryPickupItem_51BAD0
 	legacy.CoopSaveBusy_4DCC90 = coopSaveBusy_4DCC90

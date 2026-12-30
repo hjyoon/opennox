@@ -6,7 +6,6 @@ import (
 	"image"
 	"io"
 	"path/filepath"
-	"strings"
 	"time"
 	"unsafe"
 
@@ -270,7 +269,6 @@ func populateCharacterSelectionSaves_4A5150() {
 	newCharacterButton := characterSelectionWindow_713A08.ChildByID(501)
 	legacy.Nox_xxx_wnd_46ABB0(newCharacterButton, 1)
 	saveDirectory := datapath.Save()
-	ifs.Mkdir(saveDirectory)
 	if noxflags.HasGame(noxflags.GameModeCoop) {
 		saveLog.Printf("scanning path for coop saves: %q", saveDirectory)
 		characterSelectionSaves_713A18, _ = alloc.Make([]server.SaveGameInfo{}, maxSaveSlots)
@@ -278,28 +276,19 @@ func populateCharacterSelectionSaves_4A5150() {
 		return
 	}
 	saveLog.Printf("scanning path for saves: %q", saveDirectory)
-	ifs.Chdir(saveDirectory)
-	files, _ := ifs.ReadDir(saveDirectory)
-	characterFileCount := 0
-	for _, f := range files {
-		if !f.IsDir() && strings.HasSuffix(f.Name(), ".plr") {
-			characterFileCount++
-		}
-	}
-	if characterFileCount != 0 {
-		characterSelectionSaves_713A18, _ = alloc.Make([]server.SaveGameInfo{}, characterFileCount)
+	paths := legacy.SavedCharacterPaths()
+	if len(paths) != 0 {
+		characterSelectionSaves_713A18, _ = alloc.Make([]server.SaveGameInfo{}, len(paths))
 	} else {
 		characterSelectionSaves_713A18 = nil
 	}
 	matchingSaveCount := 0
-	for _, f := range files {
-		if f.IsDir() || !strings.HasSuffix(f.Name(), ".plr") {
-			continue
-		}
-		s := filepath.Join(saveDirectory, f.Name())
+	for _, path := range paths {
 		sv := &characterSelectionSaves_713A18[matchingSaveCount]
-		if legacy.ReadPlayerSavePreview_41A000(s, sv) == 0 {
-			saveLog.Printf("%q: failed", f.Name())
+		*sv = server.SaveGameInfo{}
+		if legacy.ReadPlayerSavePreview_41A000(path, sv) == 0 {
+			saveLog.Printf("%q: failed", filepath.Base(path))
+			continue
 		}
 		if saveMatchesSelectedMode_4A5690(sv) == 1 {
 			matchingSaveCount++
@@ -333,14 +322,13 @@ func populateCharacterSelectionSaves_4A5150() {
 		}
 		saveDetailColumn.DispatchWindowMessage(&WindowListAddText{Text: modeLabel, ColorIndex: 14})
 	}
-	ifs.Chdir(datapath.Data())
 	if matchingSaveCount != 0 {
 		deleteButton := characterSelectionWindow_713A08.ChildByID(503)
 		loadButton := characterSelectionWindow_713A08.ChildByID(502)
 		newCharacterButton := characterSelectionWindow_713A08.ChildByID(501)
 		legacy.Nox_xxx_wnd_46ABB0(deleteButton, 1)
 		legacy.Nox_xxx_wnd_46ABB0(loadButton, 1)
-		if (noxServer.questModeSelected_4D6F50() || questJoinSelected_4D6F70()) && nox_client_countPlayerFiles04_4DC7D0() >= 14 {
+		if (noxServer.questModeSelected_4D6F50() || questJoinSelected_4D6F70()) && legacy.CountQuestCharacterFiles_4DC7D0() >= 14 {
 			legacy.Nox_xxx_wnd_46ABB0(newCharacterButton, 0)
 		} else {
 			legacy.Nox_xxx_wnd_46ABB0(newCharacterButton, 1)

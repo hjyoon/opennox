@@ -191,45 +191,6 @@ func nox_client_checkSaveMapExistsTmp(name string) (string, error) {
 	return fname, nil
 }
 
-func nox_client_countPlayerFiles04_4DC7D0() int {
-	cnt, err := nox_client_countPlayerFiles(0x4)
-	if err != nil {
-		gameLog.Println("count player files:", err)
-		return 0
-	}
-	return cnt
-}
-
-func nox_client_countPlayerFiles(flag byte) (int, error) {
-	dir := datapath.Save()
-	list, err := ifs.ReadDir(dir)
-	if os.IsNotExist(err) {
-		return 0, nil
-	} else if err != nil {
-		return 0, err
-	}
-	cnt := 0
-	for _, fi := range list {
-		if fi.IsDir() {
-			continue
-		}
-		if strings.ToLower(filepath.Ext(fi.Name())) != ".plr" {
-			continue
-		}
-		fname := filepath.Join(dir, fi.Name())
-		if readPlayerSaveFlagByte_41A000(fname)&flag != 0 {
-			cnt++
-		}
-	}
-	return cnt, nil
-}
-
-func readPlayerSaveFlagByte_41A000(path string) byte {
-	var preview server.SaveGameInfo
-	legacy.ReadPlayerSavePreview_41A000(ifs.Denormalize(path), &preview)
-	return byte(preview.Flags)
-}
-
 // GAME.EXE 0041C8F0 (PE32 0x01C8F0) writes the server's sections before
 // appending client state at 0041CA4E.
 func saveReceivedCharacter_41C8F0(path string, serverSections []byte) int {

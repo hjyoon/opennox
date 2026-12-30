@@ -3,19 +3,12 @@
 package legacy
 
 import (
-	"encoding/binary"
 	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/opennox/libs/common"
-	"github.com/opennox/libs/datapath"
-	crypt "github.com/opennox/noxcrypt"
-
-	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 )
 
@@ -63,18 +56,7 @@ func TestCountSaveFilesNativeCEntry4DC550(t *testing.T) {
 
 func TestCountPlayerFilesNativeCEntry4DC630(t *testing.T) {
 	root := setSaveScanDataRoot(t)
-	// Initialize the two table-presence words checked by the header reader.
-	first := memmap.PtrUint32(0x587000, 55936)
-	next := memmap.PtrUint32(0x587000, 55948)
-	oldFirst, oldNext := *first, *next
-	*first, *next = 1, 1
-	t.Cleanup(func() { *first, *next = oldFirst, oldNext })
-	oldFlags := noxflags.GetGame()
-	noxflags.ResetGame()
-	t.Cleanup(func() {
-		noxflags.ResetGame()
-		noxflags.SetGame(oldFlags)
-	})
+	initCharacterSaveScanHeaders(t)
 	t.Chdir(t.TempDir())
 	if got := cfixture.CountPlayerFilesC(); got != 0 {
 		t.Fatalf("empty Save directory has %d characters", got)
@@ -102,40 +84,5 @@ func TestCountPlayerFilesNativeCEntry4DC630(t *testing.T) {
 	want, err := os.Stat(root)
 	if err != nil || !os.SameFile(got, want) {
 		t.Fatalf("working directory is %q, want %q", cwd, root)
-	}
-}
-
-func setSaveScanDataRoot(t *testing.T) string {
-	t.Helper()
-	old := datapath.Data()
-	root := t.TempDir()
-	datapath.SetData(root)
-	t.Cleanup(func() { datapath.SetData(old) })
-	return root
-}
-
-func writePlayerScanHeader(t *testing.T, path string, flags uint32) {
-	t.Helper()
-	f, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, crypt.SaveKey)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer f.Close()
-	if err := f.WriteU32(1); err != nil {
-		t.Fatal(err)
-	}
-	f.SectionStart()
-	var header [49]byte
-	binary.LittleEndian.PutUint16(header[:2], 10)
-	binary.LittleEndian.PutUint32(header[2:6], flags)
-	if _, err := f.Write(header[:]); err != nil {
-		t.Fatal(err)
-	}
-	f.SectionEnd()
-	if err := f.WriteU32(0); err != nil {
-		t.Fatal(err)
-	}
-	if err := f.Close(); err != nil {
-		t.Fatal(err)
 	}
 }

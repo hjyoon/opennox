@@ -11,7 +11,6 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -35,34 +34,32 @@ func CountCampaignSaveFiles_4DC550() int {
 	}
 	return count
 }
-func Nox_client_countPlayerFiles02_4DC630() int {
-	root := datapath.Data()
-	dir := filepath.Join(root, "Save")
+func CountMultiplayerCharacterFiles_4DC630() int {
+	return countCharacterSaveFiles(0x02)
+}
+
+func countQuestCharacterFiles_4DC7D0() int {
+	return countCharacterSaveFiles(0x04)
+}
+
+func countCharacterSaveFiles(mode uint32) int {
+	count := 0
+	for _, path := range SavedCharacterPaths() {
+		var preview server.SaveGameInfo
+		if ReadPlayerSavePreview_41A000(path, &preview) != 0 && preview.Flags&mode != 0 {
+			count++
+		}
+	}
+	return count
+}
+
+// SavedCharacterPaths enumerates the player files used by the saved
+// character picker and the mode-specific counts.
+func SavedCharacterPaths() []string {
+	dir := datapath.Save()
 	_ = ifs.Mkdir(dir)
-	_ = ifs.Chdir(dir)
-	defer ifs.Chdir(root)
-
-	var entry WIN32_FIND_DATAA
-	search := FindFirstFileA(alloc.InternCString("*.plr"), &entry)
-	if search == invalidFindFileHandle {
-		return 0
-	}
-	defer FindClose(search)
-
-	var info server.SaveGameInfo
-	var count int
-	for {
-		if entry.FileAttributes&0x10 == 0 {
-			name := alloc.GoStringS(entry.cFileName[:])
-			ReadPlayerSavePreview_41A000(root+"\\Save\\"+name, &info)
-			if info.Flags&2 != 0 {
-				count++
-			}
-		}
-		if FindNextFileA(search, &entry) == 0 {
-			return count
-		}
-	}
+	defer ifs.Chdir(datapath.Data())
+	return savedCharacterPaths(dir)
 }
 
 // CanStartCoopSaveLoad_4DCCB0 guards campaign saving, loading, and Escape.

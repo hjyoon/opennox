@@ -1097,9 +1097,9 @@ func destroyServerBrowserWindow_69B518() {
 func showNoxWorldPlayerSelection(quest bool) error {
 	var hasPlayer bool
 	if quest {
-		hasPlayer = legacy.Nox_client_countPlayerFiles04_4DC7D0() != 0
+		hasPlayer = legacy.CountQuestCharacterFiles_4DC7D0() != 0
 	} else {
-		hasPlayer = legacy.Nox_client_countPlayerFiles02_4DC630() != 0
+		hasPlayer = legacy.CountMultiplayerCharacterFiles_4DC630() != 0
 	}
 	if hasPlayer {
 		legacy.SetCharacterSelectionExtraPop_4A7A70(1)

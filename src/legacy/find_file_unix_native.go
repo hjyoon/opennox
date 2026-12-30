@@ -48,7 +48,7 @@ func fillFindFileData(path string, entry *WIN32_FIND_DATAA) {
 	entry.FileAttributes = 0x80
 	if info, err := os.Stat(path); err == nil {
 		if info.IsDir() {
-			entry.FileAttributes = 0x10
+			entry.FileAttributes = findFileAttributeDirectory
 		}
 		size := uint64(info.Size())
 		entry.nFileSizeHigh = uint32(size >> 32)
@@ -72,6 +72,28 @@ func FindFirstFileA(pattern *byte, entry *WIN32_FIND_DATAA) uintptr {
 	findFileSearches.active[handle] = &fileSearch{remaining: paths[1:], release: release}
 	findFileSearches.Unlock()
 	return handle
+}
+
+func savedCharacterPaths(dir string) []string {
+	dir = ifs.Normalize(dir)
+	files, err := os.ReadDir(dir)
+	if err != nil {
+		return nil
+	}
+	var paths []string
+	for _, file := range files {
+		if file.IsDir() || !strings.EqualFold(filepath.Ext(file.Name()), ".plr") {
+			continue
+		}
+		path := filepath.Join(dir, file.Name())
+		if file.Type()&os.ModeSymlink != 0 {
+			if target, err := os.Stat(path); err == nil && target.IsDir() {
+				continue
+			}
+		}
+		paths = append(paths, path)
+	}
+	return paths
 }
 
 func FindNextFileA(handle uintptr, entry *WIN32_FIND_DATAA) int {

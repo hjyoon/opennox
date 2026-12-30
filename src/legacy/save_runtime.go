@@ -15,7 +15,7 @@ const (
 
 var (
 	Nox_savegame_rm                      func(name string, rmDir bool) error
-	Nox_client_countPlayerFiles04_4DC7D0 func() int
+	CountQuestCharacterFiles_4DC7D0      = countQuestCharacterFiles_4DC7D0
 	CoopSaveRequested_4DB1B0             func() bool
 	CoopSaveBusy_4DCC90                  func() int
 	CoopSaveExit_4DB1C0                  func() unsafe.Pointer

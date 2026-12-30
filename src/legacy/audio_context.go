@@ -15,7 +15,10 @@ const (
 	audioContextDefaultRefreshMillis  = 33      // GAME.EXE 00487229.
 )
 
-var audioGlobalOwner *audioGlobalNative
+var (
+	audioGlobalOwner            *audioGlobalNative
+	activeAudioContextRefreshes []*AudioContextNative
+)
 
 // StopNativeAudioEffects stops Go mixer voices outside the original context.
 var StopNativeAudioEffects func()
@@ -75,13 +78,27 @@ func AudioServeNative() {
 	if runtimeState.ContextListEditDepth != 0 {
 		return
 	}
-	for contextLink := runtimeState.Contexts.first(); contextLink != nil; {
-		nextLink := contextLink.next()
+	contextLink := runtimeState.Contexts.first()
+	if contextLink == nil {
+		return
+	}
+	cursor := len(activeAudioContextRefreshes)
+	activeAudioContextRefreshes = append(activeAudioContextRefreshes, nil)
+	defer func() {
+		activeAudioContextRefreshes[cursor] = nil
+		activeAudioContextRefreshes = activeAudioContextRefreshes[:cursor]
+	}()
+	// GAME.EXE 00486F21 follows the live context link after the callback.
+	for ; contextLink != nil; contextLink = contextLink.next() {
 		audioContext := (*AudioContextNative)(unsafe.Pointer(contextLink))
-		if audioContext.ServiceFlags&audioContextSkipRefresh == 0 {
-			audioNativeCall(audioContext.RefreshCallback, unsafe.Pointer(audioContext))
+		if audioContext.ServiceFlags&audioContextSkipRefresh != 0 {
+			continue
 		}
-		contextLink = nextLink
+		activeAudioContextRefreshes[cursor] = audioContext
+		audioNativeCall(audioContext.RefreshCallback, unsafe.Pointer(audioContext))
+		if activeAudioContextRefreshes[cursor] == nil {
+			return
+		}
 	}
 }
 
@@ -251,6 +268,13 @@ func freeAudioDeviceContext_4872C0(contextPtr unsafe.Pointer) {
 	if int32(device.ContextCount) < 0 {
 		device.ContextCount = 0
 	}
+	// A refresh can release a context before returning. Invalidate all
+	// active cursors for that allocation before another context can reuse it.
+	for i, refreshing := range activeAudioContextRefreshes {
+		if refreshing == audioContext {
+			activeAudioContextRefreshes[i] = nil
+		}
+	}
 	audioNativeFree(contextPtr)
 }
 
@@ -305,6 +329,8 @@ func refreshAudioContext_4873C0(contextPtr unsafe.Pointer) int32 {
 	mixTimersUpdated := audioContext.Master != nil && audioContext.Master.IsUpdated() || audioContext.MixTimers.IsUpdated()
 	audioContext.LastRefreshMillis = nowMillis
 	for node := audioContext.Voices.first(); node != nil; {
+		// Unlike the context service loop, GAME.EXE 004874E3 saves the
+		// next voice before applying this voice's mix.
 		next := node.next()
 		voice := (*AudioVoiceNative)(unsafe.Pointer(node))
 		if voice.Flags&audioVoicePlaying != 0 && voice.Buffer != nil {

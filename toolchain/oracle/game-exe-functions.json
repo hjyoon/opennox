@@ -21779,6 +21779,20 @@
       "direct_call_site": "0x0043E9D0"
     },
     {
+      "name": "checkAudioContextListEditDepth_486F00",
+      "address": "0x00486F00",
+      "size": 7,
+      "sha256": "73fd9d35d8f06bab6b89c81164203bdac3eca9e83a639baa0ec79232b0e27cc0",
+      "purpose": "Skips the complete audio context service pass when a list edit is outstanding. PE32 file offset 0x086F00."
+    },
+    {
+      "name": "advanceAudioContextAfterRefresh_486F21",
+      "address": "0x00486F21",
+      "size": 6,
+      "sha256": "73db48dec7788134cf0b3b79c1297a87691add8f48dcb80a2b8c59b0f0134ec3",
+      "purpose": "Reads the current context's live next link after the refresh callback and tests the list head. PE32 file offset 0x086F21."
+    },
+    {
       "name": "callAudioContextRefreshDuringService_486F18",
       "address": "0x00486F18",
       "size": 6,
@@ -21946,6 +21960,41 @@
       "size": 456,
       "sha256": "bcdd46221ba56474fc421ac05e292a57ba309e980879fd3f0c94cd007df21bce",
       "purpose": "Applies the refresh interval, updates mix timers and playing voices, and clears the timer update flags."
+    },
+    {
+      "name": "checkAudioContextRefreshInterval_4873CB",
+      "address": "0x004873CB",
+      "size": 84,
+      "sha256": "8d96718785f9837b076291f669d524c50e5a5d67e3bce53e5c5e496a27780e47",
+      "purpose": "Rejects a context with a pending voice list edit and compares the unsigned elapsed milliseconds with the refresh interval. PE32 file offset 0x0873CB."
+    },
+    {
+      "name": "updateAudioContextRefreshStatistics_48741F",
+      "address": "0x0048741F",
+      "size": 89,
+      "sha256": "6b74b9cdadc41e0c7d642cef2839b3ce79209b699845611478283452b7775512",
+      "purpose": "Stores the elapsed refresh time and replaces a peak that exceeds ten intervals before comparing the new sample. PE32 file offset 0x08741F."
+    },
+    {
+      "name": "updateAudioContextMixTimers_487478",
+      "address": "0x00487478",
+      "size": 75,
+      "sha256": "c18449a42077f095ac8071023afd0bf0e2d52ef02b209d52d4ee8ff2143b03c7",
+      "purpose": "Updates the context and optional master timer groups and records whether either group changed. PE32 file offset 0x087478."
+    },
+    {
+      "name": "cacheNextAudioVoiceBeforeRefresh_4874E3",
+      "address": "0x004874E3",
+      "size": 2,
+      "sha256": "f97d0962f5aad9559c6064f62d8460c3373966b0c2782209d2dbdaa44afe7ea7",
+      "purpose": "Saves the next voice before inspecting flags, mixing or calling a voice's refresh method. PE32 file offset 0x0874E3."
+    },
+    {
+      "name": "clearAudioContextMixTimerUpdates_487562",
+      "address": "0x00487562",
+      "size": 28,
+      "sha256": "d20ed592657f7bd62ee8c62c1c604dd910d5156b3ea0154fd90a843b03682c23",
+      "purpose": "Clears the update bits on the current master group and the context mix after the voice pass. PE32 file offset 0x087562."
     },
     {
       "name": "callAudioVoiceApplyMixMethod_48754C",

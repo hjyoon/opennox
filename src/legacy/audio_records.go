@@ -155,7 +155,7 @@ type AudioVoiceNative struct {
 type audioGlobalNative struct {
 	Devices, Contexts    audioNativeLink  // PE32 +0x00 and +0x0C at 005ACE08.
 	ContextListEditDepth int32            // PE32 +0x18, checked by 00486F00.
-	Group                timer.TimerGroup // PE32 +0x1C. GAME.EXE stores this address at 006F7B10.
+	Group                timer.TimerGroup // PE32 +0x20. GAME.EXE stores this address at 006F7B10.
 	GroupInitialized     uint32           // Native initialization flag.
 }
 

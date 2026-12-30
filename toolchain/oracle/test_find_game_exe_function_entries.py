@@ -14,15 +14,30 @@ callback_push = finder["immediate_callback_push"]
 
 
 class CatalogNamingTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = json.loads(Path(__file__).with_name("game-exe-functions.json").read_bytes())
+
     def test_code_range_names_end_with_their_start_address(self):
-        catalog = json.loads(Path(__file__).with_name("game-exe-functions.json").read_bytes())
         invalid = []
-        for row in catalog["functions"] + catalog["jump_continuations"]:
+        for row in self.catalog["functions"] + self.catalog["jump_continuations"]:
             prefix, separator, suffix = row["name"].rpartition("_")
             expected = f"{int(row['address'], 16):X}"
             if not prefix or not separator or suffix.upper().removeprefix("0X").lstrip("0") != expected:
                 invalid.append((row["address"], row["name"]))
         self.assertEqual(invalid, [])
+
+    def test_repeated_verification_uses_the_same_range_record(self):
+        for kind in ("functions", "data"):
+            with self.subTest(kind=kind):
+                seen = set()
+                duplicates = []
+                for row in self.catalog[kind]:
+                    key = (row["address"], row["size"])
+                    if key in seen:
+                        duplicates.append((key, row["name"]))
+                    seen.add(key)
+                self.assertEqual(duplicates, [])
 
 
 class SpatialCallbackArgumentTest(unittest.TestCase):

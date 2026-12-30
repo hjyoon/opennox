@@ -23990,11 +23990,39 @@
       "purpose": "Calls FindNextFileA while filling the character save list after its first match."
     },
     {
+      "name": "AppendCharacterPickerSaveRows_4A53D6",
+      "address": "0x004A53D6",
+      "size": 420,
+      "sha256": "d0d5f2fbf51f720017e461bee8c0db4f33fb974c2efad7ef86b7f053582c76b6",
+      "purpose": "Appends the sorted save records across the three character chooser columns, with the class description, game mode label, and a Quest stage of at least one."
+    },
+    {
+      "name": "SetCharacterPickerButtonStates_4A5586",
+      "address": "0x004A5586",
+      "size": 195,
+      "sha256": "6b42781da228904db8deb619c1ba5f0bdaca7acc0423214c040213d3e99afb96",
+      "purpose": "Sets Delete, Load and New in order using the number of listed records and, in Quest mode, a separate file count."
+    },
+    {
+      "name": "ApplyQuestCharacterSaveLimit_4A55E4",
+      "address": "0x004A55E4",
+      "size": 10,
+      "sha256": "dda4c774098042d68895f3f9c8174ca7370cd4b6caa6388bc9d27ab00ad008cf",
+      "purpose": "Counts Quest files again and branches to enable New if the count is below fourteen."
+    },
+    {
+      "name": "SelectFirstCharacterPickerRow_4A5649",
+      "address": "0x004A5649",
+      "size": 54,
+      "sha256": "2b16cefb209bc8e719cad0f0fc4fc61fc3ae75838533b19a612a1ed24a3ca7f9",
+      "purpose": "Selects row zero in the detail and description columns when the detail list insertion cursor is nonzero."
+    },
+    {
       "name": "SaveMatchesSelectedMode_4A5690",
       "address": "0x004A5690",
       "size": 69,
       "sha256": "ac52190d3ccab30acb5321230254f5b4facc7b4bc6a83e62f4c0aa44a21cf425",
-      "purpose": "Tests the stored player data against the selected game mode.",
+      "purpose": "Tests whether bit 2 of the stored save flags matches whether either Quest selection word is nonzero.",
       "direct_call_site": "0x004A531F"
     },
     {

@@ -30,10 +30,16 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const campaignSaveStringsFile = `C:\NoxPost\src\client\Gui\GUISave.c`
+const (
+	campaignSaveStringsFile       = `C:\NoxPost\src\client\Gui\GUISave.c`
+	characterSelectionStringsFile = `C:\NoxPost\src\client\shell\selchar.c`
+)
 
 // GAME.EXE 0046CE40 lists an autosave and thirteen numbered slots.
 const maxSaveSlots = 14
+
+// GAME.EXE 004A55E9 disables New for a Quest player with this many saves.
+const maxQuestCharacterSaves_4A55E9 = 14
 
 // GAME.EXE 004A5815 stores the slot selected for deletion.
 const characterDeleteSlotOffset_713A10 = 0x713A10 - 0x5D4594
@@ -276,11 +282,12 @@ func showCharacterSelection_4A4DB0() bool {
 }
 
 func populateCharacterSelectionSaves_4A5150() {
+	window := characterSelectionWindow_713A08
 	characterList := characterSelectionList_7139F4
 	saveDetailColumn := characterSelectionDetailColumn_713A14
 	descriptionColumn := characterSelectionDescriptionColumn_713A0C
-	newCharacterButton := characterSelectionWindow_713A08.ChildByID(501)
-	legacy.Nox_xxx_wnd_46ABB0(newCharacterButton, 1)
+	newCharacterButton := window.ChildByID(501)
+	newCharacterButton.SetEnabled(true)
 	saveDirectory := datapath.Save()
 	if noxflags.HasGame(noxflags.GameModeCoop) {
 		saveLog.Printf("scanning path for coop saves: %q", saveDirectory)
@@ -289,90 +296,57 @@ func populateCharacterSelectionSaves_4A5150() {
 		return
 	}
 	saveLog.Printf("scanning path for saves: %q", saveDirectory)
-	paths := legacy.SavedCharacterPaths()
-	if len(paths) != 0 {
-		characterSelectionSaves_713A18 = make([]server.SaveGameInfo, len(paths))
-	} else {
-		characterSelectionSaves_713A18 = nil
-	}
-	matchingSaveCount := 0
-	for _, path := range paths {
-		sv := &characterSelectionSaves_713A18[matchingSaveCount]
-		*sv = server.SaveGameInfo{}
-		if legacy.ReadPlayerSavePreview_41A000(path, sv) == 0 {
+	questSelected := noxServer.questModeSelected_4D6F50() || questJoinSelected_4D6F70()
+	var saves []server.SaveGameInfo
+	for _, path := range legacy.SavedCharacterPaths() {
+		var save server.SaveGameInfo
+		if legacy.ReadPlayerSavePreview_41A000(path, &save) == 0 {
 			saveLog.Printf("%q: failed", filepath.Base(path))
 			continue
 		}
-		if saveMatchesSelectedMode_4A5690(sv) == 1 {
-			matchingSaveCount++
+		if saveMatchesSelectedMode_4A5690(&save, questSelected) {
+			saves = append(saves, save)
 		}
 	}
 	// GAME.EXE 004A53C2 (PE32 0x0A53C2) sorts the matching saves with 0056624F.
-	legacycrt.Sort_56624F(characterSelectionSaves_713A18[:matchingSaveCount], compareCharacterSaveTimestamp_4A4CB0)
-	for i := 0; i < matchingSaveCount; i++ {
-		sv := &characterSelectionSaves_713A18[i]
-		classStrID := strman.ID(fmt.Sprintf("nox.str:%s", saveClasses[sv.Player.PlayerClass()]))
-		classStr := strMan.GetStringInFile(classStrID, "C:\\NoxPost\\src\\client\\shell\\selchar.c")
-		pname := sv.Player.Name()
-		descriptionFormat := strMan.GetStringInFile("GuiInv.c:ElaborateNameFormat", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
-		description := fmt.Sprintf(descriptionFormat, pname, classStr)
-		if sv.Flags&0x4 != 0 {
-			questStage := int(sv.Stage)
-			if questStage < 1 {
-				questStage = 1
-			}
-			description += " - "
-			description += strMan.GetStringInFile("Noxworld.c:Stage", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
-			description += fmt.Sprintf(" %d", questStage)
+	legacycrt.Sort_56624F(saves, compareCharacterSaveTimestamp_4A4CB0)
+	characterSelectionSaves_713A18 = saves
+	for i := range saves {
+		save := &saves[i]
+		classID := strman.ID("nox.str:" + saveClasses[save.Player.PlayerClass()])
+		className := strMan.GetStringInFile(classID, characterSelectionStringsFile)
+		descriptionFormat := strMan.GetStringInFile("GuiInv.c:ElaborateNameFormat", characterSelectionStringsFile)
+		description := fmt.Sprintf(descriptionFormat, save.Player.Name(), className)
+		if questSelected {
+			stageLabel := strMan.GetStringInFile("Noxworld.c:Stage", characterSelectionStringsFile)
+			description += fmt.Sprintf(" - %s %d", stageLabel, max(int(save.Stage), 1))
 		}
 		characterList.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: 14})
 		descriptionColumn.DispatchWindowMessage(&WindowListAddText{Text: description, ColorIndex: 14})
-		var modeLabel string
-		if sv.Flags&0x4 != 0 {
-			modeLabel = strMan.GetStringInFile("Noxworld.c:Quest", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
-		} else {
-			modeLabel = strMan.GetStringInFile("Multiplayer", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
+		modeLabelID := strman.ID("Multiplayer")
+		if questSelected {
+			modeLabelID = "Noxworld.c:Quest"
 		}
+		modeLabel := strMan.GetStringInFile(modeLabelID, characterSelectionStringsFile)
 		saveDetailColumn.DispatchWindowMessage(&WindowListAddText{Text: modeLabel, ColorIndex: 14})
 	}
-	if matchingSaveCount != 0 {
-		deleteButton := characterSelectionWindow_713A08.ChildByID(503)
-		loadButton := characterSelectionWindow_713A08.ChildByID(502)
-		newCharacterButton := characterSelectionWindow_713A08.ChildByID(501)
-		legacy.Nox_xxx_wnd_46ABB0(deleteButton, 1)
-		legacy.Nox_xxx_wnd_46ABB0(loadButton, 1)
-		if (noxServer.questModeSelected_4D6F50() || questJoinSelected_4D6F70()) && legacy.CountQuestCharacterFiles_4DC7D0() >= 14 {
-			legacy.Nox_xxx_wnd_46ABB0(newCharacterButton, 0)
-		} else {
-			legacy.Nox_xxx_wnd_46ABB0(newCharacterButton, 1)
-		}
-	} else {
-		deleteButton := characterSelectionWindow_713A08.ChildByID(503)
-		loadButton := characterSelectionWindow_713A08.ChildByID(502)
-		newCharacterButton := characterSelectionWindow_713A08.ChildByID(501)
-		legacy.Nox_xxx_wnd_46ABB0(deleteButton, 0)
-		legacy.Nox_xxx_wnd_46ABB0(loadButton, 0)
-		legacy.Nox_xxx_wnd_46ABB0(newCharacterButton, 1)
-	}
+	// 004A5586 updates Delete, Load and New in that order. Use the same
+	// successful previews for the rows and the Quest limit check.
+	hasSaves := len(saves) != 0
+	window.ChildByID(503).SetEnabled(hasSaves)
+	window.ChildByID(502).SetEnabled(hasSaves)
+	newCharacterButton.SetEnabled(!questSelected || len(saves) < maxQuestCharacterSaves_4A55E9)
+	// 004A5649 checks the insertion cursor, then selects the first row in
+	// the two clickable columns.
 	if (*gui.ScrollListBoxData)(saveDetailColumn.WidgetData).InsertIndex != 0 {
-		saveDetailColumn.DispatchWindowMessage(gui.AsWindowEvent(0x4013, 0, 0))
-		descriptionColumn.DispatchWindowMessage(gui.AsWindowEvent(0x4013, 0, 0))
+		selectFirst := gui.AsWindowEvent(gui.EventListSetSelection, 0, 0)
+		saveDetailColumn.DispatchWindowMessage(selectFirst)
+		descriptionColumn.DispatchWindowMessage(selectFirst)
 	}
 }
 
-func saveMatchesSelectedMode_4A5690(sv *server.SaveGameInfo) int {
-	if sv.Flags&4 == 0 {
-		if !noxServer.questModeSelected_4D6F50() && !questJoinSelected_4D6F70() {
-			return 1
-		}
-		if sv.Flags&4 == 0 {
-			return 0
-		}
-	}
-	if noxServer.questModeSelected_4D6F50() || questJoinSelected_4D6F70() {
-		return 1
-	}
-	return 0
+func saveMatchesSelectedMode_4A5690(save *server.SaveGameInfo, questSelected bool) bool {
+	return (save.Flags&4 != 0) == questSelected
 }
 
 // deleteSelectedSave_4A5C70 is the confirmation callback passed to the dialog

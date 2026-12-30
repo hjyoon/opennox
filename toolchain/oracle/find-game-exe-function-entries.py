@@ -2644,6 +2644,7 @@ class EntrySearch:
         self.disassembler.detail = True
         self.entries = defaultdict(lambda: defaultdict(set))
         self.names = defaultdict(list)
+        self.verification_names = defaultdict(list)
         self.code = []
         self.decoded_instructions = {}
         self.executable_data = []
@@ -2709,6 +2710,8 @@ class EntrySearch:
             start, data = range_bytes(image, record, True)
             self.code.append((start, start + len(data)))
             self.names[start].append(record["name"])
+            if evidence := record.get("evidence"):
+                self.verification_names[start].extend(item["name"] for item in evidence)
             if len(data) >= 6 and data[:2] == b"\xff\x25":
                 slot, = struct.unpack_from("<I", data, 2)
                 if self.is_import_slot(slot):
@@ -5398,12 +5401,15 @@ class EntrySearch:
         for va, proofs in sorted(self.entries.items()):
             index = bisect_right(starts, va) - 1
             covered = index >= 0 and va < code_and_data[index][1]
-            entries.append({
+            entry = {
                 "address": address(va),
                 "registered_names": self.names.get(va, []),
                 "in_registered_range": covered,
                 "references": {kind: [address(site) for site in sorted(sites)] for kind, sites in sorted(proofs.items())},
-            })
+            }
+            if names := self.verification_names.get(va):
+                entry["verification_names"] = names
+            entries.append(entry)
         internal_jump_joins, possible_tail_entries = {}, {}
         for dest, sites in sorted(self.jumps.items()):
             internal = sites & self.internal_jump_joins.get(dest, set())

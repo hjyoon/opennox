@@ -10,6 +10,8 @@ import (
 
 func TestValidateCodeManifest(t *testing.T) {
 	m := validCodeManifest()
+	m.Functions[0].Evidence = []codeRangeEvidence{{Name: "prior_test", Purpose: "Additional execution coverage."}}
+	m.Data[0].Evidence = []codeRangeEvidence{{Name: "prior_data", Purpose: "An earlier data lookup."}}
 	if err := validateCodeManifest(&m); err != nil {
 		t.Fatal(err)
 	}
@@ -48,6 +50,29 @@ func TestValidateCodeManifest(t *testing.T) {
 			name: "duplicate name across kinds",
 			edit: func(m *codeManifest) { m.Data[0].Name = m.Functions[0].Name },
 			want: "duplicate data name",
+		},
+		{
+			name: "empty evidence purpose",
+			edit: func(m *codeManifest) {
+				m.Functions[0].Evidence = []codeRangeEvidence{{Name: "prior_test"}}
+			},
+			want: "evidence with an empty name or purpose",
+		},
+		{
+			name: "duplicate evidence and canonical name",
+			edit: func(m *codeManifest) {
+				m.Functions[0].Evidence = []codeRangeEvidence{{Name: m.Functions[0].Name, Purpose: "Other context."}}
+			},
+			want: "duplicate evidence name",
+		},
+		{
+			name: "duplicate evidence across kinds",
+			edit: func(m *codeManifest) {
+				evidence := codeRangeEvidence{Name: "repeated label", Purpose: "Other context."}
+				m.Functions[0].Evidence = []codeRangeEvidence{evidence}
+				m.Data[0].Evidence = []codeRangeEvidence{evidence}
+			},
+			want: "duplicate evidence name",
 		},
 		{
 			name: "noncanonical direct call site",

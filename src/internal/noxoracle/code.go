@@ -23,6 +23,7 @@ type codeRecord struct {
 	Size                        uint32                      `json:"size"`
 	SHA256                      string                      `json:"sha256"`
 	Purpose                     string                      `json:"purpose"`
+	Evidence                    []codeRangeEvidence         `json:"evidence,omitempty"`
 	DirectCallSite              string                      `json:"direct_call_site,omitempty"`
 	TailJumpSite                string                      `json:"tail_jump_site,omitempty"`
 	WindowCallbackRegistration  *windowCallbackRegistration `json:"window_callback_registration,omitempty"`
@@ -31,6 +32,11 @@ type codeRecord struct {
 	CallbackTableOffsets        []uint32                    `json:"callback_table_offsets,omitempty"`
 	CallbackTableIndexed        bool                        `json:"callback_table_indexed,omitempty"`
 	CallbackTableNameTerminated bool                        `json:"callback_table_name_terminated,omitempty"`
+}
+
+type codeRangeEvidence struct {
+	Name    string `json:"name"`
+	Purpose string `json:"purpose"`
 }
 
 type windowCallbackRegistration struct {
@@ -501,6 +507,15 @@ func validateCodeRecords(kind string, records []codeRecord, base uint64, names m
 			return fmt.Errorf("duplicate %s name %q", kind, rec.Name)
 		}
 		names[rec.Name] = true
+		for _, evidence := range rec.Evidence {
+			if strings.TrimSpace(evidence.Name) == "" || strings.TrimSpace(evidence.Purpose) == "" {
+				return fmt.Errorf("%s %q has evidence with an empty name or purpose", kind, rec.Name)
+			}
+			if names[evidence.Name] {
+				return fmt.Errorf("duplicate evidence name %q on %s %q", evidence.Name, kind, rec.Name)
+			}
+			names[evidence.Name] = true
+		}
 		va, err := parseCodeAddress(rec.Address)
 		if err != nil {
 			return fmt.Errorf("invalid address for %q: %w", rec.Name, err)

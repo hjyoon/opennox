@@ -34,7 +34,19 @@ func newWorldBackgroundTestClient(t *testing.T) *Client {
 	return &Client{Client: &client.Client{GUI: &gui.GUI{}}, r: render}
 }
 
+func setWorldPaletteForTest(t *testing.T, black, white, border uint32) {
+	t.Helper()
+	blackWord := legacy.Get_nox_color_black_2650656_ptr()
+	whiteWord := legacy.Get_nox_color_white_2523948_ptr()
+	borderWord := memmap.PtrUint32(0x85B3FC, legacy.DefaultGrayColorOffset_85B7B8)
+	oldBlack, oldWhite, oldBorder := *blackWord, *whiteWord, *borderWord
+	*blackWord, *whiteWord, *borderWord = black, white, border
+	t.Cleanup(func() { *blackWord, *whiteWord, *borderWord = oldBlack, oldWhite, oldBorder })
+}
+
 func TestWorldBackdropMatchesGAMEEXE_4759E5(t *testing.T) {
+	const black, white = 0x13574e21, 0x1d6d73de
+	setWorldPaletteForTest(t, black, white, 0)
 	pendingFlash := memmap.PtrUint32(0x5D4594, legacy.WorldWhiteFlashPendingOffset_6E00DC)
 	previousFlash, previousQuest := *pendingFlash, legacy.QuestStartOverlayActive_750424()
 	t.Cleanup(func() {
@@ -47,13 +59,13 @@ func TestWorldBackdropMatchesGAMEEXE_4759E5(t *testing.T) {
 		suppressed bool
 		flash      uint32
 		drawn      bool
-		pixel      uint16
+		pixels     uint32
 		flashAfter uint32
 	}{
-		{name: "normal", pixel: 0x001f},
-		{name: "quest takes precedence over the flash", quest: 1, flash: 1, drawn: true, flashAfter: 1},
-		{name: "suppression takes precedence over the flash", suppressed: true, flash: 1, drawn: true, flashAfter: 1},
-		{name: "white flash", flash: 1, drawn: true, pixel: 0x7fff},
+		{name: "normal", pixels: 0x001f001f},
+		{name: "quest takes precedence over the flash", quest: 1, flash: 1, drawn: true, pixels: black, flashAfter: 1},
+		{name: "suppression takes precedence over the flash", suppressed: true, flash: 1, drawn: true, pixels: black, flashAfter: 1},
+		{name: "white flash", flash: 1, drawn: true, pixels: white},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			c := newWorldBackgroundTestClient(t)
@@ -67,16 +79,16 @@ func TestWorldBackdropMatchesGAMEEXE_4759E5(t *testing.T) {
 				t.Fatalf("handled background = %t, want %t", drawn, tc.drawn)
 			}
 			for i, pixel := range c.r.PixBuffer().Pix {
-				if pixel != tc.pixel {
-					t.Fatalf("pixel %d = %#04x, want %#04x", i, pixel, tc.pixel)
+				if want := uint16(tc.pixels >> (16 * (i & 1))); pixel != want {
+					t.Fatalf("pixel %d = %#04x, want %#04x", i, pixel, want)
 				}
 			}
-			wantColor, wantClip, wantDirty := nox_color_green, insetClip, 0
+			wantColor, wantClip, wantDirty := nox_color_green.Color32(), insetClip, 0
 			if tc.drawn {
-				wantColor, wantClip, wantDirty = nox_color_black_2650656, c.r.PixBufferRect(), 1
+				wantColor, wantClip, wantDirty = black, c.r.PixBufferRect(), 1
 			}
-			if data.BgColor() != wantColor || data.ImageClipBounds() != wantClip || c.GUI.ViewportMarginsDirty_973F78 != wantDirty || *pendingFlash != tc.flashAfter {
-				t.Fatalf("background = %v, clip = %v, dirty = %d, flash = %d", data.BgColor(), data.ImageClipBounds(), c.GUI.ViewportMarginsDirty_973F78, *pendingFlash)
+			if data.BackgroundColorPacked() != wantColor || data.ImageClipBounds() != wantClip || c.GUI.ViewportMarginsDirty_973F78 != wantDirty || *pendingFlash != tc.flashAfter {
+				t.Fatalf("background = %08x, clip = %v, dirty = %d, flash = %d", data.BackgroundColorPacked(), data.ImageClipBounds(), c.GUI.ViewportMarginsDirty_973F78, *pendingFlash)
 			}
 		})
 	}
@@ -154,6 +166,8 @@ func TestMovieCompletionClearsPackedBackground_4B0600(t *testing.T) {
 }
 
 func TestSceneWithoutConnectedPlayerSelectsBlack_43635F(t *testing.T) {
+	const black = 0x13574e21
+	setWorldPaletteForTest(t, black, 0, 0)
 	player := memmap.PtrPtr(0x852978, 8)
 	previousConnected, previousPlayer := legacy.ClientConnectionWord_43C700(), *player
 	t.Cleanup(func() {
@@ -166,14 +180,14 @@ func TestSceneWithoutConnectedPlayerSelectsBlack_43635F(t *testing.T) {
 		legacy.SwapClientConnectionWord_69B828(1)
 		*player = nil
 		c.drawWorldOrBlank_436339(nil)
-		requireSceneBlack(t, c)
+		requireSceneBackground(t, c, black)
 	})
 	t.Run("disconnected", func(t *testing.T) {
 		c := newWorldBackgroundTestClient(t)
 		legacy.SwapClientConnectionWord_69B828(0)
 		c.setClientPlayerUnit(new(client.Drawable))
 		c.drawWorldOrBlank_436339(nil)
-		requireSceneBlack(t, c)
+		requireSceneBackground(t, c, black)
 	})
 }
 
@@ -209,19 +223,20 @@ func TestScenePublishesPlayerLookupResult_436232(t *testing.T) {
 	}
 }
 
-func requireSceneBlack(t *testing.T, c *Client) {
+func requireSceneBackground(t *testing.T, c *Client, packed uint32) {
 	t.Helper()
-	if c.r.Data().BgColor() != nox_color_black_2650656 {
-		t.Fatalf("active scene background = %v, want black", c.r.Data().BgColor())
+	if c.r.Data().BackgroundColorPacked() != packed {
+		t.Fatalf("active scene background = %08x, want %08x", c.r.Data().BackgroundColorPacked(), packed)
 	}
 	for i, pixel := range c.r.PixBuffer().Pix {
-		if pixel != 0 {
-			t.Fatalf("pixel %d = %#04x, want black", i, pixel)
+		if want := uint16(packed >> (16 * (i & 1))); pixel != want {
+			t.Fatalf("pixel %d = %#04x, want %#04x", i, pixel, want)
 		}
 	}
 }
 
 func TestWorldViewportMatchesGAMEEXE_475810(t *testing.T) {
+	setWorldPaletteForTest(t, 0, 0x7fff7fff, 0x39ce39ce)
 	crownIndex := memmap.PtrUint32(0x5D4594, crownDrawableTypeIndexOffset_6E0094)
 	recordPosition := memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C)
 	previousCrown, previousRecordPosition := *crownIndex, *recordPosition
@@ -290,5 +305,34 @@ func TestWorldViewportMatchesGAMEEXE_475810(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestWorldViewportReadsLivePackedColors_475810(t *testing.T) {
+	const black, border = 0x13574e21, 0x528c1b57
+	setWorldPaletteForTest(t, black, 0, border)
+	crownIndex := memmap.PtrUint32(0x5D4594, crownDrawableTypeIndexOffset_6E0094)
+	recordPosition := memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C)
+	previousCrown, previousRecordPosition := *crownIndex, *recordPosition
+	*crownIndex = 7
+	t.Cleanup(func() { *crownIndex, *recordPosition = previousCrown, previousRecordPosition })
+	c := newWorldBackgroundTestClient(t)
+	c.GUI.ViewportMarginsDirty_973F78 = 1
+	viewport := &noxrender.Viewport{Screen: image.Rect(6, 5, 55, 40), Size: image.Pt(50, 36)}
+	c.prepareWorldViewport_475810(viewport)
+	if got := c.r.Data().Color2Packed(); got != border {
+		t.Errorf("secondary color = %08x, want %08x", got, border)
+	}
+	for _, tc := range []struct {
+		x, y int
+		want uint16
+	}{
+		{0, 0, 0x4e21}, {1, 0, 0x1357}, // Margin fill at 00475885.
+		{4, 3, 0x1b57}, {5, 3, 0x528c}, // Horizontal border at 00475901.
+		{4, 5, 0x1b57}, {12, 10, 0x001f},
+	} {
+		if got := c.r.PixBuffer().Row(tc.y)[tc.x]; got != tc.want {
+			t.Errorf("pixel (%d,%d) = %04x, want %04x", tc.x, tc.y, got, tc.want)
+		}
 	}
 }

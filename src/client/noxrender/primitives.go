@@ -61,6 +61,12 @@ func (r *NoxRender) DrawLineHorizontal(x1, y, x2 int, cl color.Color) {
 	r.drawLineHorizontalPacked(x1, y, x2, pixel|(pixel<<16), r.Data().IsAlphaEnabled())
 }
 
+// DrawLineHorizontalPacked_49F180 draws an opaque RGB555 span. The original
+// dispatch at 00973C54 uses this raster regardless of the current alpha flag.
+func (r *NoxRender) DrawLineHorizontalPacked_49F180(x1, y, x2 int, word uint32) {
+	r.drawLineHorizontalPacked(x1, y, x2, word, false)
+}
+
 func (r *NoxRender) clipHorizontalPrimitiveSpan(x1, y, x2 int) (xmin, xmax int, visible bool) {
 	xmin, xmax = x1, x2
 	if xmin > xmax {

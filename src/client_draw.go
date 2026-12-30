@@ -228,7 +228,7 @@ func (c *Client) publishScenePlayerDrawable_436232() {
 
 func (c *Client) drawWorldOrBlank_436339(viewport *noxrender.Viewport) {
 	if c.ClientPlayerUnit() == nil || !c.isConnected_43C700() {
-		c.r.Data().SetBackgroundColorPacked(nox_color_black_2650656.Color32())
+		c.r.Data().SetBackgroundColorPacked(legacy.Get_nox_color_black_2650656())
 		c.r.ClearPackedScreen_440900()
 		return
 	}
@@ -335,16 +335,16 @@ func (c *Client) drawWorldBackground_4759E5(worldDrawSuppressed bool) bool {
 	renderer := c.r
 	data := renderer.Data()
 	if legacy.QuestStartOverlayActive_750424() != 0 || worldDrawSuppressed {
-		data.SetBackgroundColorPacked(nox_color_black_2650656.Color32())
+		data.SetBackgroundColorPacked(legacy.Get_nox_color_black_2650656())
 		renderer.ClearPackedScreen_440900()
 	} else {
 		pendingFlash := memmap.PtrUint32(0x5D4594, legacy.WorldWhiteFlashPendingOffset_6E00DC)
 		if *pendingFlash == 0 {
 			return false
 		}
-		data.SetBackgroundColorPacked(nox_color_white_2523948.Color32())
+		data.SetBackgroundColorPacked(legacy.Get_nox_color_white_2523948())
 		renderer.ClearPackedScreen_440900()
-		data.SetBackgroundColorPacked(nox_color_black_2650656.Color32())
+		data.SetBackgroundColorPacked(legacy.Get_nox_color_black_2650656())
 		*pendingFlash = 0
 	}
 	renderer.SetFullRenderClip_437290()
@@ -395,11 +395,12 @@ func (c *Client) drawOutsideSightScanlines_4C5500(viewport *noxrender.Viewport) 
 	screenRight := screenLeft + viewport.Size.X
 	screenBottom := screenTop + viewport.Size.Y
 	previousClipFlag := legacy.SwapRenderClipFlag_49F6D0(0)
-	c.r.Data().SetColor2(nox_color_black_2650656)
+	background := legacy.Get_nox_color_black_2650656()
+	c.r.Data().SetColor2Packed(background)
 
 	firstSightRow, lastSightRow := c.tiles.sightFirstScanline_9569EC, c.tiles.sightLastScanline_973A20
 	if screenTop < firstSightRow {
-		c.r.DrawRectFilledOpaque(screenLeft, screenTop, viewport.Size.X, firstSightRow-screenTop, nox_color_black_2650656)
+		c.r.DrawRectFilledOpaquePacked(screenLeft, screenTop, viewport.Size.X, firstSightRow-screenTop, background)
 	}
 
 	for screenRow := firstSightRow; screenRow < lastSightRow; screenRow++ {
@@ -409,14 +410,14 @@ func (c *Client) drawOutsideSightScanlines_4C5500(viewport *noxrender.Viewport) 
 		for crossingIndex := 0; crossingIndex < crossingCount; crossingIndex += 2 {
 			visibleLeftX := scanline.crossingX[crossingIndex]
 			visibleRightX := scanline.crossingX[crossingIndex+1]
-			c.r.DrawLineHorizontal(darkStartX, screenRow, visibleLeftX, nox_color_black_2650656)
+			c.r.DrawLineHorizontalPacked_49F180(darkStartX, screenRow, visibleLeftX, background)
 			darkStartX = visibleRightX
 		}
 		// GAME.EXE 004C55BD draws the last gap to the viewport edge.
-		c.r.DrawLineHorizontal(darkStartX, screenRow, screenRight, nox_color_black_2650656)
+		c.r.DrawLineHorizontalPacked_49F180(darkStartX, screenRow, screenRight, background)
 	}
 	if screenBottom > lastSightRow {
-		c.r.DrawRectFilledOpaque(screenLeft, lastSightRow, viewport.Size.X, screenBottom-lastSightRow, nox_color_black_2650656)
+		c.r.DrawRectFilledOpaquePacked(screenLeft, lastSightRow, viewport.Size.X, screenBottom-lastSightRow, background)
 	}
 	legacy.SwapRenderClipFlag_49F6D0(previousClipFlag)
 	if noxflags.HasEngine(noxflags.EngineSoftShadowEdge) {
@@ -766,7 +767,7 @@ func (c *Client) prepareWorldViewport_475810(vp *noxrender.Viewport) {
 		data := r.Data()
 		if c.GUI.ViewportMarginsDirty_973F78 != 0 {
 			rect := r.PixBufferRect()
-			background := nox_color_black_2650656.Color32()
+			background := legacy.Get_nox_color_black_2650656()
 			data.SetColor2Packed(background)
 			r.DrawRectFilledOpaquePacked(0, 0, rect.Dx(), top, background)
 			r.DrawRectFilledOpaquePacked(0, bottom, rect.Dx(), rect.Dy()-bottom, background)
@@ -774,7 +775,7 @@ func (c *Client) prepareWorldViewport_475810(vp *noxrender.Viewport) {
 			r.DrawRectFilledOpaquePacked(right, top, rect.Dx()-right, bottom-top, background)
 			c.GUI.ViewportMarginsDirty_973F78 = 0
 		}
-		border := nox_color_gray2.Color32()
+		border := memmap.Uint32(0x85B3FC, legacy.DefaultGrayColorOffset_85B7B8)
 		data.SetColor2Packed(border)
 		r.DrawBorderPacked(left-2, top-2, right-left+4, bottom-top+4, border)
 	} else {

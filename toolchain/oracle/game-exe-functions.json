@@ -36879,6 +36879,27 @@
       "purpose": "Draws the complementary black mask by filling the top and bottom rectangles and the gaps on each sight row. Restores the previous clip flag before optional soft edges. PE32 file offset 0x0C5500."
     },
     {
+      "name": "setSightMaskPaletteColor_4C5523",
+      "address": "0x004C5523",
+      "size": 11,
+      "sha256": "7c4568c7ef79b49e3edaa571cd83a43a07497edf8630fd1b119852c329ba1371",
+      "purpose": "Publishes the current black palette DWORD before drawing the areas outside sight. PE32 file offset 0x0C5523."
+    },
+    {
+      "name": "drawSightMaskGapSpan_4C5593",
+      "address": "0x004C5593",
+      "size": 9,
+      "sha256": "6a89eb5fbb68577312650f97e631106822a4a8805ec1ce5fde99ae5025f72c95",
+      "purpose": "Draws a gap on the current sight row through the opaque horizontal primitive slot. PE32 file offset 0x0C5593."
+    },
+    {
+      "name": "restoreSightMaskClip_4C5606",
+      "address": "0x004C5606",
+      "size": 10,
+      "sha256": "302cb5b927d6aa44c6a4d7f4df0b007c3ba9d03508e8094f893f0b02effd8d8f",
+      "purpose": "Restores the clipping flag saved before drawing the sight mask. PE32 file offset 0x0C5606."
+    },
+    {
       "name": "SightScanlineIntersects_4C5630",
       "address": "0x004C5630",
       "size": 67,
@@ -77961,6 +77982,13 @@
       "purpose": "Draws the world and minimap for a connected player. Otherwise selects black and clears the screen. PE32 file offset 0x036339."
     },
     {
+      "name": "clearUnavailableScene_43635F",
+      "address": "0x0043635F",
+      "size": 19,
+      "sha256": "cc7ddfa7d3be8348e28cadf0dff1e2d9d332fcbfe6381b871c65a82d07167176",
+      "purpose": "Loads the live black palette DWORD and clears the packed screen for an unavailable player or connection. PE32 file offset 0x03635F."
+    },
+    {
       "name": "finishSceneViewportRefit_43650E",
       "address": "0x0043650E",
       "size": 52,
@@ -77975,11 +78003,39 @@
       "purpose": "Draws dirty viewport margins and the opaque gray border, then applies the viewport clip. PE32 file offset 0x075810."
     },
     {
+      "name": "loadViewportMarginColor_475873",
+      "address": "0x00475873",
+      "size": 11,
+      "sha256": "724dbd5be54fbb7f8bb5f731d483401d18f48355544e45080abb55ab2689612e",
+      "purpose": "Loads the live black palette DWORD into the primitive color before drawing the viewport margins. PE32 file offset 0x075873."
+    },
+    {
+      "name": "loadViewportBorderColor_4758DD",
+      "address": "0x004758DD",
+      "size": 12,
+      "sha256": "e89860c256072321f03fa033a9de75ada275bb09616838b2d8c3e008c617d376",
+      "purpose": "Loads the live gray palette DWORD into the primitive color before drawing the viewport border. PE32 file offset 0x0758DD."
+    },
+    {
       "name": "drawWorldBackground_4759E5",
       "address": "0x004759E5",
       "size": 123,
       "sha256": "37c5ae2bbed7191bea1a0e8b232a04a78735bf5d219f38e6a919a3d96249ad44",
       "purpose": "Blacks out the world or plays a one-frame white flash. Both paths leave the background color black and mark viewport margins dirty. PE32 file offset 0x0759E5."
+    },
+    {
+      "name": "drawWorldBlackout_4759F1",
+      "address": "0x004759F1",
+      "size": 43,
+      "sha256": "325e554738ac6bd1032233463e790d59f19647c36312587a4640a58615923679",
+      "purpose": "Clears with the live black palette DWORD, restores full clipping, and marks the viewport margins dirty. PE32 file offset 0x0759F1."
+    },
+    {
+      "name": "drawWorldWhiteFlash_475A24",
+      "address": "0x00475A24",
+      "size": 60,
+      "sha256": "39da11b6f4f0bcbd8cbbda29ef7f7742e328a3f55f7fb8597f54b35ae40b1f8b",
+      "purpose": "Clears with the live white palette DWORD, reloads black, and resets the pending flash. PE32 file offset 0x075A24."
     },
     {
       "name": "BlendPackedRectangleHalfOpacityMMX_49D540",
@@ -78023,6 +78079,13 @@
       "size": 112,
       "sha256": "eba0ec0becde43b8543a46ddec27578b3be8e49ad379abf2480709896624cad2",
       "purpose": "Erases the previous non-threaded software cursor when it extended outside the inset viewport. PE32 file offset 0x077F80."
+    },
+    {
+      "name": "eraseInsetSoftwareCursor_477FC4",
+      "address": "0x00477FC4",
+      "size": 43,
+      "sha256": "7268891f2438112e3d693ec5473ec3fa345609bdf6b57619866c99421633e056",
+      "purpose": "Uses the live black palette DWORD to erase the previous software cursor outside the inset. PE32 file offset 0x077FC4."
     },
     {
       "name": "drawWallSprite_473C10",

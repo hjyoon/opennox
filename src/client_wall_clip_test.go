@@ -132,6 +132,8 @@ func TestEmptySightPolygonResetsScanlines_497103(t *testing.T) {
 
 func TestSightMaskDrawsFullyPopulatedScanline_4C5500(t *testing.T) {
 	const backgroundPixel uint16 = 0x7fff
+	const paletteWord = 0x13574e21
+	setWorldPaletteForTest(t, paletteWord, 0, 0)
 	size := image.Pt(80, 1)
 	pix := noximage.NewImage16(image.Rectangle{Max: size})
 	for i := range pix.Pix {
@@ -141,6 +143,8 @@ func TestSightMaskDrawsFullyPopulatedScanline_4C5500(t *testing.T) {
 	render.SetPixBuffer(pix)
 	data := new(noxrender.RenderData)
 	data.SetClipFlag(1)
+	data.SetAlphaEnabled(true)
+	data.SetAlpha(31)
 	render.SetData(data)
 	var previousRenderData *noxrender.RenderData
 	if noxClient != nil && noxClient.r != nil {
@@ -163,16 +167,15 @@ func TestSightMaskDrawsFullyPopulatedScanline_4C5500(t *testing.T) {
 	}
 	c.drawOutsideSightScanlines_4C5500(&noxrender.Viewport{Screen: pix.Rect, Size: size})
 
+	// The original raster writes an initial low word for an unaligned span.
+	wantPixels := [...]uint16{0x4e21, backgroundPixel, 0x4e21, 0x1357, 0x4e21, 0x1357, backgroundPixel, 0x4e21, 0x4e21, 0x1357}
 	for x, pixel := range pix.Row(0) {
-		want := uint16(nox_color_black_2650656)
-		if x%5 == 1 {
-			want = backgroundPixel
-		}
+		want := wantPixels[x%len(wantPixels)]
 		if pixel != want {
 			t.Fatalf("pixel at X=%d got %#04x, want %#04x", x, pixel, want)
 		}
 	}
-	if data.ClipFlag() != 1 {
-		t.Fatal("sight mask did not restore the incoming clip flag")
+	if data.ClipFlag() != 1 || data.Color2Packed() != paletteWord || !data.IsAlphaEnabled() || data.Alpha() != 31 {
+		t.Fatalf("sight mask state = clip %d, color %08x, alpha %t/%d", data.ClipFlag(), data.Color2Packed(), data.IsAlphaEnabled(), data.Alpha())
 	}
 }

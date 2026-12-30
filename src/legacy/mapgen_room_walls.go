@@ -17,7 +17,11 @@ func mapgenPlaceRoomBoundary(room *mapgenRoomGeometry, world *server.Server) {
 		selectMapgenWallDirection_526D50(direction, world)
 		placeMapgenWall_526E60(&point.x, world)
 	}, func(point *mapgenWaypointPoint, count legacyInt32, axis int) {
-		mapgenPlaceWallStrip(point, count, axis, world)
+		if axis == 0 {
+			placeMapgenHorizontalWallStrip_524500(point, count, world)
+		} else {
+			placeMapgenVerticalWallStrip_524550(point, count, world)
+		}
 	})
 }
 
@@ -85,7 +89,11 @@ func mapgenReserveAdjacent(room, neighbor *mapgenRoomRecord, direction legacyInt
 			at := types.Pointf{X: float32(point.x), Y: float32(point.y)}
 			addMapgenOccupiedRect(room, &at, width, height)
 		}, func(point *mapgenWaypointPoint, count legacyInt32, axis int) {
-			mapgenRemoveWallStrip(point, count, axis, world)
+			if axis == 0 {
+				removeMapgenHorizontalWallStrip_525330(point, count, world)
+			} else {
+				removeMapgenVerticalWallStrip_525370(point, count, world)
+			}
 		}, func(point *mapgenWaypointPoint) legacyInt32 {
 			return mapgenWallJunction_5253B0(point, world)
 		})

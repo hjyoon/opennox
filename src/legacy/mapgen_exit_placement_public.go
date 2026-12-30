@@ -35,5 +35,5 @@ func nox_xxx_mapgen_522AD0(roomRef *C.float, definitionToken C.int) *C.float {
 //export sub_527D50
 func sub_527D50(objectToken C.int, destination *C.char) C.int {
 	object := resolveMapgenPointer(uintptr(uint32(objectToken)))
-	return C.int(bool2int(mapgenSetExitDestinationProduction((*server.Object)(object), (*byte)(unsafe.Pointer(destination)), nil)))
+	return C.int(bool2int(setMapgenExitDestination_527D50((*server.Object)(object), (*byte)(unsafe.Pointer(destination)), nil)))
 }

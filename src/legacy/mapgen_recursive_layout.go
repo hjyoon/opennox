@@ -22,7 +22,7 @@ func sub_4D52F0() {
 
 //export sub_4D5350
 func sub_4D5350(room *C.uint8_t, depth, hallDepth, hallSize C.int, avoid *C.uint8_t) C.int {
-	return legacyMapgenLayout.expandRoom((*mapgenRoomRecord)(unsafe.Pointer(room)), depth, hallDepth, hallSize, (*mapgenRoomRecord)(unsafe.Pointer(avoid)))
+	return legacyMapgenLayout.expandRoom_4D5350((*mapgenRoomRecord)(unsafe.Pointer(room)), depth, hallDepth, hallSize, (*mapgenRoomRecord)(unsafe.Pointer(avoid)))
 }
 
 //export sub_4D5D20

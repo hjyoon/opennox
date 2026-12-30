@@ -92,7 +92,7 @@ func testMapgenHallTurnLiveKind(t *testing.T, sample mapgenHallTurnSample) {
 		t.Errorf("original retained all rooms, released room %d", ids[raw])
 	}
 
-	result := legacyMapgenLayout.expandHall(&parent, 0, 0, 3, nil)
+	result := legacyMapgenLayout.expandHall_4D5630(&parent, 0, 0, 3, nil)
 	var listed []int
 	for room := legacyMapgenLayout.rooms.head; room != nil; room = mapgenNextListedRoom(room) {
 		listed = append(listed, ids[unsafe.Pointer(room)])

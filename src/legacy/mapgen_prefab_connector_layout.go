@@ -205,7 +205,15 @@ func (layout *mapgenLayout) connectHorizontalHall_54BB20(first, second uintptr, 
 	return layout.connectRoomsWithHalls(first, second, 2, 3)
 }
 
-// The north and south elbows share the layout from GAME.EXE 0054BD90 and 0054BF20.
+func (layout *mapgenLayout) connectNorthPrefabElbow_54BD90(first, second uintptr, start, end *mapgenPrefabIntPoint5262F0, width int32) legacyInt32 {
+	return layout.connectElbowHall(first, second, start, end, width, false)
+}
+
+func (layout *mapgenLayout) connectSouthPrefabElbow_54BF20(first, second uintptr, start, end *mapgenPrefabIntPoint5262F0, width int32) legacyInt32 {
+	return layout.connectElbowHall(first, second, start, end, width, true)
+}
+
+// The north and south elbows share their turn placement and room links.
 func (layout *mapgenLayout) connectElbowHall(first, second uintptr, start, end *mapgenPrefabIntPoint5262F0, width int32, south bool) legacyInt32 {
 	if south {
 		if end.y <= start.y {
@@ -318,11 +326,11 @@ func (layout *mapgenLayout) connectPrefabToRoom_54B2D0(prefab *mapgenThemePrefab
 	point.x = int32(candidate.grid[0]) + int32(candidate.cellDimensions[0])/2
 	for i := int32(0); i <= limit; i++ {
 		point.y = int32(candidate.grid[1])
-		if layout.connectElbowHall(candidateAddress, prefabRoomToken(), &point, markerPosition, marker.count, false) != 0 {
+		if layout.connectNorthPrefabElbow_54BD90(candidateAddress, prefabRoomToken(), &point, markerPosition, marker.count) != 0 {
 			return 1
 		}
 		point.y += int32(candidate.cellDimensions[1]) - 1
-		if layout.connectElbowHall(candidateAddress, prefabRoomToken(), &point, markerPosition, marker.count, true) != 0 {
+		if layout.connectSouthPrefabElbow_54BF20(candidateAddress, prefabRoomToken(), &point, markerPosition, marker.count) != 0 {
 			return 1
 		}
 		point.x++

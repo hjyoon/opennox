@@ -56,6 +56,10 @@ func mapgenReverseHallDirection(direction legacyInt32) legacyInt32 {
 	return legacyInt32(mapgenOppositeRoomDirection_523960(int(direction)))
 }
 
+func mapgenHallOppositeReturnDirection_5239B0(kind legacyInt32) legacyInt32 {
+	return mapgenReverseHallDirection(mapgenHallTurnBack_523970(kind))
+}
+
 func rollMapgenRange(low, high legacyInt32) legacyInt32 {
 	return legacyInt32(mapgenRandomRange_526AC0(int32(low), int32(high)))
 }

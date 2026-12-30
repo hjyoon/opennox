@@ -10,7 +10,7 @@ import "unsafe"
 //export sub_520CE0
 func sub_520CE0(raw *C.uint8_t, file *C.FILE) *C.char {
 	theme := (*mapgenPrefabTheme)(unsafe.Pointer(raw))
-	return (*C.char)(unsafe.Pointer(legacyMapgenThemeReader(unsafe.Pointer(file)).readPrefabEntry(theme)))
+	return (*C.char)(unsafe.Pointer(legacyMapgenThemeReader(unsafe.Pointer(file)).readPrefabEntry_520CE0(theme)))
 }
 
 //export nox_xxx_genReadPrefab_520BF0

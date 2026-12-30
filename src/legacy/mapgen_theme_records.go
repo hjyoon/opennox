@@ -109,7 +109,7 @@ var (
 func (r *mapgenThemeReader) readAlgorithmValue() []byte {
 	value := make([]byte, 0, 60)
 	put := func(index int, b byte) { value = append(value[:index], b) }
-	if r.readPlain(put) == 0 || r.readDirective() == 0 {
+	if r.readPlain(put) == 0 || r.dispatchMapgenConditionalToken_51E670() == 0 {
 		return nil
 	}
 	return value

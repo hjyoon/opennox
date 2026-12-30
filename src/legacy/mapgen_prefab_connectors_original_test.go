@@ -192,8 +192,10 @@ func testMapgenPrefabConnectorSample(t *testing.T, sample mapgenPrefabConnectorS
 		result = legacyMapgenLayout.connectVerticalHall_54B810(first, second, firstPoint, secondPoint, sample.Width)
 	case "horizontal":
 		result = legacyMapgenLayout.connectHorizontalHall_54BB20(first, second, firstPoint, secondPoint, sample.Width)
-	case "north", "south":
-		result = legacyMapgenLayout.connectElbowHall(first, second, firstPoint, secondPoint, sample.Width, sample.Entry == "south")
+	case "north":
+		result = legacyMapgenLayout.connectNorthPrefabElbow_54BD90(first, second, firstPoint, secondPoint, sample.Width)
+	case "south":
+		result = legacyMapgenLayout.connectSouthPrefabElbow_54BF20(first, second, firstPoint, secondPoint, sample.Width)
 	case "prefab":
 		result = legacyMapgenLayout.connectPrefabToRoom_54B2D0(&prefab, legacyInt32(sample.Prefab.Side), &rooms[1])
 	default:

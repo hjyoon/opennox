@@ -135,18 +135,42 @@ func mapgenPlaceFloorFill(fill *mapgenDecorFill, area mapgenFloorFillArea, kind 
 }
 
 func placeMapgenFloorFill(fill *mapgenDecorFill, area mapgenFloorFillArea, kind uint32, ops mapgenFloorFillOps) int32 {
-	if kind == mapgenFloorIrregular && (area.width < 3 || area.height < 3) {
-		return 0
-	}
-	ops.selectTile((*byte)(unsafe.Pointer(&fill.tile_name[0])))
 	switch kind {
 	case mapgenFloorBeveled:
-		area.drawBeveled(ops.rectangle)
+		return placeMapgenBeveledFloor_5249C0(fill, area, ops)
 	case mapgenFloorIrregular:
-		area.drawIrregular(ops)
+		return placeMapgenIrregularFloor_524B50(fill, area, ops)
 	default:
-		ops.rectangle(area.origin, area.width, area.height)
+		return placeMapgenRectangularFloor_524950(fill, area, ops)
 	}
+}
+
+func placeMapgenRectangularFloor_524950(fill *mapgenDecorFill, area mapgenFloorFillArea, ops mapgenFloorFillOps) int32 {
+	selectMapgenFloorFillTile(fill, ops)
+	ops.rectangle(area.origin, area.width, area.height)
+	return placeMapgenFloorFillEdge(fill, area, ops)
+}
+
+func placeMapgenBeveledFloor_5249C0(fill *mapgenDecorFill, area mapgenFloorFillArea, ops mapgenFloorFillOps) int32 {
+	selectMapgenFloorFillTile(fill, ops)
+	area.drawBeveled(ops.rectangle)
+	return placeMapgenFloorFillEdge(fill, area, ops)
+}
+
+func placeMapgenIrregularFloor_524B50(fill *mapgenDecorFill, area mapgenFloorFillArea, ops mapgenFloorFillOps) int32 {
+	if area.width < 3 || area.height < 3 {
+		return 0
+	}
+	selectMapgenFloorFillTile(fill, ops)
+	area.drawIrregular(ops)
+	return placeMapgenFloorFillEdge(fill, area, ops)
+}
+
+func selectMapgenFloorFillTile(fill *mapgenDecorFill, ops mapgenFloorFillOps) {
+	ops.selectTile((*byte)(unsafe.Pointer(&fill.tile_name[0])))
+}
+
+func placeMapgenFloorFillEdge(fill *mapgenDecorFill, area mapgenFloorFillArea, ops mapgenFloorFillOps) int32 {
 	ops.selectEdge((*byte)(unsafe.Pointer(&fill.object_name[0])))
 	center := area.center()
 	return ops.paintEdge(&center)

@@ -142,7 +142,7 @@ func mapgenPlaceExitProduction(room *mapgenRoomRecord, definition *mapgenExitDef
 	})
 }
 
-func mapgenSetExitDestinationProduction(object *server.Object, destination *byte, world *server.Server) bool {
+func setMapgenExitDestination_527D50(object *server.Object, destination *byte, world *server.Server) bool {
 	return mapgenSetExitDestination(object, destination, func(object *server.Object) bool {
 		return mapgenObjectTypeXferInWorld(object, world) == Get_nox_xxx_XFerExit_4F4B90()
 	})
@@ -157,7 +157,7 @@ func (layout *mapgenLayout) makeExit(theme *mapgenExitTheme, world *server.Serve
 			return mapgenPlaceExitProduction(room, definition, world)
 		},
 		setDestination: func(object *server.Object, destination *byte) bool {
-			return mapgenSetExitDestinationProduction(object, destination, world)
+			return setMapgenExitDestination_527D50(object, destination, world)
 		},
 	})
 }

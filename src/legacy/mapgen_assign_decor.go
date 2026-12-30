@@ -56,7 +56,7 @@ func mapgenConsumeDecorLimit(settings *mapgenDecorSettings, token legacyUint32) 
 	*link = token
 }
 
-func mapgenSelectRoomDecor(room *mapgenRoomRecord, settings *mapgenDecorSettings) legacyUint32 {
+func selectMapgenRoomDecoration_524090(room *mapgenRoomRecord, settings *mapgenDecorSettings) legacyUint32 {
 	if room == nil || settings == nil {
 		return 0
 	}
@@ -100,7 +100,7 @@ func selectMapgenBackdrop(theme *mapgenThemeRecord, room *mapgenRoomRecord) lega
 	if room.bucket == 0 {
 		room.decor = mapgenSelectUnclassifiedBackdrop(room, settings, rollMapgenBackdropWeight)
 	} else {
-		room.decor = mapgenSelectRoomDecor(room, settings)
+		room.decor = selectMapgenRoomDecoration_524090(room, settings)
 	}
 	return legacyInt32(room.decor)
 }
@@ -202,7 +202,7 @@ func (layout *mapgenLayout) assignRoomDecor(theme *mapgenDecorTheme) legacyInt32
 		if mapgenIsHall(uint32(room.kind)) {
 			settings = halls
 		}
-		room.decor = mapgenSelectRoomDecor(room, settings)
+		room.decor = selectMapgenRoomDecoration_524090(room, settings)
 		if room.decor == 0 {
 			return 0
 		}

@@ -153,25 +153,25 @@ func (layout *mapgenLayout) expandStartingRooms_4D52F0() {
 		size := room.cellDimensions
 		switch room.kind {
 		case 1:
-			layout.expandRoom(room, 0, 0, 0, nil)
+			layout.expandRoom_4D5350(room, 0, 0, 0, nil)
 		case 2, 3:
-			layout.expandRoom(room, 0, 0, legacyInt32(size[0]), nil)
+			layout.expandRoom_4D5350(room, 0, 0, legacyInt32(size[0]), nil)
 		case 4, 5:
-			layout.expandRoom(room, 0, 0, legacyInt32(size[1]), nil)
+			layout.expandRoom_4D5350(room, 0, 0, legacyInt32(size[1]), nil)
 		}
 	}
 }
 
-func (layout *mapgenLayout) expandRoom(room *mapgenRoomRecord, depth, hallDepth, hallSize legacyInt32, avoid *mapgenRoomRecord) legacyInt32 {
+func (layout *mapgenLayout) expandRoom_4D5350(room *mapgenRoomRecord, depth, hallDepth, hallSize legacyInt32, avoid *mapgenRoomRecord) legacyInt32 {
 	depth++
 	if int32(depth) >= layout.algorithm().recursionLimit {
 		return 0
 	}
 	setMapgenProgress(0x9b)
 	if room.kind == 1 {
-		return layout.expandOrdinaryRoom(room, depth, hallDepth, hallSize, avoid)
+		return layout.expandOrdinaryRoom_4D53B0(room, depth, hallDepth, hallSize, avoid)
 	}
-	return layout.expandHall(room, depth, hallDepth, hallSize, avoid)
+	return layout.expandHall_4D5630(room, depth, hallDepth, hallSize, avoid)
 }
 
 func chooseMapgenHallExpansion_4D5D20(room *mapgenRoomGeometry, theme *mapgenThemeAlgorithm) legacyInt32 {

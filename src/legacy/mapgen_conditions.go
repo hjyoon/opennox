@@ -14,17 +14,17 @@ func mapgenThemeTokenBuffer() *C.uint8_t {
 
 //export sub_51E720
 func sub_51E720(file *C.FILE) C.int {
-	return C.int(legacyMapgenThemeReader(unsafe.Pointer(file)).skipConditional(false))
+	return C.int(legacyMapgenThemeReader(unsafe.Pointer(file)).skipMapgenConditionalToEnd_51E720())
 }
 
 //export sub_51E780
 func sub_51E780(file *C.FILE) C.int {
-	return C.int(legacyMapgenThemeReader(unsafe.Pointer(file)).skipConditional(true))
+	return C.int(legacyMapgenThemeReader(unsafe.Pointer(file)).skipMapgenConditionalToElseOrEnd_51E780())
 }
 
 //export sub_51E670
 func sub_51E670(file *C.FILE) C.int {
-	return C.int(legacyMapgenThemeReader(unsafe.Pointer(file)).readDirective())
+	return C.int(legacyMapgenThemeReader(unsafe.Pointer(file)).dispatchMapgenConditionalToken_51E670())
 }
 
 //export nox_mapgenReadConditionNative_51E800

@@ -78,6 +78,14 @@ func mapgenWalkWallStrip(point [2]float32, count int32, axis int, visit func([2]
 	}
 }
 
+func placeMapgenHorizontalWallStrip_524500(pos *mapgenWaypointPoint, count legacyInt32, world *server.Server) legacyInt32 {
+	return mapgenPlaceWallStrip(pos, count, 0, world)
+}
+
+func placeMapgenVerticalWallStrip_524550(pos *mapgenWaypointPoint, count legacyInt32, world *server.Server) legacyInt32 {
+	return mapgenPlaceWallStrip(pos, count, 1, world)
+}
+
 func mapgenPlaceWallStrip(pos *mapgenWaypointPoint, count legacyInt32, axis int, world *server.Server) legacyInt32 {
 	point := [2]float32{float32(pos.x), float32(pos.y)}
 	result := selectMapgenWallDirection_526D50(legacyInt32(axis), world)
@@ -89,6 +97,14 @@ func mapgenPlaceWallStrip(pos *mapgenWaypointPoint, count legacyInt32, axis int,
 		result = placeMapgenWall_526E60(&point.x, world)
 	})
 	return result
+}
+
+func removeMapgenHorizontalWallStrip_525330(pos *mapgenWaypointPoint, count legacyInt32, world *server.Server) {
+	mapgenRemoveWallStrip(pos, count, 0, world)
+}
+
+func removeMapgenVerticalWallStrip_525370(pos *mapgenWaypointPoint, count legacyInt32, world *server.Server) {
+	mapgenRemoveWallStrip(pos, count, 1, world)
 }
 
 func mapgenRemoveWallStrip(pos *mapgenWaypointPoint, count legacyInt32, axis int, world *server.Server) {

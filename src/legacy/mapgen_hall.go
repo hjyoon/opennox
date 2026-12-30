@@ -24,7 +24,7 @@ func sub_523970(kind C.int) C.int {
 
 //export sub_5239B0
 func sub_5239B0(kind C.int) C.int {
-	return sub_523960(sub_523970(kind))
+	return mapgenHallOppositeReturnDirection_5239B0(kind)
 }
 
 //export nox_mapgenMakeHallStructNative_523E30

@@ -20,7 +20,7 @@ func sub_524070(theme, room C.int) C.int {
 //export sub_524090
 func sub_524090(room C.int, raw *C.int) C.int {
 	settings := (*mapgenDecorSettings)(unsafe.Pointer(raw))
-	return C.int(mapgenSelectRoomDecor(mapgenRoomByToken(uint32(room)), settings))
+	return C.int(selectMapgenRoomDecoration_524090(mapgenRoomByToken(uint32(room)), settings))
 }
 
 //export nox_xxx_mapGenDecorChkConstaint_5241C0

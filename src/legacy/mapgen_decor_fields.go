@@ -123,7 +123,7 @@ func (r *mapgenThemeReader) readFixedName(name *[60]mapgenDecorChar) legacyInt32
 	if parsed == 0 {
 		return 0
 	}
-	return legacyInt32(r.readDirective())
+	return legacyInt32(r.dispatchMapgenConditionalToken_51E670())
 }
 
 func (r *mapgenThemeReader) readDecorDoor(token legacyInt32) legacyInt32 {

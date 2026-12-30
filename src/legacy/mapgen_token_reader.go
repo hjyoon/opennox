@@ -169,13 +169,13 @@ func (r *mapgenThemeReader) readScratch() int32 {
 }
 
 func (r *mapgenThemeReader) readToken() int32 {
-	return mapGenDirectiveToken51E540(r.readScratch, r.readDirective)
+	return mapGenDirectiveToken51E540(r.readScratch, r.dispatchMapgenConditionalToken_51E670)
 }
 
 func (r *mapgenThemeReader) readTokenInto(dest *byte) int32 {
 	return mapGenDirectiveToken51E540(
 		func() int32 { return r.readPlainInto(dest) },
-		r.readDirective,
+		r.dispatchMapgenConditionalToken_51E670,
 	)
 }
 
@@ -187,6 +187,14 @@ func mapgenUppercaseToken(value string) string {
 		}
 	}
 	return string(buf)
+}
+
+func (r *mapgenThemeReader) skipMapgenConditionalToEnd_51E720() int32 {
+	return r.skipConditional(false)
+}
+
+func (r *mapgenThemeReader) skipMapgenConditionalToElseOrEnd_51E780() int32 {
+	return r.skipConditional(true)
 }
 
 func (r *mapgenThemeReader) skipConditional(stopAtElse bool) int32 {
@@ -209,18 +217,18 @@ func (r *mapgenThemeReader) skipConditional(stopAtElse bool) int32 {
 	return 0
 }
 
-func (r *mapgenThemeReader) readDirective() int32 {
+func (r *mapgenThemeReader) dispatchMapgenConditionalToken_51E670() int32 {
 	switch mapgenUppercaseToken(r.text()) {
 	case "IF":
 		var passed uint32
 		if r.readCondition_51E800(&passed) == 0 {
 			return 0
 		}
-		if passed == 0 && r.skipConditional(true) == 0 {
+		if passed == 0 && r.skipMapgenConditionalToElseOrEnd_51E780() == 0 {
 			return 0
 		}
 	case "ELSE":
-		if r.skipConditional(false) == 0 {
+		if r.skipMapgenConditionalToEnd_51E720() == 0 {
 			return 0
 		}
 	case "ENDIF":

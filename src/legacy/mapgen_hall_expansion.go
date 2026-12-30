@@ -113,7 +113,7 @@ func (layout *mapgenLayout) finishHall(theme *mapgenThemeAlgorithm, hall, parent
 	if fromRoom {
 		avoid = parent
 	}
-	if layout.expandRoom(hall, depth, hallDepth, width, avoid) != 0 {
+	if layout.expandRoom_4D5350(hall, depth, hallDepth, width, avoid) != 0 {
 		return true
 	}
 	layout.removeRoom(hall)
@@ -121,7 +121,7 @@ func (layout *mapgenLayout) finishHall(theme *mapgenThemeAlgorithm, hall, parent
 	return false
 }
 
-func (layout *mapgenLayout) expandOrdinaryRoom(room *mapgenRoomRecord, depth, hallDepth, hallWidth legacyInt32, avoid *mapgenRoomRecord) legacyInt32 {
+func (layout *mapgenLayout) expandOrdinaryRoom_4D53B0(room *mapgenRoomRecord, depth, hallDepth, hallWidth legacyInt32, avoid *mapgenRoomRecord) legacyInt32 {
 	var available [4]bool
 	anyDirection := false
 	for dir := range available {
@@ -181,7 +181,7 @@ func (layout *mapgenLayout) growRoomAtHall_4D5669(theme *mapgenThemeAlgorithm, h
 		// 004D571E reads the kind again after publishing the room.
 		direction := mapgenHallDirection_523920(legacyInt32(hall.kind))
 		mapgenLinkRoomBoth(hall, room, direction)
-		layout.expandRoom(room, depth, 0, 0, room)
+		layout.expandRoom_4D5350(room, depth, 0, 0, room)
 		return true
 	}
 	return false
@@ -200,7 +200,7 @@ func (layout *mapgenLayout) extendHall(theme *mapgenThemeAlgorithm, parent, hall
 	return true
 }
 
-func (layout *mapgenLayout) expandHall(parent *mapgenRoomRecord, depth, hallDepth, width legacyInt32, avoid *mapgenRoomRecord) legacyInt32 {
+func (layout *mapgenLayout) expandHall_4D5630(parent *mapgenRoomRecord, depth, hallDepth, width legacyInt32, avoid *mapgenRoomRecord) legacyInt32 {
 	theme := layout.algorithm()
 	if int32(hallDepth) >= theme.hallLimit {
 		return legacyInt32(bool2int(layout.growRoomAtHall_4D5669(theme, parent, depth)))
@@ -233,9 +233,11 @@ func (layout *mapgenLayout) expandHall(parent *mapgenRoomRecord, depth, hallDept
 		position := mapgenPositionAlongSide(geometry.kind, geometry, &hall.mapgenRoomGeometry, turn.left)
 		setMapgenRoomPosition_521880(&hall.mapgenRoomGeometry, &position)
 		// 004D57F6 and 004D59D2 read it again before linking the hall.
-		back := mapgenHallTurnBack_523970(legacyInt32(geometry.kind))
+		var back legacyInt32
 		if turn.left {
-			back = mapgenReverseHallDirection(back)
+			back = mapgenHallOppositeReturnDirection_5239B0(legacyInt32(geometry.kind))
+		} else {
+			back = mapgenHallTurnBack_523970(legacyInt32(geometry.kind))
 		}
 		connected := layout.extendHall(theme, parent, hall, avoid, back, depth, hallDepth+1, width)
 		if !connected && expansion&turn.required != 0 {

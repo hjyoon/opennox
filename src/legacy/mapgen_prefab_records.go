@@ -70,7 +70,7 @@ func mapgenResolveThemePrefab(token uint32) *mapgenThemePrefabRecord {
 	return (*mapgenThemePrefabRecord)(resolveMapgenPointer(uintptr(token)))
 }
 
-func (r *mapgenThemeReader) readPrefabEntry(theme *mapgenPrefabTheme) *mapgenThemePrefabRecord {
+func (r *mapgenThemeReader) readPrefabEntry_520CE0(theme *mapgenPrefabTheme) *mapgenThemePrefabRecord {
 	if theme == nil || r.file == nil || r.readToken() == 0 {
 		return nil
 	}
@@ -103,7 +103,7 @@ func (r *mapgenThemeReader) readPrefabs(theme *mapgenPrefabTheme) legacyInt32 {
 		case "MUST_OCCUR":
 			required = true
 		case "AREAMAP":
-			current = r.readPrefabEntry(theme)
+			current = r.readPrefabEntry_520CE0(theme)
 			if current == nil {
 				return 0
 			}

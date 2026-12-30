@@ -101,4 +101,4 @@ func nox_xxx_sprite_4C3220(sprite *nox_drawable) C.int {
 }
 
 //export sub_4C3260
-func sub_4C3260() C.int { return C.int(bool2int(hasActiveSummon())) }
+func sub_4C3260() C.int { return C.int(bool2int(hasActiveSummon_4C3260())) }

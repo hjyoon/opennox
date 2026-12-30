@@ -46,7 +46,7 @@ func selectMapgenWallDefinitionInWorld_526CA0(name string, world *server.Server)
 	return 0
 }
 
-func setMapgenWallMergeMode(mode legacyInt32, world *server.Server) legacyInt32 {
+func setMapgenWallMergeMode_526C80(mode legacyInt32, world *server.Server) legacyInt32 {
 	if mode != 0 && mode != 1 {
 		return 0
 	}
@@ -95,11 +95,11 @@ func mapgenRemoveWallStrip(pos *mapgenWaypointPoint, count legacyInt32, axis int
 	point := [2]float32{float32(pos.x), float32(pos.y)}
 	mapgenWalkWallStrip(point, int32(count), axis, func(at [2]float32) {
 		visit := mapgenWaypointPoint{x: mapgenDecorFloat(at[0]), y: mapgenDecorFloat(at[1])}
-		removeMapgenWall(&visit, world)
+		removeMapgenWall_527030(&visit, world)
 	})
 }
 
-func lookupMapgenWall(pos *mapgenWaypointPoint, out *unsafe.Pointer, world *server.Server) legacyInt32 {
+func lookupMapgenWall_526DD0(pos *mapgenWaypointPoint, out *unsafe.Pointer, world *server.Server) legacyInt32 {
 	var fixed mapgenWorldPoint
 	if !mapgenFixWorldCoords_4D3D90((*mapgenWorldPoint)(unsafe.Pointer(pos)), &fixed) || out == nil {
 		return 0
@@ -116,7 +116,7 @@ func lookupMapgenWall(pos *mapgenWaypointPoint, out *unsafe.Pointer, world *serv
 	return 1
 }
 
-func removeMapgenWall(pos *mapgenWaypointPoint, world *server.Server) legacyInt32 {
+func removeMapgenWall_527030(pos *mapgenWaypointPoint, world *server.Server) legacyInt32 {
 	var fixed mapgenWorldPoint
 	if !mapgenFixWorldCoords_4D3D90((*mapgenWorldPoint)(unsafe.Pointer(pos)), &fixed) {
 		return 0
@@ -205,10 +205,10 @@ func placeMapgenWall_526E60(position *mapgenDecorFloat, world *server.Server) le
 	return 1
 }
 
-func mapgenWallJunction(source *mapgenWaypointPoint, world *server.Server) legacyInt32 {
+func mapgenWallJunction_5253B0(source *mapgenWaypointPoint, world *server.Server) legacyInt32 {
 	return mapgenDrawWallJunction(source, func(point *mapgenWaypointPoint) bool {
 		var wall unsafe.Pointer
-		return lookupMapgenWall(point, &wall, world) != 0
+		return lookupMapgenWall_526DD0(point, &wall, world) != 0
 	}, func(point *mapgenWaypointPoint, direction legacyInt32) legacyInt32 {
 		selectMapgenWallDirection_526D50(direction, world)
 		return placeMapgenWall_526E60(&point.x, world)

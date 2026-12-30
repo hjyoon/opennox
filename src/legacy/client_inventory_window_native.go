@@ -64,10 +64,10 @@ func sub_466950(parent *C.nox_window) C.int {
 
 //export sub_466C40
 func sub_466C40(parent *C.nox_window) C.int {
-	return C.int(bool2int(createInventoryPanelButtons(asWindow(parent))))
+	return C.int(bool2int(createInventoryPanelButtons_466C40(asWindow(parent))))
 }
 
 //export sub_466ED0
 func sub_466ED0(parent *C.nox_window) C.int {
-	return C.int(bool2int(createInventoryIdentifyWindow(asWindow(parent))))
+	return C.int(bool2int(createInventoryIdentifyWindow_466ED0(asWindow(parent))))
 }

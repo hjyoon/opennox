@@ -122,7 +122,7 @@ func TestMapgenPrefabStartDrawOrderAgainstGameEXE(t *testing.T) {
 				},
 				func(low, high float32) float64 {
 					record("coordinate", [2]uint32{math.Float32bits(low), math.Float32bits(high)})
-					return mapgenRandomFloat(low, high)
+					return mapgenRandomFloat_526BC0(low, high)
 				})
 			if !slices.Equal(events, sample.Events) {
 				t.Errorf("random calls=%d, want %d", len(events), len(sample.Events))

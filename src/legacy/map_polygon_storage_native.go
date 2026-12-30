@@ -80,7 +80,7 @@ func nox_xxx_polygonGetAngle_421030(index C.int) *C.char {
 
 //export sub_421040
 func sub_421040(polygon unsafe.Pointer) {
-	remapMapPolygonVertices(polygon)
+	remapMapPolygonVertices_421040(polygon)
 }
 
 //export nox_xxx_polygonGetNext_4210A0
@@ -95,7 +95,7 @@ func sub_4210E0(previous unsafe.Pointer) *C.char {
 
 //export sub_421130
 func sub_421130() C.int {
-	return C.int(nextUnusedMapPolygon())
+	return C.int(findUnusedMapPolygonIndex_421130())
 }
 
 //export nox_xxx_polygonGetByIdx_4214A0
@@ -108,5 +108,5 @@ func nox_xxx_polygonGetByIdx_4214A0(index C.int) *C.char {
 
 //export sub_421430
 func sub_421430() unsafe.Pointer {
-	return clearMapPolygonRecords()
+	return clearMapPolygonRecords_421430()
 }

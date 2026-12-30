@@ -21,7 +21,7 @@ func sub_495430() C.int { return C.int(drawDeathFeed()) }
 
 //export sub_495500
 func sub_495500(entry *C.int) C.uintptr_t {
-	return C.uintptr_t(drawDeathFeedEntry((*deathFeedEntry)(unsafe.Pointer(entry))))
+	return C.uintptr_t(drawDeathFeedEntry_495500((*deathFeedEntry)(unsafe.Pointer(entry))))
 }
 
 //export sub_4958F0

@@ -47,7 +47,7 @@ func sub_536D80(args *C.char, data unsafe.Pointer) C.int {
 
 //export sub_536DA0
 func sub_536DA0(args *C.char, data *C.nox_audio_event_collide_data_t) C.int {
-	return C.int(bool2int(parseCollideAudioEvent((*byte)(unsafe.Pointer(args)), (*server.AudioEventCollideData)(unsafe.Pointer(data)))))
+	return C.int(bool2int(readAudioCollisionSound_536DA0((*byte)(unsafe.Pointer(args)), (*server.AudioEventCollideData)(unsafe.Pointer(data)))))
 }
 
 //export nox_xxx_collideSparkExplosionLoad_536DE0
@@ -67,5 +67,5 @@ func nox_xxx_collideManaDrainLoad_536E50(args *C.char, data *C.nox_mana_drain_co
 
 //export sub_536E80
 func sub_536E80(args *C.char, data *C.nox_monster_arrow_collide_data_t) C.int {
-	return C.int(bool2int(parseCollideMonsterArrow((*byte)(unsafe.Pointer(args)), (*server.MonsterArrowCollideData)(unsafe.Pointer(data)))))
+	return C.int(bool2int(readMonsterArrowCollisionDamage_536E80((*byte)(unsafe.Pointer(args)), (*server.MonsterArrowCollideData)(unsafe.Pointer(data)))))
 }

@@ -29,7 +29,7 @@ func NPCDialogWindow_6E6A58() *gui.Window { return npcDialogWindow_6E6A58 }
 func CreateNPCDialogWindow_4799A0() int   { return bool2int(createNPCDialogWindow()) }
 func DestroyNPCDialogWindow_479D10()      { destroyNPCDialogWindow() }
 
-func closeNPCDialogChoice() bool {
+func closeNPCDialogChoice_479950() bool {
 	win := npcDialogWindow_6E6A58
 	if win == nil || win.GetFlags().IsHidden() {
 		return false
@@ -118,7 +118,7 @@ func npcDialogRuntime479B00() gui.NPCDialogRuntime479B00 {
 		ClickSound: func() {
 			Nox_xxx_clientPlaySoundSpecial_452D80(sound.ID(766), 100)
 		},
-		Done: func() { closeNPCDialogChoice() },
+		Done: func() { closeNPCDialogChoice_479950() },
 		Repeat: func() {
 			// Use the same native pointer slot as showNPCDialog_479D30. The
 			// packed PE32 DWORD is neither this slot nor a host-width pointer.

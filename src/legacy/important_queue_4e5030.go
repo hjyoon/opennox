@@ -129,7 +129,7 @@ func (q *ImportantPacketQueue) recoverImportantPacketQueueSpace_4E52B0() int32 {
 	}
 	// The kick can acknowledge and free the same packet selected for eviction.
 	if pool := alloc.AsClass(q.pool); pool.HasActiveObject(unsafe.Pointer(oldest)) {
-		q.removeImportantPacket(oldest)
+		q.removeImportantPacket_4E4FC0(oldest)
 	}
 	return 1
 }
@@ -150,10 +150,10 @@ func (q *ImportantPacketQueue) supersedeImportantPackets_4E5460(recipient int32,
 		next := packet.next
 		if opcode == packet.payload[0] {
 			if recipient == server.ImportantBroadcastRecipient || recipient&server.ImportantExcludeRecipient != 0 {
-				q.removeImportantPacket(packet)
+				q.removeImportantPacket_4E4FC0(packet)
 			} else {
 				mask := uint32(1) << (uint32(recipient) & 31)
-				q.acknowledgeImportantPacket(mask, packet, recipient)
+				q.acknowledgeImportantPacket_4E54D0(mask, packet, recipient)
 			}
 		}
 		packet = next

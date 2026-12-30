@@ -205,7 +205,7 @@ func matchCharacterColorSwatch_4A61E0(win *gui.Window, group int32, rgb *[3]byte
 	return result
 }
 
-func colorSelectionStartOut() int32 {
+func colorSelectionStartOut_4A6890() int32 {
 	colorSelectAnimation.SetState(gui.AnimOut)
 	SetMenuAnimationState_43BE40(2)
 	Nox_xxx_clientPlaySoundSpecial_452D80(923, 100)
@@ -213,7 +213,7 @@ func colorSelectionStartOut() int32 {
 	return 1
 }
 
-func colorSelectionDoneOut() int32 {
+func colorSelectionDoneOut_4A6C90() int32 {
 	done := colorSelectAnimation.AfterSlideOutCallback
 	colorSelectAnimation.Free()
 	colorSelectRoot.Destroy()
@@ -359,7 +359,7 @@ func handleColorSelectionEvent_4A7330(event int, senderWord, packedMousePos uint
 				SetCurrentMapFilename_409D70(firstMap[class])
 			}
 			SetMainMenuLoadingTextHidden_4A24C0(0)
-			colorSelectionStartOut()
+			colorSelectionStartOut_4A6890()
 			colorSelectAnimation.AfterSlideOutCallback = nil
 		}
 	}

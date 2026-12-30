@@ -54,10 +54,10 @@ func init() {
 	}, 0)
 	registerParsedObjectDeath("CreateObjectDie", objectDeathIDs.CreateObject, func(source *server.Object) {
 		createObjectDieCall54E010(source)
-	}, parseObjectDeathText)
+	}, parseObjectDeathText_536B40)
 	registerParsedObjectDeath("SpawnObjectDie", objectDeathIDs.SpawnObject, func(source *server.Object) {
 		spawnObjectDieCall54E070(source)
-	}, parseObjectDeathText)
+	}, parseObjectDeathText_536B40)
 	server.RegisterObjectDeathGo("PolypDie", objectDeathIDs.Polyp, func(source *server.Object) {
 		polypDieCall54CB10(source)
 	}, 0)
@@ -363,7 +363,7 @@ func registerParsedObjectDeath[T any](name string, address unsafe.Pointer, death
 	})
 }
 
-func parseObjectDeathText(text string, data *server.CreateSpawnObjectDeathData54E010) {
+func parseObjectDeathText_536B40(text string, data *server.CreateSpawnObjectDeathData54E010) {
 	name, rest := scanThingWord(text)
 	if name != "" {
 		alloc.StrCopyZero(data.TypeID[:], name)

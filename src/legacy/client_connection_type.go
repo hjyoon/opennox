@@ -41,7 +41,7 @@ func openGameConnectionType_49C820() {
 	if ServerOptionsOpen_459DA0() == 0 {
 		openServerOptionsWindow_457500()
 	}
-	setServerOptionsHidden(true)
+	setServerOptionsHidden_459D80(true)
 	// GAME.EXE 005AF440 uses the same four general.c keys as Server General.
 	for _, key := range serverConnectionLabelKeys_5B15E4 {
 		label := loadLocalizedString(key, serverGeneralStrings)
@@ -94,7 +94,7 @@ func acceptGameConnectionType_49CA97() {
 	if noxflags.HasGame(noxflags.GameModeChat) && Get_nox_server_sanctuaryHelp_54276() != 0 {
 		showClientGameHelp()
 	} else {
-		setServerOptionsHidden(false)
+		setServerOptionsHidden_459D80(false)
 	}
 	reply := list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListGetSelection, 0, 0))
 	selected := int32(gui.EventRespInt(reply))

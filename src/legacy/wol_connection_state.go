@@ -55,7 +55,7 @@ func UpdateServerBrowserConnection_438770() bool {
 			}
 		}
 	case LobbyJoinShowError:
-		showWOLConnectionError()
+		showWOLConnectionError_438BD0()
 		SetClientJoinState_43AF90(LobbyJoinResultShown)
 	case LobbyJoinWaitingForReply:
 		if PlatformTicks() >= lobbyConnectDeadline_69B500 {
@@ -95,7 +95,7 @@ func UpdateServerBrowserConnection_438770() bool {
 	return true
 }
 
-func showWOLConnectionError() int {
+func showWOLConnectionError_438BD0() int {
 	if HasModalDialog_44A4A0() == 0 {
 		OpenModalDialog_449A10(wolWindowStorage.root, "", "", 0, nil, nil)
 	}

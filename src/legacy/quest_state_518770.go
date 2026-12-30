@@ -17,7 +17,7 @@ func nox_xxx_getQuestStage_51A930() C.int {
 
 //export sub_51A940
 func sub_51A940(value C.int) C.int {
-	setQuestThemeMinions(int32(value))
+	setQuestThemeMinions_51A940(int32(value))
 	return value
 }
 

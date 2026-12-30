@@ -18,5 +18,5 @@ func sub_427C80(first, second *C.int4) C.int {
 func sub_427DF0(point *C.int2, segment *C.int, radius C.float) C.int {
 	xy := (*[2]int32)(unsafe.Pointer(point))
 	line := (*[4]int32)(unsafe.Pointer(segment))
-	return C.int(bool2int(projectMapPointOntoSegment(xy, line, float32(radius))))
+	return C.int(bool2int(projectMapPointOntoSegment_427DF0(xy, line, float32(radius))))
 }

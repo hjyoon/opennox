@@ -65,13 +65,13 @@ func (t mapPolygonTable) containsPoint(point *[2]int32, polygon *mapPolygonRecor
 	return inside
 }
 
-func mapPolygonNearPoint(point *[2]int32, polygon *mapPolygonRecord, radius float32) bool {
+func mapPolygonNearPoint_421880(point *[2]int32, polygon *mapPolygonRecord, radius float32) bool {
 	return (mapPolygonTable{}).nearPoint(point, polygon, 0, radius)
 }
 
 func (t mapPolygonTable) nearPoint(point *[2]int32, polygon *mapPolygonRecord, index uint32, radius float32) bool {
 	return t.visitEdges(polygon, index, func(edge *[4]int32) bool {
-		return projectMapPointOntoSegment(point, edge, radius)
+		return projectMapPointOntoSegment_427DF0(point, edge, radius)
 	})
 }
 
@@ -108,7 +108,7 @@ func (t mapPolygonTable) findAt(point *[2]int32, previous uint32, withHandlers b
 	})
 }
 
-func findMapPolygonNearPoint(point *[2]int32, radius float32, previous uint32) *mapPolygonRecord {
+func findMapPolygonNearPoint_421990(point *[2]int32, radius float32, previous uint32) *mapPolygonRecord {
 	return (mapPolygonTable{}).findNear(point, radius, previous)
 }
 

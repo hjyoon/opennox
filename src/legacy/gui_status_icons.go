@@ -68,7 +68,7 @@ func destroyChatStatusIcon_445770() int32 {
 
 func LoadObserverStatusIcon_48C980() int {
 	// GAME.EXE 0048C98A stores the image handle at 006F7C88.
-	win := clientStatusIcon(&observerStatusIcon_6F7C84, "ObserverIcon", -100, drawObserverStatusIcon)
+	win := clientStatusIcon(&observerStatusIcon_6F7C84, "ObserverIcon", -100, drawObserverStatusIcon_48C9F0)
 	return bool2int(win != nil)
 }
 
@@ -91,7 +91,7 @@ func drawChatStatusIcon(win *gui.Window, _ *gui.WindowData) int {
 	return 1
 }
 
-func drawObserverStatusIcon(win *gui.Window, _ *gui.WindowData) int {
+func drawObserverStatusIcon_48C9F0(win *gui.Window, _ *gui.WindowData) int {
 	if win == nil {
 		return 1
 	}

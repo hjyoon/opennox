@@ -213,7 +213,7 @@ func init() {
 		func(source, target *server.Object, collision unsafe.Pointer) {
 			audioEventCollideCall4EAAD0(source, target, collision)
 		},
-		parseCollideAudioEvent,
+		readAudioCollisionSound_536DA0,
 	)
 	server.RegisterObjectCollideGo(
 		"TriggerCollide",
@@ -359,7 +359,7 @@ func init() {
 		func(source, target *server.Object, collision unsafe.Pointer) {
 			monsterArrowCollideCall4EB800(source, target, collision)
 		},
-		parseCollideMonsterArrow,
+		readMonsterArrowCollisionDamage_536E80,
 	)
 	server.RegisterObjectCollideGo(
 		"BearTrapCollide",

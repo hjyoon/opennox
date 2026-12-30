@@ -8,7 +8,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func mapgenNearCoordinate(a, b mapgenDecorFloat) bool {
+func mapgenNearCoordinate_524660(a, b mapgenDecorFloat) bool {
 	const toleranceOffset_583D10 = 0x583D10 - 0x581450
 	difference := subX87Float32Memory(loadX87Float32(float32(a)), float32(b))
 	tolerance := memmap.Float64(0x581450, toleranceOffset_583D10)
@@ -17,7 +17,7 @@ func mapgenNearCoordinate(a, b mapgenDecorFloat) bool {
 	return !(math.Abs(difference) >= tolerance)
 }
 
-func mapgenRoomSideBlocked(room *legacyUint32, direction legacyInt32) bool {
+func mapgenRoomSideBlocked_521AA0(room *legacyUint32, direction legacyInt32) bool {
 	switch *room {
 	case 1:
 		return false
@@ -40,7 +40,7 @@ func mapgenRoomSideBlocked(room *legacyUint32, direction legacyInt32) bool {
 func mapgenVisitRoomNeighbors(room *mapgenRoomRecord, checkBlockedSide bool, visit func(*mapgenRoomRecord, legacyInt32)) {
 	for side := range room.links {
 		direction := legacyInt32(side)
-		if checkBlockedSide && mapgenRoomSideBlocked(&room.kind, direction) {
+		if checkBlockedSide && mapgenRoomSideBlocked_521AA0(&room.kind, direction) {
 			continue
 		}
 		links := &room.links[side]
@@ -64,7 +64,7 @@ func addMapgenRoomPoint_522CA0(room *mapgenRoomRecord, source *mapgenWaypointPoi
 		return 0
 	}
 	for _, old := range room.points[:count] {
-		if mapgenNearCoordinate(old.x, source.x) && mapgenNearCoordinate(old.y, source.y) {
+		if mapgenNearCoordinate_524660(old.x, source.x) && mapgenNearCoordinate_524660(old.y, source.y) {
 			return 1
 		}
 	}
@@ -89,7 +89,7 @@ func mapgenConnectRoomWaypointPair(theme *mapgenThemeAlgorithm, from, to *mapgen
 func mapgenConnectRoomHallWaypoints(theme *mapgenThemeAlgorithm, room *mapgenRoomRecord, world *server.Server) {
 	mapgenVisitRoomNeighbors(room, false, func(neighbor *mapgenRoomRecord, side legacyInt32) {
 		kind := neighbor.kind
-		if !mapgenIsHall(uint32(kind)) || mapgenHallDirection(legacyInt32(kind)) != side {
+		if !mapgenIsHall(uint32(kind)) || mapgenHallDirection_523920(legacyInt32(kind)) != side {
 			return
 		}
 		var from, to mapgenWaypointPoint
@@ -116,7 +116,7 @@ func mapgenConnectHallWaypoints(theme *mapgenThemeAlgorithm, hall *mapgenRoomRec
 }
 
 func (layout *mapgenLayout) connectRoomLines_522D30(theme *mapgenThemeAlgorithm, world *server.Server) {
-	setMapgenWaypointKind(128, world)
+	setMapgenWaypointKind_51D0F0(128, world)
 	for room := layout.rooms.head; room != nil; room = mapgenNextListedRoom(room) {
 		setMapgenProgress(0x9c)
 		if room.kind == 1 {

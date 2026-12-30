@@ -156,7 +156,7 @@ func TestDeathFeedDrawAgainstGAMEEXE(t *testing.T) {
 			render.clearVictim = &entry
 		}
 		data.SetTextColorPacked(initialInk)
-		value := drawDeathFeedEntry(&entry)
+		value := drawDeathFeedEntry_495500(&entry)
 		returnedEntry := value == uintptr(unsafe.Pointer(&entry))
 		if returnedEntry {
 			value = 0

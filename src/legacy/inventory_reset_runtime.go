@@ -60,7 +60,7 @@ func resetClientInventory_467980() int32 {
 	*memmap.PtrUint32(0x5D4594, InventoryExperienceOffset_6D7C24) = 0
 	*memmap.PtrUint32(0x5D4594, inventoryArmorFactorOffset_6D7C28) = 0
 	clientUIWords.localPlayerGold_6D7C2C = 0
-	refreshQuickPotionItems()
+	refreshQuickPotionItems_472310()
 	return resetInventoryPane_467A1F()
 }
 

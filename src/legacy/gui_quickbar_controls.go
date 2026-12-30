@@ -41,14 +41,14 @@ func handleQuickbarBookButton_45F450(event uint32) int32 {
 	return 0
 }
 
-func quickbarNuggetSelected(slot int32, data unsafe.Pointer) int32 {
+func quickbarTargetToggleSelected_45F500(slot int32, data unsafe.Pointer) int32 {
 	if w := quickbarNugget(data, slot); w != nil {
 		return int32((w.DrawData().StateFlags >> 1) & 1)
 	}
 	return 0
 }
 
-func handleQuickbarNugget(win *gui.Window, event uint32) int32 {
+func handleQuickbarTargetToggle_45F520(win *gui.Window, event uint32) int32 {
 	if win == nil {
 		return 0
 	}
@@ -209,7 +209,7 @@ func handleQuickbarTrapActivate_45F7A0(win *gui.Window, event, pos uint32) int32
 	if player == nil {
 		return 1
 	}
-	if player.PlayerClass() == playerlib.Wizard && quickbarTrapNeedsTarget() {
+	if player.PlayerClass() == playerlib.Wizard && quickbarTrapNeedsTarget_45F890() {
 		win.Capture(true)
 		quickbarControlStorage.draggedSlot = win
 		*memmap.PtrUint32(0x5D4594, quickbarSpellTargetingOffset_6D430C) = 1
@@ -219,7 +219,7 @@ func handleQuickbarTrapActivate_45F7A0(win *gui.Window, event, pos uint32) int32
 	return 1
 }
 
-func quickbarTrapNeedsTarget() bool {
+func quickbarTrapNeedsTarget_45F890() bool {
 	row := quickbarTrapSelectedRow()
 	if row == nil {
 		return false
@@ -239,7 +239,7 @@ func handleQuickbarFrameEvent_45F8D0(event int) int32 {
 	return 0
 }
 
-func quickbarDragModeTick() {
+func updateQuickbarDragMode_45F900() {
 	data := mainQuickbarData_5A7968()
 	if data == nil {
 		return
@@ -279,7 +279,7 @@ func handleQuickbarTrapConstruct(win *gui.Window, event uint32) int32 {
 		}
 		if event == 7 {
 			if win != nil && !win.GetFlags().IsHidden() {
-				toggleTrapQuickbar()
+				toggleTrapQuickbar_461060()
 			}
 			return 1
 		}
@@ -297,7 +297,7 @@ func advanceTrapQuickbarSlide_460000(_ *gui.Window, _ *gui.WindowData) int {
 	if delta >= 0 {
 		if delta <= 0 {
 			if uint32(legacyWords.trapQuickbarTargetY_6D4954) > uint32(clientDisplayStorageNative.height) {
-				showQuickbarTrapControls()
+				showQuickbarTrapControls_460070()
 				legacyWords.trapQuickbarTargetY_6D4954 = legacyUint32(clientDisplayStorageNative.height - 74)
 			}
 		} else {
@@ -340,7 +340,7 @@ func copyQuickbarBookTooltip_45F3F0() int32 {
 	return 1
 }
 
-func quickbarNuggetTooltip(win *gui.Window) int32 {
+func updateQuickbarTargetTooltip_45F480(win *gui.Window) int32 {
 	if win == nil {
 		return 0
 	}
@@ -349,14 +349,14 @@ func quickbarNuggetTooltip(win *gui.Window) int32 {
 		return 0
 	}
 	key := "ToolTipCastAtOther"
-	if quickbarNuggetSelected(int32(slot), expandedQuickbarRowData_6D4418(int(row))) != 0 {
+	if quickbarTargetToggleSelected_45F500(int32(slot), expandedQuickbarRowData_6D4418(int(row))) != 0 {
 		key = "ToolTipCastOnMe"
 	}
 	SetCursorTooltipUTF16_4776B0(quickbarLocalizedText(key))
 	return 1
 }
 
-func showQuickbarTrapControls() int32 {
+func showQuickbarTrapControls_460070() int32 {
 	player := LocalClientPlayer_853BB0()
 	if player == nil {
 		return 0
@@ -387,7 +387,7 @@ func showQuickbarTrapControls() int32 {
 
 func addQuickbarTrapControls(show int32) unsafe.Pointer {
 	if show == 0 {
-		showQuickbarTrapControls()
+		showQuickbarTrapControls_460070()
 		return nil
 	}
 	construct := quickbarControlStorage.trapConstruct

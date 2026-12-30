@@ -130,10 +130,10 @@ func activeShopStock(code uint32) *shopStockCell {
 	if clientUIWords.shopActive_6E0914 == 0 {
 		return nil
 	}
-	return lookupShopStock(code)
+	return findShopStockCellByNetCode_4780A0(code)
 }
 
-func lookupShopStock(code uint32) *shopStockCell {
+func findShopStockCellByNetCode_4780A0(code uint32) *shopStockCell {
 	// GAME.EXE searches by row even though the cells are stored by column.
 	for row := range shopRows {
 		for col := range shopCols {
@@ -190,8 +190,8 @@ func CloseShopWindow_479280() {
 	}
 }
 
-func addShopStock(typeID, code, price uint32, durability uint16, modifiers *[4]byte) uint32 {
-	cell := findShopStockSlot(typeID)
+func addShopStock_479300(typeID, code, price uint32, durability uint16, modifiers *[4]byte) uint32 {
+	cell := findCompatibleShopStockCell_4793C0(typeID)
 	if cell == nil {
 		return 0
 	}
@@ -220,7 +220,7 @@ func addShopStock(typeID, code, price uint32, durability uint16, modifiers *[4]b
 	return cell.count
 }
 
-func findShopStockSlot(typeID uint32) *shopStockCell {
+func findCompatibleShopStockCell_4793C0(typeID uint32) *shopStockCell {
 	for row := range shopRows {
 		for col := range shopCols {
 			cell := shopStockAt(row, col)
@@ -230,10 +230,10 @@ func findShopStockSlot(typeID uint32) *shopStockCell {
 			}
 		}
 	}
-	return firstEmptyShopStock()
+	return findEmptyShopStockCell_479430()
 }
 
-func firstEmptyShopStock() *shopStockCell {
+func findEmptyShopStockCell_479430() *shopStockCell {
 	for row := range shopRows {
 		for col := range shopCols {
 			cell := shopStockAt(row, col)
@@ -245,12 +245,12 @@ func firstEmptyShopStock() *shopStockCell {
 	return nil
 }
 
-func removeShopStock(code uint32) uint32 {
-	cell := lookupShopStock(code)
+func removeShopStock_479480(code uint32) uint32 {
+	cell := findShopStockCellByNetCode_4780A0(code)
 	if cell == nil {
 		return 0
 	}
-	removeShopStockCode(cell, code)
+	removeShopStockCode_4794D0(cell, code)
 	cell.count--
 	if cell.count == 0 {
 		GetClient().FreeDrawable_45A4B0(cell.drawable)
@@ -259,7 +259,7 @@ func removeShopStock(code uint32) uint32 {
 	return cell.count
 }
 
-func removeShopStockCode(cell *shopStockCell, code uint32) int32 {
+func removeShopStockCode_4794D0(cell *shopStockCell, code uint32) int32 {
 	for i, stored := range &cell.netCodes {
 		if stored == code {
 			copy(cell.netCodes[i:], cell.netCodes[i+1:])

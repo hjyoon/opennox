@@ -40,7 +40,7 @@ func nox_xxx_clientSetAltWeapon_461550(cell *C.nox_inventory_cell_t) C.int {
 
 //export sub_461970
 func sub_461970(netCode, thingType C.int) *C.nox_inventory_cell_t {
-	cell, _, _ := stackPickedUpInventoryItem(uint32(netCode), uint32(thingType))
+	cell, _, _ := stackPickedUpInventoryItem_461970(uint32(netCode), uint32(thingType))
 	return (*C.nox_inventory_cell_t)(unsafe.Pointer(cell))
 }
 

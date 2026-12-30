@@ -104,11 +104,11 @@ func clientQuestPacket(data []byte) int {
 			drawable.UnionDoor().LockOverlayState = 0
 		}
 	case 17:
-		removeClientBookSpell(int32(word(2)))
+		removeClientBookSpell_45D320(int32(word(2)))
 	case 18:
 		disableClientBookAbility(int32(word(2)))
 	case 19:
-		removeClientBookGuide(int32(word(2)))
+		removeClientBookGuide_45D400(int32(word(2)))
 	case gauntletResetHiddenRankMode:
 		if rankViewVisible_470580() == 0 {
 			openRankViewFromFirstPage_4705B0()

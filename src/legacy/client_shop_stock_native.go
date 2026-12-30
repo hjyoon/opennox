@@ -47,7 +47,7 @@ func sub_478080(code C.uint32_t) *nox_drawable {
 
 //export sub_4780A0
 func sub_4780A0(code C.uint32_t) *shopInventoryCell {
-	return (*shopInventoryCell)(unsafe.Pointer(lookupShopStock(uint32(code))))
+	return (*shopInventoryCell)(unsafe.Pointer(findShopStockCellByNetCode_4780A0(uint32(code))))
 }
 
 //export sub_478F10
@@ -78,25 +78,25 @@ func sub_479280() { CloseShopWindow_479280() }
 
 //export sub_479300
 func sub_479300(typeID, code, price C.uint32_t, durability C.uint16_t, modifiers *C.nox_shop_modifier_id_t) C.uint32_t {
-	return C.uint32_t(addShopStock(uint32(typeID), uint32(code), uint32(price), uint16(durability), (*[4]byte)(unsafe.Pointer(modifiers))))
+	return C.uint32_t(addShopStock_479300(uint32(typeID), uint32(code), uint32(price), uint16(durability), (*[4]byte)(unsafe.Pointer(modifiers))))
 }
 
 //export sub_4793C0
 func sub_4793C0(typeID C.uint32_t) *shopInventoryCell {
-	return (*shopInventoryCell)(unsafe.Pointer(findShopStockSlot(uint32(typeID))))
+	return (*shopInventoryCell)(unsafe.Pointer(findCompatibleShopStockCell_4793C0(uint32(typeID))))
 }
 
 //export sub_479430
 func sub_479430() *shopInventoryCell {
-	return (*shopInventoryCell)(unsafe.Pointer(firstEmptyShopStock()))
+	return (*shopInventoryCell)(unsafe.Pointer(findEmptyShopStockCell_479430()))
 }
 
 //export sub_479480
-func sub_479480(code C.uint32_t) C.uint32_t { return C.uint32_t(removeShopStock(uint32(code))) }
+func sub_479480(code C.uint32_t) C.uint32_t { return C.uint32_t(removeShopStock_479480(uint32(code))) }
 
 //export sub_4794D0
 func sub_4794D0(cell *shopInventoryCell, code C.uint32_t) C.int {
-	return C.int(removeShopStockCode((*shopStockCell)(unsafe.Pointer(cell)), uint32(code)))
+	return C.int(removeShopStockCode_4794D0((*shopStockCell)(unsafe.Pointer(cell)), uint32(code)))
 }
 
 //export sub_4795A0

@@ -1,6 +1,6 @@
 package legacy
 
-func setClientStamina(current, maximum int32) int32 {
+func setClientStamina_470D20(current, maximum int32) int32 {
 	meter := &clientTubeMeters[equippedWeaponTube]
 	meter.current, meter.maximum = uint32(current), uint32(maximum)
 	if current != maximum {
@@ -10,7 +10,7 @@ func setClientStamina(current, maximum int32) int32 {
 	return current
 }
 
-func hideClientCharges() {
+func hideClientCharges_470D70() {
 	for i := weaponChargesTube; i <= weaponChargeLabel; i++ {
 		if win := clientTubeMeters[i].win; win != nil {
 			win.Hide()
@@ -18,7 +18,7 @@ func hideClientCharges() {
 	}
 }
 
-func setClientCharges(current, maximum int32) int32 {
+func setClientCharges_470D90(current, maximum int32) int32 {
 	for i := weaponChargesTube; i <= weaponChargeLabel; i++ {
 		if win := clientTubeMeters[i].win; win != nil {
 			win.Show()

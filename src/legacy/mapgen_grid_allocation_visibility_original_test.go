@@ -227,7 +227,7 @@ func testMapgenGridOriginalAllocation(t *testing.T, sample mapgenGridOriginalAll
 			t.Errorf("grid side=%d coordinates=%v releases=%v, want side %d, %v and no release",
 				len(legacyMapgenLayout.grid.activeView().rows), coordinates, releases, sample.Side, sample.Coordinates)
 		}
-		releaseMapgenGrid()
+		releaseMapgenGrid_520F80()
 	}
 	var wantReleases []int
 	if sample.Table != 0 {

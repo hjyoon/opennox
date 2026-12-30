@@ -87,7 +87,7 @@ func mapgenReserveAdjacent(room, neighbor *mapgenRoomRecord, direction legacyInt
 		}, func(point *mapgenWaypointPoint, count legacyInt32, axis int) {
 			mapgenRemoveWallStrip(point, count, axis, world)
 		}, func(point *mapgenWaypointPoint) legacyInt32 {
-			return mapgenWallJunction(point, world)
+			return mapgenWallJunction_5253B0(point, world)
 		})
 }
 
@@ -162,7 +162,7 @@ func mapgenPlaceRoomDoor(room *mapgenRoomRecord, point *mapgenWaypointPoint, spa
 		placeStrip: func(point *mapgenWaypointPoint, count legacyInt32, axis int) legacyInt32 {
 			return mapgenPlaceWallStrip(point, count, axis, world)
 		},
-		removeWall:   func(point *mapgenWaypointPoint) legacyInt32 { return removeMapgenWall(point, world) },
+		removeWall:   func(point *mapgenWaypointPoint) legacyInt32 { return removeMapgenWall_527030(point, world) },
 		selectObject: func(name string) { selectMapgenObjectTypeByName_527940(name, world) },
 		placeObject: func(point *mapgenWaypointPoint, direction legacyInt32) {
 			mapgenPlaceDoorObject(point, direction, world)

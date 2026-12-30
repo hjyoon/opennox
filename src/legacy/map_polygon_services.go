@@ -69,7 +69,7 @@ func SetMapPolygonVertex_420D40(x, y float32, index, originalIndex uint32) *Nox_
 	return angle
 }
 
-func remapMapPolygonVertices(polygon unsafe.Pointer) {
+func remapMapPolygonVertices_421040(polygon unsafe.Pointer) {
 	data := mapPolygonVertices(polygon)
 	if data == nil {
 		return
@@ -85,7 +85,7 @@ func remapMapPolygonVertices(polygon unsafe.Pointer) {
 	}
 }
 
-func nextUnusedMapPolygon() uint32 {
+func findUnusedMapPolygonIndex_421130() uint32 {
 	limit := worldWordStorage.nextMapPolygonIndex_595BC0
 	for index := uint32(1); index < uint32(limit); index++ {
 		if mapPolygonByIndex(index).Active == 0 {
@@ -114,7 +114,7 @@ func NearestMapPolygonVertex_420E80(x, y, maxDistanceSquared float32) *Nox_polyg
 	return best
 }
 
-func mapPolygonDefaultFields(polygon *mapPolygonRecord) {
+func resetMapPolygonFields_421160(polygon *mapPolygonRecord) {
 	name := memmap.PtrT[[100]byte](0x587000, polygonEditorNameOffset_595BCC)
 	alloc.StrCopy(polygon.Name[:], alloc.GoStringS(name[:]))
 	polygon.Color = *memmap.PtrT[[3]byte](0x587000, polygonEditorColorOffset_595C30)
@@ -122,8 +122,8 @@ func mapPolygonDefaultFields(polygon *mapPolygonRecord) {
 	polygon.Flags, polygon.VisitedPlayers = 0, 0
 }
 
-func newMapPolygon() *mapPolygonRecord {
-	index := nextUnusedMapPolygon()
+func newMapPolygon_421230() *mapPolygonRecord {
+	index := findUnusedMapPolygonIndex_421130()
 	if index >= mapPolygonCapacity {
 		worldWordStorage.nextMapPolygonIndex_595BC0 = uint32(index)
 		return nil
@@ -147,7 +147,7 @@ func initializeMapPolygon(polygon *mapPolygonRecord, index uint32) {
 	polygon.Index = index
 	digits := strconv.AppendUint(polygon.Name[:0], uint64(index), 10)
 	polygon.Name[len(digits)] = 0
-	mapPolygonDefaultFields(polygon)
+	resetMapPolygonFields_421160(polygon)
 	polygon.Active = 1
 }
 

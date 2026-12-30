@@ -155,7 +155,7 @@ func TestMapgenPrefabFinalizationAgainstGameEXE(t *testing.T) {
 				},
 				nextObject: func(object *server.Object) *server.Object {
 					record(event{Call: "next", Object: objectIndex[object]})
-					return nextMapgenStagedObject(object)
+					return nextMapgenStagedObject_5049C0(object)
 				},
 				removeObject: func(object *server.Object) bool {
 					record(event{Call: "remove", Object: objectIndex[object]})

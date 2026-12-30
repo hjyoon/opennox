@@ -43,7 +43,7 @@ func sub_504330(deltaX, deltaY C.int32_t) C.int32_t {
 
 //export sub_5044B0
 func sub_5044B0(index C.int32_t, x, y C.float) *C.nox_map_waypoint_list_node_5044B0 {
-	node := mapStageWaypoint5044B0(int32(index), types.Ptf(float32(x), float32(y)), allocateMapgenWaypoint)
+	node := mapStageWaypoint5044B0(int32(index), types.Ptf(float32(x), float32(y)), allocateMapgenWaypoint_579E70)
 	return (*C.nox_map_waypoint_list_node_5044B0)(unsafe.Pointer(node))
 }
 

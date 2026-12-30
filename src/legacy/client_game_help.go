@@ -77,7 +77,7 @@ func showClientGameHelp() {
 		if ServerOptionsOpen_459DA0() == 0 {
 			openServerOptionsWindow_457500()
 		}
-		setServerOptionsHidden(true)
+		setServerOptionsHidden_459D80(true)
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) || *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 {
 		closeClientGameHelp_49C7A0()
@@ -137,7 +137,7 @@ func closeClientGameHelp_49C7A0() int32 {
 	gameSetupWindows.help = nil
 	GetClient().Cli().GUI.Focus(nil)
 	if noxflags.HasGame(noxflags.GameHost) {
-		return setServerOptionsHidden(false)
+		return setServerOptionsHidden_459D80(false)
 	}
 	return 0
 }

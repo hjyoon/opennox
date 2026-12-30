@@ -20,18 +20,18 @@ func sub_51DE30(x, y, layer *C.uint32_t) C.int {
 
 //export sub_543680
 func sub_543680(position *C.float) C.int {
-	return C.int(paintMapgenFloorEdge((*mapgenWorldPoint)(unsafe.Pointer(position))))
+	return C.int(paintMapgenFloorEdge_543680((*mapgenWorldPoint)(unsafe.Pointer(position))))
 }
 
 //export sub_5437E0
 func sub_5437E0(position *C.int, brush *C.nox_floor_brush_t, step C.int) C.int {
 	point := *(*[2]int32)(unsafe.Pointer(position))
-	return C.int(floodMapgenFloorEdge_5437E0(point, (*mapgenFloorBrush)(unsafe.Pointer(brush)), int32(step), paintMapgenFloodTile))
+	return C.int(floodMapgenFloorEdge_5437E0(point, (*mapgenFloorBrush)(unsafe.Pointer(brush)), int32(step), paintMapgenFloodTile_543BC0))
 }
 
 //export sub_543BC0
 func sub_543BC0(x, y, layer, tile C.int, brush *C.nox_floor_brush_t, edgeVariation C.int) {
-	paintMapgenFloodTile(int32(x), int32(y), int32(layer), int32(tile), (*mapgenFloorBrush)(unsafe.Pointer(brush)), int32(edgeVariation))
+	paintMapgenFloodTile_543BC0(int32(x), int32(y), int32(layer), int32(tile), (*mapgenFloorBrush)(unsafe.Pointer(brush)), int32(edgeVariation))
 }
 
 //export nox_xxx_tileSubtile_544310

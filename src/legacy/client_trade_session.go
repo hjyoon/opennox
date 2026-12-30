@@ -183,7 +183,7 @@ func startClientTrade_4C1320(packet unsafe.Pointer) int32 {
 		return 0
 	}
 	tradeActive_716D98 = 1
-	resetClientTradeContents()
+	resetClientTradeContents_4C1410()
 	copyLegacyWide(memmap.PtrUint16(0x5D4594, tradeRemoteNameTextOffset_716938), (*uint16)(unsafe.Add(packet, 2)))
 	tradeWindow_716D80.SetEnabled(true)
 	showClientTrade_4C12D0()
@@ -195,7 +195,7 @@ func startClientTrade_4C1320(packet unsafe.Pointer) int32 {
 
 // resetClientTradeContents clears the trade display and the current offers.
 // GAME.EXE 004C1410 is at PE32 file offset 0x0C1410.
-func resetClientTradeContents() int32 {
+func resetClientTradeContents_4C1410() int32 {
 	for _, label := range tradeGoldLabels {
 		*memmap.PtrUint16(0x5D4594, label.textOffset) = 0
 	}
@@ -221,7 +221,7 @@ func finishClientTrade_4C1590() int32 {
 	if tradeActive_716D98 == 0 {
 		return 0
 	}
-	resetClientTradeContents()
+	resetClientTradeContents_4C1410()
 	tradeWindow_716D80.Hide()
 	tradeWindow_716D80.SetEnabled(false)
 	tradeActive_716D98 = 0
@@ -232,7 +232,7 @@ func prepareClientTrade_4C1BF0() int32 {
 	result := tradeActive_716D98
 	player := LocalClientPlayer_853BB0()
 	if result != 0 && player != nil {
-		resetClientTradeContents()
+		resetClientTradeContents_4C1410()
 		return setClientTradeNames(player)
 	}
 	return int32(result)

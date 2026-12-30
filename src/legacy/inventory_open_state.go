@@ -59,7 +59,7 @@ func openInventoryTray_467BB0() int32 {
 func ResetInventoryScrollWhenClosed_467CA0() { resetInventoryScrollWhenClosed_467CA0() }
 
 func resetInventoryScrollWhenClosed_467CA0() int32 {
-	if inventoryTrayOpen() {
+	if inventoryTrayOpenOrOpening_467C80() {
 		return 1
 	}
 	legacyWords.inventorySavedGridScrollY_6D7C08 = 0
@@ -71,7 +71,7 @@ func resetInventoryScrollWhenClosed_467CA0() int32 {
 	return int32(gui.EventRespInt(win.DispatchWindowMessage(gui.AsWindowEvent(16394, uintptr(slider.Max), 0))))
 }
 
-func inventoryTrayOpen() bool {
+func inventoryTrayOpenOrOpening_467C80() bool {
 	state := Nox_client_inventoryAnimationState()
 	return state == 1 || state == 2
 }
@@ -83,7 +83,7 @@ func CloseInventoryTray_467C10() int { return bool2int(closeInventoryTray()) }
 func Nox_client_toggleInventory_467C60() { toggleInventoryTray() }
 
 func toggleInventoryTray() int32 {
-	if inventoryTrayOpen() {
+	if inventoryTrayOpenOrOpening_467C80() {
 		return int32(bool2int(closeInventoryTray()))
 	}
 	return openInventoryTray_467BB0()
@@ -93,7 +93,7 @@ func closeInventoryTray() bool {
 	if inventoryOwner.interactionMode_6D4A9C == inventoryShopMode {
 		return true
 	}
-	if !inventoryTrayOpen() {
+	if !inventoryTrayOpenOrOpening_467C80() {
 		return false
 	}
 	*memmap.PtrUint8(0x5D4594, inventoryAnimationStateOffset_6D4AA0) = 3

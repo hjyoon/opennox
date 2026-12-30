@@ -46,7 +46,7 @@ func TryQueueItemPickup(drawable *client.Drawable) bool {
 	}
 	itemTypeIndex := drawable.TypeIDVal
 	if itemTypeIndex == currencyTypes.gold || itemTypeIndex == currencyTypes.questGoldPile ||
-		itemTypeIndex == currencyTypes.questGoldChest || inventoryCapacity(itemTypeIndex, 1) != 0 {
+		itemTypeIndex == currencyTypes.questGoldChest || checkInventoryItemCapacity_467B00(itemTypeIndex, 1) != 0 {
 		queued := sendInventoryItem(netmsg.MSG_TRY_GET, drawable) != 0
 		if queued &&
 			drawable.Class().HasAny(object.ClassWeapon|object.ClassWand) &&

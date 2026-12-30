@@ -127,9 +127,9 @@ func (editor mapgenFloorEditor) selectedEdgeBrush() mapgenFloorBrush {
 	}
 }
 
-func paintMapgenFloorEdge(position *mapgenWorldPoint) int32 {
+func paintMapgenFloorEdge_543680(position *mapgenWorldPoint) int32 {
 	return legacyMapgenFloorEditor(nil).paintEdge(position, func(point [2]int32, brush *mapgenFloorBrush, step int32) int32 {
-		return floodMapgenFloorEdge_5437E0(point, brush, step, paintMapgenFloodTile)
+		return floodMapgenFloorEdge_5437E0(point, brush, step, paintMapgenFloodTile_543BC0)
 	})
 }
 
@@ -214,7 +214,7 @@ func floodMapgenFloorEdge(position [2]int32, brush *mapgenFloorBrush, step int32
 	return int32(bool2int(*worklist.overflow == 0))
 }
 
-func paintMapgenFloodTile(x, y, layer, tile int32, brush *mapgenFloorBrush, edgeVariation int32) {
+func paintMapgenFloodTile_543BC0(x, y, layer, tile int32, brush *mapgenFloorBrush, edgeVariation int32) {
 	legacyMapgenFloorEditor(activeFloorWorld()).paintFloodTile(x, y, layer, tile, brush, edgeVariation)
 }
 

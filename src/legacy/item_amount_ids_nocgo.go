@@ -16,7 +16,7 @@ var itemAmountProc = struct{ pointer, draw, controls unsafe.Pointer }{
 
 func init() {
 	gui.RegisterWindowProcC(itemAmountProc.pointer, func(win *gui.Window, event int, a, _ uintptr) uintptr {
-		return uintptr(uint32(itemAmountPointerEvent(win, int32(event), a)))
+		return uintptr(uint32(itemAmountPointerEvent_4BFDD0(win, int32(event), a)))
 	})
 	gui.RegisterWindowProcC(itemAmountProc.controls, func(win *gui.Window, event int, a, b uintptr) uintptr {
 		if event == 16391 {

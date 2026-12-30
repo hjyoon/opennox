@@ -83,7 +83,7 @@ func ResetMapPolygonsInWorld_421B10(world *server.Server) {
 }
 
 func resetMapPolygonStorage() *mapPolygonVertexRemap {
-	clearMapPolygonRecords()
+	clearMapPolygonRecords_421430()
 	clearMapPolygonVertexTable_421010()
 	result := clearMapPolygonVertexRemaps_420C70()
 	*memmap.PtrUint32(0x5D4594, mapPolygonReleaseDataOffset_663EC0) = 1
@@ -150,7 +150,7 @@ func DeleteDepartingMapObjectsInServer_4E5BF0(services Server, preservationMode 
 	})
 }
 
-func clearMapPolygonRecords() unsafe.Pointer {
+func clearMapPolygonRecords_421430() unsafe.Pointer {
 	var result unsafe.Pointer
 	release := memmap.Uint32(0x5D4594, mapPolygonReleaseDataOffset_663EC0) != 0
 	for index := range mapPolygonCapacity {

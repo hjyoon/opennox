@@ -63,7 +63,7 @@ func TestMapgenPrefabMarkersUseTheirWorldsObjectTypes(t *testing.T) {
 	mapgenFinalizePrefabs526830(theme, first, mapgenPrefabFinalization{
 		selectArchive: func(int32) int32 { return 1 },
 		firstObject:   func() *server.Object { return marker },
-		nextObject:    nextMapgenStagedObject,
+		nextObject:    nextMapgenStagedObject_5049C0,
 		removeObject:  func(object *server.Object) bool { removed = append(removed, object.TypeInd); return true },
 		applyChoices:  func(uintptr) {},
 	})

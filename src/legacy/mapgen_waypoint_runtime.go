@@ -67,7 +67,7 @@ func mapgenWaypointWords(world *server.Server) (kind *byte, autoLink *uint32) {
 	return &state.waypointKind, &state.waypointAutoLink
 }
 
-func setMapgenWaypointKind(kind byte, world *server.Server) {
+func setMapgenWaypointKind_51D0F0(kind byte, world *server.Server) {
 	selected, _ := mapgenWaypointWords(world)
 	*selected = kind
 }

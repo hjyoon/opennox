@@ -22,7 +22,7 @@ func mapgenStagedArchiveReadyInWorld(world *server.Server) bool {
 	return loaded == selected && int32(loaded) != -1 && mapStaging.placementFlag != 1
 }
 
-func firstMapgenStagedObject() *server.Object {
+func firstMapgenStagedObject_504980() *server.Object {
 	return firstMapgenStagedObjectInWorld(nil)
 }
 
@@ -36,7 +36,7 @@ func firstMapgenStagedObjectInWorld(world *server.Server) *server.Object {
 	return nil
 }
 
-func nextMapgenStagedObject(object *server.Object) *server.Object {
+func nextMapgenStagedObject_5049C0(object *server.Object) *server.Object {
 	if object == nil {
 		return nil
 	}

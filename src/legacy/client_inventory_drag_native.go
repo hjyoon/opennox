@@ -12,5 +12,5 @@ func sub_4649B0(drawable *C.nox_drawable, column, row C.int) C.int {
 
 //export sub_464BD0
 func sub_464BD0(win *C.nox_window, event C.int, packed, extra C.uintptr_t) C.int {
-	return C.int(handleInventoryPointer(int(event), uintptr(packed)))
+	return C.int(handleInventoryPointer_464BD0(int(event), uintptr(packed)))
 }

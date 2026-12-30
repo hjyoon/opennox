@@ -150,7 +150,7 @@ func TestMapgenStagedGridRecordsAgainstGameEXE(t *testing.T) {
 					if test.FailAt == 2 {
 						return nil
 					}
-					published = allocateMapgenWaypoint()
+					published = allocateMapgenWaypoint_579E70()
 					if test.Dirty {
 						published.WpNext, published.WpPrev = &oldWaypoint, &oldWaypoint
 					}

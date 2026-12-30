@@ -52,11 +52,11 @@ func usesSharedMapState(world *server.Server) bool {
 	return active != nil && active.S() == world
 }
 
-func mapMetadataQuestIntroName(metadata *MapMetadataRecord) *[mapMetadataQuestNameSize]byte {
+func mapMetadataQuestIntroName_4D6950(metadata *MapMetadataRecord) *[mapMetadataQuestNameSize]byte {
 	return (*[mapMetadataQuestNameSize]byte)(metadata[mapMetadataQuestIntroFieldOffset:])
 }
 
-func mapMetadataQuestGraphicsName(metadata *MapMetadataRecord) *[mapMetadataQuestNameSize]byte {
+func mapMetadataQuestGraphicsName_4D6940(metadata *MapMetadataRecord) *[mapMetadataQuestNameSize]byte {
 	return (*[mapMetadataQuestNameSize]byte)(metadata[mapMetadataQuestGraphicsFieldOffset:])
 }
 
@@ -127,13 +127,13 @@ func ReadWriteMapMetadata_42A6E0(cf *cryptfile.CryptFile, dst *MapMetadataRecord
 		}
 	}
 	if version < 3 {
-		mapMetadataQuestIntroName(&buf)[0] = memmap.Uint8(0x5D4594, mapMetadataIntroFallbackOffset_689594)
-		mapMetadataQuestGraphicsName(&buf)[0] = memmap.Uint8(0x5D4594, mapMetadataGraphicsFallbackOffset_689598)
+		mapMetadataQuestIntroName_4D6950(&buf)[0] = memmap.Uint8(0x5D4594, mapMetadataIntroFallbackOffset_689594)
+		mapMetadataQuestGraphicsName_4D6940(&buf)[0] = memmap.Uint8(0x5D4594, mapMetadataGraphicsFallbackOffset_689598)
 	} else {
-		if _, err := mapMetadataName(cf, mapMetadataQuestIntroName(&buf)[:]); err != nil {
+		if _, err := mapMetadataName(cf, mapMetadataQuestIntroName_4D6950(&buf)[:]); err != nil {
 			return err
 		}
-		graphicsLength, err := mapMetadataName(cf, mapMetadataQuestGraphicsName(&buf)[:])
+		graphicsLength, err := mapMetadataName(cf, mapMetadataQuestGraphicsName_4D6940(&buf)[:])
 		if err != nil {
 			return err
 		}

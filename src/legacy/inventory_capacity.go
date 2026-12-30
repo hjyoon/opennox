@@ -8,7 +8,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func inventoryCapacity(thingType uint32, incoming int32) int32 {
+func checkInventoryItemCapacity_467B00(thingType uint32, incoming int32) int32 {
 	var available int32
 	for row := range inventoryRows - 1 {
 		for column := range inventoryColumns {
@@ -62,7 +62,7 @@ func EnforcePlayerCarryLimit_513B00(owner, item *server.Object) {
 	}
 	s.PlayerCanCarryItem513B00(owner, item, *glyph, server.PlayerCanCarryItemRuntime513B00{
 		InventoryCapacity: func(typeID uint16, amount int32) int32 {
-			return inventoryCapacity(uint32(typeID), amount)
+			return checkInventoryItemCapacity_467B00(uint32(typeID), amount)
 		},
 		PickupCount: func() int32 { return int32(legacyWords.coopPickupCount_81B134) },
 		ItemCost:    s.ShopItemCostNoMerchant50E3D0,

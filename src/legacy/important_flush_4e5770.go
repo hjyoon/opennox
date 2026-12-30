@@ -40,7 +40,7 @@ func (q *ImportantPacketQueue) flushImportantPackets_4E5770(playerIndex uint8, m
 		}
 		if (related != nil && related.KnownPlayerMask&clientMask == 0) ||
 			(packet.removeIfDisconnected != 0 && q.RecipientMask_85B404()&clientMask == 0) {
-			q.acknowledgeImportantPacket(clientMask, packet, int32(playerIndex))
+			q.acknowledgeImportantPacket_4E54D0(clientMask, packet, int32(playerIndex))
 			return
 		}
 
@@ -87,7 +87,7 @@ func (q *ImportantPacketQueue) flushImportantPackets_4E5770(playerIndex uint8, m
 			packet.retryDelay[playerIndex] = uint8((q.tickRate() * interval) / updateRate)
 			packet.lastSendFrame[playerIndex] = q.frame()
 			if q.isReplayRead() {
-				q.acknowledgeImportantPacket(clientMask, packet, int32(playerIndex))
+				q.acknowledgeImportantPacket_4E54D0(clientMask, packet, int32(playerIndex))
 			}
 		}
 	}

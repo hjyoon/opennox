@@ -37,12 +37,12 @@ func TestMapgenAreaRecordNamesAndAttachmentFlags(t *testing.T) {
 		t.Fatalf("area reader returned word %#x, want processed count %d", got, len(names))
 	}
 	for i, flags := range []mapgenAttachmentFlags{11, 0, 'P'} {
-		record := mapgenAreaRecordAt(int32(i))
+		record := mapgenAreaRecordAt_526AA0(int32(i))
 		if record == nil || record.attachmentFlags() != flags || mapgenFindAreaRecord(names[i]) != int32(i) {
 			t.Fatalf("area record %d did not preserve its name and marker flags %#x", i, flags)
 		}
 	}
-	if mapgenFindAreaRecord(strings.ToLower(names[0])) != -1 || mapgenAreaRecordAt(-1) != nil {
+	if mapgenFindAreaRecord(strings.ToLower(names[0])) != -1 || mapgenAreaRecordAt_526AA0(-1) != nil {
 		t.Fatal("area record accepted a mismatched name or negative index")
 	}
 }

@@ -188,7 +188,7 @@ func mapgenShufflePrefabStarts(order *[5]uint32, liveCount *legacyUint32, random
 }
 
 func (layout *mapgenLayout) preparePrefabStarts(theme *mapgenPrefabTheme) {
-	layout.preparePrefabStarts_525DF0(theme, mapgenRandomRange_526AC0, mapgenRandomFloat)
+	layout.preparePrefabStarts_525DF0(theme, mapgenRandomRange_526AC0, mapgenRandomFloat_526BC0)
 }
 
 func (layout *mapgenLayout) preparePrefabStarts_525DF0(theme *mapgenPrefabTheme, rangeDraw func(int32, int32) int32, coordDraw func(float32, float32) float64) {
@@ -273,7 +273,7 @@ func (layout *mapgenLayout) makePrefabRoom_526100(theme *mapgenThemeAlgorithm, p
 	blocker := layout.findRoomAt_521200(geometry)
 	canPlace := blocker == nil || layout.shiftPrefabRoom(geometry, &blocker.mapgenRoomGeometry)
 	if !mapgenRoomWithinTheme(geometry, theme.radius) || !canPlace {
-		mapgenReleaseListedRoom(room)
+		freeMapgenRoomRecord_521A10(room)
 		prefab.room = 0
 		return 0
 	}

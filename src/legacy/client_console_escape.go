@@ -27,7 +27,7 @@ func Nox_xxx_consoleEsc_49B7A0() {
 		setShopMode_4795A0(ShopModeGreeting)
 		return
 	}
-	if tryClientShopClose() != 0 || closeNPCDialogChoice() {
+	if tryClientShopClose_478040() != 0 || closeNPCDialogChoice_479950() {
 		return
 	}
 

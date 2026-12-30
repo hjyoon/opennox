@@ -9,14 +9,14 @@ func findDraggedInventoryItem(code uint32) *client.Drawable {
 	return nil
 }
 
-func findClientInventoryDrawable(code uint32) *client.Drawable {
+func findClientInventoryDrawable_4676D0(code uint32) *client.Drawable {
 	if cell, _ := findInventoryCode(code); cell != nil {
 		return cell.drawable
 	}
 	return findDraggedInventoryItem(code)
 }
 
-func countClientInventoryItems(code uint32) int32 {
+func countItemsInInventoryCodeStack_467700(code uint32) int32 {
 	if cell, _ := findInventoryCode(code); cell != nil {
 		return int32(cell.count)
 	}

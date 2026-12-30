@@ -45,7 +45,7 @@ func questParameterStore(value float64) float32 {
 	return float32(value)
 }
 
-func storeQuestDifficulty(value float32) int32 {
+func storeQuestDifficulty_4E3CB0(value float32) int32 {
 	bits := math.Float32bits(value)
 	*memmap.PtrUint32(questParametersBase, questDifficulty) = bits
 	return int32(bits)
@@ -66,7 +66,7 @@ func questDifficultyNative4E3D50() int32 {
 	}
 	players := int32(GetServer().S().QuestPlayerCount4E3CE0())
 	stage := uint32(questStageNative4E3CC0())
-	return storeQuestDifficulty(server.QuestDifficulty4E3D50(stage, players, *delta))
+	return storeQuestDifficulty_4E3CB0(server.QuestDifficulty4E3D50(stage, players, *delta))
 }
 
 func setQuestScale(offset uintptr, value float32, key string) {
@@ -78,9 +78,13 @@ func setQuestScale(offset uintptr, value float32, key string) {
 	*memmap.PtrFloat32(questParametersBase, offset) = value
 }
 
-func setQuestDamageScale(value float32) { setQuestScale(questDamageScale, value, "PlayerDamageCap") }
+func setQuestDamageScale_4E4080(value float32) {
+	setQuestScale(questDamageScale, value, "PlayerDamageCap")
+}
 
-func setQuestHealthScale(value float32) { setQuestScale(questHealthScale, value, "SystemHealthCap") }
+func setQuestHealthScale_4E40C0(value float32) {
+	setQuestScale(questHealthScale, value, "SystemHealthCap")
+}
 
 func Nox_game_getQuestStage_4E3CC0() int {
 	return int(questStageNative4E3CC0())

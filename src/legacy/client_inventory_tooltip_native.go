@@ -51,5 +51,5 @@ func nox_xxx_inventoryNameSignInit_4671E0() C.int {
 
 //export sub_467750
 func sub_467750(code C.int, rejected C.char) C.int {
-	return C.int(reportInventoryAlternate(uint32(code), byte(rejected)))
+	return C.int(syncAlternateWeaponSelection_467750(uint32(code), byte(rejected)))
 }

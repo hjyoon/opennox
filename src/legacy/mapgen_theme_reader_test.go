@@ -37,8 +37,8 @@ func TestMapgenThemeReadWhileAnotherThemeIsAllocating(t *testing.T) {
 	}
 
 	var first, second mapgenThemeRecord
-	t.Cleanup(func() { mapgenFreeTheme(&first) })
-	t.Cleanup(func() { mapgenFreeTheme(&second) })
+	t.Cleanup(func() { mapgenFreeTheme_520D50(&first) })
+	t.Cleanup(func() { mapgenFreeTheme_520D50(&second) })
 	allocate := game4SupportAllocationService
 	defer func() { game4SupportAllocationService = allocate }()
 	game4SupportAllocationService = func(count, size uintptr) unsafe.Pointer {
@@ -133,7 +133,7 @@ DECOR HALL HallBase END
 		{second, 19, [3]uint32{65, 43, 21}},
 	} {
 		var theme mapgenThemeRecord
-		t.Cleanup(func() { mapgenFreeTheme(&theme) })
+		t.Cleanup(func() { mapgenFreeTheme_520D50(&theme) })
 		if mapgenReadTheme(&theme, "reader-world-test", tc.world) == 0 {
 			t.Fatal("could not load the world theme")
 		}
@@ -188,7 +188,7 @@ func TestMapgenWorldThemeDoesNotRetainFileHandles(t *testing.T) {
 				writeMapgenThemeFile(t, filepath.Join("mapgen", test.name+".thm"), test.content)
 			}
 			var theme mapgenThemeRecord
-			t.Cleanup(func() { mapgenFreeTheme(&theme) })
+			t.Cleanup(func() { mapgenFreeTheme_520D50(&theme) })
 			files.RLock()
 			before := len(files.byHandle)
 			files.RUnlock()

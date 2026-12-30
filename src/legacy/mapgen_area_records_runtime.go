@@ -42,7 +42,7 @@ func mapgenAreaRecords() *mapgenDecorAreaRecord {
 	return (*mapgenDecorAreaRecord)(resolveMapgenPointer(uintptr(mapArchive.objectRecordHead)))
 }
 
-func mapgenAreaRecordAt(index int32) *mapgenDecorAreaRecord {
+func mapgenAreaRecordAt_526AA0(index int32) *mapgenDecorAreaRecord {
 	records := mapgenAreaRecords()
 	if records == nil || index < 0 || index > int32(mapArchive.objectRecordCursor) {
 		return nil
@@ -66,7 +66,7 @@ func mapgenFindAreaRecord(name string) int32 {
 
 func mapgenAreaRecordAtInWorld(index int32, world *server.Server) *mapgenDecorAreaRecord {
 	if world == nil {
-		return mapgenAreaRecordAt(index)
+		return mapgenAreaRecordAt_526AA0(index)
 	}
 	records := world.MapgenWorkspace.DecorRecords
 	if index < 0 || int(index) >= len(records) {
@@ -105,8 +105,8 @@ func mapgenAreaAttachmentFlags(name string) mapgenAttachmentFlags {
 	return flags
 }
 
-func allocateMapgenAreaRecords() uintptr {
-	freeMapgenAreaRecords()
+func allocateMapgenAreaRecords_526950() uintptr {
+	freeMapgenAreaRecords_526A90()
 	count := int32(mapArchive.archiveRecordCount)
 	if count < 0 {
 		mapArchive.objectRecordCursor = 0
@@ -153,7 +153,7 @@ func writeMapgenDecorAreaRecord(record *mapgenDecorAreaRecord, name string) bool
 
 func allocateMapgenAreaRecordsInWorld(world *server.Server) {
 	if world == nil {
-		allocateMapgenAreaRecords()
+		allocateMapgenAreaRecords_526950()
 		return
 	}
 	workspace := &world.MapgenWorkspace
@@ -172,7 +172,7 @@ func mapgenReleaseProcessRecords(slot *uint32, release func(uint32)) {
 	*slot = 0
 }
 
-func freeMapgenAreaRecords() {
+func freeMapgenAreaRecords_526A90() {
 	slot := &mapArchive.objectRecordHead
 	mapgenReleaseProcessRecords(slot, func(token uint32) {
 		mapgenReleaseDecorRecord(resolveMapgenPointer(uintptr(token)))
@@ -181,7 +181,7 @@ func freeMapgenAreaRecords() {
 
 func freeMapgenAreaRecordsInWorld(world *server.Server) {
 	if world == nil {
-		freeMapgenAreaRecords()
+		freeMapgenAreaRecords_526A90()
 		return
 	}
 	world.MapgenWorkspace.DecorRecords = nil

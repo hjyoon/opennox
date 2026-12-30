@@ -118,7 +118,7 @@ func mapgenPlaceFloorFill(fill *mapgenDecorFill, area mapgenFloorFillArea, kind 
 	editor := mapgenRoomFloorEditor(world)
 	paintEdge := editor.paintWorldEdge
 	if world == nil {
-		paintEdge = paintMapgenFloorEdge
+		paintEdge = paintMapgenFloorEdge_543680
 	}
 	return placeMapgenFloorFill(fill, area, kind, mapgenFloorFillOps{
 		selectTile: editor.selectTileByName_51D4D0,

@@ -27,12 +27,12 @@ func nox_xxx_quickbarButtonBook_45F3F0() C.int {
 
 //export sub_45F480
 func sub_45F480(win *C.nox_window, unusedDraw *C.nox_window_data, unusedEvent C.int) C.int {
-	return C.int(quickbarNuggetTooltip(asWindow(win)))
+	return C.int(updateQuickbarTargetTooltip_45F480(asWindow(win)))
 }
 
 //export sub_460070
 func sub_460070() C.int {
-	return C.int(showQuickbarTrapControls())
+	return C.int(showQuickbarTrapControls_460070())
 }
 
 //export nox_xxx_quickbarAddTrap_460EC0

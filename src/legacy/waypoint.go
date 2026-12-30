@@ -64,7 +64,7 @@ func sub_579C80(waypointIndex uint32) *nox_waypoint_t {
 
 //export sub_579E70
 func sub_579E70() *nox_waypoint_t {
-	return asWaypointC(allocateMapgenWaypoint())
+	return asWaypointC(allocateMapgenWaypoint_579E70())
 }
 
 //export nox_xxx_waypointNew_5798F0

@@ -72,7 +72,7 @@ func placeMapgenPrefabs(theme *mapgenThemeRecord, world *server.Server) bool {
 	return mapgenFinalizePrefabs526830(&theme.mapgenPrefabTheme, world, mapgenPrefabFinalization{
 		selectArchive: func(index int32) int32 { return selectMapgenArchiveRecordInWorld_502D70(index, world) },
 		firstObject:   func() *server.Object { return firstMapgenStagedObjectInWorld(world) },
-		nextObject:    nextMapgenStagedObject,
+		nextObject:    nextMapgenStagedObject_5049C0,
 		removeObject:  func(object *server.Object) bool { return removeMapgenStagedObjectInWorld(object, world) },
 		applyChoices:  func(ref uintptr) { applyMapgenPrefabChoices(theme, ref, world) },
 		place:         func(x, y float32) bool { return placeMapgenArea_503B30(x, y, world) },

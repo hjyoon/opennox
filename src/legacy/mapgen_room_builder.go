@@ -31,7 +31,7 @@ func (layout *mapgenLayout) generateBackdrop(theme *mapgenThemeRecord, world *se
 		populate: func(theme *mapgenThemeRecord, room *mapgenRoomRecord) {
 			populateMapgenRoomDecor(theme, room, world)
 		},
-		release: mapgenReleaseListedRoom,
+		release: freeMapgenRoomRecord_521A10,
 	})
 }
 

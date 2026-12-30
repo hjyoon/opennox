@@ -41,7 +41,7 @@ func ReadWriteMapWaypointsInWorld_506260(cf *cryptfile.CryptFile, region *ntype.
 // 0050657B checks map generation after reading and positioning each record.
 func allocateMapSectionWaypoint_50657B(index uint32, pos types.Pointf, world *server.Server) *server.Waypoint {
 	if noxflags.HasGame(noxflags.GameMapGeneration) {
-		node := mapStageWaypointInWorld_5044B0(int32(index), pos, allocateMapgenWaypoint, world)
+		node := mapStageWaypointInWorld_5044B0(int32(index), pos, allocateMapgenWaypoint_579E70, world)
 		if node == nil {
 			return nil
 		}

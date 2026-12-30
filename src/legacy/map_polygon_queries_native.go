@@ -33,12 +33,12 @@ func nox_xxx_polygonGetIdxA_421790(point *C.int2, previous C.int) C.int {
 
 //export sub_421880
 func sub_421880(point *C.int2, polygon unsafe.Pointer, radius C.float) C.int {
-	return C.int(bool2int(mapPolygonNearPoint((*[2]int32)(unsafe.Pointer(point)), (*mapPolygonRecord)(polygon), float32(radius))))
+	return C.int(bool2int(mapPolygonNearPoint_421880((*[2]int32)(unsafe.Pointer(point)), (*mapPolygonRecord)(polygon), float32(radius))))
 }
 
 //export sub_421990
 func sub_421990(point *C.int2, radius C.float, previous C.int) *C.int {
-	polygon := findMapPolygonNearPoint((*[2]int32)(unsafe.Pointer(point)), float32(radius), uint32(previous))
+	polygon := findMapPolygonNearPoint_421990((*[2]int32)(unsafe.Pointer(point)), float32(radius), uint32(previous))
 	return (*C.int)(unsafe.Pointer(polygon))
 }
 

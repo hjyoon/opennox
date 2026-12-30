@@ -94,11 +94,11 @@ func TestMapgenForeachAgainstGameEXE(t *testing.T) {
 			mapGenApplyForeach521C60(
 				func() *server.Object {
 					events = append(events, event{Call: "first"})
-					return firstMapgenStagedObject()
+					return firstMapgenStagedObject_504980()
 				},
 				func(object *server.Object) *server.Object {
 					events = append(events, event{Call: "next", Object: objectIndex[object]})
-					return nextMapgenStagedObject(object)
+					return nextMapgenStagedObject_5049C0(object)
 				},
 				func(ref uintptr) *mapGenForeachRecord {
 					events = append(events, event{Call: "rule", Rule: uint32(ref)})

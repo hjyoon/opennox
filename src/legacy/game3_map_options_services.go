@@ -78,7 +78,7 @@ func sub_4AD040(typeIndex C.int) C.int {
 
 //export sub_4AD570
 func sub_4AD570(win *C.nox_window, draw *C.nox_window_data) C.int {
-	return C.int(drawServerGeneral(asWindow(win), asWindowData(draw)))
+	return C.int(drawServerGeneral_4AD570(asWindow(win), asWindowData(draw)))
 }
 
 //export nox_xxx_windowServerOptionsGeneralProc_4AD5D0

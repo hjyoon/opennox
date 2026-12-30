@@ -31,7 +31,7 @@ func InventoryPassThroughContains(point *ntype.Point32) bool {
 		inventoryPointInRect(point, 0x587000, inventoryPassThroughLowerOffset_5A84D0)
 }
 
-func handleInventoryPointer(event int, packed uintptr) int32 {
+func handleInventoryPointer_464BD0(event int, packed uintptr) int32 {
 	screen := ntype.Point32{X: int32(uint16(packed)), Y: int32(packed >> 16)}
 	local := inventoryLocalPoint(screen)
 	if BookRewardActive_45D9B0() != 0 || Nox_client_inventoryAnimationState() != 2 {
@@ -52,7 +52,7 @@ func handleInventoryPointer(event int, packed uintptr) int32 {
 			if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode {
 				closeInventoryIdentify_462740()
 			} else {
-				openInventoryIdentify()
+				openInventoryIdentify_465CA0()
 			}
 			return 1
 		}
@@ -124,7 +124,7 @@ func clientInventoryPress(local *ntype.Point32) int32 {
 		if clientUIWords.shopMode_6E0918 == ShopModeSell {
 			requestInventoryShopSell(local)
 		} else {
-			beginInventoryPointerDrag(local)
+			beginInventoryPointerDrag_4658A0(local)
 		}
 		if dragged := clientInventoryDragged; dragged != nil {
 			GetClient().Cli().SetDraggedItem_477690(dragged)
@@ -267,7 +267,7 @@ func clientInventoryDropOutside(dragged *client.Drawable, screen *ntype.Point32,
 		if dragged.ObjClass&0x13001000 != 0 {
 			attrs = (*itemAmountAttributes)(unsafe.Pointer(inventoryDrawableItemData(dragged)))
 		}
-		itemAmountSetPrice(0, 0)
+		itemAmountSetPrice_4C05F0(0, 0)
 		openItemAmount(inventoryLocalizedString("DropLabel"), screen.X, screen.Y,
 			dragged.NetCode32, dragged.TypeIDVal, attrs, uint32(count)+1, 0, inventoryDropAction, itemAmountAction{})
 	} else if tradeActive_716D98 == 0 {
@@ -277,7 +277,7 @@ func clientInventoryDropOutside(dragged *client.Drawable, screen *ntype.Point32,
 		placeInventoryDrawable_4649B0(dragged, column, row)
 	}
 }
-func handleInventoryAlternatePointer(event int, packed uintptr) int32 {
+func handleInventoryAlternatePointer_464770(event int, packed uintptr) int32 {
 	if inventoryOwner.interactionMode_6D4A9C == inventoryShopMode {
 		return 1
 	}
@@ -453,7 +453,7 @@ func requestInventoryShopSell(point *ntype.Point32) int32 {
 	return int32(sendShopItemPacket(28, uint16(code)))
 }
 
-func beginInventoryPointerDrag(point *ntype.Point32) {
+func beginInventoryPointerDrag_4658A0(point *ntype.Point32) {
 	if Nox_client_inventoryAnimationState() != 2 {
 		return
 	}
@@ -525,7 +525,7 @@ func keyEquipInventoryItem(column, row int32) bool {
 	return placeInventoryDrawable_4649B0(dragged, column, row)
 }
 
-func openInventoryIdentify() int32 {
+func openInventoryIdentify_465CA0() int32 {
 	inventoryWindowOwner.identify.Show()
 	inventoryOwner.interactionMode_6D4A9C = inventoryIdentifyMode
 	GetClient().Nox_client_setCursorType(6)
@@ -535,9 +535,9 @@ func openInventoryIdentify() int32 {
 	return 0
 }
 
-var inventoryDropAction = itemAmountAction{run: acceptInventoryDrop}
+var inventoryDropAction = itemAmountAction{run: acceptInventoryDrop_465CD0}
 
-func acceptInventoryDrop(position *ntype.Point32, code, _, amount, _ uint32) {
+func acceptInventoryDrop_465CD0(position *ntype.Point32, code, _, amount, _ uint32) {
 	if amount == 0 {
 		return
 	}

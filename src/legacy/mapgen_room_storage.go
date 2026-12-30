@@ -100,7 +100,7 @@ func (list *mapgenRoomList) remove(room *mapgenRoomRecord) {
 func (list *mapgenRoomList) releaseAll() {
 	for room := list.head; room != nil; {
 		next := mapgenNextListedRoom(room)
-		mapgenReleaseListedRoom(room)
+		freeMapgenRoomRecord_521A10(room)
 		room = next
 	}
 	*list = mapgenRoomList{}
@@ -118,7 +118,7 @@ func mapgenReleaseRoomRectangles(head *uint32, resolve func(uint32) *mapGenOccup
 	*head = 0
 }
 
-func mapgenReleaseListedRoom(room *mapgenRoomRecord) {
+func freeMapgenRoomRecord_521A10(room *mapgenRoomRecord) {
 	raw := unsafe.Pointer(room)
 	mapgenReleaseRoomRectangles(&room.occupiedRects, mapGenResolveOccupiedRect, mapGenReleaseOccupiedRect)
 	forgetMapgenPointer(raw)

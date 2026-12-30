@@ -24,14 +24,14 @@ func registerParsedObjectUpdate[T any](name string, address unsafe.Pointer, upda
 	server.RegisterObjectUpdateParse(name, objectUpdateParser(parse))
 }
 
-func parseUpdateSkull(args *byte, data *server.SkullUpdateData) {
+func parseSkullUpdateData_5364E0(args *byte, data *server.SkullUpdateData) {
 	if name, _ := scanThingWord(alloc.GoString(args)); name != "" {
 		alloc.StrCopyZero(data.ProjectileName[:], name)
 	}
 	data.ProjectileType = 0
 }
 
-func parseUpdatePush(args *byte, data *server.PushUpdateData53B030) {
+func parsePushUpdateData_536550(args *byte, data *server.PushUpdateData53B030) {
 	if radius, rest, ok := legacycrt.ScanFloat32(alloc.GoString(args)); ok {
 		data.Radius = radius
 		if force, _, ok := legacycrt.ScanFloat32(rest); ok {
@@ -42,10 +42,10 @@ func parseUpdatePush(args *byte, data *server.PushUpdateData53B030) {
 }
 
 func parseLoopAndDamageUpdateRecord(args *byte, record *server.LoopAndDamageUpdateData53B300) {
-	parseUpdateLoopDamage(args, &record.Arguments)
+	parseLoopAndDamageUpdateData_536580(args, &record.Arguments)
 }
 
-func parseUpdateLoopDamage(args *byte, data *[3]int32) {
+func parseLoopAndDamageUpdateData_536580(args *byte, data *[3]int32) {
 	text := alloc.GoString(args)
 	for i := range data {
 		value, rest, ok := legacycrt.ScanDecimalInt32(text)
@@ -56,7 +56,7 @@ func parseUpdateLoopDamage(args *byte, data *[3]int32) {
 	}
 }
 
-func parseUpdateTrigger(args *byte, data *server.TriggerUpdateData) {
+func parseTriggerAndToggleUpdateData_5365B0(args *byte, data *server.TriggerUpdateData) {
 	tokens := legacyByteTokens{next: args}
 	if name := tokens.take(" "); name != nil {
 		data.SoundActivate = uint32(sound.ByLegacyName_40AF50(alloc.GoString(name)))
@@ -66,7 +66,7 @@ func parseUpdateTrigger(args *byte, data *server.TriggerUpdateData) {
 	}
 }
 
-func parseUpdateLifetime(args *byte, data *int32) {
+func parseLifetimeUpdateData_536600(args *byte, data *int32) {
 	if value, _, ok := legacycrt.ScanDecimalInt32(alloc.GoString(args)); ok {
 		*data = value
 	}

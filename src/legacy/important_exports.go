@@ -81,7 +81,7 @@ func sub_4E5450(recipient C.int, payload C.nox_important_payload_t, size C.int, 
 
 //export sub_4E54D0
 func sub_4E54D0(mask C.uint32_t, packet *C.nox_important_packet_t, index C.int) {
-	acknowledgeImportantPacket(uint32(mask), (*importantPacket)(unsafe.Pointer(packet)), int32(index))
+	acknowledgeImportantPacket_4E54D0(uint32(mask), (*importantPacket)(unsafe.Pointer(packet)), int32(index))
 }
 
 //export nox_net_importantACK_4E55A0
@@ -128,7 +128,7 @@ func sub_4E4F80() C.int { return C.int(purgeImportantObjectPackets_4E4F80()) }
 
 //export sub_4E4FC0
 func sub_4E4FC0(packet *C.nox_important_packet_t) {
-	removeImportantPacket((*importantPacket)(unsafe.Pointer(packet)))
+	removeImportantPacket_4E4FC0((*importantPacket)(unsafe.Pointer(packet)))
 }
 
 //export nox_xxx_netImportant_4E5770

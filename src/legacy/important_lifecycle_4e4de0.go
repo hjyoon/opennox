@@ -72,14 +72,14 @@ func (q *ImportantPacketQueue) PurgeObjectPackets_4E4F80() int32 {
 		opcode := netmsg.Op(packet.payload[0])
 		next := packet.next
 		if opcode >= netmsg.MSG_DESTROY_OBJECT && opcode <= netmsg.MSG_OBJECT_IN_SHADOWS {
-			q.removeImportantPacket(packet)
+			q.removeImportantPacket_4E4FC0(packet)
 		}
 		packet = next
 	}
 	return 0
 }
 
-func (q *ImportantPacketQueue) removeImportantPacket(packet *importantPacket) {
+func (q *ImportantPacketQueue) removeImportantPacket_4E4FC0(packet *importantPacket) {
 	prev := packet.prev
 	next := packet.next
 	if prev != nil {
@@ -146,6 +146,6 @@ func purgeImportantObjectPackets_4E4F80() int32 {
 	return importantQueue.PurgeObjectPackets_4E4F80()
 }
 
-func removeImportantPacket(packet *importantPacket) {
-	importantQueue.removeImportantPacket(packet)
+func removeImportantPacket_4E4FC0(packet *importantPacket) {
+	importantQueue.removeImportantPacket_4E4FC0(packet)
 }

@@ -26,17 +26,17 @@ func nox_xxx_guiHealthManaColorInit_470B00() *C.uchar {
 
 //export sub_470D20
 func sub_470D20(current, maximum C.int) C.int {
-	return C.int(setClientStamina(int32(current), int32(maximum)))
+	return C.int(setClientStamina_470D20(int32(current), int32(maximum)))
 }
 
 //export sub_470D70
 func sub_470D70() {
-	hideClientCharges()
+	hideClientCharges_470D70()
 }
 
 //export sub_470D90
 func sub_470D90(current, maximum C.int) C.int {
-	return C.int(setClientCharges(int32(current), int32(maximum)))
+	return C.int(setClientCharges_470D90(int32(current), int32(maximum)))
 }
 
 //export sub_470DE0
@@ -44,7 +44,7 @@ func sub_470DE0() C.int { return C.int(playLowHealthHeartbeat_470DE0()) }
 
 //export sub_470E90
 func sub_470E90(_ *C.nox_window, event C.int) C.int {
-	return C.int(handleEquippedWeaponMeter(int(event)))
+	return C.int(handleEquippedWeaponMeter_470E90(int(event)))
 }
 
 //export nox_win_init_cur_weapon
@@ -54,7 +54,7 @@ func nox_win_init_cur_weapon(parent *C.nox_window, x, y, width, height C.int) {
 
 //export sub_472080
 func sub_472080() C.int {
-	return C.int(updateClientStamina())
+	return C.int(updateClientStamina_472080())
 }
 
 //export sub_4720C0
@@ -92,5 +92,5 @@ func sub_472280() *C.wchar2_t { return (*C.wchar2_t)(refreshPotionShortcutLabels
 
 //export sub_472310
 func sub_472310() *C.uchar {
-	return (*C.uchar)(refreshQuickPotionItems().C())
+	return (*C.uchar)(refreshQuickPotionItems_472310().C())
 }

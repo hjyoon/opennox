@@ -4,14 +4,14 @@ func mapgenIsHall(kind uint32) bool {
 	return kind >= 2 && kind <= 5
 }
 
-func mapgenHallDirection(kind legacyInt32) legacyInt32 {
+func mapgenHallDirection_523920(kind legacyInt32) legacyInt32 {
 	if mapgenIsHall(uint32(kind)) {
 		return kind - 2
 	}
 	return 0
 }
 
-func mapgenHallTurnBack(kind legacyInt32) legacyInt32 {
+func mapgenHallTurnBack_523970(kind legacyInt32) legacyInt32 {
 	switch kind {
 	case 2:
 		return 3
@@ -49,11 +49,11 @@ func makeMapgenHall(theme *mapgenThemeAlgorithm, kind, size legacyInt32) *mapgen
 }
 
 func mapgenLinkRoomBoth(room, neighbor *mapgenRoomRecord, direction legacyInt32) {
-	mapgenLinkRoomsBoth(room, neighbor, int(direction), mapgenRoomToken, mapgenOppositeRoomDirection)
+	mapgenLinkRoomsBoth(room, neighbor, int(direction), mapgenRoomToken, mapgenOppositeRoomDirection_523960)
 }
 
 func mapgenReverseHallDirection(direction legacyInt32) legacyInt32 {
-	return legacyInt32(mapgenOppositeRoomDirection(int(direction)))
+	return legacyInt32(mapgenOppositeRoomDirection_523960(int(direction)))
 }
 
 func rollMapgenRange(low, high legacyInt32) legacyInt32 {

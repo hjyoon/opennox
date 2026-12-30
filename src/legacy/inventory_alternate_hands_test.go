@@ -145,7 +145,7 @@ func TestInventoryAlternateHammerRejectionRestoresWeaponAndShield(t *testing.T) 
 		}
 		t.Cleanup(func() {
 			for importantQueue.first != previousQueue.first {
-				removeImportantPacket(importantQueue.first)
+				removeImportantPacket_4E4FC0(importantQueue.first)
 			}
 			if importantQueue.pool != previousQueue.pool {
 				alloc.AsClass(importantQueue.pool).Free()
@@ -250,7 +250,7 @@ func TestInventoryPickupFillsEmptyAlternateHandsAfterSwap(t *testing.T) {
 	noxflags.SetGame(noxflags.GameHost)
 
 	const hammerCode = 499
-	if !insertNewInventoryItem(hammerCode, hammer.TypeIDVal, &itemAmountAttributes{}, nil) {
+	if !insertNewInventoryPickup_4617C0(hammerCode, hammer.TypeIDVal, &itemAmountAttributes{}, nil) {
 		t.Fatal("failed to insert picked-up hammer")
 	}
 	if cell := savedAlternateWeaponCell(); cell == nil || cell.drawable != hammer || cell.codes[0] != hammerCode || cell.alternate == 0 {

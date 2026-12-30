@@ -97,14 +97,14 @@ func newInventoryWindow() *gui.Window {
 	setInventoryCallbacks(alternate, abi.alternate,
 		func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			packed, _ := ev.EventArgsC()
-			return gui.RawEventResp(handleInventoryAlternatePointer(ev.EventCode(), packed))
+			return gui.RawEventResp(handleInventoryAlternatePointer_464770(ev.EventCode(), packed))
 		},
-		func(win *gui.Window, _ *gui.WindowData) int { return drawInventoryAlternateWeapon(win) },
+		func(win *gui.Window, _ *gui.WindowData) int { return drawInventoryAlternateWeapon_4625D0(win) },
 		func(*gui.Window, *gui.WindowData, uintptr) { inventoryAlternateTooltip_4661D0() },
 	)
 	alternate.DrawData().Style |= 0x100
 
-	if !createInventoryScroll_466950(inventory) || !createInventoryPanelButtons(inventory) || !createInventoryIdentifyWindow(inventory) {
+	if !createInventoryScroll_466950(inventory) || !createInventoryPanelButtons_466C40(inventory) || !createInventoryIdentifyWindow_466ED0(inventory) {
 		return nil
 	}
 	hud := g.NewWindowRaw(nil, 0x408|0x40, -1, height-127, 111, 127, nil)
@@ -120,8 +120,8 @@ func newInventoryWindow() *gui.Window {
 	hud.DrawData().HlImageHnd = Nox_xxx_gLoadImg("CurrentWeaponLit").C()
 	windowFieldOffset46AE40(hud, -1, 0)
 	initEquippedWeaponMeter(hud, 24, 51, 53, 53)
-	initWeaponCharges(hud, 79, 40, 20, 127)
-	hideClientCharges()
+	initWeaponCharges_471160(hud, 79, 40, 20, 127)
+	hideClientCharges_470D70()
 	toggle := g.NewWindowRaw(hud, 8, 5, 11, 28, 29, nil)
 	setInventoryCallbacks(toggle, abi.toggle, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		return gui.RawEventResp(handleInventoryToggle_466550(ev.EventCode()))
@@ -134,7 +134,7 @@ func drawBlankInventoryWindow(*gui.Window, *gui.WindowData) int { return 1 }
 
 func inventoryPointerEvent(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	packed, _ := ev.EventArgsC()
-	return gui.RawEventResp(handleInventoryPointer(ev.EventCode(), packed))
+	return gui.RawEventResp(handleInventoryPointer_464BD0(ev.EventCode(), packed))
 }
 
 func inventoryPanelControlEvent(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
@@ -182,7 +182,7 @@ func drawInventoryHUD_466580(win *gui.Window, draw *gui.WindowData) int {
 
 func inventoryThumbPointer_466BA0(win *gui.Window, event int, a, b uintptr) int32 {
 	if clientInventoryDragged != nil {
-		return handleInventoryPointer(event, a)
+		return handleInventoryPointer_464BD0(event, a)
 	}
 	ev := gui.AsWindowEvent(event, uintptr(int32(a)), uintptr(int32(b)))
 	return int32(gui.EventRespInt(gui.HandleButtonInput_4A7F50(win, ev)))
@@ -190,7 +190,7 @@ func inventoryThumbPointer_466BA0(win *gui.Window, event int, a, b uintptr) int3
 
 func inventorySliderPointer_466BF0(win *gui.Window, event int, a, b uintptr) int32 {
 	if clientInventoryDragged != nil {
-		return handleInventoryPointer(event, a)
+		return handleInventoryPointer_464BD0(event, a)
 	}
 	return game3SliderInput(win, true, event, a, b)
 }
@@ -245,7 +245,7 @@ func createInventoryScroll_466950(parent *gui.Window) bool {
 	return true
 }
 
-func createInventoryPanelButtons(parent *gui.Window) bool {
+func createInventoryPanelButtons_466C40(parent *gui.Window) bool {
 	for _, item := range [...]struct {
 		out        **gui.Window
 		x, y, size int
@@ -276,7 +276,7 @@ func createInventoryPanelButtons(parent *gui.Window) bool {
 	return true
 }
 
-func createInventoryIdentifyWindow(parent *gui.Window) bool {
+func createInventoryIdentifyWindow_466ED0(parent *gui.Window) bool {
 	win := Nox_new_window_from_file("identify.wnd", nil)
 	inventoryWindowOwner.identify = win
 	if win == nil {
@@ -290,12 +290,12 @@ func createInventoryIdentifyWindow(parent *gui.Window) bool {
 	if inventoryWindowABI.identifyDraw != nil {
 		child.SetDrawC(inventoryWindowABI.identifyDraw)
 	} else {
-		child.SetDraw(drawInventoryIdentifyIcon)
+		child.SetDraw(drawInventoryIdentifyIcon_466F50)
 	}
 	return true
 }
 
-func drawInventoryIdentifyIcon(win *gui.Window, draw *gui.WindowData) int {
+func drawInventoryIdentifyIcon_466F50(win *gui.Window, draw *gui.WindowData) int {
 	item := inventoryIdentifyItem_6D7E60
 	if item == nil {
 		return 1

@@ -6,7 +6,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func (q *ImportantPacketQueue) acknowledgeImportantPacket(clientMask uint32, packet *importantPacket, playerIndex int32) {
+func (q *ImportantPacketQueue) acknowledgeImportantPacket_4E54D0(clientMask uint32, packet *importantPacket, playerIndex int32) {
 	if related := packet.relatedObject; related != nil {
 		opcode := netmsg.Op(packet.payload[0])
 		if opcode >= netmsg.MSG_DESTROY_OBJECT && opcode <= netmsg.MSG_OBJECT_IN_SHADOWS {
@@ -17,7 +17,7 @@ func (q *ImportantPacketQueue) acknowledgeImportantPacket(clientMask uint32, pac
 	recipient := uint8(packet.recipient)
 	if recipient&server.ImportantExcludeRecipient == 0 {
 		if int32(recipient) == playerIndex {
-			q.removeImportantPacket(packet)
+			q.removeImportantPacket_4E4FC0(packet)
 		}
 		return
 	}
@@ -26,7 +26,7 @@ func (q *ImportantPacketQueue) acknowledgeImportantPacket(clientMask uint32, pac
 	}
 	packet.acknowledgedMask |= clientMask
 	if active&packet.acknowledgedMask == active {
-		q.removeImportantPacket(packet)
+		q.removeImportantPacket_4E4FC0(packet)
 	}
 }
 
@@ -39,7 +39,7 @@ func (q *ImportantPacketQueue) acknowledgeImportantFrame(playerIndex uint8, fram
 		matches := packet.lastSendFrame[playerIndex] == frame
 		next := packet.next
 		if matches {
-			q.acknowledgeImportantPacket(mask, packet, int32(playerIndex))
+			q.acknowledgeImportantPacket_4E54D0(mask, packet, int32(playerIndex))
 		}
 		packet = next
 	}
@@ -50,7 +50,7 @@ func (q *ImportantPacketQueue) clearImportantPacketRecipient_4E55F0(playerIndex 
 	mask := uint32(1) << (playerIndex & 31)
 	for packet := q.first; packet != nil; {
 		next := packet.next
-		q.acknowledgeImportantPacket(mask, packet, int32(playerIndex))
+		q.acknowledgeImportantPacket_4E54D0(mask, packet, int32(playerIndex))
 		packet = next
 	}
 	return 0
@@ -85,8 +85,8 @@ func (q *ImportantPacketQueue) ClearRecipient_4E55F0(playerIndex ntype.PlayerInd
 	q.clearImportantPacketRecipient_4E55F0(uint8(playerIndex))
 }
 
-func acknowledgeImportantPacket(clientMask uint32, packet *importantPacket, playerIndex int32) {
-	importantQueue.acknowledgeImportantPacket(clientMask, packet, playerIndex)
+func acknowledgeImportantPacket_4E54D0(clientMask uint32, packet *importantPacket, playerIndex int32) {
+	importantQueue.acknowledgeImportantPacket_4E54D0(clientMask, packet, playerIndex)
 }
 
 func acknowledgeImportantFrame(playerIndex uint8, frame uint32) int32 {

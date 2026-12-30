@@ -9,7 +9,7 @@ func clientInventoryAmmo(typeID uint32) uint32 {
 	return GetServer().S().Weapons.WeaponEquipBitForTypeIndex_415880(int(int32(typeID)))
 }
 
-func detachEquippedInventoryDrawable(code uint32) *client.Drawable {
+func detachEquippedInventoryDrawable_461F90(code uint32) *client.Drawable {
 	heads := inventoryStateNativeHeads()
 	for slot, head := range heads {
 		for item := head; item != nil; item = item.NextDrawable {
@@ -27,7 +27,7 @@ func detachEquippedInventoryDrawable(code uint32) *client.Drawable {
 			}
 			if uint32(item.ObjClass)&0x1000 != 0 || clientInventoryAmmo(item.TypeIDVal) == 2 ||
 				clientInventoryAmmo(item.TypeIDVal) == 128 {
-				hideClientCharges()
+				hideClientCharges_470D70()
 			}
 			item.NextDrawable, item.PreviousDrawable = nil, nil
 			return item
@@ -36,7 +36,7 @@ func detachEquippedInventoryDrawable(code uint32) *client.Drawable {
 	return nil
 }
 
-func inventoryEquipmentSlot(drawable *client.Drawable) int {
+func inventoryEquipmentSlot_4622E0(drawable *client.Drawable) int {
 	primary, secondary := uint32(drawable.ObjClass), uint32(drawable.SubClass())
 	if primary&0x1000000 != 0 && secondary&2 != 0 {
 		return 0
@@ -69,7 +69,7 @@ func inventoryEquipmentSlot(drawable *client.Drawable) int {
 	return 9
 }
 
-func insertEquippedInventoryDrawable(item *client.Drawable, slot int) *client.Drawable {
+func insertEquippedInventoryDrawable_4623E0(item *client.Drawable, slot int) *client.Drawable {
 	heads := inventoryStateNativeHeads()
 	if slot < 0 || slot >= len(heads) {
 		return nil
@@ -103,8 +103,8 @@ func insertEquippedInventoryDrawable(item *client.Drawable, slot int) *client.Dr
 	return head
 }
 
-func dequipClientInventoryCode(code uint32) int {
-	equipped := detachEquippedInventoryDrawable(code)
+func applyInventoryDequipReport_4624D0(code uint32) int {
+	equipped := detachEquippedInventoryDrawable_461F90(code)
 	if equipped == nil {
 		return 0
 	}
@@ -134,7 +134,7 @@ func dequipClientInventoryCode(code uint32) int {
 	return GetClient().FreeDrawable_45A4B0(equipped)
 }
 
-func dropClientInventoryCode(code uint32) {
+func removeDroppedInventoryItem_461A80(code uint32) {
 	// Losing the return weapon should not turn its empty off-hand slot into an
 	// instruction to stow the only equipped shield on the next switch.
 	lostReturnWeapon := inventoryAlternateHands.returnWeapon == code && inventoryAlternateHands.shield == 0
@@ -146,11 +146,11 @@ func dropClientInventoryCode(code uint32) {
 		removeInventoryStackEntry_461E60(cell, uint32(index))
 		cell.equipped = 0
 		compactClientInventory_461B50()
-		if drawable := detachEquippedInventoryDrawable(code); drawable != nil {
+		if drawable := detachEquippedInventoryDrawable_461F90(code); drawable != nil {
 			GetClient().FreeDrawable_45A4B0(drawable)
 		}
 		if refresh {
-			refreshQuickPotionItems()
+			refreshQuickPotionItems_472310()
 		}
 		return
 	}
@@ -160,7 +160,7 @@ func dropClientInventoryCode(code uint32) {
 		return
 	}
 	if uint32(dragged.ObjClass)&0x10 != 0 {
-		refreshQuickPotionItems()
+		refreshQuickPotionItems_472310()
 	}
 	GetClient().FreeDrawable_45A4B0(dragged)
 	setInventoryDragged(nil)
@@ -168,7 +168,7 @@ func dropClientInventoryCode(code uint32) {
 	GetClient().Cli().ClearDraggedItem_4776A0()
 }
 
-func equipClientInventoryCode(code uint32) {
+func applyInventoryEquipReport_462040(code uint32) {
 	cell, _ := findInventoryCode(code)
 	var source *client.Drawable
 	if cell != nil {
@@ -181,7 +181,7 @@ func equipClientInventoryCode(code uint32) {
 		printInventoryMessage("EquippedNotFound")
 		return
 	}
-	slot := inventoryEquipmentSlot(source)
+	slot := inventoryEquipmentSlot_4622E0(source)
 	if slot == 9 {
 		printInventoryMessage("TooManyEquipped")
 		return
@@ -192,7 +192,7 @@ func equipClientInventoryCode(code uint32) {
 		return
 	}
 	equipped.NetCode32 = code
-	insertEquippedInventoryDrawable(equipped, slot)
+	insertEquippedInventoryDrawable_4623E0(equipped, slot)
 	if inventoryAlternateHands.pending == nil && inventoryAlternateHands.shield == code {
 		clearInventoryAlternateShield()
 	}
@@ -210,7 +210,7 @@ func equipClientInventoryCode(code uint32) {
 		clientItemStorageNative.equippedItemCode = equipped.NetCode32
 	}
 	if item := inventoryDrawableItemData(equipped); item.CurrentCharges >= 0 {
-		setClientCharges(int32(item.CurrentCharges), int32(item.MaxCharges))
+		setClientCharges_470D90(int32(item.CurrentCharges), int32(item.MaxCharges))
 	}
 	if code := legacyWords.pendingReturnWeaponCode_6D7BF4; code != 0 {
 		if alternate, _ := findInventoryCode(uint32(code)); alternate != nil {

@@ -36,7 +36,7 @@ func sub_49A6A0(view *nox_draw_viewport_t, drawable *nox_drawable) {
 
 //export sub_49A880
 func sub_49A880(change *C.nox_health_change) {
-	releaseHealthChange((*clientHealthChange)(unsafe.Pointer(change)))
+	releaseHealthChange_49A880((*clientHealthChange)(unsafe.Pointer(change)))
 }
 
 //export sub_49A8C0

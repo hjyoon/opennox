@@ -362,7 +362,7 @@ func deactivateSummon_4C3210(record *summonRecord) *summonRecord {
 	return record
 }
 
-func hasActiveSummon() bool { return firstActiveSummon_4C2D60() != nil }
+func hasActiveSummon_4C3260() bool { return firstActiveSummon_4C2D60() != nil }
 
 // DrawableHasActiveSummon_4C3220 checks the drawable's network code against the active summon records.
 func DrawableHasActiveSummon_4C3220(drawable *client.Drawable) int {

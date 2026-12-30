@@ -50,15 +50,15 @@ func RemoveServerAccessUser_455950(name *uint16) {
 	if win.root == nil {
 		return
 	}
-	if index := findServerAccessPlayer(name); index >= 0 {
+	if index := findServerAccessPlayer_4559B0(name); index >= 0 {
 		ownedServerWindowEvent(win.connectedUsers_6D39B4, 16398, uintptr(index), 0)
-		if !serverAccessHasRemoteSelection() {
+		if !serverAccessHasRemoteSelection_455770() {
 			enableServerOptionRange(win.root, 10191, 10192, false)
 		}
 	}
 }
 
-func findServerAccessPlayer(name *uint16) int32 {
+func findServerAccessPlayer_4559B0(name *uint16) int32 {
 	list := serverAccessWindows.connectedUsers_6D39B4
 	if list == nil {
 		return -1
@@ -76,7 +76,7 @@ func findServerAccessPlayer(name *uint16) int32 {
 	return -1
 }
 
-func serverAccessHasRemoteSelection() bool {
+func serverAccessHasRemoteSelection_455770() bool {
 	list := serverAccessWindows.connectedUsers_6D39B4
 	selection := (*int32)(alloc.PointerFromNativeWord(ownedServerWindowEvent(list, 16404, 0, 0)))
 	for ptr := selection; ptr != nil && *ptr >= 0; ptr = (*int32)(unsafe.Add(unsafe.Pointer(ptr), 4)) {

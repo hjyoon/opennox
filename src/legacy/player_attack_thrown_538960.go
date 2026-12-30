@@ -58,7 +58,7 @@ var playerAttackThrownRuntimeFactory538960 = func() playerAttackThrownRuntime538
 		DelayedDelete: outer.DelayedDelete,
 		ReportCharges: Nox_xxx_netReportCharges_4D82B0,
 		AutoEquipShuriken: func(owner *server.Object) {
-			equipNextShuriken(owner)
+			equipNextShuriken_539FB0(owner)
 		},
 	}
 }

@@ -26,7 +26,9 @@ func init() {
 }
 
 //export sub_478730
-func sub_478730(point *C.int) { openShopBuy(*(*ntype.Point32)(unsafe.Pointer(point))) }
+func sub_478730(point *C.int) {
+	openShopBuyAmountDialog_478730(*(*ntype.Point32)(unsafe.Pointer(point)))
+}
 
 //export sub_478A70
 func sub_478A70(pos *C.int2) C.int {
@@ -52,12 +54,14 @@ func nox_xxx_cliStartShopDlg_478FD0(name *C.nox_shop_const_wchar2_t, intro *C.ch
 }
 
 //export sub_479520
-func sub_479520(amount C.int) { showShopInsufficientGold(int32(amount)) }
+func sub_479520(amount C.int) { showShopInsufficientGold_479520(int32(amount)) }
 
 //export sub_4795E0
 func sub_4795E0(code, price C.int) C.int {
-	return C.int(openShopSell(uint32(code), int32(price)))
+	return C.int(openShopSellAmountDialog_4795E0(uint32(code), int32(price)))
 }
 
 //export sub_479740
-func sub_479740(code C.int, price C.uint) { openShopRepair(uint32(code), uint32(price)) }
+func sub_479740(code C.int, price C.uint) {
+	openShopRepairAmountDialog_479740(uint32(code), uint32(price))
+}

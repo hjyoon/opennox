@@ -131,6 +131,6 @@ func nox_xxx_draw_499E70(color, x, y, width, height, edge, motion C.int) C.int {
 
 //export sub_49A150
 func sub_49A150(pos *C.int2, typeID C.int, intensity C.uchar) C.int {
-	spawnQuestBurstSparks(image.Pt(int(pos.field_0), int(pos.field_4)), int32(typeID), byte(intensity))
+	spawnQuestBurstSparks_49A150(image.Pt(int(pos.field_0), int(pos.field_4)), int32(typeID), byte(intensity))
 	return 0
 }

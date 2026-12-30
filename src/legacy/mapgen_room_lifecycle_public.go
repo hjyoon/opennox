@@ -36,7 +36,7 @@ func sub_521760(token C.int) C.int {
 //export sub_521A10
 func sub_521A10(room unsafe.Pointer) {
 	if room != nil {
-		mapgenReleaseListedRoom((*mapgenRoomRecord)(room))
+		freeMapgenRoomRecord_521A10((*mapgenRoomRecord)(room))
 	}
 }
 

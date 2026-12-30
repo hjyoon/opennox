@@ -184,7 +184,7 @@ func dispatchMainMenuOptionsEvent_4AABE0(event int, sender *gui.Window, arg uint
 	return 0
 }
 
-func shellOptionsKeyboardOut() int32 {
+func shellOptionsKeyboardOut_4AB0C0() int32 {
 	done := shellOptionsAnimation_7141C0.AfterSlideOutCallback
 	shellOptionsAnimation_7141C0.Free()
 	if GetClient().Cli().GUI.OwnsWindow(shellOptionsRoot_7141AC) {

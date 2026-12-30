@@ -28,7 +28,7 @@ func saveClientGUISection(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
 	previous := cryptfile.Global()
 	cryptfile.SetGlobal(cf)
 	defer cryptfile.SetGlobal(previous)
-	if saveQuickbarContent(cf) == 0 {
+	if transferSavedQuickbarContent_460940(cf) == 0 {
 		return errors.New("read or write quickbar data")
 	}
 	if int16(version) >= 2 {
@@ -66,7 +66,7 @@ func saveClientGUISection(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
 
 func TransferSaveQuickbar_41C280(cf *cryptfile.CryptFile) error { return saveClientGUISection(cf, nil) }
 
-func saveQuickbarContent(cf *cryptfile.CryptFile) int32 {
+func transferSavedQuickbarContent_460940(cf *cryptfile.CryptFile) int32 {
 	if !cf.ReadOnly() && QuickbarRestorePending_461450() == 1 {
 		RestoreQuickbarBackup_461400()
 		SetQuickbarRestorePending_461440(0)
@@ -79,11 +79,11 @@ func saveQuickbarContent(cf *cryptfile.CryptFile) int32 {
 	}
 	cf.ReadWrite(kind[:])
 	main := mainQuickbarData_5A7968()
-	result := saveQuickbarRows(cf, main, 5, 5, kind[0])
+	result := transferSavedQuickbarRows_460A10(cf, main, 5, 5, kind[0])
 	if kind[0] == 0 || result == 0 {
 		return result
 	}
-	result = saveQuickbarRows(cf, trapQuickbarData_6D4318(), 3, 3, kind[0])
+	result = transferSavedQuickbarRows_460A10(cf, trapQuickbarData_6D4318(), 3, 3, kind[0])
 	if result != 0 && quickbarNugget(mainQuickbarData_5A7968(), 0) != nil {
 		updateQuickbarIcons(mainQuickbarData_5A7968())
 	}
@@ -101,7 +101,7 @@ func quickbarSaveName(id uint32, kind byte) *byte {
 	return alloc.InternCString(name)
 }
 
-func saveQuickbarRows(cf *cryptfile.CryptFile, data unsafe.Pointer, rows, slots int32, kind byte) int32 {
+func transferSavedQuickbarRows_460A10(cf *cryptfile.CryptFile, data unsafe.Pointer, rows, slots int32, kind byte) int32 {
 	if rows <= 0 {
 		return 1
 	}

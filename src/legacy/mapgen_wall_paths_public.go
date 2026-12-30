@@ -9,11 +9,11 @@ import "C"
 import "unsafe"
 
 //export sub_526C40
-func sub_526C40(mode C.int) C.int { return C.int(setMapgenWallMode(int32(mode))) }
+func sub_526C40(mode C.int) C.int { return C.int(setMapgenWallMode_526C40(int32(mode))) }
 
 //export sub_526C80
 func sub_526C80(mode C.int) C.int {
-	return setMapgenWallMergeMode(mode, nil)
+	return setMapgenWallMergeMode_526C80(mode, nil)
 }
 
 //export sub_526D50
@@ -43,10 +43,10 @@ func sub_525370(pos *C.float2, count C.int) {
 
 //export sub_526DD0
 func sub_526DD0(pos *C.float2, out *unsafe.Pointer) C.int {
-	return lookupMapgenWall(asMapgenWaypointPoint(pos), out, nil)
+	return lookupMapgenWall_526DD0(asMapgenWaypointPoint(pos), out, nil)
 }
 
 //export sub_527030
 func sub_527030(pos *C.float2) C.int {
-	return removeMapgenWall(asMapgenWaypointPoint(pos), nil)
+	return removeMapgenWall_527030(asMapgenWaypointPoint(pos), nil)
 }

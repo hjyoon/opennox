@@ -40,7 +40,7 @@ func nox_xxx_windowAccessProc_454BA0(unused1 *C.nox_window, event C.int, a, b C.
 }
 
 //export sub_455770
-func sub_455770() C.int { return C.int(bool2int(serverAccessHasRemoteSelection())) }
+func sub_455770() C.int { return C.int(bool2int(serverAccessHasRemoteSelection_455770())) }
 
 //export sub_4557D0
 func sub_4557D0(destroy C.int) C.int {
@@ -63,5 +63,5 @@ func sub_455950(name *C.wchar2_t) { RemoveServerAccessUser_455950((*uint16)(unsa
 
 //export sub_4559B0
 func sub_4559B0(name *C.wchar2_t) C.int {
-	return C.int(findServerAccessPlayer((*uint16)(unsafe.Pointer(name))))
+	return C.int(findServerAccessPlayer_4559B0((*uint16)(unsafe.Pointer(name))))
 }

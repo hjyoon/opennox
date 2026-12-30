@@ -62,11 +62,11 @@ func nox_gui_item_amount_call_callback(callback C.nox_gui_item_amount_callback_t
 }
 
 //export sub_4BFD40
-func sub_4BFD40() { toggleItemAmount() }
+func sub_4BFD40() { toggleItemAmount_4BFD40() }
 
 //export sub_4BFDD0
 func sub_4BFDD0(win *nox_window, event C.int, packed, unused C.uintptr_t) C.int {
-	return C.int(itemAmountPointerEvent(asWindow(win), int32(event), uintptr(packed)))
+	return C.int(itemAmountPointerEvent_4BFDD0(asWindow(win), int32(event), uintptr(packed)))
 }
 
 //export sub_4BFE40
@@ -97,9 +97,9 @@ func nox_gui_itemAmountDialog_4C0430(title *wchar2_t, x, y C.int, id, thing C.ui
 }
 
 //export sub_4C0560
-func sub_4C0560(x, y C.int) C.int { return C.int(positionItemAmount(int32(x), int32(y))) }
+func sub_4C0560(x, y C.int) C.int { return C.int(positionItemAmount_4C0560(int32(x), int32(y))) }
 
 //export sub_4C05F0
 func sub_4C05F0(priceMode, unitPrice C.int) C.int {
-	return C.int(itemAmountSetPrice(int32(priceMode), int32(unitPrice)))
+	return C.int(itemAmountSetPrice_4C05F0(int32(priceMode), int32(unitPrice)))
 }

@@ -266,7 +266,7 @@ func reloadPlayerQuiver(owner *server.Object) int32 {
 	return equipFirstInventoryWeapon(owner, func(flags uint32) bool { return flags == 2 })
 }
 
-func equipNextShuriken(owner *server.Object) int32 {
+func equipNextShuriken_539FB0(owner *server.Object) int32 {
 	return equipFirstInventoryWeapon(owner, func(flags uint32) bool { return flags == 128 })
 }
 

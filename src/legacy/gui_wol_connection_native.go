@@ -43,7 +43,7 @@ func sub_4383A0() C.int {
 func sub_438770() C.int { return C.int(bool2int(UpdateServerBrowserConnection_438770())) }
 
 //export sub_438BD0
-func sub_438BD0() C.int { return C.int(showWOLConnectionError()) }
+func sub_438BD0() C.int { return C.int(showWOLConnectionError_438BD0()) }
 
 //export sub_43A810
 func sub_43A810() {

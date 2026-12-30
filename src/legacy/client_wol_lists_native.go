@@ -52,7 +52,7 @@ func sub_420230(address *C.char, port *C.uint16_t) C.int {
 
 //export sub_420360
 func sub_420360(address *C.char, port *C.uint16_t) C.int {
-	return C.int(wolGameresEndpoint((*byte)(unsafe.Pointer(address)), (*uint16)(unsafe.Pointer(port))))
+	return C.int(wolGameresEndpoint_420360((*byte)(unsafe.Pointer(address)), (*uint16)(unsafe.Pointer(port))))
 }
 
 func wolReadEndpoint(endpoint *wolServiceEntry, address *C.char, port *C.uint16_t) bool {

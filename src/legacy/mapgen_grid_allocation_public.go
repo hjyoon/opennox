@@ -14,7 +14,7 @@ func sub_520EA0(rawTheme *C.uint8_t) C.int {
 }
 
 //export sub_520F80
-func sub_520F80() { releaseMapgenGrid() }
+func sub_520F80() { releaseMapgenGrid_520F80() }
 
 //export nox_mapgenRoomAtCellNative_521290
 func nox_mapgenRoomAtCellNative_521290(pos *C.int2) unsafe.Pointer {

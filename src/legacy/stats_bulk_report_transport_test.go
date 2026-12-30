@@ -42,7 +42,7 @@ func TestWOLStatsResultsServiceSelection(t *testing.T) {
 		noxflags.SetGame(tc.flags)
 		var host [128]byte
 		var port uint16
-		got := wolGameresEndpoint(&host[0], &port) != 0
+		got := wolGameresEndpoint_420360(&host[0], &port) != 0
 		if got != (tc.host != "") || alloc.GoStringS(host[:]) != tc.host || port != tc.port {
 			t.Errorf("flags %#x resolved %s:%d (%t), want %s:%d", tc.flags, alloc.GoStringS(host[:]), port, got, tc.host, tc.port)
 		}

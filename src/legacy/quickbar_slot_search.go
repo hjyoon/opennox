@@ -31,7 +31,7 @@ func findFirstQuickbarSlot() int32 {
 	return -1
 }
 
-func findEmptyCurrentQuickbarSlot() int32 {
+func findEmptyCurrentQuickbarSlot_4612A0() int32 {
 	rows, start := quickbarSpellRows()
 	if rows == nil {
 		return -1
@@ -69,7 +69,7 @@ func writeQuickbarButtonPosition(slot int32, dst *rayPoint) {
 	}
 }
 
-func removeQuickbarSpell(id int32) int32 {
+func removeQuickbarSpell_461360(id int32) int32 {
 	rows, start := quickbarSpellRows()
 	if rows == nil {
 		return 0

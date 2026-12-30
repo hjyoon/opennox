@@ -51,8 +51,8 @@ func generateMapAttemptInWorld_4D44E0(world *server.Server) int {
 		world.MapgenWorkspace.SetAreaName(values[0])
 	}
 	setMapgenWallModeInWorld(0, world)
-	setMapgenWaypointAutoLink(0, world)
-	defer mapgenFreeTheme(theme)
+	setMapgenWaypointAutoLink_51D100(0, world)
+	defer mapgenFreeTheme_520D50(theme)
 	if mapgenReadTheme(theme, mapgenAreaNameInWorld(world), world) == 0 {
 		return 0
 	}
@@ -68,7 +68,7 @@ func generateMapAttemptInWorld_4D44E0(world *server.Server) int {
 	return int(result)
 }
 
-func setMapgenWallMode(mode int32) int32 {
+func setMapgenWallMode_526C40(mode int32) int32 {
 	return setMapgenWallModeInWorld(mode, nil)
 }
 
@@ -86,7 +86,7 @@ const (
 	mapgenWaypointAutoLinkOffset_97CBA0 = 0x97CBA0 - mapgenWaypointStateBase
 )
 
-func setMapgenWaypointAutoLink(mode int32, world *server.Server) int32 {
+func setMapgenWaypointAutoLink_51D100(mode int32, world *server.Server) int32 {
 	if mode != 0 && mode != 1 {
 		return 0
 	}

@@ -11,7 +11,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func setQuestBriefingImage(image unsafe.Pointer) unsafe.Pointer {
+func setQuestBriefingImage_450AD0(image unsafe.Pointer) unsafe.Pointer {
 	if image == nil {
 		image = loadBriefingImage("WarriorChapterBegin8")
 	}
@@ -33,7 +33,7 @@ func questStartBriefingNativeHooks450A30() questStartBriefingHooks450A30[*byte, 
 		loadImage: func(name *byte) unsafe.Pointer {
 			return loadBriefingImage(alloc.GoString(name))
 		},
-		setImage: func(image unsafe.Pointer) { setQuestBriefingImage(image) },
+		setImage: func(image unsafe.Pointer) { setQuestBriefingImage_450AD0(image) },
 		// Preserve the original unbounded NUL scan, not a capped 32-byte field.
 		stringLength: func(key *byte) uintptr { return uintptr(alloc.StrLen(key)) },
 		loadText: func(key *byte, source string, _ int32) unsafe.Pointer {

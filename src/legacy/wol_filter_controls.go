@@ -138,13 +138,13 @@ func NewWOLFilter(parent *gui.Window, internet bool) *gui.Window {
 		options.Hide()
 	case 2:
 		selected = child(10026)
-		showWOLFilterOptions()
+		showWOLFilterOptions_489DC0()
 	}
 	selected.DrawData().StateFlags |= 4
 	return win
 }
 
-func showWOLFilterOptions() {
+func showWOLFilterOptions_489DC0() {
 	options := wolFilterOptions
 	options.Show()
 	ping := legacyWindowChildByID(options, 10031)
@@ -170,7 +170,7 @@ func handleWOLFilterEvent(event int, control *gui.Window) int {
 		options.Hide()
 	case 10026:
 		*wolServerFilterMode(wolFilterSetIndex) = 2
-		showWOLFilterOptions()
+		showWOLFilterOptions_489DC0()
 	case 10028:
 		ping := legacyWindowChildByID(root, 10031)
 		ping.SetEnabled(wolFilterSelected(control) == 0)

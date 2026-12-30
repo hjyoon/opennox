@@ -24,7 +24,7 @@ var (
 		case 1:
 			acceptShopBuy(thing, uint16(item), 1)
 		default:
-			buyShopItems(thing, int32(amount))
+			confirmBulkShopPurchase_4788F0(thing, int32(amount))
 		}
 	}}
 	shopCancelSellAction = itemAmountAction{run: func(*ntype.Point32, uint32, uint32, uint32, uint32) {
@@ -58,7 +58,7 @@ func clientShopItemAttrs(item *client.Drawable) *itemAmountAttributes {
 	return nil
 }
 
-func tryClientShopClose() int32 {
+func tryClientShopClose_478040() int32 {
 	if clientUIWords.shopActive_6E0914 == 0 {
 		return 0
 	}
@@ -76,15 +76,15 @@ func sendShopItemPacket(command byte, item uint16, amount ...byte) int32 {
 }
 
 func acceptShopBuy(thing uint32, item uint16, count int32) {
-	if inventoryCapacity(thing, count) != 0 {
+	if checkInventoryItemCapacity_467B00(thing, count) != 0 {
 		sendShopItemPacket(22, item)
 	} else {
 		shopBuyTooHeavy()
 	}
 }
 
-func buyShopItems(thing uint32, amount int32) {
-	if inventoryCapacity(thing, amount) != 0 {
+func confirmBulkShopPurchase_4788F0(thing uint32, amount int32) {
+	if checkInventoryItemCapacity_467B00(thing, amount) != 0 {
 		sendShopItemPacket(23, uint16(thing), byte(amount))
 	} else {
 		shopBuyTooHeavy()
@@ -96,7 +96,7 @@ func shopBuyTooHeavy() {
 	printLocalizedCenterMessage("pickup.c:CarryingTooMuch", shopSource)
 }
 
-func openShopBuy(point ntype.Point32) {
+func openShopBuyAmountDialog_478730(point ntype.Point32) {
 	col := (uint32(point.X) - memmap.Uint32(0x5D4594, shopStockBoundsOffset_6E0820)) / 50
 	row := (uint32(point.Y) - memmap.Uint32(0x5D4594, shopStockBoundsOffset_6E0820+4) + clientItemStorageNative.shopScroll) / 50
 	cell := shopStockAt(int(min(row, shopRows-1)), int(min(col, shopCols-1)))
@@ -108,11 +108,11 @@ func openShopBuy(point ntype.Point32) {
 		quantity = gold / cell.price
 	}
 	if quantity == 0 {
-		showShopInsufficientGold(int32(cell.price - gold))
+		showShopInsufficientGold_479520(int32(cell.price - gold))
 		return
 	}
 	item := cell.drawable
-	itemAmountSetPrice(1, int32(cell.price))
+	itemAmountSetPrice_4C05F0(1, int32(cell.price))
 	openItemAmount(clientShopText("BuyLabel"), point.X, point.Y, cell.netCodes[cell.count-1], item.TypeIDVal,
 		clientShopItemAttrs(item), quantity, 0, shopBuyAction, itemAmountAction{})
 }
@@ -148,7 +148,7 @@ func openClientShop_478FD0(name *uint16, introKey string, typeID int32) int32 {
 	return int32(ownedServerWindowEvent(shopSlider, 16394, uintptr(shopScrollLimit), 0))
 }
 
-func showShopInsufficientGold(amount int32) {
+func showShopInsufficientGold_479520(amount int32) {
 	text := memmap.PtrUint16(0x5D4594, 1097352)
 	args := [...]formatValue{{number: amount}}
 	formatWithArgs(text, 0x3fffffff, clientShopText("NotEnoughGold"), formatArguments{values: args[:]})
@@ -157,37 +157,37 @@ func showShopInsufficientGold(amount int32) {
 	Nox_xxx_clientPlaySoundSpecial_452D80(925, 100)
 }
 
-func openShopSell(code uint32, price int32) int32 {
+func openShopSellAmountDialog_4795E0(code uint32, price int32) int32 {
 	pos := GetClient().GetMousePos()
 	active := legacyWords.shopSellDialogActive_6E090C
 	if active == 1 {
 		return 1
 	}
-	item := findClientInventoryDrawable(code)
+	item := findClientInventoryDrawable_4676D0(code)
 	if item == nil {
 		return int32(active)
 	}
-	itemAmountSetPrice(1, price)
-	quantity := uint32(countClientInventoryItems(code))
+	itemAmountSetPrice_4C05F0(1, price)
+	quantity := uint32(countItemsInInventoryCodeStack_467700(code))
 	openItemAmount(clientShopText("SellLabel"), int32(pos.X), int32(pos.Y), code, item.TypeIDVal,
 		clientShopItemAttrs(item), quantity, 0, shopSellAction, shopCancelSellAction)
 	legacyWords.shopSellDialogActive_6E090C = 1
 	return 0
 }
 
-func openShopRepair(code, price uint32) {
+func openShopRepairAmountDialog_479740(code, price uint32) {
 	pos := GetClient().GetMousePos()
 	gold := clientUIWords.localPlayerGold_6D7C2C
 	if legacyWords.shopRepairDialogActive_6E0910 == 1 {
 		return
 	}
-	item := findClientInventoryDrawable(code)
+	item := findClientInventoryDrawable_4676D0(code)
 	if item == nil {
 		return
 	}
-	itemAmountSetPrice(1, int32(price))
+	itemAmountSetPrice_4C05F0(1, int32(price))
 	if price > gold {
-		showShopInsufficientGold(int32(price - gold))
+		showShopInsufficientGold_479520(int32(price - gold))
 		clearInventoryShopMode_467680()
 		return
 	}

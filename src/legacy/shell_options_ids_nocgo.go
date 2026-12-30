@@ -23,5 +23,5 @@ func init() {
 	})
 	gui.RegisterAnimationProcC(shellOptionsIDs.startOut, func() int32 { return int32(StartOptionsMenuSlideOut_4AA9C0()) })
 	gui.RegisterAnimationProcC(shellOptionsIDs.doneOut, func() int32 { return int32(FinishOptionsMenuSlideOut_4AAA10()) })
-	gui.RegisterAnimationProcC(shellOptionsIDs.keyboardOut, shellOptionsKeyboardOut)
+	gui.RegisterAnimationProcC(shellOptionsIDs.keyboardOut, shellOptionsKeyboardOut_4AB0C0)
 }

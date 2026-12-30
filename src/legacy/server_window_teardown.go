@@ -124,7 +124,7 @@ func closeServerOptionsWindow_4597E0(save bool) *intrusiveListNode425760 {
 	return nil
 }
 
-func setServerOptionsHidden(hidden bool) int32 {
+func setServerOptionsHidden_459D80(hidden bool) int32 {
 	if root := serverWindows.options; root != nil {
 		root.SetHidden(hidden)
 	}

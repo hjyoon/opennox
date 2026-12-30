@@ -77,7 +77,7 @@ func setServerAccessLatency(control, checkbox *gui.Window, value uint16) {
 	}
 }
 
-func initializeServerAccessSettings() {
+func initializeServerAccessSettings_454740() {
 	s := serverAccessWindows
 	settings := PublishedServerSettings_416640()
 	password := serverOptionChild(s.root, 10136)

@@ -9,12 +9,12 @@ import "unsafe"
 
 //export sub_5244D0
 func sub_5244D0(token C.int) C.int {
-	return C.int(selectMapgenRoomSurface(C.uint32_t(token)))
+	return C.int(selectMapgenRoomSurface_5244D0(C.uint32_t(token)))
 }
 
 //export sub_524660
 func sub_524660(a, b C.float) C.int {
-	return C.int(bool2int(mapgenNearCoordinate(a, b)))
+	return C.int(bool2int(mapgenNearCoordinate_524660(a, b)))
 }
 
 //export nox_mapgenGenerateWallFloorNative_524680

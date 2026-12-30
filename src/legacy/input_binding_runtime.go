@@ -568,7 +568,7 @@ func refreshPotionShortcutLabels_472280() unsafe.Pointer {
 
 // handleBindingKeyColumn follows GAME.EXE 004C3A60 and 004CC140. Wheel input
 // falls through to the parent so action and key rows scroll together.
-func handleBindingKeyColumn(column *gui.Window, eventCode int32, valueWord, detailWord uintptr) int32 {
+func handleBindingKeyColumn_4C3A60(column *gui.Window, eventCode int32, valueWord, detailWord uintptr) int32 {
 	if eventCode == int32(input.NOX_MOUSE_WHEEL_UP) || eventCode == int32(input.NOX_MOUSE_WHEEL_DOWN) {
 		return 0
 	}

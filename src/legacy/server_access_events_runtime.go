@@ -56,7 +56,7 @@ func handleServerAccessEvent_454BA0(event int, a, b uintptr) {
 		if control := AsWindowP(alloc.PointerFromNativeWord(a)); control != nil {
 			switch control.ID() {
 			case 10200:
-				enableServerOptionRange(s.root, 10191, 10192, serverAccessHasRemoteSelection())
+				enableServerOptionRange(s.root, 10191, 10192, serverAccessHasRemoteSelection_455770())
 			case 10123:
 				settings := PublishedServerSettings_416640()
 				settings.AccessFlags ^= server.ServerFlags(uint32(1) << (uint32(b) & 31))

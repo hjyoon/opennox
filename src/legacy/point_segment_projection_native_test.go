@@ -145,7 +145,7 @@ int main(void){
 				t.Fatal(err)
 			}
 			point := row.Point
-			if hit := projectMapPointOntoSegment(&point, &row.Line, math.Float32frombits(uint32(bits))); hit != (row.Result != 0) || point != row.After {
+			if hit := projectMapPointOntoSegment_427DF0(&point, &row.Line, math.Float32frombits(uint32(bits))); hit != (row.Result != 0) || point != row.After {
 				t.Fatalf("linked Go projection hit=%t point=%v, original result=%d point=%v", hit, point, row.Result, row.After)
 			}
 			var result, x, y, width int

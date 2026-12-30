@@ -14,12 +14,12 @@ func nox_xxx_mapGenCheckRoomType_5238F0(kind *C.int) C.int {
 
 //export sub_523920
 func sub_523920(kind C.int) C.int {
-	return mapgenHallDirection(kind)
+	return mapgenHallDirection_523920(kind)
 }
 
 //export sub_523970
 func sub_523970(kind C.int) C.int {
-	return mapgenHallTurnBack(kind)
+	return mapgenHallTurnBack_523970(kind)
 }
 
 //export sub_5239B0

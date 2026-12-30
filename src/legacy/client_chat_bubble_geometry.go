@@ -22,7 +22,7 @@ func avoidChatBubbleInterfacePanels_48E000(box *chatBubbleRect, drawTail *uint32
 		*drawTail = 0
 	}
 	panelBottom := int32(55)
-	if inventoryTrayOpen() {
+	if inventoryTrayOpenOrOpening_467C80() {
 		panelBottom = 279
 	}
 	blocked := chatBubbleTouchesRect(box, 0, 0, 563, panelBottom)
@@ -42,7 +42,7 @@ func avoidChatBubbleInterfacePanels_48E000(box *chatBubbleRect, drawTail *uint32
 			*drawTail = 0
 		}
 	}
-	blocked = hasActiveSummon() && chatBubbleTouchesRect(box, width-87, 0, width, 145)
+	blocked = hasActiveSummon_4C3260() && chatBubbleTouchesRect(box, width-87, 0, width, 145)
 	if blocked {
 		box.top, *drawTail = 145, 0
 	}
@@ -61,7 +61,7 @@ var chatBubbleMoves = [69][2]byte{
 	68: {0x50, 0x01},
 }
 
-func positionChatBubble(bubble *chatBubble) byte {
+func positionChatBubble_48E240(bubble *chatBubble) byte {
 	if bubble == chatBubbleHead {
 		return 0
 	}

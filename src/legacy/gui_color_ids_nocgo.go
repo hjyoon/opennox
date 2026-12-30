@@ -21,8 +21,8 @@ var colorSelectionIDs = colorSelectionIdentities{
 
 func init() {
 	gui.RegisterAnimationProcC(classSelectionIDs.color, showCharacterColor)
-	gui.RegisterAnimationProcC(colorSelectionIDs.startOut, colorSelectionStartOut)
-	gui.RegisterAnimationProcC(colorSelectionIDs.doneOut, colorSelectionDoneOut)
+	gui.RegisterAnimationProcC(colorSelectionIDs.startOut, colorSelectionStartOut_4A6890)
+	gui.RegisterAnimationProcC(colorSelectionIDs.doneOut, colorSelectionDoneOut_4A6C90)
 	gui.RegisterWindowProcC(colorSelectionIDs.event, func(_ *gui.Window, event int, senderWord, packedMousePos uintptr) uintptr {
 		return handleColorSelectionEvent_4A7330(event, senderWord, packedMousePos)
 	})

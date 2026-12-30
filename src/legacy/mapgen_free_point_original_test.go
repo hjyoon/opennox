@@ -89,7 +89,7 @@ func TestMapgenFreePointAgainstGameEXE(t *testing.T) {
 			ok := mapGenFindFreePoint5226D0(mapGenRoomBounds5226D0(&room.mapgenRoomGeometry), scale, &point,
 				func(low, high float32) float64 {
 					intervals = append(intervals, [2]uint32{math.Float32bits(low), math.Float32bits(high)})
-					return mapgenRandomFloat(low, high)
+					return mapgenRandomFloat_526BC0(low, high)
 				}, func(p *types.Pointf) bool {
 					candidates = append(candidates, toBits(p))
 					return mapGenRoomOccupied5227B0(&room, p)

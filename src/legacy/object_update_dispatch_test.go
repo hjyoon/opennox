@@ -73,7 +73,7 @@ func TestObjectUpdateIntegerParsersUsePE32Scanf(t *testing.T) {
 	} {
 		text := append([]byte(test.input), 0)
 		got := [3]int32{71, 72, 73}
-		parseUpdateLoopDamage(&text[0], &got)
+		parseLoopAndDamageUpdateData_536580(&text[0], &got)
 		if got != test.want {
 			t.Errorf("loop damage %q = %v, want %v", test.input, got, test.want)
 		}
@@ -89,7 +89,7 @@ func TestObjectUpdateIntegerParsersUsePE32Scanf(t *testing.T) {
 	} {
 		text := append([]byte(test.input), 0)
 		got := int32(71)
-		parseUpdateLifetime(&text[0], &got)
+		parseLifetimeUpdateData_536600(&text[0], &got)
 		if got != test.want {
 			t.Errorf("lifetime %q = %d, want %d", test.input, got, test.want)
 		}

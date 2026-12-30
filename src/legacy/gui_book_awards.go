@@ -110,17 +110,17 @@ func notifyClientAbilityReward(id int32, notify uintptr, extra int32) {
 	}
 }
 
-func removeClientBookSpell(id int32) int32 {
+func removeClientBookSpell_45D320(id int32) int32 {
 	player := LocalClientPlayer_853BB0()
 	result := int32(Nox_xxx_bookHideMB_45ACA0(1))
 	if player != nil {
 		player.SpellLvl[int(id)] = 0
-		removeQuickbarSpell(id)
+		removeQuickbarSpell_461360(id)
 		if mask := game2BookRewardMask(id); mask != 0 {
 			for spell := int32(1); spell < 137; spell++ {
 				if bookSpellHasFlags(spell, mask) && GetServer().S().Spells.DefByInd(spelllib.ID(spell)).IsValid() {
 					player.SpellLvl[int(spell)] = 0
-					removeQuickbarSpell(spell)
+					removeQuickbarSpell_461360(spell)
 				}
 			}
 		}
@@ -129,12 +129,12 @@ func removeClientBookSpell(id int32) int32 {
 	return result
 }
 
-func removeClientBookGuide(id int32) int32 {
+func removeClientBookGuide_45D400(id int32) int32 {
 	player := LocalClientPlayer_853BB0()
 	result := int32(Nox_xxx_bookHideMB_45ACA0(1))
 	if player != nil {
 		player.BeastScrollLvl[int(id)] = 0
-		removeQuickbarSpell(id + 74)
+		removeQuickbarSpell_461360(id + 74)
 		for groupIndex := uintptr(0); groupIndex < 41; groupIndex++ {
 			group := *memmap.PtrPtr(0x587000, 132124+4*groupIndex)
 			if group == nil {
@@ -144,7 +144,7 @@ func removeClientBookGuide(id int32) int32 {
 				for member := unsafe.Add(group, 4); *(*uint32)(member) != 0; member = unsafe.Add(member, 4) {
 					spell := *(*uint32)(member)
 					player.BeastScrollLvl[int(spell)] = 0
-					removeQuickbarSpell(int32(spell) + 74)
+					removeQuickbarSpell_461360(int32(spell) + 74)
 				}
 			}
 		}
@@ -159,7 +159,7 @@ func disableClientBookAbility(id int32) int32 {
 	if player := currentBookPlayer(); player != nil {
 		player.SpellLvl[int(id)] = 0
 	}
-	removeQuickbarSpell(id)
+	removeQuickbarSpell_461360(id)
 	player := lookupPlayerByNetCode417040(clientPlayerNetCode)
 	if player == nil {
 		return 0
@@ -187,7 +187,7 @@ func startBookQuickbarReward_45D570(kind bookRewardKind, id int32) {
 	case bookSpellReward, bookGuideReward:
 		slot = findFirstQuickbarSlot()
 	case bookAbilityReward:
-		slot = findEmptyCurrentQuickbarSlot()
+		slot = findEmptyCurrentQuickbarSlot_4612A0()
 	default:
 		return
 	}

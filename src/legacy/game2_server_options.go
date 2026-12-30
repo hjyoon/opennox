@@ -88,7 +88,7 @@ func sub_459D60() C.int { return C.int(ServerOptionsDirty_459D60()) }
 
 //export sub_459D80
 func sub_459D80(hidden C.int) C.int {
-	return C.int(setServerOptionsHidden(hidden != 0))
+	return C.int(setServerOptionsHidden_459D80(hidden != 0))
 }
 
 //export sub_459DA0

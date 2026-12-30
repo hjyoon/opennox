@@ -11,7 +11,7 @@ const (
 	questNecromancerMarkerTypeOffset_81B854 = 2388672 // GAME.EXE 0051A249 caches the Necromancer marker type.
 )
 
-func setQuestThemeMinions(value int32) {
+func setQuestThemeMinions_51A940(value int32) {
 	*memmap.PtrUint32(0x5D4594, questMinionsEnabledOffset_81B844) = uint32(value)
 }
 
@@ -31,7 +31,7 @@ var questThemeCall51A1F0 = func(group int32) {
 			return questGeneratorTypeNative51A500(unit, questGeneratorTypeDepsFactory51A500())
 		},
 		DelayedDelete: outer.DelayedDelete,
-		SetMinions:    setQuestThemeMinions,
+		SetMinions:    setQuestThemeMinions_51A940,
 		SpawnHecubah:  questHecubahSpawnCall51A5A0,
 		SpawnNecro:    questNecroSpawnCall51A7A0,
 	})

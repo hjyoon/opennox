@@ -36,7 +36,7 @@ func drawMeterBubblePixel(x, y int32) {
 	r.DrawPixel(image.Pt(int(x+1), int(y+2)), color)
 }
 
-func updateClientStamina() int32 {
+func updateClientStamina_472080() int32 {
 	meter := &clientTubeMeters[4]
 	if meter.current == meter.maximum {
 		return int32(meter.current)
@@ -273,6 +273,6 @@ func drawClientTube(win *gui.Window, _ *gui.WindowData) int {
 	if index == 0 {
 		clientMeterDrawHealthIcon()
 	}
-	updateClientStamina()
+	updateClientStamina_472080()
 	return 1
 }

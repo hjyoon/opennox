@@ -42,7 +42,7 @@ func initEquippedWeaponMeter(parent *gui.Window, x, y, width, height int32) {
 	}
 }
 
-func initWeaponCharges(parent *gui.Window, x, y, width, height int32) bool {
+func initWeaponCharges_471160(parent *gui.Window, x, y, width, height int32) bool {
 	charges := createMeterWindow(parent, gui.StatusEnabled|gui.StatusNoFocus, x, y, width, height, weaponChargesTube,
 		clientMeterCallbacks{draw: weaponChargeDrawC}, nil, drawWeaponCharges_471250, "ToolTipCharges")
 	storeGUIWindowReference(&clientTubeMeters[weaponChargesTube].win, charges)
@@ -53,10 +53,10 @@ func initWeaponCharges(parent *gui.Window, x, y, width, height int32) bool {
 }
 
 func equippedWeaponMeterEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
-	return gui.RawEventResp(handleEquippedWeaponMeter(event.EventCode()))
+	return gui.RawEventResp(handleEquippedWeaponMeter_470E90(event.EventCode()))
 }
 
-func handleEquippedWeaponMeter(event int) int32 {
+func handleEquippedWeaponMeter_470E90(event int) int32 {
 	switch event {
 	case 5:
 		SwapAlternateEquipment_4672C0()

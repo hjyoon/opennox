@@ -64,19 +64,19 @@ func receiveClientTradePacket_4937C5(data []byte) int {
 		prepareClientTrade_4C1BF0()
 	case 8:
 		price := binary.LittleEndian.Uint32(data[6:10])
-		addShopStock(uint32(word(2)), uint32(word(4)), price, word(10), (*[4]byte)(data[14:18]))
+		addShopStock_479300(uint32(word(2)), uint32(word(4)), price, word(10), (*[4]byte)(data[14:18]))
 	case 9:
-		removeShopStock(uint32(word(2)))
+		removeShopStock_479480(uint32(word(2)))
 	case 12:
 		clientTradeStartPeer(data[:size])
 	case 13:
 		clientTradeStartShop(data[:size])
 	case 27:
-		showShopInsufficientGold(int32(word(2)))
+		showShopInsufficientGold_479520(int32(word(2)))
 	case 29:
-		openShopSell(uint32(word(2)), int32(binary.LittleEndian.Uint32(data[4:8])))
+		openShopSellAmountDialog_4795E0(uint32(word(2)), int32(binary.LittleEndian.Uint32(data[4:8])))
 	case 31:
-		openShopRepair(uint32(word(2)), binary.LittleEndian.Uint32(data[4:8]))
+		openShopRepairAmountDialog_479740(uint32(word(2)), binary.LittleEndian.Uint32(data[4:8]))
 	}
 	return size
 }

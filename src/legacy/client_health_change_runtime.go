@@ -66,7 +66,7 @@ func drawHealthChanges(view *noxrender.Viewport, drawable *client.Drawable) {
 		next := change.next
 		age := inputTick - change.inputTick
 		if age > 30 {
-			releaseHealthChange(change)
+			releaseHealthChange_49A880(change)
 		} else if change.drawableID == drawable.NetCode32 {
 			point := drawableLabelPosition(view, drawable)
 			point.Y -= int(2 * age)
@@ -105,7 +105,7 @@ func drawHealthChangeNumber(point image.Point, change *clientHealthChange, damag
 	draw(point)
 }
 
-func releaseHealthChange(change *clientHealthChange) {
+func releaseHealthChange_49A880(change *clientHealthChange) {
 	if change.prev != nil {
 		change.prev.next = change.next
 	} else {

@@ -26,7 +26,7 @@ func nox_xxx_inventoryWndProc_464BB0(win *C.nox_window, event C.int, a, b C.uint
 
 //export sub_464770
 func sub_464770(win *C.nox_window, event C.int, packed, unused C.uintptr_t) C.int {
-	return C.int(handleInventoryAlternatePointer(int(event), uintptr(packed)))
+	return C.int(handleInventoryAlternatePointer_464770(int(event), uintptr(packed)))
 }
 
 //export nox_xxx_trade_4657B0
@@ -46,7 +46,7 @@ func nox_xxx_clientTradeMB_4657E0(point *C.uint32_t) C.char {
 
 //export sub_4658A0
 func sub_4658A0(win *C.nox_window, point *C.int2) {
-	beginInventoryPointerDrag((*ntype.Point32)(unsafe.Pointer(point)))
+	beginInventoryPointerDrag_4658A0((*ntype.Point32)(unsafe.Pointer(point)))
 }
 
 //export nox_xxx_clientDrop_465BE0
@@ -67,9 +67,9 @@ func nox_xxx_clientUse_465C70(drawable *C.nox_drawable) {
 }
 
 //export sub_465CA0
-func sub_465CA0() C.int { return C.int(openInventoryIdentify()) }
+func sub_465CA0() C.int { return C.int(openInventoryIdentify_465CA0()) }
 
 //export sub_465CD0
 func sub_465CD0(position *C.int2, code, thingType, amount, extra C.uint32_t) {
-	acceptInventoryDrop((*ntype.Point32)(unsafe.Pointer(position)), uint32(code), uint32(thingType), uint32(amount), uint32(extra))
+	acceptInventoryDrop_465CD0((*ntype.Point32)(unsafe.Pointer(position)), uint32(code), uint32(thingType), uint32(amount), uint32(extra))
 }

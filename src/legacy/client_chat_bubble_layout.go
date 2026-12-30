@@ -25,7 +25,7 @@ func layoutChatBubbles_48DCF0(vp *noxrender.Viewport) {
 		bubble = next
 	}
 	for bubble := chatBubbleHead; bubble != nil; bubble = bubble.next {
-		positionChatBubble(bubble)
+		positionChatBubble_48E240(bubble)
 	}
 }
 

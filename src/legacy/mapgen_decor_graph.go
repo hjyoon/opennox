@@ -18,6 +18,6 @@ func nox_mapgenChoiceNextNative_520380(ref C.uintptr_t) *C.uint32_t {
 
 //export sub_520D50
 func sub_520D50(raw *C.uint32_t) *C.uint32_t {
-	mapgenFreeTheme((*mapgenThemeRecord)(unsafe.Pointer(raw)))
+	mapgenFreeTheme_520D50((*mapgenThemeRecord)(unsafe.Pointer(raw)))
 	return nil
 }

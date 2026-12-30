@@ -97,11 +97,11 @@ func sub_467650() C.int { return C.int(showInventoryRepair_467650()) }
 
 //export sub_4676D0
 func sub_4676D0(code C.int) *C.nox_drawable {
-	return (*C.nox_drawable)(findClientInventoryDrawable(uint32(code)).C())
+	return (*C.nox_drawable)(findClientInventoryDrawable_4676D0(uint32(code)).C())
 }
 
 //export sub_467700
-func sub_467700(code C.int) C.int { return C.int(countClientInventoryItems(uint32(code))) }
+func sub_467700(code C.int) C.int { return C.int(countItemsInInventoryCodeStack_467700(uint32(code))) }
 
 //export sub_467810
 func sub_467810(column, row C.int) C.int {
@@ -139,7 +139,7 @@ func sub_467930(code, current, maximum C.int) *C.nox_drawable {
 
 //export sub_467B00
 func sub_467B00(thingType, incoming C.int) C.int {
-	return C.int(inventoryCapacity(uint32(thingType), int32(incoming)))
+	return C.int(checkInventoryItemCapacity_467B00(uint32(thingType), int32(incoming)))
 }
 
 //export sub_467BB0
@@ -152,7 +152,7 @@ func sub_467C10() C.int { return C.int(CloseInventoryTray_467C10()) }
 func nox_client_toggleInventory_467C60() C.int { return C.int(toggleInventoryTray()) }
 
 //export sub_467C80
-func sub_467C80() C.int { return C.int(bool2int(inventoryTrayOpen())) }
+func sub_467C80() C.int { return C.int(bool2int(inventoryTrayOpenOrOpening_467C80())) }
 
 //export sub_467CA0
 func sub_467CA0() C.int { return C.int(resetInventoryScrollWhenClosed_467CA0()) }

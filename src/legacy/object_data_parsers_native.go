@@ -41,36 +41,36 @@ func nox_xxx_unitIsMimic_534840(unit *nox_object_t) C.int {
 
 //export sub_536B40
 func sub_536B40(args *C.char, output unsafe.Pointer) C.int {
-	parseObjectDeathText(GoString(args), (*server.CreateSpawnObjectDeathData54E010)(output))
+	parseObjectDeathText_536B40(GoString(args), (*server.CreateSpawnObjectDeathData54E010)(output))
 	return 1
 }
 
 //export sub_5364E0
 func sub_5364E0(args *C.char, output unsafe.Pointer) C.int {
-	parseUpdateSkull((*byte)(unsafe.Pointer(args)), (*server.SkullUpdateData)(unsafe.Pointer(output)))
+	parseSkullUpdateData_5364E0((*byte)(unsafe.Pointer(args)), (*server.SkullUpdateData)(unsafe.Pointer(output)))
 	return 1
 }
 
 //export sub_536550
 func sub_536550(args *C.char, output *C.uint32_t) C.int {
-	parseUpdatePush((*byte)(unsafe.Pointer(args)), (*server.PushUpdateData53B030)(unsafe.Pointer(output)))
+	parsePushUpdateData_536550((*byte)(unsafe.Pointer(args)), (*server.PushUpdateData53B030)(unsafe.Pointer(output)))
 	return 1
 }
 
 //export sub_536580
 func sub_536580(args *C.char, output *C.int32_t) C.int {
-	parseUpdateLoopDamage((*byte)(unsafe.Pointer(args)), (*[3]int32)(unsafe.Pointer(output)))
+	parseLoopAndDamageUpdateData_536580((*byte)(unsafe.Pointer(args)), (*[3]int32)(unsafe.Pointer(output)))
 	return 1
 }
 
 //export sub_5365B0
 func sub_5365B0(args *C.char, output unsafe.Pointer) C.int {
-	parseUpdateTrigger((*byte)(unsafe.Pointer(args)), (*server.TriggerUpdateData)(unsafe.Pointer(output)))
+	parseTriggerAndToggleUpdateData_5365B0((*byte)(unsafe.Pointer(args)), (*server.TriggerUpdateData)(unsafe.Pointer(output)))
 	return 1
 }
 
 //export sub_536600
 func sub_536600(args *C.char, output *C.int32_t) C.int {
-	parseUpdateLifetime((*byte)(unsafe.Pointer(args)), (*int32)(unsafe.Pointer(output)))
+	parseLifetimeUpdateData_536600((*byte)(unsafe.Pointer(args)), (*int32)(unsafe.Pointer(output)))
 	return 1
 }

@@ -82,7 +82,7 @@ func TestMapgenAreaDecorAgainstGameEXE(t *testing.T) {
 		copy(markers, "NSEWC\x00")
 		oldArchive, oldAllocate := *mapArchive, game4SupportAllocationService
 		t.Cleanup(func() {
-			freeMapgenAreaRecords()
+			freeMapgenAreaRecords_526A90()
 			*mapArchive, game4SupportAllocationService = oldArchive, oldAllocate
 			copy(markers, oldMarkers)
 		})
@@ -95,7 +95,7 @@ func TestMapgenAreaDecorAgainstGameEXE(t *testing.T) {
 			allocation = [3]uintptr{count, size, uintptr(mapArchive.objectRecordCursor)}
 			return alloc.CallocC(count, size)
 		}
-		if got := allocateMapgenAreaRecords(); got != uintptr(len(source)) {
+		if got := allocateMapgenAreaRecords_526950(); got != uintptr(len(source)) {
 			t.Fatalf("load result = %d, want %d", got, len(source))
 		}
 		if want := [3]uintptr{uintptr(len(source)), 64, uintptr(len(source))}; allocation != want {
@@ -106,7 +106,7 @@ func TestMapgenAreaDecorAgainstGameEXE(t *testing.T) {
 			if err != nil || len(want) != mapgenAreaRecordBytes {
 				t.Fatalf("reference record %d: length %d, decode error %v", i, len(want), err)
 			}
-			record := mapgenAreaRecordAt(int32(i))
+			record := mapgenAreaRecordAt_526AA0(int32(i))
 			if record == nil {
 				t.Fatalf("record %d missing", i)
 			}

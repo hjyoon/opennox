@@ -230,7 +230,7 @@ func TestInventoryPackedColorsAgainstGAMEEXE(t *testing.T) {
 			drawInventoryPlayerTitle_4636BB(&renderer, x, y)
 		case "alternate":
 			win.SetPos(image.Pt(int(x), int(y)))
-			drawInventoryAlternateWeapon(win)
+			drawInventoryAlternateWeapon_4625D0(win)
 		default:
 			t.Fatalf("unknown inventory draw %q", tc.Kind)
 		}

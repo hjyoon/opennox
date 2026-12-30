@@ -87,7 +87,7 @@ func (layout *mapgenLayout) connectRoomsWithHalls(first, second uintptr, d1, d2 
 			return layout.findRoomAt_521200(&room.mapgenRoomGeometry)
 		},
 		publish: func(room *mapgenRoomRecord) { layout.addRoom(room) },
-		release: mapgenReleaseListedRoom,
+		release: freeMapgenRoomRecord_521A10,
 		link:    mapgenLinkRoomBoth,
 	})
 }

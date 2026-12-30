@@ -134,7 +134,7 @@ func TestMapgenThemeItemListsAgainstGameEXE(t *testing.T) {
 				t.Errorf("%d live allocations, want %d published allocations", len(live), owned)
 			}
 			clear(words[:itemListsOffset])
-			mapgenFreeTheme(theme)
+			mapgenFreeTheme_520D50(theme)
 			if len(live) != 0 {
 				t.Errorf("theme cleanup left %d allocations", len(live))
 			}

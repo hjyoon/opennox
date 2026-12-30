@@ -31,7 +31,7 @@ func nox_xxx_buttonFindFirstEmptySlot_461250() C.int {
 
 //export sub_4612A0
 func sub_4612A0() C.int {
-	return C.int(findEmptyCurrentQuickbarSlot())
+	return C.int(findEmptyCurrentQuickbarSlot_4612A0())
 }
 
 //export nox_xxx_buttonHaveSpellInBarMB_4612D0
@@ -46,7 +46,7 @@ func nox_xxx_buttonSetImgMB_461320(slot C.int, dst *C.uint32_t) {
 
 //export sub_461360
 func sub_461360(id C.int) C.int {
-	return C.int(removeQuickbarSpell(int32(id)))
+	return C.int(removeQuickbarSpell_461360(int32(id)))
 }
 
 //export sub_461400

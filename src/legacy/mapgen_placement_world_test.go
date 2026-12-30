@@ -41,8 +41,8 @@ func TestMapgenWaypointPlacementKeepsLinksInTheirWorld(t *testing.T) {
 	for i, world := range []*server.Server{first, second} {
 		t.Cleanup(world.DeleteMapWaypoints_579DD0)
 		resetMapgenPlacementInWorld(world)
-		setMapgenWaypointAutoLink(1, world)
-		setMapgenWaypointKind(byte(i+2), world)
+		setMapgenWaypointAutoLink_51D100(1, world)
+		setMapgenWaypointKind_51D0F0(byte(i+2), world)
 	}
 	place := func(world *server.Server, x float32) *server.Waypoint {
 		t.Helper()

@@ -38,5 +38,5 @@ func nox_xxx_mapGenSetRoomPos_521880(room *C.uint32_t, position *C.float2) *C.ui
 
 //export sub_521AA0
 func sub_521AA0(room *C.uint32_t, direction C.int) C.int {
-	return C.int(bool2int(mapgenRoomSideBlocked(room, direction)))
+	return C.int(bool2int(mapgenRoomSideBlocked_521AA0(room, direction)))
 }

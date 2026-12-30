@@ -123,7 +123,7 @@ func mapgenReplacePrefabRoom(prefab *mapgenThemePrefabRecord, access mapgenPrefa
 func (layout *mapgenLayout) connectPrefabsWith(theme *mapgenPrefabTheme, connect func(*mapgenThemePrefabRecord, legacyInt32, *mapgenRoomRecord) bool) bool {
 	return layout.connectPlacedPrefabs(theme, mapgenPrefabReplacementAccess{
 		remove:   layout.removeRoom,
-		release:  mapgenReleaseListedRoom,
+		release:  freeMapgenRoomRecord_521A10,
 		allocate: allocateMapgenRoom,
 		position: func(room *mapgenRoomRecord, point *mapgenWaypointPoint) {
 			setMapgenRoomPosition_521880(&room.mapgenRoomGeometry, point)

@@ -53,7 +53,7 @@ func parseCollideDecimal(args *byte, data *int32) bool {
 	return true
 }
 
-func parseCollideAudioEvent(args *byte, data *server.AudioEventCollideData) bool {
+func readAudioCollisionSound_536DA0(args *byte, data *server.AudioEventCollideData) bool {
 	name, _ := scanThingWord(alloc.GoString(args))
 	id := sound.ByLegacyName_40AF50(name)
 	data.Sound = uint32(id)
@@ -86,7 +86,7 @@ func parseCollideManaDrain(args *byte, data *server.ManaDrainCollideData) bool {
 	return true
 }
 
-func parseCollideMonsterArrow(args *byte, cfg *server.MonsterArrowCollideData) bool {
+func readMonsterArrowCollisionDamage_536E80(args *byte, cfg *server.MonsterArrowCollideData) bool {
 	tokens := legacyByteTokens{next: args}
 	damage, _ := server.ParseCRTDecimal32(alloc.GoString(tokens.take(" ")))
 	// GAME.EXE restarts tokenization at the original address after the first

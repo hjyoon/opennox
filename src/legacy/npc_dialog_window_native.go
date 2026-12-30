@@ -15,7 +15,7 @@ func init() {
 }
 
 //export sub_479950
-func sub_479950() C.int { return C.int(bool2int(closeNPCDialogChoice())) }
+func sub_479950() C.int { return C.int(bool2int(closeNPCDialogChoice_479950())) }
 
 //export sub_4799A0
 func sub_4799A0() C.int { return C.int(CreateNPCDialogWindow_4799A0()) }

@@ -53,7 +53,7 @@ func sub_466BF0(win *C.nox_window, event C.int, eventData, eventValue C.uintptr_
 
 //export sub_466F50
 func sub_466F50(win *C.nox_window, draw *C.nox_window_data) C.int {
-	return C.int(drawInventoryIdentifyIcon(asWindow(win), asWindowData(draw)))
+	return C.int(drawInventoryIdentifyIcon_466F50(asWindow(win), asWindowData(draw)))
 }
 
 //export nox_xxx_inventoryLoadImages_467050

@@ -170,7 +170,7 @@ func (layout *mapgenLayout) allocateGrid_520EA0(theme *mapgenThemeAlgorithm) (co
 	return true
 }
 
-func releaseMapgenGrid() {
+func releaseMapgenGrid_520F80() {
 	legacyMapgenLayout.releaseGrid()
 }
 

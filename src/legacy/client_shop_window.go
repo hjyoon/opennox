@@ -120,7 +120,7 @@ func showInventoryRepair_467650() int32 {
 	closeInventoryIdentify_462740()
 	inventoryOwner.interactionMode_6D4A9C = inventoryShopMode
 	GetClient().Nox_client_setCursorType(8)
-	if inventoryTrayOpen() {
+	if inventoryTrayOpenOrOpening_467C80() {
 		return 1
 	}
 	return openInventoryTray_467BB0()
@@ -138,7 +138,7 @@ func handleShopEvent_478480(event int, sender, value uintptr) int {
 	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 	switch id {
 	case 3801:
-		tryClientShopClose()
+		tryClientShopClose_478040()
 	case 3802:
 		if clientUIWords.shopActive_6E0914 != 0 {
 			if clientUIWords.shopMode_6E0918 == ShopModeRepair {
@@ -146,7 +146,7 @@ func handleShopEvent_478480(event int, sender, value uintptr) int {
 			}
 			GetClient().Nox_client_setCursorType(12)
 			clientUIWords.shopMode_6E0918 = ShopModeSell
-			if !inventoryTrayOpen() {
+			if !inventoryTrayOpenOrOpening_467C80() {
 				openInventoryTray_467BB0()
 			}
 		}
@@ -193,7 +193,7 @@ func handleShopStockPointer_478650(event int, packed uintptr) int {
 	case 5:
 		point := tradePackedPoint(packed)
 		if clientUIWords.shopMode_6E0918 == ShopModeStock && guiGeometryPointInRect4281F0(&point, memmap.PtrT[[4]int32](0x5D4594, shopStockBoundsOffset_6E0820)) != 0 {
-			openShopBuy(point)
+			openShopBuyAmountDialog_478730(point)
 		}
 	case 19, 20:
 		if clientUIWords.shopMode_6E0918 == ShopModeStock {

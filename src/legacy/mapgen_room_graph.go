@@ -60,7 +60,7 @@ func mapgenLinkRoomsBoth(room, neighbor *mapgenRoomRecord, direction int, regist
 
 const mapgenOppositeRoomDirectionOffset_5C53E8 = 0x5C53E8 - 0x587000
 
-func mapgenOppositeRoomDirection(direction int) int {
+func mapgenOppositeRoomDirection_523960(direction int) int {
 	return int(int32(memmap.Uint32(0x587000, uintptr(mapgenOppositeRoomDirectionOffset_5C53E8+4*direction))))
 }
 

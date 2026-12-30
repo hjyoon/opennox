@@ -60,7 +60,7 @@ func drawTeamFlag_4B9500(viewport *noxrender.Viewport, drawable *client.Drawable
 	drawAnimatedWeaponThing(viewport, drawable)
 	if noxflags.HasGame(noxflags.GameModeChat) && drawable.ObjFlags&0x1000000 != 0 {
 		point := drawableLabelPosition(viewport, drawable)
-		if team := teamByFlagColor(flagDrawableTeamColor_4B94E0(drawable)); team != nil {
+		if team := teamByFlagColor_418A80(flagDrawableTeamColor_4B94E0(drawable)); team != nil {
 			render := GetClient().R2()
 			render.Data().SetTextColorPacked(ClientHighlightColor_853BAC())
 			name := team.NameUTF16()
@@ -72,7 +72,7 @@ func drawTeamFlag_4B9500(viewport *noxrender.Viewport, drawable *client.Drawable
 	return 1
 }
 
-func teamByFlagColor(color int32) *server.Team {
+func teamByFlagColor_418A80(color int32) *server.Team {
 	teams := &GetServer().S().Teams
 	for team := teams.First(); team != nil; team = teams.Next(team) {
 		if int32(team.ColorInd) == color {

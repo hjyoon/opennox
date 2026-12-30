@@ -85,10 +85,10 @@ func sub_4A61E0(win *C.nox_window, group C.int, rgb *C.uchar) C.uintptr_t {
 }
 
 //export sub_4A6890
-func sub_4A6890() C.int { return C.int(colorSelectionStartOut()) }
+func sub_4A6890() C.int { return C.int(colorSelectionStartOut_4A6890()) }
 
 //export sub_4A6C90
-func sub_4A6C90() C.int { return C.int(colorSelectionDoneOut()) }
+func sub_4A6C90() C.int { return C.int(colorSelectionDoneOut_4A6C90()) }
 
 //export sub_4A6D20
 func sub_4A6D20(win *C.nox_window, draw *C.nox_window_data) C.int {
@@ -205,7 +205,7 @@ func sub_4AABE0(win *C.nox_window, event C.int, sender *C.nox_window, arg C.uint
 }
 
 //export sub_4AB0C0
-func sub_4AB0C0() C.int { return C.int(shellOptionsKeyboardOut()) }
+func sub_4AB0C0() C.int { return C.int(shellOptionsKeyboardOut_4AB0C0()) }
 
 //export sub_4AB260
 func sub_4AB260() C.int { return C.int(CreateDisconnectWindows_4AB260()) }

@@ -178,7 +178,7 @@ func (t mapPolygonTable) readVertexIndices(cf *cryptfile.CryptFile, polygon *map
 			return err
 		}
 		setMapPolygonVertices(unsafe.Pointer(polygon), (*uint32)(data))
-		remapMapPolygonVertices(unsafe.Pointer(polygon))
+		remapMapPolygonVertices_421040(unsafe.Pointer(polygon))
 		return nil
 	}
 	wire := make([]byte, 4*count)

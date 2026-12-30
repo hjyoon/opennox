@@ -57,7 +57,7 @@ func sub_46A7E0(win *C.nox_window, event C.int, key, pressed C.uintptr_t) C.int 
 
 //export sub_46A820
 func sub_46A820(win *C.nox_window, event, eventData, eventValue C.int) C.int {
-	handleClientChatEvent(int(event))
+	handleClientChatEvent_46A820(int(event))
 	return 0
 }
 

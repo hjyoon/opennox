@@ -57,7 +57,7 @@ func quickbarButton(base unsafe.Pointer, slot int32) *gui.Window {
 	return nil
 }
 
-func closeTrapQuickbar() {
+func closeTrapQuickbar_461010() {
 	if quickbarControlStorage.trapVisible == 0 {
 		return
 	}
@@ -68,9 +68,9 @@ func closeTrapQuickbar() {
 	quickbarControlStorage.trapVisible = 0
 }
 
-func toggleTrapQuickbar() {
+func toggleTrapQuickbar_461060() {
 	if quickbarControlStorage.trapVisible == 1 {
-		closeTrapQuickbar()
+		closeTrapQuickbar_461010()
 		return
 	}
 	if memmap.Uint32(0x5D4594, QuickbarExpandedOffset_6D4918) == 1 {
@@ -92,7 +92,7 @@ func Nox_xxx_quickBarToggle_460920() {
 		return
 	}
 	if quickbarControlStorage.trapVisible == 1 {
-		closeTrapQuickbar()
+		closeTrapQuickbar_461010()
 	}
 	main := mainQuickbarData_5A7968()
 	if main == nil {
@@ -119,7 +119,7 @@ func Nox_xxx_quickBarToggle_460920() {
 	*memmap.PtrUint32(0x5D4594, QuickbarExpandedOffset_6D4918) = 1
 }
 
-func setQuickbarVisible(show bool) {
+func setQuickbarVisible_460B90(show bool) {
 	if !show && memmap.Uint32(0x5D4594, QuickbarExpandedOffset_6D4918) != 0 {
 		Nox_xxx_quickBarToggle_460920()
 	}
@@ -148,7 +148,7 @@ func setQuickbarVisible(show bool) {
 	}
 }
 
-func SetQuickbarVisible_460EA0(show int) { setQuickbarVisible(int32(show) != 0) }
+func SetQuickbarVisible_460EA0(show int) { setQuickbarVisible_460B90(int32(show) != 0) }
 
 func clearQuickbarDragState() {
 	quickbarControlStorage.draggedSlot = nil

@@ -34,5 +34,5 @@ func sub_48C980() C.int { return C.int(LoadObserverStatusIcon_48C980()) }
 
 //export sub_48C9F0
 func sub_48C9F0(win *nox_window, _ unsafe.Pointer) C.int {
-	return C.int(drawObserverStatusIcon(asWindow(win), nil))
+	return C.int(drawObserverStatusIcon_48C9F0(asWindow(win), nil))
 }

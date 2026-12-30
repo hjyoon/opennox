@@ -38,7 +38,7 @@ func init() {
 		return uintptr(uint32(shellInputBindings.handleBindingListEvent(win, int32(eventCode), valueWord, detailWord)))
 	})
 	keyColumnProc := func(win *gui.Window, eventCode int, valueWord, detailWord uintptr) uintptr {
-		return uintptr(uint32(handleBindingKeyColumn(win, int32(eventCode), valueWord, detailWord)))
+		return uintptr(uint32(handleBindingKeyColumn_4C3A60(win, int32(eventCode), valueWord, detailWord)))
 	}
 	gui.RegisterWindowProcC(inputBindingABI.gameKeyColumnProc_4C3A60, keyColumnProc)
 	gui.RegisterWindowProcC(inputBindingABI.shellKeyColumnProc_4CC140, keyColumnProc)

@@ -40,7 +40,7 @@ func InventoryDrawTrayClipped(pos image.Point) bool {
 func InventoryDrawWeapon(alternate bool) bool {
 	if alternate {
 		win := inventoryWindowOwner.weapon
-		return win != nil && drawInventoryAlternateWeapon(win) != 0
+		return win != nil && drawInventoryAlternateWeapon_4625D0(win) != 0
 	}
 	win := clientTubeMeters[equippedWeaponTube].win
 	return win != nil && drawInventoryCurrentWeapon_465D50(win) != 0
@@ -68,7 +68,7 @@ func drawInventoryCurrentWeapon_465D50(win *gui.Window) int {
 	return 1
 }
 
-func drawInventoryAlternateWeapon(win *gui.Window) int {
+func drawInventoryAlternateWeapon_4625D0(win *gui.Window) int {
 	if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode {
 		return 1
 	}

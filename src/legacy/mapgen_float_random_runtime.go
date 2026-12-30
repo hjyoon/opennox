@@ -19,6 +19,6 @@ func mapgenFloatRandomFromDraw(draw uint32, low, high float32) float64 {
 	return addX87Float32Memory(scaled, low)
 }
 
-func mapgenRandomFloat(low, high float32) float64 {
+func mapgenRandomFloat_526BC0(low, high float32) float64 {
 	return mapgenFloatRandomFromDraw(uint32(legacyCRTNextRand()), low, high)
 }

@@ -114,7 +114,7 @@ func applyMapgenInventoryChoice(theme *mapgenThemeRecord, holder *server.Object,
 
 func applyMapgenPrefabChoices(theme *mapgenThemeRecord, foreachRef uintptr, world *server.Server) {
 	first := func() *server.Object { return firstMapgenStagedObjectInWorld(world) }
-	mapGenApplyForeach521C60(first, nextMapgenStagedObject, mapGenForeachLookup,
+	mapGenApplyForeach521C60(first, nextMapgenStagedObject_5049C0, mapGenForeachLookup,
 		func(object *server.Object, choice uint32) {
 			applyMapgenInventoryChoice(theme, object, uintptr(choice))
 		}, foreachRef)

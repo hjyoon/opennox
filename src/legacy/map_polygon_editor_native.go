@@ -61,7 +61,7 @@ func sub_420DA0(x, y C.float) *C.uint {
 
 //export sub_421160
 func sub_421160(raw unsafe.Pointer) C.int {
-	mapPolygonDefaultFields((*mapPolygonRecord)(raw))
+	resetMapPolygonFields_421160((*mapPolygonRecord)(raw))
 	return 0
 }
 
@@ -78,7 +78,7 @@ func sub_4211D0(raw unsafe.Pointer) C.int {
 
 //export sub_421230
 func sub_421230() *C.uchar {
-	return (*C.uchar)(unsafe.Pointer(newMapPolygon()))
+	return (*C.uchar)(unsafe.Pointer(newMapPolygon_421230()))
 }
 
 //export sub_4214D0

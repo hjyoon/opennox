@@ -14,7 +14,7 @@ func shopItemPacket(command byte, item uint16, amount ...byte) C.int {
 }
 
 //export sub_478040
-func sub_478040() C.int { return C.int(tryClientShopClose()) }
+func sub_478040() C.int { return C.int(tryClientShopClose_478040()) }
 
 //export sub_478850
 func sub_478850(position *C.int2, itemID, typeID, amount, extra C.uint32_t) {
@@ -28,7 +28,7 @@ func nox_client_tradeXxxBuyAccept_478880(typeID C.int, code C.short) {
 
 //export sub_4788F0
 func sub_4788F0(typeID, amount C.int) {
-	buyShopItems(uint32(typeID), int32(amount))
+	confirmBulkShopPurchase_4788F0(uint32(typeID), int32(amount))
 }
 
 //export sub_479680

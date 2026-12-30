@@ -81,7 +81,7 @@ func TestClosedGameDeleteFollowsVisibleAccessList(t *testing.T) {
 		allowedUsers_6D39B0: allowed, bannedUsers_6D39AC: banned,
 		accessNameEntry_6D39B8: newControl(10111, 0), removeUserButton_6D39C0: remove,
 	}
-	initializeServerAccessSettings()
+	initializeServerAccessSettings_454740()
 	addAllowedUser_4168A0(unsafe.Pointer(alloc.InternCString16("Allowed Player")))
 	addServerBan_416770(0, unsafe.Pointer(alloc.InternCString16("Banned Player")), nil)
 

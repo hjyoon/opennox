@@ -250,12 +250,12 @@ func nox_xxx_quickbarButtonBookWnd_45F450(unused1 *C.nox_window, event C.uint) C
 
 //export sub_45F500
 func sub_45F500(slot C.int, data unsafe.Pointer) C.int {
-	return C.int(quickbarNuggetSelected(int32(slot), data))
+	return C.int(quickbarTargetToggleSelected_45F500(int32(slot), data))
 }
 
 //export sub_45F520
 func sub_45F520(win *C.nox_window, event C.uint) C.int {
-	return C.int(handleQuickbarNugget(asWindow(win), uint32(event)))
+	return C.int(handleQuickbarTargetToggle_45F520(asWindow(win), uint32(event)))
 }
 
 //export sub_45F5D0
@@ -280,7 +280,7 @@ func nox_xxx_quickbarTrapButtonProc_45F7A0(win *C.nox_window, event, pos C.uint)
 
 //export sub_45F890
 func sub_45F890() C.int {
-	return C.int(bool2int(quickbarTrapNeedsTarget()))
+	return C.int(bool2int(quickbarTrapNeedsTarget_45F890()))
 }
 
 //export nox_xxx_quickbar_45F8D0
@@ -293,7 +293,7 @@ func sub_45F8F0() C.int { sub_45F900(); return 1 }
 
 //export sub_45F900
 func sub_45F900() {
-	quickbarDragModeTick()
+	updateQuickbarDragMode_45F900()
 }
 
 //export nox_xxx_quickbarTrapProc_45FB90
@@ -373,12 +373,12 @@ func nox_xxx_quickBarClose_4606B0() C.int { return C.int(closeQuickbar()) }
 
 //export sub_461010
 func sub_461010() {
-	closeTrapQuickbar()
+	closeTrapQuickbar_461010()
 }
 
 //export sub_461060
 func sub_461060() {
-	toggleTrapQuickbar()
+	toggleTrapQuickbar_461060()
 }
 
 //export sub_460920
@@ -388,16 +388,16 @@ func sub_460920() {
 
 //export sub_460940
 func sub_460940(_ unsafe.Pointer) C.int {
-	return C.int(saveQuickbarContent(cryptfile.Global()))
+	return C.int(transferSavedQuickbarContent_460940(cryptfile.Global()))
 }
 
 //export sub_460A10
 func sub_460A10(data unsafe.Pointer, rows, slots C.int, kind C.char) C.int {
-	return C.int(saveQuickbarRows(cryptfile.Global(), data, int32(rows), int32(slots), byte(kind)))
+	return C.int(transferSavedQuickbarRows_460A10(cryptfile.Global(), data, int32(rows), int32(slots), byte(kind)))
 }
 
 //export sub_460B90
 func sub_460B90(show C.int) C.int {
-	setQuickbarVisible(show != 0)
+	setQuickbarVisible_460B90(show != 0)
 	return 1
 }

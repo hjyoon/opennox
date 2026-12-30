@@ -200,8 +200,8 @@ func questHealthScaleRuntime4E3DD0() server.QuestHealthScaleRuntime4E3DD0 {
 		DamageCoeff:      memmap.PtrFloat32(0x5D4594, questDamageScaleCoefficientOffset_7522A4),
 		HealthCoeff:      memmap.PtrFloat32(0x5D4594, questHealthScaleCoefficientOffset_7522A8),
 		Difficulty:       func() float64 { return questParameterFloat(questDifficulty) },
-		StoreDamageScale: setQuestDamageScale,
-		StoreHealthScale: setQuestHealthScale,
+		StoreDamageScale: setQuestDamageScale_4E4080,
+		StoreHealthScale: setQuestHealthScale_4E40C0,
 		HealthScale:      func() float64 { return questParameterFloat(questHealthScale) },
 		SetHP: func(obj *server.Object, value uint16) int32 {
 			// Quest scaling observes only the low WORD of the setter result.

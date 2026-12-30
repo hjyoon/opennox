@@ -268,7 +268,7 @@ func encodeStatsReportNative(packet []byte, length *uint32) int32 {
 	var address [128]byte
 	var port uint16
 	var endpoint string
-	if wolGameresEndpoint(&address[0], &port) != 0 {
+	if wolGameresEndpoint_420360(&address[0], &port) != 0 {
 		endpoint = net.JoinHostPort(alloc.GoStringS(address[:]), strconv.Itoa(int(port)))
 	} else {
 		endpoint, _ = westwoodGameresService()

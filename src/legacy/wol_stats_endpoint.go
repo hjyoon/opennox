@@ -20,7 +20,7 @@ var wolServiceList_656EAC *wolServiceEntry
 
 func wolServiceListHead() **wolServiceEntry { return &wolServiceList_656EAC }
 
-func wolGameresEndpoint(address *byte, port *uint16) int32 {
+func wolGameresEndpoint_420360(address *byte, port *uint16) int32 {
 	if address == nil || port == nil {
 		return 0
 	}

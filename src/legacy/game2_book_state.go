@@ -27,12 +27,12 @@ func nox_xxx_abilityReward_45D290(id C.int, notify C.uintptr_t, extra C.int) {
 
 //export sub_45D320
 func sub_45D320(id C.int) C.int {
-	return C.int(removeClientBookSpell(int32(id)))
+	return C.int(removeClientBookSpell_45D320(int32(id)))
 }
 
 //export sub_45D400
 func sub_45D400(id C.int) C.int {
-	return C.int(removeClientBookGuide(int32(id)))
+	return C.int(removeClientBookGuide_45D400(int32(id)))
 }
 
 //export nox_xxx_clientQuestDisableAbility_45D4A0

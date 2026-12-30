@@ -65,7 +65,7 @@ func (t mapPolygonTable) nextRecord(index uint32) (*mapPolygonRecord, uint32) {
 
 func (t mapPolygonTable) newRecord() (*mapPolygonRecord, uint32) {
 	if t.state == nil {
-		return newMapPolygon(), 0
+		return newMapPolygon_421230(), 0
 	}
 	data := t.state.EnsureTable()
 	index := uint32(1)

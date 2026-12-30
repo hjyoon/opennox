@@ -32,18 +32,18 @@ func nox_xxx_spritePickup_461660(code, thingType C.int, attrs *C.inventory_const
 
 //export sub_4617C0
 func sub_4617C0(code, thingType C.int, attrs *C.inventory_const_modifier_attrs_t, pos *C.int2) C.int {
-	return C.int(bool2int(insertNewInventoryItem(uint32(code), uint32(thingType),
+	return C.int(bool2int(insertNewInventoryPickup_4617C0(uint32(code), uint32(thingType),
 		(*itemAmountAttributes)(unsafe.Pointer(attrs)), (*ntype.Point32)(unsafe.Pointer(pos)))))
 }
 
 //export sub_461A80
 func sub_461A80(code C.int) {
-	dropClientInventoryCode(uint32(code))
+	removeDroppedInventoryItem_461A80(uint32(code))
 }
 
 //export sub_462040
 func sub_462040(code C.int) {
-	equipClientInventoryCode(uint32(code))
+	applyInventoryEquipReport_462040(uint32(code))
 }
 
 //export nox_xxx_cliInventorySpriteUpd_465A30

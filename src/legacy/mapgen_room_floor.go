@@ -7,7 +7,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func selectMapgenRoomSurface(token legacyUint32) legacyUint32 {
+func selectMapgenRoomSurface_5244D0(token legacyUint32) legacyUint32 {
 	def := mapgenResolveDecorDefinition(token)
 	if def == nil || def.wall_floor_count == 0 {
 		return 0
@@ -130,7 +130,7 @@ func generateMapgenRoom_524E00(theme *mapgenThemeRecord, room *mapgenRoomRecord,
 	if room.flags&2 != 0 {
 		return
 	}
-	surface := mapgenResolveWallFloor(selectMapgenRoomSurface(room.decor))
+	surface := mapgenResolveWallFloor(selectMapgenRoomSurface_5244D0(room.decor))
 	if surface == nil {
 		return
 	}
@@ -138,10 +138,10 @@ func generateMapgenRoom_524E00(theme *mapgenThemeRecord, room *mapgenRoomRecord,
 	selectMapgenWallDefinitionInWorld_526CA0(mapgenDecorString(&surface.wall_name[0]), world)
 	mapgenPlaceRoomBoundary(&room.mapgenRoomGeometry, world)
 
-	setMapgenWallMergeMode(0, world)
+	setMapgenWallMergeMode_526C80(0, world)
 	mapgenVisitRoomNeighbors(room, false, func(neighbor *mapgenRoomRecord, direction legacyInt32) {
 		mapgenReserveAdjacent(room, neighbor, direction, world)
 	})
-	setMapgenWallMergeMode(1, world)
+	setMapgenWallMergeMode_526C80(1, world)
 	generateMapgenRoomDoors_525510(theme, room, world)
 }

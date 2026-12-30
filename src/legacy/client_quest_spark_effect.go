@@ -2,7 +2,7 @@ package legacy
 
 import "image"
 
-func spawnQuestBurstSparks(pos image.Point, typeID int32, intensity byte) {
+func spawnQuestBurstSparks_49A150(pos image.Point, typeID int32, intensity byte) {
 	value := int32(intensity)
 	maxSpeed := 2400*value/255 + 200
 	minLifetime := 10*value/255 + 5

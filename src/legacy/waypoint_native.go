@@ -7,7 +7,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func allocateMapgenWaypoint() *server.Waypoint {
+func allocateMapgenWaypoint_579E70() *server.Waypoint {
 	ptr, _ := alloc.Calloc(1, unsafe.Sizeof(server.Waypoint{}))
 	wp := (*server.Waypoint)(ptr)
 	if wp != nil {

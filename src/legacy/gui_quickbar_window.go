@@ -83,18 +83,20 @@ func quickbarBookEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp
 }
 
 func quickbarNuggetEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
-	return gui.RawEventResp(handleQuickbarNugget(win, uint32(event.EventCode())))
+	return gui.RawEventResp(handleQuickbarTargetToggle_45F520(win, uint32(event.EventCode())))
 }
 
 func quickbarDragEvent(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(0) }
 func drawBlankQuickbarWindow(*gui.Window, *gui.WindowData) int           { return 1 }
 func drawQuickbarDrag(*gui.Window, *gui.WindowData) int {
-	quickbarDragModeTick()
+	updateQuickbarDragMode_45F900()
 	return 1
 }
 
-func quickbarBookHover(*gui.Window, *gui.WindowData, uintptr)           { copyQuickbarBookTooltip_45F3F0() }
-func quickbarNuggetHover(win *gui.Window, _ *gui.WindowData, _ uintptr) { quickbarNuggetTooltip(win) }
+func quickbarBookHover(*gui.Window, *gui.WindowData, uintptr) { copyQuickbarBookTooltip_45F3F0() }
+func quickbarNuggetHover(win *gui.Window, _ *gui.WindowData, _ uintptr) {
+	updateQuickbarTargetTooltip_45F480(win)
+}
 
 func registerQuickbarDragCleanup(win *gui.Window) {
 	win.AddCleanup(func() {

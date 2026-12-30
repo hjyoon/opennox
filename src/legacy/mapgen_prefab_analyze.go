@@ -120,7 +120,7 @@ func mapgenPrefabRuntimeDeps5262F0(world *server.Server) mapgenPrefabAnalyzeDeps
 		firstObject: func() *server.Object {
 			return firstMapgenStagedObjectInWorld(world)
 		},
-		nextObject: nextMapgenStagedObject,
+		nextObject: nextMapgenStagedObject_5049C0,
 		position: func(object *server.Object, position *mapgenWorldPoint) bool {
 			return positionMapgenStagedObjectInWorld_503EC0(object, position, world)
 		},

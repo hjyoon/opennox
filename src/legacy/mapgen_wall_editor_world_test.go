@@ -13,9 +13,9 @@ func TestMapgenStagedWallMergeUsesItsWorld(t *testing.T) {
 	preserveMapgenWorkspaceSettings(t)
 	legacyBrush := snapshotMapgenTileState_4D3C70()
 	first := newMapgenTestWallGrid(t)
-	setMapgenWallMergeMode(0, first)
+	setMapgenWallMergeMode_526C80(0, first)
 	second := newMapgenTestWallGrid(t)
-	setMapgenWallMergeMode(1, second)
+	setMapgenWallMergeMode_526C80(1, second)
 	for _, sample := range []struct {
 		world     *server.Server
 		direction byte
@@ -68,7 +68,7 @@ func TestMapgenWallBrushAndSecretRemovalUseTheirWorld(t *testing.T) {
 	}
 	secondSecret := second.Walls.FirstSecret_410780()
 	secondWall := second.Walls.GetWallAtGrid(grid)
-	if got := removeMapgenWall(&point, first); got != 1 || first.Walls.GetWallAtGrid(grid) != nil || first.Walls.FirstSecret_410780() != nil {
+	if got := removeMapgenWall_527030(&point, first); got != 1 || first.Walls.GetWallAtGrid(grid) != nil || first.Walls.FirstSecret_410780() != nil {
 		t.Fatalf("wall removal returned %d with wall %p and secret %p left", got, first.Walls.GetWallAtGrid(grid), first.Walls.FirstSecret_410780())
 	}
 	if secondWall == nil || second.Walls.GetWallAtGrid(grid) != secondWall || second.Walls.FirstSecret_410780() != secondSecret {

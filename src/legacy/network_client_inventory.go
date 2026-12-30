@@ -60,7 +60,7 @@ func clientInventoryReportBook(rawCode uint16, entryID byte) {
 	code := uint32(rawCode & inventoryReportObjectCodeMask_578B30)
 	drawable := findShopDrawable(code)
 	if drawable == nil {
-		drawable = findClientInventoryDrawable(code)
+		drawable = findClientInventoryDrawable_4676D0(code)
 	}
 	if drawable == nil {
 		drawable = GetClient().Cli().Objs.ByNetCode(rawCode)
@@ -86,7 +86,7 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 		return size
 	case netmsg.MSG_REPORT_SECONDARY_WEAPON:
 		code := binary.LittleEndian.Uint16(data[1:3]) & inventoryReportObjectCodeMask_578B30
-		reportInventoryAlternate(uint32(code), data[3])
+		syncAlternateWeaponSelection_467750(uint32(code), data[3])
 		return size
 	case netmsg.MSG_REPORT_LAST_QUIVER:
 		code := binary.LittleEndian.Uint16(data[1:3]) & inventoryReportObjectCodeMask_578B30
@@ -101,7 +101,7 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 		return size
 	}
 	if op == netmsg.MSG_REPORT_STAMINA {
-		setClientStamina(int32(data[1]), memmap.Int32(0x587000, 157092))
+		setClientStamina_470D20(int32(data[1]), memmap.Int32(0x587000, 157092))
 		return size
 	}
 
@@ -130,11 +130,11 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 	case netmsg.MSG_REPORT_PICKUP, netmsg.MSG_REPORT_MODIFIABLE_PICKUP:
 		clientInventoryReportPickup(op, objectCode, data)
 	case netmsg.MSG_REPORT_DROP:
-		dropClientInventoryCode(objectCode)
+		removeDroppedInventoryItem_461A80(objectCode)
 	case netmsg.MSG_REPORT_EQUIP:
-		equipClientInventoryCode(objectCode)
+		applyInventoryEquipReport_462040(objectCode)
 	case netmsg.MSG_REPORT_DEQUIP:
-		dequipClientInventoryCode(objectCode)
+		applyInventoryDequipReport_4624D0(objectCode)
 	case netmsg.MSG_REPORT_CHARGES:
 		setInventoryItemCharges_467930(objectCode, int32(data[3]), int32(data[4]))
 	case netmsg.MSG_REPORT_OBJECT_POISON:

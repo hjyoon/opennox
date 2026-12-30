@@ -6,7 +6,7 @@ package legacy
 import "C"
 
 //export sub_539FB0
-func sub_539FB0(owner *nox_object_t) C.int { return C.int(equipNextShuriken(asObjectS(owner))) }
+func sub_539FB0(owner *nox_object_t) C.int { return C.int(equipNextShuriken_539FB0(asObjectS(owner))) }
 
 //export nox_xxx_playerTryReloadQuiver_539FF0
 func nox_xxx_playerTryReloadQuiver_539FF0(owner *nox_object_t) C.int {

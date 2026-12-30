@@ -222,7 +222,7 @@ func mapgenFreeDecorDefinitionList(ref legacyUint32) {
 	}
 }
 
-func mapgenFreeTheme(theme *mapgenThemeRecord) {
+func mapgenFreeTheme_520D50(theme *mapgenThemeRecord) {
 	if theme == nil {
 		return
 	}

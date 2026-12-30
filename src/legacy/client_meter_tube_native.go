@@ -64,7 +64,7 @@ func sub_4710B0() C.int {
 
 //export sub_471160
 func sub_471160(parent *C.nox_window, x, y, w, h C.int) C.int {
-	return C.int(bool2int(initWeaponCharges(asWindow(parent), int32(x), int32(y), int32(w), int32(h))))
+	return C.int(bool2int(initWeaponCharges_471160(asWindow(parent), int32(x), int32(y), int32(w), int32(h))))
 }
 
 //export nox_xxx_guiHealthManaInit_4714E0

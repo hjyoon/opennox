@@ -41,7 +41,7 @@ func TestMapgenRoomPointsAgainstGameEXE(t *testing.T) {
 	for _, entry := range original.Comparisons {
 		t.Run(fmt.Sprintf("compare-%08x-%08x", entry.A, entry.B), func(t *testing.T) {
 			a, b := mapgenRoomFloat(legacyUint32(entry.A)), mapgenRoomFloat(legacyUint32(entry.B))
-			if got := mapgenNearCoordinate(a, b); got != entry.Near {
+			if got := mapgenNearCoordinate_524660(a, b); got != entry.Near {
 				t.Errorf("near %t, want %t", got, entry.Near)
 			}
 		})

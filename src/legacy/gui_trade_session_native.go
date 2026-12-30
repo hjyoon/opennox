@@ -51,7 +51,7 @@ func nox_xxx_netP2PStartTrade_4C1320(data *C.nox_trade_const_u8_t) C.int {
 }
 
 //export sub_4C1410
-func sub_4C1410() C.int { return C.int(resetClientTradeContents()) }
+func sub_4C1410() C.int { return C.int(resetClientTradeContents_4C1410()) }
 
 //export sub_4C1590
 func sub_4C1590() C.int { return C.int(finishClientTrade_4C1590()) }

@@ -34,12 +34,12 @@ func setInventoryItemCharges_467930(code uint32, current, maximum int32) *client
 	data := inventoryDrawableItemData(item)
 	data.CurrentCharges, data.MaxCharges = int16(current), int16(maximum)
 	if cell.equipped == 1 {
-		setClientCharges(current, maximum)
+		setClientCharges_470D90(current, maximum)
 	}
 	return item
 }
 
-func reportInventoryAlternate(code uint32, rejected byte) int32 {
+func syncAlternateWeaponSelection_467750(code uint32, rejected byte) int32 {
 	previous := savedAlternateWeaponCell()
 	previousSelection := inventoryAlternateHands.previousSelection
 	inventoryAlternateHands.previousSelection = inventoryAlternateSelection{}
@@ -81,7 +81,7 @@ func reportInventoryAlternate(code uint32, rejected byte) int32 {
 			}
 		}
 		if code == 0 && previousSelection != (inventoryAlternateSelection{}) {
-			if previousSelection.shield != 0 && !inventoryShieldDrawable(findClientInventoryDrawable(previousSelection.shield)) {
+			if previousSelection.shield != 0 && !inventoryShieldDrawable(findClientInventoryDrawable_4676D0(previousSelection.shield)) {
 				previousSelection.shield = 0
 				previousSelection.shieldSelected = false
 			}

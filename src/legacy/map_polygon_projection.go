@@ -52,7 +52,7 @@ func sqrtFloat64TowardZero(a float64) float64 {
 	return root
 }
 
-func projectMapPointOntoSegment(point *[2]int32, segment *[4]int32, radius float32) bool {
+func projectMapPointOntoSegment_427DF0(point *[2]int32, segment *[4]int32, radius float32) bool {
 	spill := func(a float64) float64 { return float64(storeFloat32TowardZero(a)) }
 
 	x0, y0 := spill(float64(segment[0])), spill(float64(segment[1]))

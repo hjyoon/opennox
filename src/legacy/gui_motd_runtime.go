@@ -46,7 +46,7 @@ var (
 )
 
 func Nox_xxx_guiMotdLoad_4465C0() unsafe.Pointer {
-	root := Nox_new_window_from_file("motd.wnd", motdWindowProc)
+	root := Nox_new_window_from_file("motd.wnd", motdWindowProc_4466C0)
 	storeGUIWindowReference(&motdRoot, root)
 	if root == nil {
 		return nil
@@ -78,7 +78,7 @@ func Nox_xxx_guiMotdLoad_4465C0() unsafe.Pointer {
 	return root.C()
 }
 
-func motdWindowProc(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+func motdWindowProc_4466C0(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	if event.EventCode() == gui.EventControlActivated {
 		Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundButtonPress, 100)
 		closeMOTD()

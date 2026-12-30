@@ -26,12 +26,12 @@ func sub_504910(deltaX, deltaY C.int32_t) C.int32_t {
 
 //export sub_504980
 func sub_504980() *C.nox_object_t {
-	return asObjectC(firstMapgenStagedObject())
+	return asObjectC(firstMapgenStagedObject_504980())
 }
 
 //export sub_5049C0
 func sub_5049C0(object *C.nox_object_t) *C.nox_object_t {
-	return asObjectC(nextMapgenStagedObject(asObjectS(object)))
+	return asObjectC(nextMapgenStagedObject_5049C0(asObjectS(object)))
 }
 
 //export sub_5049D0

@@ -105,7 +105,7 @@ func openServerGeneral(parent *gui.Window) *gui.Window {
 		}
 	})
 	root.SetParent(parent)
-	root.SetDraw(drawServerGeneral)
+	root.SetDraw(drawServerGeneral_4AD570)
 	if noxflags.HasGame(noxflags.GameModeCTF | noxflags.GameModeElimination) {
 		root.ChildByID(10306).SetEnabled(false)
 	}
@@ -161,7 +161,7 @@ func sizeServerGeneralConnectionList_4AD4B0() int32 {
 	return int32(button.SizeVal.X)
 }
 
-func drawServerGeneral(_ *gui.Window, _ *gui.WindowData) int {
+func drawServerGeneral_4AD570(_ *gui.Window, _ *gui.WindowData) int {
 	if serverGeneralWindow != nil && usesInternetServerControls() {
 		list := serverGeneralWindow.ChildByID(10317)
 		dismissServerOptionListOutside(list, GetClient().GetMousePos())

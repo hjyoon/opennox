@@ -199,7 +199,7 @@ func rebuildClientMeters() int32 {
 		destroyClientWindow(win)
 	}
 	Nox_xxx_guiHealthManaInit_4714E0()
-	refreshQuickPotionItems()
+	refreshQuickPotionItems_472310()
 	return setClientMeterVisibility_4721A0(Nox_client_getRenderGUI() != 0)
 }
 

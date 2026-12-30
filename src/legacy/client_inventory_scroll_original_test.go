@@ -101,7 +101,7 @@ func TestInventoryScrollMatchesGAMEEXE_466220_46370E(t *testing.T) {
 	clientInventoryDragged = nil
 	panel := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 563, 224, nil)
 	inventoryOwner.root = panel
-	if !createInventoryScroll_466950(panel) || !createInventoryPanelButtons(panel) {
+	if !createInventoryScroll_466950(panel) || !createInventoryPanelButtons_466C40(panel) {
 		t.Fatal("could not create inventory controls")
 	}
 	inventoryWindowOwner.weapon = g.NewWindowRaw(panel, gui.StatusEnabled, 173, 174, 50, 50, nil)

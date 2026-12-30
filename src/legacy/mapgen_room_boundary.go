@@ -28,5 +28,5 @@ func sub_524FB0(room, neighbor, direction C.int) C.int {
 
 //export sub_5253B0
 func sub_5253B0(raw *C.float) C.int {
-	return mapgenWallJunction((*mapgenWaypointPoint)(unsafe.Pointer(raw)), nil)
+	return mapgenWallJunction_5253B0((*mapgenWaypointPoint)(unsafe.Pointer(raw)), nil)
 }

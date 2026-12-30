@@ -9,4 +9,4 @@ import "C"
 func sub_454640() C.int { return C.int(sizeServerAccessClassList_454640()) }
 
 //export sub_454740
-func sub_454740() *C.int { initializeServerAccessSettings(); return nil }
+func sub_454740() *C.int { initializeServerAccessSettings_454740(); return nil }

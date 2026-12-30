@@ -101,7 +101,7 @@ func drawDeathFeed() int32 {
 			worldWordStorage.deathFeedOldestIndex_6FA414 = oldest
 			continue
 		}
-		drawDeathFeedEntry(&ring[index])
+		drawDeathFeedEntry_495500(&ring[index])
 		oldest = worldWordStorage.deathFeedOldestIndex_6FA414
 		legacyWords.deathFeedDrawnRows_6FA40C++
 	}
@@ -110,7 +110,7 @@ func drawDeathFeed() int32 {
 
 func DrawDeathFeed_495430() { drawDeathFeed() }
 
-func drawDeathFeedEntry(entry *deathFeedEntry) uintptr {
+func drawDeathFeedEntry_495500(entry *deathFeedEntry) uintptr {
 	r := GetClient().R2()
 	face := r.GetFonts().FontByName("large")
 	name := func(netCode uint32) (string, bool) {

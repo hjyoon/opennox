@@ -53,6 +53,6 @@ func clientQuestFireBurst_493E8A(packet []byte) {
 	}
 	if Nox_client_isConnected() {
 		// 00493EE3 reads the coordinates again after creating and linking FireBoom.
-		spawnQuestBurstSparks(questFireBurstOrigin(packet), *sparkType, packet[6])
+		spawnQuestBurstSparks_49A150(questFireBurstOrigin(packet), *sparkType, packet[6])
 	}
 }

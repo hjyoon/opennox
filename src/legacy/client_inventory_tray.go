@@ -61,7 +61,7 @@ func drawInventoryWindow_463430(win *gui.Window) int {
 		}
 	}
 	advanceInventoryTraySlide_46370E()
-	if inventoryTrayOpen() && Nox_xxx_playerAnimCheck_4372B0() != 0 {
+	if inventoryTrayOpenOrOpening_467C80() && Nox_xxx_playerAnimCheck_4372B0() != 0 {
 		CloseInventoryTray_467C10()
 	}
 	return 1

@@ -115,7 +115,7 @@ func init() {
 		pushUpdateCall53B030(obj)
 	})
 	server.RegisterObjectUpdateRecordGo[server.TriggerUpdateData]("TriggerUpdate", objectUpdateIDs.Trigger, func(obj *server.Object) { updateTrigger53B1B0(obj) })
-	registerParsedObjectUpdate("ToggleUpdate", objectUpdateIDs.Toggle, func(obj *server.Object) { updateToggle53B060(obj) }, parseUpdateTrigger)
+	registerParsedObjectUpdate("ToggleUpdate", objectUpdateIDs.Toggle, func(obj *server.Object) { updateToggle53B060(obj) }, parseTriggerAndToggleUpdateData_5365B0)
 	server.RegisterObjectUpdateRecordGo[server.MonsterUpdateData]("MonsterUpdate", objectUpdateIDs.Monster, func(obj *server.Object) {
 		Nox_xxx_unitUpdateMonster_50A5C0(obj)
 	})
@@ -260,8 +260,8 @@ func init() {
 		DetonateGlyphOnUpdate_538280(obj)
 	})
 
-	server.RegisterObjectUpdateParse("PushUpdate", objectUpdateParser(parseUpdatePush))
-	server.RegisterObjectUpdateParse("TriggerUpdate", objectUpdateParser(parseUpdateTrigger))
-	server.RegisterObjectUpdateParse("LifetimeUpdate", objectUpdateParser(parseUpdateLifetime))
-	server.RegisterObjectUpdateParse("SkullUpdate", objectUpdateParser(parseUpdateSkull))
+	server.RegisterObjectUpdateParse("PushUpdate", objectUpdateParser(parsePushUpdateData_536550))
+	server.RegisterObjectUpdateParse("TriggerUpdate", objectUpdateParser(parseTriggerAndToggleUpdateData_5365B0))
+	server.RegisterObjectUpdateParse("LifetimeUpdate", objectUpdateParser(parseLifetimeUpdateData_536600))
+	server.RegisterObjectUpdateParse("SkullUpdate", objectUpdateParser(parseSkullUpdateData_5364E0))
 }

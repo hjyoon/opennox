@@ -31,7 +31,7 @@ func sub_4C35B0(cancel C.int) C.int { return C.int(closeGameInputBindings_4C35B0
 
 //export sub_4C3A60
 func sub_4C3A60(win *nox_window, eventCode C.int, valueWord, detailWord C.uintptr_t) C.int {
-	return C.int(handleBindingKeyColumn(asWindow(win), int32(eventCode), uintptr(valueWord), uintptr(detailWord)))
+	return C.int(handleBindingKeyColumn_4C3A60(asWindow(win), int32(eventCode), uintptr(valueWord), uintptr(detailWord)))
 }
 
 //export sub_4C3620

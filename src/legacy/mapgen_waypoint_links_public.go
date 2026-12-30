@@ -10,12 +10,12 @@ import "github.com/opennox/opennox/v1/server"
 
 //export sub_51D0F0
 func sub_51D0F0(kind C.char) C.int {
-	setMapgenWaypointKind(byte(kind), nil)
+	setMapgenWaypointKind_51D0F0(byte(kind), nil)
 	return 1
 }
 
 //export sub_51D100
-func sub_51D100(mode C.int) C.int { return C.int(setMapgenWaypointAutoLink(int32(mode), nil)) }
+func sub_51D100(mode C.int) C.int { return C.int(setMapgenWaypointAutoLink_51D100(int32(mode), nil)) }
 
 //export sub_51D120
 func sub_51D120(position *C.float2) *C.nox_waypoint_t {

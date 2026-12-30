@@ -183,11 +183,11 @@ func closeClientChat_46A6A0() bool {
 }
 
 func clientChatRootProc(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
-	handleClientChatEvent(event.EventCode())
+	handleClientChatEvent_46A820(event.EventCode())
 	return nil
 }
 
-func handleClientChatEvent(event int) {
+func handleClientChatEvent_46A820(event int) {
 	if event != gui.EventEntryCommit {
 		return
 	}

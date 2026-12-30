@@ -49,7 +49,7 @@ func inventoryAlternateWeaponDrawable() *client.Drawable {
 
 func InventoryAlternateShieldDrawable() *client.Drawable {
 	if code := inventoryAlternateHands.shield; code != 0 {
-		return findClientInventoryDrawable(code)
+		return findClientInventoryDrawable_4676D0(code)
 	}
 	return nil
 }
@@ -221,7 +221,7 @@ func UpdateInventoryAlternateHands() {
 }
 
 func sendInventoryHandSwapRequest(op netmsg.Op, code uint32) bool {
-	item := findClientInventoryDrawable(code)
+	item := findClientInventoryDrawable_4676D0(code)
 	if item == nil {
 		return false
 	}
@@ -251,7 +251,7 @@ func commitInventoryHandSwap(swap *inventoryHandSwap, current inventoryHandCodes
 	if swap.changed(inventoryShieldHand, current) {
 		inventoryAlternateHands.previousSelection = inventoryAlternateSelection{}
 		code := swap.previous[inventoryShieldHand]
-		if findClientInventoryDrawable(code) == nil {
+		if findClientInventoryDrawable_4676D0(code) == nil {
 			code = 0
 		}
 		inventoryAlternateHands.shield = code

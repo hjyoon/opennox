@@ -11,7 +11,7 @@ import (
 
 var quickPotionDrawables, _ = alloc.New([3]client.Drawable{})
 
-func refreshQuickPotionItems() *client.Drawable {
+func refreshQuickPotionItems_472310() *client.Drawable {
 	cure, mana := clientTubeState.curePotionType, clientTubeState.bluePotionType
 	*memmap.PtrUint16(0x5D4594, quickCureItemTypeOffset_6DECC8+quickPotionCountAfterType) = quickPotionInventoryCount(cure)
 	*memmap.PtrUint16(0x5D4594, quickManaItemTypeOffset_6DEAB0+quickPotionCountAfterType) = quickPotionInventoryCount(mana)
@@ -67,7 +67,7 @@ func clientInventoryIsSpecialThing(typeID uint32) bool {
 	return false
 }
 
-func stackPickedUpInventoryItem(code, typeID uint32) (*inventoryCell, int, int) {
+func stackPickedUpInventoryItem_461970(code, typeID uint32) (*inventoryCell, int, int) {
 	thing := GetClient().Cli().Things.TypeByInd(int(int32(typeID)))
 	if thing == nil || thing.ObjClass&0x4000000 != 0 {
 		return nil, 0, 0
@@ -85,7 +85,7 @@ func stackPickedUpInventoryItem(code, typeID uint32) (*inventoryCell, int, int) 
 	return nil, 0, 0
 }
 
-func insertNewInventoryItem(code, typeID uint32, attrs *itemAmountAttributes, position *ntype.Point32) bool {
+func insertNewInventoryPickup_4617C0(code, typeID uint32, attrs *itemAmountAttributes, position *ntype.Point32) bool {
 	for row := range inventoryRows - 1 {
 		for column := range inventoryColumns {
 			cell := saveInventoryCell(row, column)
@@ -125,21 +125,21 @@ func pickupInventoryItem(code, typeID uint32, attrs *itemAmountAttributes) bool 
 	if clientInventoryIsSpecialThing(typeID) {
 		return true
 	}
-	cell, row, column := stackPickedUpInventoryItem(code, typeID)
+	cell, row, column := stackPickedUpInventoryItem_461970(code, typeID)
 	if cell != nil {
 		if cell.drawable.ObjClass&0x10 != 0 {
-			refreshQuickPotionItems()
+			refreshQuickPotionItems_472310()
 		}
 	} else {
 		var position ntype.Point32
-		if !insertNewInventoryItem(code, typeID, attrs, &position) {
+		if !insertNewInventoryPickup_4617C0(code, typeID, attrs, &position) {
 			printInventoryMessage("InventoryFull")
 			return false
 		}
 		row, column = int(position.Y), int(position.X)
 		drawable := saveInventoryCell(row, column).drawable
 		if drawable.ObjClass&0x10 != 0 {
-			refreshQuickPotionItems()
+			refreshQuickPotionItems_472310()
 		}
 		if drawable.ObjClass&0x03001000 != 0 {
 			legacyWords.inventorySavedGridScrollY_6D7C08 = 0

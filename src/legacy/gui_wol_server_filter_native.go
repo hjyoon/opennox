@@ -29,7 +29,7 @@ func sub_489B80(parent *nox_window) *nox_window {
 }
 
 //export sub_489DC0
-func sub_489DC0() { showWOLFilterOptions() }
+func sub_489DC0() { showWOLFilterOptions_489DC0() }
 
 //export nox_xxx_windowMplayFilterProc_489E70
 func nox_xxx_windowMplayFilterProc_489E70(win *nox_window, event C.int, eventArg, unused C.uintptr_t) C.int {

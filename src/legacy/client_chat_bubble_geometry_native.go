@@ -17,7 +17,7 @@ func sub_48E000(box *C.int4, drawTail *C.uint32_t) C.bool {
 
 //export sub_48E240
 func sub_48E240(unused C.int, ptr *C.uint32_t) C.char {
-	return C.char(positionChatBubble((*chatBubble)(unsafe.Pointer(ptr))))
+	return C.char(positionChatBubble_48E240((*chatBubble)(unsafe.Pointer(ptr))))
 }
 
 //export sub_48E480

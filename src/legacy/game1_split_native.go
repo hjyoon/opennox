@@ -291,7 +291,7 @@ func nox_xxx_guiMotdLoad_4465C0() *nox_window {
 
 //export sub_4466C0
 func sub_4466C0(unused1 C.int, event C.int, unused2 C.int, unused3 C.int) C.int {
-	motdWindowProc(nil, &gui.RawEvent{Event: int(event)})
+	motdWindowProc_4466C0(nil, &gui.RawEvent{Event: int(event)})
 	return 0
 }
 

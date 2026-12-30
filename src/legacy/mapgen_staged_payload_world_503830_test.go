@@ -64,7 +64,7 @@ func TestMapgenStagedPayloadUsesItsLoadingWorld_503830(t *testing.T) {
 				object := world.Objs.NewObject(&server.ObjectType{})
 				if object == nil || mapObjectListAddInWorld_5048A0(object, world) == nil ||
 					mapStageWallInWorld_504290(2, 3, world) == nil ||
-					mapStageWaypointInWorld_5044B0(index, types.Ptf(10, 12), allocateMapgenWaypoint, world) == nil {
+					mapStageWaypointInWorld_5044B0(index, types.Ptf(10, 12), allocateMapgenWaypoint_579E70, world) == nil {
 					t.Fatal("cannot stage payload")
 				}
 				world.MapgenStaging.ScriptPayload = []byte(name)

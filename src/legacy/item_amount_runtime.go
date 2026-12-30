@@ -126,7 +126,7 @@ func invokeItemAmount(callback itemAmountAction, amount uint32) {
 	callItemAmountAction(callback, &origin, amount)
 }
 
-func toggleItemAmount() {
+func toggleItemAmount_4BFD40() {
 	root := itemAmountDialog.root
 	if itemAmountDialog.active {
 		root.Hide()
@@ -142,7 +142,7 @@ func toggleItemAmount() {
 	itemAmountDialog.active = true
 }
 
-func itemAmountPointerEvent(win *gui.Window, event int32, packed uintptr) int32 {
+func itemAmountPointerEvent_4BFDD0(win *gui.Window, event int32, packed uintptr) int32 {
 	switch event {
 	case 5, 9, 13:
 		x, y := int32(uint16(packed)), int32(uint16(packed>>16))
@@ -164,7 +164,7 @@ func ItemAmountCancel4BFE40() int {
 		return 0
 	}
 	invokeItemAmount(itemAmountDialog.cancel, min(readItemAmount(), itemAmountDialog.maxAmount))
-	toggleItemAmount()
+	toggleItemAmount_4BFD40()
 	return 1
 }
 
@@ -248,7 +248,7 @@ func HandleItemAmountButton_4C01C0(_ *gui.Window, event int, control *gui.Window
 		}
 	case 3604, 3606:
 		invokeItemAmount(itemAmountDialog.accept, min(readItemAmount(), itemAmountDialog.maxAmount))
-		toggleItemAmount()
+		toggleItemAmount_4BFD40()
 	case 3605:
 		ItemAmountCancel4BFE40()
 	}
@@ -282,8 +282,8 @@ func openItemAmount(title *uint16, x, y int32, id, thing uint32, attrs *itemAmou
 	*itemAmountWord(1319240), *itemAmountWord(1319244) = thing, id
 	itemAmountDialog.maxAmount = maximum
 	*itemAmountWord(1319252) = extra
-	toggleItemAmount()
-	positionItemAmount(x, y)
+	toggleItemAmount_4BFD40()
+	positionItemAmount_4C0560(x, y)
 	writeItemAmount(1)
 	if itemAmountDialog.priceMode == 0 {
 		text := memmap.PtrUint16(0x5D4594, 1319068)
@@ -292,7 +292,7 @@ func openItemAmount(title *uint16, x, y int32, id, thing uint32, attrs *itemAmou
 	}
 }
 
-func positionItemAmount(x, y int32) int32 {
+func positionItemAmount_4C0560(x, y int32) int32 {
 	root := itemAmountDialog.root
 	size := root.Size()
 	width, height := int32(size.X), int32(size.Y)
@@ -312,7 +312,7 @@ func positionItemAmount(x, y int32) int32 {
 	return 0
 }
 
-func itemAmountSetPrice(mode, price int32) int32 {
+func itemAmountSetPrice_4C05F0(mode, price int32) int32 {
 	itemAmountDialog.priceMode = uint32(mode)
 	itemAmountDialog.unitPrice = uint32(price)
 	return mode

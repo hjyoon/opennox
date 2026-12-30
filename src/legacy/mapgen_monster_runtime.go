@@ -138,7 +138,7 @@ func mapgenFindRoomPoint(room *mapgenRoomRecord, scale float32, point *types.Poi
 	if room == nil || point == nil {
 		return false
 	}
-	return mapGenFindFreePoint5226D0(mapGenRoomBounds5226D0(&room.mapgenRoomGeometry), scale, point, mapgenRandomFloat,
+	return mapGenFindFreePoint5226D0(mapGenRoomBounds5226D0(&room.mapgenRoomGeometry), scale, point, mapgenRandomFloat_526BC0,
 		func(point *types.Pointf) bool { return mapGenRoomOccupied5227B0(room, point) })
 }
 

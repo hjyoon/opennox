@@ -43,7 +43,7 @@ func TestMapgenRoomLifecycleAgainstGameEXE(t *testing.T) {
 		!mapgenRoomHasTypeOneNeighbor(last, 0, mapgenRoomByToken) {
 		t.Fatal("the eight-slot link list changed after reaching capacity")
 	}
-	if !mapgenLinkRoomsBoth(middle, first, 2, mapgenRoomToken, mapgenOppositeRoomDirection) ||
+	if !mapgenLinkRoomsBoth(middle, first, 2, mapgenRoomToken, mapgenOppositeRoomDirection_523960) ||
 		mapgenRoomByToken(middle.links[2][0]) != first || mapgenRoomByToken(first.links[3][0]) != middle {
 		t.Fatal("two-way linking did not publish the opposite direction")
 	}

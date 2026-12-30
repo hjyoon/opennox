@@ -14,6 +14,7 @@ import (
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/ifs"
 	"github.com/opennox/libs/log"
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/strman"
 	crypt "github.com/opennox/noxcrypt"
@@ -29,6 +30,8 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+const campaignSaveStringsFile = `C:\NoxPost\src\client\Gui\GUISave.c`
 
 // GAME.EXE 0046CE40 lists an autosave and thirteen numbered slots.
 const maxSaveSlots = 14
@@ -394,7 +397,6 @@ var saveClasses = []string{
 }
 
 func populateCampaignSaveSlots_46CE40(saveList, dateColumn, descriptionColumn *gui.Window, slots []server.SaveGameInfo) int {
-	const stringsFile = "C:\\NoxPost\\src\\client\\Gui\\GUISave.c"
 	saveDirectory := datapath.Save()
 	ifs.Mkdir(saveDirectory)
 	saveList.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
@@ -420,7 +422,7 @@ func populateCampaignSaveSlots_46CE40(saveList, dateColumn, descriptionColumn *g
 			saveList.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: 3})
 			str := " "
 			if slotIndex != 0 {
-				str = strMan.GetStringInFile("EmptySlot", stringsFile)
+				str = strMan.GetStringInFile("EmptySlot", campaignSaveStringsFile)
 			}
 			dateColumn.DispatchWindowMessage(&WindowListAddText{Text: str, ColorIndex: 3})
 			descriptionColumn.DispatchWindowMessage(&WindowListAddText{Text: str, ColorIndex: 3})
@@ -430,17 +432,17 @@ func populateCampaignSaveSlots_46CE40(saveList, dateColumn, descriptionColumn *g
 		sname := datapath.SaveNameFromPath(spath)
 		class := sv.Player.PlayerClass()
 		classNameID := fmt.Sprintf("nox.str:%s", saveClasses[class])
-		className := strMan.GetStringInFile(strman.ID(classNameID), stringsFile)
-		descriptionFormat := strMan.GetStringInFile("the", stringsFile)
+		className := strMan.GetStringInFile(strman.ID(classNameID), campaignSaveStringsFile)
+		descriptionFormat := strMan.GetStringInFile("the", campaignSaveStringsFile)
 		description := fmt.Sprintf(descriptionFormat, playerName, className)
 		if sname == common.SaveAuto {
 			description += " "
-			autosaveLabel := strMan.GetStringInFile("AutoSaveLabel", stringsFile)
+			autosaveLabel := strMan.GetStringInFile("AutoSaveLabel", campaignSaveStringsFile)
 			description += autosaveLabel
 		} else {
 			description += " - "
 			chapterLabelID := campaignSaveChapterLabelID_46D12B(sv.Stage, class)
-			description += strMan.GetStringInFile(chapterLabelID, stringsFile)
+			description += strMan.GetStringInFile(chapterLabelID, campaignSaveStringsFile)
 		}
 		rowColorIndex := saveSlotColorIndex_46CD70(sv)
 		stime := formatCampaignSaveTimestamp_46D413(sv.Timestamp)
@@ -585,7 +587,7 @@ func showCampaignSaveWindow_46D580() {
 		legacy.Nox_xxx_wnd_46ABB0(saveButton, 0)
 	} else {
 		switch c.ClientPlayerUnit().AnimationState {
-		case 1, 2, 51:
+		case server.PlayerAnimDie, server.PlayerAnimDead, server.PlayerAnimDust:
 			legacy.Nox_xxx_wnd_46ABB0(saveButton, 0)
 		default:
 			legacy.Nox_xxx_wnd_46ABB0(saveButton, 1)
@@ -596,15 +598,15 @@ func showCampaignSaveWindow_46D580() {
 		promptLabel string
 	)
 	if legacy.BriefingActive_450560() != 0 {
-		quitLabel := strMan.GetStringInFile("SaveGUIQuit", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
+		quitLabel := strMan.GetStringInFile("SaveGUIQuit", campaignSaveStringsFile)
 		setWindowText_46AEE0(campaignSaveCloseButton_6DCB94, quitLabel)
 		prompt = saveWindow.ChildByID(509)
-		promptLabel = strMan.GetStringInFile("LoadLabel", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
+		promptLabel = strMan.GetStringInFile("LoadLabel", campaignSaveStringsFile)
 	} else {
-		cancelLabel := strMan.GetStringInFile("SaveGUICancel", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
+		cancelLabel := strMan.GetStringInFile("SaveGUICancel", campaignSaveStringsFile)
 		setWindowText_46AEE0(campaignSaveCloseButton_6DCB94, cancelLabel)
 		prompt = saveWindow.ChildByID(509)
-		promptLabel = strMan.GetStringInFile("SaveLoadLabel", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
+		promptLabel = strMan.GetStringInFile("SaveLoadLabel", campaignSaveStringsFile)
 	}
 	setWindowText_46AEE0(prompt, promptLabel)
 	setCoopPaused_413A00(1)
@@ -831,75 +833,75 @@ func saveListSelectedSlot(list *gui.Window, count int) (int, bool) {
 }
 
 func handleCampaignSaveWindow_46C920(window *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	c := noxClient
 	switch ev := ev.(type) {
 	case *WindowListSelection:
-		ev2 := gui.AsWindowEvent(0x4013, ev.RowIndex, 0)
-		campaignSaveList_6DCB80.DispatchWindowMessage(ev2)
-		campaignSaveDateColumn_6DCB84.DispatchWindowMessage(ev2)
-		campaignSaveDescriptionColumn_6DCB88.DispatchWindowMessage(ev2)
-		return nil
+		selection := gui.AsWindowEvent(0x4013, ev.RowIndex, 0)
+		campaignSaveList_6DCB80.DispatchWindowMessage(selection)
+		campaignSaveDateColumn_6DCB84.DispatchWindowMessage(selection)
+		campaignSaveDescriptionColumn_6DCB88.DispatchWindowMessage(selection)
 	case *WindowControlActivated:
+		controlID := ev.Control.ID()
 		clientPlaySoundSpecial(sound.SoundButtonPress, 100)
-		switch ev.Control.ID() {
+		switch controlID {
 		case 501:
-			saveNum, selected := saveListSelectedSlot(campaignSaveDateColumn_6DCB84, len(campaignSaveSlots_6D8588))
-			if !selected {
-				return nil
-			}
-			playerFlags := c.ClientPlayerUnit().Flags()
-			if (playerFlags & 0x8000) != 0 {
-				saveButton := window.ChildByID(501)
-				legacy.Nox_xxx_wnd_46ABB0(saveButton, 0)
-				return nil
-			}
-			if alloc.GoStringS(campaignSaveSlots_6D8588[saveNum].PathBuf[:]) != "" {
-				path := datapath.SaveNameFromPath(alloc.GoStringS(campaignSaveSlots_6D8588[saveNum].PathBuf[:]))
-				pathArr := memmap.PtrT[[16]byte](0x5D4594, campaignOverwriteSlotNameOffset_6DCB6C)
-				alloc.StrCopy(pathArr[:], path)
-				campaignSaveWindow_6DCB7C.Capture(false)
-				msg := strMan.GetStringInFile("GUISave.c:OverwriteSaveMessage", "GUISave.c")
-				title := strMan.GetStringInFile("GUISave.c:OverwriteSaveTitle", "GUISave.c")
-				NewDialogWindow(campaignSaveWindow_6DCB7C, title, msg, gui.DialogYesButton|gui.DialogNoButton|gui.DialogCloseOnResponse,
-					confirmCampaignSaveOverwrite_46CC70, recaptureCampaignSaveWindow_46CC90)
-				return nil
-			}
-			name := common.SaveAuto
-			if saveNum != 0 {
-				name = fmt.Sprintf(common.SaveFormat, saveNum)
-			}
-			SaveCoop(name)
-			hideCampaignSaveWindow_46D6F0()
-			return nil
+			saveSelectedCampaignSlot_46CA9A(window)
 		case 502:
-			slotIndex, selected := saveListSelectedSlot(campaignSaveDateColumn_6DCB84, len(campaignSaveSlots_6D8588))
-			if selected && alloc.GoStringS(campaignSaveSlots_6D8588[slotIndex].PathBuf[:]) != "" {
-				if legacy.Nox_xxx_playerAnimCheck_4372B0() != 0 {
-					loadSelectedCampaignSave_46CBD0()
-					return nil
-				}
-				confirmLoadMessage := strMan.GetStringInFile("GUIQuit.c:ReallyLoadMessage", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
-				loadTitle := strMan.GetStringInFile("SelChar.c:LoadLabel", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
-				NewDialogWindow(nil, loadTitle, confirmLoadMessage, 24, loadSelectedCampaignSave_46CBD0, dismissActiveDialog_44A400)
-				return nil
-			}
-			clientPlaySoundSpecial(sound.SoundNoCanDo, 100)
-			return nil
+			requestCampaignSlotLoad_46C9ED()
 		case 503:
 			if legacy.BriefingActive_450560() != 0 {
 				finishBriefingPlayback_450580()
 				legacy.MusicModule.EndMusicOverride_43DDA0()
 				nox_game_exit_xxx2()
 				clearQuitStartFrame_446060()
-				hideCampaignSaveWindow_46D6F0()
-				return nil
 			}
 			hideCampaignSaveWindow_46D6F0()
-			return nil
 		}
-		return nil
 	}
 	return nil
+}
+
+func requestCampaignSlotLoad_46C9ED() {
+	slotIndex, selected := saveListSelectedSlot(campaignSaveDateColumn_6DCB84, len(campaignSaveSlots_6D8588))
+	if !selected || campaignSaveSlots_6D8588[slotIndex].PathBuf[0] == 0 {
+		clientPlaySoundSpecial(sound.SoundNoCanDo, 100)
+		return
+	}
+	if legacy.Nox_xxx_playerAnimCheck_4372B0() != 0 {
+		loadSelectedCampaignSave_46CBD0()
+		return
+	}
+	message := strMan.GetStringInFile("GUIQuit.c:ReallyLoadMessage", campaignSaveStringsFile)
+	title := strMan.GetStringInFile("SelChar.c:LoadLabel", campaignSaveStringsFile)
+	NewDialogWindow(nil, title, message, gui.DialogYesButton|gui.DialogNoButton,
+		loadSelectedCampaignSave_46CBD0, dismissActiveDialog_44A400)
+}
+
+func saveSelectedCampaignSlot_46CA9A(window *gui.Window) {
+	saveNum, selected := saveListSelectedSlot(campaignSaveDateColumn_6DCB84, len(campaignSaveSlots_6D8588))
+	if !selected {
+		return
+	}
+	if noxClient.ClientPlayerUnit().Flags().Has(object.FlagDead) {
+		legacy.Nox_xxx_wnd_46ABB0(window.ChildByID(501), 0)
+		return
+	}
+	if path := campaignSaveSlots_6D8588[saveNum].Path(); path != "" {
+		slotName := datapath.SaveNameFromPath(path)
+		pathBuf := memmap.PtrT[[16]byte](0x5D4594, campaignOverwriteSlotNameOffset_6DCB6C)
+		alloc.StrCopy(pathBuf[:], slotName)
+		campaignSaveWindow_6DCB7C.Capture(false)
+		message := strMan.GetStringInFile("GUISave.c:OverwriteSaveMessage", "GUISave.c")
+		title := strMan.GetStringInFile("GUISave.c:OverwriteSaveTitle", "GUISave.c")
+		NewDialogWindow(campaignSaveWindow_6DCB7C, title, message, gui.DialogYesButton|gui.DialogNoButton|gui.DialogCloseOnResponse,
+			confirmCampaignSaveOverwrite_46CC70, recaptureCampaignSaveWindow_46CC90)
+		return
+	}
+	name := common.SaveAuto
+	if saveNum != 0 {
+		name = fmt.Sprintf(common.SaveFormat, saveNum)
+	}
+	SaveCoop(name)
+	hideCampaignSaveWindow_46D6F0()
 }
 
 func loadSelectedCampaignSave_46CBD0() {

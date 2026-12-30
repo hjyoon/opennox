@@ -27220,6 +27220,20 @@
       "purpose": "synchronize save-list columns and dispatch save, load and cancel using the original signed single-selection index; preserve populated-slot overwrite confirmation, AUTOSAVE versus SAVE%04d naming, player animation gate and deferred load confirmation"
     },
     {
+      "name": "requestCampaignSlotLoad_46C9ED",
+      "address": "0x0046C9ED",
+      "size": 173,
+      "sha256": "0a509462692cc080e642804d60ea89ea63dc569e2565b2eed9488f1c73945a5b",
+      "purpose": "Reads the selected slot, plays the rejection sound for an empty selection, and loads directly or opens a confirmation according to the player's animation. PE32 file offset 0x06C9ED."
+    },
+    {
+      "name": "saveSelectedCampaignSlot_46CA9A",
+      "address": "0x0046CA9A",
+      "size": 295,
+      "sha256": "e648545fad22c83f59e91547befe31e6b2985e3a9adf8c06417f60d8d4bc218e",
+      "purpose": "Disables Save for a dead player, asks before replacing a populated slot, or queues an immediate save using the selected slot name. PE32 file offset 0x06CA9A."
+    },
+    {
       "name": "handleCampaignSaveWindow_46C920_padding_46CBC9",
       "address": "0x0046CBC9",
       "size": 7,

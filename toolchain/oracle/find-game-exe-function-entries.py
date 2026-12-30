@@ -1772,6 +1772,9 @@ REVIEWED_CALLBACK_ARGUMENT_WINDOWS = {
     (0x445840, 0x445A5A, 5): (0x445A19, 0x445A19, "4c1c78d2ac68d4ddf6a19a3f71519022220b7e7289406493f77d89af85b2ae01"),
     # The campaign save window sets its flags after pushing the input callback.
     (0x46C730, 0x46C761, 1): (0x46C753, 0x46C753, "93ca67ea9a779d60009669ccda502233c312fd5a823db8ee299d54afa3635860"),
+    # The manual load dialog resolves localized strings after both response callbacks.
+    (0x46C920, 0x46CA66, 4): (0x46CA25, 0x46CA2A, "4eb28543f3170ea99bfac9abfb9cf78255a55ec22766efeba5b8c084afbf039d"),
+    (0x46C920, 0x46CA66, 5): (0x46CA25, 0x46CA25, "4eb28543f3170ea99bfac9abfb9cf78255a55ec22766efeba5b8c084afbf039d"),
     # The overwrite dialog resolves localized strings after both response callbacks.
     (0x46C920, 0x46CB5E, 4): (0x46CB17, 0x46CB1C, "397e792f0dfca2a39fe062da679434500e3255e90e0169c4a58c0fd2dfc99d70"),
     (0x46C920, 0x46CB5E, 5): (0x46CB17, 0x46CB17, "397e792f0dfca2a39fe062da679434500e3255e90e0169c4a58c0fd2dfc99d70"),

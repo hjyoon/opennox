@@ -485,7 +485,7 @@ func (c *clientSight) projectSightSpan_49642C(viewport *noxrender.Viewport, span
 
 // sightRayAtAngle builds the ordered view ray used by the wall and drawable
 // projection paths. GAME.EXE builds the first wall ray at PE32 file offset
-// 0x096450 and looks up its signed offsets through 0x013BD0.
+// 0x096450 and looks up its signed offsets through 0x014BD0.
 func sightRayAtAngle(viewCenter image.Point, angle sightAngle) types.Rectf {
 	trigAngle := angle.trigTableAngle_4965A4()
 	return types.Rectf{
@@ -1535,7 +1535,7 @@ func sightEdgeOffset_4965E2(angle int32, halfExtent int) int {
 }
 
 // fixedTangent_414C50 returns the tangent of the angle with twelve
-// fractional bits. GAME.EXE PE32 file offset 0x013C50.
+// fractional bits. GAME.EXE PE32 file offset 0x014C50.
 func fixedTangent_414C50(angle int32) int32 {
 	cosine := int32(sightRayOffsetX(angle))
 	sine := int32(sightRayOffsetY_414BD0(angle))
@@ -1552,7 +1552,7 @@ func sightRayOffsetX(angle int32) int {
 }
 
 // sightRayOffsetY_414BD0 looks up a signed sine offset for the view ray.
-// GAME.EXE PE32 file offset 0x013BD0, table read at 0x013C3B.
+// GAME.EXE PE32 file offset 0x014BD0, table read at 0x014C3B.
 func sightRayOffsetY_414BD0(angle int32) int {
 	normalizedAngle := angle % sightTrigFullTurn
 	if normalizedAngle < 0 {

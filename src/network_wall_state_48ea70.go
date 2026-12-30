@@ -64,7 +64,7 @@ type wallStateHooks48EA70 struct {
 }
 
 // findSecretWallByReplicationID_410550 walks the map list using the wire ID.
-// GAME.EXE PE32 offset 0x00F550.
+// GAME.EXE PE32 offset 0x010550.
 func findSecretWallByReplicationID_410550(first *server.SecretWall, replicationID uint16) *server.Wall {
 	for secret := first; secret != nil; secret = secret.NextWall() {
 		if secret.Wall.ReplicationID == replicationID {

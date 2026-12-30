@@ -20,7 +20,7 @@ func mapgenWallBrush_97CB84() *server.MapgenWallBrush {
 }
 
 // SelectMapgenWallDefinition_526CA0 uses the last matching wall definition.
-// GAME.EXE PE32 file offset 0x125CA0.
+// GAME.EXE PE32 file offset 0x126CA0.
 func SelectMapgenWallDefinition_526CA0(name string) int {
 	return selectMapgenWallDefinitionInWorld_526CA0(name, nil)
 }
@@ -144,7 +144,7 @@ func removeMapgenWall(pos *mapgenWaypointPoint, world *server.Server) legacyInt3
 }
 
 // placeMapgenWall_526E60 places the current brush on an even grid cell.
-// GAME.EXE PE32 file offset 0x125E60.
+// GAME.EXE PE32 file offset 0x126E60.
 func placeMapgenWall_526E60(position *mapgenDecorFloat, world *server.Server) legacyInt32 {
 	state := mapgenWallBrushStateInWorld(world)
 	brush := &state.Brush

@@ -19,7 +19,7 @@ import (
 const mapArchiveSuffixOffset_5C4CB8 = 0x5C4CB8 - 0x587000
 
 // SaveMapFile_51E010 saves the active world and optionally creates its NXZ.
-// GAME.EXE PE32 file offset 0x11D010.
+// GAME.EXE PE32 file offset 0x11E010.
 func SaveMapFile_51E010(mapPath string, compress int) bool {
 	return SaveMapFileInWorld_51E010(nil, mapPath, compress)
 }
@@ -85,7 +85,7 @@ func writeAndCloseSavedMapFile(mapFile *cryptfile.CryptFile, closeFile func() er
 }
 
 // writeSavedMapFile_51E0B8 writes the header and fills the CRC after the payload.
-// GAME.EXE PE32 file offset 0x11D0B8.
+// GAME.EXE PE32 file offset 0x11E0B8.
 func writeSavedMapFile_51E0B8(mapFile *cryptfile.CryptFile, world *server.Server) error {
 	if err := mapFile.WriteU32(maps.Magic); err != nil {
 		return err
@@ -112,7 +112,7 @@ func includeWallInSavedMapOrigin_51DEA0(wallTile *server.Wall, minimum *mapWallG
 }
 
 // writeSavedMapPayload_51E140 writes the wall origin, sections and terminator.
-// GAME.EXE PE32 file offset 0x11D140.
+// GAME.EXE PE32 file offset 0x11E140.
 func writeSavedMapPayload_51E140(mapFile *cryptfile.CryptFile, world *server.Server) error {
 	minimum := new(mapWallGridOriginPE32)
 	if world == nil {

@@ -3,7 +3,7 @@ package opennox
 import "github.com/opennox/opennox/v1/server/noxscript"
 
 // isScriptObjectTrigger_514CB0 compares the resolved object's script ID with
-// the current trigger's raw ID. GAME.EXE PE32 file offset 0x113CB0.
+// the current trigger's raw ID. GAME.EXE PE32 file offset 0x114CB0.
 func isScriptObjectTrigger_514CB0(vm noxscript.VM) int {
 	script := vm.(*noxScript)
 	var matches bool
@@ -16,7 +16,7 @@ func isScriptObjectTrigger_514CB0(vm noxscript.VM) int {
 }
 
 // isScriptObjectCaller_514CF0 compares the resolved object's script ID with
-// the current caller's raw ID. GAME.EXE PE32 file offset 0x113CF0.
+// the current caller's raw ID. GAME.EXE PE32 file offset 0x114CF0.
 func isScriptObjectCaller_514CF0(vm noxscript.VM) int {
 	script := vm.(*noxScript)
 	var matches bool
@@ -29,7 +29,7 @@ func isScriptObjectCaller_514CF0(vm noxscript.VM) int {
 }
 
 // readScriptTriggerHandle_514D30 reads the ID from the stored trigger pointer.
-// GAME.EXE PE32 file offset 0x113D30.
+// GAME.EXE PE32 file offset 0x114D30.
 func readScriptTriggerHandle_514D30(vm noxscript.VM) int {
 	script := vm.(*noxScript)
 	script.PushI32(int32(script.Trigger().ScriptID()))
@@ -37,7 +37,7 @@ func readScriptTriggerHandle_514D30(vm noxscript.VM) int {
 }
 
 // readScriptCallerHandle_514D60 reads the ID from the stored caller pointer.
-// GAME.EXE PE32 file offset 0x113D60.
+// GAME.EXE PE32 file offset 0x114D60.
 func readScriptCallerHandle_514D60(vm noxscript.VM) int {
 	script := vm.(*noxScript)
 	script.PushI32(int32(script.Caller().ScriptID()))

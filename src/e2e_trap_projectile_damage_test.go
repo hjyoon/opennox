@@ -66,6 +66,13 @@ func TestE2ETrapProjectileFixedDirectionLane(t *testing.T) {
 	if _, err := e2eTrapProjectileArena(types.Pointf{}, 32, func(types.Pointf, types.Pointf) bool { return false }); err == nil {
 		t.Fatal("accepted blocked original direction")
 	}
+	origin, direction := types.Ptf(100, 100), types.Ptf(1, 0)
+	observer, waiting := types.Ptf(388, 200), types.Ptf(100, 292)
+	if e2eTrapProjectileLane(origin, direction, 160, func(from, to types.Pointf) bool {
+		return from != observer || to != waiting
+	}) {
+		t.Fatal("accepted a lane with an occluded waiting victim")
+	}
 }
 
 func TestE2ETrapProjectilePoisonIncludesNaturalRegeneration(t *testing.T) {

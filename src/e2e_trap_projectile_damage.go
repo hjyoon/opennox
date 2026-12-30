@@ -62,7 +62,8 @@ func e2eTrapProjectileLane(origin, dir types.Pointf, distance float32, clear fun
 	target := origin.Add(dir.Mul(distance))
 	observer := origin.Add(dir.Mul(288)).Add(side.Mul(100))
 	outside := origin.Add(side.Mul(192))
-	if !clear(origin, target) || !clear(observer, target) || !clear(outside, target) {
+	// The client must see the waiting victim before it moves into the lane.
+	if !clear(origin, target) || !clear(observer, target) || !clear(outside, target) || !clear(observer, outside) {
 		return false
 	}
 	for _, pos := range []types.Pointf{origin, target, observer, outside} {

@@ -62290,6 +62290,34 @@
       "purpose": "Handles the recipient's own object first, then updates the visited object unless the online drawable reset is from the current frame."
     },
     {
+      "name": "CheckRecipientPendingObjectUpdate_519491",
+      "address": "0x00519491",
+      "size": 18,
+      "sha256": "88f18157fba5263a415e8a0157d36d7f982e0f16991fc65df794e35b65a5a5b0",
+      "purpose": "Skips a target with no pending recipient bit unless the target is a missile."
+    },
+    {
+      "name": "CheckMinimapTrackingBeforeObjectRay_519508",
+      "address": "0x00519508",
+      "size": 14,
+      "sha256": "8dcc5871aaae3ae3d04837804f734ec52d99951ec118271125c9b24eb236320f",
+      "purpose": "Checks the recipient minimap list before tracing the object visibility ray."
+    },
+    {
+      "name": "TraceRecipientCameraToObject_519516",
+      "address": "0x00519516",
+      "size": 21,
+      "sha256": "229c7c96da60986d76faa3b6643c4481c67c20b06ae80d9e181bca4bec4dc5e2",
+      "purpose": "Traces the saved camera and object coordinates with flags 0x45 and null hit outputs."
+    },
+    {
+      "name": "SendVisibleComplexMonsterWithHealth_5195CD",
+      "address": "0x005195CD",
+      "size": 16,
+      "sha256": "9bc89e0955f0add9fba1f4e041ba7c0c0d1fcc6cc0d6e35ac539ce680fce125c",
+      "purpose": "Requests the complex monster update with health reporting enabled."
+    },
+    {
       "name": "nox_xxx_netSendObjects2Plr_519410",
       "address": "0x00519410",
       "size": 590,
@@ -68948,6 +68976,48 @@
       "size": 77,
       "sha256": "5ee5c30aa5178dc335f53054cadb3b78e07c90855ec84f639ddefb57f7a12138",
       "purpose": "Apply damage to the collected grid cells in order and report whether the scan selected any walls."
+    },
+    {
+      "name": "TraceMapRayCellsInRowSpan_53564B",
+      "address": "0x0053564B",
+      "size": 38,
+      "sha256": "7ad8da280ef1a0297c4a61b1f1b4c6bd400385117d107ee981c1dcf2aae68659",
+      "purpose": "Walks the selected horizontal span until the row sentinel or first wall contact."
+    },
+    {
+      "name": "AdvanceMapRayToNextRow_535671",
+      "address": "0x00535671",
+      "size": 43,
+      "sha256": "8c07e2adecce0f71dc45606e38384ea2ac4ff5c93405f4dfd64e99ba5972e3ba",
+      "purpose": "Offsets the far row edge in the ray direction and resumes the row scan while the endpoint is in range."
+    },
+    {
+      "name": "ReportMapRayHitFromRowSpan_53569C",
+      "address": "0x0053569C",
+      "size": 49,
+      "sha256": "1f87cdc6d894ecab4f143325560097960f63b26b827390f477e2f4ba8b15ad7c",
+      "purpose": "Copies the first hit coordinates and the column and row to the supplied output pointers."
+    },
+    {
+      "name": "TraceMapRayCellsInColumnSpan_5358DC",
+      "address": "0x005358DC",
+      "size": 38,
+      "sha256": "6574f041574c5f0c83d1ad7b2a4159574bc31b9cb69bb8e7cd7c93b3b5ca6ce0",
+      "purpose": "Walks the selected vertical span until the column sentinel or first wall contact."
+    },
+    {
+      "name": "AdvanceMapRayToNextColumn_535902",
+      "address": "0x00535902",
+      "size": 43,
+      "sha256": "abf3f29ca181069921300a812f399174b86cabbc899045449586738fb5cbe0d3",
+      "purpose": "Offsets the far column edge in the ray direction and resumes the column scan while the endpoint is in range."
+    },
+    {
+      "name": "ReportMapRayHitFromColumnSpan_53592D",
+      "address": "0x0053592D",
+      "size": 49,
+      "sha256": "344c5f2a8099641fd5f36dce287358b3b8f94ff45a091369df50573e608f61a4",
+      "purpose": "Publishes the first wall contact and the fixed column and scanned row."
     },
     {
       "name": "TraceRayThroughMapWalls_535250",
@@ -81889,6 +81959,20 @@
       "sha256": "d2cd4243d76370abbb0e7498bb59b9e4aee8617dc183598f2b31ede0847ca717",
       "purpose": "Complete original generator-destruction credit helper independently executed for 286 inputs in both PC53 profiles, without service substitutions, before native entry changes; full heap/image/helper/caller/register/FPU guards and exact fault sites. Includes live player reload after counter write and declared PE32 alias cases; no general native alias or implementation credit.",
       "direct_call_site": "0x0054E6A9"
+    },
+    {
+      "name": "FindWallForRayCell_57CA5F",
+      "address": "0x0057CA5F",
+      "size": 30,
+      "sha256": "04bbf75f78b79cab8a31d2e8f33605672b582d600f887c3367f597c91def0ae4",
+      "purpose": "Uses the door-aware grid lookup when the ray includes doors and rejects empty cells."
+    },
+    {
+      "name": "CheckWallDefinitionForSightTrace_57CAB1",
+      "address": "0x0057CAB1",
+      "size": 21,
+      "sha256": "6e7a22b8ebd6a38bc0f83e45a79772979ed9d69800ee70221c09de5c3100c8b9",
+      "purpose": "Rejects walls disabled for ray tests and requires the sight-blocking definition bit for a visibility ray."
     },
     {
       "name": "TraceRayAgainstWallCell_57C9A0",

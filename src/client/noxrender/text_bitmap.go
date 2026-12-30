@@ -42,7 +42,7 @@ func localizeBitmapFont_43F5A3(face *noxfont.Font, language int) font.Face {
 			space.Rect.Max.X = space.Rect.Min.X + int(uint8(space.Rect.Dx()+1))
 		}
 	} else if fullWidthSpace := face.Char16(0x3000); fullWidthSpace != nil {
-		width := uint8(face.Field0)
+		width := face.FallbackSpaceWidth()
 		if space != nil {
 			width = uint8(2 * space.Rect.Dx())
 		}

@@ -26,11 +26,18 @@ const (
 var _ font.Face = &Font{}
 
 type Font struct {
-	Field0 uint32
-	Field1 uint32
+	Field0 uint32 // Versioned FNT header at +0x04. Retained for encoding.
+	Field1 uint32 // Default glyph width at classic FNT +0x00 or versioned FNT +0x08.
 	Inline bool
 	Ranges []Range
 	CP1251 bool // this font is encoded for CP-1251 instead of UTF-16
+}
+
+// FallbackSpaceWidth returns the width used when Korean localization finds
+// an ideographic space glyph without an ASCII space. GAME.EXE 0043F5FE reads
+// the low byte of the decoded font record at offset zero.
+func (f *Font) FallbackSpaceWidth() uint8 {
+	return uint8(f.Field1)
 }
 
 type Range struct {

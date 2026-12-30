@@ -12565,6 +12565,13 @@
       "purpose": "Adds one pixel of line height for the alternate catalog, widens the ASCII space for language 8, and sets the ideographic space width for language 6. PE32 file offset 0x03F5A3."
     },
     {
+      "name": "SetIdeographicSpaceFallbackWidth_43F5FE",
+      "address": "0x0043F5FE",
+      "size": 4,
+      "sha256": "5b45a02977fefa529c3d4361dbc73723e0eb86b54588dbbd8954b2666df6c8fe",
+      "purpose": "Copy the low byte of the decoded font's default glyph width into the ideographic space when the Korean font has no ASCII space glyph."
+    },
+    {
       "name": "unregisterBitmapFont_43F620",
       "address": "0x0043F620",
       "size": 70,

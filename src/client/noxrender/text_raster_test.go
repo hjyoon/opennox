@@ -1,6 +1,8 @@
 package noxrender
 
 import (
+	"bytes"
+	"encoding/binary"
 	"encoding/json"
 	"image"
 	"image/color"
@@ -298,6 +300,46 @@ func TestLocalizedBitmapTextSeparatesLineAndGlyphHeight(t *testing.T) {
 		if got, want := r.GetStringSizeWrapped(face, "A\nA", 0), image.Pt(5, 2*tc.lineHeight); got != want {
 			t.Errorf("language %d two lines measured %v, want %v", tc.language, got, want)
 		}
+	}
+}
+
+func TestKoreanFullWidthSpaceUsesFontHeaderWhenASCIISpaceIsMissing(t *testing.T) {
+	const fallbackWidth = 0x010e
+	const ideographicSpace = 0x3000
+
+	for _, format := range []string{"classic", "versioned"} {
+		t.Run(format, func(t *testing.T) {
+			var header, fontRange []byte
+			if format == "classic" {
+				header = make([]byte, 76)
+				binary.LittleEndian.PutUint16(header[0:], fallbackWidth)
+				binary.LittleEndian.PutUint16(header[2:], 2) // Glyph row stride.
+				binary.LittleEndian.PutUint16(header[4:], 2) // Glyph height.
+				binary.LittleEndian.PutUint16(header[6:], 1)
+				binary.LittleEndian.PutUint32(header[72:], 5) // Glyph record size.
+				fontRange = header[8:16]
+			} else {
+				header = make([]byte, 36)
+				copy(header, "tNoF")
+				binary.LittleEndian.PutUint32(header[4:], 5) // Header word skipped by GAME.EXE.
+				binary.LittleEndian.PutUint32(header[8:], fallbackWidth)
+				binary.LittleEndian.PutUint32(header[12:], 2)
+				binary.LittleEndian.PutUint32(header[16:], 2)
+				binary.LittleEndian.PutUint32(header[20:], 1)
+				binary.LittleEndian.PutUint32(header[24:], 5)
+				fontRange = header[28:36]
+			}
+			binary.LittleEndian.PutUint16(fontRange[4:], ideographicSpace)
+			binary.LittleEndian.PutUint16(fontRange[6:], ideographicSpace)
+			bitmap, err := noxfont.Decode(bytes.NewReader(append(header, 4, 0, 0, 0, 0)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			localizeBitmapFont_43F5A3(bitmap, bitmapFontKorean)
+			if got := bitmap.Char16(ideographicSpace).Rect.Dx(); got != 14 {
+				t.Fatalf("ideographic space width = %d, want low byte of header width (14)", got)
+			}
+		})
 	}
 }
 

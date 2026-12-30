@@ -432,6 +432,18 @@ func transferDrawableColorLight_4AC980(drawable *client.Drawable, typeIndex int3
 	drawable.ApplyLightXferData(&light)
 }
 
+func readClientMapImmobileObject_4AC7B0(typeIndex int32, services clientMapObjectServices) int32 {
+	return readClientMapObjectPayload(typeIndex, clientMapImmobileObject, services)
+}
+
+func readClientMapPressurePlate_4ACEF0(typeIndex int32, services clientMapObjectServices) int32 {
+	return readClientMapObjectPayload(typeIndex, clientMapPressurePlate, services)
+}
+
+func readClientMapObeliskPayload_4AD040(typeIndex int32, services clientMapObjectServices) int32 {
+	return readClientMapObjectPayload(typeIndex, clientMapObelisk, services)
+}
+
 // readClientMapObject_4AC6E0 matches the named special types before testing
 // obelisk and generic immobile classes. GAME.EXE PE32 file offset 0xAC6E0.
 func readClientMapObject_4AC6E0(typeIndex uint16, services clientMapObjectServices) int32 {
@@ -442,22 +454,20 @@ func readClientMapObject_4AC6E0(typeIndex uint16, services clientMapObjectServic
 		indices.TeamBase = services.typeIndexByName("TeamBase")
 		indices.PressurePlate = services.typeIndexByName("PressurePlate")
 	}
-	var kind clientMapObjectKind
 	switch index := uint32(typeIndex); {
 	case index == indices.ColorLight, index == indices.ColorLightMovable:
-		kind = clientMapColorLight
+		return readClientMapObjectPayload(int32(typeIndex), clientMapColorLight, services)
 	case index == indices.TeamBase:
-		kind = clientMapTeamBase
+		return readClientMapObjectPayload(int32(typeIndex), clientMapTeamBase, services)
 	case index == indices.PressurePlate:
-		kind = clientMapPressurePlate
+		return readClientMapPressurePlate_4ACEF0(int32(typeIndex), services)
 	case isImmobileObeliskType_44D060(services.typeByIndex(typeIndex)):
-		kind = clientMapObelisk
+		return readClientMapObeliskPayload_4AD040(int32(typeIndex), services)
 	case isImmobileMapObjectType_44D040(services.typeByIndex(typeIndex)):
-		kind = clientMapImmobileObject
+		return readClientMapImmobileObject_4AC7B0(int32(typeIndex), services)
 	default:
 		return 0
 	}
-	return readClientMapObjectPayload(int32(typeIndex), kind, services)
 }
 
 func readClientMapObjectData_4AC610(services clientMapObjectServices) int32 {

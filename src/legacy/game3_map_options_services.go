@@ -53,7 +53,7 @@ func nox_xxx_clientLoadSomeObject_4AC6E0(typeIndex C.ushort) C.int {
 
 //export sub_4AC7B0
 func sub_4AC7B0(typeIndex C.int) C.int {
-	return C.int(readClientMapObjectPayload(int32(typeIndex), clientMapImmobileObject, clientMapObjectServicesFactory()))
+	return C.int(readClientMapImmobileObject_4AC7B0(int32(typeIndex), clientMapObjectServicesFactory()))
 }
 
 //export nox_xxx_colorLightClientLoad_4AC980
@@ -68,12 +68,12 @@ func nox_xxx_cliLoadTeamBase_4ACE00(typeIndex C.int) C.int {
 
 //export sub_4ACEF0
 func sub_4ACEF0(typeIndex C.int) C.int {
-	return C.int(readClientMapObjectPayload(int32(typeIndex), clientMapPressurePlate, clientMapObjectServicesFactory()))
+	return C.int(readClientMapPressurePlate_4ACEF0(int32(typeIndex), clientMapObjectServicesFactory()))
 }
 
 //export sub_4AD040
 func sub_4AD040(typeIndex C.int) C.int {
-	return C.int(readClientMapObjectPayload(int32(typeIndex), clientMapObelisk, clientMapObjectServicesFactory()))
+	return C.int(readClientMapObeliskPayload_4AD040(int32(typeIndex), clientMapObjectServicesFactory()))
 }
 
 //export sub_4AD570

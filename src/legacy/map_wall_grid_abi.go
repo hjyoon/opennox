@@ -25,7 +25,7 @@ func sub_42A150(version C.short, region *C.uint32_t) C.int {
 	if cf == nil {
 		return 0
 	}
-	return C.int(bool2int(mapWallGridIO(cf, (*ntype.MapRegionCorners)(unsafe.Pointer(region)), int16(version), false, mapTransferMergesWalls(), nil) == nil))
+	return C.int(bool2int(transferDenseMapWallGrid_42A150(cf, (*ntype.MapRegionCorners)(unsafe.Pointer(region)), int16(version), nil) == nil))
 }
 
 //export sub_42A650

@@ -52,16 +52,7 @@ func nox_xxx_polygon_420CD0(index *C.uint32_t) *C.char {
 }
 
 //export sub_420D10
-func sub_420D10() C.int {
-	limit := legacyWords.nextMapPolygonVertexIndex_595BC4
-	for index := uint32(1); index < uint32(limit); index++ {
-		if mapPolygonVertexByIndex(index).Active == 0 {
-			return C.int(index)
-		}
-	}
-	legacyWords.nextMapPolygonVertexIndex_595BC4++
-	return C.int(limit)
-}
+func sub_420D10() C.int { return C.int(findUnusedMapPolygonVertexIndex_420D10()) }
 
 //export nox_xxx_polygonSetAngle_420D40
 func nox_xxx_polygonSetAngle_420D40(x, y C.int, index C.uint, remap C.int) *C.uint {

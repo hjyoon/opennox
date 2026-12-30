@@ -27,7 +27,6 @@ import "C"
 
 import (
 	"fmt"
-	"strings"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
@@ -161,19 +160,7 @@ func sub_43F0E0(raw *C.uint32_t) C.int {
 
 //export sub_4417E0
 func sub_4417E0(dst *wchar2_t, name *C.nox_cgo_const_char) {
-	if dst == nil || name == nil {
-		return
-	}
-	suffix := unsafe.Slice((*byte)(memmap.PtrOff(0x587000, 103292)), 5)
-	text := GoString(name) + string(suffix)
-	if end := strings.IndexByte(text, 0); end >= 0 {
-		text = text[:end]
-	}
-	// nox_vsnwprintf's %S widens bytes and ignores string width/precision.
-	// Keep that format behavior, including bytes >= 0x80.
-	wide, free := game1ByteWide(text + "\t\t")
-	defer free()
-	C.nox_wcscat(dst, (*wchar2_t)(unsafe.Pointer(&wide[0])))
+	appendMapCycleFilename_4417E0((*uint16)(dst), (*byte)(unsafe.Pointer(name)))
 }
 
 //export sub_445450

@@ -4,11 +4,13 @@ import (
 	"bytes"
 	"io"
 	"strings"
+	"unsafe"
 
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/ifs"
 	"github.com/opennox/libs/log"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -18,8 +20,9 @@ import (
 var gameLog = log.New("game")
 
 const (
-	mapCycleLineLimit = 126 // GAME.EXE 004D0ACD supplies a 127-byte fgets buffer.
-	mapCyclePathSize  = 1024
+	mapCycleLineLimit                   = 126 // GAME.EXE 004D0ACD supplies a 127-byte fgets buffer.
+	mapCyclePathSize                    = 1024
+	mapCycleFilenameSuffixOffset_5A037C = 0x5A037C - 0x587000
 )
 
 // GAME.EXE 005B5D58 stores six name and mode pairs in this order.
@@ -74,16 +77,32 @@ func appendMapCycleEntry(cycle *server.MapCycle, mode int32, name string) {
 	*count++
 }
 
+func appendMapCycleFilename_4417E0(dst *uint16, name *byte) {
+	if dst == nil || name == nil {
+		return
+	}
+	suffix := unsafe.Slice((*byte)(memmap.PtrOff(0x587000, mapCycleFilenameSuffixOffset_5A037C)), 5)
+	text, _, _ := strings.Cut(alloc.GoString(name)+string(suffix), "\x00")
+	// The original %S formatter widens bytes and ignores string width and precision.
+	wide, free := game1ByteWide(text + "\t\t")
+	defer free()
+	appendLegacyWide(dst, &wide[0])
+}
+
+func trimMapCycleLineEnd_4D0CC0(raw []byte) []byte {
+	if end := bytes.IndexAny(raw, "\x00\r\n"); end >= 0 {
+		return raw[:end]
+	}
+	return raw
+}
+
 func readMapCycleLine(file *binfile.File) (string, bool) {
 	raw, err := file.ReadStringLimit(mapCycleLineLimit)
 	// GAME.EXE's fgets returns the final chunk when EOF follows its bytes.
 	if err != nil && (err != io.EOF || len(raw) == 0) {
 		return "", false
 	}
-	if end := bytes.IndexAny(raw, "\x00\r\n"); end >= 0 {
-		raw = raw[:end]
-	}
-	return string(raw), true
+	return string(trimMapCycleLineEnd_4D0CC0(raw)), true
 }
 
 func LoadMapCycle_4D0A30() {

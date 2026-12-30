@@ -8079,3 +8079,11 @@ Fortress에서 주문 단축키를 끌어 옮기고 지웠을 때 수정 전후 
 방 목록 슬라이드 완료와 캐릭터 선택, 브리핑 스크롤과 완료 그리기, 자동 저장 취소, 스크립트 음악 상태, Quest와 NPC 대화창에 원본 주소 21곳을 연결했다. 로컬 `GAME.EXE`에서 화면 전환, 저장 상태, 스크롤 값, 문자열 줄바꿈, 주문 허용 조건과 효과음 경로 95건을 실행했다. NPC 대화창에서 결과가 사용되지 않는 영역 조회는 Q538에 기록했다. [브리핑](../../src/legacy/client_briefing_screen.go) · [원본 차이 Q538](../../docs/original-differences.md#L1919)
 
 War01a의 자동 저장 선택, 복귀 직후 상태와 복귀 후 이동이 수정 전후에 일치했다. 전사 1장 브리핑부터 인게임 이동까지 여섯 화면의 픽셀과 PNG 해시도 일치했다. 저장소의 기존 참조 해시와는 두 빌드에서 같은 불일치가 재현됐다. C 호환 시험에서는 맵 순환의 현재 상태 소유자와 원본 송신 큐 한도로 시험 입력을 보완했다. [자동 저장 시험](../../scripts/e2e/solo-warrior-autosave-load.yaml) · [전사 1장 화면 시험](../../scripts/e2e/solo-warrior-chapter1.yaml)
+
+## 폴리곤 편집과 맵 읽기 진입점
+
+편집기의 꼭짓점 선택과 폴리곤 완성, Nox World의 지역 지도, 맵 순환의 파일명 표시와 줄 끝 처리, 맵의 벽·고정 오브젝트·압력판·오벨리스크 읽기에 원본 주소 12곳을 연결했다. 폴리곤 편집과 지역 지도 읽기는 같은 Go 구현을 사용한다. 원본의 연결 모드에 따라 공통 표 또는 선택 지역 표를 읽으며, 기존 Go의 초안 용량과 할당 실패 보호를 유지했다. [폴리곤 편집](../../src/legacy/map_polygon_editor.go) · [지도 로더](../../src/legacy/wol_map_controls.go) · [원본 차이 Q539–Q540](../../docs/original-differences.md#L1920)
+
+로컬 `GAME.EXE`에서 지역 지도, 편집용 값과 꼭짓점, 폴리곤 완성, 맵 순환 줄 끝 36건을 실행했다. 원본 지역 지도 실행에서 읽은 이름과 좌표는 기존 Go 데이터 표와 모두 일치했다. Go 및 C 호환 회귀는 공통 지도와 네 인터넷 지역의 실제 좌표와 중복 로드 방지, 버전별 벽 형식과 맵 오브젝트 읽기를 검증한다. [지역 지도 회귀](../../src/legacy/gui_wol_map_geometry_native_test.go) · [벽 형식 회귀](../../src/legacy/map_wall_grid_native_test.go) · [오브젝트 읽기 회귀](../../src/legacy/client_map_shapes_original_test.go)
+
+Fortress의 호스트 게임에서 수정 전후 화면 4장과 주문 슬롯 결과 12건이 일치했다. War01a의 자동 저장 복귀와 복귀 후 이동도 일치했다. [Fortress 시험](../../scripts/e2e/host-game-quickbar-drag-out-v2.yaml) · [자동 저장 복귀 시험](../../scripts/e2e/solo-warrior-autosave-load.yaml)

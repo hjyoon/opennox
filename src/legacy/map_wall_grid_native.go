@@ -370,10 +370,14 @@ func transferMapWallGrid(cf mapWallGridStream, region *ntype.MapRegionCorners, w
 		return fmt.Errorf("unsupported wall map version %d", version)
 	}
 	if int16(version) < 6 {
-		// Legacy dense transfer snapshots the flags at its own entry.
-		return mapWallGridIO(cf, region, int16(version), false, mapTransferMergesWalls(), world)
+		return transferDenseMapWallGrid_42A150(cf, region, int16(version), world)
 	}
 	return mapWallGridIO(cf, region, int16(version), true, mergeDirections, world)
+}
+
+func transferDenseMapWallGrid_42A150(cf mapWallGridStream, region *ntype.MapRegionCorners, version int16, world *server.Server) error {
+	// Legacy dense transfer snapshots the flags after reading the version word.
+	return mapWallGridIO(cf, region, version, false, mapTransferMergesWalls(), world)
 }
 
 func mapTransferMergesWalls() bool {

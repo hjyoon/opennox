@@ -5,6 +5,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 const (
@@ -60,6 +61,43 @@ func ClearLobbyServerListRows_4379C0() {
 }
 
 func ClearLobbyMapGeometry_49FF20() { clearWOLMapGeometry() }
+
+func loadLobbyMapGeometry_49FDB0(region int32) {
+	if legacyWords.lobbyMapGeometryLoaded_713250 != 0 {
+		return
+	}
+	const base = 0x587000
+	const recordSize = 16
+	const vertexSize = 8
+	vertexBase := 0x5AF4F0 - base
+	recordStart := 0x5AF770 - base
+	recordCount := (0x5AF880 - 0x5AF770) / recordSize
+	if ConnectionMode_43AF70() != 0 {
+		const regionCount = 4
+		const recordsPerRegion = 5
+		const verticesPerRegion = 12
+		if uint32(region) >= regionCount {
+			return
+		}
+		recordCount = int(memmap.Int32(base, uintptr(0x5AF880-base+4*region)))
+		recordStart = 0x5AF890 - base + int(region)*recordsPerRegion*recordSize
+		vertexBase = 0x5AF5F0 - base + int(region)*verticesPerRegion*vertexSize
+	}
+	for index := range recordCount {
+		record := uintptr(recordStart + index*recordSize)
+		for i := range int(memmap.Int8(base, record)) {
+			index := int(memmap.Int8(base, record+1+uintptr(i)))
+			vertex := uintptr(vertexBase + vertexSize*index)
+			appendMapPolygonDraftVertex_420DA0(memmap.Float32(base, vertex), memmap.Float32(base, vertex+4))
+		}
+		name := alloc.GoString((*byte)(*memmap.PtrPtr(base, record+12)))
+		var polygon mapPolygonRecord
+		alloc.StrCopyZero(polygon.Name[:], name)
+		loadMapPolygonEditorFields_4211D0(&polygon)
+		commitMapPolygonDraft_4214D0()
+	}
+	legacyWords.lobbyMapGeometryLoaded_713250 = 1
+}
 
 func clearWOLMapGeometry() *mapPolygonVertexRemap {
 	if legacyWords.lobbyMapGeometryLoaded_713250 == 0 {

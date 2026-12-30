@@ -6,8 +6,9 @@ import (
 	"runtime"
 	"unsafe"
 
+	"github.com/opennox/libs/legacycrt"
+
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 const (

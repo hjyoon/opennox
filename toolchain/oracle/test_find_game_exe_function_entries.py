@@ -687,7 +687,7 @@ class ExecutableSectionCoverageTest(unittest.TestCase):
 
 
 class FunctionPointerArgumentTest(unittest.TestCase):
-    def callbacks(self, callee, args, source="comparison_callbacks"):
+    def call_report(self, callee, args):
         base = 0x00566000
         code = b"".join(b"\x50" if value is None else b"\x68" + struct.pack("<I", value) for value in args)
         code += b"\xe8" + struct.pack("<i", callee - (base + len(code) + 5)) + b"\xc3"
@@ -700,10 +700,12 @@ class FunctionPointerArgumentTest(unittest.TestCase):
                 "sha256": hashlib.sha256(code).hexdigest(),
             }],
         }
-        entries = finder["EntrySearch"](CodeImage(base, code), manifest).report()["entries"]
+        return finder["EntrySearch"](CodeImage(base, code), manifest).report()
+
+    def callbacks(self, callee, args, source="comparison_callbacks"):
         return {
             row["address"]: row["references"][source]
-            for row in entries if source in row["references"]
+            for row in self.call_report(callee, args)["entries"] if source in row["references"]
         }
 
     def test_window_loader_uses_only_the_window_procedure_argument(self):
@@ -733,7 +735,21 @@ class FunctionPointerArgumentTest(unittest.TestCase):
         self.assertEqual(self.callbacks(0x56641D, (comparator, 8, 3, records, key)), want)
 
     def test_omits_a_comparator_passed_through_a_register(self):
-        self.assertEqual(self.callbacks(0x56641D, (None, 8, 3, 0x00566800, 0x00566900)), {})
+        args = (None, 8, 3, 0x00566800, 0x00566900)
+        self.assertEqual(self.callbacks(0x56641D, args), {})
+        self.assertEqual(self.call_report(0x56641D, args)["crt_comparison_callers"], {
+            "0x00566015": {"routine": "0x0056641D", "comparator_argument": 4, "origins": []},
+        })
+
+    def test_binds_the_comparator_to_its_original_call_site(self):
+        args = (0x00566700, 8, 3, 0x00566800)
+        self.assertEqual(self.call_report(0x56624F, args)["crt_comparison_callers"], {
+            "0x00566014": {
+                "routine": "0x0056624F",
+                "comparator_argument": 3,
+                "origins": [{"push": "0x00566000", "target": "0x00566700"}],
+            },
+        })
 
     def test_uses_the_hash_table_visitor_and_ignores_the_table_argument(self):
         source = "hash_table_visitor_callbacks"

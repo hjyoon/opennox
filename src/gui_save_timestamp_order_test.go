@@ -5,7 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/opennox/opennox/v1/internal/legacycrt"
+	"github.com/opennox/libs/legacycrt"
+
 	"github.com/opennox/opennox/v1/server"
 )
 

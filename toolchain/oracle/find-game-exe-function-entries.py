@@ -1703,6 +1703,10 @@ GAME_TAIL_PROOF_WINDOWS = {
     ),
 }
 # Each index is zero-based in the original stack arguments.
+CRT_COMPARISON_ARGUMENTS = {
+    0x56624F: 3,  # Sort fixed-width records
+    0x56641D: 4,  # Binary search of fixed-width records
+}
 FUNCTION_POINTER_ARGUMENTS = {
     0x40F0F0: ("world_update_packet_callbacks", 1),
     0x410640: ("map_wall_callbacks", 0),
@@ -1735,8 +1739,7 @@ FUNCTION_POINTER_ARGUMENTS = {
     0x518170: ("spatial_callbacks", 2),  # Missiles in a circle
     0x5182D0: ("spatial_callbacks", 2),  # Active waypoints in a circle
     0x555000: ("lobby_discovery_callbacks", 0),
-    0x56624F: ("comparison_callbacks", 3),  # Sort fixed-width records
-    0x56641D: ("comparison_callbacks", 4),  # Binary search of fixed-width records
+    **{routine: ("comparison_callbacks", index) for routine, index in CRT_COMPARISON_ARGUMENTS.items()},
     0x567701: ("crt_atexit_callbacks", 0),
     0x56777F: ("crt_atexit_callbacks", 0),
     0x567C56: ("crt_thread_callbacks", 0),
@@ -2669,6 +2672,7 @@ class EntrySearch:
         self.raster_register_call_slots = {}
         self.renderer_call_slot_observations = defaultdict(set)
         self.game_loop_argument_pushes = defaultdict(set)
+        self.comparison_argument_pushes = defaultdict(set)
         self.reviewed_absolute_writes = defaultdict(set)
         self.reviewed_call_targets = {kind: {} for kind, *_ in REVIEWED_CALLBACK_CHOICES.values()}
         self.drawable_update_installations = {}
@@ -3750,6 +3754,10 @@ class EntrySearch:
                                                              allow_imm8=game_loop)
                     if game_loop and push is not None:
                         self.game_loop_argument_pushes[va].add((push.address, immediate(push)))
+                    if dest in CRT_COMPARISON_ARGUMENTS and push is not None:
+                        target = immediate(push)
+                        if push.address in self.entries.get(target, {}).get(source, ()):
+                            self.comparison_argument_pushes[va].add((push.address, target))
         self.record_register_import_calls(start, end, reached, branch_targets)
 
     def report_renderer_callbacks(self):
@@ -5002,6 +5010,50 @@ class EntrySearch:
                     }
         return dict(sorted(dispatches.items()))
 
+    def report_crt_comparison_callers(self):
+        callers = {}
+        for routine, index in CRT_COMPARISON_ARGUMENTS.items():
+            for site in self.entries.get(routine, {}).get("direct_calls", ()):
+                callers[address(site)] = {
+                    "routine": address(routine),
+                    "comparator_argument": index,
+                    "origins": [
+                        {"push": address(push), "target": address(target)}
+                        for push, target in sorted(self.comparison_argument_pushes.get(site, ()))
+                    ],
+                }
+        return dict(sorted(callers.items()))
+
+    def report_crt_comparison_dispatches(self, callers, forwarded):
+        dispatches = {}
+        for site, callback in forwarded.items():
+            routine = int(callback["caller"], 16)
+            forward_call = None
+            if routine == 0x5663A3:
+                # The small-partition helper receives the parent sort's fourth argument.
+                if (self.entries.get(routine, {}).get("direct_calls", set()) != {0x5662A5} or
+                        self.decoded_instructions.get(0x56629F) != 3 or
+                        self.image.read(0x56629F, 6) != b"\xff\x75\x14\x57\x56\x53"):
+                    continue
+                routine, forward_call = 0x56624F, address(0x5662A5)
+            if callback["callback_argument"] != CRT_COMPARISON_ARGUMENTS.get(routine):
+                continue
+            routine = address(routine)
+            direct = {site: row["origins"] for site, row in callers.items() if row["routine"] == routine}
+            if not direct:
+                continue
+            dispatch = {
+                "callback": callback["callback"],
+                "routine": routine,
+                "direct_callers": list(direct),
+                "verified_targets": sorted({origin["target"] for origins in direct.values() for origin in origins}),
+                "unverified_direct_callers": [site for site, origins in direct.items() if not origins],
+            }
+            if forward_call is not None:
+                dispatch["forward_call"] = forward_call
+            dispatches[site] = dispatch
+        return dict(sorted(dispatches.items()))
+
     def section_transfer_records(self, column, role, index=None):
         info = self.indexed_callback_fields.get(column)
         if info is None:
@@ -5401,6 +5453,8 @@ class EntrySearch:
             audio_diagnostic_output_calls = [
                 address(site) for site in AUDIO_DIAGNOSTIC_CALLBACK_CALLS if self.indirect.get(site) == "call"
             ]
+        forwarded_callbacks = self.report_forwarded_callback_dispatches()
+        comparison_callers = self.report_crt_comparison_callers()
         code_and_data = merge_intervals(self.code + self.data_ranges)
         starts = [start for start, _ in code_and_data]
         entries = []
@@ -5544,7 +5598,9 @@ class EntrySearch:
             "drawable_update_dispatches": self.report_drawable_update_dispatches(),
             "particle_callback_dispatches": self.report_particle_callback_dispatches(),
             "presentation_dispatches": self.report_presentation_dispatches(renderer_installations),
-            "forwarded_callback_dispatches": self.report_forwarded_callback_dispatches(),
+            "forwarded_callback_dispatches": forwarded_callbacks,
+            "crt_comparison_callers": comparison_callers,
+            "crt_comparison_dispatches": self.report_crt_comparison_dispatches(comparison_callers, forwarded_callbacks),
             "section_transfer_dispatches": self.report_section_transfer_dispatches(),
             "crt_runtime_dispatches": crt_runtime_dispatches,
             "quest_preview_draw_dispatches": self.report_quest_preview_draw_dispatches(),
@@ -5595,6 +5651,7 @@ def unresolved_indirect_contexts(report, reviewed_call_targets=()):
         "drawable_render_dispatches", "drawable_update_dispatches", "particle_callback_dispatches",
         "presentation_dispatches",
         "forwarded_callback_dispatches",
+        "crt_comparison_dispatches",
         "section_transfer_dispatches",
         "crt_runtime_dispatches",
         *(f"{kind}_call_targets" for kind in reviewed_call_targets),
@@ -5658,6 +5715,10 @@ def main():
     print(f"World update packet callback addresses: {sum('world_update_packet_callbacks' in row['references'] for row in entries)}")
     print(f"Hash table visitor callback addresses: {sum('hash_table_visitor_callbacks' in row['references'] for row in entries)}")
     print(f"Comparator callback addresses: {sum('comparison_callbacks' in row['references'] for row in entries)}")
+    comparison_callers = report["crt_comparison_callers"]
+    print(f"CRT comparison callers with verified arguments: "
+          f"{sum(bool(row['origins']) for row in comparison_callers.values())}/{len(comparison_callers)}")
+    print(f"CRT comparison dispatches with traced direct callers: {len(report['crt_comparison_dispatches'])}")
     print(f"Instant spell callback addresses: {sum('instant_spell_callbacks' in row['references'] for row in entries)}")
     print(f"Duration spell callback addresses: {sum('duration_spell_callbacks' in row['references'] for row in entries)}")
     print(f"Plasma segment callback addresses: {sum('plasma_segment_callbacks' in row['references'] for row in entries)}")

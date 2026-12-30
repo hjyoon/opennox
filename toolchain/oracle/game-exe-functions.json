@@ -1335,6 +1335,13 @@
       "purpose": "Searches the sorted sound names and returns the original sound ID, or zero for a miss. PE32 file offset 0x00AF50."
     },
     {
+      "name": "FindSoundLookupEntryByName_40AF67",
+      "address": "0x0040AF67",
+      "size": 5,
+      "sha256": "5977d9aa6c5d3c17378281190398c8680011af80a44076c6463d99b3800acd1f",
+      "purpose": "Searches the sorted sound lookup records using the sound name key."
+    },
+    {
       "name": "SoundNameByIndex_40AF80",
       "address": "0x0040AF80",
       "size": 12,
@@ -1740,6 +1747,13 @@
       "size": 299,
       "sha256": "a9ea338d916b90de42888d061544104fc8db5c5b64e35978cd5e6df98d9e50cf",
       "purpose": "Uses the source filename for unqualified labels, compares C strings in the ASCII locale and selects paired text and audio variants with one logic RNG draw. The missing-label branch jumps to 00980F6A. PE32 file offset 0x00F1D0."
+    },
+    {
+      "name": "FindLocalizedCatalogEntry_40F260",
+      "address": "0x0040F260",
+      "size": 5,
+      "sha256": "91fbbf28e8417e9632d49c281d9054507f1655c5655f02a8ec2b11e5fba9f428",
+      "purpose": "Searches the localized catalog using the case-insensitive label comparator."
     },
     {
       "name": "selectLocalizedVariant_40F26E",
@@ -2767,6 +2781,13 @@
       "sha256": "a6ee348b71e64a0313f5276c679360421af9ea1e858b582df6c013c5b91c2090",
       "purpose": "Reports allocation statistics from the game-loop memory diagnostic.",
       "direct_call_site": "0x00401866"
+    },
+    {
+      "name": "SortAllocationCounts_413F31",
+      "address": "0x00413F31",
+      "size": 5,
+      "sha256": "0e55968815644f44243041318240347881ca4953944d1711cb697d40c8f1e5f4",
+      "purpose": "Sorts the allocation dump records by the original DWORD count comparison."
     },
     {
       "name": "CompareMemDumpCounts_413F60",
@@ -5866,6 +5887,13 @@
       "sha256": "c6bccc4c402f69662dc85db3a483f32868316ec86e635605f63f3efc58de47e8",
       "purpose": "Looks up a key in the bucket's sorted eight-byte records using the original comparison callback.",
       "direct_call_site": "0x0042689A"
+    },
+    {
+      "name": "FindGameDataBucketEntry_42682E",
+      "address": "0x0042682E",
+      "size": 5,
+      "sha256": "747f1cca98f633e3fcacceb91a565c0c7a7a02e4cb44a2f0e1fcb087d883a997",
+      "purpose": "Searches the selected game data bucket by the original record key."
     },
     {
       "name": "CompareGameDataSearchKey_426840",
@@ -15197,6 +15225,13 @@
       "purpose": "Sorts each nontrivial bucket using the original CRT ordering for equal names. PE32 file offset 0x04CDB0."
     },
     {
+      "name": "SortClientThingNameBucket_44CDCD",
+      "address": "0x0044CDCD",
+      "size": 5,
+      "sha256": "fa182df7bbf5f9e82132a9c5fce12b95cba0e46787ac5fa7d5428a6b4eec794f",
+      "purpose": "Sorts one client thing name bucket before binary lookup."
+    },
+    {
       "name": "compareThingNameBucketEntries_44CDE0",
       "address": "0x0044CDE0",
       "size": 27,
@@ -15275,6 +15310,13 @@
       "size": 75,
       "sha256": "aa3b2df3554c5fd2a94a42e9a30ba1f06e0fa7a54a3bc219abb351fcf64ff072",
       "purpose": "Searches the sorted bucket for a client type name and returns the selected archive index. PE32 file offset 0x04CFD0."
+    },
+    {
+      "name": "FindClientThingIndexEntryByName_44D006",
+      "address": "0x0044D006",
+      "size": 5,
+      "sha256": "7e3bfbe59966fab38d11149303e8433f27b41092a594e15917e66797c052df4c",
+      "purpose": "Searches a client thing name bucket on the index lookup path."
     },
     {
       "name": "compareThingQueryWithBucketEntry_44D020",
@@ -15389,6 +15431,13 @@
       "size": 70,
       "sha256": "2390e1e4d6212ac868e697012fdab76132ef54b6775f72587cbeb60c5d269c27",
       "purpose": "Searches the original bucket and returns the type pointer from the matching row. PE32 file offset 0x04D340."
+    },
+    {
+      "name": "FindClientThingRecordByName_44D372",
+      "address": "0x0044D372",
+      "size": 5,
+      "sha256": "3dcd78d39d7869f61a946e5ddf4f056317c8b788f8bf9a85a717532e16242876",
+      "purpose": "Searches a client thing name bucket on the record lookup path."
     },
     {
       "name": "ClientObjectTypeCount_44D390",
@@ -16279,6 +16328,13 @@
       "size": 491,
       "sha256": "b7d5afcacc7c9467ffc4528b0086be0609312b81d34d4463cdddc7234ad0cbd9",
       "purpose": "the complete Quest score packet consumer: clear six records, read live wire fields after lookup, sort only the nonzero-ID count prefix, measure four live-font labels with signed width comparisons and a final 85-pixel cap, and lock screen 254"
+    },
+    {
+      "name": "SortQuestWinRowsByScore_450806",
+      "address": "0x00450806",
+      "size": 5,
+      "sha256": "aee1dfbad74098f3481a2a28afef32e765ae2ae884de448bb6cdb124c7320694",
+      "purpose": "Sorts the occupied Quest scoreboard records with the descending score comparator."
     },
     {
       "name": "nox_xxx_clientQuestWinScreen_450770_padding_45095B",
@@ -18164,6 +18220,13 @@
       "sha256": "260e93da308c3e260ff25e5a855e3bd811e3599baecf9aa832be3fc8f321d70c",
       "purpose": "Build and sort the spell, ability, or creature guide entries appropriate to the active book page and character class.",
       "direct_call_site": "0x0045D0C1"
+    },
+    {
+      "name": "SortSpellbookEntriesByName_45AFF6",
+      "address": "0x0045AFF6",
+      "size": 5,
+      "sha256": "6200bb61defd9f7cc6518ec9377258751a5ce481f59c5129142256724cb5be3e",
+      "purpose": "Sorts the populated spellbook list with its localized name comparator."
     },
     {
       "name": "HandleSpellbookChildWindow_45B360",
@@ -21799,6 +21862,13 @@
       "direct_call_site": "0x004310DD"
     },
     {
+      "name": "SortAudioBankSamplesByName_48688B",
+      "address": "0x0048688B",
+      "size": 5,
+      "sha256": "92791bfd5e8ebc8b745196803e14754c06b0bb0922874a6353aef1841842aa8f",
+      "purpose": "Sorts the audio bank sample index with the case-insensitive name comparator."
+    },
+    {
       "name": "CloseAudioSampleBank_4869C0",
       "address": "0x004869C0",
       "size": 69,
@@ -24051,6 +24121,13 @@
       "purpose": "Enumerates the saved player entries and populates the character chooser.",
       "direct_call_site": "0x004A501F",
       "tail_jump_site": "0x004A5CF1"
+    },
+    {
+      "name": "SortCharacterSavesByTimestamp_4A53C2",
+      "address": "0x004A53C2",
+      "size": 5,
+      "sha256": "151aec0ea6998c80377a2c8e4dac240906cbd2fb4096f2cb0580139e0f43e086",
+      "purpose": "Sorts the selected-mode character saves with the original timestamp comparator."
     },
     {
       "name": "AssignCampaignPickerSaveRecords_4A5206",
@@ -44455,6 +44532,13 @@
       "purpose": "Sorts each populated server name bucket using the original CRT quicksort. PE32 file offset 0x0E29D0."
     },
     {
+      "name": "SortServerThingNameBucket_4E29ED",
+      "address": "0x004E29ED",
+      "size": 5,
+      "sha256": "0c002aba710749c5169a9ecb71e5ce84b70945b4e98d4a192d2a67099ca6fbc2",
+      "purpose": "Sorts the active server thing name bucket."
+    },
+    {
       "name": "compareServerThingNames_4E2A00",
       "address": "0x004E2A00",
       "size": 29,
@@ -44891,6 +44975,13 @@
       "size": 74,
       "sha256": "e1497873ad92567324fccca941dbc143cb20e0308f335255baeaa75f5e9050dc",
       "purpose": "Searches the corresponding sorted bucket and returns the selected server type pointer. PE32 file offset 0x0E3830."
+    },
+    {
+      "name": "FindServerThingRecordByName_4E3866",
+      "address": "0x004E3866",
+      "size": 5,
+      "sha256": "b688ac3f3fcf37f322b24a789a622ebb8b5353f085d43399c6e4e41cd1c5546a",
+      "purpose": "Searches a server thing name bucket with the original search-key comparator."
     },
     {
       "name": "compareServerThingQuery_4E3880",
@@ -78451,6 +78542,13 @@
       "purpose": "Sorts fixed-width rows, including the partition threshold, short sort and swap ordering for equal records. PE32 file offset 0x16624F."
     },
     {
+      "name": "ForwardComparatorToSmallPartitionSort_56629F",
+      "address": "0x0056629F",
+      "size": 11,
+      "sha256": "cf7258dea1b2667187d230e0a10c1a143c3667157d72e10d6e5a4a20d836bc36",
+      "purpose": "Passes the original comparison argument unchanged to the sorter for a partition of eight or fewer records."
+    },
+    {
       "name": "CompareLowerPartitionRecordToPivot_5662F4",
       "address": "0x005662F4",
       "size": 3,
@@ -80261,6 +80359,13 @@
       "size": 61,
       "sha256": "8d930ffcaca148307eef56285ffcef0e194fffea3a467b8c185b2f6ecd519a52",
       "purpose": "Searches sorted 36-byte audio bank entries using the C-string comparator at 00407B00 and returns the matched index or -1. PE32 file offset 0x086A10."
+    },
+    {
+      "name": "FindAudioBankSampleByName_486A28",
+      "address": "0x00486A28",
+      "size": 5,
+      "sha256": "69d185a6507db9d8fa93431a91664761e14330df9a0ad39bbffe0a5e526050b7",
+      "purpose": "Searches the sorted audio bank sample index by name."
     },
     {
       "name": "original_ambient_handle_45a9b0_452EB0",
@@ -93764,6 +93869,13 @@
       "direct_call_site": "0x00436350"
     },
     {
+      "name": "SortVisibleWallsByDepth_475C28",
+      "address": "0x00475C28",
+      "size": 5,
+      "sha256": "730cd157861dea716eb88598649eabeabd666a569a4178dd277bd418e5dae5cd",
+      "purpose": "Sorts the visible wall draw records with the wall depth comparator."
+    },
+    {
       "name": "advanceWorldCamera_475916",
       "address": "0x00475916",
       "size": 114,
@@ -94680,6 +94792,13 @@
       "sha256": "54481938b7554323fb34926ca2ede94cf0cd65038ebdcb083864c9b0a19abdec",
       "purpose": "Builds 1,023 ID/name pairs from the original sound-name vector, then sorts the pairs by name for soundIDByName_40AF50.",
       "direct_call_site": "0x0040150F"
+    },
+    {
+      "name": "SortSoundLookupEntriesByName_40AF1B",
+      "address": "0x0040AF1B",
+      "size": 5,
+      "sha256": "4ba7a5364a05d1fc7f8806ea9ea3dc65c370048e1a9c9addf4dab3cc7c94f74c",
+      "purpose": "Sorts the sound lookup records with the audio name comparator."
     },
     {
       "name": "releaseSoundNameLookup_40AF30",

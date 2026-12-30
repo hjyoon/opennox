@@ -8,6 +8,7 @@ import (
 	"slices"
 
 	"github.com/opennox/libs/common"
+	sharedcrt "github.com/opennox/libs/legacycrt"
 	"github.com/opennox/libs/noximage"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/player"
@@ -550,7 +551,7 @@ func sortWorldDrawDepths[T any](items []T, scratch []worldDrawDepth[T], depth fu
 	for i, item := range items {
 		entries[i] = worldDrawDepth[T]{item: item, depth: depth(item)}
 	}
-	legacycrt.Sort_56624F(entries, func(left, right *worldDrawDepth[T]) int {
+	sharedcrt.Sort_56624F(entries, func(left, right *worldDrawDepth[T]) int {
 		// Both original comparators subtract as signed 32-bit integers.
 		return int(left.depth - right.depth)
 	})

@@ -5,7 +5,8 @@ import (
 	"encoding/binary"
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/internal/legacycrt"
+	"github.com/opennox/libs/legacycrt"
+
 	"github.com/opennox/opennox/v1/internal/questwire"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"

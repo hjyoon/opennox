@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/opennox/opennox/v1/internal/legacycrt"
+	"github.com/opennox/libs/legacycrt"
 )
 
 func TestSortBookEntriesKeepsOriginalTiesAndMissingTitles(t *testing.T) {

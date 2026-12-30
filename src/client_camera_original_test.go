@@ -55,6 +55,30 @@ func TestCameraCenterUsesOriginalDWORDs_435600(t *testing.T) {
 	}
 }
 
+func TestWorldCameraAndQueuesKeepOriginalDWORDs_475916(t *testing.T) {
+	previousOffset := viewportWorldOffset_6E0080
+	t.Cleanup(func() { viewportWorldOffset_6E0080 = previousOffset })
+	rawShake := uint32(0xfffffffe)
+	viewport := &noxrender.Viewport{
+		World:        image.Rectangle{Min: image.Pt(207, 253)},
+		Screen:       image.Rectangle{Min: image.Pt(8, 12)},
+		Size:         image.Pt(-138, 66),
+		CameraShakeY: int(rawShake),
+	}
+	column, row := advanceWorldCamera_475916(viewport)
+	if viewport.CameraShakeY != 1 || viewportWorldOffset_6E0080 != image.Pt(199, 241) || column != 9 || row != 11 {
+		t.Fatalf("camera shake=%d origin=%v tile=(%d,%d)", viewport.CameraShakeY, viewportWorldOffset_6E0080, column, row)
+	}
+	if got := worldWallScanBounds_475AD3(viewport, column, row); !got.Empty() {
+		t.Errorf("reversed wall bounds are not empty: %v", got)
+	}
+	viewport.World.Min, viewport.Size = image.Pt(2147483641, 23), image.Pt(77, 73)
+	want := image.Rectangle{Min: viewport.World.Min, Max: image.Pt(-2147483578, 224)}
+	if got := worldDrawableSearchBounds_4754FD(viewport); got != want {
+		t.Errorf("drawable search bounds = %v, want %v", got, want)
+	}
+}
+
 func TestMotionDrawQualityUsesOriginalSignedDeltas_4765F0(t *testing.T) {
 	var c Client
 	floors := legacy.Get_nox_client_highResFloors_154952_ptr()

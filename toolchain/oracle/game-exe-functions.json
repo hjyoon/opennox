@@ -20711,6 +20711,13 @@
       "direct_call_site": "0x00475AAB"
     },
     {
+      "name": "worldDrawableSearchBounds_4754FD",
+      "address": "0x004754FD",
+      "size": 41,
+      "sha256": "443c85ac190b984ef0443e8f25a03ec9090e228aa56a343e8f654668cad852f8",
+      "purpose": "Builds the wrapped drawable rectangle with 128 additional world units below the viewport. PE32 file offset 0x0754FD."
+    },
+    {
       "name": "CanQueueOverlayDrawable_4757A0",
       "address": "0x004757A0",
       "size": 40,
@@ -92431,6 +92438,20 @@
       "purpose": "Derives the visible wall cell limits and feeds matching walls into the rear, front, or depth-sorted draw queues."
     },
     {
+      "name": "testInitialWorldWallScanRow_475B06",
+      "address": "0x00475B06",
+      "size": 11,
+      "sha256": "2ac1b9bc3ffec80b6d37a095bea29ae90c0aacfef11093d91fbdc46113cffa87",
+      "purpose": "Skips the wall scan when the initial row exceeds the computed inclusive row limit. PE32 file offset 0x075B06."
+    },
+    {
+      "name": "storeWorldWallScanColumnLimit_475B11",
+      "address": "0x00475B11",
+      "size": 16,
+      "sha256": "0d479efa40a3c0bb60203467798c3d1fa3c3ef6e15d3749057d53b7e2a3cfe9e",
+      "purpose": "Stores the inclusive column limit and reloads the first column for subsequent scan rows. PE32 file offset 0x075B11."
+    },
+    {
       "name": "AdvanceWorldWallTileScan_475BA6",
       "address": "0x00475BA6",
       "size": 85,
@@ -92957,6 +92978,41 @@
       "sha256": "adf5f4f166b8e6b796ebc39b4b01cbeadf1229858ada71a15ace87aec3e0ba64",
       "purpose": "Complete world draw routine, including viewport setup, sight polygon, lights, floor and queued world layers.",
       "direct_call_site": "0x00436350"
+    },
+    {
+      "name": "advanceWorldCamera_475916",
+      "address": "0x00475916",
+      "size": 114,
+      "sha256": "7564a4ef816905196f9f1f923a85ce1e3ede6b947be130685b36bf88c52eada6",
+      "purpose": "Advances the signed camera shake, publishes the world displacement, and derives the first wall cell. PE32 file offset 0x075916."
+    },
+    {
+      "name": "reversePositiveCameraShake_47591F",
+      "address": "0x0047591F",
+      "size": 12,
+      "sha256": "9f0e155a24c91de15f81e65c02111750300d60d6f54b4d947c3b870d0bad19e2",
+      "purpose": "Stores one minus the positive vertical shake for the following update. PE32 file offset 0x07591F."
+    },
+    {
+      "name": "reverseNegativeCameraShake_47592B",
+      "address": "0x0047592B",
+      "size": 8,
+      "sha256": "e67f756a3cecdf07f62c7c2fcc464111d1029880c7c45c11bea5b52b8daa1c79",
+      "purpose": "Stores minus one minus the negative vertical shake for the following update. PE32 file offset 0x07592B."
+    },
+    {
+      "name": "publishWorldViewportOffset_475933",
+      "address": "0x00475933",
+      "size": 29,
+      "sha256": "fe6d5049aa8e5300e94fabd87ac52a7302a137a56e7ab8eabd7edb0546f46426",
+      "purpose": "Publishes the two wrapped world minus screen coordinates used by other drawing and input paths. PE32 file offset 0x075933."
+    },
+    {
+      "name": "prepareFirstWorldWallCell_475950",
+      "address": "0x00475950",
+      "size": 56,
+      "sha256": "50905ac9f356f252cf80203eb2337c5e3eda02c8ad8fdb8a3d770124d3e86f84",
+      "purpose": "Divides the world origin by the signed wall cell size and resets the depth-sorted wall count. PE32 file offset 0x075950."
     },
     {
       "name": "drawBackWalls_475BB8",

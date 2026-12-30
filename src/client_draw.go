@@ -260,14 +260,7 @@ func expireRoundEndDisplay_43638E() {
 func (c *Client) drawWorldScene_475810(viewport *noxrender.Viewport) {
 	renderer := c.r
 	c.prepareWorldViewport_475810(viewport)
-	if viewport.CameraShakeY < 0 {
-		viewport.CameraShakeY = -1 - viewport.CameraShakeY
-	} else if viewport.CameraShakeY > 0 {
-		viewport.CameraShakeY = 1 - viewport.CameraShakeY
-	}
-	viewportWorldOffset_6E0080 = viewport.ToWorldPos(image.Pt(0, 0))
-	firstTileColumn := int(viewport.World.Min.X) / common.GridStep
-	firstTileRow := int(viewport.World.Min.Y) / common.GridStep
+	firstTileColumn, firstTileRow := advanceWorldCamera_475916(viewport)
 	c.DepthSortedWalls = c.DepthSortedWalls[:0]
 	c.BuildSightPolygon_496150(viewport)
 	c.rasterizeSightMask_497103()
@@ -300,6 +293,20 @@ func (c *Client) drawWorldScene_475810(viewport *noxrender.Viewport) {
 	renderer.SetFullRenderClip_437290()
 	*memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) = 1
 	c.restoreDrawQuality_476680()
+}
+
+// advanceWorldCamera_475916 advances the signed shake, publishes the shared
+// world offset, and derives the first wall cell before building sight.
+func advanceWorldCamera_475916(viewport *noxrender.Viewport) (column, row int) {
+	shake := int32(viewport.CameraShakeY)
+	if shake < 0 {
+		shake = -1 - shake
+	} else if shake > 0 {
+		shake = 1 - shake
+	}
+	viewport.CameraShakeY = int(shake)
+	viewportWorldOffset_6E0080 = viewport.ToWorldPos(image.Point{})
+	return int(int32(viewport.World.Min.X) / common.GridStep), int(int32(viewport.World.Min.Y) / common.GridStep)
 }
 
 // drawWorldBackground_4759E5 handles the blackout and one-frame white flash.
@@ -399,11 +406,20 @@ func (c *Client) drawOutsideSightScanlines_4C5500(viewport *noxrender.Viewport) 
 
 // queueWorldWalls_475AD3 derives the visible wall scan bounds after the pre-wall sprites.
 func (c *Client) queueWorldWalls_475AD3(vp *noxrender.Viewport, firstColumn, firstRow int) {
-	endColumn := firstColumn + vp.Size.X/common.GridStep + 3
-	endRow := firstRow + vp.Size.Y/common.GridStep + 5
-	c.srv.Walls.EachMapWallInGridRect(image.Rect(firstColumn, firstRow, endColumn, endRow), func(wl *server.Wall) {
+	bounds := worldWallScanBounds_475AD3(vp, firstColumn, firstRow)
+	c.srv.Walls.EachMapWallInGridRect(bounds, func(wl *server.Wall) {
 		c.queueWorldWall_475B3D(wl, c.srv.Walls.DefinitionSlot_410D40(int(wl.TileIndex)))
 	})
+}
+
+// worldWallScanBounds_475AD3 converts the inclusive original loop limits to
+// exclusive ends. An end before the start leaves the scan empty.
+func worldWallScanBounds_475AD3(vp *noxrender.Viewport, firstColumn, firstRow int) image.Rectangle {
+	columns, rows := int32(vp.Size.X)/common.GridStep, int32(vp.Size.Y)/common.GridStep
+	return image.Rectangle{
+		Min: image.Pt(firstColumn, firstRow),
+		Max: image.Pt(firstColumn+int(columns)+3, firstRow+int(rows)+5),
+	}
 }
 
 // queueWorldWall_475B3D applies the definition and layer checks at GAME.EXE
@@ -637,10 +653,7 @@ func (c *Client) drawDepthSortedSprite_475D4C(vp *noxrender.Viewport, sprite *cl
 }
 
 func (c *Client) buildWorldDrawQueues_4754F0(vp *noxrender.Viewport) {
-	rect := image.Rectangle{
-		Min: vp.World.Min,
-		Max: vp.World.Min.Add(vp.Size).Add(image.Pt(0, 128)),
-	}
+	rect := worldDrawableSearchBounds_4754FD(vp)
 	c.DrawableQueue = c.DrawableQueue[:0]
 	c.PreWallDrawables = c.PreWallDrawables[:0]
 	c.PreFloorDrawables = c.PreFloorDrawables[:0]
@@ -648,6 +661,16 @@ func (c *Client) buildWorldDrawQueues_4754F0(vp *noxrender.Viewport) {
 	c.BackWalls = c.BackWalls[:0]
 	c.FrontWalls = c.FrontWalls[:0]
 	c.Objs.ForEachDrawableInRect_49AB00(rect, c.queueWorldDrawable_475560)
+}
+
+// worldDrawableSearchBounds_4754FD computes the PE32 search endpoints,
+// including the extra 128 world units at the bottom of the view.
+func worldDrawableSearchBounds_4754FD(vp *noxrender.Viewport) image.Rectangle {
+	x, y := int32(vp.World.Min.X), int32(vp.World.Min.Y)
+	return image.Rectangle{
+		Min: image.Pt(int(x), int(y)),
+		Max: image.Pt(int(x+int32(vp.Size.X)), int(y+int32(vp.Size.Y)+128)),
+	}
 }
 
 // queueWorldDrawable_475560 routes a drawable through the original layer

@@ -76215,11 +76215,17 @@
       "purpose": "Tests two ordered screen segments using signed DWORD deltas, inclusive bounds and determinant products. PE32 file offset 0x027C80."
     },
     {
-      "name": "original_complete_point_segment_projection_427DF0",
+      "name": "ProjectPointOntoSegmentWithinRadius_427DF0",
       "address": "0x00427DF0",
       "size": 308,
       "sha256": "28599bf7ae8a597b9d3875dec470fcb15209f9a44eec829d911ac5e2c8faf19f",
-      "purpose": "Complete original point-to-segment projection and conditional int32 point writes. Actual startup PC53/chop, FSQRT, both419AF0 calls and both419A70 output conversions execute without service stubs. Preserve retained/stored precision, ordered/unordered gates, zero/extreme geometry and existing positive-zero data58307C. Separate nearest observations remain controls, not native default expectations."
+      "purpose": "Project a point onto the segment and write the projected integer coordinates only when the distance and segment bounds pass.",
+      "evidence": [
+        {
+          "name": "original_complete_point_segment_projection_427DF0",
+          "purpose": "Complete original point-to-segment projection and conditional int32 point writes. Actual startup PC53/chop, FSQRT, both419AF0 calls and both419A70 output conversions execute without service stubs. Preserve retained/stored precision, ordered/unordered gates, zero/extreme geometry and existing positive-zero data58307C. Separate nearest observations remain controls, not native default expectations."
+        }
+      ]
     },
     {
       "name": "emitScriptJiggle_514408",
@@ -76243,11 +76249,17 @@
       "purpose": "An aligned one-instruction return. Among the original point effect send helpers."
     },
     {
-      "name": "original_complete_spark_explosion_packet_5231B0",
+      "name": "SendSparkExplosionPacket_5231B0",
       "address": "0x005231B0",
       "size": 69,
       "sha256": "8bafd360c176d9d8ec7839187faabd8937d0b0f642f1d0cd9c774c67f6e8378c",
-      "purpose": "Complete69-byte six-byte0x93 SparkExplosion packet builder. Both coordinate419A70 signed-DWORD conversions and actual low WORD stores execute unchanged; final523030 send is a checked boundary."
+      "purpose": "Build the six-byte spark explosion packet with its two coordinate words and subtype.",
+      "evidence": [
+        {
+          "name": "original_complete_spark_explosion_packet_5231B0",
+          "purpose": "Complete69-byte six-byte0x93 SparkExplosion packet builder. Both coordinate419A70 signed-DWORD conversions and actual low WORD stores execute unchanged; final523030 send is a checked boundary."
+        }
+      ]
     },
     {
       "name": "original_float_to_signed_DWORD_low_BYTE_419AD0",
@@ -76271,11 +76283,17 @@
       "purpose": "Complete24-byte selected point-effect arm after shared effect-name lookup, including full522FF0 call and original epilogue/return. Fifteen native protocol opcodes are explicit inputs; original shared VM/name lookup remains outside this fixture."
     },
     {
-      "name": "original_complete_point_effect_packet_522FF0",
+      "name": "SendPointEffectPacket_522FF0",
       "address": "0x00522FF0",
       "size": 64,
       "sha256": "088494dbc2a00578faa7f0f47e7745df4c2f443751299088ac7c238b4839047f",
-      "purpose": "Complete64-byte five-byte point-effect packet builder. Both actual419A70 signed-DWORD coordinate conversions and low WORD stores execute unchanged under original startup plus separate control contexts; final523030 send is checked. Native public Effect, name routing, view filter and real NetList integration are separately exercised."
+      "purpose": "Pack the effect opcode and two converted coordinate words, then send the five-byte point effect to visible recipients.",
+      "evidence": [
+        {
+          "name": "original_complete_point_effect_packet_522FF0",
+          "purpose": "Complete64-byte five-byte point-effect packet builder. Both actual419A70 signed-DWORD coordinate conversions and low WORD stores execute unchanged under original startup plus separate control contexts; final523030 send is checked. Native public Effect, name routing, view filter and real NetList integration are separately exercised."
+        }
+      ]
     },
     {
       "name": "readScriptCurrentHealth_513D70",
@@ -76467,39 +76485,69 @@
       "purpose": "Complete106-byte selected ray-effect arm after shared name lookup. All four actual419A70 signed-DWORD conversions, zero namespace-offset context inputs, complete5232F0 call and original epilogue/return execute unchanged. Shared original name/VM/namespace prefix remains outside the fixture."
     },
     {
-      "name": "original_complete_ray_effect_packet_5232F0",
+      "name": "SendRayEffectPacket_5232F0",
       "address": "0x005232F0",
       "size": 67,
       "sha256": "9834c1cea677cf88ccc32b259c9144da8ef67bdfad796648986a3d5ca357260d",
-      "purpose": "Complete67-byte nine-byte ray-effect packet builder. All four low WORD stores execute unchanged and the full signed-DWORD endpoint array is preserved for the checked523340 filtering/delivery boundary. Native public Effect/name-routing/filter/real NetList integration is separately exercised for all eight current ray families."
+      "purpose": "Pack four endpoint words into the nine-byte ray effect and pass the full endpoint coordinates to the recipient filter.",
+      "evidence": [
+        {
+          "name": "original_complete_ray_effect_packet_5232F0",
+          "purpose": "Complete67-byte nine-byte ray-effect packet builder. All four low WORD stores execute unchanged and the full signed-DWORD endpoint array is preserved for the checked523340 filtering/delivery boundary. Native public Effect/name-routing/filter/real NetList integration is separately exercised for all eight current ray families."
+        }
+      ]
     },
     {
-      "name": "original_complete_weapon_pickup_53A720",
+      "name": "PickUpWeapon_53A720",
       "address": "0x0053A720",
       "size": 664,
       "sha256": "6f636ed5a7bb39008bbe53a3f22dba4a4edf6a74348ad5fe6926b20cf9d20df7",
-      "purpose": "Complete664-byte WeaponPickup. Twelve explicit valid owner/item/player contexts under Quest2048 independently preserve post-default live-update capture and separate short-circuit state/equip-flag queries, including controlled callback changes. All external services are checked hooks;48 raw startup/nearest/down/up observations remain separate. Native real typed-C body/high-pointer regression does not claim whole linked CGo service, ForceOfNature, duplicate/class, nil or malformed ABI closure."
+      "purpose": "Perform weapon pickup and use the live player state to determine whether to equip the weapon or remember it as secondary.",
+      "evidence": [
+        {
+          "name": "original_complete_weapon_pickup_53A720",
+          "purpose": "Complete664-byte WeaponPickup. Twelve explicit valid owner/item/player contexts under Quest2048 independently preserve post-default live-update capture and separate short-circuit state/equip-flag queries, including controlled callback changes. All external services are checked hooks;48 raw startup/nearest/down/up observations remain separate. Native real typed-C body/high-pointer regression does not claim whole linked CGo service, ForceOfNature, duplicate/class, nil or malformed ABI closure."
+        }
+      ]
     },
     {
-      "name": "original_complete_armor_pickup_53E7F0",
+      "name": "PickUpArmor_53E7F0",
       "address": "0x0053E7F0",
       "size": 743,
       "sha256": "ab522a1e9a501c0d4ebf547514ed3a1940806bf67fd2b9d1032b6e6c915c02c6",
-      "purpose": "Complete743-byte ArmorPickup. Fourteen warm-name-cache Quest2048 checked-service contexts independently preserve update capture after SameSubclass and before state. Four automatic-equip differences plus ten controls,56 separately retained startup/nearest/down/up rows. Exact native real-header C body/high-pointer regression; no cold cache, equipped-armor/modifier/material or full linked CGo service closure claim."
+      "purpose": "Perform armor pickup and check the current slot and player state before deciding whether to equip it automatically.",
+      "evidence": [
+        {
+          "name": "original_complete_armor_pickup_53E7F0",
+          "purpose": "Complete743-byte ArmorPickup. Fourteen warm-name-cache Quest2048 checked-service contexts independently preserve update capture after SameSubclass and before state. Four automatic-equip differences plus ten controls,56 separately retained startup/nearest/down/up rows. Exact native real-header C body/high-pointer regression; no cold cache, equipped-armor/modifier/material or full linked CGo service closure claim."
+        }
+      ]
     },
     {
-      "name": "original_complete_armor_equip_53E650",
+      "name": "EquipPlayerArmor_53E650",
       "address": "0x0053E650",
       "size": 354,
       "sha256": "daa557ba0137be27653d3fbf66b7f8c25c106fb83ccbb972567ca03aa6f4bf4c",
-      "purpose": "Complete354-byte ArmorEquip.24 explicit checked-service contexts preserve the player capture before the armor-flags query, including one differing flags recipient and23controls.96 separately retained startup/nearest/down/up observations. Exact native real-header C/high-pointer/canary regression; stock pure lookup reentrancy and full original external-service/CGo closure are not claimed."
+      "purpose": "Equip the armor item, recalculate the owner armor value, and send the requested equipment report and sound.",
+      "evidence": [
+        {
+          "name": "original_complete_armor_equip_53E650",
+          "purpose": "Complete354-byte ArmorEquip.24 explicit checked-service contexts preserve the player capture before the armor-flags query, including one differing flags recipient and23controls.96 separately retained startup/nearest/down/up observations. Exact native real-header C/high-pointer/canary regression; stock pure lookup reentrancy and full original external-service/CGo closure are not claimed."
+        }
+      ]
     },
     {
-      "name": "original_complete_armor_recalculate_53E300",
+      "name": "RecalculateEquippedArmor_53E300",
       "address": "0x0053E300",
       "size": 145,
       "sha256": "3a638c4c4ffdd01be49d268675deb067d32bcf6144ce3cb12218d283fc218f4a",
-      "purpose": "Complete145-byte armor sum and original112-byte item-value body with declared definition lookup.32checked finite contexts/128startup-nearest-down-up observations. Per-item binary64 and binary32 ToZero spills preserve original armor bits; unchanged native body differs14contexts and passes18controls. Exact native root/high-pointer/canary regression, declared item-value/output services; no full modifier callback, stock gameplay or linked CGo closure claim."
+      "purpose": "Sum the armor values on equipped items using the original float spills and publish the capped total.",
+      "evidence": [
+        {
+          "name": "original_complete_armor_recalculate_53E300",
+          "purpose": "Complete145-byte armor sum and original112-byte item-value body with declared definition lookup.32checked finite contexts/128startup-nearest-down-up observations. Per-item binary64 and binary32 ToZero spills preserve original armor bits; unchanged native body differs14contexts and passes18controls. Exact native root/high-pointer/canary regression, declared item-value/output services; no full modifier callback, stock gameplay or linked CGo closure claim."
+        }
+      ]
     },
     {
       "name": "seedCRTRandom_4E0350",
@@ -76516,18 +76564,30 @@
       "purpose": "Seed the C runtime random-number generator with the fixed value 0x2260 and restore the argument stack."
     },
     {
-      "name": "original_complete_armor_multiplier_4E0370",
+      "name": "ApplyArmorModifierMultiplier_4E0370",
       "address": "0x004E0370",
       "size": 16,
       "sha256": "42d000dbc9587dc7556c34de32e0f6cae29fac5b508044175859c1a864136db5",
-      "purpose": "Complete closed original modifier leaf.32declared finite contexts per function and4raw FP modes retain256total observations. Native output-bit, return-pointer, coefficient-getter and canary regression preserves original startup ToZero arithmetic; durability keeps (1-coefficient)+1 as separate steps. Original native Armor/Durability differences6/12 and controls26/20. No stock-table or full transitive/runtime closure claim."
+      "purpose": "Multiply the armor value in place by the equipped modifier's armor factor.",
+      "evidence": [
+        {
+          "name": "original_complete_armor_multiplier_4E0370",
+          "purpose": "Complete closed original modifier leaf.32declared finite contexts per function and4raw FP modes retain256total observations. Native output-bit, return-pointer, coefficient-getter and canary regression preserves original startup ToZero arithmetic; durability keeps (1-coefficient)+1 as separate steps. Original native Armor/Durability differences6/12 and controls26/20. No stock-table or full transitive/runtime closure claim."
+        }
+      ]
     },
     {
-      "name": "original_complete_durability_multiplier_4E0380",
+      "name": "ApplyDurabilityModifierMultiplier_4E0380",
       "address": "0x004E0380",
       "size": 28,
       "sha256": "461f83fdd9ddbb6fc1bbce6fd20d5aea7404389175b2f0a305433a4e2b5f1b5f",
-      "purpose": "Complete closed original modifier leaf.32declared finite contexts per function and4raw FP modes retain256total observations. Native output-bit, return-pointer, coefficient-getter and canary regression preserves original startup ToZero arithmetic; durability keeps (1-coefficient)+1 as separate steps. Original native Armor/Durability differences6/12 and controls26/20. No stock-table or full transitive/runtime closure claim."
+      "purpose": "Update the durability value in place using the original factor formed by subtracting the coefficient from one and adding one.",
+      "evidence": [
+        {
+          "name": "original_complete_durability_multiplier_4E0380",
+          "purpose": "Complete closed original modifier leaf.32declared finite contexts per function and4raw FP modes retain256total observations. Native output-bit, return-pointer, coefficient-getter and canary regression preserves original startup ToZero arithmetic; durability keeps (1-coefficient)+1 as separate steps. Original native Armor/Durability differences6/12 and controls26/20. No stock-table or full transitive/runtime closure claim."
+        }
+      ]
     },
     {
       "name": "seedCRTRandom_4E04A0",
@@ -76544,11 +76604,17 @@
       "purpose": "Seed the C runtime random-number generator with the fixed value 0x226A and restore the argument stack."
     },
     {
-      "name": "original_complete_damage_multiplier_4E04C0",
+      "name": "ApplyAttackDamageMultiplier_4E04C0",
       "address": "0x004E04C0",
       "size": 16,
       "sha256": "0dc0d6f7a426e38fec1585c6b8700c2037ac8a7aa15a8e1529a906e5e95ef081",
-      "purpose": "Complete closed original attack modifier leaf,32declared finite contexts per function and4raw FP modes retain256total observations. Native output bits, coefficient getter, return-pointer identity and nonoutput-canary regression preserve original startup binary64 multiplication and binary32 store towardzero. Each unchanged native leaf differs in6contexts and passes26controls. No stock table/custom modifier/full transitive caller/campaign failure claim."
+      "purpose": "Multiply the supplied damage value by the attack modifier's coefficient and store the result in the supplied slot.",
+      "evidence": [
+        {
+          "name": "original_complete_damage_multiplier_4E04C0",
+          "purpose": "Complete closed original attack modifier leaf,32declared finite contexts per function and4raw FP modes retain256total observations. Native output bits, coefficient getter, return-pointer identity and nonoutput-canary regression preserve original startup binary64 multiplication and binary32 store towardzero. Each unchanged native leaf differs in6contexts and passes26controls. No stock table/custom modifier/full transitive caller/campaign failure claim."
+        }
+      ]
     },
     {
       "name": "ProjectileSpeedEffect_4E09B0",
@@ -76586,25 +76652,43 @@
       "purpose": "Complete38byte original integer parameter entry, actual setter/helper/staticCRTatoi.88declared ASCII contexts including44 unchanged stock integer declarations and8output slots. One declarednext-tokenservice, no numericstub. Actual unchangedGo29differences59controls; decimalprefix/modulo32accumulation/missingtoken/nonnumeric/true-return/fullnonoutputcanaries preserved. Originaltokenizer/threadlocale/arbitrarytext/fullcaller/overall100remainopen."
     },
     {
-      "name": "original_complete_modifier_speed_engage_4DFC30",
+      "name": "ApplyEquipmentSpeedBonus_4DFC30",
       "address": "0x004DFC30",
       "size": 104,
       "sha256": "86d96dcd6b690289f085e0f1dc64ada73a357bd0947609e3f5b491b62f842af5",
-      "purpose": "Complete104byte root, originalEngageFloat+120 addition anddirected32bitstore, reportbeforeaudio.34contexts/136rawFPobservations,11actualnativebefore differences23controls. Rawoldpaddedenvelopesretained.Onlyoriginalreport/audio declaredservices; interceptedentriesexcludedfromexecutedtrace. NativeexactC/realheaders/ninehighaddresses/fullrecordcanaries androundingmodepreserved. Fulloriginalreport/audio/caller/arbitraryFP/nonfinite/overall100remainopen."
+      "purpose": "Add the equipment speed coefficient to the owner, report the resulting speed, and play the associated sound when applicable.",
+      "evidence": [
+        {
+          "name": "original_complete_modifier_speed_engage_4DFC30",
+          "purpose": "Complete104byte root, originalEngageFloat+120 addition anddirected32bitstore, reportbeforeaudio.34contexts/136rawFPobservations,11actualnativebefore differences23controls. Rawoldpaddedenvelopesretained.Onlyoriginalreport/audio declaredservices; interceptedentriesexcludedfromexecutedtrace. NativeexactC/realheaders/ninehighaddresses/fullrecordcanaries androundingmodepreserved. Fulloriginalreport/audio/caller/arbitraryFP/nonfinite/overall100remainopen."
+        }
+      ]
     },
     {
-      "name": "original_complete_modifier_speed_disengage_4DFCA0",
+      "name": "RemoveEquipmentSpeedBonus_4DFCA0",
       "address": "0x004DFCA0",
       "size": 111,
       "sha256": "7c7f3d050daeb418d0f6e36d022925bc0847df029a699dd9dba63ba75e511b4e",
-      "purpose": "Complete111byte root, actualoriginalinventoryselectedflag16branch, originalEngageFloat+120 subtraction(not+128), directedstore/report/audio.34contexts/136rawFPobservations,9actualnativebefore differences25controls. Rawoldpaddedenvelopesretained.Onlyoriginalreport/audio declaredservices; interceptedentriesexcludedfromexecutedtrace. NativeexactC/realheaders/ninehighaddresses/fullrecordcanaries androundingmodepreserved. Fulloriginalreport/audio/caller/arbitraryFP/nonfinite/overall100remainopen."
+      "purpose": "Check equipped inventory for the speed modifier, update the owner's speed, and report and play the disengagement effect.",
+      "evidence": [
+        {
+          "name": "original_complete_modifier_speed_disengage_4DFCA0",
+          "purpose": "Complete111byte root, actualoriginalinventoryselectedflag16branch, originalEngageFloat+120 subtraction(not+128), directedstore/report/audio.34contexts/136rawFPobservations,9actualnativebefore differences25controls. Rawoldpaddedenvelopesretained.Onlyoriginalreport/audio declaredservices; interceptedentriesexcludedfromexecutedtrace. NativeexactC/realheaders/ninehighaddresses/fullrecordcanaries androundingmodepreserved. Fulloriginalreport/audio/caller/arbitraryFP/nonfinite/overall100remainopen."
+        }
+      ]
     },
     {
-      "name": "original_complete_modifier_speed_inventory_4DFBB0",
+      "name": "HasEquippedInventoryModifier_4DFBB0",
       "address": "0x004DFBB0",
       "size": 123,
       "sha256": "c37b85803066903ed6386e0aa92a86a86974773bcf49b0b4c87ff617491009b1",
-      "purpose": "Complete123byte originalinventorybody executedonselectedflag16speed path; actualPEtablefunctionidentities/fourequippedmodifierslots. Existingnativeinventorybodyunchanged; otherflagsnotclaimed. Rawoldpaddedenvelopesretained.Onlyoriginalreport/audio declaredservices; interceptedentriesexcludedfromexecutedtrace. NativeexactC/realheaders/ninehighaddresses/fullrecordcanaries androundingmodepreserved. Fulloriginalreport/audio/caller/arbitraryFP/nonfinite/overall100remainopen."
+      "purpose": "Search the four modifier slots on equipped inventory items for the engagement callback selected by the modifier flag.",
+      "evidence": [
+        {
+          "name": "original_complete_modifier_speed_inventory_4DFBB0",
+          "purpose": "Complete123byte originalinventorybody executedonselectedflag16speed path; actualPEtablefunctionidentities/fourequippedmodifierslots. Existingnativeinventorybodyunchanged; otherflagsnotclaimed. Rawoldpaddedenvelopesretained.Onlyoriginalreport/audio declaredservices; interceptedentriesexcludedfromexecutedtrace. NativeexactC/realheaders/ninehighaddresses/fullrecordcanaries androundingmodepreserved. Fulloriginalreport/audio/caller/arbitraryFP/nonfinite/overall100remainopen."
+        }
+      ]
     },
     {
       "name": "CalculateUnitFireProtection_4DFE40",
@@ -76628,11 +76712,17 @@
       ]
     },
     {
-      "name": "original_complete_electric_protection_precision_4DFF40",
+      "name": "CalculateElectricProtection_4DFF40",
       "address": "0x004DFF40",
       "size": 255,
       "sha256": "501578683d375506e82ade2f47fd9fafc8e533d07d904039c35d0a6d132f960e",
-      "purpose": "Complete original protection root with actual inventory/owner four-slot aggregation, retained53-bit directed accumulator, directed binary32 spill, original modifier/final caps, actual buff membership/power and balance-float-table bodies. Named balance hash lookup is the sole declared external service; no numeric conversion replacement.32contexts/128rawFPobservations per element; all old padded envelopes retained.96primary contexts show27native differences69controls; corrected100Go test identities. Four separately executed historical contracts qualify exactly four old nearest-even expected values in three test sources; identities and assertion precision retained. Full hash lookup, arbitrary balance indices/nonfinite/stockcaller/campaign/overall100 remainopen."
+      "purpose": "Accumulate equipped electric-protection modifiers and any active protection enchantment, applying the original modifier and final caps.",
+      "evidence": [
+        {
+          "name": "original_complete_electric_protection_precision_4DFF40",
+          "purpose": "Complete original protection root with actual inventory/owner four-slot aggregation, retained53-bit directed accumulator, directed binary32 spill, original modifier/final caps, actual buff membership/power and balance-float-table bodies. Named balance hash lookup is the sole declared external service; no numeric conversion replacement.32contexts/128rawFPobservations per element; all old padded envelopes retained.96primary contexts show27native differences69controls; corrected100Go test identities. Four separately executed historical contracts qualify exactly four old nearest-even expected values in three test sources; identities and assertion precision retained. Full hash lookup, arbitrary balance indices/nonfinite/stockcaller/campaign/overall100 remainopen."
+        }
+      ]
     },
     {
       "name": "LoadGameBalanceTable_419B30",
@@ -76828,32 +76918,56 @@
       ]
     },
     {
-      "name": "original_complete_monster_loader_complete_517010",
+      "name": "LoadMonsterDefinitions_517010",
       "address": "0x00517010",
       "size": 127,
       "sha256": "3192f722de6c122f669ddb20926dc9a1daf26a24f79b7419d18abac843ae416d",
-      "purpose": "Complete original monster loader/definition/token/skip-line region. Actual original field/mode tables, atof/atoi and enum/callback lookup execute73stock definitions in2modes4FPcontrols; independently executed float-only projection matches all4088 stock words,8176rawFPcombined. 1022unique float contexts have62nativeGo differences960controls. Declared byteIO/allocation/CRTthread-pointer entries excluded; no full crypto/allocator/TLS/callback-execution/transitive-gameplay equivalence. Existing envelopes retained."
+      "purpose": "Open the monster definition file and dispatch each named record to the definition parser.",
+      "evidence": [
+        {
+          "name": "original_complete_monster_loader_complete_517010",
+          "purpose": "Complete original monster loader/definition/token/skip-line region. Actual original field/mode tables, atof/atoi and enum/callback lookup execute73stock definitions in2modes4FPcontrols; independently executed float-only projection matches all4088 stock words,8176rawFPcombined. 1022unique float contexts have62nativeGo differences960controls. Declared byteIO/allocation/CRTthread-pointer entries excluded; no full crypto/allocator/TLS/callback-execution/transitive-gameplay equivalence. Existing envelopes retained."
+        }
+      ]
     },
     {
-      "name": "original_complete_monster_word_reader_complete_517090",
+      "name": "ReadMonsterDefinitionToken_517090",
       "address": "0x00517090",
       "size": 173,
       "sha256": "425e0cf26c8d1edcb5c013312c82d52cc5d7eccf7ecd967cac8b4e7fe7e9732f",
-      "purpose": "Complete original monster loader/definition/token/skip-line region. Actual original field/mode tables, atof/atoi and enum/callback lookup execute73stock definitions in2modes4FPcontrols; independently executed float-only projection matches all4088 stock words,8176rawFPcombined. 1022unique float contexts have62nativeGo differences960controls. Declared byteIO/allocation/CRTthread-pointer entries excluded; no full crypto/allocator/TLS/callback-execution/transitive-gameplay equivalence. Existing envelopes retained."
+      "purpose": "Read the next token for a monster definition field into the supplied word buffer.",
+      "evidence": [
+        {
+          "name": "original_complete_monster_word_reader_complete_517090",
+          "purpose": "Complete original monster loader/definition/token/skip-line region. Actual original field/mode tables, atof/atoi and enum/callback lookup execute73stock definitions in2modes4FPcontrols; independently executed float-only projection matches all4088 stock words,8176rawFPcombined. 1022unique float contexts have62nativeGo differences960controls. Declared byteIO/allocation/CRTthread-pointer entries excluded; no full crypto/allocator/TLS/callback-execution/transitive-gameplay equivalence. Existing envelopes retained."
+        }
+      ]
     },
     {
-      "name": "original_complete_monster_skip_line_complete_517140",
+      "name": "SkipMonsterDefinitionLine_517140",
       "address": "0x00517140",
       "size": 48,
       "sha256": "6a6ec5e4caa956e4c208174b4c792a58a6b03c1bcbd8f26a239e66ec121ebcf7",
-      "purpose": "Complete original monster loader/definition/token/skip-line region. Actual original field/mode tables, atof/atoi and enum/callback lookup execute73stock definitions in2modes4FPcontrols; independently executed float-only projection matches all4088 stock words,8176rawFPcombined. 1022unique float contexts have62nativeGo differences960controls. Declared byteIO/allocation/CRTthread-pointer entries excluded; no full crypto/allocator/TLS/callback-execution/transitive-gameplay equivalence. Existing envelopes retained."
+      "purpose": "Consume bytes through the end of the current definition line and return the stream status.",
+      "evidence": [
+        {
+          "name": "original_complete_monster_skip_line_complete_517140",
+          "purpose": "Complete original monster loader/definition/token/skip-line region. Actual original field/mode tables, atof/atoi and enum/callback lookup execute73stock definitions in2modes4FPcontrols; independently executed float-only projection matches all4088 stock words,8176rawFPcombined. 1022unique float contexts have62nativeGo differences960controls. Declared byteIO/allocation/CRTthread-pointer entries excluded; no full crypto/allocator/TLS/callback-execution/transitive-gameplay equivalence. Existing envelopes retained."
+        }
+      ]
     },
     {
-      "name": "original_complete_monster_definition_loader_complete_517170",
+      "name": "ParseMonsterDefinition_517170",
       "address": "0x00517170",
       "size": 855,
       "sha256": "6630fad14916162f9da9356b2297367c115a8bac2913ac9b6c97cac89d1e534e",
-      "purpose": "Complete original monster loader/definition/token/skip-line region. Actual original field/mode tables, atof/atoi and enum/callback lookup execute73stock definitions in2modes4FPcontrols; independently executed float-only projection matches all4088 stock words,8176rawFPcombined. 1022unique float contexts have62nativeGo differences960controls. Declared byteIO/allocation/CRTthread-pointer entries excluded; no full crypto/allocator/TLS/callback-execution/transitive-gameplay equivalence. Existing envelopes retained."
+      "purpose": "Allocate and populate a named monster definition with the field, mode and callback tables for the original definition format.",
+      "evidence": [
+        {
+          "name": "original_complete_monster_definition_loader_complete_517170",
+          "purpose": "Complete original monster loader/definition/token/skip-line region. Actual original field/mode tables, atof/atoi and enum/callback lookup execute73stock definitions in2modes4FPcontrols; independently executed float-only projection matches all4088 stock words,8176rawFPcombined. 1022unique float contexts have62nativeGo differences960controls. Declared byteIO/allocation/CRTthread-pointer entries excluded; no full crypto/allocator/TLS/callback-execution/transitive-gameplay equivalence. Existing envelopes retained."
+        }
+      ]
     },
     {
       "name": "initializeBinfileState_4093A0",
@@ -76889,18 +77003,30 @@
       ]
     },
     {
-      "name": "original_complete_player_stat_base_57b350",
+      "name": "GetBasePlayerStats_57B350",
       "address": "0x0057B350",
       "size": 6,
       "sha256": "a739d01a36b00ee3307109b3c655539279ac718be426ec27927f5da78bc8ec0d",
-      "purpose": "Complete executed original body in declared player-stat precision context. 288 stock-derived finite class/level/flag/reward/table contexts under four FP controls,1152 raw observations,278 actual executed entries. Seven flag/solo/HP/ability/protection/name services excluded; selectors, arithmetic, conversions and string-length execute unchanged. No complete initialization, CRC/network/level gameplay or nonfinite ReadValues claim."
+      "purpose": "Return the address of the shared base player-stat record.",
+      "evidence": [
+        {
+          "name": "original_complete_player_stat_base_57b350",
+          "purpose": "Complete executed original body in declared player-stat precision context. 288 stock-derived finite class/level/flag/reward/table contexts under four FP controls,1152 raw observations,278 actual executed entries. Seven flag/solo/HP/ability/protection/name services excluded; selectors, arithmetic, conversions and string-length execute unchanged. No complete initialization, CRC/network/level gameplay or nonfinite ReadValues claim."
+        }
+      ]
     },
     {
-      "name": "original_complete_player_stat_class_57b360",
+      "name": "GetPlayerClassStats_57B360",
       "address": "0x0057B360",
       "size": 13,
       "sha256": "790e2830f3cc2c416f892363fa442aa1943b8a1aaf457bb24d42b67a79fe4d37",
-      "purpose": "Complete executed original body in declared player-stat precision context. 288 stock-derived finite class/level/flag/reward/table contexts under four FP controls,1152 raw observations,278 actual executed entries. Seven flag/solo/HP/ability/protection/name services excluded; selectors, arithmetic, conversions and string-length execute unchanged. No complete initialization, CRC/network/level gameplay or nonfinite ReadValues claim."
+      "purpose": "Return the address of the requested class's four-value record using the class index and the original record stride.",
+      "evidence": [
+        {
+          "name": "original_complete_player_stat_class_57b360",
+          "purpose": "Complete executed original body in declared player-stat precision context. 288 stock-derived finite class/level/flag/reward/table contexts under four FP controls,1152 raw observations,278 actual executed entries. Seven flag/solo/HP/ability/protection/name services excluded; selectors, arithmetic, conversions and string-length execute unchanged. No complete initialization, CRC/network/level gameplay or nonfinite ReadValues claim."
+        }
+      ]
     },
     {
       "name": "divide_signed_qword_567040",
@@ -77681,11 +77807,17 @@
       "purpose": "Compares the key against the remaining record to decide whether the search succeeded."
     },
     {
-      "name": "original_complete_player_stat_wcslen_56688d",
+      "name": "CountWideStringCodeUnits_56688D",
       "address": "0x0056688D",
       "size": 29,
       "sha256": "66e3418a1b5d16894ce1d41355c902b4edcfab4f1a2d9781a8529990682ce603",
-      "purpose": "Complete executed original body in declared player-stat precision context. 288 stock-derived finite class/level/flag/reward/table contexts under four FP controls,1152 raw observations,278 actual executed entries. Seven flag/solo/HP/ability/protection/name services excluded; selectors, arithmetic, conversions and string-length execute unchanged. No complete initialization, CRC/network/level gameplay or nonfinite ReadValues claim."
+      "purpose": "Return the number of 16-bit code units preceding the first zero unit in the original wide string.",
+      "evidence": [
+        {
+          "name": "original_complete_player_stat_wcslen_56688d",
+          "purpose": "Complete executed original body in declared player-stat precision context. 288 stock-derived finite class/level/flag/reward/table contexts under four FP controls,1152 raw observations,278 actual executed entries. Seven flag/solo/HP/ability/protection/name services excluded; selectors, arithmetic, conversions and string-length execute unchanged. No complete initialization, CRC/network/level gameplay or nonfinite ReadValues claim."
+        }
+      ]
     },
     {
       "name": "UpdateGreaterHealDuration_52F2E0",
@@ -77727,25 +77859,43 @@
       ]
     },
     {
-      "name": "original_complete_water_barrel_update_53cb90",
+      "name": "UpdateWaterBarrel_53CB90",
       "address": "0x0053CB90",
       "size": 157,
       "sha256": "eaab16abe0fdcfbee11bb878f43bdfbca20771f89b85d7c466babde807462241",
-      "purpose": "Complete original waterbarrel update/firecallback:383contexts x4FPcontrols=1532root+1608callback calls,74executed entries. OriginalFSTPS/differences/squares/sum/FSQRT/radius/C0|C3comparison execute. Threeexcluded declaredenumeration/delete/audio bodies,zeroFPsubstitutions. ActualWizard993 position/radius set independentlyselects samefive firesseenremovedin994; nofulloriginalspatialindex/admission or stockpuzzlebug claim. Finiteedges/age/class/unreadpayload/fourexplicitunordered controls."
+      "purpose": "At the extinguishing frame visit nearby objects and play the water sound if any fire was extinguished. Remove the barrel when its lifetime ends.",
+      "evidence": [
+        {
+          "name": "original_complete_water_barrel_update_53cb90",
+          "purpose": "Complete original waterbarrel update/firecallback:383contexts x4FPcontrols=1532root+1608callback calls,74executed entries. OriginalFSTPS/differences/squares/sum/FSQRT/radius/C0|C3comparison execute. Threeexcluded declaredenumeration/delete/audio bodies,zeroFPsubstitutions. ActualWizard993 position/radius set independentlyselects samefive firesseenremovedin994; nofulloriginalspatialindex/admission or stockpuzzlebug claim. Finiteedges/age/class/unreadpayload/fourexplicitunordered controls."
+        }
+      ]
     },
     {
-      "name": "original_complete_water_barrel_fire_callback_53cc30",
+      "name": "ExtinguishWaterBarrelFire_53CC30",
       "address": "0x0053CC30",
       "size": 82,
       "sha256": "8a2964fcc58763b8d3299c513328d57eafdabb1a950a54a3f772322de7d5cdbe",
-      "purpose": "Complete original waterbarrel update/firecallback:383contexts x4FPcontrols=1532root+1608callback calls,74executed entries. OriginalFSTPS/differences/squares/sum/FSQRT/radius/C0|C3comparison execute. Threeexcluded declaredenumeration/delete/audio bodies,zeroFPsubstitutions. ActualWizard993 position/radius set independentlyselects samefive firesseenremovedin994; nofulloriginalspatialindex/admission or stockpuzzlebug claim. Finiteedges/age/class/unreadpayload/fourexplicitunordered controls."
+      "purpose": "Filter one fire object against the barrel's live position, then queue deletion and mark the extinguishing result when its surface is in range.",
+      "evidence": [
+        {
+          "name": "original_complete_water_barrel_fire_callback_53cc30",
+          "purpose": "Complete original waterbarrel update/firecallback:383contexts x4FPcontrols=1532root+1608callback calls,74executed entries. OriginalFSTPS/differences/squares/sum/FSQRT/radius/C0|C3comparison execute. Threeexcluded declaredenumeration/delete/audio bodies,zeroFPsubstitutions. ActualWizard993 position/radius set independentlyselects samefive firesseenremovedin994; nofulloriginalspatialindex/admission or stockpuzzlebug claim. Finiteedges/age/class/unreadpayload/fourexplicitunordered controls."
+        }
+      ]
     },
     {
-      "name": "original_complete_class_stats_57b200",
+      "name": "CalculatePlayerClassStats_57B200",
       "address": "0x0057B200",
       "size": 332,
       "sha256": "5e9f032af4881804a9996895e8e92c29f6216bf2042ae31816bc4a051d92b43c",
-      "purpose": "Complete original class-stat calculation and actual float getter:458contexts x4FPcontrols=1832root+29312getter calls,75executedentries,oneexcluded declared lookup pointer service. Full332Broot/36Bgetter and16keys/zero constant independently rehashed. OriginalFMUL/FSTPS executes; no FP substitutes. Sixstock-derived/432finiteedges/16missingkeys/4signedzero controls. Default multipliers are declared, not ordinary Solo initialization evidence."
+      "purpose": "Read the base values and class multipliers, then populate the per-class stat table with the original single-precision stores.",
+      "evidence": [
+        {
+          "name": "original_complete_class_stats_57b200",
+          "purpose": "Complete original class-stat calculation and actual float getter:458contexts x4FPcontrols=1832root+29312getter calls,75executedentries,oneexcluded declared lookup pointer service. Full332Broot/36Bgetter and16keys/zero constant independently rehashed. OriginalFMUL/FSTPS executes; no FP substitutes. Sixstock-derived/432finiteedges/16missingkeys/4signedzero controls. Default multipliers are declared, not ordinary Solo initialization evidence."
+        }
+      ]
     },
     {
       "name": "drawWorldOrBlank_436339",
@@ -78562,11 +78712,17 @@
       ]
     },
     {
-      "name": "original_source_less_electric_precision_72_4133D0",
+      "name": "ItemHasMaterial7Modifier_4133D0",
       "address": "0x004133D0",
       "size": 72,
       "sha256": "a1a42edb1e60064bc021310a2424ef14b2ea7cd235d5f60e4225062a52e7e2aa",
-      "purpose": "Source-lessELECTRIC9/AIRBORNE_ELECTRIC17 usesoriginaldirectedscaleproduct/F32spill/carry/Quest. Shared4E2220 armorservice nowtests Materiallowbyte atoriginal+24 independentlyfromSubClass+12, preservesequipment/Material7/specialcoefficient/linkedlookup and directedbinary32additions; correctedscaleadmissionaffectsallcallers, while nonnilsource damageprefix rounding remainsoutside thisport. Completeoriginalroot2368B/armor117B/material72B/armorgetter43B/lookup28B/carry131B/converter17B/Quest7B/possession35B/buff35B, initializedMaterial7descriptorinput; coldnamedresolver/actualarmorwear/DefaultHP andmode servicesexcluded, noFPreturn/arithmetic/conversion substitutes.5376primary+36historicalcontexts x4FPcontrols, actualstartup0xe3f. Nativebefore4256mismatchleaves/1120controls, corrected5377newidentities; both useidentical4byteoriginalcoefficient0x3e19999a initialized/restored onlyinnewunit-testprocess. BeforeV2/afterV1 had448wrongconstantinputs, explicitlyexcludedandpreserved; superseded4444 countunused. Full C-owned target/update/PlayerInfo/HP/item/init/definition/effectframes at explicit>4GiB addresses preserve nonoutputs. Noalias/nonfinite/coldcache/allstockarmorstate orfullWindowsHP/audio/campaign/generalAI/overall100 certificate. Twelveoldscalarrows andfourlive-updateleaves correctedindependently, oldactions/inputs/callbacks/assertions retained; liveupdateeffect at original4E1DF7 declared asnumericboundary, notoriginalGo callbackreachability. Allninecells/18stockmaps/optionalfeatures/native/transitive/UI/audio/peer/stability remainopen."
+      "purpose": "Resolve and cache the Material7 descriptor, then compare it with the item's material modifier slot for the supported item classes.",
+      "evidence": [
+        {
+          "name": "original_source_less_electric_precision_72_4133D0",
+          "purpose": "Source-lessELECTRIC9/AIRBORNE_ELECTRIC17 usesoriginaldirectedscaleproduct/F32spill/carry/Quest. Shared4E2220 armorservice nowtests Materiallowbyte atoriginal+24 independentlyfromSubClass+12, preservesequipment/Material7/specialcoefficient/linkedlookup and directedbinary32additions; correctedscaleadmissionaffectsallcallers, while nonnilsource damageprefix rounding remainsoutside thisport. Completeoriginalroot2368B/armor117B/material72B/armorgetter43B/lookup28B/carry131B/converter17B/Quest7B/possession35B/buff35B, initializedMaterial7descriptorinput; coldnamedresolver/actualarmorwear/DefaultHP andmode servicesexcluded, noFPreturn/arithmetic/conversion substitutes.5376primary+36historicalcontexts x4FPcontrols, actualstartup0xe3f. Nativebefore4256mismatchleaves/1120controls, corrected5377newidentities; both useidentical4byteoriginalcoefficient0x3e19999a initialized/restored onlyinnewunit-testprocess. BeforeV2/afterV1 had448wrongconstantinputs, explicitlyexcludedandpreserved; superseded4444 countunused. Full C-owned target/update/PlayerInfo/HP/item/init/definition/effectframes at explicit>4GiB addresses preserve nonoutputs. Noalias/nonfinite/coldcache/allstockarmorstate orfullWindowsHP/audio/campaign/generalAI/overall100 certificate. Twelveoldscalarrows andfourlive-updateleaves correctedindependently, oldactions/inputs/callbacks/assertions retained; liveupdateeffect at original4E1DF7 declared asnumericboundary, notoriginalGo callbackreachability. Allninecells/18stockmaps/optionalfeatures/native/transitive/UI/audio/peer/stability remainopen."
+        }
+      ]
     },
     {
       "name": "RecordLegacyMCINotification_413870",
@@ -78682,18 +78838,30 @@
       "purpose": "Reads the signed ABIL count and calls the definition reader in archive order. PE32 file offset 0x015750."
     },
     {
-      "name": "original_source_less_electric_precision_43_415BD0",
+      "name": "LookupArmorCoefficient_415BD0",
       "address": "0x00415BD0",
       "size": 43,
       "sha256": "a436028c4a976c92e2b0f1395f0c49c7a649c870892cecd4f347af0d6b8454d3",
-      "purpose": "Source-lessELECTRIC9/AIRBORNE_ELECTRIC17 usesoriginaldirectedscaleproduct/F32spill/carry/Quest. Shared4E2220 armorservice nowtests Materiallowbyte atoriginal+24 independentlyfromSubClass+12, preservesequipment/Material7/specialcoefficient/linkedlookup and directedbinary32additions; correctedscaleadmissionaffectsallcallers, while nonnilsource damageprefix rounding remainsoutside thisport. Completeoriginalroot2368B/armor117B/material72B/armorgetter43B/lookup28B/carry131B/converter17B/Quest7B/possession35B/buff35B, initializedMaterial7descriptorinput; coldnamedresolver/actualarmorwear/DefaultHP andmode servicesexcluded, noFPreturn/arithmetic/conversion substitutes.5376primary+36historicalcontexts x4FPcontrols, actualstartup0xe3f. Nativebefore4256mismatchleaves/1120controls, corrected5377newidentities; both useidentical4byteoriginalcoefficient0x3e19999a initialized/restored onlyinnewunit-testprocess. BeforeV2/afterV1 had448wrongconstantinputs, explicitlyexcludedandpreserved; superseded4444 countunused. Full C-owned target/update/PlayerInfo/HP/item/init/definition/effectframes at explicit>4GiB addresses preserve nonoutputs. Noalias/nonfinite/coldcache/allstockarmorstate orfullWindowsHP/audio/campaign/generalAI/overall100 certificate. Twelveoldscalarrows andfourlive-updateleaves correctedindependently, oldactions/inputs/callbacks/assertions retained; liveupdateeffect at original4E1DF7 declared asnumericboundary, notoriginalGo callbackreachability. Allninecells/18stockmaps/optionalfeatures/native/transitive/UI/audio/peer/stability remainopen."
+      "purpose": "Find the definition for an armor object's type and return the definition's armor coefficient. Missing definitions and other classes yield zero.",
+      "evidence": [
+        {
+          "name": "original_source_less_electric_precision_43_415BD0",
+          "purpose": "Source-lessELECTRIC9/AIRBORNE_ELECTRIC17 usesoriginaldirectedscaleproduct/F32spill/carry/Quest. Shared4E2220 armorservice nowtests Materiallowbyte atoriginal+24 independentlyfromSubClass+12, preservesequipment/Material7/specialcoefficient/linkedlookup and directedbinary32additions; correctedscaleadmissionaffectsallcallers, while nonnilsource damageprefix rounding remainsoutside thisport. Completeoriginalroot2368B/armor117B/material72B/armorgetter43B/lookup28B/carry131B/converter17B/Quest7B/possession35B/buff35B, initializedMaterial7descriptorinput; coldnamedresolver/actualarmorwear/DefaultHP andmode servicesexcluded, noFPreturn/arithmetic/conversion substitutes.5376primary+36historicalcontexts x4FPcontrols, actualstartup0xe3f. Nativebefore4256mismatchleaves/1120controls, corrected5377newidentities; both useidentical4byteoriginalcoefficient0x3e19999a initialized/restored onlyinnewunit-testprocess. BeforeV2/afterV1 had448wrongconstantinputs, explicitlyexcludedandpreserved; superseded4444 countunused. Full C-owned target/update/PlayerInfo/HP/item/init/definition/effectframes at explicit>4GiB addresses preserve nonoutputs. Noalias/nonfinite/coldcache/allstockarmorstate orfullWindowsHP/audio/campaign/generalAI/overall100 certificate. Twelveoldscalarrows andfourlive-updateleaves correctedindependently, oldactions/inputs/callbacks/assertions retained; liveupdateeffect at original4E1DF7 declared asnumericboundary, notoriginalGo callbackreachability. Allninecells/18stockmaps/optionalfeatures/native/transitive/UI/audio/peer/stability remainopen."
+        }
+      ]
     },
     {
-      "name": "original_source_less_electric_precision_117_4E2220",
+      "name": "CalculateElectricArmorDamageScale_4E2220",
       "address": "0x004E2220",
       "size": 117,
       "sha256": "3f6c4483bd0a1471dd308a7bda82a58b9ca4685350c3fe821507dfd83bce44f7",
-      "purpose": "Source-lessELECTRIC9/AIRBORNE_ELECTRIC17 usesoriginaldirectedscaleproduct/F32spill/carry/Quest. Shared4E2220 armorservice nowtests Materiallowbyte atoriginal+24 independentlyfromSubClass+12, preservesequipment/Material7/specialcoefficient/linkedlookup and directedbinary32additions; correctedscaleadmissionaffectsallcallers, while nonnilsource damageprefix rounding remainsoutside thisport. Completeoriginalroot2368B/armor117B/material72B/armorgetter43B/lookup28B/carry131B/converter17B/Quest7B/possession35B/buff35B, initializedMaterial7descriptorinput; coldnamedresolver/actualarmorwear/DefaultHP andmode servicesexcluded, noFPreturn/arithmetic/conversion substitutes.5376primary+36historicalcontexts x4FPcontrols, actualstartup0xe3f. Nativebefore4256mismatchleaves/1120controls, corrected5377newidentities; both useidentical4byteoriginalcoefficient0x3e19999a initialized/restored onlyinnewunit-testprocess. BeforeV2/afterV1 had448wrongconstantinputs, explicitlyexcludedandpreserved; superseded4444 countunused. Full C-owned target/update/PlayerInfo/HP/item/init/definition/effectframes at explicit>4GiB addresses preserve nonoutputs. Noalias/nonfinite/coldcache/allstockarmorstate orfullWindowsHP/audio/campaign/generalAI/overall100 certificate. Twelveoldscalarrows andfourlive-updateleaves correctedindependently, oldactions/inputs/callbacks/assertions retained; liveupdateeffect at original4E1DF7 declared asnumericboundary, notoriginalGo callbackreachability. Allninecells/18stockmaps/optionalfeatures/native/transitive/UI/audio/peer/stability remainopen."
+      "purpose": "Start at unit damage scale and accumulate the coefficients of qualifying equipped armor, excluding Material7 and applying the fixed coefficient for the special subclass.",
+      "evidence": [
+        {
+          "name": "original_source_less_electric_precision_117_4E2220",
+          "purpose": "Source-lessELECTRIC9/AIRBORNE_ELECTRIC17 usesoriginaldirectedscaleproduct/F32spill/carry/Quest. Shared4E2220 armorservice nowtests Materiallowbyte atoriginal+24 independentlyfromSubClass+12, preservesequipment/Material7/specialcoefficient/linkedlookup and directedbinary32additions; correctedscaleadmissionaffectsallcallers, while nonnilsource damageprefix rounding remainsoutside thisport. Completeoriginalroot2368B/armor117B/material72B/armorgetter43B/lookup28B/carry131B/converter17B/Quest7B/possession35B/buff35B, initializedMaterial7descriptorinput; coldnamedresolver/actualarmorwear/DefaultHP andmode servicesexcluded, noFPreturn/arithmetic/conversion substitutes.5376primary+36historicalcontexts x4FPcontrols, actualstartup0xe3f. Nativebefore4256mismatchleaves/1120controls, corrected5377newidentities; both useidentical4byteoriginalcoefficient0x3e19999a initialized/restored onlyinnewunit-testprocess. BeforeV2/afterV1 had448wrongconstantinputs, explicitlyexcludedandpreserved; superseded4444 countunused. Full C-owned target/update/PlayerInfo/HP/item/init/definition/effectframes at explicit>4GiB addresses preserve nonoutputs. Noalias/nonfinite/coldcache/allstockarmorstate orfullWindowsHP/audio/campaign/generalAI/overall100 certificate. Twelveoldscalarrows andfourlive-updateleaves correctedindependently, oldactions/inputs/callbacks/assertions retained; liveupdateeffect at original4E1DF7 declared asnumericboundary, notoriginalGo callbackreachability. Allninecells/18stockmaps/optionalfeatures/native/transitive/UI/audio/peer/stability remainopen."
+        }
+      ]
     },
     {
       "name": "GetItemArmorWithDefendEffect_415C00",
@@ -78773,11 +78941,17 @@
       "purpose": "Release each original sound-set name and record, then clear the head of the linked list."
     },
     {
-      "name": "original_NPC_weaponless_explosion_precision_424300",
+      "name": "GetMonsterSoundSet_424300",
       "address": "0x00424300",
       "size": 31,
       "sha256": "11676dd3929f946c37a619bdcca10071055d69e4a91851643782069ea685fa7e",
-      "purpose": "Entered original numeric body or explicitly sealed prefix/tail in NPC nonnil-source weaponless case7. Primary1419+historical81+integrated32 contexts, four controls,40528 complete entered calls; possession bytes are unentered and excluded from aliases. Declared integer and external armor/HP/audio services; no FP substitutions. No full transitive/alias/generalAI/gameplay/100 certificate."
+      "purpose": "Return the live sound-set pointer for a monster object. Other object classes and an absent object yield a null pointer.",
+      "evidence": [
+        {
+          "name": "original_NPC_weaponless_explosion_precision_424300",
+          "purpose": "Entered original numeric body or explicitly sealed prefix/tail in NPC nonnil-source weaponless case7. Primary1419+historical81+integrated32 contexts, four controls,40528 complete entered calls; possession bytes are unentered and excluded from aliases. Declared integer and external armor/HP/audio services; no FP substitutions. No full transitive/alias/generalAI/gameplay/100 certificate."
+        }
+      ]
     },
     {
       "name": "dispatchPlayerDamageType_4E1DB1",
@@ -79636,11 +79810,17 @@
       ]
     },
     {
-      "name": "original_complete_move_audio_animation_getter_4F9F90",
+      "name": "GetPlayerAnimationFrameTiming_4F9F90",
       "address": "0x004F9F90",
       "size": 31,
       "sha256": "b02c0d48bfadb52b060e919976066bd5fff57f51a4c215e56e6057e0162c763e",
-      "purpose": "Complete unchanged MoveAudio534030 and animation4F9F90/sound424300 getters execute292 instruction bytes in5876 primary contexts per startup0xe3f and nearest0x23f profile,11752 total; all results identical across profiles. Only AudioEvent501960 is declared. Inputs, ordered audio arguments/state, raw EAX/AL and caller argument word retained, register/stack/FPCW/TOP/whole heap canaries intact. Ancillary nil getter1 and malformed DIV diagnostics3/profile are separate from primary native comparator. Executed original seven return tails35 and complete16byte AI EAX overwrite70 establish void consumer, not whole movement/MainAI. Separate10/1/1NOP tails excluded; shared sound getter seal reused; frame and animation table values are runtime inputs."
+      "purpose": "Read the frame count and delay for the animation index from the player animation table.",
+      "evidence": [
+        {
+          "name": "original_complete_move_audio_animation_getter_4F9F90",
+          "purpose": "Complete unchanged MoveAudio534030 and animation4F9F90/sound424300 getters execute292 instruction bytes in5876 primary contexts per startup0xe3f and nearest0x23f profile,11752 total; all results identical across profiles. Only AudioEvent501960 is declared. Inputs, ordered audio arguments/state, raw EAX/AL and caller argument word retained, register/stack/FPCW/TOP/whole heap canaries intact. Ancillary nil getter1 and malformed DIV diagnostics3/profile are separate from primary native comparator. Executed original seven return tails35 and complete16byte AI EAX overwrite70 establish void consumer, not whole movement/MainAI. Separate10/1/1NOP tails excluded; shared sound getter seal reused; frame and animation table values are runtime inputs."
+        }
+      ]
     },
     {
       "name": "original_fight_run_state_run_start_534750",
@@ -80295,11 +80475,17 @@
       "purpose": "Complete470-byte root excluding10NOP alignment bytes. Recipient/update/Player and unsignedBYTE index load precedes nil-unit/index gate; cached index selects one of32native peer flag words. Ordered eight live-bit tests and post-child clears retain child mutations; Enemy nonzero suppresses health but still clears its bit, unhandled admitted bits persist, root returns0or1. Independently frozen1252contexts/1272calls plus6separatefaults perFPUprofile execute every root byte; both profiles identical. Nine report/enemy bodies are declared service boundaries, not executed original child bodies. Full guarded native records and all32peer words compare with original; raw register/stack/store-count and complete child-body equivalence are not claimed."
     },
     {
-      "name": "original_complete_object_height_report_4D9020",
+      "name": "ReportUnitHeight_4D9020",
       "address": "0x004D9020",
       "size": 191,
       "sha256": "e744b412ef9521c8ee8e171663f0694f7a9d169fa79276aea2d057bebfe3b4bb",
-      "purpose": "Complete unchanged191-byte root, excluding the following NOP. Both FPU profiles execute370 raw contexts and544 additional production contexts, plus one separate nil-Object fault each. Actual39-byte QWORD conversion executes; production also executes55 of58 bytes of the existing unit-code helper, whose nil-only return cannot be reached through a valid root. Raw code/netlist boundaries and production netlist-only boundary are explicit. Preserve unordered-negative opcode, code-child-before-height-reload, direct ballistic WORD code, three independent conversions, fixed packets/kind and full transport return. Native consumers compare ordered children, packets, full returns and complete guarded records; native stack/register/instruction-count equivalence is not claimed."
+      "purpose": "Select and build the original height packet for the unit, using its ballistic or ordinary object code and reading height after the code lookup.",
+      "evidence": [
+        {
+          "name": "original_complete_object_height_report_4D9020",
+          "purpose": "Complete unchanged191-byte root, excluding the following NOP. Both FPU profiles execute370 raw contexts and544 additional production contexts, plus one separate nil-Object fault each. Actual39-byte QWORD conversion executes; production also executes55 of58 bytes of the existing unit-code helper, whose nil-only return cannot be reached through a valid root. Raw code/netlist boundaries and production netlist-only boundary are explicit. Preserve unordered-negative opcode, code-child-before-height-reload, direct ballistic WORD code, three independent conversions, fixed packets/kind and full transport return. Native consumers compare ordered children, packets, full returns and complete guarded records; native stack/register/instruction-count equivalence is not claimed."
+        }
+      ]
     },
     {
       "name": "object_height_report_4D9020_alignment_4D90DF",
@@ -80351,11 +80537,17 @@
       "purpose": "Marks the floor cache dirty and calculates the maximum byte offset used to choose between contiguous and ring-wrapped drawing. PE32 file offset 0x086060."
     },
     {
-      "name": "original_complete_timer_percentage_486640",
+      "name": "ScaleAudioSampleRate_486640",
       "address": "0x00486640",
       "size": 35,
       "sha256": "16ee2a31d94d61e1e2c501d96c492c8485b231d5686bfcc278e0c8fc1d76e3c6",
-      "purpose": "Complete unchanged35-byte pure entry. Both original FPU profiles execute576 independent contexts plus one nil-group fault, covering every body byte without child, instruction or arithmetic substitution. Read DWORD at group+36, take unsigned high16, multiply to low32, reinterpret signed and divide100 towardzero. Native typedGo/actualC/legacyGo compare full32return and complete96-bytegroup/neighbors; native rawstack/register or instruction-count equivalence is not claimed."
+      "purpose": "Scale the input sample rate using the timer group's high-word rate percentage with signed DWORD multiplication and division.",
+      "evidence": [
+        {
+          "name": "original_complete_timer_percentage_486640",
+          "purpose": "Complete unchanged35-byte pure entry. Both original FPU profiles execute576 independent contexts plus one nil-group fault, covering every body byte without child, instruction or arithmetic substitution. Read DWORD at group+36, take unsigned high16, multiply to low32, reinterpret signed and divide100 towardzero. Native typedGo/actualC/legacyGo compare full32return and complete96-bytegroup/neighbors; native rawstack/register or instruction-count equivalence is not claimed."
+        }
+      ]
     },
     {
       "name": "timer_percentage_486640_alignment_486663",

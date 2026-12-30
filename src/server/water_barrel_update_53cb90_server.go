@@ -41,20 +41,7 @@ func waterBarrelUpdateNative53CB90(source *Object, deps waterBarrelUpdateNativeD
 		}
 		deletedFire := false
 		deps.eachInRect(rect, func(candidate *Object) bool {
-			if candidate.ObjClass&object.ClassFire == 0 {
-				return true
-			}
-			// The C callback receives a pointer to the barrel's live position,
-			// not a copy of the rectangle center.
-			// The original retains both differences in precision53 registers.
-			dx := experienceAdd53TowardZero(float64(source.WorldPosition.X), -float64(candidate.WorldPosition.X))
-			dy := experienceAdd53TowardZero(float64(source.WorldPosition.Y), -float64(candidate.WorldPosition.Y))
-			square := experienceAdd53TowardZero(experienceMul53TowardZero(dy, dy), experienceMul53TowardZero(dx, dx))
-			distance := monsterMoveForceSqrtChop53_50D50C(square)
-			gap := experienceAdd53TowardZero(distance, -float64(candidate.Shape.Circle.Radius))
-			// C0|C3 accepts less, equal and unordered.
-			if !(gap > 40) {
-				deps.delayedDelete(candidate)
+			if extinguishWaterBarrelFire_53CC30(source, candidate, deps.delayedDelete) {
 				deletedFire = true
 			}
 			return true
@@ -65,6 +52,25 @@ func waterBarrelUpdateNative53CB90(source *Object, deps waterBarrelUpdateNativeD
 	} else if age >= 30 {
 		deps.delayedDelete(source)
 	}
+}
+
+func extinguishWaterBarrelFire_53CC30(barrel, candidate *Object, delayedDelete func(*Object)) bool {
+	if candidate.ObjClass&object.ClassFire == 0 {
+		return false
+	}
+	// The original caller passes the live barrel position and retains both
+	// coordinate differences in precision53 registers.
+	dx := experienceAdd53TowardZero(float64(barrel.WorldPosition.X), -float64(candidate.WorldPosition.X))
+	dy := experienceAdd53TowardZero(float64(barrel.WorldPosition.Y), -float64(candidate.WorldPosition.Y))
+	square := experienceAdd53TowardZero(experienceMul53TowardZero(dy, dy), experienceMul53TowardZero(dx, dx))
+	distance := monsterMoveForceSqrtChop53_50D50C(square)
+	gap := experienceAdd53TowardZero(distance, -float64(candidate.Shape.Circle.Radius))
+	// C0|C3 accepts less, equal and unordered.
+	if gap > 40 {
+		return false
+	}
+	delayedDelete(candidate)
+	return true
 }
 
 // WaterBarrelUpdate53CB90 restores GAME.EXE 0053CB90 and its fire-extinguish

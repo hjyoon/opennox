@@ -493,7 +493,7 @@ func populateCampaignSaveSlots_46CE40(saveList, dateColumn, descriptionColumn *g
 			description += chapterLabel
 		}
 		rowColorIndex := saveSlotColorIndex_46CD70(sv)
-		stime := sv.Timestamp.Time().Format("06-01-02, 15:04 ")
+		stime := formatCampaignSaveTimestamp_46D413(sv.Timestamp)
 		saveList.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: rowColorIndex})
 		descriptionColumn.DispatchWindowMessage(&WindowListAddText{Text: description, ColorIndex: rowColorIndex})
 		dateColumn.DispatchWindowMessage(&WindowListAddText{Text: stime, ColorIndex: rowColorIndex})

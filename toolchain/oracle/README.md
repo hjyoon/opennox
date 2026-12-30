@@ -7821,3 +7821,13 @@ Go의 주문 추첨 콜백과 레지스트리 연결 함수에 `SelectRandomSpel
 원본 `005198B0`은 활성 슬롯의 중단 패킷을 보내고 해당 슬롯을 초기화한다. `0051A130`은 활성 전송 개수 DWORD를 돌려준다. 두 함수의 이름과 처음 한 번 보내는 맵 제안 구간 `005199F0`의 이름을 실제 역할에 맞췄다.
 
 원본 x86에서 활성 슬롯, 버퍼 소유권과 중단 사유를 조합한 45건을 실행했다. 기록한 중단 패킷 324개에서 송신 전에 슬롯이 비활성화되는 것을 확인했다. 활성 개수 조회도 별도로 7건 실행했다. Go에서 같은 순서를 적용한 변경과 시작 실패 시 개수 보호는 Q490에 기록했다. [원본 차이 Q490](../../docs/original-differences.md#L1871)
+
+## 캠페인 저장 목록의 날짜와 시각
+
+`0046D413`은 저장 레코드 `+0x4A4`의 `SYSTEMTIME`을 Windows 서식 함수 두 곳에 전달한다. 시스템 로캘 `0x0800`, 날짜 플래그 `0x1`, 시각 플래그 `0xE`를 사용한다. 각 함수의 출력 버퍼 길이는 256바이트다. 두 결과 사이에 쉼표와 공백을 넣고 끝에도 공백을 추가해 날짜 열의 메시지 `0x400D`로 보낸다. [Windows 날짜·시각 API](https://learn.microsoft.com/en-us/windows/desktop/Intl/retrieving-time-and-date-information)
+
+OpenNox는 로캘 서식에 저장된 달력 필드를 전달한다. 예를 들어 일광 절약 시간 전환으로 현재 시간대에 `02:45`가 없는 날에도 파일에 적힌 `02:45`를 표시한다. Windows는 같은 플래그의 유니코드 API를 사용한다. macOS는 Core Foundation의 짧은 날짜와 24시간 시각을, Linux는 `strftime_l`의 `%x`와 `%R`을 사용한다. 구체적인 날짜 모양과 시각 구분자는 플랫폼에 따라 달라질 수 있다. 플랫폼 서식을 얻을 수 없으면 기존 숫자 서식을 사용한다. [Core Foundation 날짜 서식](https://developer.apple.com/library/archive/documentation/CoreFoundation/Conceptual/CFDataFormatting/Articles/dfCreatingCFDateFormatters.html) · [Linux 날짜 서식](https://man7.org/linux/man-pages/man3/strftime_l.3.html) · [원본 차이 Q461](../../docs/original-differences.md#L1842)
+
+Mac의 Docker Desktop에서 원본 x86의 날짜 열 30건과 최신 슬롯 선택 69건을 실행했다. Windows 서식과 파일 시각 API는 시험에서 제어했다. 최신 슬롯 선택 69건의 결과는 Go와 일치했다. 같은 캠페인 저장 파일을 Mac에서 변경 전후로 로드했을 때 날짜 열의 표시가 바뀌었고, 로드 직후 화면의 픽셀은 일치했다. `code-verify`에서 원본 코드 범위 13,599개와 데이터 범위 2,572개를 확인했다. 독립 검사에서 확인한 원본 진입점 8,114곳에 이름이 등록돼 있다.
+
+Go 1.27.5와 `CGO_ENABLED=0`으로 macOS 클라이언트·서버의 `-short` 테스트와 Linux ARM64의 서식 테스트를 실행했다. Windows 386, AMD64, ARM64의 서식 테스트 바이너리도 빌드했다. 이 Mac의 Wine은 AMD64에서 Rosetta 오류로, ARM64에서 초기화 중 잘못된 명령 예외로 종료돼 Windows 서식 테스트의 실행 확인이 남아 있다.

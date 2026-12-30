@@ -20358,6 +20358,13 @@
       "direct_call_site": "0x0046D5BC"
     },
     {
+      "name": "formatCampaignSaveTimestamp_46D413",
+      "address": "0x0046D413",
+      "size": 115,
+      "sha256": "d1e14b21bb77b9ccd0d22493d996b791050a4e163197b5ee4ee9c8db3603b7b4",
+      "purpose": "Formats a populated campaign save's stored SYSTEMTIME using the system short date and a 24-hour clock without seconds or a time marker, then inserts the result in the date column. PE32 file offset 0x06D413."
+    },
+    {
       "name": "FormatCampaignSaveSlotDate_46D430",
       "address": "0x0046D430",
       "size": 2,

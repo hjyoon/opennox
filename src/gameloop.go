@@ -415,6 +415,7 @@ func (c *Client) runClientGameLoop_43E290() {
 	timing := c.beginClientLoopPhase()
 	for mainloopContinue && !mainloopStopError {
 		legacy.PumpWOLNetUtil_40DF90()
+		winWestwoodLobby.pollWestwoodPagesOutsideLobby_40C7D0()
 		c.westwoodJoin.applyRoundID()
 		if c.runClientFrame(timing) {
 			continue

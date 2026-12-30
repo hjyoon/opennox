@@ -181,6 +181,7 @@ func (st *westwoodLobbyScreen) replaceServer(session westwoodLoginResult) {
 	legacy.CancelWOLLadderRequests()
 	cli := session.client
 	st.client, st.chat = cli, cli.Chat()
+	st.lastPageSequence = 0
 	st.ladderAddr = session.ladderAddr
 	st.gameServices = session.gameServices
 	st.disconnected = false

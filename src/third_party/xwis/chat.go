@@ -398,7 +398,9 @@ func (ch *Chat) receive(msg *irc.Message) {
 
 func (ch *Chat) setChannel(channel string) {
 	ch.adjustRoomUsers(ch.channel, -1)
-	ch.channel, ch.users, ch.messages = channel, nil, nil
+	ch.channel, ch.users = channel, nil
+	// Pages belong to the account and can arrive before the channel reply.
+	ch.messages = slices.DeleteFunc(ch.messages, func(line ChatMessage) bool { return !line.Page })
 	ch.adjustRoomUsers(channel, 1)
 	ch.newNames = false
 	ch.revision++

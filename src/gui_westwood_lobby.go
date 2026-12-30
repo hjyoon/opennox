@@ -68,6 +68,7 @@ type westwoodLobbyScreen struct {
 	users                []westwoodRosterMember
 	rosterResetRevision  uint64
 	revision, lastLine   uint64
+	lastPageSequence     uint64
 	request              *westwoodLobbyRequest
 	disconnected         bool
 }
@@ -379,15 +380,23 @@ func (st *westwoodLobbyScreen) applyChatSnapshot(snap xwis.ChatSnapshot) {
 	}
 	st.updateRoster(snap, channelChanged)
 	for _, line := range snap.Messages {
-		if line.Sequence > st.lastLine {
-			name := line.From
-			if strings.EqualFold(name, st.profile.Name) {
-				name = line.To
-			}
-			if !snap.Ignored[strings.ToLower(name)] && (!line.Page || !st.profiles.Chat.IgnorePages) {
+		if line.Sequence <= st.lastLine {
+			continue
+		}
+		st.lastLine = line.Sequence
+		if line.Page {
+			if st.consumeIncomingPage(line, snap.Ignored) {
 				st.addChatLine(st.formatMessage(line))
+				clientPlaySoundSpecial(sound.SoundAwardSpell, 100)
 			}
-			st.lastLine = line.Sequence
+			continue
+		}
+		name := line.From
+		if strings.EqualFold(name, st.profile.Name) {
+			name = line.To
+		}
+		if !snap.Ignored[strings.ToLower(name)] {
+			st.addChatLine(st.formatMessage(line))
 		}
 	}
 }

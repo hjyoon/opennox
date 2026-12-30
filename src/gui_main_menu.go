@@ -6,6 +6,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
+	noxcolor "github.com/opennox/libs/color"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
@@ -59,27 +60,28 @@ func loadMainMenuEyes() {
 
 func drawMainMenuBackground_4A22A0(win *gui.Window, draw *gui.WindowData) int {
 	// The original callback reads the sequence counter before drawing.
-	_ = noxClient.GetInputSeq()
+	c := noxClient
+	_ = c.GetInputSeq()
 	pos := win.GlobalPos()
-	if !win.GetFlags().Has(gui.StatusImage) {
-		if draw.BgColorVal != 0x80000000 {
-			noxClient.r.Data().SetColor2(draw.BackgroundColor())
-			sz := win.Size()
-			noxClient.r.DrawRectFilledOpaque(pos.X, pos.Y, sz.X, sz.Y, draw.BackgroundColor())
-		}
-	} else {
-		pos = pos.Add(draw.ImagePoint())
-		img := draw.BackgroundImage()
-		if draw.StateFlags&2 != 0 {
+	if win.GetFlags().Has(gui.StatusImage) {
+		// 004A22C7 reads offsets and highlight from the live window.
+		live := win.DrawData()
+		pos = pos.Add(live.ImagePoint())
+		var img *noxrender.Image
+		if live.StateFlags&2 != 0 {
 			img = draw.HighlightImage()
+		} else {
+			img = draw.BackgroundImage()
 		}
-		if img != nil {
-			noxClient.r.DrawImageAt(img, pos)
-		}
+		c.r.DrawImageAt(img, pos)
+	} else if background := draw.BgColorVal; background != noxcolor.Transparent32RGBA5551 {
+		size := win.Size()
+		c.r.Data().SetColor2Packed(background)
+		c.r.DrawRectFilledOpaquePacked(pos.X, pos.Y, size.X, size.Y, background)
 	}
 
 	if len(mainMenuEyes) != 0 && mainMenuEyes[0].image != nil {
-		rand := noxClient.srv.Rand.Other.Int
+		rand := c.srv.Rand.Other.Int
 		for i := range mainMenuEyes {
 			eye := &mainMenuEyes[i]
 			if eye.blinkCooldown != 0 {
@@ -107,8 +109,8 @@ func drawMainMenuBackground_4A22A0(win *gui.Window, draw *gui.WindowData) int {
 	}
 	for i := range mainMenuEyes {
 		eye := &mainMenuEyes[i]
-		if !eye.hidden && eye.blinkTicks == 0 && eye.image != nil {
-			noxClient.r.DrawImageAt(eye.image, image.Pt(eye.spec.X, eye.spec.Y))
+		if !eye.hidden && eye.blinkTicks == 0 {
+			c.r.DrawImageAt(eye.image, image.Pt(eye.spec.X, eye.spec.Y))
 		}
 	}
 	return 1

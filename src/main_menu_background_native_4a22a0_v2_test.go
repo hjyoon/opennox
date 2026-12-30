@@ -6,11 +6,14 @@ import (
 	"encoding/binary"
 	"fmt"
 	"image"
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/noximage"
 	"github.com/opennox/libs/strman"
 
@@ -19,6 +22,8 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/client/render"
 	"github.com/opennox/opennox/v1/client/seat/headless"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -58,37 +63,39 @@ func mainMenuBackgroundFixture4A22A0(t *testing.T) (*Client, *gui.Window, *noxim
 }
 
 func TestMainMenuBackgroundOriginal4A22A0OpaqueColorState(t *testing.T) {
-	for _, cl := range []uint16{0, 0x7c00, 0x03e0, 0x7fff} {
+	for _, background := range []uint32{0, 0x7c007c00, 0x03e003e0, 0x7fff7fff, 0x13574e21, 0x80010002} {
 		for _, clipped := range []bool{false, true} {
 			for _, empty := range []bool{false, true} {
-				t.Run(fmt.Sprintf("color-%04x/clip-%t/empty-%t", cl, clipped, empty), func(t *testing.T) {
+				t.Run(fmt.Sprintf("color-%08x/clip-%t/empty-%t", background, clipped, empty), func(t *testing.T) {
 					c, win, pix, output, sc := mainMenuBackgroundFixture4A22A0(t)
 					draw, free := gui.NewWindowData()
 					t.Cleanup(free)
-					draw.SetBackgroundColor(noxcolor.RGBA5551(cl))
+					draw.BgColorVal = background
 					if empty {
 						win.SizeVal.X = 0
 					}
+					visible := image.Rect(8, 11, 12, 14)
 					if clipped {
-						c.r.Data().SetImageClipBounds(image.Rect(10, 12, 12, 14))
+						clip := image.Rect(9, 12, 12, 14)
+						c.r.Data().SetImageClipBounds(clip)
+						visible = visible.Intersect(clip)
 					}
 					beforeWindow := *win
 					beforeDraw := *draw
 					want := make([]uint16, len(pix.Pix))
 					if !empty {
-						for y := 11; y < 14; y++ {
-							for x := 8; x < 12; x++ {
-								if !clipped || x >= 10 && y >= 12 {
-									want[y*24+x] = cl
-								}
+						for y := visible.Min.Y; y < visible.Max.Y; y++ {
+							for x := visible.Min.X; x < visible.Max.X; x++ {
+								shift := 16 * ((x - visible.Min.X) & 1)
+								want[pix.PixOffset(x, y)] = uint16(background >> shift)
 							}
 						}
 					}
 					if got := drawMainMenuBackground_4A22A0(win, draw); got != 1 {
 						t.Fatalf("original callback return=%d want=1", got)
 					}
-					if got := uint16(noxcolor.ToRGBA5551Color(c.r.Data().Color2())); got != cl {
-						t.Fatalf("004A2321 must store background color before fill, even for an empty/clipped rect: got=%04x want=%04x", got, cl)
+					if got := c.r.Data().Color2Packed(); got != background {
+						t.Errorf("004A2321 primitive color = %08x, want %08x", got, background)
 					}
 					if *win != beforeWindow || *draw != beforeDraw || c.srv.Rand.Other.Index() != 0 || !slices.Equal(pix.Pix, want) {
 						t.Fatal("original native window/data/RNG or complete background raster differs")
@@ -98,6 +105,85 @@ func TestMainMenuBackgroundOriginal4A22A0OpaqueColorState(t *testing.T) {
 				})
 			}
 		}
+	}
+}
+
+func TestMainMenuBackgroundOriginal4A22A0UsesLiveWindowSpriteState(t *testing.T) {
+	fixture := t.TempDir()
+	previousData := datapath.Data()
+	datapath.SetData(fixture)
+	t.Cleanup(func() { datapath.SetData(previousData) })
+	aux := filepath.Join(fixture, "auxdir")
+	if err := os.Mkdir(aux, 0700); err != nil {
+		t.Fatal(err)
+	}
+	writeTestIndexedSpritePCX(t, filepath.Join(aux, "menu-bg.pcx"), [3]byte{0, 248, 0})
+	writeTestIndexedSpritePCX(t, filepath.Join(aux, "menu-highlight.pcx"), [3]byte{248, 0, 0})
+	handles.InitHigh()
+	t.Cleanup(handles.Release)
+	for _, highlighted := range []bool{false, true} {
+		t.Run(fmt.Sprintf("highlight-%t", highlighted), func(t *testing.T) {
+			c, win, pix, output, seat := mainMenuBackgroundFixture4A22A0(t)
+			t.Cleanup(c.r.Bag.Free)
+			background := c.r.Bag.LoadExternalImage(3, "menu-bg.pcx")
+			highlight := c.r.Bag.LoadExternalImage(3, "menu-highlight.pcx")
+			if background == nil || highlight == nil {
+				t.Fatal("could not load menu background test images")
+			}
+			win.Flags |= gui.StatusImage
+			win.DrawData().SetImagePoint(image.Pt(2, 3))
+			win.DrawData().SetStateFlags(2, highlighted)
+			draw, free := gui.NewWindowData()
+			t.Cleanup(free)
+			draw.Window = win
+			draw.SetImagePoint(image.Pt(6, -4))
+			draw.SetStateFlags(2, !highlighted)
+			draw.SetBackgroundImage(background)
+			draw.SetHighlightImage(highlight)
+			pixel := uint16(0x03e0)
+			if highlighted {
+				pixel = 0x7c00
+			}
+			want := make([]uint16, len(pix.Pix))
+			for y := 14; y < 18; y++ {
+				for x := 10; x < 14; x++ {
+					if x != 10 || y != 14 {
+						want[pix.PixOffset(x, y)] = pixel
+					}
+				}
+			}
+			if drawMainMenuBackground_4A22A0(win, draw) != 1 || !slices.Equal(pix.Pix, want) {
+				t.Fatal("menu background did not select the supplied image using the live window state")
+			}
+			presentParticleRegistration4B01B0(t, pix, output, seat, want, 0)
+		})
+	}
+}
+
+func TestMainMenuBackgroundOriginal4A22A0ConsumesNilSpriteParameters(t *testing.T) {
+	for _, background := range []bool{false, true} {
+		t.Run(fmt.Sprintf("background-%t", background), func(t *testing.T) {
+			_, win, pix, output, seat := mainMenuBackgroundFixture4A22A0(t)
+			draw, free := gui.NewWindowData()
+			t.Cleanup(free)
+			draw.Window = win
+			if background {
+				win.Flags |= gui.StatusImage
+			} else {
+				mainMenuEyes = newMainMenuEyes()[:1]
+				mainMenuEyes[0].hidden = false
+				mainMenuEyes[0].blinkTicks = 0
+			}
+			const spriteParametersPendingOffset = 0x973F90 - 0x973F18
+			pending := memmap.PtrUint32(0x973F18, spriteParametersPendingOffset)
+			old := *pending
+			t.Cleanup(func() { *pending = old })
+			*pending = 1
+			if drawMainMenuBackground_4A22A0(win, draw) != 1 || *pending != 0 {
+				t.Fatalf("missing menu sprite left draw parameters pending: %d", *pending)
+			}
+			presentParticleRegistration4B01B0(t, pix, output, seat, make([]uint16, len(pix.Pix)), 0)
+		})
 	}
 }
 

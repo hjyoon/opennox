@@ -23577,6 +23577,27 @@
       }
     },
     {
+      "name": "DrawMainMenuSpriteLayer_4A22C7",
+      "address": "0x004A22C7",
+      "size": 72,
+      "sha256": "6a535f73d09cd5438e0818445ef4ee33e7d9c6168fb690280964eae512d7b942",
+      "purpose": "Read the live window offsets and highlight bit, choose the image from the draw argument, and pass the handle to the sprite-state renderer."
+    },
+    {
+      "name": "DrawMainMenuPackedBackground_4A230F",
+      "address": "0x004A230F",
+      "size": 49,
+      "sha256": "da11c8705fc70b57a683ac1cdf4a210f0cd3a6a6daaadcad0fb25b53e6b08aa6",
+      "purpose": "Skip the full transparency word. Otherwise store the background DWORD before drawing the rectangle."
+    },
+    {
+      "name": "DrawVisibleMainMenuEyeLayers_4A2446",
+      "address": "0x004A2446",
+      "size": 56,
+      "sha256": "d265f958a40b7f5447171d6f22716fef70efd9580e0af8cb5ac71738de3fe7ff",
+      "purpose": "Submit each visible eye with a zero blink countdown, including an empty sprite handle, independently of the animation update gate."
+    },
+    {
       "name": "DestroyMenuShell_4A24A0",
       "address": "0x004A24A0",
       "size": 26,

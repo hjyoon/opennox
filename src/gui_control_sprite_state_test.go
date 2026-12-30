@@ -23,6 +23,25 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 )
 
+func writeTestIndexedSpritePCX(t *testing.T, path string, rgb [3]byte) {
+	t.Helper()
+	const palette = 128 + 4*4
+	pcx := make([]byte, palette+1+768)
+	copy(pcx, []byte{10, 5, 1, 8})
+	binary.LittleEndian.PutUint16(pcx[8:], 3)
+	binary.LittleEndian.PutUint16(pcx[10:], 3)
+	pcx[65] = 1
+	binary.LittleEndian.PutUint16(pcx[66:], 4)
+	for i := 129; i < palette; i++ {
+		pcx[i] = 1
+	}
+	pcx[palette] = 0x0c
+	copy(pcx[palette+4:], rgb[:])
+	if err := os.WriteFile(path, pcx, 0600); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestImageControlsConsumeOriginalSpriteState(t *testing.T) {
 	type drawResult struct {
 		EndClipFlag   int32
@@ -96,22 +115,7 @@ func TestImageControlsConsumeOriginalSpriteState(t *testing.T) {
 	}
 	names := [...]string{"widget-bg.pcx", "widget-overlay.pcx"}
 	for i, rgb := range [][3]byte{{248, 0, 0}, {0, 248, 0}} {
-		const palette = 128 + 4*4
-		pcx := make([]byte, palette+1+768)
-		copy(pcx, []byte{10, 5, 1, 8})
-		binary.LittleEndian.PutUint16(pcx[8:], 3)
-		binary.LittleEndian.PutUint16(pcx[10:], 3)
-		pcx[65] = 1
-		binary.LittleEndian.PutUint16(pcx[66:], 4)
-		for j := 128; j < palette; j++ {
-			pcx[j] = 1
-		}
-		pcx[128] = 0
-		pcx[palette] = 0x0c
-		copy(pcx[palette+4:], rgb[:])
-		if err := os.WriteFile(filepath.Join(auxDir, names[i]), pcx, 0600); err != nil {
-			t.Fatal(err)
-		}
+		writeTestIndexedSpritePCX(t, filepath.Join(auxDir, names[i]), rgb)
 	}
 	handles.InitHigh()
 	t.Cleanup(handles.Release)

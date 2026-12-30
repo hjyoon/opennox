@@ -27,6 +27,8 @@ func draw_401002_drawable() {}
 var callback401003 func(int)
 var reset_401004 = func() {}
 var data_401005 uint32
+//export sub_401006
+func sub_401006() {}
 func setFlag_401019() {}
 /*
 func comment_401011() {}
@@ -34,6 +36,15 @@ func comment_401011() {}
 func otherLibrary_22000000() {}`)
 	write("main_test.go", "package main\nfunc notProduction_401012() {}")
 	write("testdata/fixture.go", "package invalid fixture")
+	const bridge = "legacy/address_bridge.go"
+	const exports = `package legacy
+import "C"
+//export sub_401000
+func sub_401000() {}
+//export sub_401007
+func sub_401007() {}
+`
+	write(bridge, exports)
 	const library = "third_party/opennox-libs/maps/block.go"
 	write(library, "package maps\nfunc writeBlock_401008[T any](block T) {}")
 	manifest := &codeManifest{
@@ -44,10 +55,13 @@ func otherLibrary_22000000() {}`)
 		VirtualAddress: 0x1000, Size: 32, Characteristics: pe.IMAGE_SCN_MEM_EXECUTE,
 	}}}}
 	starts := map[uint64]struct{}{
-		0x401000: {}, 0x401001: {}, 0x401002: {}, 0x401003: {}, 0x401004: {}, 0x401008: {},
+		0x401000: {}, 0x401001: {}, 0x401002: {}, 0x401003: {}, 0x401004: {}, 0x401006: {}, 0x401007: {}, 0x401008: {},
 	}
 	result, err := verifyGoFunctionAddresses(root, manifest, image, starts)
-	want := goSourceVerification{MainAddresses: 5, LibraryAddresses: 1, DataAddresses: 1}
+	want := goSourceVerification{
+		MainAddresses: 7, LibraryAddresses: 1, MainNamedAddresses: 5, LibraryNamedAddresses: 1,
+		AddressOnlyCExports: 2, AddressOnlyGoNames: 1, DataAddresses: 1,
+	}
 	if err != nil || result == nil || *result != want {
 		t.Fatalf("source verification = %+v, %v, want %+v", result, err, want)
 	}
@@ -58,6 +72,7 @@ func absent_40100E_drawable() {}
 var absentCallback40100F func()
 var missingCallback_401010 = func() {}
 `)
+	write(bridge, exports+"//export sub_401014\nfunc sub_401014() {}\n")
 	_, err = verifyGoFunctionAddresses(root, manifest, image, starts)
 	if err == nil {
 		t.Fatal("unregistered library functions passed verification")
@@ -69,5 +84,8 @@ var missingCallback_401010 = func() {}
 		if !strings.Contains(err.Error(), library+expected) {
 			t.Fatalf("missing %q in %v", library+expected, err)
 		}
+	}
+	if !strings.Contains(err.Error(), bridge+":8: sub_401014 has unregistered executable address 0x00401014") {
+		t.Fatalf("missing address-only export in %v", err)
 	}
 }

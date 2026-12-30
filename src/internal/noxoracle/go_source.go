@@ -10,20 +10,27 @@ import (
 	"io/fs"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
 
 type goSourceVerification struct {
-	MainAddresses    int
-	LibraryAddresses int
-	LegacyAliases    int
-	DataAddresses    int
+	MainAddresses         int
+	LibraryAddresses      int
+	MainNamedAddresses    int
+	LibraryNamedAddresses int
+	AddressOnlyCExports   int
+	AddressOnlyGoNames    int
+	LegacyAliases         int
+	DataAddresses         int
 }
 
 func verifyGoFunctionAddresses(root string, manifest *codeManifest, image *pe.File, starts map[uint64]struct{}) (*goSourceVerification, error) {
 	base, _ := parseCodeAddress(manifest.ImageBase)
-	mainAddresses, libraryAddresses := make(map[uint64]struct{}), make(map[uint64]struct{})
+	// A registered address may have both a semantic Go name and a C ABI alias.
+	mainAddresses, libraryAddresses := make(map[uint64]bool), make(map[uint64]bool)
+	addressOnlyExports, addressOnlyGo := make(map[uint64]struct{}), make(map[uint64]struct{})
 	aliases, data := make(map[uint64]struct{}), make(map[uint64]struct{})
 	var missing []error
 	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
@@ -42,14 +49,17 @@ func verifyGoFunctionAddresses(root string, manifest *codeManifest, image *pe.Fi
 		}
 		rel = filepath.ToSlash(rel)
 		positions := token.NewFileSet()
-		file, err := parser.ParseFile(positions, path, nil, parser.SkipObjectResolution)
+		file, err := parser.ParseFile(positions, path, nil, parser.ParseComments|parser.SkipObjectResolution)
 		if err != nil {
 			return err
 		}
-		named := mainAddresses
+		addresses := mainAddresses
 		if strings.HasPrefix(rel, "third_party/") {
-			named = libraryAddresses
+			addresses = libraryAddresses
 		}
+		importsC := slices.ContainsFunc(file.Imports, func(spec *ast.ImportSpec) bool {
+			return spec.Path.Value == `"C"` || spec.Path.Value == "`C`"
+		})
 		for _, declaration := range file.Decls {
 			for _, name := range goCallableNames(declaration) {
 				address, ok := goFunctionAddress(name.Name)
@@ -57,7 +67,16 @@ func verifyGoFunctionAddresses(root string, manifest *codeManifest, image *pe.Fi
 					continue
 				}
 				if _, ok := starts[address]; ok {
-					named[address] = struct{}{}
+					addressOnly := goAddressOnlyName.MatchString(name.Name)
+					addresses[address] = addresses[address] || !addressOnly
+					if !addressOnly {
+						continue
+					}
+					if importsC && hasMatchingCExport(declaration, name.Name) {
+						addressOnlyExports[address] = struct{}{}
+					} else {
+						addressOnlyGo[address] = struct{}{}
+					}
 					continue
 				}
 				if !fileBackedExecutableAddress(image, base, address) {
@@ -86,11 +105,36 @@ func verifyGoFunctionAddresses(root string, manifest *codeManifest, image *pe.Fi
 		return nil, fmt.Errorf("no declarations with registered original code addresses in %s", root)
 	}
 	return &goSourceVerification{
-		MainAddresses:    len(mainAddresses),
-		LibraryAddresses: len(libraryAddresses),
-		LegacyAliases:    len(aliases),
-		DataAddresses:    len(data),
+		MainAddresses:         len(mainAddresses),
+		LibraryAddresses:      len(libraryAddresses),
+		MainNamedAddresses:    countNamedGoAddresses(mainAddresses),
+		LibraryNamedAddresses: countNamedGoAddresses(libraryAddresses),
+		AddressOnlyCExports:   len(addressOnlyExports),
+		AddressOnlyGoNames:    len(addressOnlyGo),
+		LegacyAliases:         len(aliases),
+		DataAddresses:         len(data),
 	}, nil
+}
+
+func countNamedGoAddresses(addresses map[uint64]bool) int {
+	count := 0
+	for _, named := range addresses {
+		if named {
+			count++
+		}
+	}
+	return count
+}
+
+func hasMatchingCExport(declaration ast.Decl, symbol string) bool {
+	function, ok := declaration.(*ast.FuncDecl)
+	if !ok || function.Recv != nil || function.Doc == nil {
+		return false
+	}
+	return slices.ContainsFunc(function.Doc.List, func(comment *ast.Comment) bool {
+		fields := strings.Fields(comment.Text)
+		return len(fields) == 2 && fields[0] == "//export" && fields[1] == symbol
+	})
 }
 
 func goCallableNames(declaration ast.Decl) []*ast.Ident {
@@ -123,6 +167,7 @@ func goCallableNames(declaration ast.Decl) []*ast.Ident {
 // Original addresses appear as _4ECCB0, _4757D0_drawable, or directly after
 // a name such as ObjectFromNetCode4ECCB0.
 var goFunctionAddressSuffix = regexp.MustCompile(`(?:_([0-9A-Fa-f]{6,8})(?:_[A-Za-z][A-Za-z0-9]*)?|[A-Za-z]([0-9][0-9A-Fa-f]{5}))$`)
+var goAddressOnlyName = regexp.MustCompile(`(?i)^(?:(?:nox_)?xxx_)?(?:sub|fn|nullsub|fun|loc)_?[0-9a-f]{6,8}$`)
 
 func goFunctionAddress(name string) (uint64, bool) {
 	match := goFunctionAddressSuffix.FindStringSubmatch(name)

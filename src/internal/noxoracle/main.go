@@ -132,8 +132,12 @@ func run(args []string, stdout io.Writer) error {
 			fmt.Fprintf(stdout, "verified %d distinct callback starts by original window registrations\n", result.WindowCallbackEntries)
 		}
 		if result.GoSource != nil {
-			fmt.Fprintf(stdout, "verified %d named original addresses in Go and %d in bundled libraries\n",
+			fmt.Fprintf(stdout, "verified %d registered original addresses in Go and %d in bundled libraries\n",
 				result.GoSource.MainAddresses, result.GoSource.LibraryAddresses)
+			fmt.Fprintf(stdout, "verified semantic Go names for %d app addresses and %d bundled library addresses\n",
+				result.GoSource.MainNamedAddresses, result.GoSource.LibraryNamedAddresses)
+			fmt.Fprintf(stdout, "classified %d address-only C export addresses and %d address-only Go addresses\n",
+				result.GoSource.AddressOnlyCExports, result.GoSource.AddressOnlyGoNames)
 			fmt.Fprintf(stdout, "classified legacy ABI aliases (%d) and executable-section data addresses (%d)\n",
 				result.GoSource.LegacyAliases, result.GoSource.DataAddresses)
 		}

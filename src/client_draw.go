@@ -788,7 +788,7 @@ func (c *Client) drawFloor_481C20(viewport *noxrender.Viewport) {
 	legacy.AdvanceFloorStampPass_5ACD44()
 	worldOrigin := viewport.ToWorldPos(image.Point{})
 	c.updateFloorTextureMode_481C49(viewport)
-	legacy.BeginFloorFrameInWorld(viewport, c.srv.Server, c.r.GetBag())
+	legacy.BeginFloorFrame_481CBF(viewport, c.srv.Server, c.r.GetBag(), c.r.PixBuffer().Size())
 	defer legacy.EndFloorFrame()
 	c.drawPreFloorSprites_4745F0(viewport)
 	if texturedFloors_5ACD4C {

@@ -28617,6 +28617,34 @@
       "purpose": "Applies the horizontal viewport thresholds and repaints the entering column. A horizontal wrap carries one scanline into the vertical offset. A larger jump requests the full redraw. PE32 file offset 0x081CE0."
     },
     {
+      "name": "shiftFloorCacheLeft_481D13",
+      "address": "0x00481D13",
+      "size": 39,
+      "sha256": "5d2b197d53f264ce3bd2e97b956779311b6d7887f2189ce9e7866bcca8b90dbd",
+      "purpose": "Moves the first cached column one cell left and subtracts a cell from the X wrap offset. PE32 file offset 0x081D13."
+    },
+    {
+      "name": "borrowFloorColumnWrapFromRow_481D3A",
+      "address": "0x00481D3A",
+      "size": 58,
+      "sha256": "734c804d1572b33c16ae1d9f06d76dbef0564e9db5cfaeb53045457d618aa424",
+      "purpose": "Adds the buffer width to a negative X wrap and borrows one scanline from the Y wrap. PE32 file offset 0x081D3A."
+    },
+    {
+      "name": "shiftFloorCacheRight_481DC2",
+      "address": "0x00481DC2",
+      "size": 47,
+      "sha256": "49f599ae1d2dd60dd1c77f781bcb3126d2c8e336fc782eb862478977ef95d67e",
+      "purpose": "Moves the first cached column right, identifies the entering column and advances the X wrap offset. PE32 file offset 0x081DC2."
+    },
+    {
+      "name": "carryFloorColumnWrapToRow_481DF1",
+      "address": "0x00481DF1",
+      "size": 39,
+      "sha256": "7e2a92d38c47b3e30e391b8d4e6eaf50c3945c43366dd3a3bc4d563d71973ee5",
+      "purpose": "Subtracts the buffer width from the X wrap and carries one scanline into the Y wrap. PE32 file offset 0x081DF1."
+    },
+    {
       "name": "checkRightFloorCacheExtent_481D74",
       "address": "0x00481D74",
       "size": 78,
@@ -28636,6 +28664,20 @@
       "size": 547,
       "sha256": "14b3d2068e1a01a458e199f428ab4e2a4467137c2aad37af394d8eba4fc98781",
       "purpose": "Applies the vertical viewport thresholds and repaints the entering row. Wraps the vertical offset at the physical buffer height and requests a full redraw for a larger jump. PE32 file offset 0x081F5C."
+    },
+    {
+      "name": "shiftFloorCacheUp_481F95",
+      "address": "0x00481F95",
+      "size": 52,
+      "sha256": "cdae0a9c1fdf16646dcdc6fea7fc440424b6b2c62110a639c7a3ae48a8c312f1",
+      "purpose": "Moves the first cached row up, wrapping its Y offset at the bottom of the physical buffer. PE32 file offset 0x081F95."
+    },
+    {
+      "name": "shiftFloorCacheDown_482013",
+      "address": "0x00482013",
+      "size": 60,
+      "sha256": "9417487fc413bc6c4909695c05f61a32bd2eadf351c0af67f1a03d5366d20639",
+      "purpose": "Moves the first cached row down and calculates where to paint the entering row. PE32 file offset 0x082013."
     },
     {
       "name": "paintEnteringFloorRow_48204F",
@@ -28783,6 +28825,13 @@
       "size": 618,
       "sha256": "e3689d1263b89aa8150ce8db7af2ac5acd31e8c44c1b110e2474c097e5e62958",
       "purpose": "Clears both wrap offsets, the stamp pass and the draw flags before repainting the complete cache rectangle. PE32 file offset 0x0826A0."
+    },
+    {
+      "name": "resetFloorRingAndUsage_4826BC",
+      "address": "0x004826BC",
+      "size": 43,
+      "sha256": "bc3acc0db1149c4d81317a67196f68fdc10f6063ebb44b4fe197addc160997a3",
+      "purpose": "Zeros the physical ring offsets, resets the stamp pass and clears tile and edge use before a full redraw. PE32 file offset 0x0826BC."
     },
     {
       "name": "setFloorBufferOrigin_482772",

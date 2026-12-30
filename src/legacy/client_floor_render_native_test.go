@@ -321,7 +321,7 @@ func TestFloorBufferUsesNativeRangeUntilRelease(t *testing.T) {
 	}
 }
 
-func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
+func TestFloorCacheScrollsOriginalEnteringStrips_481CBF(t *testing.T) {
 	const columns, rows = 6, 5
 	const stride, height = columns * floorGridStep * 2, rows * floorGridStep
 	bank, freeBank := alloc.NewHigh([worldTileCapacity][worldTileCapacity]worldTileCell411160{})
@@ -390,41 +390,39 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 	}
 
 	view := func(x, y int) *noxrender.Viewport {
-		origin := image.Pt(x*floorGridStep+11, (y+1)*floorGridStep+11)
-		return &noxrender.Viewport{World: image.Rectangle{Min: origin}}
+		return &noxrender.Viewport{World: image.Rectangle{Min: image.Pt(x, y)}, Size: image.Pt(161, 151)}
 	}
-	BeginFloorFrame(view(4, 4))
+	BeginFloorFrame(view(195, 241))
 	EndFloorFrame()
 	for _, step := range []struct {
-		delta   image.Point
-		dirty   bool
-		rebuild bool
+		name       string
+		camera     image.Point
+		dirty      bool
+		origin     image.Point
+		wrap       image.Point
+		stationary bool
 	}{
-		{delta: image.Pt(1, 0)}, {delta: image.Pt(-1, 0)},
-		{delta: image.Pt(0, 1)}, {delta: image.Pt(0, -1)},
-		{delta: image.Pt(1, 1)}, {delta: image.Pt(-1, -1)},
-		{delta: image.Pt(-1, 1)}, {delta: image.Pt(1, -1)},
-		{delta: image.Pt(3, 0), rebuild: true},
-		{delta: image.Pt(-1, 0), dirty: true, rebuild: true},
+		{name: "at the edge", camera: image.Pt(242, 252), origin: image.Pt(173, 173), stationary: true},
+		{name: "entering column then row", camera: image.Pt(243, 253), origin: image.Pt(219, 219), wrap: image.Pt(46, 46)},
+		{name: "reverse both strips", camera: image.Pt(241, 241), origin: image.Pt(173, 173)},
+		{name: "horizontal wrap borrows a row", camera: image.Pt(195, 241), origin: image.Pt(127, 173), wrap: image.Pt(230, 229)},
+		{name: "horizontal wrap carries a row", camera: image.Pt(197, 241), origin: image.Pt(173, 173)},
+		{name: "dirty redraw", camera: image.Pt(243, 253), dirty: true, origin: image.Pt(219, 173)},
 	} {
-		d := step.delta
-		left, top := int(floorCache.cells.left), int(floorCache.cells.top)
-		vp := view(left+d.X, top+d.Y)
-		saved := floorCache
-		saved.previousRaster = nil
-		initial := bytes.Clone(buffer)
-		RedrawFloorBuffer_4826A0(vp)
-		want := bytes.Clone(buffer)
-		copy(buffer, initial)
-		floorCache = saved
-
-		SetFloorBufferDirty_6F7A78(bool2int(step.dirty))
-		BeginFloorFrame(vp)
-		EndFloorFrame()
-		wantReuse := !step.rebuild
-		if reused := len(floorCache.previousRaster) > 0; reused != wantReuse || !bytes.Equal(buffer, want) {
-			t.Fatalf("origin (%d, %d), step %v: reused=%t want %t, pixels match=%t", left, top, d, reused, wantReuse, bytes.Equal(buffer, want))
-		}
+		t.Run(step.name, func(t *testing.T) {
+			initial := bytes.Clone(buffer)
+			SetFloorBufferDirty_6F7A78(bool2int(step.dirty))
+			BeginFloorFrame(view(step.camera.X, step.camera.Y))
+			EndFloorFrame()
+			origin := image.Pt(FloorBufferWorldX_973CB8(), FloorBufferWorldY_973CBC())
+			wrap := image.Pt(FloorBufferWrapX_973CC8(), FloorBufferWrapY_973CCC())
+			if origin != step.origin || wrap != step.wrap {
+				t.Fatalf("camera %v: origin %v wrap %v, want %v and %v", step.camera, origin, wrap, step.origin, step.wrap)
+			}
+			if step.stationary && !bytes.Equal(initial, buffer) {
+				t.Fatal("floor pixels changed before the camera reached an entering strip")
+			}
+		})
 	}
 	t.Run("signed horizontal viewport extent", func(t *testing.T) {
 		backBufferWidth := Nox_getBackbufWidth
@@ -433,7 +431,7 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 		oldColumn := legacyWords.floorBufferCellLeft_973CC0
 		oldWrapX, oldWrapY := legacyWords.floorBufferWrapX_973CC8, legacyWords.floorBufferWrapY_973CCC
 		oldStampPass := FloorStampPass_5ACD44()
-		viewport := view(int(floorCache.cells.left), int(floorCache.cells.top))
+		viewport := view(243, 253)
 		scrollFloorColumn_481CE0(viewport, 0x7ffffff0)
 		if legacyWords.floorBufferCellLeft_973CC0 != oldColumn || legacyWords.floorBufferWrapX_973CC8 != oldWrapX ||
 			legacyWords.floorBufferWrapY_973CCC != oldWrapY || FloorStampPass_5ACD44() != oldStampPass {
@@ -454,7 +452,7 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 				}
 			}
 		}
-		viewport := view(4, 4)
+		viewport := view(195, 241)
 		if VisibleFloorRequiresTexturesInWorld_482570(viewport, first) != 0 ||
 			VisibleFloorRequiresTexturesInWorld_482570(viewport, second) != 1 {
 			t.Fatal("the texture requirement used another world's definition for tile 0")

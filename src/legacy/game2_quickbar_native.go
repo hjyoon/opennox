@@ -57,6 +57,7 @@ import "C"
 import (
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
@@ -220,7 +221,7 @@ func nox_xxx_buttonsGetSelectedRow_45E180() C.int {
 func nox_xxx_quickbarButtonBookDraw_45EF30() C.int { return 1 }
 
 //export sub_45EF40
-func sub_45EF40() C.int { return 0 }
+func sub_45EF40() C.int { return C.int(gui.EventRespInt(ignoreQuickbarDragEvent_45EF40(nil, nil))) }
 
 //export nox_xxx_quickBarWnd_45EF50
 func nox_xxx_quickBarWnd_45EF50(win *C.nox_window, event C.int, pos C.uint) C.int {
@@ -234,13 +235,7 @@ func nox_xxx_clientSwapQuickbarKeys_45F300(data unsafe.Pointer, a, b C.int) {
 
 //export sub_45F390
 func sub_45F390(a, b unsafe.Pointer, sa, sb C.int) {
-	p, q := unsafe.Add(a, uintptr(8*sa)), unsafe.Add(b, uintptr(8*sb))
-	tmp := *(*[8]byte)(q)
-	*(*[8]byte)(q) = *(*[8]byte)(p)
-	*(*[8]byte)(p) = tmp
-	if w := nox_quickbar_button(mainQuickbarData_5A7968(), sb); w != nil {
-		setQuickbarSpellTooltip(asWindow(w), *quickbarWordAt(q, 0))
-	}
+	swapQuickbarSlotsAcrossRows_45F390(a, b, int32(sa), int32(sb))
 }
 
 //export nox_xxx_quickbarButtonBookWnd_45F450
@@ -289,7 +284,7 @@ func nox_xxx_quickbar_45F8D0(unused1 *C.nox_window, event C.int, unused2 C.uintp
 }
 
 //export sub_45F8F0
-func sub_45F8F0() C.int { sub_45F900(); return 1 }
+func sub_45F8F0() C.int { return C.int(drawQuickbarDrag_45F8F0(nil, nil)) }
 
 //export sub_45F900
 func sub_45F900() {
@@ -336,7 +331,7 @@ func nox_client_trapSetSelect_4604B0(index C.int) C.int {
 }
 
 //export sub_4604E0
-func sub_4604E0() C.int { return C.int(memmap.Uint8(0x5D4594, trapQuickbarSelectedRowOffset_6D43E0)) }
+func sub_4604E0() C.int { return C.int(selectedTrapQuickbarRow_4604E0()) }
 
 //export nox_client_spellSetNext_4604F0
 func nox_client_spellSetNext_4604F0() C.int {

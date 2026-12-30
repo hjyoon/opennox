@@ -37,6 +37,15 @@ func guiBarStateNativeWord(index int) *uint32 {
 	}
 }
 
+func setClientCurrentHealth_470CB0(current int32) int32 {
+	clientTubeMeters[0].current = uint32(current)
+	return current
+}
+
+func clientCurrentHealth_470CC0() int32 { return int32(clientTubeMeters[0].current) }
+
+func clientMaximumHealth_470CD0() int32 { return int32(clientTubeMeters[0].maximum) }
+
 func guiBarStateNative(index int, value, maximum int32) int32 {
 	switch index {
 	case 0:
@@ -66,8 +75,7 @@ func guiBarStateNative(index int, value, maximum int32) int32 {
 		*guiBarStateNativeWord(10) = 32
 		return value
 	case 2:
-		*guiBarStateNativeWord(4) = uint32(value)
-		return value
+		return setClientCurrentHealth_470CB0(value)
 	case 4:
 		*guiBarStateNativeWord(8) = uint32(value)
 		return value

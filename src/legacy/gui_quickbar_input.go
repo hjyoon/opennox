@@ -208,6 +208,22 @@ func swapQuickbarSlots(data unsafe.Pointer, a, b int32) {
 	}
 }
 
+func swapQuickbarSlotsAcrossRows_45F390(sourceRow, destinationRow unsafe.Pointer, sourceSlot, destinationSlot int32) {
+	source := unsafe.Add(sourceRow, uintptr(8*sourceSlot))
+	destination := unsafe.Add(destinationRow, uintptr(8*destinationSlot))
+	sourceSpell, sourceCastData := quickbarWordAt(source, 0), quickbarWordAt(source, 4)
+	destinationSpell, destinationCastData := quickbarWordAt(destination, 0), quickbarWordAt(destination, 4)
+	spell := *sourceSpell
+	previousSpell, previousCastData := *destinationSpell, *destinationCastData
+	*destinationSpell = spell
+	// The original reads the second source word after the first destination write.
+	*destinationCastData = *sourceCastData
+	*sourceSpell, *sourceCastData = previousSpell, previousCastData
+	if button := quickbarButton(mainQuickbarData_5A7968(), destinationSlot); button != nil {
+		setQuickbarSpellTooltip(button, *destinationSpell)
+	}
+}
+
 func g2qCapture() *gui.Window {
 	if h := game2QuickbarTestHooks; h != nil && h.Capture != nil {
 		return (*gui.Window)(h.Capture())
@@ -319,7 +335,7 @@ func g2qCancelAbility() {
 		h.CancelAbility()
 		return
 	}
-	cancelQuickbarAbilityTarget()
+	sendPendingQuickbarAbility_4611B0()
 }
 
 func putQuickbarSpellInBox_45DEB0(data unsafe.Pointer, spell, x, y int32) int32 {
@@ -378,7 +394,7 @@ func queueQuickbarCast(id int32, immediate bool) int32 {
 	return 1
 }
 
-func cancelQuickbarAbilityTarget() int32 {
+func sendPendingQuickbarAbility_4611B0() int32 {
 	state := quickbarControlStorage
 	if state.ability == 0 {
 		return 0

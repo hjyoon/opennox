@@ -222,7 +222,7 @@ func applyInventoryEquipReport_462040(code uint32) {
 }
 
 func equipClientInventoryAmmo() {
-	if code := clientItemStorageNative.equippedItemCode; code != 0 {
+	if code := lastInventoryQuiverCode_4678C0(); code != 0 {
 		if cell, _ := findInventoryCode(uint32(code)); cell != nil && cell.drawable != nil {
 			cell.drawable.NetCode32 = cell.codes[0]
 			sendInventoryItem(netmsg.MSG_TRY_EQUIP, cell.drawable)

@@ -10,6 +10,9 @@ import (
 
 var serverKeySharingWindow_716628 *gui.Window
 var serverKeySharingMode_716624 uint32
+
+func serverKeySharingMode_4BFD30() uint32 { return serverKeySharingMode_716624 }
+
 var serverKeySharingProcC unsafe.Pointer
 
 func setServerKeySharingMode_4BFB70(mode int32) {

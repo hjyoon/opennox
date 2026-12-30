@@ -86,9 +86,11 @@ func quickbarNuggetEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEvent
 	return gui.RawEventResp(handleQuickbarTargetToggle_45F520(win, uint32(event.EventCode())))
 }
 
-func quickbarDragEvent(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(0) }
-func drawBlankQuickbarWindow(*gui.Window, *gui.WindowData) int           { return 1 }
-func drawQuickbarDrag(*gui.Window, *gui.WindowData) int {
+func ignoreQuickbarDragEvent_45EF40(*gui.Window, gui.WindowEvent) gui.WindowEventResp {
+	return gui.RawEventResp(0)
+}
+func drawBlankQuickbarWindow(*gui.Window, *gui.WindowData) int { return 1 }
+func drawQuickbarDrag_45F8F0(*gui.Window, *gui.WindowData) int {
 	updateQuickbarDragMode_45F900()
 	return 1
 }
@@ -293,7 +295,7 @@ func createQuickbarLeft(x, y int32, warrior bool, initial *server.Player) {
 	}
 	drag := newQuickbarWindow(nil, 1032, 0, 0, 1, 1)
 	storeGUIWindowReference(&quickbarControlStorage.dragWindow, drag)
-	setQuickbarWindowCallbacks(drag, quickbarWindowABI.drag, quickbarDragEvent, drawQuickbarDrag, nil)
+	setQuickbarWindowCallbacks(drag, quickbarWindowABI.drag, ignoreQuickbarDragEvent_45EF40, drawQuickbarDrag_45F8F0, nil)
 	title := newQuickbarRoot(1152, x, y, 2, 2)
 	storeGUIWindowReference(&quickbarControlStorage.title, title)
 	title.DrawData().BgImageHnd = Nox_xxx_gLoadImg("QuickBarTitle").C()

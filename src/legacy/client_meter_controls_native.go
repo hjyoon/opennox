@@ -59,9 +59,7 @@ func sub_472080() C.int {
 
 //export sub_4720C0
 func sub_4720C0(x, y C.int) C.int {
-	nox_client_drawPixel_49EFA0(int32(x+1), int32(y))
-	nox_client_drawRectFilledOpaque_49CE30(int32(x), int32(y+1), 3, 1)
-	nox_client_drawPixel_49EFA0(int32(x+1), int32(y+2))
+	drawMeterBubblePixel_4720C0(int32(x), int32(y))
 	return 0
 }
 

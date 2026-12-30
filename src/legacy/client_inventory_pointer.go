@@ -97,7 +97,7 @@ func clientInventoryPress(local *ntype.Point32) int32 {
 			if inventoryStateBounds464B40(column, row) != 0 {
 				inventoryIdentifyItem_6D7E60 = inventoryTooltipDrawable(saveInventoryCell(int(row), int(column)))
 			}
-		} else if clientUIWords.shopActive_6E0914 != 0 && clientUIWords.shopMode_6E0918 == ShopModeStock {
+		} else if clientUIWords.shopActive_6E0914 != 0 && shopStockModeActive_479870() {
 			if item, inside := findShopItemDrawableAtPoint_4798A0(local); inside {
 				inventoryIdentifyItem_6D7E60 = item
 			}

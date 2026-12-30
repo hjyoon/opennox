@@ -98,10 +98,11 @@ func summonCageImage(thingID int32) *noxrender.Image {
 		return nil
 	}
 	id := server.RewardFieldGuideID4F0D20(alloc.GoString(thing.Name))
-	if id <= 0 || id >= len(fieldGuides) {
+	handle := fieldGuideCageImage_427430(id)
+	if handle == nil {
 		return nil
 	}
-	return front.R2().GetBag().AsImage(noxrender.ImageHandle(fieldGuides[id].cageImage))
+	return front.R2().GetBag().AsImage(noxrender.ImageHandle(handle))
 }
 func newSummonWindow(parent *gui.Window, flags gui.StatusFlags, x, y, w, h int32) *gui.Window {
 	return GetClient().Cli().GUI.NewWindowRaw(parent, flags, int(x), int(y), int(w), int(h), nil)

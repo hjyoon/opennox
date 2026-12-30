@@ -116,7 +116,7 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 			setAllyCurrentHP_495150(uint32(rawObjectCode), reportedHP)
 		}
 	case netmsg.MSG_REPORT_PLAYER_HEALTH:
-		guiBarStateNative(2, int32(int16(rawObjectCode)), 0)
+		setClientCurrentHealth_470CB0(int32(int16(rawObjectCode)))
 	case netmsg.MSG_REPORT_ITEM_HEALTH:
 		setInventoryItemHealth_4675E0(objectCode, word(3), word(5))
 	case netmsg.MSG_REPORT_MANA:

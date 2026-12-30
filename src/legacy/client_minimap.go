@@ -180,6 +180,10 @@ func drawMinimapDot_473570(x, y, radiusBonus int32) {
 	render.DrawPointPacked(image.Pt(int(x), int(y)), int(minimapDotSize()+radiusBonus), render.Data().Color2Packed())
 }
 
+func drawMinimapLocalPlayerDot_4735C0(x, y int32) {
+	drawMinimapDot_473570(x, y, 2)
+}
+
 func drawMinimapAndMessageLines_4738E0() int32 {
 	if QuestStartOverlayActive_750424() == 1 {
 		return 1
@@ -419,7 +423,7 @@ func (m clientMinimapView) drawTrackedObjects_472C4A() {
 			drawMinimapDot_473570(at[0], at[1], 0)
 		case !noxflags.HasGame(noxflags.GameModeCTF):
 			if item == localPlayerDrawable_852980() { // 00472EC1.
-				drawMinimapDot_473570(at[0], at[1], 2)
+				drawMinimapLocalPlayerDot_4735C0(at[0], at[1])
 			} else {
 				drawMinimapDot_473570(at[0], at[1], 0)
 			}

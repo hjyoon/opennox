@@ -87,8 +87,12 @@ func handleInventoryPanelControl_466220(event int, control *gui.Window, value ui
 	return 0
 }
 
+func journalContentHeight_469FA0() int32 {
+	return memmap.Int32(0x5D4594, journalContentHeightOffset_6D8524)
+}
+
 func inventoryJournalScrollLimit() int32 {
-	return max(0, memmap.Int32(0x5D4594, journalContentHeightOffset_6D8524)-clientJournalHeight)
+	return max(0, journalContentHeight_469FA0()-clientJournalHeight)
 }
 
 func refreshInventoryJournalScroll() {

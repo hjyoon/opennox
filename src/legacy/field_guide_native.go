@@ -73,10 +73,7 @@ func nox_xxx_bookGetCreatureImg_427400(id C.int) *nox_video_bag_image_t {
 
 //export sub_427430
 func sub_427430(id C.int) *nox_video_bag_image_t {
-	if id > 0 && int(id) < len(fieldGuides) {
-		return (*nox_video_bag_image_t)(fieldGuides[id].cageImage)
-	}
-	return nil
+	return (*nox_video_bag_image_t)(fieldGuideCageImage_427430(int(id)))
 }
 
 //export nox_xxx_guideGetUnitSize_427460

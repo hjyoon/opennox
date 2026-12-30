@@ -156,7 +156,7 @@ func drawInventoryTrayCell(render Render2, cell *inventoryCell, x, y int32) {
 		drawInventoryImage(render, inventoryImageEquipRing, x, y)
 	case cell.alternate != 0 || (inventoryAlternateHands.shield != 0 && slices.Contains(cell.codes[:cell.count], inventoryAlternateHands.shield)):
 		drawInventoryImage(render, inventoryImageQuickItemRing, x, y)
-	case cell.codes[0] == clientItemStorageNative.equippedItemCode:
+	case cell.codes[0] == lastInventoryQuiverCode_4678C0():
 		if alt := savedAlternateWeaponCell(); alt != nil && alt.drawable != nil &&
 			alt.drawable.ObjClass&0x1000000 != 0 && alt.drawable.ObjSubClass&0xc != 0 {
 			drawInventoryImage(render, inventoryImageQuickItemRing, x, y)

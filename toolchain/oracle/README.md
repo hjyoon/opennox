@@ -8059,3 +8059,11 @@ macOS 헤드리스 Fortress에서 거미·트롤·어친의 Fear 도주와 재�
 메인 메뉴와 인게임의 키 목록, 키·마우스 캡처, 입력 초기화와 창 조작에 원본 주소 17곳을 연결했다. 메인 메뉴와 인게임은 별도의 등록 콜백을 쓰면서 공통 바인딩 구현을 호출한다. macOS 헤드리스에서 옵션 메인 메뉴 293건과 인게임 309건이 수정 전후에 모두 통과했다. 이동 키 캡처, Esc 취소와 목록 세 열의 스크롤 동기화 관측도 일치했다. [입력 콜백](../../src/legacy/input_binding_runtime.go) · [옵션 검증](../../scripts/e2e/main-menu-options-audit.yaml)
 
 원본 x86의 창 크기 변경 여덟 건, 창 ID 범위 여덟 건과 입력 초기화를 확인했다. C 호환 창 크기 변경의 DWORD 계산은 원본과 맞췄고, 입력 초기화의 전역 기본값은 별도로 기록했다. [창 크기 변경 회귀](../../src/legacy/gui_widget_callbacks_abi_test.go) · [원본 차이 Q532·Q533](../../docs/original-differences.md#L1913)
+
+## 주문책·단축바와 HUD 상태 진입점
+
+주문책과 단축바의 콜백, 인벤토리 장비 코드, 소환 우리 이미지, HUD와 미니맵 그리기, 상점·거래와 서버 설정 창 상태에 원본 주소 21곳을 연결했다. 선택한 보조 아이템과 체력 값은 C 호환 경로에서도 같은 Go 레코드를 읽는다. [인벤토리 상태](../../src/legacy/inventory_save_runtime.go) · [C 호환 상태](../../src/legacy/global_state_native.go)
+
+로컬 `GAME.EXE`에서 주문책 플래그, 슬롯 교환, 소환 우리 ID, HUD 기포 좌표와 미니맵 점 크기 24건을 실행했다. 슬롯이 겹치는 경우의 쓰기 순서와 툴팁에 전달되는 결과를 Go 회귀 시험으로 고정했다. [단축바 회귀](../../src/legacy/gui_quickbar_controls_test.go) · [원본 차이 Q534–Q536](../../docs/original-differences.md#L1915)
+
+Fortress에서 주문 단축키를 끌어 옮기고 지웠을 때 수정 전후 화면 4장과 슬롯 관측 12건이 일치했다. 함정 설정의 실제 마우스 드롭, 행 전환, 열기·닫기와 F11로 HUD를 숨기고 복원하는 시험을 통과했다. [슬롯 이동 시험](../../scripts/e2e/host-game-quickbar-drag-out-v2.yaml) · [함정 아이콘 시험](../../scripts/e2e/host-game-trap-quickbar-icons.yaml)

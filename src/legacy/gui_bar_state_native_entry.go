@@ -17,7 +17,7 @@ func nox_xxx_cliSetTotalHealth_470C80(current, maximum C.int) C.int {
 
 //export sub_470CB0
 func sub_470CB0(current C.int) C.int {
-	return C.int(guiBarStateNative(2, int32(current), 0))
+	return C.int(setClientCurrentHealth_470CB0(int32(current)))
 }
 
 //export nox_xxx_cliSetManaAndMax_470CE0

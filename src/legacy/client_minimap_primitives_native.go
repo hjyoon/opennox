@@ -57,7 +57,7 @@ func nox_client_drawRectLines_473510(x, y, width, height C.int) C.int {
 func nox_xxx_minimapDrawPoint_473570(x, y C.int) { drawMinimapDot_473570(int32(x), int32(y), 0) }
 
 //export sub_4735C0
-func sub_4735C0(x, y C.int) { drawMinimapDot_473570(int32(x), int32(y), 2) }
+func sub_4735C0(x, y C.int) { drawMinimapLocalPlayerDot_4735C0(int32(x), int32(y)) }
 
 //export nox_xxx_drawMinimapAndLines_4738E0
 func nox_xxx_drawMinimapAndLines_4738E0() C.int { return C.int(drawMinimapAndMessageLines_4738E0()) }

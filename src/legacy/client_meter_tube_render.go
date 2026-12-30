@@ -28,12 +28,11 @@ func drawMeterRect(x, y, width, height int32) {
 	r.DrawRectFilledOpaquePacked(int(x), int(y), int(width), int(height), r.Data().Color2Packed())
 }
 
-func drawMeterBubblePixel(x, y int32) {
+func drawMeterBubblePixel_4720C0(x, y int32) {
 	r := GetClient().R2()
-	color := r.Data().Color2()
-	r.DrawPixel(image.Pt(int(x+1), int(y)), color)
+	r.DrawPixel(image.Pt(int(x+1), int(y)), r.Data().Color2())
 	r.DrawRectFilledOpaquePacked(int(x), int(y+1), 3, 1, r.Data().Color2Packed())
-	r.DrawPixel(image.Pt(int(x+1), int(y+2)), color)
+	r.DrawPixel(image.Pt(int(x+1), int(y+2)), r.Data().Color2())
 }
 
 func updateClientStamina_472080() int32 {
@@ -192,7 +191,7 @@ func clientMeterDrawBubbles(index int, left, top, level int32, color uint32) {
 		if b.size <= 2 {
 			drawMeterRect(x, top+y, b.size, b.size)
 		} else {
-			drawMeterBubblePixel(x, top+y)
+			drawMeterBubblePixel_4720C0(x, top+y)
 		}
 		b.y -= b.speed
 	}

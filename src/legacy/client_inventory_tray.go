@@ -107,7 +107,7 @@ func clientInventoryDrawStatusIcons(render Render2, x, y int32) {
 		render.DrawString(render.GetFonts().AsFont(inventorySmallFont_6D8068), text, image.Pt(int(x+20), int(y+9)))
 		*memmap.PtrT[[4]int32](0x5D4594, inventoryExtraLivesBoundsOffset_6D4A68) = [4]int32{x - 30, y - 20, x + 30, y + 20}
 	}
-	if serverKeySharingMode_716624 != 0 {
+	if serverKeySharingMode_4BFD30() != 0 {
 		x, y = x+66, y+5
 		drawInventoryImage(render, inventoryImageSharedKeyMode, x-64, y-58)
 		*memmap.PtrT[[4]int32](0x5D4594, inventorySharedKeyBoundsOffset_6D4A78) = [4]int32{x - 30, y - 20, x + 30, y + 20}

@@ -87,13 +87,13 @@ func applyPlayerMapArrival_4DD1C4(world *server.Server, player *server.Player, r
 // GAME.EXE PE32 0x0DD2A3 chooses the connection dialog, help, or server
 // options in that order for the host in the Chat map.
 func showReadyChatHostSetup_4DD2A3() {
-	if gameSetupWindows.connectionDialog_7131E8 != nil || gameSetupWindows.help != nil {
+	if hasConnectionTypeDialog_49CB40() || hasServerHelpWindow_49C810() {
 		return
 	}
 	if ServerConnectionType_5D53A0() == 0 && usesInternetServerControls() {
 		openGameConnectionType_49C820()
 	}
-	if gameSetupWindows.connectionDialog_7131E8 != nil {
+	if hasConnectionTypeDialog_49CB40() {
 		return
 	}
 	if Get_nox_server_sanctuaryHelp_54276() == 1 {

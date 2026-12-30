@@ -152,8 +152,8 @@ func displayQuestRank_46FFD0() byte {
 		health := int32(uint8(player.TeamHealthReportWord))
 		if row.NetCode == uint32(ClientPlayerNetCode()) {
 			health = 0
-			if total := int32(clientTubeMeters[0].maximum); total > 0 {
-				health = server.X87TruncateSignedDWORD419A70(float32(float64(int32(clientTubeMeters[0].current)) / float64(total) * 100))
+			if total := clientMaximumHealth_470CD0(); total > 0 {
+				health = server.X87TruncateSignedDWORD419A70(float32(float64(clientCurrentHealth_470CC0()) / float64(total) * 100))
 			}
 		}
 		healthColor := byte(4)

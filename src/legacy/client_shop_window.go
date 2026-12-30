@@ -192,11 +192,11 @@ func handleShopStockPointer_478650(event int, packed uintptr) int {
 	switch event {
 	case 5:
 		point := tradePackedPoint(packed)
-		if clientUIWords.shopMode_6E0918 == ShopModeStock && pointInShopStockGrid_479880(&point) {
+		if shopStockModeActive_479870() && pointInShopStockGrid_479880(&point) {
 			openShopBuyAmountDialog_478730(point)
 		}
 	case 19, 20:
-		if clientUIWords.shopMode_6E0918 == ShopModeStock {
+		if shopStockModeActive_479870() {
 			button := legacyWindowChildByID(shopWindow, 3808+int32(event)-19)
 			ownedServerWindowText(shopWindow, 16391, button.C(), 0)
 		}

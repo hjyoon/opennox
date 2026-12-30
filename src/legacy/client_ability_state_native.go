@@ -34,7 +34,7 @@ func sub_461160(id C.int) C.int {
 }
 
 //export sub_4611B0
-func sub_4611B0() C.int { return C.int(cancelQuickbarAbilityTarget()) }
+func sub_4611B0() C.int { return C.int(sendPendingQuickbarAbility_4611B0()) }
 
 //export nox_xxx_netAbilityRewardCli_4611E0
 func nox_xxx_netAbilityRewardCli_4611E0(id, value C.int, source *C.char) {

@@ -130,7 +130,7 @@ func addTradeOffer_4C1790(packet []byte) *tradeOfferSlot {
 // gold needed in a vendor trade. GAME.EXE PE32 file offset 0x0C1B50.
 func updateTradeGoldLabels_4C1B50(packet []byte) int32 {
 	if tradeActive_716D98 == 0 || len(packet) < server.TradeP2PBalancePacketSize50FA00 {
-		return int32(tradeActive_716D98)
+		return int32(clientTradeState_4C12C0())
 	}
 	localGold := int32(binary.LittleEndian.Uint32(packet[2:6]))
 	goldNeeded := int32(binary.LittleEndian.Uint32(packet[6:10]))
@@ -155,7 +155,7 @@ func updateTradeAcceptance_4C1BC0(packet []byte) int32 {
 		tradeLocalAccepted_716D84 = uint32(flags & 1)
 		tradeRemoteAccepted_716D88 = uint32((flags >> 1) & 1)
 	}
-	return int32(tradeActive_716D98)
+	return int32(clientTradeState_4C12C0())
 }
 
 func resetTradeOfferSlots() {

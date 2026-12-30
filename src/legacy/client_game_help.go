@@ -141,3 +141,5 @@ func closeClientGameHelp_49C7A0() int32 {
 	}
 	return 0
 }
+
+func hasServerHelpWindow_49C810() bool { return gameSetupWindows.help != nil }

@@ -125,7 +125,7 @@ func inventoryStatusTooltip_4667E0(packed uint32) int32 {
 		switch {
 		case inventoryPointInRect(&point, 0x5D4594, inventoryExtraLivesBoundsOffset_6D4A68):
 			text = inventoryHoverLabel_40F1D0("thing.db:AnkhGUI")
-		case inventoryPointInRect(&point, 0x5D4594, inventorySharedKeyBoundsOffset_6D4A78) && serverKeySharingMode_716624 == 1:
+		case inventoryPointInRect(&point, 0x5D4594, inventorySharedKeyBoundsOffset_6D4A78) && serverKeySharingMode_4BFD30() == 1:
 			text = inventoryHoverLabel_40F1D0("GeneralPrint:TooltipKeyIcon")
 		}
 	}

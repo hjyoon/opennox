@@ -154,9 +154,9 @@ func drawInventoryStats_463880(left, top int) {
 	bar(Get_nox_color_violet_2598268(), 90)
 	bar(Get_nox_color_red_2589776(), barWidth(int32(info.MaxHealth()), maximum.Health))
 	// 00463A8A and 00463B57 call the current-health getter separately.
-	bar(*healthFillColor, barWidth(int32(clientTubeMeters[0].current), maximum.Health))
+	bar(*healthFillColor, barWidth(clientCurrentHealth_470CC0(), maximum.Health))
 	limitText(int(int32(info.MaxHealth())), clientInventoryStatInt(float64(maximum.Health)))
-	currentText(int(int32(clientTubeMeters[0].current)))
+	currentText(int(clientCurrentHealth_470CC0()))
 	y += lineHeight + 1
 
 	if localPlayer.PlayerClass() != player.Warrior { // 00463B8F reads the class after the health row.

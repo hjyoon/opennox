@@ -72,3 +72,48 @@ func TestQuickbarDropBounds45E212IncludeEdges(t *testing.T) {
 		t.Fatal("quickbar drop bounds did not use inclusive signed edges")
 	}
 }
+
+func TestQuickbarSwap45F390ReadsSecondWordAfterDestinationSpell(t *testing.T) {
+	oldMain, oldWindows, oldHooks := mainQuickbarData_5A7968(), quickbarWindowStorage[0], game2QuickbarTestHooks
+	var main [64]uint32
+	base, button := unsafe.Pointer(&main[0]), new(gui.Window)
+	worldOwnerStorage.quickbarData_5A7968 = base
+	quickbarWindowStorage[0] = quickbarWindowSet{data: base, buttons: [5]*gui.Window{button}}
+	t.Cleanup(func() {
+		worldOwnerStorage.quickbarData_5A7968 = oldMain
+		quickbarWindowStorage[0], game2QuickbarTestHooks = oldWindows, oldHooks
+	})
+	var tooltips []uint32
+	game2QuickbarTestHooks = &game2QuickbarHooks{Tooltip: func(owner unsafe.Pointer, spell uint32) {
+		if owner != button.C() {
+			t.Fatalf("tooltip owner = %p, want %p", owner, button)
+		}
+		tooltips = append(tooltips, spell)
+	}}
+	words := [3]uint32{0x27, 0xAA223344, 0xBB556677}
+	swapQuickbarSlotsAcrossRows_45F390(unsafe.Pointer(&words[0]), unsafe.Pointer(&words[1]), 0, 0)
+	if want := [3]uint32{0xAA223344, 0xBB556677, 0x27}; words != want {
+		t.Fatalf("overlapping slot words = %#x, want %#x", words, want)
+	}
+	if len(tooltips) != 1 || tooltips[0] != words[1] {
+		t.Fatalf("tooltip calls = %#x, want [%#x]", tooltips, words[1])
+	}
+}
+
+func TestSpellbook45CFC0UsesHiddenBitOfDestroyedWindow(t *testing.T) {
+	oldList := bookWindowStorage.list
+	t.Cleanup(func() { bookWindowStorage.list = oldList })
+	bookWindowStorage.list = nil
+	if spellbookVisible_45CFC0() {
+		t.Fatal("the nil list appeared visible")
+	}
+	list := &gui.Window{Flags: gui.StatusHidden | gui.StatusDestroyed}
+	bookWindowStorage.list = list
+	if spellbookVisible_45CFC0() {
+		t.Fatal("the destroyed list lost its hidden flag")
+	}
+	list.Flags &^= gui.StatusHidden
+	if !spellbookVisible_45CFC0() {
+		t.Fatal("the destroyed flag was treated as the hidden flag")
+	}
+}

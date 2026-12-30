@@ -46,7 +46,7 @@ func sub_461970(netCode, thingType C.int) *C.nox_inventory_cell_t {
 
 //export sub_4619F0
 func sub_4619F0() *C.char {
-	clearInventoryAlternateMarkers()
+	clearInventoryAlternateMarkers_4619F0()
 	lastRow := inventoryGridCell(inventoryRows-1, 0)
 	offset := uintptr(inventoryRows*inventoryColumns) * C.sizeof_nox_inventory_cell_t
 	return (*C.char)(unsafe.Add(unsafe.Pointer(&lastRow.field_140), offset))

@@ -164,8 +164,10 @@ func handleTradeButton_4C0C90(event int, control *gui.Window) int {
 	return 0
 }
 
+func clientTradeState_4C12C0() uint32 { return tradeActive_716D98 }
+
 func showClientTrade_4C12D0() int32 {
-	if tradeActive_716D98 == 0 {
+	if clientTradeState_4C12C0() == 0 {
 		return 0
 	}
 	return int32(tradeWindow_716D80.ShowModal())
@@ -218,7 +220,7 @@ func resetClientTradeContents_4C1410() int32 {
 }
 
 func finishClientTrade_4C1590() int32 {
-	if tradeActive_716D98 == 0 {
+	if clientTradeState_4C12C0() == 0 {
 		return 0
 	}
 	resetClientTradeContents_4C1410()

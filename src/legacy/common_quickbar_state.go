@@ -137,8 +137,12 @@ func quickbarSelectedRow(base unsafe.Pointer) unsafe.Pointer {
 	return unsafe.Add(base, 40*uintptr(row))
 }
 
+func selectedTrapQuickbarRow_4604E0() uint8 {
+	return memmap.Uint8(0x5D4594, trapQuickbarSelectedRowOffset_6D43E0)
+}
+
 func quickbarTrapSelectedRow() *[5]quickbarSpellSlot {
-	row := *memmap.PtrUint8(0x5D4594, trapQuickbarSelectedRowOffset_6D43E0)
+	row := selectedTrapQuickbarRow_4604E0()
 	if row >= 3 {
 		return nil
 	}

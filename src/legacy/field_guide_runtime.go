@@ -24,6 +24,13 @@ type fieldGuideEntry struct {
 
 var fieldGuides [server.FieldGuideCount]fieldGuideEntry
 
+func fieldGuideCageImage_427430(id int) unsafe.Pointer {
+	if id <= 0 || id >= len(fieldGuides) {
+		return nil
+	}
+	return fieldGuides[id].cageImage
+}
+
 const fieldGuideSource = "C:\\NoxPost\\src\\common\\Magic\\ComGuide.c"
 
 func (entry *fieldGuideEntry) setText(creature string, translate func(strman.ID, string) string) {

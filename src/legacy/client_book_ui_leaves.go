@@ -1,9 +1,14 @@
 package legacy
 
 import (
+	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
+
+func spellbookVisible_45CFC0() bool {
+	return windowFlags46ADA0(bookWindowStorage.list)&int32(gui.StatusHidden) == 0
+}
 
 func SetBookListVisible_45D500(show int) { updateBookVisibility_45D500(int32(show) != 0) }
 

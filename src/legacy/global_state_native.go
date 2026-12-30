@@ -1,24 +1,17 @@
 package legacy
 
-/*
-#include "defs.h"
-*/
-import "C"
-
-import (
-	"unsafe"
-)
+import "unsafe"
 
 func globalStateNativeSlot(index int) unsafe.Pointer {
 	switch uint32(index) {
 	case 0, 1:
 		return unsafe.Pointer(&worldOwnerStorage.localClientPlayerWord_853BB0)
 	case 2:
-		return unsafe.Pointer(&clientItemStorage.secondary_selected)
+		return unsafe.Pointer(&clientItemStorageNative.secondarySelected)
 	case 3:
-		return unsafe.Pointer(&quickbarControls.left)
+		return unsafe.Pointer(&quickbarControlStorage.left)
 	case 4:
-		return unsafe.Pointer(&clientItemStorage.equipped_item_code)
+		return unsafe.Pointer(&clientItemStorageNative.equippedItemCode)
 	case 5:
 		return unsafe.Pointer(&serverKeySharingMode_716624)
 	case 6:
@@ -38,9 +31,9 @@ func globalStateNativeSlot(index int) unsafe.Pointer {
 	case 13, 14:
 		return unsafe.Pointer(&legacyAddressableWords.minimapZoom_5AB6F0)
 	case 15:
-		return unsafe.Pointer(&clientMeterRecords[0].field_1)
+		return unsafe.Pointer(&clientTubeMeters[0].current)
 	case 16:
-		return unsafe.Pointer(&clientMeterRecords[0].field_2)
+		return unsafe.Pointer(&clientTubeMeters[0].maximum)
 	default:
 		return nil
 	}
@@ -61,22 +54,25 @@ func globalStateNativeValue(index int) int32 {
 	case 1:
 		return localPlayerSaveLevel_467590()
 	case 2:
-		if cell := (*C.nox_inventory_cell_t)(globalStateNativePointer(2)); cell != nil {
-			return int32(cell.field_4)
-		}
-		return 0
-	case 3, 8, 9:
-		if globalStateNativePointer(index) != nil {
-			return 1
-		}
-		return 0
+		return int32(alternateInventoryItemCode_4678B0())
+	case 3:
+		return int32(bool2int(globalStateNativePointer(3) != nil))
+	case 4:
+		return int32(lastInventoryQuiverCode_4678C0())
+	case 5:
+		return int32(serverKeySharingMode_4BFD30())
+	case 6:
+		return int32(clientTradeState_4C12C0())
 	case 7:
-		if *globalStateNativeWord(index) == 2 {
-			return 1
-		}
-		return 0
-	case 4, 5, 6, 15, 16:
-		return int32(*globalStateNativeWord(index))
+		return int32(bool2int(shopStockModeActive_479870()))
+	case 8:
+		return int32(bool2int(hasServerHelpWindow_49C810()))
+	case 9:
+		return int32(bool2int(hasConnectionTypeDialog_49CB40()))
+	case 15:
+		return clientCurrentHealth_470CC0()
+	case 16:
+		return clientMaximumHealth_470CD0()
 	}
 	panic("invalid global value entry")
 }

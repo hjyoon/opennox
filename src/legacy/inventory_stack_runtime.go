@@ -21,7 +21,7 @@ func reportInventorySecondary(drawable *client.Drawable) int32 {
 	return int32(Nox_xxx_netClientSend2_4E53C0(31, packet[:], nil, 1))
 }
 
-func clearInventoryAlternateMarkers() {
+func clearInventoryAlternateMarkers_4619F0() {
 	for row := range inventoryRows {
 		for column := range inventoryColumns {
 			if cell := saveInventoryCell(row, column); cell.count != 0 {
@@ -46,7 +46,7 @@ func setInventoryAlternateItem(cell *inventoryCell, index uint32) int32 {
 		cell = nil
 	}
 	storeAlternateInventoryCell_6D7BE4(cell)
-	clearInventoryAlternateMarkers()
+	clearInventoryAlternateMarkers_4619F0()
 	if cell == nil {
 		return reportInventorySecondary(nil)
 	}

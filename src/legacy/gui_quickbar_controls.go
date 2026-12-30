@@ -13,11 +13,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func quickbarBookVisible() bool {
-	win := bookWindowStorage.list
-	return win != nil && !win.GetFlags().IsHidden()
-}
-
 func setQuickbarIcons(win *gui.Window, base, lit string) {
 	draw := win.DrawData()
 	draw.BgImageHnd = Nox_xxx_gLoadImg(base).C()
@@ -176,7 +171,7 @@ func drawQuickbarArrow_45F6F0(win *gui.Window, _ *gui.WindowData) int {
 			draw.BgImageHnd = draw.HlImageHnd
 		}
 	}
-	quickbarIconStyle(quickbarControlStorage.bookButton, int32(bool2int(quickbarBookVisible())))
+	quickbarIconStyle(quickbarControlStorage.bookButton, int32(bool2int(spellbookVisible_45CFC0())))
 	return 1
 }
 
@@ -333,7 +328,7 @@ func quickbarTrapPrev() {
 
 func copyQuickbarBookTooltip_45F3F0() int32 {
 	key := "OpenSpellbookTT"
-	if quickbarBookVisible() {
+	if spellbookVisible_45CFC0() {
 		key = "CloseSpellbookTT"
 	}
 	SetCursorTooltipUTF16_4776B0(quickbarLocalizedText(key))

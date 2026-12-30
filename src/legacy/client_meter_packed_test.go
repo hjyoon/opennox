@@ -183,7 +183,7 @@ func TestMeterPackedColorsAgainstGAMEEXE(t *testing.T) {
 			}
 		case "bubble":
 			setMeterColor(tc.Palette[4])
-			drawMeterBubblePixel(int32(tc.Point[0]), int32(tc.Point[1]))
+			drawMeterBubblePixel_4720C0(int32(tc.Point[0]), int32(tc.Point[1]))
 		default:
 			t.Fatalf("unknown GAME.EXE meter %q", tc.Kind)
 		}

@@ -409,7 +409,7 @@ func handleBookPageIcon(win *gui.Window, event int, pos uint32) int32 {
 			if QuickbarSpellTargeting_460650() != 0 {
 				queueQuickbarCast(id, false)
 			} else if quickbarControlStorage.targetingAbility != 0 {
-				cancelQuickbarAbilityTarget()
+				sendPendingQuickbarAbility_4611B0()
 			} else {
 				quickbarDropSpell(id, 0, x, y, nil)
 			}

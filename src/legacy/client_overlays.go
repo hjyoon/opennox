@@ -40,7 +40,7 @@ var roundEndOverlayBackgroundNames_59BED0 = [...]string{
 // progressOverlayVisible_436550 checks the UI blockers and their trailing frame.
 func progressOverlayVisible_436550() bool {
 	overlayRequested := ServerOptionsOpen_459DA0() != 0 || EscapeMenuVisible_446360() != 0 ||
-		gameSetupWindows.connectionDialog_7131E8 != nil || gameSetupWindows.help != nil ||
+		hasConnectionTypeDialog_49CB40() || hasServerHelpWindow_49C810() ||
 		clientMOTDVisible_446950() ||
 		rankViewActive_4706A0() != 0 || Nox_gui_console_flagXxx_451410() != 0
 	// Each original branch reads the frame word once after checking its blockers.

@@ -119,7 +119,7 @@ func nox_xxx_bookClickCreature_45B200() C.int {
 
 //export sub_45CFC0
 func sub_45CFC0() C.int {
-	return C.int((^uint8(nox_xxx_wndGetFlags_46ADA0(bookUI.list_window)) >> 4) & 1)
+	return C.int(bool2int(spellbookVisible_45CFC0()))
 }
 
 //export sub_45D9B0

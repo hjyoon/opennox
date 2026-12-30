@@ -80,11 +80,19 @@ func storeAlternateInventoryCell_6D7BE4(cell *inventoryCell) {
 	storeForeignPointer(unsafe.Pointer(&clientItemStorageNative.secondarySelected), unsafe.Pointer(cell))
 }
 
-func playerInventorySelectedCodes41AC30() (secondary, quiver uint32) {
+func alternateInventoryItemCode_4678B0() uint32 {
 	if cell := savedAlternateWeaponCell(); cell != nil {
-		secondary = cell.codes[0]
+		return cell.codes[0]
 	}
-	return secondary, clientItemStorageNative.equippedItemCode
+	return 0
+}
+
+func lastInventoryQuiverCode_4678C0() uint32 {
+	return clientItemStorageNative.equippedItemCode
+}
+
+func playerInventorySelectedCodes41AC30() (secondary, quiver uint32) {
+	return alternateInventoryItemCode_4678B0(), lastInventoryQuiverCode_4678C0()
 }
 
 func clearInventoryAlternateCell() {

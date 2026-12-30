@@ -108,3 +108,5 @@ func applyServerConnectionType(connectionType int) {
 	SetServerConnectionType_5D53A0(connectionType)
 	setServerUpdateRate_40A6D0(defaultServerUpdateRate_40A710(int32(connectionType)))
 }
+
+func hasConnectionTypeDialog_49CB40() bool { return gameSetupWindows.connectionDialog_7131E8 != nil }

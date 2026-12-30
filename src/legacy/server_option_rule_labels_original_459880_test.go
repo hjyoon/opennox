@@ -66,8 +66,8 @@ func TestServerOptionRuleLabelsOriginal459880(t *testing.T) {
 	initial, record, edited := decodeMasks(fixture.InitialMasks), decodeMasks(fixture.RecordMasks), decodeMasks(fixture.EditedMasks)
 	readMasks := func() server.GameSettingsRecord {
 		return server.GameSettingsRecord{
-			AllowedSpellMask:  *serverSpellFilterMask_6D3984(),
-			AllowedWeaponMask: *serverWeaponFilterMask_6D3960(),
+			AllowedSpellMask:  *serverSpellAllowanceMask_453F90(),
+			AllowedWeaponMask: *serverWeaponAllowanceMask_453600(),
 			AllowedArmorMask:  *serverArmorFilterMask_6D3964(),
 		}
 	}

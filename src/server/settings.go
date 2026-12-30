@@ -20,7 +20,7 @@ type Settings3 = SpellAllowanceMask
 // Allows uses the original bit order of GAME.EXE 00454000.
 func (m *SpellAllowanceMask) Allows(id spell.ID) bool {
 	word := uint(id) / 32
-	return word < uint(len(m.Words)) && m.Words[word]&(uint32(1)<<(uint(id)&31)) != 0
+	return word < uint(len(m.Words)) && SpellAllowanceWordHas_454000(m.Words[word], uint32(id))
 }
 
 // SetAllowed returns the bit operand used by GAME.EXE 00453FA0.
@@ -29,12 +29,20 @@ func (m *SpellAllowanceMask) SetAllowed(id spell.ID, allowed bool) uint32 {
 	if word >= uint(len(m.Words)) {
 		return 0
 	}
-	bit := uint32(1) << (uint(id) & 31)
+	return SetSpellAllowanceWordBit_453FA0(&m.Words[word], uint32(id), allowed)
+}
+
+func SpellAllowanceWordHas_454000(word uint32, index uint32) bool {
+	return word&(uint32(1)<<(index&31)) != 0
+}
+
+func SetSpellAllowanceWordBit_453FA0(word *uint32, index uint32, allowed bool) uint32 {
+	bit := uint32(1) << (index & 31)
 	if allowed {
-		m.Words[word] |= bit
+		*word |= bit
 		return bit
 	}
-	m.Words[word] &^= bit
+	*word &^= bit
 	return ^bit
 }
 
@@ -76,11 +84,15 @@ func (m *WeaponAllowanceMask) SetAllowed(equipBit uint32, allowed bool) byte {
 	if operand == 0 {
 		return 0
 	}
+	return UpdateWeaponAllowanceByte_453620(&m[index], operand, allowed)
+}
+
+func UpdateWeaponAllowanceByte_453620(value *byte, operand byte, allowed bool) byte {
 	if allowed {
-		m[index] |= operand
+		*value |= operand
 		return operand
 	}
-	m[index] &^= operand
+	*value &^= operand
 	return ^operand
 }
 

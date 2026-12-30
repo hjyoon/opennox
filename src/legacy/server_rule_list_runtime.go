@@ -293,7 +293,7 @@ func editServerRuleListTitle(control uintptr, id uint) int {
 }
 
 func applyServerFilterSettings(settings *server.GameSettingsRecord) {
-	*serverSpellFilterMask_6D3984() = settings.AllowedSpellMask
-	*serverWeaponFilterMask_6D3960() = settings.AllowedWeaponMask
-	*serverArmorFilterMask_6D3964() = settings.AllowedArmorMask
+	storeServerSpellAllowanceMask_453F70(&settings.AllowedSpellMask)
+	*serverWeaponAllowanceMask_453600() = settings.AllowedWeaponMask
+	storeServerArmorAllowanceMask_4535F0(settings.AllowedArmorMask)
 }

@@ -52,7 +52,7 @@ func TestAdvancedServerTabsOriginal4BDD10(t *testing.T) {
 	savedWindows, savedRuleList := *serverWindows, ruleListWindows
 	savedSpellProc, savedSpellDraw := serverSpellFilterProcC, serverSpellFilterDrawC
 	savedFlags, savedRecord := noxflags.GetGame(), ActiveGameSettingsIndex_416580()
-	spellMask, weaponMask, armorMask := serverSpellFilterMask_6D3984(), serverWeaponFilterMask_6D3960(), serverArmorFilterMask_6D3964()
+	spellMask, weaponMask, armorMask := serverSpellAllowanceMask_453F90(), serverWeaponAllowanceMask_453600(), serverArmorFilterMask_6D3964()
 	savedSpell, savedWeapon, savedArmor := *spellMask, *weaponMask, *armorMask
 	t.Cleanup(func() {
 		GetClient, Nox_new_window_from_file, ClientPlaySoundSpecial = savedClient, savedLoader, savedSound

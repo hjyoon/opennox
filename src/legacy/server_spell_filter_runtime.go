@@ -37,7 +37,7 @@ func openServerSpellFilter_453850(parent *gui.Window) *gui.Window {
 	if serverSpellFilterDrawC != nil {
 		root.SetDrawC(serverSpellFilterDrawC)
 	} else {
-		root.SetDraw(drawServerTabBackground)
+		root.SetDraw(drawServerSpellFilter_453B80)
 	}
 	root.SetParent(parent)
 	root.DrawData().Window = parent
@@ -62,7 +62,7 @@ func openServerSpellFilter_453850(parent *gui.Window) *gui.Window {
 	down := serverOptionChild(serverWindows.spellFilter, 1114)
 	ownedServerWindowText(serverWindows.spellNames, gui.EventListSetScrollDownButton, down.C(), 0)
 	ownedServerWindowText(serverWindows.spellClasses, gui.EventListSetScrollDownButton, down.C(), 0)
-	gameSettingsSpellMask454040(serverSpellFilterMask_6D3984())
+	gameSettingsSpellMask454040(serverSpellAllowanceMask_453F90())
 	refreshServerSpellFilter_454120()
 	if !noxflags.HasGame(noxflags.GameHost) || noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
 		enableServerOptionRange(serverWindows.spellFilter, 1115, 1133, false)
@@ -109,8 +109,12 @@ func scrollServerSpellFilter_453EB2(control *gui.Window) {
 	refreshServerSpellFilter_454120()
 }
 
-func serverSpellFilterMask_6D3984() *server.SpellAllowanceMask {
+func serverSpellAllowanceMask_453F90() *server.SpellAllowanceMask {
 	return memmap.PtrT[server.SpellAllowanceMask](0x5D4594, serverSpellFilterMaskOffset_6D3984)
+}
+
+func storeServerSpellAllowanceMask_453F70(mask *server.SpellAllowanceMask) {
+	copy(serverSpellAllowanceMask_453F90().Words[:], mask.Words[:])
 }
 
 func serverSpellUnavailableInFlagBall(settings *server.GameSettingsRecord, id spell.ID) bool {
@@ -121,7 +125,7 @@ func serverSpellUnavailableInFlagBall(settings *server.GameSettingsRecord, id sp
 func setAllServerSpellFilters_453C50(names *gui.Window, enabled bool) {
 	data := (*gui.ScrollListBoxData)(names.WidgetData)
 	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
-	mask := serverSpellFilterMask_6D3984()
+	mask := serverSpellAllowanceMask_453F90()
 	// GAME.EXE 00453C6B reloads the row storage and 00453CC3 reads the signed capacity.
 	for row := 0; data != nil && row < int(int16(data.Capacity)); row++ {
 		items := data.AllocatedRows()
@@ -181,7 +185,7 @@ func setServerSpellFilter_453D39(names, control *gui.Window, row int) {
 		serverSpellFilterNotice(control, "plyrspel.c:Illegal")
 		return
 	}
-	serverSpellFilterMask_6D3984().SetAllowed(id, control.DrawData().StateFlags&4 == 0)
+	serverSpellAllowanceMask_453F90().SetAllowed(id, control.DrawData().StateFlags&4 == 0)
 	SetServerOptionsDirty_459D50(1)
 }
 

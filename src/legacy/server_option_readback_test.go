@@ -53,7 +53,7 @@ func TestServerOptionReadbackOriginal459AA0(t *testing.T) {
 	loadServerOptionModeTitles_457410()
 
 	savedRoot, savedName, savedChildren := serverWindows.options, serverOptionsNameEntry_6D3D84, serverOptionChildren
-	spellMask, weaponMask, armorMask := serverSpellFilterMask_6D3984(), serverWeaponFilterMask_6D3960(), serverArmorFilterMask_6D3964()
+	spellMask, weaponMask, armorMask := serverSpellAllowanceMask_453F90(), serverWeaponAllowanceMask_453600(), serverArmorFilterMask_6D3964()
 	savedSpell, savedWeapon, savedArmor := *spellMask, *weaponMask, *armorMask
 	t.Cleanup(func() {
 		serverWindows.options, serverOptionsNameEntry_6D3D84, serverOptionChildren = savedRoot, savedName, savedChildren

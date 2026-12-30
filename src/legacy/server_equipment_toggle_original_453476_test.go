@@ -51,7 +51,7 @@ func TestServerEquipmentToggleOriginal453476(t *testing.T) {
 
 	installEquipmentFilterTestTitles(t, titleWeapon415960, fixture.Weapons)
 	installEquipmentFilterTestTitles(t, titleArmor415960, fixture.Armor)
-	weapons, armor := serverWeaponFilterMask_6D3960(), serverArmorFilterMask_6D3964()
+	weapons, armor := serverWeaponAllowanceMask_453600(), serverArmorFilterMask_6D3964()
 	savedWeapons, savedArmor := *weapons, *armor
 	savedKind, savedDirty := legacyWords.serverEquipmentFilterArmorSelected_6D3968, ServerOptionsDirty_459D60()
 	savedWindows, savedSound := *serverWindows, ClientPlaySoundSpecial

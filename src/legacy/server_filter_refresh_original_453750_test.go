@@ -77,7 +77,7 @@ func TestServerFilterRefreshOriginal453750(t *testing.T) {
 		t.Fatal("fixture spell titles are unavailable")
 	}
 	probe := GetServer()
-	weapon, armor, spells := serverWeaponFilterMask_6D3960(), serverArmorFilterMask_6D3964(), serverSpellFilterMask_6D3984()
+	weapon, armor, spells := serverWeaponAllowanceMask_453600(), serverArmorFilterMask_6D3964(), serverSpellAllowanceMask_453F90()
 	counts := memmap.PtrT[[2]uint32](0x5D4594, serverEquipmentFilterRowCountsOffset_6D3974)
 	originalWeapon, originalArmor, originalSpells, originalCounts := *weapon, *armor, *spells, *counts
 	originalKind, originalWindows := legacyWords.serverEquipmentFilterArmorSelected_6D3968, *serverWindows

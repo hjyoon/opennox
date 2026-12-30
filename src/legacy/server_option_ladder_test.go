@@ -34,7 +34,7 @@ func TestWestwoodServerOptionLadderLabel(t *testing.T) {
 
 	settings := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
 	savedSettings := *settings
-	spells, weapons, armor := serverSpellFilterMask_6D3984(), serverWeaponFilterMask_6D3960(), serverArmorFilterMask_6D3964()
+	spells, weapons, armor := serverSpellAllowanceMask_453F90(), serverWeaponAllowanceMask_453600(), serverArmorFilterMask_6D3964()
 	savedSpells, savedWeapons, savedArmor := *spells, *weapons, *armor
 	mapMode := memmap.PtrUint32(0x5D4594, serverOptionMapModeOffset_6D3DAC)
 	savedMapMode := *mapMode

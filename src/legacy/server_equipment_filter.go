@@ -8,7 +8,6 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/server"
 )
 
 const serverObjectFilterStrings = `C:\NoxPost\src\client\Gui\ServOpts\objlst.c`
@@ -36,7 +35,7 @@ func openServerObjectFilters_4530C0(parent *gui.Window, classMask int32) *gui.Wi
 	if serverObjectFilterDrawC != nil {
 		root.SetDrawC(serverObjectFilterDrawC)
 	} else {
-		root.SetDraw(drawServerTabBackground)
+		root.SetDraw(drawServerEquipmentFilter_453350)
 	}
 	root.SetParent(parent)
 	root.DrawData().Window = parent
@@ -159,9 +158,9 @@ func handleServerObjectFilter_4533D0(event int, control *gui.Window) {
 			mask = 0xffffffff
 		}
 		if legacyWords.serverEquipmentFilterArmorSelected_6D3968 != 0 {
-			*serverArmorFilterMask_6D3964() = mask
+			storeServerArmorAllowanceMask_4535F0(mask)
 		} else {
-			*serverWeaponFilterMask_6D3960() = server.WeaponAllowanceMaskFromWord(mask)
+			storeServerWeaponAllowanceMask_4535E0(mask)
 		}
 		refreshServerObjectFilter_453750()
 		SetServerOptionsDirty_459D50(1)
@@ -192,13 +191,9 @@ func toggleServerObjectFilter_453476(list, control *gui.Window, row int) {
 	// GAME.EXE 004534C2 reads the equipment kind again after the title lookup.
 	if legacyWords.serverEquipmentFilterArmorSelected_6D3968 != 0 {
 		mask := serverArmorFilterMask_6D3964()
-		if enabled {
-			*mask |= flag
-		} else {
-			*mask &^= flag
-		}
+		*mask = updateArmorAllowanceBits_453640(*mask, flag, enabled)
 	} else {
-		serverWeaponFilterMask_6D3960().SetAllowed(flag, enabled)
+		serverWeaponAllowanceMask_453600().SetAllowed(flag, enabled)
 	}
 	SetServerOptionsDirty_459D50(1)
 }

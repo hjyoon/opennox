@@ -69,7 +69,7 @@ func TestServerSpellRowsOriginal453850(t *testing.T) {
 	savedWindows, savedClient, savedLoader := *serverWindows, GetClient, Nox_new_window_from_file
 	savedSpellTitle, savedProc, savedDraw := Nox_xxx_spellTitle_424930, serverSpellFilterProcC, serverSpellFilterDrawC
 	savedFlags := noxflags.GetGame()
-	mask := serverSpellFilterMask_6D3984()
+	mask := serverSpellAllowanceMask_453F90()
 	savedMask := *mask
 	t.Cleanup(func() {
 		*serverWindows, GetClient, Nox_new_window_from_file = savedWindows, savedClient, savedLoader

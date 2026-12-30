@@ -57,8 +57,8 @@ func TestClientSettingsStateAgainstGAMEEXE(t *testing.T) {
 	snapshot := world.ClientSettings.PreviousRules_6F97D8[:]
 	oldTimer, oldFlags := matchTimerEnabledNative_40A220(), noxflags.GetGame()
 	oldOptionsWindow, oldRosterWindow := serverWindows.options, serverWindows.players
-	oldSpell := *serverSpellFilterMask_6D3984()
-	oldWeapon := *serverWeaponFilterMask_6D3960()
+	oldSpell := *serverSpellAllowanceMask_453F90()
+	oldWeapon := *serverWeaponAllowanceMask_453600()
 	oldArmor := *serverArmorFilterMask_6D3964()
 	oldGameServer, oldConnected := GetServer, Nox_client_isConnected
 	t.Cleanup(func() {
@@ -66,8 +66,8 @@ func TestClientSettingsStateAgainstGAMEEXE(t *testing.T) {
 		setMatchTimerEnabledNative_40A1F0(oldTimer)
 		noxflags.SetGame(oldFlags)
 		serverWindows.options, serverWindows.players = oldOptionsWindow, oldRosterWindow
-		*serverSpellFilterMask_6D3984() = oldSpell
-		*serverWeaponFilterMask_6D3960() = oldWeapon
+		*serverSpellAllowanceMask_453F90() = oldSpell
+		*serverWeaponAllowanceMask_453600() = oldWeapon
 		*serverArmorFilterMask_6D3964() = oldArmor
 		GetServer, Nox_client_isConnected = oldGameServer, oldConnected
 	})

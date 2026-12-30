@@ -74,7 +74,7 @@ func TestServerOptionMapListOriginal458230(t *testing.T) {
 	Nox_mapToGameFlags = func(flags int) noxflags.GameFlag { return gameModes[uint32(flags)] }
 
 	mapMode := memmap.PtrUint32(0x5D4594, serverOptionMapModeOffset_6D3DAC)
-	spells, weapons, armor := serverSpellFilterMask_6D3984(), serverWeaponFilterMask_6D3960(), serverArmorFilterMask_6D3964()
+	spells, weapons, armor := serverSpellAllowanceMask_453F90(), serverWeaponAllowanceMask_453600(), serverArmorFilterMask_6D3964()
 	oldMode, oldSpells, oldWeapons, oldArmor := *mapMode, *spells, *weapons, *armor
 	oldInternet, oldFlags := InternetGameFlag_85B7B0(), noxflags.GetGame()
 	oldRoot, oldChildren, oldName := serverWindows.options, serverOptionChildren, serverOptionsNameEntry_6D3D84

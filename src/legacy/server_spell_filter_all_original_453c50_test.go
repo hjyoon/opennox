@@ -16,11 +16,24 @@ import (
 
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestServerSpellAllowanceCopy453F70RetainsOverlappingSource(t *testing.T) {
+	words := memmap.PtrT[[6]uint32](0x5D4594, serverSpellFilterMaskOffset_6D3984-4)
+	previous := *words
+	t.Cleanup(func() { *words = previous })
+	*words = [6]uint32{1, 3, 5, 7, 9, 11}
+	source := (*server.SpellAllowanceMask)(unsafe.Pointer(words))
+	storeServerSpellAllowanceMask_453F70(source)
+	if got := serverSpellAllowanceMask_453F90().Words; got != ([5]uint32{1, 3, 5, 7, 9}) {
+		t.Fatalf("stored mask = %v", got)
+	}
+}
 
 func TestServerSpellFilterAllOriginal453C50(t *testing.T) {
 	// The executable ran both button actions and resolved each title before
@@ -82,7 +95,7 @@ func TestServerSpellFilterAllOriginal453C50(t *testing.T) {
 	oldFlags, oldInternet, oldDirty := noxflags.GetGame(), InternetGameFlag_85B7B0(), ServerOptionsDirty_459D60()
 	oldRuleMode, oldIndex := legacyWords.mapRuleSectionMode_83C808, ActiveGameSettingsIndex_416580()
 	live := (*server.GameSettingsRecord)(selectGameSettingsRecord_4165D0(server.GameSettingsLiveRecordIndex))
-	mask := serverSpellFilterMask_6D3984()
+	mask := serverSpellAllowanceMask_453F90()
 	oldGameFlags, oldMask := live.GameFlags, *mask
 	t.Cleanup(func() {
 		*serverWindows, ClientPlaySoundSpecial = oldWindows, oldSound

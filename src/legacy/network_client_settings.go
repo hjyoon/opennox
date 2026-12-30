@@ -164,7 +164,7 @@ func receiveGameSettingsDetails_48F468(world *server.Server, data []byte) {
 	}
 	copy(settings[server.SettingsSpellMaskOffset:server.SettingsWeaponMaskOffset], wireSpells)
 	if world != nil {
-		world.Spells.ApplyAllowanceMask(&mask)
+		world.Spells.ApplyAllowanceMask_4540E0(&mask)
 	}
 	copy(settings[server.SettingsWeaponMaskOffset:server.SettingsModeFlagsOffset],
 		data[server.GameSettingsDetailsWeaponMaskOffset:server.GameSettingsDetailsRemainingMillisOffset])

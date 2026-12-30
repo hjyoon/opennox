@@ -101,8 +101,8 @@ func handleAdvancedServerOptionsEvent_4BDDB0(event int, control *gui.Window) int
 	switch {
 	case id == 10148:
 		if settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0()); settings != nil {
-			settings.AllowedSpellMask = *serverSpellFilterMask_6D3984()
-			settings.AllowedWeaponMask = *serverWeaponFilterMask_6D3960()
+			settings.AllowedSpellMask = *serverSpellAllowanceMask_453F90()
+			settings.AllowedWeaponMask = *serverWeaponAllowanceMask_453600()
 			settings.AllowedArmorMask = *serverArmorFilterMask_6D3964()
 		}
 		closeAdvancedServerOptions_4BDF30()

@@ -61,9 +61,9 @@ func readServerGUISettings_459AA0(settings *server.GameSettingsRecord) int32 {
 	count := copy(nameBytes, narrow[:alloc.StrLenS(narrow)])
 	clear(nameBytes[count:])
 	settings.GameFlags = readServerOptionMode_459C10()
-	settings.AllowedSpellMask = *serverSpellFilterMask_6D3984()
-	settings.AllowedWeaponMask = *serverWeaponFilterMask_6D3960()
-	settings.AllowedArmorMask = *serverArmorFilterMask_6D3964()
+	settings.AllowedSpellMask = *serverSpellAllowanceMask_453F90()
+	settings.AllowedWeaponMask = *serverWeaponAllowanceMask_453600()
+	settings.AllowedArmorMask = serverArmorAllowanceMask_453610()
 	text := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionChildren.scoreLimitEntry_6D3D88, gui.EventEntryGetData, 0, 0)))
 	if *text != 0 {
 		settings.ScoreLimit = uint16(readServerOptionDecimal_56782E(text))

@@ -238,7 +238,7 @@ func setupServerOptionWindowTest(t *testing.T, fixture serverOptionWindowBinding
 	oldRules, oldGame := legacyWords.serverOptionRulesNeedInit_5A6A78, noxflags.GetGame()
 	firstImage := memmap.PtrPtr(0x5D4594, serverOptionsTabImage1Offset_6D3CE4)
 	oldFirst, oldSecond, oldThird := *firstImage, serverOptionsTabImage2, serverOptionsTabImage3
-	spellMask, weaponMask, armorMask := serverSpellFilterMask_6D3984(), serverWeaponFilterMask_6D3960(), serverArmorFilterMask_6D3964()
+	spellMask, weaponMask, armorMask := serverSpellAllowanceMask_453F90(), serverWeaponAllowanceMask_453600(), serverArmorFilterMask_6D3964()
 	oldSpells, oldWeapons, oldArmor := *spellMask, *weaponMask, *armorMask
 	mapMode := memmap.PtrUint32(0x5D4594, serverOptionMapModeOffset_6D3DAC)
 	oldMapMode := *mapMode

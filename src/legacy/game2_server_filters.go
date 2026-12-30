@@ -17,7 +17,7 @@ func sub_4532E0() *C.nox_window { return (*C.nox_window)(layoutServerObjectFilte
 
 //export sub_453350
 func sub_453350(w *C.nox_window, d *C.nox_window_data) C.int {
-	return C.int(drawServerTabBackground(asWindow(w), asWindowData(d)))
+	return C.int(drawServerEquipmentFilter_453350(asWindow(w), asWindowData(d)))
 }
 
 //export sub_4533D0
@@ -28,39 +28,31 @@ func sub_4533D0(unused1 *C.nox_window, event C.int, control *C.nox_window, unuse
 
 //export sub_4535E0
 func sub_4535E0(p *C.int) *C.int {
-	*serverWeaponFilterMask_6D3960() = server.WeaponAllowanceMaskFromWord(uint32(*p))
+	storeServerWeaponAllowanceMask_4535E0(uint32(*p))
 	return p
 }
 
 //export sub_4535F0
 func sub_4535F0(v C.int) C.int {
-	*serverArmorFilterMask_6D3964() = uint32(v)
+	storeServerArmorAllowanceMask_4535F0(uint32(v))
 	return v
 }
 
 //export sub_453600
-func sub_453600() *C.char { return (*C.char)(unsafe.Pointer(serverWeaponFilterMask_6D3960())) }
+func sub_453600() *C.char { return (*C.char)(unsafe.Pointer(serverWeaponAllowanceMask_453600())) }
 
 //export sub_453610
-func sub_453610() C.int { return C.int(*serverArmorFilterMask_6D3964()) }
+func sub_453610() C.int { return C.int(serverArmorAllowanceMask_453610()) }
 
 //export sub_453620
 func sub_453620(p *C.uint8_t, mask C.char, set C.int) *C.uint8_t {
-	if set != 0 {
-		*p |= C.uint8_t(mask)
-	} else {
-		*p &^= C.uint8_t(mask)
-	}
+	server.UpdateWeaponAllowanceByte_453620((*byte)(p), byte(mask), set != 0)
 	return p
 }
 
 //export sub_453640
 func sub_453640(p *C.uint32_t, mask, set C.int) *C.uint32_t {
-	if set != 0 {
-		*p |= C.uint32_t(mask)
-	} else {
-		*p &^= C.uint32_t(mask)
-	}
+	*p = C.uint32_t(updateArmorAllowanceBits_453640(uint32(*p), uint32(mask), set != 0))
 	return p
 }
 
@@ -87,28 +79,22 @@ func sub_453B00() *C.nox_window { return (*C.nox_window)(layoutServerSpellFilter
 
 //export sub_453B80
 func sub_453B80(w *C.nox_window, d *C.nox_window_data) C.int {
-	return C.int(drawServerTabBackground(asWindow(w), asWindowData(d)))
+	return C.int(drawServerSpellFilter_453B80(asWindow(w), asWindowData(d)))
 }
 
 //export sub_453F70
 func sub_453F70(p *C.nox_cgo_const_void) {
-	copy(unsafe.Slice((*byte)(g2ServerMem(serverSpellFilterMaskOffset_6D3984)), 20), unsafe.Slice((*byte)(unsafe.Pointer(p)), 20))
+	storeServerSpellAllowanceMask_453F70((*server.SpellAllowanceMask)(unsafe.Pointer(p)))
 }
 
 //export sub_453F90
-func sub_453F90() *C.char { return (*C.char)(g2ServerMem(serverSpellFilterMaskOffset_6D3984)) }
+func sub_453F90() *C.char { return (*C.char)(unsafe.Pointer(serverSpellAllowanceMask_453F90())) }
 
 //export sub_453FA0
 func sub_453FA0(p unsafe.Pointer, index, set C.int) C.int {
 	wordIndex := uint8(int32(index) / 32)
-	bit := uint32(1) << (uint32(index) & 31)
 	word := (*uint32)(unsafe.Add(p, uintptr(wordIndex)*4))
-	if set != 0 {
-		*word |= bit
-		return C.int(bit)
-	}
-	*word &^= bit
-	return C.int(^bit)
+	return C.int(server.SetSpellAllowanceWordBit_453FA0(word, uint32(index), set != 0))
 }
 
 //export sub_454040
@@ -118,7 +104,7 @@ func sub_454040(p *C.uint32_t) {
 
 //export sub_4540E0
 func sub_4540E0(p *C.nox_cgo_const_void) C.int {
-	GetServer().S().Spells.ApplyAllowanceMask((*server.SpellAllowanceMask)(unsafe.Pointer(p)))
+	GetServer().S().Spells.ApplyAllowanceMask_4540E0((*server.SpellAllowanceMask)(unsafe.Pointer(p)))
 	// 00424B97 and 00424BB7 leave the last spell's PE32 record offset in EAX.
 	const spellRecordSizePE32 = 0x50
 	return C.int((server.SpellsMax - 1) * spellRecordSizePE32)
@@ -133,7 +119,6 @@ func sub_454120() C.int { return C.int(serverFilterCallbacks[serverSpellFilterID
 //export sub_454000
 func sub_454000(p *C.nox_cgo_const_void, index C.int) C.int {
 	wordIndex := uint8(int32(index) / 32)
-	bit := uint32(1) << (uint32(index) & 31)
 	word := *(*uint32)(unsafe.Add(unsafe.Pointer(p), uintptr(wordIndex)*4))
-	return C.int(bool2int(word&bit != 0))
+	return C.int(bool2int(server.SpellAllowanceWordHas_454000(word, uint32(index))))
 }

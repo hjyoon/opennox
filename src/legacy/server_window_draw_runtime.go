@@ -29,6 +29,14 @@ func configureServerListScrollbar(root, list *gui.Window, thumbID, upID, downID 
 	data.ScrollSlider, data.ScrollUpButton, data.ScrollDownButton = thumb.C(), up.C(), down.C()
 }
 
+func drawServerEquipmentFilter_453350(win *gui.Window, draw *gui.WindowData) int {
+	return drawServerTabBackground(win, draw)
+}
+
+func drawServerSpellFilter_453B80(win *gui.Window, draw *gui.WindowData) int {
+	return drawServerTabBackground(win, draw)
+}
+
 func drawServerTabBackground(win *gui.Window, draw *gui.WindowData) int {
 	if win == nil || draw == nil {
 		return 0

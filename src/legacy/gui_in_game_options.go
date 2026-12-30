@@ -37,6 +37,10 @@ func inGameOptionsVisible() bool {
 	return root != nil && !root.GetFlags().IsHidden()
 }
 
+func inGameOptionsOrBindingsVisible_4AE3D0() bool {
+	return inGameOptionsVisible() || gameInputBindingsVisible_4C4280()
+}
+
 func closeInGameOptions_4AD9B0(skip bool) bool {
 	if !inGameOptionsVisible() {
 		return false

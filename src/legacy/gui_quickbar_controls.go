@@ -123,7 +123,7 @@ func handleQuickbarArrow_45F630(win *gui.Window, event uint32) int32 {
 		return 0
 	}
 	control := quickbarArrowID(win.UserDataWord())
-	if localQuickbarPlayerHasFlag(2) || inGameOptionsVisible() || gameInputBindingsVisible_4C4280() {
+	if localQuickbarPlayerHasFlag(2) || inGameOptionsOrBindingsVisible_4AE3D0() {
 		return 1
 	}
 	switch input.MouseStateCode(event) {

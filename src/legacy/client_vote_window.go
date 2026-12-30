@@ -179,19 +179,26 @@ func submitPlayerVoteSelection_48D120() int32 {
 	for i := range before {
 		name := &before[i][0]
 		if !hasVoteTargetName(name, after) {
-			sendPlayerVote(name, server.VotePacketWithdrawKick)
+			withdrawPlayerVote_48D260(name)
 		}
 	}
 	for i := range after {
 		name := &after[i][0]
 		if !hasVoteTargetName(name, before) {
-			sendPlayerVote(name, server.VotePacketSubmitKick)
+			submitPlayerVote_48D2D0(name)
 		}
 	}
 	return int32(legacyWords.selectedVotePlayerCount_6F8AA0)
 }
 
-// 0048D260 withdraws a named vote and 0048D2D0 submits one.
+func withdrawPlayerVote_48D260(targetName *uint16) int32 {
+	return sendPlayerVote(targetName, server.VotePacketWithdrawKick)
+}
+
+func submitPlayerVote_48D2D0(targetName *uint16) int32 {
+	return sendPlayerVote(targetName, server.VotePacketSubmitKick)
+}
+
 func sendPlayerVote(targetName *uint16, command uint8) int32 {
 	players := &GetServer().S().Players
 	for player := players.First(); player != nil; player = players.Next(player) {
@@ -209,8 +216,15 @@ func sendPlayerVote(targetName *uint16, command uint8) int32 {
 	return 0
 }
 
-// 0048D3B0 submits a Quest reset vote and 0048D3E0 withdraws it.
-func sendQuestResetVote(command uint8) int32 {
+func sendQuestResetVote_48D3B0() int32 {
+	return sendQuestResetVoteCommand(server.VotePacketSubmitQuestReset)
+}
+
+func withdrawQuestResetVote_48D3E0() int32 {
+	return sendQuestResetVoteCommand(server.VotePacketWithdrawQuestReset)
+}
+
+func sendQuestResetVoteCommand(command uint8) int32 {
 	packet := [server.NetworkVoteControlPacketSize51BAD0]byte{byte(netmsg.MSG_VOTE), command}
 	return int32(Nox_xxx_netClientSend2_4E53C0(server.HostPlayerIndex, packet[:], nil, 1))
 }
@@ -222,9 +236,9 @@ func submitClientResetVote_48D340() int32 {
 	legacyWords.questResetVoteSelected_6F8AA8 = selection
 	result := int32(selection)
 	if yesSelected && previousSelection == 0 {
-		result = sendQuestResetVote(server.VotePacketSubmitQuestReset)
+		result = sendQuestResetVote_48D3B0()
 	} else if !yesSelected && previousSelection == voteResetQuestYes {
-		result = sendQuestResetVote(server.VotePacketWithdrawQuestReset)
+		result = withdrawQuestResetVote_48D3E0()
 	}
 	legacyWords.previousQuestResetVote_6F8AAC = legacyWords.questResetVoteSelected_6F8AA8
 	return result

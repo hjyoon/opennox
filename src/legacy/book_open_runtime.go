@@ -152,7 +152,7 @@ func sortBookEntries(class int32) int32 {
 }
 
 func openBook(force int32) {
-	if EscapeMenuVisible_446360() != 0 || inGameOptionsVisible() || gameInputBindingsVisible_4C4280() {
+	if EscapeMenuVisible_446360() != 0 || inGameOptionsOrBindingsVisible_4AE3D0() {
 		return
 	}
 	if force != 0 || !pauseFXStateNative57AF30.active {

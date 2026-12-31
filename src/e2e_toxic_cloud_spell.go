@@ -113,10 +113,13 @@ func (f *e2eToxicCloudFixture) prepare() {
 		f.caster.ClearActionStack()
 		f.caster.MonsterPushAction(ai.ACTION_WAIT, noxServer.Frame()+250000)
 	}
-	asObjectS(f.host).SetPos(origin)
-	if f.mode != "player-script" {
-		asObjectS(f.host).SetPos(origin.Sub(direction.Mul(80)))
+	hostPos := origin
+	if f.mode == "npc-animated" {
+		// Keep both the observer and the target inside the verified lane.
+		// This also leaves the host outside the cloud's 75-unit radius.
+		hostPos = origin.Add(direction.Mul(32))
 	}
+	asObjectS(f.host).SetPos(hostPos)
 	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.target, nil, origin.Add(direction.Mul(112)))
 	noxServer.ObjectsAddPending()
@@ -154,8 +157,10 @@ func (f *e2eToxicCloudFixture) prepare() {
 }
 
 func (f *e2eToxicCloudFixture) beginCast() {
-	if !e2eObjectInWorld(f.target) || noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.target))) == nil {
-		e2eError(fmt.Errorf("Toxic Cloud target was not published"))
+	inWorld := e2eObjectInWorld(f.target)
+	if !inWorld || noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.target))) == nil {
+		e2eError(fmt.Errorf("Toxic Cloud target was not published: mode=%s in-world=%t host=%v target=%v clear-ray=%t",
+			f.mode, inWorld, f.host.WorldPosition, f.target.WorldPosition, noxServer.MapTraceRay(f.host.WorldPosition, f.target.WorldPosition, server.MapTraceIncludeDoors)))
 		return
 	}
 	f.health, f.frame, f.active = f.target.HealthData.Cur, noxServer.Frame(), true

@@ -5,10 +5,13 @@ import (
 	"fmt"
 	"image"
 
+	"github.com/opennox/libs/noximage"
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/types"
+	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -240,49 +243,42 @@ func (sc *e2eScenario) AssertPlayerHUDPoisoned(name string) {
 			return
 		}
 
-		roi := image.Rect(health.RootPos.X, health.RootPos.Y,
-			health.RootPos.X+91, health.RootPos.Y+159).
+		roi := image.Rectangle{Min: health.RootPos, Max: health.RootPos.Add(image.Pt(91, 159))}.
 			Intersect(baseline.Bounds()).Intersect(current.Bounds())
-		healthRect := image.Rect(health.MeterPos.X, health.MeterPos.Y,
-			health.MeterPos.X+25, health.MeterPos.Y+125)
-		manaRect := image.Rect(mana.MeterPos.X, mana.MeterPos.Y,
-			mana.MeterPos.X+25, mana.MeterPos.Y+125)
-		changed, maximumDelta := 0, 0
+		spriteRenderer := noxrender.NewRender(noxClient.Log, nil)
+		spriteRenderer.SetPixBuffer(noximage.NewImage16(roi))
+		spriteRenderer.SetData(new(noxrender.RenderData))
+		spriteRenderer.DrawImage16(legacy.Nox_xxx_gLoadImg("HealthManaTubes"), health.RootPos)
+		unpoisoned := spriteRenderer.CopyPixBuffer()
+		spriteRenderer.DrawImage16(legacy.Nox_xxx_gLoadImg("PoisonTube"), health.RootPos)
+		poisoned := spriteRenderer.CopyPixBuffer()
+
+		// The poison sprite changes pixels within the tube widget, including
+		// its edges. Exclude only the 15-pixel fill, not the whole widget.
+		var matched, expected int
 		for y := roi.Min.Y; y < roi.Max.Y; y++ {
 			for x := roi.Min.X; x < roi.Max.X; x++ {
-				point := image.Pt(x, y)
-				if point.In(healthRect) || point.In(manaRect) {
+				p := image.Pt(x, y)
+				if p.In(healthPixels.Rect) || p.In(manaPixels.Rect) {
 					continue
 				}
-				before := baseline.NRGBAAt(x, y)
-				after := current.NRGBAAt(x, y)
-				deltaR := int(after.R) - int(before.R)
-				if deltaR < 0 {
-					deltaR = -deltaR
+				before, after := unpoisoned.NRGBAAt(x, y), poisoned.NRGBAAt(x, y)
+				if before == after {
+					continue
 				}
-				deltaG := int(after.G) - int(before.G)
-				if deltaG < 0 {
-					deltaG = -deltaG
-				}
-				deltaB := int(after.B) - int(before.B)
-				if deltaB < 0 {
-					deltaB = -deltaB
-				}
-				delta := max(deltaR, deltaG, deltaB)
-				if delta >= 8 {
-					changed++
-					maximumDelta = max(maximumDelta, delta)
+				expected++
+				if baseline.NRGBAAt(x, y) == before && current.NRGBAAt(x, y) == after {
+					matched++
 				}
 			}
 		}
-		if changed < 12 {
-			e2eError(fmt.Errorf("PLAYER POISON HUD overlay is not visible outside the meter fills: changed=%d max-delta=%d roi=%v",
-				changed, maximumDelta, roi))
+		if expected == 0 || matched != expected {
+			e2eError(fmt.Errorf("PLAYER POISON HUD overlay: matched %d/%d sprite pixels outside the filled bars", matched, expected))
 			return
 		}
-		e2eLog.Printf("PLAYER POISON HUD: health=%d/%d green=%d/%d mana-blue=%d/%d overlay-changed=%d max-delta=%d roi=%v",
+		e2eLog.Printf("PLAYER POISON HUD: health=%d/%d green=%d/%d mana-blue=%d/%d overlay-matched=%d/%d",
 			health.Current, health.Maximum, healthPixels.Filled, healthPixels.Total,
-			manaPixels.Filled, manaPixels.Total, changed, maximumDelta, roi)
+			manaPixels.Filled, manaPixels.Total, matched, expected)
 	})
 }
 

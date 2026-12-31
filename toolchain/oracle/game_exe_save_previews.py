@@ -1,12 +1,101 @@
-"""Check save registration, mode counts, date column and the confirmed selection."""
+"""Check save selection or read local player saves with the original preview."""
 
+import argparse
 import hashlib
+import io
+import json
 import struct
-import sys
 from pathlib import Path
 
 from unicorn.x86_const import UC_X86_REG_EBX, UC_X86_REG_EBP
 from game_exe_x86 import OriginalX86
+
+
+class ArchivePreview:
+    """Supply read-only CRT file services to the original save preview."""
+
+    def __init__(self, image, blob):
+        self.vm = OriginalX86(image, {})
+        self.stream = io.BytesIO(blob)
+        self.size = len(blob)
+        self.opened = False
+        self.handle = self.vm.data + 4096
+
+        # GetLocalTime writes a placeholder SYSTEMTIME. The preview overwrites
+        # it with the saved value. LeaveCriticalSection has no work in this VM.
+        clock = self.vm.data + 8192
+        unlock = clock + 64
+        self.vm.write(0x58114C, clock)
+        self.vm.write(0x58113C, unlock)
+        self.vm.cpu.mem_write(clock, bytes.fromhex(
+            "8b442404 c700d0070100 c7400406000100 c7400800000000 c7400c00000000 c20400"
+        ))
+        self.vm.cpu.mem_write(unlock, b"\xc2\x04\x00")
+        self.vm.callbacks.update({
+            0x416BB0: lambda: self.vm.ret(0),
+            0x56586C: self.fopen,
+            0x407533: self.fclose,
+            0x56587F: self.ftell,
+            0x565B3B: self.fseek,
+            0x566138: self.fread,
+        })
+
+    def fopen(self):
+        assert self.vm.cpu.mem_read(self.vm.arg(0), 12) == b"archive.plr\0"
+        assert not self.opened
+        self.opened = True
+        self.stream.seek(0)
+        self.vm.ret(self.handle)
+
+    def fclose(self):
+        assert self.opened and self.vm.arg(0) == self.handle
+        self.opened = False
+        self.vm.ret(0)
+
+    def ftell(self):
+        assert self.opened and self.vm.arg(0) == self.handle
+        self.vm.ret(self.stream.tell())
+
+    def fseek(self):
+        assert self.opened and self.vm.arg(0) == self.handle
+        offset = struct.unpack("<i", struct.pack("<I", self.vm.arg(1)))[0]
+        try:
+            self.stream.seek(offset, self.vm.arg(2))
+        except ValueError:
+            self.vm.ret(-1)
+        else:
+            self.vm.ret(0)
+
+    def fread(self):
+        target, size, count, handle = (self.vm.arg(i) for i in range(4))
+        assert self.opened and handle == self.handle
+        data = self.stream.read(min(size * count, self.size))
+        if data:
+            self.vm.cpu.mem_write(target, data)
+        self.vm.ret(len(data) // size if size else 0)
+
+    def read(self, slot):
+        name_address, output = self.vm.data, self.vm.data + 128
+        self.vm.cpu.mem_write(name_address, b"archive.plr\0")
+        assert self.vm.run(0x41A000, name_address, output, instruction_limit=3_000_000) == 1
+        assert not self.opened
+        record = bytes(self.vm.cpu.mem_read(output, 0x4FE))
+        timestamp = struct.unpack_from("<8H", record, 0x4A4)
+        name = record[0x4C8:0x4FA].decode("utf-16-le").split("\0", 1)[0]
+        return {
+            "Slot": slot,
+            "Flags": struct.unpack_from("<I", record)[0],
+            "Map": record[0x484:0x4A4].split(b"\0", 1)[0].decode("ascii"),
+            "PlayerClass": record[0x4FA],
+            "PlayerLevel": record[0x4FC],
+            "Stage": record[0x4FD],
+            "Year": timestamp[0],
+            "Month": timestamp[1],
+            "Day": timestamp[3],
+            "Hour": timestamp[4],
+            "Minute": timestamp[5],
+            "NameHash": hashlib.sha256(name.encode()).hexdigest(),
+        }
 
 
 def check(vm):
@@ -156,8 +245,21 @@ def check(vm):
     print("70 confirmed selections across all 14 campaign rows")
 
 
-if __name__ == "__main__":
-    image = Path(sys.argv[1]).read_bytes()
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("game_exe", type=Path)
+    parser.add_argument("--archives", nargs="+", type=Path, help="read local Player.plr files")
+    options = parser.parse_args()
+    image = options.game_exe.read_bytes()
     if hashlib.sha256(image).hexdigest() != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a":
         raise ValueError("unexpected GAME.EXE")
-    check(OriginalX86(image, {}))
+    if options.archives is None:
+        check(OriginalX86(image, {}))
+        return
+    for path in options.archives:
+        archive = ArchivePreview(image, path.read_bytes())
+        print(json.dumps(archive.read(path.parent.name)))
+
+
+if __name__ == "__main__":
+    main()

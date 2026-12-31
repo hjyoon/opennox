@@ -3,6 +3,7 @@ package opennox
 import (
 	"context"
 	"fmt"
+	"image"
 	"math"
 	"unsafe"
 
@@ -143,11 +144,65 @@ func (f *e2eAIHearingFixture) prepare() {
 		e2eError(fmt.Errorf("stock run/walk descriptor or ordinary hostility unavailable: %s/%s", f.kind, f.mode))
 		return
 	}
+	if f.mode == "run" {
+		if err := f.checkLoadedWallHearing(); err != nil {
+			e2eError(err)
+			return
+		}
+	}
 	if f.mode == "private" {
 		f.kindCode = 2
 	}
 	f.armed = noxServer.Frame()
 	e2eLog.Printf("AI HEARING PREPARED: body=%s mode=%s unit=%p update=%p source=%p from=%v to=%v stock-sight=%g diagnostic-sight=0 aggression=%g sound=%d/%s flags=%#x max-distance=%d score=%d hostile=%t stack=%v heard-fields=untouched", f.kind, f.mode, f.unit, d, f.host, from, to, stockSight, d.Aggression, f.sound, f.sound, f.flags, noxServer.Audio.MaxDist(f.sound), f.score, noxServer.S().IsEnemyTo(f.unit, f.host), d.GetAIStack())
+}
+
+// Check audible and inaudible results after attenuation by stock map walls.
+func (f *e2eAIHearingFixture) checkLoadedWallHearing() error {
+	const flags = server.MapTraceIncludeDoors | server.MapTraceIgnoreWindows
+	const threshold = 20 // GAME.EXE 0050D0C0 for HearingAllowLowAudibility.
+	world := noxServer
+	origin := f.unit.Pos()
+	event := MonsterSoundEvent{soundID: f.sound, position: f.host.Pos()}
+	if got := world.ai.monsterSoundAudibility_50D000(f.unit, &event); got != f.score {
+		return fmt.Errorf("%s open hearing ray returned %d, want %d", f.kind, got, f.score)
+	}
+	maxDistance := float32(world.Audio.MaxDist(f.sound))
+	for _, ratio := range []float32{0.4, 0.7} {
+		found := false
+		for i := range 16 {
+			sin, cos := math.Sincos(float64(i) * math.Pi / 8)
+			event.position = origin.Add(types.Ptf(float32(cos)*maxDistance*ratio, float32(sin)*maxDistance*ratio))
+			cell := image.Pt(-1, -1)
+			if world.MapTraceRayAt(origin, event.position, nil, &cell, flags) {
+				continue
+			}
+			wall := world.Walls.GetWallAtGrid(cell)
+			if wall == nil {
+				continue
+			}
+			clear := world.ai.soundAudibilityPercent_501AF0(f.sound, event.position, origin)
+			if clear < threshold {
+				continue
+			}
+			want := clear / 2
+			if want < threshold {
+				want = -1
+			}
+			if got := world.ai.monsterSoundAudibility_50D000(f.unit, &event); got != want {
+				return fmt.Errorf("%s hearing across wall %v returned %d, want %d (open score %d)", f.kind, cell, got, want, clear)
+			}
+			e2eLog.Printf("AI HEARING WALL: body=%s cell=%v direction=%d tile=%d flags=%#x material-flags=%#x source=%v listener=%v score=%d attenuated=%d result=%d",
+				f.kind, cell, wall.Direction, wall.TileIndex, uint32(wall.WallFlags), world.Walls.DefinitionSlot_410D40(int(wall.TileIndex)).Flags,
+				event.position, origin, clear, clear/2, want)
+			found = true
+			break
+		}
+		if !found {
+			return fmt.Errorf("%s hearing fixture found no map wall at %.1f of the sound range", f.kind, ratio)
+		}
+	}
+	return nil
 }
 
 func (f *e2eAIHearingFixture) observeAudio(id sound.ID, kind int, source *server.Object, pos types.Pointf) {

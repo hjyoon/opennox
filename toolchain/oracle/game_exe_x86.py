@@ -61,11 +61,12 @@ class OriginalX86:
         self.cpu.reg_write(UC_X86_REG_EAX, result)
         self.cpu.reg_write(UC_X86_REG_EIP, resume)
 
-    def run(self, entry, *args):
+    def run(self, entry, *args, instruction_limit=4000):
         self.write(self.stack, self.stop, *args)
         self.cpu.reg_write(UC_X86_REG_ESP, self.stack)
-        self.cpu.emu_start(entry, self.stop, count=4000)
-        assert self.cpu.reg_read(UC_X86_REG_EIP) == self.stop, hex(entry)
+        self.cpu.emu_start(entry, self.stop, count=instruction_limit)
+        halted_at = self.cpu.reg_read(UC_X86_REG_EIP)
+        assert halted_at == self.stop, f"{entry:08x} stopped at {halted_at:08x}"
         assert self.cpu.reg_read(UC_X86_REG_ESP) == self.stack + 4, hex(entry)
         return self.cpu.reg_read(UC_X86_REG_EAX)
 

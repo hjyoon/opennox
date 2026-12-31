@@ -10,7 +10,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -24,20 +23,6 @@ func writeMapgenDecorFixture51F9F0(t *testing.T, name, contents string) string {
 		t.Fatal(err)
 	}
 	return path
-}
-
-func setMapgenDecorKeywords(t *testing.T, offset uintptr, names ...string) {
-	t.Helper()
-	for i, name := range append(names, "") {
-		slot := memmap.PtrPtr(0x587000, offset+4*uintptr(i))
-		old := *slot
-		t.Cleanup(func() { *slot = old })
-		if name == "" {
-			*slot = nil
-		} else {
-			*slot = unsafe.Pointer(alloc.InternCString(name))
-		}
-	}
 }
 
 func TestMapgenDecorConstraintNative520810(t *testing.T) {

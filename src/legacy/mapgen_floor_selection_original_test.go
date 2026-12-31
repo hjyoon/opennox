@@ -86,16 +86,16 @@ func TestMapgenFloorSelectionAgainstGameEXE(t *testing.T) {
 			result, panicked := runOriginalFloorSelector(t, sample.Entry, sample.Input)
 			want := sample.After
 			if sample.Fault != nil {
-				if sample.Entry == "tile-name" {
-					// OpenNox rejects a null tile name and clears the selection.
+				switch sample.Entry {
+				case "tile-name":
 					want[0] = 0
-					if panicked || result != 0 || getSelection() != want {
-						t.Fatalf("null tile name returned %d, panicked=%t, state=%v, want failure and %v", result, panicked, getSelection(), want)
-					}
-					return
+				case "edge-name":
+					// Keep the original pre-fault state, including the cleared active flag.
+				default:
+					t.Fatalf("unclassified original fault for %s", sample.Entry)
 				}
-				if !panicked || getSelection() != want {
-					t.Fatalf("original call faulted after setting %v, got state=%v and panicked=%t", want, getSelection(), panicked)
+				if string(sample.Input) != "null" || panicked || result != 0 || getSelection() != want {
+					t.Fatalf("null %s returned %d, panicked=%t, state=%v, want failure and %v", sample.Entry, result, panicked, getSelection(), want)
 				}
 				return
 			}

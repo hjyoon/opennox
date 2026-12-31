@@ -156,6 +156,10 @@ func selectMapgenFloorEdgeByName_544020(name *byte, world *server.Server) int32 
 
 func (editor mapgenFloorEditor) selectEdgeByName_544020(name *byte) int32 {
 	*editor.edgeActive = 0
+	if name == nil {
+		// Q23: keep the initial reset but avoid the null read at 00407B20.
+		return 0
+	}
 	if compareLegacyStringBytes(unsafe.Pointer(alloc.InternCString("NONE")), unsafe.Pointer(name), -1) == 0 {
 		editor.brush.EdgeTile = emptyFloorPaintIndex
 		return 1

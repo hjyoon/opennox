@@ -20,6 +20,41 @@ func (record mapgenRoomHallPositionRecord) setGeometry(room *mapgenRoomGeometry)
 	}
 }
 
+func TestMapgenInvalidHallKindUsesParentCoordinates(t *testing.T) {
+	// For each of these kinds GAME.EXE reaches the placement call without
+	// writing either coordinate. Q44 keeps the deterministic Go fallback.
+	for _, kind := range []legacyUint32{0, 1, 6, 255, 0xffffffff} {
+		parent, child := mapgenRoomGeometry{}, mapgenRoomGeometry{}
+		parent.position[0] = legacyUint32(math.Float32bits(17))
+		origin := mapgenWaypointPoint{x: 17, y: 0}
+		if got := mapgenPositionBeyond(kind, &parent, &child); got != origin {
+			t.Errorf("straight kind %d: position %+v, want %+v", kind, got, origin)
+		}
+		for _, attach := range []bool{false, true} {
+			if got := mapgenPositionAlongSide(kind, &parent, &child, attach); got != origin {
+				t.Errorf("turn kind %d left %t: position %+v, want %+v", kind, attach, got, origin)
+			}
+			parent.cellDimensions[1], child.cellDimensions[1] = 6, 3
+			want := mapgenWaypointPoint{x: 17, y: mapgenCellSize}
+			if attach {
+				parent.cellDimensions[1], child.cellDimensions[1] = 3, 6
+				want.y = -want.y
+			}
+			draws := 0
+			got := positionMapgenRoomAndHall_4D54A7(kind, &parent, &child, attach, func(lo, hi int32) int32 {
+				draws++
+				if lo != 0 || hi != 3 {
+					t.Fatalf("offset range %d..%d, want 0..3", lo, hi)
+				}
+				return 1
+			})
+			if draws != 1 || got != want {
+				t.Errorf("kind %d attach %t: %d rolls, position %+v, want one roll and %+v", kind, attach, draws, got, want)
+			}
+		}
+	}
+}
+
 func TestMapgenRoomHallPositionOrderAgainstGameEXE(t *testing.T) {
 	// The original routines at 004D54A7 and 004D5693 draw the X offset
 	// before reading the vertical extent. Horizontal layouts fix X first.

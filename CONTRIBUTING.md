@@ -33,3 +33,7 @@ Run the [Go regression tests](docs/refactoring.md#go-regression-tests)
 and the [build checks](README.md#build-opennox) relevant to the change.
 Report the target, variant, inputs, expected and observed results, and
 any checks still outstanding. Keep original game data outside the repository.
+
+For documentation changes, follow the [report update and validation steps](docs/porting-completion.md#검증-자료-관리).
+The link check reads the Git index, so stage new files before running it.
+For campaign edits, also run the [scenario checks](scripts/e2e/campaign/README.md#input-and-outcome-checks).

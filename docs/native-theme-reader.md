@@ -1,6 +1,9 @@
 # Classic map-generator theme reader
 
 This record covers the R310–R318 theme reader and map generation checks.
+Each section reports the evidence available at that stage. See
+[G883](original/gameplay-0601.md#g883) and [G884](original/gameplay-0601.md#g884)
+for the Go reader state and file lifetime.
 Both R310 tests require a C toolchain and `CGO_ENABLED=1`. The
 [product checks](porting-completion.md) use `CGO_ENABLED=0`.
 
@@ -317,13 +320,13 @@ changes ownership rather than rewriting the successful saved geometry.
 
 Independent raw section parsing consumes every byte and finds 16 sections,
 85 floor halves, 20 walls, five waypoints and two groups. The four added floor
-images are 9/60/61/59 at the translated cells, and the added material40 walls
+images are 9, 60, 61 and 59 at the translated cells. The walls with material 40
 are at `(125,113)` and `(127,113)`. `ProbeWP_A` at `(2921,2657)` and
-`ProbeWP_B` at `(2951,2657)` retain mutual link IDs/mask2; `ProbeWaypoints%0`
-and `ProbeWalls%0` contain the corresponding translated identities/coordinates.
-The post-load API agrees on both named waypoint positions. Saved enabled
-flags1 become live flags3 through the existing grid registration's bit2;
-live connection masks remain2. The waypoint API does not expose link targets,
+`ProbeWP_B` at `(2951,2657)` retain mutual link IDs and mask 2. `ProbeWaypoints%0`
+and `ProbeWalls%0` contain the corresponding translated identities and coordinates.
+The post-load API agrees on both named waypoint positions. Grid registration
+changes the saved flags from 1 to 3. The connection masks remain 2.
+The waypoint API does not expose link targets,
 so link/group identity claims come from the decoded saved sections.
 
 The saved PlayerStart/Exit1 coordinates agree with both loaded object snapshots,
@@ -362,14 +365,14 @@ with every old record unchanged and no original execution.
 
 The authored 671-byte AreaMap adds a valid 183-byte SCRIPT03 payload to R316's
 bounded linked geometry. On the old clean `62c46ea` server, both generated
-maps still save ScriptObject version1/size0 and expose no live functions.
+maps saved ScriptObject version 1 with a zero-byte payload and exposed no live functions.
 Qualified waypoint names show the payload flag reached placement, but do not
 prove script preservation. Receipt
 `ev_60e18b9935645bbba965c776a53882be22adaf535c1eb834c71d5c3ce44f053b`
-retains the two generations and natural shutdown; the semantic gate fails.
-The empty native current-file buffer is being traced separately in R318.
-The R317 loader correction therefore has focused/native-contract coverage,
-not a passing generated-payload runtime claim.
+records both generations and natural shutdown. R317 verified the loader in isolation.
+[R318](#r318-compiled-script-file-lifecycle) corrected the empty current-file buffer
+and verified the saved script with one authored prefab. See [G876](original/gameplay-0601.md#g876)
+for the Go implementation.
 
 ## R318 compiled script file lifecycle
 

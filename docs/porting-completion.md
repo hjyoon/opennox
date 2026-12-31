@@ -1,7 +1,9 @@
 # 플랫폼 포팅 검증 현황
 
-대상은 Linux amd64, Windows amd64, macOS arm64다. 각 플랫폼에서 일반·HD
-클라이언트와 일반·HD 전용 서버를 빌드한다. [지원 대상과 빌드 명령](../README.md#supported-platforms)
+[지원 대상](../README.md#supported-platforms)은 Linux amd64, Windows amd64, macOS arm64다.
+플랫폼마다 일반·HD 클라이언트와 일반·HD 전용 서버를 검증한다.
+아래 표는 **각 플랫폼에서 검증한 커밋**을 기준으로 한다. 세 플랫폼의 검증 시점은 다를 수 있다.
+[원본 동작과의 차이](#원본과의-차이-기록)는 별도로 집계한다.
 
 ## 제품 빌드와 시작
 
@@ -11,9 +13,9 @@
 
 <!-- porting-status platforms start -->
 
-`go1.27.5`와 `CGO_ENABLED=0`로 빌드했다.
+`go1.27.5`에서 `CGO_ENABLED=0`을 설정해 빌드했다.
 
-| 플랫폼 | Go 대상 | 검증 리비전 | 제품 빌드 | `-h` 실행 | 헤드리스 경기 |
+| 플랫폼 | Go 대상 | 검증 리비전 | 빌드 | `-h` 실행 | 헤드리스 경기 |
 | --- | --- | --- | ---: | ---: | ---: |
 | Linux amd64 | `linux/amd64` | [`23ede703e`](https://github.com/hjyoon/opennox/commit/23ede703e4f3f2c1d3df0fe8ce5310b6b58d068a) | 4/4 | 4/4 | 4/4 |
 | Windows amd64 | `windows/amd64` | [`2f36b1011`](https://github.com/hjyoon/opennox/commit/2f36b1011deeca7a1b941f5b1c6083213891cc7d) | 4/4 | 4/4 | 4/4 |
@@ -45,8 +47,6 @@
 - macOS arm64는 Apple Silicon에서 실행했다. Linux amd64는 Docker Desktop의 amd64 컨테이너에서 실행했다.
 - Windows amd64는 `archcraft`를 경유해 교차 빌드한 실행 파일을 전송하고, SHA-256을
   대조한 뒤 Windows `10.0.26300.0`의 OpenSSH 세션 0에서 직접 실행했다.
-- 이전 Mac의 Wine 시험에서 Wine 8은 `bcryptprimitives.dll`을 찾지 못했고, Wine 10은
-  네 제품 모두 Rosetta의 `invalid gdt selector index 5` 오류를 기록했다.
 
 ## 동작 검증
 
@@ -100,8 +100,9 @@ Arena 참가 시험에서 대소문자를 구분하는 Linux가 `Save`를 찾지
 
 ## 원본과의 차이 기록
 
-각 행은 이전에 기록한 재현 결과와 현재 연결되는 자료에 따라 판정했다.
-진행률은 차이 기록에 등록한 항목을 분모로 계산한다. [상태 기준과 항목별 근거](original-differences.md#상태-기준)
+[차이 기록](original-differences.md)에 등록한 항목 중 **확인 완료**와 **의도적 차이**의
+비율을 계산한다. 각 판정은 해당 행의 입력과 경로에 한정된다.
+[상태 기준](original-differences.md#상태-기준)에서 나머지 세 상태의 의미를 확인할 수 있다.
 
 <!-- porting-status records start -->
 
@@ -127,36 +128,62 @@ Arena 참가 시험에서 대소문자를 구분하는 Linux가 `Save`를 찾지
 
 <!-- porting-status records end -->
 
-자동 검사는 현재 소스의 링크와 Go 선언, 시험 파일과 원본 주소 범위를 찾는다.
-원본 주소 확인에는 `GAME.EXE`의 두 매니페스트를 사용한다. 주 매니페스트의 코드 13,687개·데이터 2,572개와
-보조 매니페스트의 코드 11개·데이터 45개의 해시를 다시 확인했다.
-스캐너가 찾은 진입 주소 8,118개는 모두 등록돼 있다. [원본 대조 명령](../toolchain/oracle/README.md#실행-파일과-go-소스-대조)
+한 항목에 여러 종류의 근거가 있을 수 있다. 자동 검사는 링크, Go 선언과 원본 주소의
+등록 범위를 확인한다. 동작 판정은 실행 결과를 검토한 뒤 각 행에 기록한다.
+`GAME.EXE`는 [매니페스트 대조](../toolchain/oracle/README.md#실행-파일과-go-소스-대조)와
+[진입 주소 집계](../toolchain/oracle/README.md#원본-진입점-주소-집계)를 따로 실행한다.
 
-사용자가 보류한 외부 macOS 좌클릭 지연과 원본 11장 전체 경로의 CD 환경은 각각 Q01·Q02에 기록했다.
-일반 메시지 큐가 비었을 때의 전송, 맵 메타데이터 조회, 역순 맵 조각 처리는 Q107–Q109에 남아 있다.
-[확인 과제 목록](original/comparisons.md)
+보류 항목에는 [외부 macOS 좌클릭 지연](original/comparisons.md#q01)과
+[원본 CD가 필요한 11장 전체 진행](original/comparisons.md#q02)이 있다.
+[일반 메시지 큐가 비었을 때의 전송](original/comparisons.md#q107),
+[맵 메타데이터 조회](original/comparisons.md#q108)와 [역순 UDP 맵 조각](original/comparisons.md#q109)은
+각 행에 남은 확인 조건을 적었다. 전체 미완료 목록은 아래 `--pending` 명령으로 확인한다.
 
 ## 검증 자료 관리
 
-제품 시험의 결과는 `docs/platform-verification.json`에, 원본 대조의 판정은 각 행에 기록한다.
-집계 갱신, 검증과 미완료 목록 출력은 저장소 루트에서 실행한다. [플랫폼별 시험 결과](platform-verification.json)
+[플랫폼별 시험 결과](platform-verification.json)에 대상별 Git 커밋 ID 전체와 제품별 결과를 기록한다.
+각 제품의 `build`, `help`, `headless`에는 `pass`, `fail`, `blocked`, `unrun` 중 하나를 쓴다.
+실행하지 못한 제품도 집계에 포함한다. `go`에는 빌드 당시의 패치 버전까지 적는다.
+제품 빌드의 `cgo_enabled` 값은 `false`다. 저장소 루트에서 다음 명령으로 표를 갱신하고 확인한다.
 
 ```sh
 python3 -B toolchain/porting-status.py --write
 python3 -B toolchain/porting-status.py --check
 python3 -B toolchain/porting-status.py --pending
+python3 -B -m unittest discover -s scripts/tests -p 'test_porting_docs.py'
 ```
 
+`--check`는 원본 대조 행과 생성된 두 표가 입력 자료와 일치하는지 검사한다.
+[문서 회귀 시험](../scripts/tests/test_porting_docs.py)은 Git이 추적하는 Markdown의
+내부 링크와 표, 빌드 안내의 Go 버전, 기준 설치본 목록과 두 매니페스트의 관계를 검사한다.
 `--json`은 전체 항목의 상태, 구현·회귀 링크, 관련 Go 선언과 원본 주소 조회 결과를 출력한다.
 `other_address_literals`에는 매니페스트에 없는 주소 표기가 포함된다. 런타임 메모리나 비교용
 값에도 주소 형식이 쓰이므로, 그 위치의 실제 역할을 대조한 뒤 코드 범위를 등록할 수 있다.
+
+### 원본 비교 자료를 보존하는 기준
 
 `src/**/testdata`의 원본 비교 입력, 예상 결과와 `*.proof.json`은 시험의 근거다.
 과거 수집 환경의 절대 경로나 명령행이 포함된 경우에도 이를 실행 경로로 사용하지 않는다.
 재현할 때는 문서에 적힌 원본 파일과 새 출력 경로를 지정한다. 해시가 고정된 시험 자료는
 경로 표기나 줄 끝을 일괄 변경하면 원본과의 바이트 비교가 깨질 수 있다.
 
+- 같은 파일을 서로 다른 Go 패키지에서 `go:embed`로 포함할 수 있다.
+  [클라이언트](../src/client_draw_queue_original_native_test.go)와
+  [레거시 시험](../src/legacy/drawable_predicate_native_test.go)은 각각 패키지 안의 사본을 읽는다.
+- 연산 조건이 다르면 결과가 같아도 별도 자료로 남긴다.
+  [생성기 처치 기여도 시험](../src/legacy/generator_credit_original_4d61b0_test.go)은
+  가장 가까운 값으로 반올림한 결과와 0 방향으로 절삭한 결과를 각각 읽는다.
+  [트롤 사망 구름의 기존 대조군](../src/server/testdata/troll_dead_cloud_54a270_original.json)과
+  [게임 시작 시 설정](../src/server/testdata/troll_dead_cloud_54a270_startup_original.json)은
+  같은 37.5틱 입력에서 각각 38틱과 37틱을 기록했다. [현재 회귀](../src/server/monster_dead_troll_54a270_native_test.go)는 37틱을 기대한다.
+- [네이티브 비교 기준선](../toolchain/native-baselines/interesting-sound-5466f0/seal.json)은
+  당시 사용한 시험 코드와 입력 파일의 이름, 크기와 SHA-256을 함께 고정한다.
+
 ## 이전 검증 기록
+
+Windows 실기 시험 전에 Mac에서 시도한 Wine 8은 `bcryptprimitives.dll`을 찾지 못했다.
+Wine 10은 네 제품 모두 Rosetta의 `invalid gdt selector index 5` 오류를 기록했다.
+제품별 표에는 Windows에서 직접 실행한 결과를 사용한다.
 
 개발 중간의 진행률, 로컬 임시 경로, 당시의 도구체인과 원본 비교 결과는
 정리 전 커밋 `7336abd69`에서 조회할 수 있다. 아래 자료의 버전과 수치는

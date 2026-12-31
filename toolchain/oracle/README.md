@@ -49,6 +49,8 @@ SHA-256은 `0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a`다
 
 아래 명령은 저장소 루트에서 실행한다. 예시의 게임 폴더는 저장소와 같은 상위 디렉터리에 있는
 `Nox`다. Go 명령은 `-C src`로 이동하므로 원본 경로가 `../../Nox`가 된다.
+`code-verify`는 기준 설치본 목록에 등록된 `GAME.EXE`의 해시를 확인하고 지정한 코드·데이터
+구간을 대조한다. 나머지 게임 파일의 일치 여부는 [전체 설치본 검증](#전체-설치본-검증)에서 확인한다.
 
 ```sh
 CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxoracle code-verify \
@@ -82,7 +84,8 @@ python3 -B -m unittest discover -s toolchain/oracle -p test_find_game_exe_functi
 
 [Makefile](../../Makefile)의 전체 검증은 기준 트리와 동일한 사본을 요구한다.
 설치 경로나 사용자 저장 파일이 섞인 플레이 폴더는 이 검사의 입력으로 적합하지 않을 수 있다.
-`oracle-test`는 처음과 마지막에 트리를 확인하고, 중간에 주 매니페스트와 NXZ 압축·해제를 검사한다.
+`oracle-test`는 NXZ 압축·해제 전후에 설치본과 주 매니페스트를 검사한다.
+보조 매니페스트와 Go 선언은 [위의 두 명령](#실행-파일과-go-소스-대조)으로 따로 확인한다.
 
 ```sh
 CGO_ENABLED=0 make oracle-test NOX_ORACLE_ROOT=../Nox

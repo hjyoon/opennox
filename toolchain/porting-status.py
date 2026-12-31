@@ -16,6 +16,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "docs/original-differences.md"
 REPORT = ROOT / "docs/porting-completion.md"
+PLATFORM_RESULTS = ROOT / "docs/platform-verification.json"
 ORACLE = ROOT / "toolchain/oracle"
 STATES = {
     "verified": "확인 완료",
@@ -41,7 +42,7 @@ CHECKS = {
     "help": "`-h` 실행",
     "headless": "헤드리스 경기",
 }
-RESULTS = {"pass": "통과", "fail": "실패", "blocked": "환경 오류", "unrun": "미실행", "na": "—"}
+RESULTS = {"pass": "통과", "fail": "실패", "blocked": "환경 오류", "unrun": "미실행"}
 LINK = re.compile(r"\]\(([^()\s]+)\)")
 RECORD = re.compile(r'^\| ([CEGNQRU]\d+) (.*?) <a id="([a-z]\d+)"></a> \| ')
 PE_ADDRESS = re.compile(r"(?<![\w])(?:0[xX])?(00[4-9][0-9a-fA-F]{5})(?![\w])")
@@ -68,6 +69,26 @@ class Record:
 @cache
 def read(path):
     return path.read_text(encoding="utf-8")
+
+
+def unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key {key!r}")
+        result[key] = value
+    return result
+
+
+def invalid_number(value):
+    raise ValueError(f"invalid JSON number {value}")
+
+
+def read_json(path):
+    try:
+        return json.loads(read(path), object_pairs_hook=unique_keys, parse_constant=invalid_number)
+    except ValueError as err:
+        raise ValueError(f"{path.name}: {err}") from err
 
 
 def read_records():
@@ -126,7 +147,7 @@ def check_link(anchor_path, url):
 def read_original_ranges():
     spans = []
     for filename in ("game-exe-functions.json", "game-exe-supplement.json"):
-        manifest = json.loads(read(ORACLE / filename))
+        manifest = read_json(ORACLE / filename)
         for key in ("functions", "data", "jump_continuations"):
             for record in manifest.get(key, []):
                 start = int(record["address"], 16)
@@ -217,30 +238,39 @@ def status_tables(records, evidence):
     return "\n".join(out)
 
 
-def platform_tables():
-    path = ROOT / "docs/platform-verification.json"
-    evidence = json.loads(read(path))
-    if set(evidence["targets"]) != PLATFORMS.keys():
-        raise ValueError("Unexpected set of porting targets in platform-verification.json")
-    out = [f"`{evidence['go']}`와 `CGO_ENABLED={int(evidence['cgo_enabled'])}`로 빌드했다.",
+def require_fields(value, expected, location):
+    if not isinstance(value, dict) or set(value) != set(expected):
+        raise ValueError(f"{PLATFORM_RESULTS.name}: expected {', '.join(expected)} in {location}")
+
+
+def platform_tables(evidence):
+    require_fields(evidence, ("go", "cgo_enabled", "targets"), "root")
+    version = evidence["go"]
+    if not isinstance(version, str) or not re.fullmatch(r"go\d+\.\d+\.\d+", version):
+        raise ValueError(f"{PLATFORM_RESULTS.name}: expected the Go version including the patch number")
+    if evidence["cgo_enabled"] is not False:
+        raise ValueError(f"{PLATFORM_RESULTS.name}: product checks require cgo_enabled=false")
+    require_fields(evidence["targets"], PLATFORMS, "targets")
+    out = [f"`{version}`에서 `CGO_ENABLED=0`을 설정해 빌드했다.",
            "",
-           "| 플랫폼 | Go 대상 | 검증 리비전 | 제품 " + " | ".join(CHECKS.values()) + " |",
+           "| 플랫폼 | Go 대상 | 검증 리비전 | " + " | ".join(CHECKS.values()) + " |",
            "| --- | --- | --- |" + " ---: |" * len(CHECKS)]
     totals = {check: Counter() for check in CHECKS}
     details = []
     for go_target, name in PLATFORMS.items():
         target = evidence["targets"][go_target]
+        require_fields(target, ("revision", "products"), go_target)
         revision = target["revision"]
-        if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision):
             raise ValueError(f"Expected a full Git revision for {go_target}")
-        if set(target["products"]) != set(PRODUCTS):
-            raise ValueError(f"Unexpected products for {go_target}")
+        require_fields(target["products"], PRODUCTS, f"{go_target} products")
         counts = {check: Counter() for check in CHECKS}
         for product in PRODUCTS:
             result = target["products"][product]
-            if set(result) != CHECKS.keys() or not set(result.values()) <= RESULTS.keys():
-                raise ValueError(f"Invalid check results for {go_target} {product}")
+            require_fields(result, CHECKS, f"{go_target} {product}")
             for check, observed in result.items():
+                if not isinstance(observed, str) or observed not in RESULTS:
+                    raise ValueError(f"Invalid result for {go_target} {product} {check}: {observed!r}")
                 counts[check][observed] += 1
             details.append(f"| {name} | `{product}` | " + " | ".join(RESULTS[result[k]] for k in CHECKS) + " |")
         for check in CHECKS:
@@ -256,14 +286,7 @@ def platform_tables():
 
 
 def check_count(counts):
-    applicable = sum(counts.values()) - counts["na"]
-    if not applicable:
-        return "—"
-    if counts["unrun"] == applicable:
-        return "미실행"
-    if counts["blocked"] == applicable:
-        return f"환경 오류 {applicable}건"
-    return f"{counts['pass']}/{applicable}"
+    return f"{counts['pass']}/{sum(counts.values())}"
 
 
 def replace_report_block(text, name, body):
@@ -296,7 +319,7 @@ def main():
             print(json.dumps(evidence, ensure_ascii=False, indent=2))
             return 0
         progress = status_tables(records, evidence)
-        platforms = platform_tables()
+        platforms = platform_tables(read_json(PLATFORM_RESULTS))
         if args.check or args.write:
             old = read(REPORT)
             new = replace_report_block(old, "platforms", platforms)

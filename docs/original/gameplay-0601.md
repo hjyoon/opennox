@@ -2,7 +2,7 @@
 
 [전체 차이 기록과 상태 설명](../original-differences.md) · [검증 기록](../original-differences.md#검증-기록을-읽을-때)
 
-| 항목 | 차이 또는 보고와 처리 | 근거와 상태 | 상태 |
+| 항목 | 동작과 처리 결과 | 근거와 검증 범위 | 상태 |
 | --- | --- | --- | --- |
 | G601 통로 확장 판단의 부호 있는 크기 비교 <a id="g601"></a> | `004D5D38`·`004D5D48`처럼 폭과 높이를 부호 있는 32비트 크기로 비교하고, 통로 종류에 따라 비교 순서를 정한다. Go와 C 호환 진입점은 같은 방 구조체의 크기 필드를 읽는다. | 원본 288건과 난수 호출 300회를 대조했다. 부호 없는 비교 때문에 확장 분기 또는 최종 난수 상태가 달랐던 이전 Go의 144건을 맞췄다. macOS Pure Go 44개 패키지, C ABI·생성 맵 210개 시험군, Linux 386·AMD64 각 104개 시험군, Windows AMD64 Pure Go 교차 빌드, Quest 6단계·출구 전환 5회·기준 화면 3장이 통과했다. [확장 판단](../../src/legacy/mapgen_recursive_rooms.go) · [원본 난수 대조](../../src/legacy/mapgen_hall_expansion_choice_original_test.go) | 확인 완료 |
 | G602 방과 통로의 무작위 오프셋과 축 기록 순서 <a id="g602"></a> | `004D54A7`·`004D5693`의 남북 배치는 X 오프셋을 뽑아 저장한 뒤 Y 계산에 쓰는 위치와 크기를 읽는다. 동서 배치는 X를 먼저 계산하고 무작위 Y를 저장한다. 방에서 통로를 내는 경로와 통로 끝에 방을 붙이는 경로에 같은 계산을 적용했다. | 원본 배치 48건의 좌표와 난수 호출 범위를 대조했다. 난수 호출 중 위치나 크기를 바꿨을 때 이전 Go가 예전 Y를 쓴 12건을 맞췄다. 범위 밖 통로 종류의 기존 처리는 Q44에 기록했다. macOS Pure Go 44개 패키지, C ABI·생성 맵 211개 시험군, Linux 386·AMD64 각 105개 시험군, Windows AMD64 Pure Go 교차 빌드, Quest 6단계·출구 전환 5회·기준 화면 3장이 통과했다. [배치 좌표](../../src/legacy/mapgen_hall_expansion.go) · [원본 좌표 순서 시험](../../src/legacy/mapgen_room_hall_position_order_original_test.go) | 확인 완료 |

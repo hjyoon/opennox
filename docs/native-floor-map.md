@@ -1,8 +1,9 @@
 # Floor maps and brush state
 
-This record covers the R300–R305 C ABI checks. Run the examples from the repository
-root with a C toolchain. Several tests have a `cgo` build constraint. The
-[product checks](porting-completion.md) use `CGO_ENABLED=0`.
+This record covers the R300–R305 C ABI checks. Counts refer to the individual runs.
+Run the examples from the repository root with a C toolchain. Several tests have a
+`cgo` build constraint. The [product checks](porting-completion.md) use `CGO_ENABLED=0`.
+See [G879](original/gameplay-0601.md#g879) for the Go floor brush and fill state.
 
 `nox_server_mapRWFloorMap_422230` and its version-3 delegate
 `nox_xxx_tile_422C10` receive a native `void*` region. Receiving that argument
@@ -171,14 +172,16 @@ or directly exercise its Go/cgo boundary.
 REA/Ghidra decoded 14 complete original procedure bodies for this path,
 including the two coordinate producers. Independent PE reads match every
 body and referenced constant; all sessions closed and the original file hash
-remained unchanged. The oracle retains its previous records and now verifies
-2,988 code ranges and 655 data ranges.
+remained unchanged. At R304 the oracle verified 2,988 code ranges and 655 data ranges.
 
-The `#name` server entry needs external theme/AreaMap inputs absent from the
-retained stock inventory. The later [R310 theme reader](native-theme-reader.md)
-converts native names, file handles and child theme pointers. Conditional
-expressions still need their file/player pointer conversions. A successful
-complete stock or custom map-generation run remains unverified.
+The stock data used at R304 lacked the external theme and AreaMap inputs for
+the `#name` server entry. The [R310 theme reader](native-theme-reader.md)
+converted native names, file handles and child theme pointers.
+[R311](native-theme-reader.md#r311-conditional-and-generation-boundaries)
+then covered conditional reads and player pointers.
+[R313](native-theme-reader.md#r313-controlled-generation-save-and-load)
+verified generation, save and load with an authored theme. See the
+[limits of these checks](native-theme-reader.md#limits-of-these-checks) for the inputs tested.
 
 ```sh
 CGO_ENABLED=1 NOX_E2E_SEAT=headless ./scripts/go.sh -C src test ./legacy \

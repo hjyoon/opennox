@@ -8175,3 +8175,7 @@ python3 -B toolchain/oracle/verify-game-exe-indirect-dispatch.py --exe ../Nox/GA
 NOX_ORIGINAL_CLASSIC_BUILTINS=/tmp/opennox-builtin-context.json CGO_ENABLED=0 \
   ./scripts/go.sh -C src test -count=1 -run TestClassicBuiltinDispatch ./server
 ```
+
+## 메뉴 전환 콜백 17곳의 실행 검증
+
+원본의 슬라이드 시작 8건, 완료 6건과 정리 12건을 재실행했다. 대상 화면을 저장하기 전의 시작 콜백, 최종 위치가 적용된 뒤의 완료 콜백과 창 정리 전에 읽어 둔 다음 화면 콜백을 확인했다. 실행 주소에는 캐릭터 선택의 `004A1DA9`·`004A49BD`·`004A50F1`도 포함된다. Options의 기존 색상 깊이 처리 차이는 Q452에 기록했다. [원본 전환 시험](game_exe_menu_dispatch.py) · [Go 슬라이드 회귀](../../src/client/gui/anim_test.go) · [Nox World 화면 회귀](../../src/gui_noxworld_refresh_dialog_test.go) · [Q452](../../docs/original-differences.md#L1833)

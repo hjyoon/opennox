@@ -17,6 +17,7 @@ from unicorn.x86_const import (
 )
 
 from game_exe_action_dispatch import verify_classic_builtins, verify_monster_actions
+from game_exe_menu_dispatch import MENU_SITES, verify_menu_continuations
 
 
 class OriginalX86:
@@ -841,6 +842,11 @@ def main():
         with options.builtin_json.open("x") as out:
             json.dump(cases, out)
             out.write("\n")
+
+    probe = instrument(MENU_SITES)
+    verify_menu_continuations(probe)
+    assert probe.visits == dict.fromkeys(MENU_SITES, 1), probe.visits
+    print("Menu continuations: 26 start, arrival and cleanup cases at all 17 indirect call sites.")
 
     if options.sites_json is not None:
         totals = Counter()

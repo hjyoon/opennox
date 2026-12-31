@@ -1,56 +1,18 @@
 # Building for Windows on Linux
 
-This is the main build procedure for Windows version cross-compiled on Linux.
+Use Git and [Go 1.27.5](../toolchain/README.md) on Linux or WSL.
+Run these commands from the root of a clean checkout. Leave `GOOS` and `GOARCH`
+unset so the builder itself runs on Linux. Its `-os` and `-arch` flags select
+`windows/amd64` for the four products.
 
-For building on Windows, see [this page](./build-windows.md).
-
-## Installing Go compiler
-
-### Fastest way
-
-```
-sudo snap install --classic go
-```
-
-### Longer way
-
-See [official docs](https://golang.org/doc/install).
-
-## Installing C cross-compiler
-
-```
-sudo dpkg --add-architecture i386
-sudo apt update
-sudo apt install gcc-multilib gcc-mingw-w64
+```sh
+CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxbuild \
+  -go=../scripts/go.sh -os=windows -arch=amd64 -o=../build/windows-amd64 \
+  client client-hd server server-hd
+CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxbuild -verify \
+  ../build/windows-amd64/opennox.exe ../build/windows-amd64/opennox-hd.exe \
+  ../build/windows-amd64/opennox-server.exe ../build/windows-amd64/opennox-server-hd.exe
 ```
 
-## Installing other dependencies
-
-### SDL for MinGW
-
-```
-cd /tmp
-curl -so ./sdl2.tar.gz https://www.libsdl.org/release/SDL2-devel-2.0.14-mingw.tar.gz
-tar -xzf ./sdl2.tar.gz
-sudo mv ./SDL2-2.0.14/i686-w64-mingw32/include/* /usr/i686-w64-mingw32/include/
-sudo mv ./SDL2-2.0.14/i686-w64-mingw32/lib/* /usr/i686-w64-mingw32/lib/
-```
-
-### OpenAL
-
-```
-cd /tmp
-curl -so openal.zip https://openal-soft.org/openal-binaries/openal-soft-1.21.1-bin.zip
-unzip ./openal.zip
-sudo mv ./openal-soft-1.21.1-bin/include/* /usr/i686-w64-mingw32/include/
-sudo mv ./openal-soft-1.21.1-bin/libs/Win32/* /usr/i686-w64-mingw32/lib/
-sudo ln -s ./libOpenAL32.dll.a /usr/i686-w64-mingw32/lib/libOpenAL.dll.a
-```
-
-## Building
-
-```
-make build-client-win
-```
-
-This should produce `opennox.exe` and `opennox-hd.exe` binaries.
+The [metadata check](../toolchain/README.md#verification) reads the Windows binaries
+on the build host. To run them, follow the [Windows runtime and packaging instructions](build-windows.md#running).

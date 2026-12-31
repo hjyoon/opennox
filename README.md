@@ -2,10 +2,10 @@
     <img src="docs/images/logo.png" width=400>
 </p>
 <p align="center" style="font-size:12pt;font-style:bold">
-    <b>OpenNox</b> is an open-source community collaboration project extending the Nox engine. 
+    <b>OpenNox</b> is an open-source community collaboration project extending the Nox engine.
 </p>
 <p align="center">
-    <a href="https://github.com/opennox/opennox/actions"><img alt="OpenNox Build Status (dev)" src="https://github.com/opennox/opennox/actions/workflows/build-and-release.yml/badge.svg"></a>
+    <a href="https://github.com/opennox/opennox/actions"><img alt="Upstream OpenNox build status" src="https://github.com/opennox/opennox/actions/workflows/build-and-release.yml/badge.svg"></a>
     <a href="https://www.gnu.org/licenses/gpl-3.0.en.html"><img alt="OpenNox license" src="https://img.shields.io/github/license/opennox/opennox?style=flat"></a>
     <br>
     <a href="https://www.patreon.com/opennox"><img alt="OpenNox on Patreon" src="https://img.shields.io/badge/patreon-Support%20us-blue?logo=patreon&logoColor=white&style=flat"></a>
@@ -15,7 +15,9 @@
 
 ## Features
 
-OpenNox supports all vanilla Nox features. You should be able to complete the campaign and play online with OpenNox.
+This branch ports the Nox client and dedicated server to Go. See the
+[platform checks](docs/porting-completion.md) and [known differences from Nox](docs/original-differences.md)
+for the scope of campaign and multiplayer testing.
 If something doesn't work, please [open an issue](https://github.com/opennox/opennox/issues/new/choose).
 
 For a list of new features see [this page](https://opennox.github.io/docs/opennox/features/index.html).
@@ -47,65 +49,60 @@ Use `-mouse-timing=false` or `-frame-timing=0` to disable the corresponding meas
 
 ## Download OpenNox
 
-<a href="https://github.com/opennox/opennox/releases"><img alt="OpenNox releases" src="https://img.shields.io/github/downloads/opennox/opennox/total?style=flat&label=releases"></a>
-<a href="https://snapcraft.io/opennox"><img alt="OpenNox Snap package" src="https://img.shields.io/badge/snap-Install-green?logo=snapcraft&logoColor=white&style=flat"></a>
-
-### Release
-All release builds are made from the `dev` branch. Recent OpenNox releases can be found [here](<https://github.com/opennox/opennox/releases>).
-
-Linux releases are also available in `stable` channel of our [Snap package](https://snapcraft.io/opennox).
-
-Packages for Arch Linux are available on the AUR: <a href="https://aur.archlinux.org/packages/opennox"><img alt="AUR opennox package" src="https://img.shields.io/aur/version/opennox?style=flat&label=opennox&logo=archlinux"></a> <a href="https://aur.archlinux.org/packages/opennox-bin"><img alt="AUR opennox-bin package" src="https://img.shields.io/aur/version/opennox-bin?style=flat&label=opennox-bin&logo=archlinux"></a>
-
-### Nightly
-On each commit, an automated build of the `dev` branch is uploaded.
-These builds contain all the latest merged features, but are not yet considered stable for release.
-These builds are to help provide an insight to what the next release will contain and should only be used for active playtesting purposes **only**.
-
-Linux nightly builds are also available in `edge` channel of our [Snap package](https://snapcraft.io/opennox).
-
-A package for Arch Linux is available on the AUR: <a href="https://aur.archlinux.org/packages/opennox-git"><img alt="AUR opennox-git package" src="https://img.shields.io/aur/version/opennox-git?style=flat&label=opennox-git&logo=archlinux"></a>
+[Upstream releases](https://github.com/opennox/opennox/releases),
+[Snap](https://snapcraft.io/opennox) and the [Arch packages](https://aur.archlinux.org/packages/opennox)
+follow their own release schedules. To run the `port/go1.27-multiarch` branch, build this checkout.
+Supply your own legally obtained Nox game data.
 
 ## Build OpenNox
-**NOTE: This section is only for people who wish to build the source code locally.**
 
-This porting branch requires exactly Go 1.27.5. Use `./scripts/go.sh` on macOS/Linux or `scripts\\go.ps1` on Windows; see [the toolchain policy](./toolchain/README.md), [the source baseline](./toolchain/BASELINE-linux-386.md), [the private-data oracle policy](./toolchain/oracle/README.md), and [the live portability inventory](./toolchain/PORTING-INVENTORY.md). The POSIX wrapper prefers an already-installed goenv 1.27.5 unless `GO` explicitly selects another executable; it does not change the global goenv version.
-
-For the local reference copy used by this branch, `make oracle-test` first verifies every path, size, and SHA-256 in the private Nox data tree and then runs the implemented semantic comparisons. Original assets remain outside this repository.
+Use Git and the [pinned Go 1.27.5 toolchain](toolchain/README.md).
+Run the commands from the repository root. Use a clean checkout for build verification.
+The [product builder](src/internal/noxbuild/main.go) compiles with `CGO_ENABLED=0` by default.
+Desktop clients load SDL2 and OpenAL at runtime. Dedicated servers need neither library.
 
 ### Supported platforms
 
-| OS | Go architecture | Priority | Use |
-| --- | --- | --- | --- |
-| Windows | `amd64` | Highest | Main Windows gaming PCs |
-| macOS | `arm64` | Highest | Apple Silicon |
-| Linux | `amd64` | Highest | PCs and servers |
-| Linux | `arm64` | High | ARM servers and single-board computers |
-| macOS | `amd64` | Standard | Intel Macs |
-| Linux | `386` | Standard | Comparison with the original 32-bit engine |
-| Windows | `arm64` | Standard | Windows on ARM |
+| Porting target | GOOS / GOARCH | Build instructions |
+| --- | --- | --- |
+| Linux x86-64 | `linux/amd64` | [Linux](docs/build-linux.md) |
+| Windows x86-64 | `windows/amd64` | [PowerShell](docs/build-windows.md) or [cross-build from Linux](docs/build-windows-on-linux.md) |
+| macOS on Apple silicon | `darwin/arm64` | [macOS](#macos) |
 
-The release workflow builds and starts the client, HD client, dedicated server,
-and HD server for each supported target. Linux/386 builds remain available
-as CI artifacts and through `make test-linux-386`. The product builder uses
-`CGO_ENABLED=0` on each supported platform. The desktop client loads SDL2
-and OpenAL at runtime, and Windows release archives bundle their runtime
-libraries. The dedicated server does not load the desktop libraries.
-
-For native ABI comparisons, pass `-cgo` to the product builder and verifier.
-Pass `-cc` and `-cxx` with `-cgo` when a cross-compiler is needed. The
-`-safe` diagnostic build still uses the CGo allocator for C sanitizers.
+These three targets define the [porting status](docs/porting-completion.md).
+Additional architectures in the [build workflow](.github/workflows/build-and-release.yml)
+and [cgo ABI checks](toolchain/linux-native-ci.md) provide separate compatibility checks.
 
 ### Multiplayer build variants
 
-The normal client and dedicated server use the vanilla protocol. The HD client uses a separate high-resolution protocol and requires an HD host; normal and HD peers intentionally reject each other. To build the matching HD dedicated server on Apple Silicon:
+| Builder target | Executable (add `.exe` on Windows) | Compatible peers |
+| --- | --- | --- |
+| `client` | `opennox` | Standard |
+| `client-hd` | `opennox-hd` | HD |
+| `server` | `opennox-server` | Standard |
+| `server-hd` | `opennox-server-hd` | HD |
+
+The standard pair uses the vanilla protocol. HD uses a separate protocol and requires an HD host.
+The commands request all four products explicitly because the HD server is opt-in.
+A default Windows build also produces debug clients.
+
+### macOS
+
+Install the desktop libraries with `brew install sdl2 openal-soft`, then build and verify.
 
 ```sh
-./scripts/go.sh -C src run ./internal/noxbuild \
-  -go=../scripts/go.sh -os=darwin -arch=arm64 -o=../build server-hd
+CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxbuild \
+  -go=../scripts/go.sh -os=darwin -arch=arm64 -o=../build/darwin-arm64 \
+  client client-hd server server-hd
+CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxbuild -verify \
+  ../build/darwin-arm64/opennox ../build/darwin-arm64/opennox-hd \
+  ../build/darwin-arm64/opennox-server ../build/darwin-arm64/opennox-server-hd
 ```
 
-This adds `build/opennox-server-hd`; run it with the same data/configuration options as `opennox-server`. `server-highres` is an alias. The existing default build still produces the normal client, HD client and normal dedicated server. The HD server is opt-in, and neither protocol's version checks are bypassed.
+Start the client with `./build/darwin-arm64/opennox -data /path/to/Nox`.
+Replace `/path/to/Nox` with the directory containing the original game data.
+
+### Server discovery
 
 Server discovery retains the exact UDP protocol version through listing, ping refresh and selection. A received version takes precedence over lobby resolution hints, including zero or an unknown version. Entries without a UDP version retain the resolution-based fallback; the lobby's product-version string is separate from this wire value.
 
@@ -120,26 +117,26 @@ NOX_E2E_SEAT=sdl scripts/run-headless-gui-e2e.sh \
 
 Set `NOX_E2E_CLIENT_TARGET=client-hd` to test the HD client. Scripted clicks retain the existing 1024×768 reference-screen coordinates and adapt to canvas size, window scaling, letterboxing, and Retina displays; raw recorded events keep their original coordinates. SDL mode requires the platform's native graphics dependencies and access to the desktop window service. The default test driver disables audio; E2E audio-handle tests do not verify hardware sound playback.
 
-The Solo quickbar scenarios verify the real keyboard-to-incantation path, not just the target-mode indicator:
+For a reproducible scenario, use a separate output directory for each client and run.
 
 ```sh
 NOX_E2E_SEAT=headless NOX_E2E_AUDIO=mock scripts/run-headless-gui-e2e.sh \
   /path/to/nox scripts/e2e/solo-wizard-quickbar-buff.yaml /tmp/opennox-quickbar-wizard
 ```
 
-Use `solo-conjurer-quickbar-buff.yaml` with a separate output directory for Protection from Poison; the Wizard scenario covers Haste and Protection from Fire. Each uses stock book-award insertion, the default self-target bit, a real nugget click to switch targets, and a real spell shortcut. Observations check incantation progress, one stock mana debit, server/client buffs, HUD mana, an unaffected control NPC, preserved quickbar entries, and natural expiry. The explicit starting fixtures are a book award and two ordinary waiting NPCs; these tests do not inject casts, target pointers, mana, or buff timers. They do not establish all spell damage, movement-speed effects, autonomous combat AI, or hardware audio behavior. See [the verification record](toolchain/PORTING-INVENTORY.md#실제-단축키-입력의-자기타인-시전과-자연-만료-회귀).
+| Scenario | What it checks |
+| --- | --- |
+| Quickbar for [wizard](scripts/e2e/solo-wizard-quickbar-buff.yaml) and [conjurer](scripts/e2e/solo-conjurer-quickbar-buff.yaml) | Keyboard casting, target selection, mana, buffs and expiry |
+| [Spell matrix](scripts/e2e/host-game-spell-unit-matrix.yaml) | Damage and status between players, monsters and NPCs |
+| [Traps](scripts/e2e/host-game-trap-projectile-damage.yaml) and [tower](scripts/e2e/solo-wizard-chapter8-tower-damage.yaml) | Projectiles, damage and poison |
+| [Switches and minimap](scripts/e2e/host-warrior-switch-visual.yaml) | Spike frames, secret walls and wall reuse |
+| [Plasma](scripts/e2e/host-wizard-plasma.yaml) | Pickup, attack, cancellation and charge depletion |
+| [Rewards](scripts/e2e/solo-wizard-award-frame-pacing.yaml) | Pause and resume during level, spell and weapon awards |
+| [AI slots](scripts/e2e/host-game-ai-script-slot-reuse.yaml) | Move and Wander with reused action slots |
 
-`host-game-spell-unit-matrix.yaml` checks nine spell families in all six directions between players, ordinary monsters, and scripted NPCs (54 cases). Run it with the same headless/mock wrapper; use a separate output directory and `NOX_E2E_CLIENT_TARGET=client-hd` for HD. It observes real script casts, projectile hits or duration processing, server/client HP and buffs, selected FX, natural status expiry, and unaffected casters/spectators. Position, durable health, waiting AI and ownership are explicit starting fixtures; damage, hit callbacks and network results are not injected. This is not coverage of every spell, keyboard/mana casting, autonomous AI, every campaign encounter, or hardware audio. See [the verification record](toolchain/PORTING-INVENTORY.md#세-unit-종류-사이의-스펠-피해상태자연-만료-검증).
-
-`host-game-trap-projectile-damage.yaml` checks stock ArrowTrap1/2, Skull1..4 and Polyp against players, monsters and NPCs (21 cases). `solo-wizard-chapter8-tower-damage.yaml` checks all three victims against the untouched Wiz08e Force of Nature timer. Both use the same headless/mock wrapper and observe natural launches/collisions, server/client damage and the cloud's first poison tick. Victim placement, durable HP and waiting AI are fixtures; projectile/cast/damage/network outputs are not injected. See [the verification record](toolchain/PORTING-INVENTORY.md#arrowtrapskullpolyp와-원본-챕터8-force-of-nature-피해) for the precise limits.
-
-`host-warrior-switch-visual.yaml` checks six on/off transitions of an original G_Crypts Spike, both secret-wall diagonals through repeated opening/closing and minimap reopening, and ordinary wall creation/deletion/pool reuse. Normal map-script enable calls and wall APIs supply inputs; the live network frame, stock SlaveDraw and actual C minimap raster supply results. The observer's position, minimap zoom and three temporary empty-grid walls are explicit fixtures; client frames/packets, secret-wall states and expected pixels are not injected. Normal and HD headless/mock runs each passed six Spike checks and 50 minimap pixel checks. This does not establish every map, remote-client topology, Windows pixel equivalence or hardware audio. See [the verification record](toolchain/PORTING-INVENTORY.md#스파이크-onoff-외형과-벽-미니맵-수명주기).
-
-`host-wizard-plasma.yaml` checks the stock OblivionOrb's automatic pickup/equip, actual mouse attacks, damage and charge reports, and the live Plasma ray. As in the original game, releasing the attack button retains the acquired target; actual movement cancels the attack, and a second attack naturally exhausts all 250 charges. Both stops must clear the duration, ray, wand flag and native pointer sidecars. Waiting AI, placement and durable target HP are starting fixtures; casts, damage, charge changes and client packets are not injected. Use a byte-identical private copy of the YAML and `NOX_E2E_OVERRIDE=true` to keep its newly captured Screens outside the repository, with separate normal/HD output directories. Both headless/mock clients passed; this does not establish Linux runtime behavior, Windows pixel equivalence or hardware audio. See [the verification record](toolchain/PORTING-INVENTORY.md#플라즈마-지속-스펠의-native64-크래시와-충전광선-수명주기).
-
-`solo-wizard-award-frame-pacing.yaml` checks real XP level-up, stock Haste book acquisition, and all four SetHalberd/Oblivion upgrades. It removes the E2E driver's artificial delay, enables the actual frame limiter, and measures wall time and rendered frames while simulation time is naturally paused; each reward must then finish and resume gameplay naturally. Pause flags, simulation frames, timers and render results are not injected. Use a byte-identical private YAML copy with `NOX_E2E_OVERRIDE=true`, separate normal/HD output directories, and `NOX_E2E_CLIENT_TARGET=client-hd` for HD. Both headless/mock runs passed; measured headless FPS is not a physical display or Linux runtime certification. See [the verification record](toolchain/PORTING-INVENTORY.md#레벨업새-스펠oblivion-무기-업그레이드의-일시정지-프레임-제한).
-
-`host-game-ai-script-slot-reuse.yaml` checks native-width object and waypoint clears in reused AI slots for stock Trolls and NPCs, with both simple and linked waypoints. Production stack APIs prepare old pointer-bearing slots, public script Move/Wander APIs supply inputs, and each command then receives 64 ordinary game-update ticks. Move must naturally change position; both stages must preserve HP and live client drawables. Ownership, placement and waypoints are explicit fixtures; AI outputs, health, frames and update callbacks are not injected. Use byte-identical private YAML copies with `NOX_E2E_OVERRIDE=true`, separate headless/mock normal/HD output directories, and `NOX_E2E_CLIENT_TARGET=client-hd` for HD. Both clients passed; this does not establish autonomous target choice, every campaign script or Linux runtime behavior. See [the verification record](toolchain/PORTING-INVENTORY.md#ai-이동배회-인자-재사용-중-native64-포인터-크래시).
+The scenarios set up controlled starting conditions. See the [campaign guide](scripts/e2e/campaign/README.md)
+for replay coverage. Use `NOX_E2E_OVERRIDE=true` only with a private copy of the YAML when recording
+new screen references. Keep the original references for comparisons.
 
 To verify real OpenAL playback of the original menu effects, chapter music, and speech, enable audio explicitly:
 
@@ -156,13 +153,6 @@ The opt-in OpenAL integration tests use generated silent PCM/ADPCM on the actual
 cd src
 NOX_TEST_OPENAL=true ../scripts/go.sh test ./legacy/client/audio/ail -run '^TestOpenAL' -count=3
 ```
-
-### Linux
-- [Linux](./docs/build-linux.md)
-  
-### Windows
-- [Windows](./docs/build-windows.md)
-- [Windows (on Linux)](./docs/build-windows-on-linux.md)
 
 ## Contributing
 Read [CONTRIBUTING](CONTRIBUTING.md)!

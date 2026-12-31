@@ -154,7 +154,7 @@
 - A lot faster OpenGL-based rendering (partially offloaded to GPU).
 - Add `cheat charm.all` to charm any creature (including humanoids).
 - Automated end-to-end testing mode, see [opennox-e2e](https://github.com/opennox/opennox-e2e) for details.
-- Simple HTTP-based [Server API](./docs/server-api.md) for controlling game servers.
+- Simple HTTP-based [Server API](https://github.com/hjyoon/opennox/blob/572934d3267a9c881717f31db1e267d4756a3cf0/docs/server-api.md) for controlling game servers.
 - Allow disabling image smoothing in the video options.
 - Allow enabling image stretching in the video options.
 - Other minor optimizations.
@@ -216,7 +216,7 @@
 - Toggle fullscreen mode with Alt+Enter.
 - Add `set health` and `set mana` cheats.
 - Add `set allow.all` cheat to remove item class restrictions.
-- Allow customizing `gamedata.bin` values without encoding it. See [gamedata.yml](./docs/gamedata-sample.yml).
+- Allow customizing `gamedata.bin` values without encoding it. See [gamedata.yml](https://github.com/hjyoon/opennox/blob/572934d3267a9c881717f31db1e267d4756a3cf0/docs/gamedata-sample.yml).
 - LUA now supports trigger events as well as player join/leave events.
 - Fix: Detonate traps spell will no longer freeze the game.
 - Fix: Fullscreen mode will now be saved correctly.
@@ -227,7 +227,7 @@
 - Automatically open/forward ports when hosting a game (no need to configure firewall).
 - Fixed the bug that prevented warriors from scrolling weapons with mouse wheel.
 - Blazing-fast map downloads. Both client and the server should use this version.
-- Experimental support for [LUA map scripts](./docs/maps-lua.md).
+- Experimental support for [LUA map scripts](https://github.com/hjyoon/opennox/blob/572934d3267a9c881717f31db1e267d4756a3cf0/docs/maps-lua.md).
 - Maps will now be transferred with other related files when possible (`.txt`, `.rul`, `.lua`, `.png`).
 
 ## v1.4.0
@@ -236,7 +236,7 @@
 - Compatible with Nox Reloaded.
 - Native SDL and OpenAL support (no workarounds required for Win10, streaming, etc).
 - Builtin XWIS integration. No need for account in order to host or join games.
-- More [Nox Quest](./docs/game-quest.md) options (skip levels, keep portal forever, etc).
+- More [Nox Quest](https://github.com/hjyoon/opennox/blob/572934d3267a9c881717f31db1e267d4756a3cf0/docs/game-quest.md) options (skip levels, keep portal forever, etc).
 - Native Linux build (no Wine).
 - Experimental gamepad support.
 - Dedicated "headless" server.

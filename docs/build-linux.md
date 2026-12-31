@@ -1,45 +1,27 @@
 # Building for Linux
 
-This is the main build procedure for Linux version.
+This guide targets `linux/amd64`. Install Git and [Go 1.27.5](../toolchain/README.md).
+Use the repository root of a clean checkout. The wrapper runs the builder on the host
+and the builder selects the target. No C compiler or 32-bit development packages are required.
 
-## Installing Go compiler
-
-Use the Go version pinned in `toolchain/go-version.txt`. The build wrapper can
-select a matching installed goenv toolchain.
-
-If you have the supported version in your repository, you can install Go from there (`golang` package).
-
-Otherwise, use Snap version
-```bash
-sudo snap install --classic go
-```
-or see [official docs](https://golang.org/doc/install) for manual installation.
-
-## Installing C compiler
-
-```bash
-sudo apt install gcc-multilib
+```sh
+CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxbuild \
+  -go=../scripts/go.sh -os=linux -arch=amd64 -o=../build/linux-amd64 \
+  client client-hd server server-hd
+CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxbuild -verify \
+  ../build/linux-amd64/opennox ../build/linux-amd64/opennox-hd \
+  ../build/linux-amd64/opennox-server ../build/linux-amd64/opennox-server-hd
 ```
 
-## Installing other dependencies
+## Running
 
-```bash
-sudo dpkg --add-architecture i386
-sudo apt update
-sudo apt install libsdl2-dev:i386 libopenal-dev:i386
+The [client](../README.md#multiplayer-build-variants) loads `libSDL2-2.0.so.0` and
+`libopenal.so.1`. On Debian or Ubuntu, install the runtime packages with
+`sudo apt install libsdl2-2.0-0 libopenal1`. A dedicated server can run without them.
+
+```sh
+./build/linux-amd64/opennox -data /path/to/Nox
 ```
 
-## Building
-
-```bash
-cd src
-../scripts/go.sh run ./internal/noxbuild -go=../scripts/go.sh
-```
-
-This should produce `opennox`, `opennox-hd` and `opennox-server` binaries.
-
-After rebuilding for an XWIS crash, check `../scripts/go.sh version -m ./opennox`
-for the `github.com/opennox/xwis` replacement under `third_party/xwis`.
-Run `./opennox` to start the executable you just checked. On a clean checkout,
-`../scripts/go.sh run ./internal/noxbuild -go=../scripts/go.sh -verify ./opennox`
-checks both the source revision and the XWIS replacement.
+Use the path to your original Nox data. See [verification](../toolchain/README.md#verification)
+for build metadata and [native Linux checks](../toolchain/linux-native-ci.md) for optional ABI tests.

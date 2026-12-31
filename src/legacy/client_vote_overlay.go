@@ -39,6 +39,10 @@ func applyVoteIndicatorMode_48D4B0(mode int32) int32 {
 	return setVoteIndicatorHidden_4C3460(mode != server.VoteIndicatorShown)
 }
 
+func readVoteIndicatorMode_48D4E0() int32 {
+	return int32(memmap.Uint32(0x5D4594, voteIndicatorModeOffset_6F8A8C))
+}
+
 func setVoteIndicatorHidden_4C3460(hidden bool) int32 {
 	return setStatusHidden(voteIndicatorWindow_716E94, hidden)
 }

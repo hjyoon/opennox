@@ -133,8 +133,37 @@ func TestStatusIconsAndVoteReports(t *testing.T) {
 			t.Fatalf("%s retained the destroyed window", tc.Name)
 		}
 	}
+	if observerStatusIconIsVisible_48CA90() || destroyObserverStatusIcon_48CAB0() != -2 {
+		t.Fatal("absent observer icon reported as visible or destroyed")
+	}
+	LoadObserverStatusIcon_48C980()
+	observer := observerStatusIcon_6F7C84
+	for flags := range 256 {
+		observer.Flags = gui.StatusFlags(flags)
+		if observerStatusIconIsVisible_48CA90() != (flags&0x10 == 0) {
+			t.Fatalf("observer visibility for flags %#x", flags)
+		}
+	}
+	observer.Flags = gui.StatusEnabled | gui.StatusImage
+	if destroyObserverStatusIcon_48CAB0() != 0 || observerStatusIcon_6F7C84 != nil || destroyObserverStatusIcon_48CAB0() != -2 {
+		t.Fatal("observer icon deletion did not release its slot immediately")
+	}
+	windows.FreeDestroyed()
 	InitVoteIndicator_4C3390()
 	indicator := voteIndicatorWindow_716E94
+	checkMode := func(value int32) {
+		t.Helper()
+		applyVoteIndicatorMode_48D4B0(value)
+		if readVoteIndicatorMode_48D4E0() != value || indicator.GetFlags().IsHidden() != (value != 1) {
+			t.Fatalf("indicator lost mode or visibility for %d", value)
+		}
+	}
+	for value := range 256 {
+		checkMode(int32(value))
+	}
+	for _, value := range []int32{-1, -1 << 31, 0x10001} {
+		checkMode(value)
+	}
 	for _, tc := range cases.Reports {
 		indicator.Show()
 		voteIndicatorWindow_716E94 = nil

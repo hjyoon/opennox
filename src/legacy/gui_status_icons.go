@@ -72,6 +72,20 @@ func LoadObserverStatusIcon_48C980() int {
 	return bool2int(win != nil)
 }
 
+func observerStatusIconIsVisible_48CA90() bool {
+	win := observerStatusIcon_6F7C84
+	return win != nil && !win.GetFlags().IsHidden()
+}
+
+func destroyObserverStatusIcon_48CAB0() int32 {
+	if observerStatusIcon_6F7C84 == nil {
+		return -2
+	}
+	result := destroyClientWindow(observerStatusIcon_6F7C84)
+	observerStatusIcon_6F7C84 = nil
+	return result
+}
+
 func statusIconImagePosition(win *gui.Window) image.Point {
 	pos := win.GlobalPos().Add(win.DrawData().ImagePoint())
 	return image.Pt(int(int32(pos.X)), int(int32(pos.Y)))

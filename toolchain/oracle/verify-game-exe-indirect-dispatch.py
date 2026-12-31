@@ -575,12 +575,175 @@ def replay_important_flush(probe, cases):
     return outputs, targets
 
 
+FLOOR_COPY_SITES = (0x476CCE, 0x476CDD, 0x476CF1)
+
+
+def verify_floor_dispatch(probe):
+    viewport, queue, drawable = (probe.data + offset for offset in (0x100, 0x300, 0x800))
+    chosen = []
+    visible = False
+
+    def record_stamp(target):
+        assert (probe.arg(0), probe.arg(1)) == (viewport, drawable)
+        assert probe.read(drawable + 0x1E4) == [1]
+        chosen.append(target)
+        probe.ret()
+
+    for target in (0x476850, 0x476AE0):
+        probe.callbacks[target] = lambda target=target: record_stamp(target)
+    for address in (0x4746C0, 0x474E60, 0x495BB0):
+        probe.callbacks[address] = probe.ret
+    probe.callbacks[0x4984B0] = lambda: probe.ret(int(visible))
+    for mode, visible in product(range(3), (False, True)):
+        chosen.clear()
+        probe.write(0x6E00B4, queue, 1)
+        probe.write(queue, drawable)
+        probe.write(0x973FDC, mode)
+        probe.run(0x4745F0, viewport)
+        assert chosen == ([0x476850 if mode == 0 else 0x476AE0] if visible else [])
+        assert probe.read(0x6E00B8) == [0]
+
+
+def verify_floor_stamps(probe):
+    viewport, drawable, draw_data, frames, sprite, ring, resolve_image = (
+        probe.data + offset for offset in (0x100, 0x800, 0xC00, 0xD00, 0x1000, 0x2000, 0x5000)
+    )
+    selected, requests, cases = [], [], []
+
+    def image():
+        requests.append(probe.arg(0))
+        probe.ret(sprite)
+
+    def copy(target):
+        stack = probe.cpu.reg_read(UC_X86_REG_ESP)
+        selected.append((probe.read(stack)[0] - 4, target))
+
+    probe.callbacks[resolve_image] = image
+    for target in (0x476D70, 0x476DA0):
+        probe.callbacks[target] = lambda target=target: copy(target)
+    probe.write(0x973F58, resolve_image)
+
+    def stamp(mode, textured, wrap, passes, *, clipped=False, disabled=False, animated=False):
+        size = 1 if mode == 0 else 2
+        stride, length = 16 * size, 160 * size
+        world_x, world_y = (111 if clipped else 106), 206
+        current, previous = passes
+        values = (3, 0x34, 0x74, 0x90, 0) if mode == 0 else (0xFC00, 0x07E0, 0x003F, 0xC621, 0)
+        pixels = [value.to_bytes(size, "little") for value in values]
+        payload = (struct.pack("<IIiiB", 4, 2, -1, 2, 0) + b"\x01\x01\x02\x03" + b"".join(pixels[:3])
+                   + b"\x02\x02" + b"".join(pixels[3:]) + b"\x01\x02")
+        probe.write(0x973FDC, mode)
+        probe.write(0x5ACD4C, int(textured))
+        probe.write(0x5ACD44, current)
+        probe.write(0x973CA0, ring, 12, stride, 10)
+        probe.write(0x973CB8, 100, 200)
+        probe.write(0x973CC8, *wrap, ring + length)
+        probe.write(drawable, 2 | 3 << 8)
+        probe.write(drawable + 0xC, world_x, world_y)
+        probe.write(drawable + 0x68, 0x10001)
+        probe.write(drawable + 0x70, 0x40000 if disabled else 0)
+        probe.write(drawable + 0x78, 0)
+        probe.write(drawable + 0x12C, 0x4BBD60 if animated else 0x4BCC20, draw_data, 1)
+        probe.write(draw_data + 4, frames if animated else 47)
+        probe.write(frames, 12, 47)
+        probe.write(drawable + 0x158, previous)
+        probe.cpu.mem_write(sprite, payload)
+        probe.cpu.mem_write(ring - 1, b"\x71" + b"\x41" * length + b"\x72")
+
+        requests.clear()
+        before = len(selected)
+        probe.run(0x476850 if mode == 0 else 0x476AE0, viewport, drawable)
+        assert requests == ([] if disabled else [47])
+        conversion = mode == 2 and textured
+        target = 0x476DA0 if conversion else 0x476D70
+        assert all(site in FLOOR_COPY_SITES and entry == target for site, entry in selected[before:])
+
+        expected = bytearray(b"\x41" * length)
+        if disabled:
+            final = previous
+        elif clipped:
+            final = 0
+        elif current > 0 and current - previous <= 1:
+            final = current
+        else:
+            final = previous if current > 0 else 0
+            x, y = world_x - 103, world_y - 203
+            for (dx, dy), value in zip(((1, 0), (2, 0), (3, 0), (0, 1), (1, 1)), values, strict=True):
+                if conversion:
+                    value = (value & 0x1F) | ((value & 0xFFC0) >> 1)
+                start = ((y + dy + wrap[1]) * stride + (x + dx + wrap[0]) * size) % length
+                expected[start:start + size] = value.to_bytes(size, "little")
+        assert probe.read(drawable + 0x158) == [final], (mode, textured, wrap, passes)
+        pixels = bytes(probe.cpu.mem_read(ring - 1, length + 2))
+        assert pixels == b"\x71" + expected + b"\x72", (mode, textured, wrap, passes)
+        if mode == 1 and not textured:
+            cases.append(dict(Bytes=pixels[1:-1].hex(), Sprite=payload.hex(), World=[world_x, world_y],
+                              Wrap=list(wrap), Current=current, Previous=previous, Final=final,
+                              Disabled=disabled, Animated=animated))
+
+    for mode, textured in ((0, False), (1, False), (1, True), (2, False), (2, True)):
+        wraps = ((0, 0), (2, 9)) if mode == 0 else ((0, 0), (11, 6), (2, 9))
+        for wrap, passes in product(wraps, ((0, 88), (3, 0), (3, 2))):
+            stamp(mode, textured, wrap, passes)
+        stamp(mode, textured, (0, 0), (3, 0), animated=True)
+        stamp(mode, textured, (0, 0), (3, 5), clipped=True)
+        stamp(mode, textured, (0, 0), (3, 5), disabled=True)
+    assert set(selected) == set(product(FLOOR_COPY_SITES, (0x476D70, 0x476DA0))), selected
+    assert Counter(site for site, _ in selected) == probe.visits, selected
+    return cases
+
+
+def verify_gradient_wall_dispatch(probe):
+    sprite, encoded, rows, raster, colors = (probe.data + 0x1000 * i for i in range(1, 6))
+    calls = []
+
+    def image():
+        assert probe.arg(0) == sprite
+        probe.ret(encoded)
+
+    def point():
+        source, dest = probe.arg(0), probe.arg(1)
+        probe.write(dest, *probe.read(source, 2))
+        probe.ret(dest)
+
+    def span(target):
+        stack = probe.cpu.reg_read(UC_X86_REG_ESP)
+        dest, source, size = (probe.arg(i) for i in range(3))
+        assert raster <= dest < raster + 256 and encoded + 17 <= source < encoded + 64
+        assert 0 < size <= 8
+        calls.append((probe.read(stack)[0] - 4, target, size))
+        probe.cpu.mem_write(dest, bytes(probe.cpu.mem_read(source, 2 * size)))
+        probe.ret()
+
+    probe.callbacks[0x42FB30] = image
+    probe.callbacks[0x473970] = point
+    for target in (0x480700, 0x480860):
+        probe.callbacks[target] = lambda target=target: span(target)
+    probe.cpu.mem_write(sprite + 10, b"\x03")
+    for address, value in ((0x975D38, 0), (0x975D34, 0), (0x975D20, 16), (0x975D44, 8),
+                           (0x59ABB4, 1), (0x974864, 32), (0x973C94, rows)):
+        probe.write(address, value)
+    probe.write(rows, *(raster + 32 * y for y in range(8)))
+    probe.write(colors, 200, 225, 240, 170, 181, 193)
+    row = b"\x02\x04" + struct.pack("<4H", 0x5628, 0x6CF4, 0x53FA, 0x7C1F)
+    row += b"\x02\x04" + struct.pack("<4H", 0x2BE5, 0x7FFF, 0x3DEF, 0x63DB)
+    probe.cpu.mem_write(encoded, struct.pack("<IIIIB", 8, 2, 0, 0, 0) + row * 2)
+    for mmx, left in product((False, True), (2, 3)):
+        probe.write(0x974860, int(mmx))
+        probe.cpu.mem_write(raster, b"\xcd" * 256)
+        calls.clear()
+        probe.run(0x480EF0, sprite, 2, 2, colors, colors + 12, 8, left, 10, 0, 0)
+        target = 0x480700 if mmx else 0x480860
+        first = (0x481356, target, 4) if left == 2 else (0x481297, target, 3)
+        assert calls == [first, (0x481356, target, 4)] * 2, (mmx, left, calls)
+
 
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--exe", type=Path, required=True, help="private original GAME.EXE")
     args.add_argument("--manifest", type=Path, default=Path(__file__).with_name("game-exe-functions.json"))
     args.add_argument("--options-audio-json", type=Path, help="write the original audio cases for the Go regression")
+    args.add_argument("--floor-stamp-json", type=Path, help="write the original RGB555 stamp cases for the Go regression")
     options = args.parse_args()
     if not __debug__:
         args.error("the dispatch checks require Python assertions")
@@ -634,6 +797,24 @@ def main():
     assert all(targets[site] == {0x40EBC0, 0x40ECA0} for site in sites - {0x4E58EB})
     print(f"Important packets: {len(outputs)} cases and {sum(probe.visits.values())} sends. "
           "Both queue routes executed at each of the three dynamic send sites.")
+
+    probe = OriginalX86(image, {0x474644})
+    verify_floor_dispatch(probe)
+    assert probe.visits == {0x474644: 3}
+    probe = OriginalX86(image, set(FLOOR_COPY_SITES))
+    cases = verify_floor_stamps(probe)
+    assert len(cases) == 12
+    print(f"Floor stamps: indexed and packed selection in six cases, 57 stamps, "
+          f"and {sum(probe.visits.values())} span copies through three indirect sites.")
+    if options.floor_stamp_json is not None:
+        with options.floor_stamp_json.open("x") as out:
+            json.dump(cases, out)
+            out.write("\n")
+
+    probe = OriginalX86(image, {0x481297, 0x481356})
+    verify_gradient_wall_dispatch(probe)
+    assert probe.visits == {0x481297: 4, 0x481356: 12}
+    print("Gradient walls: scalar and MMX spans at both sites, 16 calls with and without left clipping.")
 
 
 if __name__ == "__main__":

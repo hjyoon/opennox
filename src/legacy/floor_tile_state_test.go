@@ -8,6 +8,12 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+func TestFloorTextureMissingDefinition_4117E0(t *testing.T) {
+	if checkFloorTextureRequirement(nil) != 0 {
+		t.Fatal("empty floor definition requested a texture")
+	}
+}
+
 func TestFloorTileStateNativeLayout(t *testing.T) {
 	var state floorTileState
 	ptrWidth := unsafe.Sizeof(uintptr(0))

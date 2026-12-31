@@ -226,6 +226,39 @@ func TestSightBoxOccluderRetainsOriginalMidpointPrecision(t *testing.T) {
 	}
 }
 
+func TestSightUnregisteredWallMasks_497C40(t *testing.T) {
+	c := &clientSight{sightViewCenter_6FD938: image.Pt(1000, 1000)}
+	c.initSightAnglesBySlope_4CA860()
+	t.Cleanup(func() {
+		for span := c.allocatedSightObjects_748134; span != nil; {
+			next := span.NextAllocated
+			alloc.Free(span)
+			span = next
+		}
+	})
+	// Grid (2,2) has center Y 57. Only that coordinate is initialized in
+	// the fallback. Run after a real wall so the recycled span has data.
+	from := c.sightAngleFromOffset_4CA8B0(57-1000, -1000).Normalize()
+	to := c.sightAngleFromOffset_4CA8B0(-1000, -1000).Normalize()
+	for mask := range 256 {
+		switch mask {
+		case 1, 2, 4, 6, 8, 9:
+			continue
+		}
+		for _, m := range []byte{1, byte(mask)} {
+			c.addWallOccluder_497C40(2, 2, m)
+			span := c.popPendingSightObject_4CAEB0()
+			if span == nil || c.pendingSightObjects_748138 != nil || span.WallSegmentMask != m {
+				t.Fatalf("unexpected segments for mask %d", m)
+			}
+			if m != 1 && (span.DistanceSquared != 0 || span.StartAngle != min(from, to) || span.EndAngle != max(from, to)) {
+				t.Fatalf("mask %d: distance %d angles %d/%d", m, span.DistanceSquared, span.StartAngle, span.EndAngle)
+			}
+			c.recycleSightObject_4CAE40(span)
+		}
+	}
+}
+
 func TestSightVisibleSpanArrayGrowsPreservingOrder(t *testing.T) {
 	c := new(clientSight)
 	c.Init(640, 480)

@@ -35,6 +35,27 @@ func TestDarkenScreenRectAgainstRGB555MMX49DC70(t *testing.T) {
 	}
 }
 
+func TestAdditiveScreenFadeZeroFrames(t *testing.T) {
+	r := new(NoxRender)
+	r.SetData(newRenderData(4, 1))
+	r.SetPixBuffer(noximage.NewImage16(image.Rect(0, 0, 4, 1)))
+	for i, schedule := range []func(int, bool, func()) bool{
+		r.ScheduleIncreasingAdditiveScreenFade_44DBA0, r.ScheduleDecreasingAdditiveScreenFade_44DBF0,
+	} {
+		r.FadeReset()
+		calls := 0
+		if !schedule(0, false, func() { calls++ }) {
+			t.Fatal("no fade slot")
+		}
+		r.DrawFade(false)
+		r.DrawFade(false)
+		level := i * 255
+		if calls != 1 || r.Data().ParticleColor() != (RGB{level, level, level}) {
+			t.Fatalf("direction %d: completion count %d, color %v", i, calls, r.Data().ParticleColor())
+		}
+	}
+}
+
 func TestAdditiveScreenFadeFrames(t *testing.T) {
 	const width = 35
 	pixels := noximage.NewImage16(image.Rect(0, 0, width, 1))

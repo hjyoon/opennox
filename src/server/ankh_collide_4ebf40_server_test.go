@@ -7,6 +7,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
 )
 
@@ -231,6 +232,25 @@ func TestAnkhCollideNative4EBF40BindsCachedAndLiveFields(t *testing.T) {
 	}
 	if replacementUpdate.Player.QuestAnkhs[0] != nil {
 		t.Fatal("callback replacement UpdateData was used instead of the cached pointer")
+	}
+}
+
+func TestAnkhCollide4EBF40UsesDefaultPickupForUnboundItem(t *testing.T) {
+	world := New(nil, nil, strman.New())
+	defer world.Close()
+	who, item := new(Object), &Object{serverHandle: world.handle}
+	calls := 0
+	world.Objs.DefaultPickup = func(owner, pickup *Object, reportPickup, reportEquip int) bool {
+		calls++
+		if owner != who || pickup != item || reportPickup != 1 || reportEquip != 0 {
+			t.Fatalf("unexpected pickup arguments %p %p %d %d", owner, pickup, reportPickup, reportEquip)
+		}
+		return false
+	}
+	deps := ankhCollideServerDeps4EBF40(world, AnkhCollideRuntime4EBF40{})
+	deps.callPickup(who, item, 1, 0)
+	if calls != 1 {
+		t.Fatalf("default pickup called %d times", calls)
 	}
 }
 

@@ -17,6 +17,31 @@ func indexRectProbe_517C10(m *serverMap, pos types.Pointf, radius float32) *Obje
 	return obj
 }
 
+func TestVisitObjectsAndMissiles517ED0KeepsFullTraversal(t *testing.T) {
+	var m serverMap
+	m.Init()
+	t.Cleanup(m.Free)
+	bounds := types.Rectf{Min: types.Ptf(320, 320), Max: types.Ptf(370, 360)}
+	for _, x := range []float32{341, 352} {
+		pos := types.Ptf(x, 340)
+		indexRectProbe_517C10(&m, pos, 3)
+		m.AddObjectToIndex(&Object{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, WorldPosition: pos, NextPosition: pos})
+	}
+	var all, stopped []*Object
+	m.VisitObjectsAndMissilesInRect_517ED0(&bounds, func(obj *Object) {
+		all = append(all, obj)
+	})
+	stop := func(obj *Object) bool {
+		stopped = append(stopped, obj)
+		return false
+	}
+	m.EachObjInRect(bounds, stop)
+	m.EachMissileInRect(bounds, stop)
+	if len(all) != 4 || !slices.Equal(stopped, []*Object{all[0], all[2]}) {
+		t.Fatalf("full traversal %v, Go early exits %v", all, stopped)
+	}
+}
+
 func TestVisitObjectsInRect517C10UnorderedBounds(t *testing.T) {
 	var m serverMap
 	m.Init()

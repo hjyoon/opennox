@@ -65,6 +65,40 @@ func TestReadThingAttributeScalars_44CE00(t *testing.T) {
 	}
 }
 
+func TestReadThingKeepsLastValidDimensionsAndContinues44CE00(t *testing.T) {
+	typ := readThingAttributeFixture(t, "ZSIZE = 1 4", "EXTENT = BOX 12 15",
+		"ZSIZE = 8", "EXTENT = BOX 9", "EXTENT = CIRCLE", "HEALTH = 37")
+	if typ.ZSizeMin != 1 || typ.ZSizeMax != 4 || typ.ShapeKind != uint16(server.ShapeKindBox) ||
+		typ.ShapeBoxWidth != 12 || typ.ShapeBoxHeight != 15 || typ.Health != 37 {
+		t.Fatalf("height %g..%g, shape %d (%g,%g), health %d", typ.ZSizeMin, typ.ZSizeMax,
+			typ.ShapeKind, typ.ShapeBoxWidth, typ.ShapeBoxHeight, typ.Health)
+	}
+}
+
+func TestReadThingClearsUnusedDimensions44B1F0(t *testing.T) {
+	for _, tc := range []struct {
+		line                  string
+		kind                  server.ShapeKind
+		radius, width, height float32
+	}{
+		{"NULL", server.ShapeKindNone, 0, 0, 0},
+		{"CENTER", server.ShapeKindCenter, 0, 0, 0},
+		{"CIRCLE 7", server.ShapeKindCircle, 7, 0, 0},
+		{"BOX 2 3", server.ShapeKindBox, 0, 2, 3},
+	} {
+		t.Run(tc.line, func(t *testing.T) {
+			typ := ObjectType{ShapeBoxWidth: 12, ShapeBoxHeight: 15, ShapeRadius: 8}
+			if err := parseThingExtent_44B1F0(&typ, nil, tc.line, nil); err != nil {
+				t.Fatal(err)
+			}
+			if typ.ShapeKind != uint16(tc.kind) || typ.ShapeRadius != tc.radius ||
+				typ.ShapeBoxWidth != tc.width || typ.ShapeBoxHeight != tc.height {
+				t.Fatalf("shape %d, radius %g, box %g x %g", typ.ShapeKind, typ.ShapeRadius, typ.ShapeBoxWidth, typ.ShapeBoxHeight)
+			}
+		})
+	}
+}
+
 func TestReadThingAttributeTokens_44CE00(t *testing.T) {
 	typ := readThingAttributeFixture(t,
 		"   SIZE = 19 21",

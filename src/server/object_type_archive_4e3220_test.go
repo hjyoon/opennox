@@ -144,6 +144,25 @@ func TestReadObjectTypeRecordDamageCallbackNames(t *testing.T) {
 	}
 }
 
+func TestReadObjectTypeRecordRejectsMissingDimensions(t *testing.T) {
+	for _, line := range []string{"ZSIZE = 8", "EXTENT = BOX 9", "EXTENT = CIRCLE"} {
+		t.Run(line, func(t *testing.T) {
+			var definitions serverObjTypes
+			definitions.init(slog.Default())
+			definitions.Free()
+			t.Cleanup(definitions.Free)
+			record := append(objectTypeRecordText("BrokenShape", "ZSIZE = 1 4", "EXTENT = BOX 12 15", line, "HEALTH = 37"), 0)
+			file := objectTypeRecordFile(t, record)
+			if err := definitions.ReadObjectTypeRecord(file); err == nil || definitions.ByID("BrokenShape") != nil {
+				t.Fatalf("expected a rejected definition, got %v", err)
+			}
+			if next, err := file.ReadString8(); err != nil || next != "HEALTH = 37" {
+				t.Fatalf("next attribute = %q, %v", next, err)
+			}
+		})
+	}
+}
+
 func TestReadObjectTypeRecordMissingCallbackName(t *testing.T) {
 	for _, kind := range []string{"CREATE", "XFER", "USE", "INIT", "UPDATE"} {
 		t.Run(kind, func(t *testing.T) {

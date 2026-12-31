@@ -25,6 +25,7 @@ func TestMapPushUnitsAround52E040FiltersAndAttenuates(t *testing.T) {
 	var gotRect types.Rectf
 	var pushed []*candidate
 	var forces []float64
+	var distances []float32
 	if !mapPushUnitsAround52E040(&origin, 50, 10, 100, mapPushUnitsAroundHooks52E040[*candidate]{
 		eachInRect: func(rect types.Rectf, fn func(*candidate) bool) {
 			gotRect = rect
@@ -46,6 +47,13 @@ func TestMapPushUnitsAround52E040FiltersAndAttenuates(t *testing.T) {
 		},
 		mass:      func(*candidate) float32 { return 1 },
 		isMissile: func(*candidate) bool { return false },
+		beforeForce: func(it *candidate, distance float32) {
+			if len(distances) >= 2 || it != candidates[len(distances)] || len(distances) != len(pushed) {
+				t.Fatalf("unexpected force callback at index %d", len(distances))
+			}
+			distances = append(distances, distance)
+			it.force.Y = 17
+		},
 		loadForce: func(it *candidate) types.Pointf { return it.force },
 		wake:      func(*candidate) {},
 		storeForce: func(it *candidate, from types.Pointf, force types.Pointf) {
@@ -53,6 +61,9 @@ func TestMapPushUnitsAround52E040FiltersAndAttenuates(t *testing.T) {
 				t.Fatalf("force origin = %v, want %v", from, origin)
 			}
 			pushed = append(pushed, it)
+			if force.Y != 17 {
+				t.Fatalf("force did not include callback change: %v", force)
+			}
 			forces = append(forces, float64(force.X))
 			it.force = force
 		},
@@ -64,6 +75,9 @@ func TestMapPushUnitsAround52E040FiltersAndAttenuates(t *testing.T) {
 	}
 	if len(pushed) != 2 || pushed[0] != candidates[0] || pushed[1] != candidates[1] {
 		t.Fatalf("pushed candidates = %v", pushed)
+	}
+	if len(distances) != 2 || math.Float32bits(distances[0]) != 0x40a33333 || math.Float32bits(distances[1]) != 0x41f0cccc {
+		t.Fatalf("distances before force = %v", distances)
 	}
 	// Complete original historical-filter-attenuation row, mass 1.
 	if forces[0] != float64(math.Float32frombits(1148524825)) {

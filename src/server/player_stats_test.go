@@ -87,6 +87,19 @@ func TestClassStatsNativeLayout(t *testing.T) {
 	}
 }
 
+func TestBasePlayerStatsReturnsLiveRecordInItsOwnWorld57B350(t *testing.T) {
+	var a, b serverPlayers
+	a.Stats.Base = ClassStats{Health: 1, Mana: 2, Speed: 3, Strength: 4}
+	first, second := a.BasePlayerStats_57B350(), b.BasePlayerStats_57B350()
+	if first != &a.Stats.Base || second != &b.Stats.Base || first == second {
+		t.Fatal("base records are detached from their owners")
+	}
+	first.Mana = 13
+	if a.BasePlayerStats_57B350() != first || a.Stats.Base.Mana != 13 || b.Stats.Base != (ClassStats{}) {
+		t.Fatal("mutation lost or visible in the other world")
+	}
+}
+
 func TestPlayerClassStatsSelectorsAndSnapshots(t *testing.T) {
 	var players serverPlayers
 	players.Stats.Base = ClassStats{Health: 1, Mana: 2, Speed: 3, Strength: 4}

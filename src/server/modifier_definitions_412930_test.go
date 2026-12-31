@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/opennox/libs/modifiers"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
@@ -91,6 +92,21 @@ END
 	}
 	if got := math.Float32bits(s.ArmorDefinitions_611C6C.DamageCoefficientOrArmor); got != 0x3E0F5C28 {
 		t.Fatalf("armor value rounded to %#08x, want 0x3e0f5c28", got)
+	}
+}
+
+func TestModifierDefinitionUnknownPropertyInGameAndLibrary412930(t *testing.T) {
+	const input = "WEAPON_DEFINITIONS\nProbe\nCUSTOM_FIELD = 17;\nEND\nEND\n"
+	if _, err := loadModifierDefinitionFixture(t, input); err == nil {
+		t.Fatal("the game accepted an unknown property")
+	}
+	file, err := modifiers.Parse(strings.NewReader(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	weapon := file.WeaponByName("Probe")
+	if weapon == nil || len(weapon.Unknown) != 1 || weapon.Unknown[0].Key != "CUSTOM_FIELD" {
+		t.Fatalf("unknown property missing from %+v", weapon)
 	}
 }
 

@@ -6,6 +6,8 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/legacy"
 )
 
 func TestUpdateDeathBallCharge4CE0C0HighAddress(t *testing.T) {
@@ -171,4 +173,22 @@ func TestDrawableUpdateRejectsUnknownLegacyCallbacks(t *testing.T) {
 	// The secondary dispatcher must also ignore unknown native callbacks.
 	// This call is primarily a regression assertion that it does not enter C.
 	c.callDrawableSecondaryUpdate49BD70(nil, dr)
+
+	// An unrecognized primary must not suppress a registered secondary or
+	// stop the walk before the next drawable.
+	if noxflags.HasGame(noxflags.GamePause) {
+		noxflags.UnsetGame(noxflags.GamePause)
+		t.Cleanup(func() { noxflags.SetGame(noxflags.GamePause) })
+	}
+	c.Client = new(client.Client)
+	next := &client.Drawable{}
+	for _, particle := range []*client.Drawable{next, dr} {
+		particle.SecondaryClientUpdateFuncPtr = legacy.CloudParticleRiseCallback_4CE340()
+		particle.UnionCloudParticle().RiseStepWord = 3
+		c.Objs.LinkUpdatingDrawable_49BC80(particle)
+	}
+	c.updateClientDrawables_49BD70(nil)
+	if dr.Elevation != 3 || next.Elevation != 3 {
+		t.Fatalf("secondary callback elevations = %d, %d, want 3, 3", dr.Elevation, next.Elevation)
+	}
 }

@@ -153,6 +153,13 @@ type nativeStatsColumns struct {
 
 var statsBulkColumns nativeStatsColumns
 
+// The original releases +0x260..+0x26c and +0x27c only. The three
+// intervening columns still belong to the report.
+func (c *nativeStatsColumns) releaseLegacyGameStatsReportColumns_428910() {
+	c.names, c.ips, c.teams = nil, nil, nil
+	c.classes, c.pairs = nil, nil
+}
+
 func (c *nativeStatsColumns) buildPlayers(header, records []byte, count int) {
 	c.names = make([]string, count)
 	c.ips = make([]uint32, count)

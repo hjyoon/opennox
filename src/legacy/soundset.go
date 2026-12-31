@@ -68,6 +68,16 @@ func addSoundSetRecord(name string, data unsafe.Pointer) {
 	soundSetByName[name] = rec
 }
 
+// The original has no known caller. Only release the list once all NPCs
+// borrowing its packed sound IDs have been discarded.
+func releaseSoundSetDefinitions_4242C0() {
+	for rec := soundSetHead; rec != nil; rec = rec.next {
+		alloc.FreePtr(rec.data)
+	}
+	soundSetHead = nil
+	clear(soundSetByName)
+}
+
 func setSoundSetField(data unsafe.Pointer, field string, value uint32) bool {
 	off, ok := soundSetFieldOffset(field)
 	if !ok {

@@ -50,6 +50,29 @@ func TestNativeCancellationDeletesOpenedArchive4ABA90(t *testing.T) {
 	}
 }
 
+func TestNativeMapDirectoryFailureKeepsPriorFiles(t *testing.T) {
+	root := t.TempDir()
+	blocker := filepath.Join(root, "maps")
+	if err := os.WriteFile(blocker, []byte("existing"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	receiver := NewNativeDownloader(root)
+	t.Cleanup(receiver.Reset)
+	if err := receiver.Start(filepath.Join(blocker, "arena", "arena.nxz"), 3); err == nil {
+		t.Fatal("started with an ordinary file in the directory path")
+	}
+	if receiver.DownloadOK() || receiver.archivePath_7141E4 != "" {
+		t.Fatal("directory failure retained an archive")
+	}
+	receiver.CancelAndCleanup()
+	if b, err := os.ReadFile(blocker); err != nil || string(b) != "existing" {
+		t.Fatalf("directory failure changed existing file: %q %v", b, err)
+	}
+	if err := receiver.Start(filepath.Join(root, "retry", "arena.nxz"), 3); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestNativeMapOpenFailureKeepsCleanupPathEmpty4ABD6E(t *testing.T) {
 	dir := t.TempDir()
 	archive := filepath.Join(dir, "not-an-archive.nxz")

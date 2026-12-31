@@ -73,6 +73,27 @@ func TestAuxPCXPaletteAndImageLifetime(t *testing.T) {
 	indexZero := &Image{}
 	bag.byIndex = []*Image{indexZero}
 
+	// GAME.EXE 0047A960 changes directories. Neither a read error nor
+	// a failed floor conversion may publish an image or strand the caller.
+	cwd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(group, "Flag.PCX")
+	for _, tc := range []struct {
+		data []byte
+		typ  byte
+	}{{data[:9], auxColorSprite}, {data, auxFloorTexture}} {
+		if err := os.WriteFile(path, tc.data, 0600); err != nil {
+			t.Fatal(err)
+		}
+		if got := bag.LoadExternalImage(tc.typ, "Flag.PCX"); got != nil || len(bag.auxCatalog) != 1 || bag.auxCatalog[0].image != nil {
+			t.Fatal("failed PCX was cached")
+		}
+		if dir, err := os.Getwd(); err != nil || dir != cwd {
+			t.Fatalf("working directory after failed PCX = %q, %v", dir, err)
+		}
+	}
 	sprite := bag.ImageRef(-1, auxColorSprite, "flag.pcx")
 	if sprite == nil || sprite.Type() != auxColorSprite|auxImageTypeFlag {
 		t.Fatal("indexed PCX did not produce an auxiliary sprite")

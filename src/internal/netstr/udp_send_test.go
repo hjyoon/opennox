@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"github.com/opennox/libs/noxnet/netmsg"
+
+	"github.com/opennox/opennox/v1/server/netlib"
 )
 
 type delayedWriteSocket struct {
@@ -59,6 +61,30 @@ func waitForTestWrite(t *testing.T, pc *delayedWriteSocket) {
 	case <-pc.started:
 	case <-time.After(2 * time.Second):
 		t.Fatal("sender never called the socket")
+	}
+}
+
+func TestUDPSendPollFillsLastByte_5529AC(t *testing.T) {
+	local, remote := connectedPingSocket(t), connectedPingSocket(t)
+	c := connectedPingClient(local, remote, nil)
+	c.g.Xor = false
+	c.sendBuf = c.sendBuf[:8]
+	for _, n := range []int{3, 6} {
+		want := bytes.Repeat([]byte{'A'}, n)
+		c.sendPoll = func(_ netlib.StreamID, buf []byte) int {
+			if len(buf) != 6 {
+				t.Fatalf("poll received %d bytes", len(buf))
+			}
+			return copy(buf, want)
+		}
+		if err := c.FlushAndPoll(); err != nil {
+			t.Fatal(err)
+		}
+		var packet [16]byte
+		size, err := remote.Read(packet[:])
+		if err != nil || size != n+2 || !bytes.Equal(packet[2:size], want) || c.sendWrite != 2 {
+			t.Fatalf("poll length %d: size %d packet %x, write position %d, error %v", n, size, packet[:size], c.sendWrite, err)
+		}
 	}
 }
 

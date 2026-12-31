@@ -4,7 +4,31 @@ import (
 	"testing"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/internal/version"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
+
+func TestLegalSplashVersionLabels(t *testing.T) {
+	for _, update := range []string{"", "v2.0.0"} {
+		g := gui.NewHigh(nil)
+		t.Cleanup(g.DestroyAll)
+		root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+		label := g.NewStaticText(root, 9999, 0, 20, 640, 24, true, false, "old")
+		aux := g.NewStaticText(root, 9998, 0, 60, 640, 24, true, false, "old")
+		setLegalSplashVersionLabels(root, update)
+		text := func(win *gui.Window) string {
+			return alloc.GoString16((*gui.StaticTextData)(win.WidgetData).Text)
+		}
+		want, y := version.ClientVersion(), 20
+		if update != "" {
+			want += "\n\nRelease v2.0.0 is now available!"
+			y += 10
+		}
+		if text(label) != want || label.Offs().Y != y || text(aux) != " " {
+			t.Errorf("version label = %q at %v, auxiliary = %q", text(label), label.Offs(), text(aux))
+		}
+	}
+}
 
 type legalSplashKeyWord uintptr
 

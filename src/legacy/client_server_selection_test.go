@@ -3,7 +3,35 @@ package legacy
 import (
 	"net/netip"
 	"testing"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
+
+func TestSelectedLobbyServerMode43B340(t *testing.T) {
+	open := &legacyWords.lobbyServerInfoOpen_69B564
+	previous, selection := *open, GetSelectedLobbyServer_69B3B4()
+	t.Cleanup(func() {
+		*open = previous
+		SetSelectedLobbyServer_69B3B4(selection)
+	})
+	var record Nox_gui_server_ent_t
+	for _, mode := range []noxflags.GameFlag{0, 1, 0x8000, 0xffff, 0x10001} {
+		record.SetFlags(mode)
+		SetSelectedLobbyServer_69B3B4(&record)
+		*open = 0
+		if got := SelectedLobbyServerMode_43B340(); got != 0 {
+			t.Fatalf("hidden server mode = %#x", got)
+		}
+		*open = 1
+		if got := SelectedLobbyServerMode_43B340(); got != mode&0xffff {
+			t.Fatalf("server mode = %#x for %#x", got, mode)
+		}
+	}
+	SetSelectedLobbyServer_69B3B4(nil)
+	if got := SelectedLobbyServerMode_43B340(); got != 0 {
+		t.Fatalf("missing selection returned mode %#x", got)
+	}
+}
 
 func TestLegacyServerIPv4Address(t *testing.T) {
 	for _, tc := range []struct {

@@ -91,14 +91,11 @@ func showLegalSplash_4CC4E0() bool {
 	noticeFont := noxClient.r.Fonts.AsFont(legacy.WindowFontPointer_46AF40(legalNotice))
 	noticeHeight := noxClient.r.GetStringSizeWrapped(noticeFont, noticeText, 640).Y
 	legalNotice.SetPos(image.Pt(0, 477-noticeHeight))
-	versionText := version.ClientVersion()
-	versionLabel := win.ChildByID(9999)
+	var update string
 	if !version.IsDev() && !version.IsLatest() {
-		versionText += "\n\nRelease " + version.Latest() + " is now available!"
-		versionLabel.SetPos(versionLabel.Offs().Add(image.Pt(0, 10)))
+		update = version.Latest()
 	}
-	versionLabel.DispatchWindowMessage(&gui.StaticTextSetText{Str: versionText})
-	win.ChildByID(9998).DispatchWindowMessage(&gui.StaticTextSetText{Str: " "})
+	setLegalSplashVersionLabels(win, update)
 	win.ChildByID(9970).SetDraw(drawLegalSplashOverlay_4CC6F0)
 	legalSplashFramesRemaining_748284 = legalSplashInitialFrames_4CC5F6
 	if noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
@@ -108,6 +105,17 @@ func showLegalSplash_4CC4E0() bool {
 	legacy.QueueMusicTrack_43D9B0(14, 100)
 	applyLegalSplashVersionColor(win)
 	return true
+}
+
+func setLegalSplashVersionLabels(win *gui.Window, update string) {
+	versionText := version.ClientVersion()
+	versionLabel := win.ChildByID(9999)
+	if update != "" {
+		versionText += "\n\nRelease " + update + " is now available!"
+		versionLabel.SetPos(versionLabel.Offs().Add(image.Pt(0, 10)))
+	}
+	versionLabel.DispatchWindowMessage(&gui.StaticTextSetText{Str: versionText})
+	win.ChildByID(9998).DispatchWindowMessage(&gui.StaticTextSetText{Str: " "})
 }
 
 func applyLegalSplashVersionColor(win *gui.Window) {

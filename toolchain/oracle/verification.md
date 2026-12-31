@@ -1253,6 +1253,20 @@ x87 거듭제곱에서 스택 인수를 올리는 구간과 결과 지수 추출
 
 ## 목록 상자·텍스트 입력·슬라이더와 서버 성능의 분기표
 
+입력란은 다음 절차로 원본 실행 결과를 임시 디렉터리에 생성하고 Go 이벤트와 비교한다. Python에는 Unicorn이 필요하다.
+
+```sh
+tmp=$(mktemp -d)
+python3 toolchain/oracle/game_exe_entry_fields.py ../Nox/GAME.EXE "$tmp/fields"
+NOX_ORIGINAL_ENTRY_CHAR="$tmp/fields/char.json" \
+NOX_ORIGINAL_ENTRY_DELETE="$tmp/fields/delete.json" \
+NOX_ORIGINAL_ENTRY_STATE="$tmp/fields/state.json" \
+NOX_ORIGINAL_ENTRY_FILTER="$tmp/fields/filter.json" \
+CGO_ENABLED=0 ./scripts/go.sh -C src test -count=1 -run '^TestEntryField' ./client/gui
+```
+
+문자 확정 640건은 확정 직후 조합이 빈 Windows 입력기를 가정한다. 삭제 96건은 한국어·중국어의 조합이 없을 때 Delete로 마지막 문자를 지우는 차이도 검사한다. 생성·포커스 72건과 마우스 30건에서는 소유자 통지와 활성 상태를 확인한다. 마우스 누름 시작은 [U03](../../docs/original-differences.md#u03)의 별도 처리다. 키 필터 3,525건은 PE의 분류표에 들어가는 256 미만 문자만 사용한다. 한국어·중국어에서는 직접 키 입력과 SDL 확정 후의 결과를 구분한다. 외부 Windows 로케일의 분류 결과와 물리 키보드 지연은 이 시험의 범위 밖이다.
+
 단일 선택 목록 상자, 텍스트 입력, 가로·세로 슬라이더 및 서버 성능 창에서 원본 분기 아홉 곳의 인덱스 검사와 선택값을 확인했다. 다섯 본체의 시작점부터 반환까지 명령 경계를 확인하고 목록 탐색, 입력 확정, 슬라이더 값 변경, 지연 보정 설정 등 48개 처리 구간에 이름을 붙였다. 각 분기의 목적지 표와 바이트 선택표 18개, 정렬 11곳을 데이터로 등록했다.
 
 정렬 외 미디코딩 영역은 70개 3,529바이트에서 65개 2,349바이트로 줄었다. 참조 진입점 8,091개에 모두 이름이 있으며, 미확정 간접 분기는 998곳이다. Go 1.27.5 Pure Go의 위젯·서버 옵션 관련 회귀를 통과했다. `noxoracle`은 코드 12,004개와 데이터 2,455개를 검증했다.

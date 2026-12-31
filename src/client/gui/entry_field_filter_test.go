@@ -62,6 +62,20 @@ func TestEntryFieldLegacyKeyFiltersAgainstGameEXE(t *testing.T) {
 		d.DigitsOnly, d.AlphanumericOnly = tc.Digits, tc.Alpha
 		ev := WindowKeyPress{Key: tc.Scan, Pressed: true}
 		handled := EventRespBool(f.win.DispatchInputEvent(ev))
+		if tc.Language == 6 || tc.Language == 8 {
+			// The PE takes restricted fields down the scan-code path at
+			// 00487E91. SDL delivers a separate commit even for these fields.
+			// Check both the intentionally silent key and the final text.
+			if got := EntryFieldValue(f.win); got != "" {
+				t.Fatalf("language %d scan %#x appended %q before commit", tc.Language, tc.Scan, got)
+			}
+			if ch := f.inp.KeyToWChar(tc.Scan); ch != tc.Char {
+				t.Fatalf("language %d scan %#x mapped to %q, GAME.EXE %q", tc.Language, tc.Scan, rune(ch), rune(tc.Char))
+			}
+			if tc.Char != 0 {
+				f.poll(&seat.TextInputEvent{Text: string(rune(tc.Char))})
+			}
+		}
 		if got := EntryFieldValue(f.win); got != tc.Result || handled != tc.Handled {
 			t.Errorf("language %d mode %d scan %#x (%q), digits %d alpha %d: text %q handled %t, GAME.EXE %q %t",
 				tc.Language, tc.Mode, uint16(tc.Scan), rune(tc.Char), tc.Digits, tc.Alpha, got, handled, tc.Result, tc.Handled)

@@ -2,10 +2,12 @@ package opennox
 
 import (
 	"encoding/binary"
+	"image"
 	"reflect"
 	"testing"
 
 	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/server"
@@ -71,6 +73,25 @@ func TestDispatchNetworkControlNative51BAD0WaypointAndGauntlet(t *testing.T) {
 	}
 	if trace.gauntlet != ([2]byte{byte(netmsg.MSG_GAUNTLET), 27}) || trace.gauntletUnit != unit || trace.gauntletData != update {
 		t.Fatalf("gauntlet call = (%v,%p,%p), want ([240 27],%p,%p)", trace.gauntlet, trace.gauntletUnit, trace.gauntletData, unit, update)
+	}
+}
+
+func TestVoteFollowedByCursor_51BAD0(t *testing.T) {
+	s := &Server{Server: server.NewHigh(nil, nil, strman.New())}
+	t.Cleanup(s.Close)
+	pl := s.Players.ResetInd(2)
+	unit, update := playerObjectTestUnit518C30(server.PlayerState0)
+	pl.PlayerUnit, update.Player = unit, pl
+	t.Cleanup(func() { pl.PlayerUnit = nil })
+	s.SetFrame(42)
+	mouse := []byte{byte(netmsg.MSG_MOUSE), 0, 1, 44, 1}
+	vote := []byte{byte(netmsg.MSG_VOTE), server.VotePacketWithdrawQuestReset}
+	for _, packet := range [][]byte{mouse, append(vote, mouse...)} {
+		pl.SetCursorPos(image.Point{})
+		pl.LastPacketFrame = 7
+		if !s.processClientPacket_51BAD0(2, packet) || pl.CursorVec != image.Pt(256, 300) || pl.LastPacketFrame != 42 {
+			t.Fatalf("input %x: cursor=%v frame=%d", packet, pl.CursorVec, pl.LastPacketFrame)
+		}
 	}
 }
 

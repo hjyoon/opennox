@@ -3,6 +3,7 @@ package noxrender
 import (
 	"image"
 	"image/color"
+	"math"
 
 	noxcolor "github.com/opennox/libs/color"
 )
@@ -444,67 +445,63 @@ func clipFlags(p image.Point, r image.Rectangle) int {
 	return flags
 }
 
-func clipToRect(r image.Rectangle, p1 *image.Point, p2 image.Point, side bool) bool {
-	ds := +1
-	if side {
-		ds = -1
+// GAME.EXE uses the low 32 bits of IMUL before signed IDIV. The only
+// overflowing quotient is MinInt32 / -1. Reject that line without a write.
+func clipLineOffset49F990(distance int, delta, divisor int32) (int, bool) {
+	product := int32(distance) * delta
+	if divisor == 0 || (product == math.MinInt32 && divisor == -1) {
+		return 0, false
 	}
-	if p1.Y < r.Min.Y {
-		if p1.Y == p2.Y {
+	return int(product / divisor), true
+}
+
+// Both endpoints use the end-minus-start slope. Clip Y first, then use
+// the updated coordinates for the horizontal boundary.
+func clipToRect(r image.Rectangle, p *image.Point, other image.Point, direction int32) bool {
+	if p.Y < r.Min.Y || p.Y > r.Max.Y {
+		y := r.Min.Y
+		if p.Y > r.Max.Y {
+			y = r.Max.Y
+		}
+		dx, ok := clipLineOffset49F990(y-p.Y, direction*int32(other.X-p.X), direction*int32(other.Y-p.Y))
+		if !ok {
 			return false
 		}
-		dx := (r.Min.Y - p1.Y) * (ds * (p2.X - p1.X)) / (ds * (p2.Y - p1.Y))
-		p1.Y = r.Min.Y
-		p1.X += dx
-	} else if p1.Y > r.Max.Y {
-		if p1.Y == p2.Y {
-			return false
-		}
-		dx := (r.Max.Y - p1.Y) * (ds * (p2.X - p1.X)) / (ds * (p2.Y - p1.Y))
-		p1.Y = r.Max.Y
-		p1.X += dx
+		p.X, p.Y = int(int32(p.X+dx)), y
 	}
-	if p1.X > r.Max.X {
-		if p1.X == p2.X {
+	if p.X < r.Min.X || p.X > r.Max.X {
+		x := r.Min.X
+		if p.X > r.Max.X {
+			x = r.Max.X
+		}
+		dy, ok := clipLineOffset49F990(x-p.X, direction*int32(other.Y-p.Y), direction*int32(other.X-p.X))
+		if !ok {
 			return false
 		}
-		dy := (r.Max.X - p1.X) * (ds * (p2.Y - p1.Y)) / (ds * (p2.X - p1.X))
-		p1.X = r.Max.X
-		p1.Y += dy
-	} else if p1.X < r.Min.X {
-		if p1.X == p2.X {
-			return false
-		}
-		dy := (r.Min.X - p1.X) * (ds * (p2.Y - p1.Y)) / (ds * (p2.X - p1.X))
-		p1.X = r.Min.X
-		p1.Y += dy
+		p.X, p.Y = x, int(int32(p.Y+dy))
 	}
 	return true
 }
 
 func (r *NoxRender) clipLineToPrimitiveBounds_49F990(p1, p2 *image.Point) bool {
-	d := r.Data()
-	rect := d.PrimitiveClipBounds()
-	flag1 := clipFlags(*p1, rect)
-	flag2 := clipFlags(*p2, rect)
+	rect := r.Data().PrimitiveClipBounds()
+	a, b := *p1, *p2
+	flag1, flag2 := clipFlags(a, rect), clipFlags(b, rect)
 	if flag1|flag2 == 0 {
 		return true
 	}
 	if flag1&flag2 != 0 {
 		return false
 	}
-	if flag1 != 0 {
-		if !clipToRect(rect, p1, *p2, false) {
-			return false
-		}
+	if flag1 != 0 && !clipToRect(rect, &a, b, 1) {
+		return false
 	}
-	if flag2 != 0 {
-		if !clipToRect(rect, p2, *p1, true) {
-			return false
-		}
+	if flag2 != 0 && !clipToRect(rect, &b, a, -1) {
+		return false
 	}
-	return p1.X >= rect.Min.X && p1.X <= rect.Max.X && p1.Y >= rect.Min.Y && p1.Y <= rect.Max.Y &&
-		p2.X >= rect.Min.X && p2.X <= rect.Max.X && p2.Y >= rect.Min.Y && p2.Y <= rect.Max.Y
+	// 0049FBB7 writes both endpoints together, before the final bounds check.
+	*p1, *p2 = a, b
+	return clipFlags(a, rect)|clipFlags(b, rect) == 0
 }
 
 func (r *NoxRender) DrawRectFilledOpaque(x, y, w, h int, cl color.Color) {

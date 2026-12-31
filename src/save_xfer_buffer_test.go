@@ -76,6 +76,46 @@ func TestCharacterSaveHandoffUsesGoBuffers(t *testing.T) {
 	}
 }
 
+func TestCharacterSaveHandoffLength41CFA0(t *testing.T) {
+	for _, size := range []int{65535, 65536, 65537, 131072, 131073} {
+		core, path := characterSaveHandoffFixture(t)
+		cf, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, crypt.SaveKey)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := cf.WriteU32(2); err != nil {
+			t.Fatal(err)
+		}
+		if err := cf.BeginSection_426C90(); err != nil {
+			t.Fatal(err)
+		}
+		// Section ID, aligned length and terminator take 20 bytes.
+		payload := bytes.Repeat([]byte{0xAB}, size-20)
+		if _, err := cf.Write(payload); err != nil {
+			t.Fatal(err)
+		}
+		if err := cf.EndSection_426D40(); err != nil {
+			t.Fatal(err)
+		}
+		if err := cf.WriteU32(0); err != nil {
+			t.Fatal(err)
+		}
+		if err := cf.Close(); err != nil {
+			t.Fatal(err)
+		}
+		var delivered []byte
+		core.NetXferLocal = func(transfer netxfer.Data) {
+			delivered = bytes.Clone(transfer.Data)
+		}
+		if !sendPlayerSaveToClient_41CFA0(path, server.HostPlayerIndex) || len(delivered) != size {
+			t.Fatalf("save length %d: delivered %d", size, len(delivered))
+		}
+		if !bytes.Equal(delivered[16:size-4], payload) || !bytes.Equal(delivered[size-4:], []byte{0, 0, 0, 0}) {
+			t.Fatalf("truncated payload or terminator at %d", size)
+		}
+	}
+}
+
 func TestCharacterSaveTransferFailureReleasesPendingSlot(t *testing.T) {
 	const playerIndex = 3
 	t.Run("no peer", func(t *testing.T) {

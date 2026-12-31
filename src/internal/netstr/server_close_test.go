@@ -251,8 +251,12 @@ func TestClientDisconnectReturnsListenerCapacity(t *testing.T) {
 			}
 			lobbyAwaitReadableR295(t, client.pc.(*net.UDPConn))
 		}
-		if err := client.Dial("127.0.0.1", port, 0, &fakeOpts{Str: "rejoin"}); err != nil {
+		// Start with the server's occupied port to exercise the client bind retry.
+		if err := client.Dial("127.0.0.1", port, port, &fakeOpts{Str: "rejoin"}); err != nil {
 			t.Fatalf("visit %d: %v", visit, err)
+		}
+		if localPort := client.pc.LocalAddr().(*net.UDPAddr).Port; localPort <= port {
+			t.Fatalf("visit %d: client used port %d, want a port above %d", visit, localPort, port)
 		}
 		readUntil(&admitted, visit)
 		if admitted != visit {

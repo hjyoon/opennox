@@ -7,7 +7,10 @@ import (
 	"unsafe"
 )
 
-const fionRead = 0x4004667f // Darwin FIONREAD, _IOR('f', 127, int).
+const (
+	fionRead           = 0x4004667f // Darwin FIONREAD, _IOR('f', 127, int).
+	socketAddressInUse = syscall.EADDRINUSE
+)
 
 func netCanRead(fd uintptr) (uint32, error) {
 	var n uint32

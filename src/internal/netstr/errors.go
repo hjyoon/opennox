@@ -3,11 +3,10 @@ package netstr
 import (
 	"errors"
 	"fmt"
-	"syscall"
 )
 
 func ErrIsInUse(err error) bool {
-	return errors.Is(err, syscall.EADDRINUSE)
+	return errors.Is(err, socketAddressInUse)
 }
 
 func NewConnectErr(code int, err error) *ConnectFailErr {

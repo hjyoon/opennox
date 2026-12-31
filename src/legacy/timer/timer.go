@@ -125,6 +125,14 @@ func (t *TimerGroup) Initialize_4864A0() {
 	t.Timers[0].SetRawTarget_486320(0x4000)
 }
 
+// SetAudioEventTimerInterpolationLimit_453000 changes all three event timers.
+// The regular initializer above uses a different range for playback rate.
+func (t *TimerGroup) SetAudioEventTimerInterpolationLimit_453000(limit uint64) {
+	for i := range t.Timers {
+		t.Timers[i].SetInterpolationParams_486380(uint32(limit), int32(limit>>32), 0x4000)
+	}
+}
+
 func (t *TimerGroup) Update() {
 	t.Advance_486520()
 }

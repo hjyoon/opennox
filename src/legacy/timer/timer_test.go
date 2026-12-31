@@ -13,6 +13,34 @@ func platformTicks() uint64 {
 	return uint64(platform.Ticks() / time.Millisecond)
 }
 
+func TestAudioEventTimerLimit_453000(t *testing.T) {
+	oldTicks := PlatformTicks
+	t.Cleanup(func() { PlatformTicks = oldTicks })
+	PlatformTicks = func() uint64 { return 77 }
+	var group TimerGroup
+	group.Initialize_4864A0()
+	initial := group.Timers
+	for i, step := range [...]uint32{1073741, 655, 1073741} {
+		if timer := initial[i]; timer.DeltaPerTick != step || timer.MaxTickDelta != 1000 || timer.LastUpdated != 77 {
+			t.Fatalf("initial timer %d: %+v", i, timer)
+		}
+	}
+	for _, tc := range []struct {
+		limit uint64
+		step  uint32
+	}{
+		{1, 0x40000000}, {1000, 1073741}, {5<<32 | 3, 357913941}, {1<<32 | 0x40000001, 0}, {^uint64(0), 0},
+	} {
+		group.SetAudioEventTimerInterpolationLimit_453000(tc.limit)
+		for i, want := range initial {
+			want.DeltaPerTick, want.MaxTickDelta = tc.step, tc.limit
+			if got := group.Timers[i]; got != want {
+				t.Fatalf("limit %#x timer %d: %+v, want %+v", tc.limit, i, got, want)
+			}
+		}
+	}
+}
+
 func TestMixOriginalSignedRateProduct_486570(t *testing.T) {
 	for _, tc := range []struct {
 		destination, source [3]uint32

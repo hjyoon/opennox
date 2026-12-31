@@ -275,6 +275,22 @@ func (a *serverAbilities) displayName(ability server.Ability) string {
 	return a.s.Strings().GetStringInFile(a.defs[ability].nameID, "ComAblty.c")
 }
 
+// findLoadedAbilityByDisplayName_425290 compares the localized label.
+// The internal name used by the definition reader has a separate index.
+func (a *serverAbilities) findLoadedAbilityByDisplayName_425290(label string) server.Ability {
+	label, _, _ = strings.Cut(label, "\x00")
+	for id := server.AbilityInvalid + 1; id < server.AbilityMax; id++ {
+		if a.defs[id].loaded == 0 {
+			continue
+		}
+		name, _, _ := strings.Cut(a.displayName(id), "\x00")
+		if label == name {
+			return id
+		}
+	}
+	return server.AbilityInvalid
+}
+
 func (a *serverAbilities) cooldownFrames(ability server.Ability) int {
 	if !ability.Valid() {
 		return 0

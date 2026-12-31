@@ -4,8 +4,12 @@ import (
 	"encoding/binary"
 	"errors"
 	"io"
+	"os"
+	"path/filepath"
 	"testing"
 	"unsafe"
+
+	"github.com/opennox/libs/strman"
 
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -14,6 +18,43 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestAbilityDisplayName_425290(t *testing.T) {
+	sm := strman.New()
+	path := filepath.Join(t.TempDir(), "abilities.json")
+	if err := os.WriteFile(path, []byte(`{"entries":[
+		{"id":"skill:A","vals":[{"str":"Charge"}]},
+		{"id":"skill:B","vals":[{"str":"돌진"}]},
+		{"id":"skill:C","vals":[{"str":"Tread 😀"}]}
+	]}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := sm.ReadJSON(path); err != nil {
+		t.Fatal(err)
+	}
+	world := NewServer(nil, nil, sm)
+	t.Cleanup(world.Close)
+	a := &world.abilities
+	for i, name := range []strman.ID{"skill:A", "skill:A", "skill:B", "skill:A", "skill:C"} {
+		a.defs[i+1] = AbilityDef{nameID: name, loaded: 2}
+	}
+	a.defs[1].loaded = 0
+	for _, tc := range []struct {
+		label string
+		want  server.Ability
+	}{
+		{"Charge", 2}, {"charge", 0}, {"CHARGE", 0}, {"Charge\x00suffix", 2},
+		{"돌진", 3}, {"Tread 😀", 5}, {"Tread", 0}, {"", 0}, {"Unknown", 0},
+	} {
+		if got := a.findLoadedAbilityByDisplayName_425290(tc.label); got != tc.want {
+			t.Errorf("%q: ability %d, want %d", tc.label, got, tc.want)
+		}
+	}
+	a.defs[1].loaded = 1
+	if got := a.findLoadedAbilityByDisplayName_425290("Charge"); got != 1 {
+		t.Fatalf("first loaded duplicate = %d", got)
+	}
+}
 
 func TestAbilityArchiveDefinition_424F00(t *testing.T) {
 	if noxflags.HasGame(noxflags.GameClient) {

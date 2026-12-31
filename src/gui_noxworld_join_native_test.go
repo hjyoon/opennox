@@ -463,6 +463,9 @@ func testNoxWorldAdvertisedJoinMode(t *testing.T, g *gui.GUI, room discover.Serv
 	t.Helper()
 	originalData := datapath.Data()
 	data := t.TempDir()
+	// The save picker changes the working directory to the data directory.
+	// Windows needs it restored before TempDir cleanup can remove it.
+	t.Chdir(data)
 	datapath.SetData(data)
 	t.Cleanup(func() { datapath.SetData(originalData) })
 	// Begin from the browser, before the join dispatcher has been installed.

@@ -1,6 +1,7 @@
 package opennox
 
 import (
+	"strconv"
 	"testing"
 
 	"github.com/opennox/libs/common"
@@ -22,6 +23,15 @@ func TestStartupOptionDefaults(t *testing.T) {
 	}
 	if options.frameTimingSet || options.mouseTimingSet {
 		t.Fatal("omitted timing options must be eligible for diagnostic defaults")
+	}
+}
+
+func TestStartupOptionPacketDrop(t *testing.T) {
+	for _, threshold := range []int{-1, 0, 1, 2, 50, 99, 100} {
+		options, err := parseStartupOptions([]string{"opennox", "-drop", strconv.Itoa(threshold)})
+		if err != nil || options.packetDrop != threshold {
+			t.Fatalf("-drop %d parsed as %d, err=%v", threshold, options.packetDrop, err)
+		}
 	}
 }
 

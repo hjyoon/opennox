@@ -12,6 +12,7 @@ import (
 	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/platform"
+	"github.com/opennox/libs/prand"
 
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server/netlib"
@@ -44,9 +45,7 @@ func NewStreams(frame func() uint32) *Streams {
 		KeyRand: func(min, max int) int {
 			return min + rand.Intn(max-min)
 		},
-		PacketDropRand: func(min, max int) int {
-			return min + rand.Intn(max-min)
-		},
+		PacketDropRand: prand.New(0).Int,
 		IsHost: func() bool {
 			return false
 		},
@@ -334,10 +333,10 @@ func (g *Streams) decodeDatagram(dst *bytes.Buffer, packet udpDatagram) int {
 			applyGameStreamByteMask_56FDD0(ns.xorKey, packet.data)
 		}
 	}
-	if !g.IsHost() && g.PacketDrop > 0 {
-		if r := g.PacketDropRand(1, 99); r < g.PacketDrop {
-			return 0
-		}
+	// GAME.EXE 00552070 advances the cosmetic RNG even with -drop 0.
+	// The host bypasses both the draw and the signed threshold comparison.
+	if !g.IsHost() && int32(g.PacketDropRand(1, 99)) < int32(g.PacketDrop) {
+		return 0
 	}
 	dst.Write(packet.data)
 	return len(packet.data)

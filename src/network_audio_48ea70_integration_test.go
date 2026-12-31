@@ -1,4 +1,4 @@
-//go:build cgo && !server
+//go:build !server
 
 package opennox
 
@@ -142,7 +142,7 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 	checkbox := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 70, 12, nil)
 	checkbox.SetID(361)
-	root.SetMessageProcC(legacy.OptionsInGameProc4ADF30())
+	root.SetMessageProc(legacy.InGameOptionsProc)
 	setEnabled := func(enabled bool) {
 		t.Helper()
 		if (legacy.EffectsAudioEnabled_453070() != 0) == enabled {

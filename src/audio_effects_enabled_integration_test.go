@@ -1,4 +1,4 @@
-//go:build cgo && !server
+//go:build !server
 
 package opennox
 
@@ -27,7 +27,7 @@ import (
 const nativeFXEnabledChild = "NOX_TEST_NATIVE_FX_ENABLED_CHILD"
 
 // This is an API integration fixture, not simulated GUI input. It invokes
-// the actual C in-game Options procedure and unchanged native sound callback,
+// the actual Go in-game Options procedure and unchanged native sound callback,
 // then reads the real OpenAL source. Stock Options.wnd and queued mouse input
 // are covered separately by the headless GUI audit.
 func TestNativeAudioEffectsEnabled(t *testing.T) {
@@ -99,17 +99,17 @@ func TestNativeAudioEffectsEnabledChild(t *testing.T) {
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 	checkbox := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 70, 12, nil)
 	checkbox.SetID(361)
-	root.SetMessageProcC(legacy.OptionsInGameProc4ADF30())
+	root.SetMessageProc(legacy.InGameOptionsProc)
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(root.C()) <= math.MaxUint32 || uintptr(checkbox.C()) <= math.MaxUint32) {
 		t.Fatal("native Options windows did not exceed 4 GiB")
 	}
-	t.Logf("C Options procedure=%p native root=%p checkbox=%p", legacy.OptionsInGameProc4ADF30(), root, checkbox)
+	t.Logf("Go Options procedure=%p native root=%p checkbox=%p", legacy.InGameOptionsProc, root, checkbox)
 	toggle := func(t *testing.T) {
 		t.Helper()
 		before, startup := legacy.EffectsAudioEnabled_453070(), configuredVolume_4866A0(VolumeFX)
 		got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(checkbox.C()), Arg2: ^uintptr(0)}))
 		if got != 1 || legacy.EffectsAudioEnabled_453070() != 1-before || configuredVolume_4866A0(VolumeFX) != startup {
-			t.Fatalf("C checkbox toggle: return=%d enabled=%d previous=%d startup=%d", got, legacy.EffectsAudioEnabled_453070(), before, configuredVolume_4866A0(VolumeFX))
+			t.Fatalf("Go checkbox toggle: return=%d enabled=%d previous=%d startup=%d", got, legacy.EffectsAudioEnabled_453070(), before, configuredVolume_4866A0(VolumeFX))
 		}
 	}
 	setRaw := func(volume int) {
@@ -141,7 +141,7 @@ func TestNativeAudioEffectsEnabledChild(t *testing.T) {
 		toggle(t)
 		t.Cleanup(func() { toggle(t) })
 		if got := source.Getf(openal.AlGain); got != before {
-			t.Errorf("muted C checkbox still submitted its click: gain %g -> %g", before, got)
+			t.Errorf("muted Go checkbox still submitted its click: gain %g -> %g", before, got)
 		}
 		for _, requested := range []int{1, 33, 100, 101} {
 			if nativeAudioFX.play(sound.SoundShellClick, requested) {
@@ -162,7 +162,7 @@ func TestNativeAudioEffectsEnabledChild(t *testing.T) {
 			t.Error("disabling FX submitted a new sample")
 		}
 		toggle(t)
-		checkGain(t, 8126, 100) // The actual C checkbox click uses the native callback.
+		checkGain(t, 8126, 100) // The actual Go checkbox click uses the native callback.
 		if !nativeAudioFX.play(sound.SoundShellClick, 33) {
 			t.Error("enabled FX remained blocked by zero startup volume")
 		} else {

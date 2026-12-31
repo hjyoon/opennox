@@ -1,4 +1,4 @@
-//go:build cgo && !server
+//go:build !server
 
 package opennox
 
@@ -27,7 +27,7 @@ import (
 
 const nativeFXServiceChild = "NOX_TEST_NATIVE_FX_SERVICE_CHILD"
 
-// API integration fixture: generated silent ADPCM, the actual C Options
+// API integration fixture: generated silent ADPCM, the actual Go Options
 // procedure and the production 30 Hz timer via AIL_serve. No direct invocation
 // of the timer callback, E2E mock handles, stock assets or personal settings.
 func TestNativeAudioEffectsLiveService(t *testing.T) {
@@ -138,9 +138,9 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 	slider.SetID(351)
 	checkbox := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 70, 12, nil)
 	checkbox.SetID(361)
-	root.SetMessageProcC(legacy.OptionsInGameProc4ADF30())
+	root.SetMessageProc(legacy.InGameOptionsProc)
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(root.C()) <= math.MaxUint32 || uintptr(slider.C()) <= math.MaxUint32 || uintptr(checkbox.C()) <= math.MaxUint32) {
-		t.Fatal("native C Options fixture did not exceed 4 GiB")
+		t.Fatal("native Go Options fixture did not exceed 4 GiB")
 	}
 	if startAudioServices() != 0 || audioServiceTimer_59DEF8 == math.MaxUint32 {
 		t.Fatal("production audio timer did not start")
@@ -193,9 +193,9 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 			// also toggles the checkbox, which is tested separately below.
 			fx.Timers[0].SetRaw(0)
 		} else if gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4009, Arg1: uintptr(slider.C()), Arg2: uintptr(live)})) != 0 {
-			t.Fatal("actual C FX slider returned the wrong result")
+			t.Fatal("actual Go FX slider returned the wrong result")
 		}
-		drive("C slider/live mix", func() bool { return fx.Timers[0].Current == uint32(live)<<16 && checkGains(live, 0) })
+		drive("Go slider/live mix", func() bool { return fx.Timers[0].Current == uint32(live)<<16 && checkGains(live, 0) })
 		if configuredVolume_4866A0(VolumeFX) != 1 {
 			t.Fatal("live FX service rewrote the startup setting")
 		}
@@ -219,11 +219,11 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 		t.Helper()
 		before := legacy.EffectsAudioEnabled_453070()
 		if gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(checkbox.C()), Arg2: ^uintptr(0)})) != 1 || legacy.EffectsAudioEnabled_453070() != 1-before {
-			t.Fatal("actual C FX checkbox did not toggle its live flag")
+			t.Fatal("actual Go FX checkbox did not toggle its live flag")
 		}
 	}
 	toggle()
-	drive("C mute stops and discards native voices", func() bool {
+	drive("Go mute stops and discards native voices", func() bool {
 		for _, source := range sources {
 			if source.State() == openal.Playing || source.BuffersQueued() != 0 {
 				return false
@@ -272,5 +272,5 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 	if err := openal.Err(); err != nil {
 		t.Fatalf("OpenAL error after mute/re-enable/close: %v", err)
 	}
-	t.Logf("production timer=%#x renderer=%q ALSOFT_DRIVERS=%q native playback=%+v; mono/stereo real C slider/mute, zero recovery, interpolation, stopped/foreign/idle/closed scope and future-event admission checked", audioTimer, openal.GetString(0xB003), os.Getenv("ALSOFT_DRIVERS"), stats)
+	t.Logf("production timer=%#x renderer=%q ALSOFT_DRIVERS=%q native playback=%+v; mono/stereo real Go slider/mute, zero recovery, interpolation, stopped/foreign/idle/closed scope and future-event admission checked", audioTimer, openal.GetString(0xB003), os.Getenv("ALSOFT_DRIVERS"), stats)
 }

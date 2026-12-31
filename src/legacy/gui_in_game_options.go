@@ -78,7 +78,7 @@ func syncInGameVideoOptions(root *gui.Window) {
 }
 
 func Nox_game_initOptionsInGame_4ADAD0() int {
-	root := Nox_new_window_from_file("Options.wnd", inGameOptionsProc)
+	root := Nox_new_window_from_file("Options.wnd", InGameOptionsProc)
 	inGameOptionsWindows.root = root
 	if root == nil {
 		return 0
@@ -144,7 +144,8 @@ func drawInGameOptionsShadedArea_4ADEF0(win *gui.Window, _ *gui.WindowData) int 
 	return 1
 }
 
-func inGameOptionsProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+// InGameOptionsProc handles the Options.wnd events for the in-game menu.
+func InGameOptionsProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	event := ev.EventCode()
 	var sender *gui.Window
 	var arg uintptr

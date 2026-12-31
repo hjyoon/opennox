@@ -4,7 +4,9 @@ package opennox
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/binary"
+	"fmt"
 	"os"
 	"os/exec"
 	"runtime"
@@ -566,5 +568,41 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 		check(8, 4, 5, 92)
 		check(9, 4, 6, 92)
 		check(100, 0, 6, 92)
+
+		// Compare all dispatches, including silence after death, against
+		// game_exe_player_sounds.py. Max health 101 exercises truncation.
+		for _, tc := range []struct {
+			rate   uint32
+			count  int
+			digest string
+		}{
+			{30, 22, "ce4f7b91a6271b1e310946301dc4772249a4a8d6fd50ec5bd00bacb3c5758e56"},
+			{60, 11, "a8f28c8838edd2a28db326b32b81a3160e37b74fea7635d466a770d175a48d92"},
+		} {
+			noxServer.SetTickRate(tc.rate)
+			clear(legacyInputSlotFrames_62EFD8[:])
+			beats = nil
+			h := sha256.New()
+			for frame := 0; frame < 1200; frame++ {
+				noxServer.SetFrame(uint32(frame))
+				op := netmsg.MSG_REPORT_TOTAL_HEALTH
+				health := max(0, 100-frame/10)
+				packet := [7]byte{byte(op), 2, 0, byte(health), 0, 101, 0}
+				if got := legacy.Nox_xxx_netOnPacketRecvCli_48EA70_switch(0, op, packet[:]); got != len(packet) {
+					t.Fatalf("frame %d: consumed %d health bytes", frame, got)
+				}
+				before := len(beats)
+				legacy.PlayLowHealthHeartbeat_470DE0()
+				for _, volume := range beats[before:] {
+					var event [8]byte
+					binary.LittleEndian.PutUint32(event[:], uint32(frame))
+					binary.LittleEndian.PutUint32(event[4:], uint32(volume))
+					h.Write(event[:])
+				}
+			}
+			if got := fmt.Sprintf("%x", h.Sum(nil)); len(beats) != tc.count || got != tc.digest {
+				t.Errorf("%d Hz: got %d beats with digest %s, want %d and %s", tc.rate, len(beats), got, tc.count, tc.digest)
+			}
+		}
 	})
 }

@@ -8179,3 +8179,7 @@ NOX_ORIGINAL_CLASSIC_BUILTINS=/tmp/opennox-builtin-context.json CGO_ENABLED=0 \
 ## 메뉴 전환 콜백 17곳의 실행 검증
 
 원본의 슬라이드 시작 8건, 완료 6건과 정리 12건을 재실행했다. 대상 화면을 저장하기 전의 시작 콜백, 최종 위치가 적용된 뒤의 완료 콜백과 창 정리 전에 읽어 둔 다음 화면 콜백을 확인했다. 실행 주소에는 캐릭터 선택의 `004A1DA9`·`004A49BD`·`004A50F1`도 포함된다. Options의 기존 색상 깊이 처리 차이는 Q452에 기록했다. [원본 전환 시험](game_exe_menu_dispatch.py) · [Go 슬라이드 회귀](../../src/client/gui/anim_test.go) · [Nox World 화면 회귀](../../src/gui_noxworld_refresh_dialog_test.go) · [Q452](../../docs/original-differences.md#L1833)
+
+## 창과 대화상자의 간접 호출 열 곳
+
+36건에서 모달 교체와 응답, 수량창의 확인·취소, 하위 창 그리기, 도구 설명, 부모 알림, 미리보기 그리기와 등록 속성 18개의 파서 선택을 검증했다. 효과음 요청 중에 버튼 ID가 바뀌는 경우 원본은 저장한 버튼을 처리했다. Go의 이전 읽기 순서를 원본과 맞췄고 확인·취소와 수량 상한 회귀를 실행했다. [원본 창과 대화상자 시험](game_exe_dialog_dispatch.py) · [Go 모달 회귀](../../src/gui_dialog_449a10_test.go) · [수량 선택 회귀](../../src/legacy/item_amount_dispatch_test.go) · [Q552](../../docs/original-differences.md#L1933)

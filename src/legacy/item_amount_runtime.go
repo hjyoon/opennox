@@ -236,8 +236,10 @@ func HandleItemAmountButton_4C01C0(_ *gui.Window, event int, control *gui.Window
 	if int32(event) != 16391 || !itemAmountDialog.active {
 		return
 	}
+	// GAME.EXE 004C01F1 saves the selected control before playing the click sound.
+	buttonID := int32(control.ID())
 	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
-	switch int32(control.ID()) {
+	switch buttonID {
 	case 3602:
 		if amount := readItemAmount() + 1; amount <= itemAmountDialog.maxAmount {
 			writeItemAmount(amount)

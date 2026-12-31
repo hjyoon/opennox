@@ -17,6 +17,7 @@ from unicorn.x86_const import (
 )
 
 from game_exe_action_dispatch import verify_classic_builtins, verify_monster_actions
+from game_exe_dialog_dispatch import verify_window_dialogs, verify_window_property_dispatch
 from game_exe_menu_dispatch import MENU_SITES, verify_menu_continuations
 
 
@@ -847,6 +848,16 @@ def main():
     verify_menu_continuations(probe)
     assert probe.visits == dict.fromkeys(MENU_SITES, 1), probe.visits
     print("Menu continuations: 26 start, arrival and cleanup cases at all 17 indirect call sites.")
+
+    dialogs = {0x449A29: 1, 0x449D15: 1, 0x449D67: 1, 0x46BD07: 1, 0x46C395: 4,
+               0x4A14E0: 1, 0x4BFED6: 3, 0x4C00BC: 1, 0x4C02A2: 3}
+    probe = instrument(dialogs)
+    verify_window_dialogs(probe)
+    assert probe.visits == dialogs, probe.visits
+    probe = instrument({0x4A0F38})
+    verify_window_property_dispatch(probe)
+    assert probe.visits == {0x4A0F38: 18}, probe.visits
+    print("Window and dialog dispatch: 36 cases, including 18 registered property parsers.")
 
     if options.sites_json is not None:
         totals = Counter()

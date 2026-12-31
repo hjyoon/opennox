@@ -8198,7 +8198,7 @@ NOX_ORIGINAL_CLASSIC_BUILTINS=/tmp/opennox-builtin-context.json CGO_ENABLED=0 \
 
 ## 간접 분기 실행 검증 집계
 
-`--sites-json`은 이 실행 시험에서 실제로 지난 원본 주소와 횟수를 내보낸다. 같은 원본 해시의 주소 검사에서 단일 목적지로 정할 수 없는 간접 점프는 9곳이고 간접 호출은 717곳이다. 실행 시험은 점프 9곳과 호출 200곳을 포함한다. 고정 목적지인 중요 패킷 호출 한 곳을 포함해 간접 전송 1,370회를 기록했다. 각 시험은 콜백, Windows 전용 API나 주변 서비스를 대체한 범위를 설명한다. [실행 시험](verify-game-exe-indirect-dispatch.py) · [정적 주소 검사](find-game-exe-function-entries.py)
+`--sites-json`은 이 실행 시험에서 실제로 지난 원본 주소와 횟수를 내보낸다. 같은 원본 해시의 주소 검사에서 단일 목적지로 정할 수 없는 간접 점프는 9곳이고 간접 호출은 717곳이다. 실행 시험은 점프 9곳과 호출 212곳을 포함한다. 고정 목적지인 중요 패킷 호출 한 곳을 포함해 간접 전송 1,391회를 기록했다. 각 시험은 콜백, Windows 전용 API나 주변 서비스를 대체한 범위를 설명한다. [실행 시험](verify-game-exe-indirect-dispatch.py) · [정적 주소 검사](find-game-exe-function-entries.py)
 
 ## DirectInput 장치와 Westwood 이벤트 인터페이스 재실행
 
@@ -8217,3 +8217,7 @@ python3 -B toolchain/oracle/plan-game-exe-call-replay.py --exe ../Nox/GAME.EXE -
 python3 -B toolchain/oracle/verify-game-exe-call-boundaries.py --exe ../Nox/GAME.EXE \
   --plan /tmp/opennox-call-plan.json --output /tmp/opennox-call-boundaries.json
 ```
+
+## 게임 스트림과 로비 검색 12곳의 원본 재실행
+
+정상 참가 승인과 중복 승인, 페이로드 전달, 순번 변경, 핑·속도 표본, 연결 종료, 송신 준비와 로비 목록을 합성 데이터로 실행했다. 22건에서 콜백 12곳의 문맥, 전달 바이트와 상태 변화를 확인했다. 로비 목록 함수는 정확히 1을 반환하면 등록이 지워졌다. 송신 준비가 남은 공간을 정확히 채울 때의 기존 차이는 Q474에 기록했다. 현재 Go `internal/netstr`의 로컬 UDP 회귀도 통과했다. [원본 스트림 시험](game_exe_stream_dispatch.py) · [Q474](../../docs/original-differences.md#L1855) · [Go UDP 회귀](../../src/internal/netstr/udp_send_test.go)

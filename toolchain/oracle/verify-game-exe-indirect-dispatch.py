@@ -22,6 +22,7 @@ from game_exe_directinput import DIRECTINPUT_VISITS, verify_directinput
 from game_exe_menu_dispatch import MENU_SITES, verify_menu_continuations
 from game_exe_object_dispatch import verify_object_lifecycle
 from game_exe_render_dispatch import RENDER_SITES, verify_drawable_dispatch
+from game_exe_stream_dispatch import STREAM_VISITS, verify_game_stream
 from game_exe_westwood_sinks import WESTWOOD_SINK_VISITS, verify_westwood_sinks
 from game_exe_x86 import OriginalX86, replay_scenarios
 
@@ -830,6 +831,7 @@ def main():
 
     visit_counts.append(replay_scenarios(image, DIRECTINPUT_VISITS, verify_directinput))
     visit_counts.append(replay_scenarios(image, WESTWOOD_SINK_VISITS, verify_westwood_sinks))
+    visit_counts.append(replay_scenarios(image, STREAM_VISITS, verify_game_stream))
 
     if options.sites_json is not None:
         totals = Counter()

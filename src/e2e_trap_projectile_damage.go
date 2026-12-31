@@ -20,8 +20,10 @@ import (
 type e2eTrapProjectileFixture struct {
 	kind, victim, projectileID                                      string
 	host, unit, source, projectile                                  *server.Object
+	poisonImmuneSpider                                              *server.Object
 	original, origin, contact, outside, spectator                   types.Pointf
 	hostHP, hostMax, health                                         uint16
+	poisonImmuneHealth                                              uint16
 	start, baseline, marker, markerType, carry, wire                uint32
 	direction                                                       server.Dir16
 	typ                                                             object.DamageType
@@ -230,6 +232,8 @@ func (f *e2eTrapProjectileFixture) prepare() {
 		} // Stock Troll is poison immune.
 		if f.victim == "NPC" {
 			id = "NPC"
+		} else if f.victim == "SmallSpider" {
+			id = f.victim
 		}
 		f.unit = noxServer.NewObjectByTypeID(id)
 		if f.unit == nil {
@@ -242,6 +246,21 @@ func (f *e2eTrapProjectileFixture) prepare() {
 		f.unit.ClearActionStack()
 		f.unit.MonsterPushAction(ai.ACTION_WAIT, noxServer.Frame()+250000)
 		f.place(f.host, f.spectator)
+	}
+	if f.victim == "SmallSpider" {
+		f.poisonImmuneSpider = noxServer.NewObjectByTypeID("Spider")
+		if f.poisonImmuneSpider == nil || !f.poisonImmuneSpider.SubClass().AsMonster().Has(object.MonsterImmunePoison) ||
+			f.unit.SubClass().AsMonster().Has(object.MonsterImmunePoison) {
+			e2eError(fmt.Errorf("both stock spider poison classes are required"))
+			return
+		}
+		// Place both spiders in the same clear ToxicCloud radius. The larger
+		// one starts away from the Polyp contact, so the small one triggers it.
+		noxServer.CreateObjectAt(f.poisonImmuneSpider, nil, f.origin.Add(dir.Add(side).Mul(32)))
+		asObjectS(f.poisonImmuneSpider).SetAggression(0)
+		asObjectS(f.poisonImmuneSpider).SetRetreatLevel(0)
+		f.poisonImmuneSpider.ClearActionStack()
+		f.poisonImmuneSpider.MonsterPushAction(ai.ACTION_WAIT, noxServer.Frame()+250000)
 	}
 	noxServer.ObjectsAddPending()
 	// The normal pending-object drain calls SkullInit, not CreateObjectAt.
@@ -264,6 +283,9 @@ func (f *e2eTrapProjectileFixture) prepare() {
 	asObjectS(f.unit).SetMaxHealth(2000)
 	f.place(f.unit, f.outside)
 	f.health, f.baseline = f.unit.HealthData.Cur, f.unit.DamageFrame
+	if f.poisonImmuneSpider != nil {
+		f.poisonImmuneHealth = f.poisonImmuneSpider.HealthData.Cur
+	}
 	noxServer.TickHook(f.observe)
 }
 
@@ -328,7 +350,7 @@ func (f *e2eTrapProjectileFixture) begin() {
 	case "Polyp":
 		f.raw, f.typ = 0, object.DamagePoison
 	}
-	f.damage, f.carry = e2eTrapProjectileUnitDamage(f.raw, f.typ, f.victim != "monster", math.Float32frombits(armor), math.Float32frombits(carry))
+	f.damage, f.carry = e2eTrapProjectileUnitDamage(f.raw, f.typ, f.victim == "player" || f.victim == "NPC", math.Float32frombits(armor), math.Float32frombits(carry))
 	f.start, f.active = noxServer.Frame(), true
 	if f.kind != "chapter8-tower" {
 		f.place(f.unit, f.contact)
@@ -371,6 +393,12 @@ func (f *e2eTrapProjectileFixture) observeLaunch() {
 			e2eError(fmt.Errorf("Polyp did not use contact -> unowned ToxicCloud"))
 			return
 		}
+		if spider := f.poisonImmuneSpider; spider != nil &&
+			(spider.WorldPosition.Sub(p.WorldPosition).Len() >= 75 ||
+				!noxServer.MapTraceRay(p.WorldPosition, spider.WorldPosition, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows)) {
+			e2eError(fmt.Errorf("stock Spider is outside the Polyp cloud's clear radius"))
+			return
+		}
 	} else {
 		if p.ObjOwner != f.source || p.FacingDirection != f.direction || p.HorizontalVelocity == (types.Pointf{}) {
 			e2eError(fmt.Errorf("trap did not retain natural owner/aim/velocity"))
@@ -404,6 +432,11 @@ func (f *e2eTrapProjectileFixture) observe() {
 	}
 	if f.unit != f.host && (f.host.HealthData.Cur != f.hostHP || f.host.PoisonLevel != 0) {
 		e2eError(fmt.Errorf("trap damaged the off-lane spectator"))
+		return
+	}
+	if spider := f.poisonImmuneSpider; spider != nil &&
+		(spider.HealthData.Cur != f.poisonImmuneHealth || spider.PoisonLevel != 0 || spider.Flags().HasAny(object.FlagDead|object.FlagDestroyed)) {
+		e2eError(fmt.Errorf("stock Spider took Polyp damage or poison inside the cloud"))
 		return
 	}
 	if f.launched && noxClient.Objs.ByNetCode(uint16(f.wire)) != nil {
@@ -499,6 +532,9 @@ func (f *e2eTrapProjectileFixture) complete() bool {
 		return true
 	}
 	e2eLog.Printf("TRAP PROJECTILE PASS: kind=%s target=%s natural-launch/collision/server-HP/client-HP/marker/carry=verified poison-DOT=%t projectile-drawable-observed=%t frame=%s", f.kind, f.victim, f.dot, f.projectileReported, path)
+	if f.poisonImmuneSpider != nil {
+		e2eLog.Printf("POLYP SPIDER IMMUNITY: stock Spider HP=%d and poison level=0, SmallSpider took direct and periodic damage", f.poisonImmuneHealth)
+	}
 	return true
 }
 
@@ -509,6 +545,9 @@ func (f *e2eTrapProjectileFixture) cleanup() {
 	}
 	if f.unit != f.host {
 		noxServer.DelayedDelete(f.unit)
+	}
+	if f.poisonImmuneSpider != nil {
+		noxServer.DelayedDelete(f.poisonImmuneSpider)
 	}
 	if f.kind != "chapter8-tower" && f.kind != "Polyp" {
 		noxServer.DelayedDelete(f.source)
@@ -523,7 +562,11 @@ func (sc *e2eScenario) CheckTrapProjectileDamage(kind, name string) {
 		e2eError(fmt.Errorf("invalid stock trap case %s", kind))
 		return
 	}
-	for _, victim := range []string{"player", "monster", "NPC"} {
+	victims := []string{"player", "monster", "NPC"}
+	if kind == "Polyp" {
+		victims = append(victims, "SmallSpider")
+	}
+	for _, victim := range victims {
 		f := &e2eTrapProjectileFixture{kind: kind, victim: victim}
 		label := name + " " + victim
 		sc.addWhen(0, label+" prepare original source/victim", 1200, func() bool {

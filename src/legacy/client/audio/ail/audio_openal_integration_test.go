@@ -581,8 +581,8 @@ func TestOpenALSampleEndNotifiesCurrentCallbacks(t *testing.T) {
 }
 
 func TestOpenALMilesDriverSharesSampleSlotsWithStreams(t *testing.T) {
-	driver := openPlaybackTestDriver(t)
 	path := silentPlaybackWAV(t, time.Second)
+	driver := openPlaybackTestDriver(t)
 	if first := driver.AllocateMixedSample(); first == 0 || first.get().driverSlot != 0 {
 		t.Fatalf("first effect did not allocate slot 0: %v", first)
 	}
@@ -633,6 +633,7 @@ func TestOpenALMilesDriverSharesSampleSlotsWithStreams(t *testing.T) {
 }
 
 func TestOpenALMilesOutputLeadDuringBlockingWork(t *testing.T) {
+	path := silentPlaybackWAV(t, 3*time.Second)
 	driver := openPlaybackTestDriver(t)
 	d := driver.get()
 	for _, test := range []struct {
@@ -648,7 +649,7 @@ func TestOpenALMilesOutputLeadDuringBlockingWork(t *testing.T) {
 		}
 	}
 
-	music := driver.OpenMusicStream(silentPlaybackWAV(t, 3*time.Second))
+	music := driver.OpenMusicStream(path)
 	if music == 0 {
 		t.Fatal("cannot allocate music stream")
 	}
@@ -675,8 +676,9 @@ func TestOpenALMilesOutputLeadDuringBlockingWork(t *testing.T) {
 }
 
 func TestOpenALMixedFlushDuringEffectCallbackKeepsEarlierStream(t *testing.T) {
+	path := silentPlaybackWAV(t, time.Second)
 	driver := openPlaybackTestDriver(t)
-	music := driver.OpenMusicStream(silentPlaybackWAV(t, time.Second))
+	music := driver.OpenMusicStream(path)
 	effect := driver.AllocateMixedSample()
 	if music == 0 || effect == 0 {
 		t.Fatal("cannot allocate the music and effect slots")
@@ -801,6 +803,7 @@ func TestOpenALSamplePlaybackStats(t *testing.T) {
 }
 
 func TestOpenALPlaybackStatsExcludeDiscardedBuffers(t *testing.T) {
+	path := silentPlaybackWAV(t, time.Second)
 	h := openPlaybackTestDriver(t)
 	sample := h.AllocateSample()
 	if sample == 0 {
@@ -814,7 +817,7 @@ func TestOpenALPlaybackStatsExcludeDiscardedBuffers(t *testing.T) {
 	if got := h.PlaybackStats(); got.SampleBuffersProcessed != before.SampleBuffersProcessed {
 		t.Fatalf("discarded effect buffers counted as playback: before=%+v after=%+v", before, got)
 	}
-	s := h.OpenStream(silentPlaybackWAV(t, time.Second))
+	s := h.OpenStream(path)
 	if s == 0 {
 		t.Fatal("cannot open stream")
 	}

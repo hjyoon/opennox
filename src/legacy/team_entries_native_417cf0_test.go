@@ -4,13 +4,11 @@ package legacy
 
 import (
 	"bytes"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"math"
 	"os"
 	"reflect"
-	"runtime"
 	"testing"
 	"unsafe"
 
@@ -303,110 +301,7 @@ func TestRemainingTeamEntries4184D0PacketOwner(t *testing.T) {
 }
 
 func TestRemainingTeamEntries4184D0NativePacket(t *testing.T) {
-	data, err := os.ReadFile("testdata/team_packet_native_before_port_v1.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var golden struct {
-		ActualOldNativeC bool `json:"actual_old_native_C"`
-		Cases            []struct {
-			Index                 int
-			Nil, Flag512, Mutate  bool
-			Before, After, Packet string
-			Events                []string
-		}
-	}
-	if err := json.Unmarshal(data, &golden); err != nil {
-		t.Fatal(err)
-	}
-	if !golden.ActualOldNativeC || len(golden.Cases) != 8 {
-		t.Fatal("retained old native C packet scope")
-	}
-	for _, row := range golden.Cases {
-		for _, public := range []bool{false, true} {
-			t.Run(fmt.Sprintf("case%d/C=%t", row.Index, public), func(t *testing.T) {
-				before, err := hex.DecodeString(row.Before)
-				if err != nil || len(before) != 1024 {
-					t.Fatal("before owner")
-				}
-				expectedAfter, _ := hex.DecodeString(row.After)
-				expectedPacket, _ := hex.DecodeString(row.Packet)
-				owner, release := alloc.MallocHigh(1024)
-				defer release()
-				bank := unsafe.Slice((*byte)(owner), 1024)
-				copy(bank, before)
-				team := (*server.Team)(owner)
-				if row.Nil {
-					team = nil
-				}
-				var order []string
-				var packet []byte
-				var allocated unsafe.Pointer
-				var releasePacket func()
-				rt := teamEntriesRuntime417CF0{
-					AddRosterTeam: func(p *server.Team) {
-						if p != team {
-							t.Fatal("wrong Prepare owner")
-						}
-						order = append(order, "prepare")
-						if row.Mutate {
-							*(*uint16)(owner) = 'Z'
-							*(*uint32)(unsafe.Add(owner, 60)) = 0x89abcdef
-							*(*int32)(unsafe.Add(owner, 52)) = -17
-							*(*byte)(unsafe.Add(owner, 57)) = 0x81
-							*(*byte)(unsafe.Add(owner, 56)) = 0xe2
-							*(*uint32)(unsafe.Add(owner, 68)) = 0xab234556
-						}
-					},
-					CoopTeams: func() bool { order = append(order, "flag512"); return row.Flag512 },
-					Alloc: func(n uintptr) unsafe.Pointer {
-						order = append(order, "alloc")
-						p, free := alloc.MallocHigh(n + 16)
-						releasePacket = free
-						raw := unsafe.Slice((*byte)(p), int(n)+16)
-						for i := range raw {
-							raw[i] = 0xa5
-						}
-						allocated = unsafe.Add(p, 8)
-						return allocated
-					},
-					Send: func(p unsafe.Pointer, n int) {
-						order = append(order, "send")
-						if p != allocated {
-							t.Fatal("wrong packet owner")
-						}
-						packet = bytes.Clone(unsafe.Slice((*byte)(p), n))
-						for _, off := range []int{-8, -1, n, n + 7} {
-							if *(*byte)(unsafe.Add(p, off)) != 0xa5 {
-								t.Fatal("packet boundary overwritten")
-							}
-						}
-						runtime.GC()
-					},
-					Free: func(p unsafe.Pointer) {
-						order = append(order, "free")
-						if p != allocated {
-							t.Fatal("wrong Free owner")
-						}
-						releasePacket()
-					},
-				}
-				func() {
-					pop := pushTeamEntriesRuntime417CF0(&rt)
-					defer pop()
-					if public {
-						cfixture.TeamEntriesCall4184D0(unsafe.Pointer(team))
-					} else {
-						sendTeamDescriptor_4184D0(team)
-					}
-				}()
-				if len(order) == 0 {
-					order = []string{}
-				}
-				if !reflect.DeepEqual(order, row.Events) || !bytes.Equal(packet, expectedPacket) || !bytes.Equal(bank, expectedAfter) {
-					t.Fatalf("oldC packet/order/wholeowner mismatch case%d events%v/%v packet%x/%x", row.Index, order, row.Events, packet, expectedPacket)
-				}
-			})
-		}
-	}
+	checkTeamDescriptorPacket4184D0(t, func(team *server.Team) {
+		cfixture.TeamEntriesCall4184D0(unsafe.Pointer(team))
+	})
 }

@@ -49,6 +49,7 @@ func TestMapRespawnUsesLoadingMatch(t *testing.T) {
 	}{
 		{name: "manual Chat uses its team flag", activeMode: arena | coop, loadingMode: chat, activeAuto: auto,
 			wantTeamStart: true, hasSpawnFlag: true},
+		{name: "manual Chat without a team flag uses PlayerStart", activeMode: arena, loadingMode: chat},
 		{name: "Arena ignores another match's Chat rules", activeMode: chat, loadingMode: arena, hasSpawnFlag: true},
 		{name: "automatic teams use the default start", activeMode: chat, loadingMode: chat, loadingAuto: auto, hasSpawnFlag: true},
 		{name: "clan ladder uses the default start", activeMode: chat, loadingMode: chat | noxflags.GameClanLadder, hasSpawnFlag: true},

@@ -53,6 +53,21 @@ func (render *quickbarArrowTestRenderer) DrawImageAt(_ *noxrender.Image, _ image
 	render.draws++
 }
 
+func TestQuickbarMissingWindows45F630(t *testing.T) {
+	previous := quickbarControlStorage.right
+	t.Cleanup(func() { quickbarControlStorage.right = previous })
+	quickbarControlStorage.right = nil
+	if got := handleQuickbarArrow_45F630(nil, 5); got != 0 {
+		t.Fatalf("missing arrow handled input with result %d", got)
+	}
+	if got := drawQuickbarArrow_45F6F0(nil, nil); got != 0 {
+		t.Fatalf("missing arrow draw returned %d", got)
+	}
+	if got := advanceTrapQuickbarSlide_460000(nil, nil); got != 0 {
+		t.Fatalf("missing trap window slide returned %d", got)
+	}
+}
+
 func TestQuickbarArrowDraw45F6F0UsesSignedTargetAndWindowData(t *testing.T) {
 	highlight := quickbarArrowHighlight_6D49F8()
 	oldHighlight, oldClient := *highlight, GetClient

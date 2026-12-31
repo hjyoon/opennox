@@ -9,6 +9,31 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
+func TestWOLNearbyServerBounds4A28C0(t *testing.T) {
+	count := &worldWordStorage.nearbyServerCount_7139DC
+	records := &nearbyWOLRecords_713848
+	last := len(records) - 1
+	oldCount, oldFirst, oldSecond, oldLast := *count, records[0], records[1], records[last]
+	t.Cleanup(func() {
+		*count, records[0], records[1], records[last] = oldCount, oldFirst, oldSecond, oldLast
+	})
+	records[0], records[1], records[last] = new(Nox_gui_server_ent_t), new(Nox_gui_server_ent_t), new(Nox_gui_server_ent_t)
+	for _, tc := range []struct {
+		count uint32
+		index int32
+		want  *Nox_gui_server_ent_t
+	}{
+		{0, 0, nil}, {2, -1, nil}, {2, 0, records[0]}, {2, 1, records[1]},
+		{1, 1, nil}, {2, 2, nil}, {uint32(len(records)), int32(last), records[last]},
+		{uint32(len(records) + 1), int32(len(records)), nil},
+	} {
+		*count = tc.count
+		if got := nearbyWOLServerAtIndex_4A28C0(tc.index); got != tc.want {
+			t.Fatalf("count %d, index %d: got %p, want %p", tc.count, tc.index, got, tc.want)
+		}
+	}
+}
+
 func TestWOLServerProximityKeepsNativePointer(t *testing.T) {
 	// Standalone legacy tests do not load the PE32 read-only data blob.
 	radius := memmap.PtrFloat64(0x581450, 9720)

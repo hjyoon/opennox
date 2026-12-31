@@ -58,11 +58,18 @@ func TestAdvancedServerRefreshTarget_4BDFC4(t *testing.T) {
 				advancedServerWindow = root
 			}
 			*equipmentKind = legacyUint32(bool2int(tab == 3))
-			*spells, *weapons, *armor = server.SpellAllowanceMask{}, server.WeaponAllowanceMask{}, 0
 			spellBox.SetHidden(false)
 			spellBox.DrawData().StateFlags = 4
 			equipmentBox.SetHidden(true)
 			equipmentBox.DrawData().StateFlags = 0
+
+			*spells, *weapons, *armor = settings.AllowedSpellMask, settings.AllowedWeaponMask, settings.AllowedArmorMask
+			if refreshOpenAdvancedServerOptions_4BDF70(nil) != 0 ||
+				*spells != settings.AllowedSpellMask || *weapons != settings.AllowedWeaponMask || *armor != settings.AllowedArmorMask ||
+				spellBox.GetFlags().Has(gui.StatusHidden) || !equipmentBox.GetFlags().Has(gui.StatusHidden) {
+				t.Fatalf("open=%t tab=%d: missing settings changed the filters or a panel", opened, tab)
+			}
+			*spells, *weapons, *armor = server.SpellAllowanceMask{}, server.WeaponAllowanceMask{}, 0
 
 			wantSpellRefresh := opened && tab == 1
 			wantEquipmentRefresh := opened && tab >= 2

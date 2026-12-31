@@ -10,7 +10,6 @@ import (
 	"net/netip"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"reflect"
 	"runtime"
 	"strings"
@@ -543,7 +542,7 @@ func testNoxWorldAdvertisedJoinMode(t *testing.T, g *gui.GUI, room discover.Serv
 		questChecks != wantQuest {
 		t.Errorf("Quest join selection = %d and Quest save scans = %d, want both %d", got, questChecks, wantQuest)
 	}
-	if _, err := os.Stat(filepath.Join(data, "Save")); quest && !os.IsNotExist(err) || !quest && err != nil {
+	if _, err := os.Stat(datapath.Save()); quest && !os.IsNotExist(err) || !quest && err != nil {
 		t.Errorf("save directory after joining mode %v: %v", wantMode, err)
 	}
 }

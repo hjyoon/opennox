@@ -15,6 +15,7 @@ import (
 	"github.com/opennox/libs/ifs"
 	"github.com/opennox/libs/noxnet/netxfer"
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/script"
 	"github.com/opennox/libs/types"
 	crypt "github.com/opennox/noxcrypt"
@@ -723,6 +724,16 @@ func sendPlayerSaveToClient_41CFA0(path string, playerIndex ntype.PlayerInd) boo
 	size := serverPlayerSaveBufferSize_41CC50(path)
 	if size == 0 {
 		return false
+	}
+	// GAME.EXE 0041C9F6 records only the low 16 bits of a received body
+	// length. A completed transfer can still leave a truncated save.
+	const westwoodSaveBodyLimit = 0xffff
+	if size > westwoodSaveBodyLimit && playerIndex != server.HostPlayerIndex && noxflags.HasGame(noxflags.GameHost) {
+		peer := s.NetStr.ConnByPlayerInd(playerIndex)
+		if peer != nil && peer.PlayerInputLayout() == player.InputWireWestwood {
+			saveLog.Printf("character save transfer refused for player slot %d: %d bytes exceed Westwood limit %d", playerIndex, size, westwoodSaveBodyLimit)
+			return false
+		}
 	}
 	f, err := binfile.BinfileOpen(path, binfile.ReadOnly)
 	if err != nil {

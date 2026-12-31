@@ -2,11 +2,14 @@ package opennox
 
 import (
 	"bytes"
+	"net"
 	"path/filepath"
 	"testing"
+	"time"
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netxfer"
+	"github.com/opennox/libs/player"
 	crypt "github.com/opennox/noxcrypt"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -76,33 +79,39 @@ func TestCharacterSaveHandoffUsesGoBuffers(t *testing.T) {
 	}
 }
 
+func writeCharacterSaveOfSize(t *testing.T, path string, size int) []byte {
+	t.Helper()
+	cf, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, crypt.SaveKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cf.WriteU32(2); err != nil {
+		t.Fatal(err)
+	}
+	if err := cf.BeginSection_426C90(); err != nil {
+		t.Fatal(err)
+	}
+	// Section ID, aligned length and terminator take 20 bytes.
+	payload := bytes.Repeat([]byte{0xAB}, size-20)
+	if _, err := cf.Write(payload); err != nil {
+		t.Fatal(err)
+	}
+	if err := cf.EndSection_426D40(); err != nil {
+		t.Fatal(err)
+	}
+	if err := cf.WriteU32(0); err != nil {
+		t.Fatal(err)
+	}
+	if err := cf.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return payload
+}
+
 func TestCharacterSaveHandoffLength41CFA0(t *testing.T) {
 	for _, size := range []int{65535, 65536, 65537, 131072, 131073} {
 		core, path := characterSaveHandoffFixture(t)
-		cf, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, crypt.SaveKey)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := cf.WriteU32(2); err != nil {
-			t.Fatal(err)
-		}
-		if err := cf.BeginSection_426C90(); err != nil {
-			t.Fatal(err)
-		}
-		// Section ID, aligned length and terminator take 20 bytes.
-		payload := bytes.Repeat([]byte{0xAB}, size-20)
-		if _, err := cf.Write(payload); err != nil {
-			t.Fatal(err)
-		}
-		if err := cf.EndSection_426D40(); err != nil {
-			t.Fatal(err)
-		}
-		if err := cf.WriteU32(0); err != nil {
-			t.Fatal(err)
-		}
-		if err := cf.Close(); err != nil {
-			t.Fatal(err)
-		}
+		payload := writeCharacterSaveOfSize(t, path, size)
 		var delivered []byte
 		core.NetXferLocal = func(transfer netxfer.Data) {
 			delivered = bytes.Clone(transfer.Data)
@@ -113,6 +122,69 @@ func TestCharacterSaveHandoffLength41CFA0(t *testing.T) {
 		if !bytes.Equal(delivered[16:size-4], payload) || !bytes.Equal(delivered[size-4:], []byte{0, 0, 0, 0}) {
 			t.Fatalf("truncated payload or terminator at %d", size)
 		}
+	}
+}
+
+func TestCharacterSaveRemoteLength41CFA0(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		extended bool
+		layout   player.InputWireLayout
+	}{
+		{"westwood", false, player.InputWireWestwood},
+		{"opennox", true, player.InputWireOpenNox},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			core, path := characterSaveHandoffFixture(t)
+			core.NetStr.GetMaxPlayers = func() int { return 4 }
+			core.NetStr.Xor = false
+			probe, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+			if err != nil {
+				t.Fatal(err)
+			}
+			port := probe.LocalAddr().(*net.UDPAddr).Port
+			if err := probe.Close(); err != nil {
+				t.Fatal(err)
+			}
+			options := &netstr.Options{Port: port, Max: 4, BufferSize: 2048, ExtendedPlayerInput: true}
+			listener, err := core.NetStr.Listen(options)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = listener.Close() })
+			streams := netstr.NewStreams(nil)
+			streams.Xor = false
+			streams.Sleep = func(time.Duration) {
+				core.NetStr.Update()
+				listener.RecvLoop(false)
+				time.Sleep(time.Millisecond)
+			}
+			client, err := streams.NewClient(&netstr.Options{BufferSize: 2048, ExtendedPlayerInput: tc.extended})
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = client.Close() })
+			if err := client.Dial("127.0.0.1", options.Port, 0, &PlayerOpts{}); err != nil {
+				t.Fatal(err)
+			}
+			const slot = 0
+			peer := core.NetStr.ConnByPlayerInd(slot)
+			if peer == nil || peer.PlayerInputLayout() != tc.layout {
+				t.Fatalf("missing peer with layout %v", tc.layout)
+			}
+			core.NetXfer.Reset(5)
+			for _, size := range []int{65536, 65537, 131072, 131073, 65535} {
+				writeCharacterSaveOfSize(t, path, size)
+				before := noxServer.characterSaveGeneration[slot]
+				want := tc.extended || size < 65536
+				started := sendPlayerSaveToClient_41CFA0(path, slot)
+				pending := legacy.CharacterSaveTransferPending_419EE0(slot)
+				if started != want || pending != want || (noxServer.characterSaveGeneration[slot] != before) != want {
+					t.Fatalf("size %d: started=%v pending=%v generation=%d, want transfer=%v", size, started, pending, noxServer.characterSaveGeneration[slot], want)
+				}
+				legacy.SetCharacterSaveTransferPending_419EB0(slot, 0)
+			}
+		})
 	}
 }
 

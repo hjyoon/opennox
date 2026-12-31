@@ -213,15 +213,15 @@ func (c *Client) queueChangedWorldMousePosition_43C97C(playerIndex ntype.PlayerI
 	if highlighted := legacy.HighlightedDrawable_476F80(); highlighted != nil {
 		position.Y = highlighted.Pos().Y
 	}
-	if position == c.mouseReportPosition_69B82C {
+	// 0043C989 compares incoming DWORDs to the previous zero-extended
+	// WORDs. Only the stored and transmitted coordinates are truncated.
+	last := c.mouseReportPosition_69B82C
+	if int32(position.X) == int32(last.X) && int32(position.Y) == int32(last.Y) {
 		return true
 	}
-	c.mouseReportPosition_69B82C = position
-
-	buf, err := netmsg.Append(nil, &noxnet.MsgMouse{
-		X: uint16(position.X),
-		Y: uint16(position.Y),
-	})
+	report := noxnet.MsgMouse{X: uint16(position.X), Y: uint16(position.Y)}
+	c.mouseReportPosition_69B82C = image.Pt(int(report.X), int(report.Y))
+	buf, err := netmsg.Append(nil, &report)
 	if err != nil {
 		panic(err)
 	}

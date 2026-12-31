@@ -15,6 +15,7 @@ import (
 	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/strman"
 
+	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy"
@@ -155,6 +156,53 @@ func inputProduceAndQueueR273(t *testing.T, c *Client, events []queuedControlEve
 		t.Fatalf("sender must queue one complete copied message: count=%d/%d size=%d/%d", list.Count(), wantCount, list.Size(), len(want))
 	}
 	return want
+}
+
+func TestWorldMouseReportPosition43C97C(t *testing.T) {
+	inputHostModeR273(t, false)
+	c := inputClientFixtureR273(t)
+	old := legacy.HighlightedDrawable_476F80()
+	t.Cleanup(func() { legacy.SetCursorHighlight_6E0154(old) })
+	// Consecutive GAME.EXE 0043C97C calls. The comparison uses the
+	// incoming DWORDs and zero-extends both previously stored WORDs.
+	for i, tc := range []struct {
+		x, y      int
+		highlight bool
+		stored    image.Point
+		send      bool
+	}{
+		{0, 0, false, image.Pt(0, 0), false},
+		{1, 2, false, image.Pt(1, 2), true},
+		{1, 2, false, image.Pt(1, 2), false},
+		{65535, 65535, false, image.Pt(65535, 65535), true},
+		{-1, -1, false, image.Pt(65535, 65535), true},
+		{-1, -1, false, image.Pt(65535, 65535), true},
+		{65535, 65535, false, image.Pt(65535, 65535), false},
+		{65536, 65537, false, image.Pt(0, 1), true},
+		{65536, 65537, false, image.Pt(0, 1), true},
+		{0, 1, false, image.Pt(0, 1), false},
+		{0, 1, true, image.Pt(0, 1), false},
+		{0, -1, true, image.Pt(0, 65535), true},
+		{0, 65535, true, image.Pt(0, 65535), false},
+	} {
+		pos := image.Pt(tc.x, tc.y)
+		legacy.SetCursorHighlight_6E0154(nil)
+		if tc.highlight {
+			legacy.SetCursorHighlight_6E0154(&client.Drawable{WorldPosition: image.Pt(99, tc.y)})
+			pos.Y = 2
+		}
+		if !c.queueChangedWorldMousePosition_43C97C(server.HostPlayerIndex, pos) {
+			t.Fatalf("step %d rejected by empty message queue", i)
+		}
+		var got, want []byte
+		c.srv.NetList.HandlePacketsA(server.HostPlayerIndex, netlist.Kind0, func(data []byte) { got = append(got, data...) })
+		if tc.send {
+			want = []byte{0xac, byte(tc.stored.X), byte(tc.stored.X >> 8), byte(tc.stored.Y), byte(tc.stored.Y >> 8)}
+		}
+		if c.mouseReportPosition_69B82C != tc.stored || !bytes.Equal(got, want) {
+			t.Fatalf("step %d: stored %v, sent %x, GAME.EXE stored %v, sent %x", i, c.mouseReportPosition_69B82C, got, tc.stored, want)
+		}
+	}
 }
 
 func TestClientInputFramingMatrixR273(t *testing.T) {

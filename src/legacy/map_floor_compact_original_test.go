@@ -3,6 +3,7 @@ package legacy
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"testing"
@@ -141,26 +142,38 @@ func TestMapgenCompactFloorLayerAgainstGameEXE(t *testing.T) {
 func TestMapgenCompactFloorLayerReadFailurePreservesCompletedData(t *testing.T) {
 	initial := floorTileFields{TileIndex: 0x3701, TileVariant: 0x13007, EdgeIndex: 0x402, EdgeVariant: 0x813}
 	input := []uint32{1, 0xff01, 2, 3, 2, 7, 0xffff, 2, 6, 9, 0x8000, 3, 0x3b}
-	t.Run("layer", func(t *testing.T) {
-		pool := useCompactFloorSubtilePool(t)
-		fields, old := initial, tileListNativeNode411350{}
-		head := &old
-		stream := compactFloorTestStream{read: true, layer: &fields, input: input, failAt: 2}
-		err := transferFloorLayer_422A40(&stream, &fields, &head, false, nil)
-		if !errors.Is(err, io.ErrUnexpectedEOF) || fields != initial || head != &old || floorEditorState.freeSubtiles_663EC8.Head != &pool[0] {
-			t.Fatalf("failed layer left fields %+v, head %p, error %v", fields, head, err)
-		}
-	})
-	t.Run("second subtile", func(t *testing.T) {
-		pool := useCompactFloorSubtilePool(t)
-		fields := initial
-		var head *tileListNativeNode411350
-		stream := compactFloorTestStream{read: true, layer: &fields, input: input, failAt: 11}
-		err := transferFloorLayer_422A40(&stream, &fields, &head, false, nil)
-		want := floorTileFields{TileIndex: 7, TileVariant: -1, EdgeIndex: 2, EdgeVariant: 6}
-		if !errors.Is(err, io.ErrUnexpectedEOF) || head != &pool[0] || pool[0].FloorTileFields != want || pool[0].Next != nil ||
-			floorEditorState.freeSubtiles_663EC8.Head != &pool[1] || pool[1].FloorTileFields != (floorTileFields{}) {
-			t.Fatalf("failed subtile left head %p, completed %+v, free node %+v, error %v", head, pool[0], pool[1], err)
-		}
-	})
+	complete := floorTileFields{TileIndex: 1, TileVariant: -255, EdgeIndex: 2, EdgeVariant: 3}
+	first := floorTileFields{TileIndex: 7, TileVariant: -1, EdgeIndex: 2, EdgeVariant: 6}
+	for failAt := range input {
+		t.Run(fmt.Sprintf("transfer-%d", failAt), func(t *testing.T) {
+			pool := useCompactFloorSubtilePool(t)
+			fields, old := initial, tileListNativeNode411350{}
+			head := &old
+			stream := compactFloorTestStream{read: true, layer: &fields, input: input, failAt: failAt}
+			err := transferFloorLayer_422A40(&stream, &fields, &head, false, nil)
+			if !errors.Is(err, io.ErrUnexpectedEOF) {
+				t.Fatalf("read error = %v", err)
+			}
+
+			// Four layer fields, a count, then four fields per subtile.
+			wantFields, wantHead, wantFree := complete, &old, &pool[0]
+			switch {
+			case failAt < 4:
+				wantFields = initial
+			case failAt == 4:
+				// The old list stays attached until the count is read.
+			case failAt < 9:
+				wantHead = nil
+			default:
+				wantHead, wantFree = &pool[0], &pool[1]
+				if pool[0].FloorTileFields != first || pool[0].Next != nil {
+					t.Fatalf("completed subtile = %+v", pool[0])
+				}
+			}
+			if fields != wantFields || head != wantHead || floorEditorState.freeSubtiles_663EC8.Head != wantFree ||
+				wantFree.FloorTileFields != (floorTileFields{}) {
+				t.Fatalf("after failed read, fields %+v, list %p, free node %p", fields, head, floorEditorState.freeSubtiles_663EC8.Head)
+			}
+		})
+	}
 }

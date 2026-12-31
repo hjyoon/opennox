@@ -101,6 +101,63 @@ func TestScriptObjectReadAndSaveStayWithTheirWorld(t *testing.T) {
 	save(active, activeScript)
 }
 
+func TestScriptObjectIncompleteBody505A40(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		size uint32
+		data []byte
+	}{
+		{"truncated", 4, []byte{0x31, 0x72}},
+		{"signed minimum", 0x80000000, nil},
+		{"negative one", 0xffffffff, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			wire := append(binary.LittleEndian.AppendUint32([]byte{1, 0}, tc.size), tc.data...)
+			world := new(server.Server)
+			world.Map.CompiledScript = []byte("old")
+			err := transferWorldScriptObject_505A40(openPlainMapTestFile(t, wire), world)
+			if (!errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF)) || !bytes.Equal(world.Map.CompiledScript, tc.data) {
+				t.Fatalf("world script = % x, error = %v", world.Map.CompiledScript, err)
+			}
+			stage := server.MapgenStaging{ScriptSize: 3, ScriptPayload: []byte("old")}
+			err = readPrefabScriptObject_505A40(openPlainMapTestFile(t, wire), &stage)
+			if (!errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF)) || stage.ScriptPayload != nil || stage.ScriptSize != tc.size {
+				t.Fatalf("staged size = %d, script = % x, error = %v", stage.ScriptSize, stage.ScriptPayload, err)
+			}
+		})
+	}
+}
+
+func TestScriptObjectFileOpenErrors505A40(t *testing.T) {
+	for _, tc := range []struct {
+		name, file string
+		wantErr    bool
+		want       []byte
+	}{
+		{"missing", "missing.obj", false, []byte{1, 0, 0, 0, 0, 0}},
+		{"invalid path", "bad\x00name", true, []byte{1, 0}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			path := filepath.Join(dir, "script.map")
+			out, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, -1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = writeMapScriptObjectFile_505A40(out, filepath.Join(dir, tc.file))
+			if closeErr := out.Close(); closeErr != nil {
+				t.Fatal(closeErr)
+			}
+			if (err != nil) != tc.wantErr || os.IsNotExist(err) {
+				t.Fatalf("script open error = %v, want error %t", err, tc.wantErr)
+			}
+			if got, err := os.ReadFile(path); err != nil || !bytes.Equal(got, tc.want) {
+				t.Fatalf("wrote % x, want % x, read error %v", got, tc.want, err)
+			}
+		})
+	}
+}
+
 func TestScriptObjectUsesOriginalItemChecksum(t *testing.T) {
 	previousData, previousFlags := datapath.Data(), noxflags.GetGame()
 	nativePath := memmap.Slice(0x973F18, 0x97B740-0x973F18)[:1024]

@@ -14,6 +14,31 @@ import (
 	seatheadless "github.com/opennox/opennox/v1/client/seat/headless"
 )
 
+func TestPlatformInputPollClose4453A0(t *testing.T) {
+	st := seatheadless.New(image.Pt(640, 480))
+	t.Cleanup(func() { _ = st.Close() })
+	h := New(slog.Default(), st, false, 0)
+	closed := 0
+	h.OnQuit(func() { closed++ })
+	st.QueueInput(seat.WindowUnfocused, seat.WindowFocused)
+	h.PollPlatformInputEvents_4453A0()
+	if closed != 0 {
+		t.Fatal("focus changes triggered a quit")
+	}
+	st.QueueInput(seat.WindowClosed)
+	if closed != 0 {
+		t.Fatal("quit delivered before polling")
+	}
+	h.PollPlatformInputEvents_4453A0()
+	if closed != 1 {
+		t.Fatalf("close processed %d times", closed)
+	}
+	h.PollPlatformInputEvents_4453A0()
+	if closed != 1 {
+		t.Fatal("empty poll repeated the quit")
+	}
+}
+
 func TestWindowFocusControlsInput(t *testing.T) {
 	st := seatheadless.New(image.Pt(640, 480))
 	t.Cleanup(func() { _ = st.Close() })

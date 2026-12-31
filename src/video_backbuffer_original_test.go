@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/opennox/libs/noximage"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -74,6 +75,38 @@ func isolateVideoBackBuffer(t *testing.T) {
 		*memmap.PtrUint32(0x973A20, 496), *memmap.PtrUint32(0x973A20, 592), *memmap.PtrUint32(0x5D4594, 1193200) = count, skip, borrowed
 		publishVideoPixBuffer()
 	})
+}
+
+func TestClientRenderResourcesClearPalette433C20(t *testing.T) {
+	isolateVideoBackBuffer(t)
+	palette := memmap.PtrUint32(0x973F18, displayPaletteAppliedFlagOffset_975388)
+	lock := memmap.PtrUint32(0x5D4594, legacyRenderLockInitializedOffset_69D778)
+	oldPalette, oldLock, ready := *palette, *lock, legacy.ClientRenderReady_69D774()
+	t.Cleanup(func() {
+		*palette, *lock = oldPalette, oldLock
+		legacy.SetClientRenderReady_69D774(ready)
+	})
+	r := NewNoxRender(noxrender.NewRender(nil, nil))
+	noxClient = &Client{r: r}
+	released := 0
+	for _, b := range []*videoPixelBuffer{&noxPixBuffer.videoPixelBuffer, &noxPixBuffer.back} {
+		b.img = noximage.NewImage16(image.Rect(0, 0, 8, 2))
+		b.free = func() { released++ }
+		b.freeRows = func() { released++ }
+	}
+	*palette, *lock = 1, 1
+	legacy.SetClientRenderReady_69D774(0)
+	noxClient.freeClientRenderResources_444C50()
+	if *palette != 1 || *lock != 1 || released != 0 {
+		t.Fatal("cleanup ran while the renderer was inactive")
+	}
+	legacy.SetClientRenderReady_69D774(1)
+	noxClient.freeClientRenderResources_444C50()
+	noxClient.freeClientRenderResources_444C50()
+	if *palette != 0 || *lock != 0 || legacy.ClientRenderReady_69D774() != 0 ||
+		released != 4 || noxPixBuffer.img != nil || noxPixBuffer.back.img != nil {
+		t.Fatalf("palette %d, lock %d, ready %d, releases %d", *palette, *lock, legacy.ClientRenderReady_69D774(), released)
+	}
 }
 
 func TestVideoBackBufferOriginalSelectors(t *testing.T) {

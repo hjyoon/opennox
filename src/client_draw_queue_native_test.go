@@ -25,6 +25,32 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+func TestWorldDrawQueueOwnership473A40(t *testing.T) {
+	c := new(client.Client)
+	// 00473A40 allocates a 64 KiB block for the world queue, but
+	// 004756B4 admits only 8192 entries. Go stores the usable capacity.
+	for range 2 {
+		c.InitDrawableLists()
+		if got := [7]int{cap(c.DrawableQueue), cap(c.PreWallDrawables), cap(c.PreFloorDrawables),
+			cap(c.OverlayDrawables), cap(c.BackWalls), cap(c.FrontWalls), cap(c.DepthSortedWalls)}; got != [7]int{8192, 512, 512, 512, 256, 256, 256} {
+			t.Fatalf("queue capacities = %v", got)
+		}
+		drawable, wall := new(client.Drawable), new(server.Wall)
+		c.DrawableQueue = append(c.DrawableQueue, drawable)
+		c.PreWallDrawables = append(c.PreWallDrawables, drawable)
+		c.PreFloorDrawables = append(c.PreFloorDrawables, drawable)
+		c.OverlayDrawables = append(c.OverlayDrawables, drawable)
+		c.BackWalls = append(c.BackWalls, wall)
+		c.FrontWalls = append(c.FrontWalls, wall)
+		c.AppendDepthSortedWall(wall)
+		c.FreeDrawableLists()
+		if c.DrawableQueue != nil || c.PreWallDrawables != nil || c.PreFloorDrawables != nil ||
+			c.OverlayDrawables != nil || c.BackWalls != nil || c.FrontWalls != nil || c.DepthSortedWalls != nil {
+			t.Fatal("draw queue retained a buffer after release")
+		}
+	}
+}
+
 func TestWorldDrawQueueOrder(t *testing.T) {
 	if len(memmap.BlobByAddr(0x5D4594).Data) == 0 {
 		blobdata.InitData()

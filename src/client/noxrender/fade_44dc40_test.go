@@ -9,6 +9,30 @@ import (
 	"github.com/opennox/libs/noximage"
 )
 
+func TestCheckFadeOriginalSlots44DFD0(t *testing.T) {
+	r := new(NoxRender)
+	for _, key := range []FadeKey{FadeInCinemaKey, FadeOutCinemaKey, FadeInScreenKey, FadeOutScreenKey, FadeClearScreenKey} {
+		for active := range 16 {
+			for matching := range 16 {
+				for i := range 4 {
+					slot := &r.fade.slots[i]
+					slot.flags, slot.key = fadeKeep|fadeMenu, -1
+					if active&(1<<i) != 0 {
+						slot.flags |= fadeActive
+					}
+					if matching&(1<<i) != 0 {
+						slot.key = key
+					}
+				}
+				// The original returns the first active record, or zero.
+				if got := r.CheckFade(key); got != (active&matching != 0) {
+					t.Fatalf("key %d, active %04b, matching %04b: found %t", key, active, matching, got)
+				}
+			}
+		}
+	}
+}
+
 func TestOriginalCinemaAndScreenFadeSteps(t *testing.T) {
 	const height = 480
 	pixels := noximage.NewImage16(image.Rect(0, 0, 4, height))

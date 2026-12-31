@@ -30,6 +30,28 @@ func init() {
 	})
 }
 
+// GAME.EXE 004483CF and 00450E90 paint the normal image at the window
+// origin, ignoring the default widget's image offset and highlight state.
+func drawWindowBackgroundAtOrigin(r *NoxRender, win *gui.Window, draw *gui.WindowData, translucent bool) int {
+	pos := win.GlobalPos()
+	if win.GetFlags().Has(gui.StatusImage) {
+		r.DrawImageAt(draw.BackgroundImage(), pos)
+		return 1
+	}
+	background := draw.BgColorVal
+	if background == noxcolor.Transparent32RGBA5551 {
+		return 1
+	}
+	size := win.Size()
+	if translucent {
+		r.DrawRectFilledAlpha(pos.X, pos.Y, size.X, size.Y)
+		return 1
+	}
+	r.Data().SetColor2Packed(background)
+	r.DrawRectFilledOpaquePacked(pos.X, pos.Y, size.X, size.Y, background)
+	return 1
+}
+
 func enableGUIDrawing(enable bool) {
 	renderGUIEnabled_59ABBC = enable
 	renderGUIPreference_59ABC0 = enable

@@ -126,6 +126,35 @@ func TestWestwoodLobbyChannelRowsMatchOriginal41F230(t *testing.T) {
 	}
 }
 
+func TestWestwoodLobbyWheelMissingControls447BF0(t *testing.T) {
+	g := gui.New(nil)
+	t.Cleanup(g.DestroyAll)
+	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 100, nil)
+	list := gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 0, 0, 90, 30,
+		&gui.WindowData{Window: root, Style: gui.StyleScrollListBox},
+		&gui.ScrollListBoxData{Capacity: 6, LineHeight: 10})
+	list.SetInputProc(handleWestwoodLobbyListInput_447BF0)
+	list.SetMessageProc(func(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+		if event.EventCode() == 0x4007 {
+			t.Error("missing arrow sent a click notification")
+		}
+		return nil
+	})
+	data := list.WidgetData
+	defer func() {
+		list.WidgetData = data
+		list.SetMessageProc(gui.ScrollListBoxProcPre)
+	}()
+	for range 2 {
+		for _, wheel := range []input.MouseStateCode{input.NOX_MOUSE_WHEEL_UP, input.NOX_MOUSE_WHEEL_DOWN} {
+			if got := list.DispatchInputEvent(gui.AsWindowEvent(int(wheel), 0, 0)); got != nil {
+				t.Errorf("wheel %d with incomplete controls returned %v", wheel, got)
+			}
+		}
+		list.WidgetData = nil
+	}
+}
+
 func TestWestwoodLobbyWheelKeepsSelection(t *testing.T) {
 	g := gui.New(nil)
 	t.Cleanup(g.DestroyAll)

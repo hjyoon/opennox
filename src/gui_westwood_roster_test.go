@@ -5,17 +5,22 @@ import (
 	"encoding/json"
 	"fmt"
 	"image"
+	"log/slog"
 	"os"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/libs/noximage"
 	"github.com/opennox/xwis"
 	"github.com/stretchr/testify/require"
 
+	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/input"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -305,6 +310,51 @@ func TestWestwoodRosterCloseKeepsActiveDialogFocus_447600(t *testing.T) {
 
 	if st.rosterMenu != nil || g.Focused() != dialog {
 		t.Fatal("closing the roster menu changed focus while a dialog was active")
+	}
+}
+
+func TestWestwoodLobbyRosterMenuBeforeBackground4483A0(t *testing.T) {
+	st, _, entry := newWestwoodRosterTestScreen(t)
+	g := st.root.GUI()
+	logger := slog.Default()
+	inp := input.New(logger, &consoleEntryTestInput{}, false, 0)
+	inp.SetMouseBounds(image.Rect(0, 0, 640, 480))
+	r := NewNoxRender(noxrender.NewRender(nil, nil))
+	t.Cleanup(r.Part.Free)
+	r.SetData(&noxrender.RenderData{})
+	frame := noximage.NewImage16(image.Rect(0, 0, 640, 480))
+	r.SetPixBuffer(frame)
+	oldClient := noxClient
+	t.Cleanup(func() { noxClient = oldClient })
+	noxClient = &Client{Client: &client.Client{GUI: g, Inp: inp}, r: r}
+	st.root.SetDraw(st.drawWestwoodLobby_4483A0)
+	st.root.DrawData().BgColorVal = noxcolor.Transparent32RGBA5551
+	st.rosterMenu = g.NewWindowRaw(st.root, gui.StatusEnabled, 20, 20, 80, 20, nil)
+	const initial = uint16(0x3df7)
+	frame.Pix[0] = initial
+	inp.ChangeMousePos(image.Pt(101, 40), true)
+	st.poll()
+	if st.rosterMenu == nil {
+		t.Fatal("update consumed the mouse position before the draw callback")
+	}
+	inp.ChangeMousePos(image.Pt(100, 40), true)
+	st.root.Draw()
+	if st.rosterMenu == nil || frame.Pix[0] != initial {
+		t.Fatal("pointer on the inclusive edge closed the menu or painted a transparent background")
+	}
+	// Focus changes synchronously. Widget cleanup is deferred to the end
+	// of the GUI pass and cannot establish when the menu was dismissed.
+	entry.SetMessageProc(func(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+		if event == gui.WindowFocusGained && (st.rosterMenu != nil || frame.Pix[0] != initial) {
+			t.Error("expected the menu to close and focus to return before the background draw")
+		}
+		return gui.EntryFieldProcPre(win, event)
+	})
+	inp.ChangeMousePos(image.Pt(101, 40), true)
+	st.root.DrawData().BgColorVal = 0x12345678
+	st.root.Draw()
+	if st.rosterMenu != nil || g.Focused() != entry || frame.Pix[0] != (initial&0xfbde)>>1 {
+		t.Fatalf("menu %p, focus %p, first pixel %#x", st.rosterMenu, g.Focused(), frame.Pix[0])
 	}
 }
 

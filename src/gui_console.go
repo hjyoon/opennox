@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"github.com/opennox/libs/client/keybind"
-	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/console"
 	"github.com/opennox/libs/log"
 
@@ -150,23 +149,7 @@ func consoleWindowDimensions_69FE3C() *consoleWindowDimensions {
 // drawConsoleWindowBackground_450E90 is the original console root draw callback.
 // GAME.EXE PE32 file offset 0x050E90.
 func drawConsoleWindowBackground_450E90(r *NoxRender, win *gui.Window, draw *gui.WindowData, translucent bool) int {
-	pos := win.GlobalPos()
-	if win.GetFlags().Has(gui.StatusImage) {
-		r.DrawImageAt(draw.BackgroundImage(), pos)
-		return 1
-	}
-	background := draw.BgColorVal
-	if background == noxcolor.Transparent32RGBA5551 {
-		return 1
-	}
-	size := win.Size()
-	if translucent {
-		r.DrawRectFilledAlpha(pos.X, pos.Y, size.X, size.Y)
-		return 1
-	}
-	r.Data().SetColor2Packed(background)
-	r.DrawRectFilledOpaquePacked(pos.X, pos.Y, size.X, size.Y, background)
-	return 1
+	return drawWindowBackgroundAtOrigin(r, win, draw, translucent)
 }
 
 func (c *guiConsole) Init(canvas image.Point) *gui.Window {

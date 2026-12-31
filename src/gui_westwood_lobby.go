@@ -165,6 +165,7 @@ func (st *westwoodLobbyScreen) show() bool {
 	}
 	root.SetMessageProc(st.handleWestwoodLobbyEvent_447CC0)
 	root.SetInputProc(handleMenuEscape_4A18E0)
+	root.SetDraw(st.drawWestwoodLobby_4483A0)
 	root.AddCleanup(func() {
 		if st.root == root {
 			st.releaseWindow()
@@ -606,12 +607,18 @@ func (st *westwoodLobbyScreen) reportRequestError(err error) {
 	st.addChatLine(westwoodChatText(text), westwoodNoticeColor)
 }
 
+// GAME.EXE 00447689 installs this check on the lobby background. A roster
+// menu can open or the pointer can move between polling and painting.
+func (st *westwoodLobbyScreen) drawWestwoodLobby_4483A0(win *gui.Window, draw *gui.WindowData) int {
+	if st.rosterMenu != nil && noxClient.Client != nil && noxClient.Inp != nil {
+		st.dismissRosterMenuOutside(noxClient.GetMousePos())
+	}
+	return drawWindowBackgroundAtOrigin(noxClient.r, win, draw, true)
+}
+
 func (st *westwoodLobbyScreen) poll() {
 	if st == nil {
 		return
-	}
-	if st.rosterMenu != nil && noxClient != nil && noxClient.Client != nil && noxClient.Inp != nil {
-		st.dismissRosterMenuOutside(noxClient.Inp.GetMousePos())
 	}
 	if st.client != nil {
 		select {

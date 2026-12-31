@@ -115,17 +115,6 @@ func (c *guiConsole) Printf(cl console.Color, format string, args ...interface{}
 	c.Print(cl, str)
 }
 
-func (c *guiConsole) PrintOrError(cl console.Color, str string) {
-	if str != "" {
-		c.Print(cl, str)
-		return
-	}
-	str = c.c.Strings().GetStringInFile("InternalError", "guicon.c")
-	if str != "" {
-		c.Print(cl, str)
-	}
-}
-
 func (c *guiConsole) Clear() {
 	c.scrollbox.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
 }
@@ -402,9 +391,9 @@ func (c *guiConsole) submitConsoleEntry_450FD0() {
 		resetTextOffset = consolePasswordResetTextOffset_69FE64
 		if consoleUnlockMatches_5684F0(text, c.password) {
 			c.wantsPass = false
-			c.PrintOrError(console.ColorRed, strMan.GetStringInFile("ConsoleUnlocked", consoleWindowStringSource))
+			c.Print(console.ColorRed, strMan.GetStringInFile("ConsoleUnlocked", consoleWindowStringSource))
 		} else {
-			c.PrintOrError(console.ColorWhite, strMan.GetStringInFile("INVALIDPASSWORD", consoleWindowStringSource))
+			c.Print(console.ColorWhite, strMan.GetStringInFile("INVALIDPASSWORD", consoleWindowStringSource))
 		}
 	} else {
 		c.Print(console.ColorWhite, "> "+text)
@@ -419,10 +408,7 @@ func (c *guiConsole) submitConsoleEntry_450FD0() {
 	c.input.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventEntrySetText, resetText, 0))
 }
 
-func (c *guiConsole) consoleClearScrollback_4435C0(ctx context.Context, _ *console.Console, tokens []string) bool {
-	if len(tokens) != 0 {
-		return false
-	}
+func (c *guiConsole) consoleClearScrollback_4435C0(_ context.Context, _ *console.Console, _ []string) bool {
 	c.Clear()
 	return true
 }

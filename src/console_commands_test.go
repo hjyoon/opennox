@@ -261,6 +261,37 @@ func TestConsoleDedicatedModeRuntimeGate(t *testing.T) {
 	}
 }
 
+func TestConsoleBindSingleCommand440A50(t *testing.T) {
+	c, _ := consoleCommandTestConsole(t)
+	var got string
+	c.SetExec(func(_ context.Context, cmd string) bool { got = cmd; return true })
+	for _, command := range []string{"show info", "clear"} {
+		if !consoleCommandTestExec(c, `bind F2 "`+command+`"`) ||
+			!c.ExecMacros(context.Background(), keybind.KeyByName("F2")) || got != command {
+			t.Fatalf("bound %q, want %q", got, command)
+		}
+	}
+}
+
+func TestConsoleGamma4422D0(t *testing.T) {
+	oldClient, oldGamma := noxClient, noxVideoGamma
+	t.Cleanup(func() { noxClient, noxVideoGamma = oldClient, oldGamma })
+	noxClient = new(Client)
+	c, out := consoleCommandTestConsole(t)
+	setGammaSlider(50)
+	for _, tc := range []struct {
+		input string
+		want  int
+	}{{"-2", 48}, {"+2", 50}, {"20", 20}, {"-30", 0}, {"200", 100}} {
+		if !consoleCommandTestExec(c, "gamma "+tc.input) || getGammaSlider() != tc.want {
+			t.Fatalf("input %s: got %d, want %d", tc.input, getGammaSlider(), tc.want)
+		}
+	}
+	if !consoleCommandTestExec(c, "gamma") || !slices.Contains(out.lines, "gamma = 100") {
+		t.Fatalf("missing gamma report: %q", out.lines)
+	}
+}
+
 func TestConsoleSetNameAndQuotedMacro(t *testing.T) {
 	c, _ := consoleCommandTestConsole(t)
 	oldName := legacy.ServerName_40A4C0()

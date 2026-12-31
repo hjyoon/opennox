@@ -40,4 +40,20 @@ func TestConsoleRuleFilePreservesCaseAndQuotedPath(t *testing.T) {
 	if len(output.lines) == 0 || !strings.Contains(output.lines[0], path) {
 		t.Fatal("rule path was case folded or given a duplicate extension")
 	}
+	t.Chdir(t.TempDir())
+	if err := os.Mkdir("dir.v1", 0700); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ arg, file string }{
+		{"practice", "practice.rul"}, {"practice.txt", "practice.txt"},
+		{"dir.v1/practice", "dir.v1/practice"}, {"name.RUL", "name.RUL"},
+	} {
+		if err := os.WriteFile(tc.file, []byte("ruleprobe "+tc.arg+"\n"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		payload = ""
+		if !consoleCommandTestExec(c, "execrul "+tc.arg) || payload != tc.arg {
+			t.Fatalf("path %q, got %q", tc.arg, payload)
+		}
+	}
 }

@@ -25,6 +25,25 @@ func (*consoleEntryTestInput) ReplaceInputs(c seat.InputConfig) seat.InputConfig
 func (*consoleEntryTestInput) OnInput(func(seat.InputEvent))                     {}
 func (*consoleEntryTestInput) SetTextInput(bool)                                 {}
 
+func TestConsoleClear4435C0(t *testing.T) {
+	g := gui.NewHigh(nil)
+	defer g.DestroyAll()
+	var clears int
+	con := guiConsole{scrollbox: g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 100, func(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+		if event.EventCode() == gui.EventListClear {
+			clears++
+		}
+		return nil
+	})}
+	c, _ := consoleCommandTestConsole(t)
+	consoleCommandAt(c, "clear").Func = con.consoleClearScrollback_4435C0
+	for i, cmd := range []string{"clear", "clear extra", "clear a b c d"} {
+		if !consoleCommandTestExec(c, cmd) || clears != i+1 {
+			t.Fatalf("%q: %d clears", cmd, clears)
+		}
+	}
+}
+
 func TestConsoleEnterAfterCommittedTextInput(t *testing.T) {
 	consoleCommandTestFlags(t)
 	noxflags.SetGame(noxflags.GameHost)

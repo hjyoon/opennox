@@ -35,7 +35,7 @@ func consolePrintFormatted(cl C.uchar, format *wchar2_t, args formatArguments) C
 
 //export nox_gui_console_PrintOrError_450C30
 func nox_gui_console_PrintOrError_450C30(cl C.uchar, cstr *wchar2_t) {
-	GetConsole().PrintOrError(console.Color(cl), GoWString(cstr))
+	printConsoleText_450C30(console.Color(cl), GoWString(cstr), cstr != nil)
 }
 
 //export nox_gui_console_Hide_4512B0

@@ -54,6 +54,16 @@ func consoleMatchLimitDecimal_56782E(token *uint16) int32 {
 
 const consoleCommandStringsFile = `C:\NoxPost\src\Client\System\parsecmd.c`
 
+// GAME.EXE tests the pointer at 00450C34 before reading any characters.
+func printConsoleText_450C30(cl console.Color, text string, present bool) {
+	c := GetConsole()
+	if !present {
+		c.PrintOrError(cl, "")
+		return
+	}
+	c.Print(cl, text)
+}
+
 func consoleCommandString(key string) *uint16 {
 	return loadLocalizedString(key, consoleCommandStringsFile)
 }

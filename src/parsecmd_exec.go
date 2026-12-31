@@ -97,7 +97,8 @@ func init() {
 				return false
 			}
 			path := tokens[0]
-			if !strings.HasSuffix(strings.ToLower(path), ".rul") {
+			// 00443843 checks the entire argument, including directory names.
+			if !strings.ContainsRune(path, '.') {
 				path += ".rul"
 			}
 			str := c.Strings().GetStringInFile("ExecutingRul", "parsecmd.c")

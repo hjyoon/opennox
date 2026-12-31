@@ -283,6 +283,10 @@ func consoleBind_440A50(ctx context.Context, c *console.Console, args []string) 
 	if len(args) < 2 {
 		return false
 	}
+	if len(args) == 2 {
+		// The command is already one decoded argument, including any spaces.
+		return c.BindKeyByName(args[0], args[1])
+	}
 	input := console.CurCommand(ctx)
 	tokens := consoleInputTokens(input)
 	if len(tokens) < 3 {

@@ -19,9 +19,47 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestServerGeneralEventWithoutSender4AD6DC(t *testing.T) {
+	old := ClientPlaySoundSpecial
+	t.Cleanup(func() { ClientPlaySoundSpecial = old })
+	var calls [][2]int
+	ClientPlaySoundSpecial = func(id sound.ID, volume int) {
+		calls = append(calls, [2]int{int(id), volume})
+	}
+	for _, code := range []int{0x4010, 0x4011, 0, 0x4007} {
+		calls = nil
+		if got := handleServerGeneral(code, nil, 0); got != 0 {
+			t.Fatalf("event %#x returned %d", code, got)
+		}
+		if code == 0x4007 {
+			if len(calls) != 1 || calls[0] != [2]int{766, 100} {
+				t.Fatalf("click sounds = %v, GAME.EXE played 766 once at volume 100", calls)
+			}
+		} else if len(calls) != 0 {
+			t.Fatalf("event %#x played %v", code, calls)
+		}
+	}
+}
+
+func TestServerGeneralReadsControlBeforeSound4AD6E1(t *testing.T) {
+	g := gui.NewHigh(nil)
+	t.Cleanup(g.DestroyAll)
+	sender := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 10, 10, nil)
+	sender.SetID(10302)
+	oldSound, oldMOTD := ClientPlaySoundSpecial, legacyWords.nox_server_sendMotd_108752
+	t.Cleanup(func() { ClientPlaySoundSpecial, legacyWords.nox_server_sendMotd_108752 = oldSound, oldMOTD })
+	ClientPlaySoundSpecial = func(sound.ID, int) { sender.SetID(0) }
+	legacyWords.nox_server_sendMotd_108752 = 0
+	handleServerGeneral(0x4007, sender.C(), 0)
+	if sender.ID() != 0 || legacyWords.nox_server_sendMotd_108752 != 1 {
+		t.Fatal("sound callback changed the selected control")
+	}
+}
 
 func TestServerAccessPasswordEditUsesPublishedField4555E9(t *testing.T) {
 	region, release := alloc.MakeHigh([]byte{}, 320)

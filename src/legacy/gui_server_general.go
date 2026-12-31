@@ -184,9 +184,12 @@ func handleServerGeneral(event int, pointer unsafe.Pointer, arg uintptr) int {
 		return 0
 	}
 	sender := AsWindowP(pointer)
-	if event == 16391 && sender != nil {
+	if event == 0x4007 {
+		// 004AD6E1 reads the ID before the sound callback. An absent
+		// sender still plays the click and matches no control.
+		id := sender.ID()
 		Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
-		switch sender.ID() {
+		switch id {
 		case 10301:
 			setAutoRespawnRule_40A5E0(int32(bool2int(autoRespawnRule_40A5F0() == 0)))
 		case 10302:

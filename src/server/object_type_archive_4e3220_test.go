@@ -144,6 +144,22 @@ func TestReadObjectTypeRecordDamageCallbackNames(t *testing.T) {
 	}
 }
 
+func TestReadObjectTypeRecordMissingCallbackName(t *testing.T) {
+	for _, kind := range []string{"CREATE", "XFER", "USE", "INIT", "UPDATE"} {
+		t.Run(kind, func(t *testing.T) {
+			var definitions serverObjTypes
+			definitions.init(slog.Default())
+			definitions.Free()
+			t.Cleanup(definitions.Free)
+			record := append(objectTypeRecordText("MissingCallback", kind+" = \r\t\n "), 0)
+			err := definitions.ReadObjectTypeRecord(objectTypeRecordFile(t, record))
+			if err == nil || !strings.Contains(err.Error(), "missing callback name") || definitions.ByID("MissingCallback") != nil {
+				t.Fatalf("empty %s name: expected a rejected definition, got %v", kind, err)
+			}
+		})
+	}
+}
+
 func TestReadObjectTypeRecordCreateAndTransferCallbackNames(t *testing.T) {
 	const transferName = "ArchiveTransferFixture"
 	playerCreate, _ := ObjectCreateHandler("PlayerCreate")

@@ -141,7 +141,7 @@ func TestWestwoodRegistrationMatchesOriginal4685D0(t *testing.T) {
 		root: root, profilePath: "profiles.json", name: entry(westwoodLoginName), password: entry(westwoodPassword),
 		save: g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 60, 12, nil),
 		list: gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 0, 0, 130, 65,
-			&gui.WindowData{Window: root, Style: gui.StyleScrollListBox}, &gui.ScrollListBoxData{Capacity: 16, LineHeight: 10}),
+			&gui.WindowData{Window: root, Style: gui.StyleScrollListBox}, &gui.ScrollListBoxData{Capacity: westwoodProfileLimit, LineHeight: 10}),
 	}
 	t.Cleanup(func() {
 		st.closeLoginAttempt()
@@ -252,4 +252,34 @@ func TestWestwoodRegistrationMatchesOriginal4685D0(t *testing.T) {
 	inspect("OK completes registration")
 	require.Equal(t, profiles.Selected, gui.EntryFieldValue(st.name))
 	require.Equal(t, westwoodSavedMask, gui.EntryFieldValue(st.password))
+
+	for i := 1; i < westwoodProfileLimit; i++ {
+		st.profiles.remember(westwoodProfile{Name: fmt.Sprintf("Name%03d", i), Token: "akMcGcIk"}, true)
+	}
+	require.NoError(t, st.profiles.save(st.profilePath))
+	full, err := loadWestwoodProfiles(st.profilePath)
+	require.NoError(t, err)
+	require.Len(t, full.Saved, 128)
+	st.showWestwoodRegistration_4683B0()
+	fillAdult("NewLogin")
+	var registered westwoodProfile
+	st.registerAccount = func(_ context.Context, profile westwoodProfile) error {
+		registered = profile
+		return nil
+	}
+	click(registrationOK)
+	awaitReply()
+	require.Equal(t, full, st.profiles)
+	click(registrationOK)
+	require.Equal(t, "NewLogin", registered.Name)
+	for range 2 {
+		got, ok := st.loginProfile()
+		require.True(t, ok)
+		require.Equal(t, registered, got)
+		require.Zero(t, st.save.DrawData().StateFlags&4)
+		st.restoreLogin()
+	}
+	reopened, err := loadWestwoodProfiles(st.profilePath)
+	require.NoError(t, err)
+	require.Equal(t, full, reopened)
 }

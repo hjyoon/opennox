@@ -404,8 +404,13 @@ func (reg *westwoodRegistration) submitAccount() {
 				return
 			}
 			// The original success callback at 0040DDD1 saves the login before OK.
-			reg.online.profiles.remember(profile, true)
-			reg.online.saveProfiles()
+			if reg.online.profiles.remember(profile, true) {
+				reg.online.temporaryLogin = false
+				reg.online.saveProfiles()
+			} else {
+				// 0041FCA0 uses slot 129 when all visible slots are occupied.
+				reg.online.fillLogin(profile, false)
+			}
 			reg.showWestwoodRegistrationMessage_468840(registrationComplete, func() string {
 				return noxClient.language.text(
 					"XWIS accepted your login name and password.",

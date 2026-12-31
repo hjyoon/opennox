@@ -58,6 +58,7 @@ type westwoodOnlineScreen struct {
 	profilePath                string
 	selected                   westwoodProfile
 	useSavedPassword           bool
+	temporaryLogin             bool
 	attempt                    *westwoodLoginAttempt
 	listServers                func(context.Context) ([]xwis.LobbyServer, error)
 	authenticate               westwoodAuthenticator
@@ -149,15 +150,7 @@ func showWestwoodOnline() bool {
 	st.refreshLogins()
 	root.SetMessageProc(st.handleWestwoodLoginWindowEvent_44AB30)
 	root.SetInputProc(st.key)
-	st.name.SetInputProc(westwoodEntryKeys(st.password))
-	st.password.SetInputProc(westwoodEntryKeys(st.name))
-	st.password.SetMessageProc(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-		if focus, ok := ev.(gui.WindowFocus); ok && focus.Focused() && st.useSavedPassword {
-			st.useSavedPassword = false
-			gui.SetEntryFieldValue(win, "")
-		}
-		return gui.EntryFieldProcPre(win, ev)
-	})
+	st.bindLoginEntries()
 	root.AddCleanup(st.release)
 	st.anim = createMenuSlideAnimation_43C5B0(root, 0, 0, 0, -480, 0, 20, 0, -40)
 	st.anim.StateID = westwoodOnlineState
@@ -269,7 +262,7 @@ func (st *westwoodOnlineScreen) handleWestwoodLoginWindowEvent_44AB30(_ *gui.Win
 			st.loginAsGuest()
 		case westwoodSaveLogin:
 			// The checkbox toggles its bit after notifying its owner.
-			if st.save.DrawData().StateFlags&4 != 0 && st.selected.Name != "" {
+			if st.save.DrawData().StateFlags&4 != 0 && st.selected.Name != "" && !st.temporaryLogin {
 				st.profiles.remember(st.selected, false)
 				st.saveProfiles()
 				st.refreshLogins()
@@ -283,7 +276,7 @@ func (st *westwoodOnlineScreen) handleWestwoodLoginWindowEvent_44AB30(_ *gui.Win
 		if ev.List == st.list && ev.RowIndex < uintptr(len(st.profiles.Saved)) {
 			profile := st.profiles.Saved[ev.RowIndex]
 			st.profiles.Selected = profile.Name
-			st.selectLogin(profile)
+			st.fillLogin(profile, true)
 			return gui.RawEventResp(1)
 		}
 	}
@@ -298,6 +291,20 @@ func (st *westwoodOnlineScreen) key(_ *gui.Window, ev gui.WindowEvent) gui.Windo
 		return gui.RawEventResp(1)
 	}
 	return nil
+}
+
+func (st *westwoodOnlineScreen) bindLoginEntries() {
+	st.name.SetInputProc(westwoodEntryKeys(st.password))
+	st.password.SetInputProc(st.handleWestwoodSavedPasswordEditEvent_44AAD0)
+}
+
+func (st *westwoodOnlineScreen) handleWestwoodSavedPasswordEditEvent_44AAD0(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	if ev.EventCode() == gui.EventKeyPress && st.useSavedPassword {
+		gui.SetEntryFieldValue(win, "")
+		st.selected.Token = ""
+		st.useSavedPassword = false
+	}
+	return westwoodEntryKeys(st.name)(win, ev)
 }
 
 func westwoodEntryKeys(next *gui.Window) gui.WindowFunc {
@@ -316,19 +323,20 @@ func (st *westwoodOnlineScreen) refreshLogins() {
 	st.list.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	for i, profile := range st.profiles.Saved {
 		gui.AddScrollListBoxLine(st.list, profile.Name)
-		if strings.EqualFold(profile.Name, st.profiles.Selected) {
+		if !st.temporaryLogin && strings.EqualFold(profile.Name, st.profiles.Selected) {
 			st.list.DispatchWindowMessage(gui.AsWindowEvent(0x4013, uintptr(i), 0))
-			st.selectLogin(profile)
+			st.fillLogin(profile, true)
 		}
 	}
 }
 
-func (st *westwoodOnlineScreen) selectLogin(profile westwoodProfile) {
+func (st *westwoodOnlineScreen) fillLogin(profile westwoodProfile, saved bool) {
 	st.selected = profile
 	st.useSavedPassword = true
+	st.temporaryLogin = !saved
 	gui.SetEntryFieldValue(st.name, profile.Name)
 	gui.SetEntryFieldValue(st.password, westwoodSavedMask)
-	st.save.DrawData().SetStateFlags(4, true)
+	st.save.DrawData().SetStateFlags(4, saved)
 }
 
 func (st *westwoodOnlineScreen) saveProfiles() {
@@ -355,8 +363,9 @@ func (st *westwoodOnlineScreen) login() {
 	save := st.save.DrawData().StateFlags&4 != 0
 	st.withCountry(func() {
 		st.startLogin(profile, "", func(result westwoodLoginResult) {
-			st.profiles.remember(profile, save)
-			st.saveProfiles()
+			if st.profiles.remember(profile, save) {
+				st.saveProfiles()
+			}
 			st.enterLobby(profile, result)
 		})
 	})

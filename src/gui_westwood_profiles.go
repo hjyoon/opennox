@@ -61,24 +61,26 @@ func loadWestwoodProfiles(path string) (westwoodProfiles, error) {
 	return profiles, nil
 }
 
-func (p *westwoodProfiles) remember(profile westwoodProfile, save bool) {
+// remember returns false for a new login that can only use temporary slot 129.
+func (p *westwoodProfiles) remember(profile westwoodProfile, save bool) bool {
 	i := slices.IndexFunc(p.Saved, func(old westwoodProfile) bool { return strings.EqualFold(old.Name, profile.Name) })
+	if i < 0 && len(p.Saved) >= westwoodProfileLimit {
+		return false
+	}
 	if !save {
 		if i >= 0 {
 			p.Saved = slices.Delete(p.Saved, i, i+1)
 		}
 		p.Selected = ""
-		return
+		return true
 	}
 	p.Selected = profile.Name
 	if i >= 0 {
 		p.Saved[i] = profile
-		return
+	} else {
+		p.Saved = append(p.Saved, profile)
 	}
-	if len(p.Saved) == westwoodProfileLimit {
-		p.Saved = slices.Delete(p.Saved, 0, 1)
-	}
-	p.Saved = append(p.Saved, profile)
+	return true
 }
 
 func (p westwoodProfiles) save(path string) error {

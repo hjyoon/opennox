@@ -14,7 +14,11 @@ import (
 )
 
 func (s *Server) mapTransitionPlayerInit4FC6D0() {
-	s.Server.MapTransitionPlayerInit4FC6D0(server.MapTransitionPlayerInitRuntime4FC6D0{
+	s.Server.MapTransitionPlayerInit4FC6D0(s.mapTransitionPlayerRuntime())
+}
+
+func (s *Server) mapTransitionPlayerRuntime() server.MapTransitionPlayerInitRuntime4FC6D0 {
+	return server.MapTransitionPlayerInitRuntime4FC6D0{
 		GameFlag: func(mask uint32) int32 {
 			return int32(bool2int(noxflags.HasGame(noxflags.GameFlag(mask))))
 		},
@@ -76,5 +80,5 @@ func (s *Server) mapTransitionPlayerInit4FC6D0() {
 		ApplyEnchant: func(unit *server.Object, enchant server.EnchantID, duration, power int32) {
 			asObjectS(unit).ApplyEnchant(enchant, int(duration), int(power))
 		},
-	})
+	}
 }

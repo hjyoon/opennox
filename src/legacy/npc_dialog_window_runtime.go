@@ -82,7 +82,16 @@ func createNPCDialogWindow() bool {
 	return true
 }
 
-func handleNPCDialogPointerEvent_479BE0(*gui.Window, gui.WindowEvent) gui.WindowEventResp {
+func handleNPCDialogPointerEvent_479BE0(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	if event != nil {
+		// GAME.EXE 00479C2C checks down, drag-end and up for all three
+		// buttons. The modal dialog consumes both hits and misses.
+		switch event.EventCode() {
+		case 5, 6, 7, 9, 10, 11, 13, 14, 15:
+			pos, _ := event.EventArgsC()
+			_ = win.ContainsScreenPoint(image.Pt(int(uint16(pos)), int(uint16(pos>>16))))
+		}
+	}
 	return gui.RawEventResp(1)
 }
 

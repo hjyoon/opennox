@@ -104,8 +104,10 @@ func TestMovieNaturalAndEarlyCloseChild(t *testing.T) {
 				if elapsed < 8*time.Second || elapsed > 12*time.Second {
 					t.Errorf("stock movie natural duration=%s", elapsed)
 				}
-				if len(p.audioBuffers) == 0 {
-					t.Fatal("natural playback allocated no native buffers")
+				// Every frame is queued with a buffer. The producer must reclaim
+				// processed buffers while it feeds the rest of the movie.
+				if n := len(p.audioBuffers); n == 0 || n >= int(p.movie.Header.FramesCount) {
+					t.Fatalf("expected buffer reuse for 130 frames, allocated %d", n)
 				}
 				for _, b := range p.audioBuffers {
 					_ = b.GetSize()
@@ -124,7 +126,7 @@ func TestMovieNaturalAndEarlyCloseChild(t *testing.T) {
 			if err := openal.Err(); err != nil {
 				t.Errorf("OpenAL error after cleanup: %v", err)
 			}
-			t.Logf("native %s: frames=%d duration=%s closes=%d", mode, sc.PresentCount(), elapsed, tracked.closes.Load())
+			t.Logf("native %s: frames=%d buffers=%d duration=%s closes=%d", mode, sc.PresentCount(), len(p.audioBuffers), elapsed, tracked.closes.Load())
 		})
 	}
 }

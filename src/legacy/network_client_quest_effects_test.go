@@ -24,6 +24,31 @@ func (c *questVisualEffectsTestClient) LoadAndLinkDrawable_45A360(typeID int, po
 	return c.spawn(typeID, position)
 }
 
+func TestLegacyQuestReports493CC1(t *testing.T) {
+	old := Nox_client_isConnected
+	t.Cleanup(func() { Nox_client_isConnected = old })
+	for _, connected := range []bool{false, true} {
+		for subtype := byte(5); subtype <= 11; subtype++ {
+			size := 4
+			if subtype == 11 {
+				size = 16
+			}
+			var reads int
+			Nox_client_isConnected = func() bool { reads++; return connected }
+			data := make([]byte, size+2)
+			data[0], data[1], data[size], data[size+1] = 0xf0, subtype, 0xf0, 0x0c
+			for n := 0; n < size; n++ {
+				if got := clientQuestPacket(data[:n]); got != -1 || reads != 0 {
+					t.Fatalf("subtype %d truncated to %d: consumed %d, reads %d", subtype, n, got, reads)
+				}
+			}
+			if got := clientQuestPacket(data); got != size || reads != 1 {
+				t.Fatalf("subtype %d connected %t: consumed %d, reads %d", subtype, connected, got, reads)
+			}
+		}
+	}
+}
+
 func TestQuestGameOver493BD3RequiresConnectionWordOne(t *testing.T) {
 	oldConnected, oldWindow := ClientConnectionWord_43C700(), questGameOverWindow_712930
 	t.Cleanup(func() {

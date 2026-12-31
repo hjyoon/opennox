@@ -38,9 +38,10 @@ type videoBackBufferCopyMode uint8
 const backBufferCopyCounterOffset_973C10 = 0x973C10 - 0x973A20
 
 const (
-	videoTargetSkipMovies_974840 = 0x10
-	videoTargetDirectCopy_974840 = 0x20 // GAME.EXE 004AD15F selects direct copying with this bit.
-	videoTargetBlitCopy_974840   = 0x40 // GAME.EXE 004AD100 selects blitting with this bit.
+	videoTargetDirectPixels_974840 = 0x04 // GAME.EXE 00444B30 bypasses DirectDraw for a caller-supplied pixel format.
+	videoTargetSkipMovies_974840   = 0x10
+	videoTargetDirectCopy_974840   = 0x20 // GAME.EXE 004AD15F selects direct copying with this bit.
+	videoTargetBlitCopy_974840     = 0x40 // GAME.EXE 004AD100 selects blitting with this bit.
 )
 
 const (
@@ -503,19 +504,13 @@ func (r *NoxRender) drawSoftwareCursor_48B3F0(img *noxrender.Image, pos image.Po
 const legacyRenderLockInitializedOffset_69D778 = 0x69D778 - 0x5D4594
 
 func initClientDrawing_444AC0(width, height, flags int) error {
+	if flags&videoTargetDirectPixels_974840 != 0 {
+		return fmt.Errorf("unsupported direct pixel target flags %#x", flags)
+	}
 	*memmap.PtrUint32(0x5D4594, legacyRenderLockInitializedOffset_69D778) = 1
-	nox_video_renderTargetFlags = flags
-
-	targetFlags := byte(nox_video_renderTargetFlags | videoTargetDirectCopy_974840)
-	nox_video_renderTargetFlags |= 0x120
+	nox_video_renderTargetFlags = flags | 0x120
 	alignedWidth := int(uint32(width) & 0xFFFFFFE0)
-	if targetFlags&4 != 0 {
-		panic("unreachable")
-	}
-	if err := noxClient.resetRenderer(image.Point{X: alignedWidth, Y: height}, true); err != nil {
-		return err
-	}
-	return nil
+	return noxClient.resetRenderer(image.Point{X: alignedWidth, Y: height}, true)
 }
 
 func setCursorColorMultiplication_48B680(mode int) {

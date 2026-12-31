@@ -438,6 +438,8 @@ func finishOptionsMenuSlideOut_4AAA10() int {
 	animation.Free()
 	legacy.ShellOptionsRoot_7141AC().Destroy()
 	setOptionsButtonEnabled_4A1A40(1)
+	// GAME.EXE 004AAA3F defers the callback only on a depth change.
+	// The menu and the game both use the same 16-bit renderer.
 	completedAnimation.RunAfterSlideOut()
 	return 1
 }

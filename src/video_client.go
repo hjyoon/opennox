@@ -136,7 +136,7 @@ func (c *Client) copyGameFrame(timing *render.PresentationTiming, beforePresent 
 }
 
 func (c *Client) resetRenderer(sz image.Point, init bool) error {
-	if nox_video_renderTargetFlags&4 == 0 && !init {
+	if nox_video_renderTargetFlags&videoTargetDirectPixels_974840 == 0 && !init {
 		if err := c.Win.Reset(sz); err != nil {
 			return err
 		}

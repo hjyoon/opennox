@@ -1,6 +1,9 @@
 package noxrender
 
 import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
 	"image"
 	"image/color"
 	"testing"
@@ -8,6 +11,29 @@ import (
 	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/noximage"
 )
+
+func TestDarkenScreenRectAgainstRGB555MMX49DC70(t *testing.T) {
+	// game_exe_display_modes.py feeds the same rows through 00433F10 and
+	// 0049D0F0. Width 35 includes the final three-pixel MMX remainder.
+	const width = 35
+	pixels := noximage.NewImage16(image.Rect(0, 0, width, 1))
+	r := new(NoxRender)
+	r.SetData(newRenderData(width, 1))
+	r.SetPixBuffer(pixels)
+	h := sha256.New()
+	for amount := range 256 {
+		for i := range width {
+			pixels.Pix[i] = uint16(i*1103 + amount*271)
+		}
+		r.darkenScreenRect_49D0F0(pixels.Rect, amount)
+		if err := binary.Write(h, binary.LittleEndian, pixels.Pix[:width]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := fmt.Sprintf("%x", h.Sum(nil)); got != "c8f65cacaa615839bb18cd828dc8c548e7dd9abf0f8e1d9e3eac6aa4d5da8078" {
+		t.Fatalf("screen subtraction digest %s", got)
+	}
+}
 
 func TestCheckFadeOriginalSlots44DFD0(t *testing.T) {
 	r := new(NoxRender)

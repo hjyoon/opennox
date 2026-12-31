@@ -67,19 +67,23 @@ func registerOnDataPathSet(fnc func()) {
 	onDataPathSet = append(onDataPathSet, fnc)
 }
 
-func runArgs(args []string, loopFunc func() error) (gerr error) {
-	defer func() {
-		switch r := recover().(type) {
-		case ErrExit:
-			if r != 0 {
-				gerr = r
-			}
-		default:
-			panic(r)
-		case nil:
-			// ok
+// recoverGameExit must be deferred directly by runArgs. Only the game's
+// explicit exit signal becomes a return value.
+func recoverGameExit(result *error) {
+	switch r := recover().(type) {
+	case ErrExit:
+		if r != 0 {
+			*result = r
 		}
-	}()
+	case nil:
+		// Keep the ordinary return value.
+	default:
+		panic(r)
+	}
+}
+
+func runArgs(args []string, loopFunc func() error) (gerr error) {
+	defer recoverGameExit(&gerr)
 	options, err := parseStartupOptions(args)
 	if err != nil {
 		return err

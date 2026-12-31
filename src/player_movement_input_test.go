@@ -11,6 +11,7 @@ import (
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/internal/inputtrace"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -33,6 +34,29 @@ func TestPlayerCursorDirection42DC88(t *testing.T) {
 	for _, tc := range cases {
 		if got := playerCursorDirection_42DC88(tc.offset.X, tc.offset.Y); got != tc.want {
 			t.Errorf("direction at cursor offset %v = %d, want %d", tc.offset, got, tc.want)
+		}
+	}
+}
+
+func TestResetControlBindingsAndQueues42CD90(t *testing.T) {
+	trace := &mouseInputTrace{prepared: []inputtrace.ControlMark{{ID: 17}}}
+	trace.pendingControls[0], trace.pendingControls[ctrlEventCap-1] = 5, 9
+	c := CtrlEventHandler{
+		bindings: &CtrlEventBinding{}, playerOrientation: 129, frameControlFlags_68C724: 23,
+		pendingWriteIndex: 11, pendingReadIndex: 7, recentControlCount: 3, historyReadIndex: 2,
+		mouseInputMode_68AEDC: mouseInputModeIgnorePointer, joystickBindingsBlocked_68BB00: true, mouseTrace: trace,
+	}
+	for range 2 {
+		c.ResetControlBindingsAndQueues_42CD90()
+		if c.bindings != nil || c.mouseInputMode_68AEDC != 0 || c.joystickBindingsBlocked_68BB00 ||
+			c.pendingWriteIndex != 0 || c.pendingReadIndex != 0 || c.recentControlCount != 0 || c.historyReadIndex != 0 {
+			t.Fatal("bindings or input cursors survived reset")
+		}
+		if c.playerOrientation != 129 || c.frameControlFlags_68C724 != 23 {
+			t.Fatal("reset modified orientation or frame flags")
+		}
+		if c.mouseTrace != trace || len(trace.prepared) != 0 || trace.pendingControls != [ctrlEventCap]uint64{} {
+			t.Fatal("trace lost its owner or kept stale input marks")
 		}
 	}
 }

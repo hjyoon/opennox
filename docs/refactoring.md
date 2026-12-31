@@ -27,22 +27,14 @@ Record confirmed behavior differences and their resolution in the
 
 ### Verifying original address names
 
-Run the address verifier from the repository root with the original Nox data
-directory. It checks the executable ranges and links registered addresses to
-semantic Go declarations.
+Run the [address verification commands](../toolchain/oracle/README.md#실행-파일과-go-소스-대조)
+from the repository root with your original Nox data directory. The primary
+manifest check uses `-go-source .` to match registered addresses to semantic Go
+declarations. The supplement checks additional byte ranges from earlier tests.
+The [address inventory](../toolchain/oracle/README.md#원본-코드-범위의-의미-기반-이름)
+explains which entries represent branches inside a function.
 
-```sh
-CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxoracle code-verify \
-  -root ../../Nox \
-  -manifest ../toolchain/oracle/game-exe-functions.json \
-  -oracle-manifest ../toolchain/oracle/nox-2023-1003-01.json \
-  -go-source .
-```
-
-See the [original address audit](../toolchain/oracle/README.md) for counts,
-the entry discovery procedure and the limits of each check.
-
-## Changes of the variable types
+## Changing variable types
 
 Use the [original name tables](enums.md) to check flags, equipment masks and damage types.
 Check the original load, arithmetic and store widths, signedness and field

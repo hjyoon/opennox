@@ -8,7 +8,7 @@ and the builder selects the target. No C compiler or 32-bit development packages
 CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxbuild \
   -go=../scripts/go.sh -os=linux -arch=amd64 -o=../build/linux-amd64 \
   client client-hd server server-hd
-CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxbuild -verify \
+CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxbuild -go=../scripts/go.sh -verify \
   ../build/linux-amd64/opennox ../build/linux-amd64/opennox-hd \
   ../build/linux-amd64/opennox-server ../build/linux-amd64/opennox-server-hd
 ```

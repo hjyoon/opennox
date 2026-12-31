@@ -10,6 +10,21 @@ ORACLE = ROOT / 'toolchain/oracle'
 
 
 class PortingDocumentationTests(unittest.TestCase):
+    def test_product_toolchain(self):
+        version = (ROOT / '.go-version').read_text().strip()
+        self.assertRegex(version, r'^\d+\.\d+\.\d+$')
+        self.assertEqual((ROOT / 'toolchain/go-version.txt').read_text().strip(), f'go{version}')
+        for path in [ROOT / 'go.work', ROOT / 'src/go.mod', *ROOT.glob('src/third_party/*/go.mod')]:
+            with self.subTest(path=path):
+                contents = path.read_text()
+                self.assertIn(f'go {version}', contents.splitlines())
+                for pin in re.findall(r'^toolchain (\S+)$', contents, re.M):
+                    self.assertEqual(pin, f'go{version}')
+        for path in [ROOT / 'README.md', ROOT / 'toolchain/README.md', *DOCS.glob('build-*.md')]:
+            with self.subTest(path=path):
+                pins = re.findall(r'\b(?:Go |go)(\d+\.\d+\.\d+)', path.read_text(encoding='utf-8'))
+                self.assertEqual(set(pins), {version})
+
     def test_product_targets(self):
         for path in [ROOT / 'README.md', DOCS / 'porting-completion.md']:
             with self.subTest(path=path):

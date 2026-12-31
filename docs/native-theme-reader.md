@@ -1,7 +1,8 @@
 # Classic map-generator theme reader
 
-This historical record describes the R310–R318 native theme reader and generation checks.
-See [current porting checks](porting-completion.md) for the Pure Go products.
+This record covers the R310–R318 theme reader and map generation checks.
+Both R310 tests require a C toolchain and `CGO_ENABLED=1`. The
+[product checks](porting-completion.md) use `CGO_ENABLED=0`.
 
 R310 fixes the theme-reader pointer transport used by the classic `#name`
 generator entry. The native entry accepts a `const char*` name, retains the
@@ -65,7 +66,7 @@ builds and help commands pass; REA `inspect-go-binary` agrees with Go's own
 build metadata on architecture, revision, configuration and clean status.
 
 ```sh
-NOX_E2E_SEAT=headless ./scripts/go.sh -C src test ./legacy \
+CGO_ENABLED=1 NOX_E2E_SEAT=headless ./scripts/go.sh -C src test ./legacy \
   -run '^TestMapgenThemeNative.*R310$' -count=1
 ```
 

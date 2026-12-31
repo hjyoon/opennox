@@ -30,7 +30,7 @@ To use the Windows Nox default font, copy the `default.fnt` next to the Windows 
 
 ### Reporting a problem
 
-Portable bundles can include the [diagnostic launchers](./scripts/portable) alongside the game executables. Extract the portable bundle and open `OpenNox-Diagnostics.command` on macOS, `OpenNox-Diagnostics.bat` on Windows, or `OpenNox-Diagnostics.sh` on Linux. Reproduce the problem and close the game. The launcher shows the path to `opennox-diagnostics.zip`. Review the report before sharing it with the steps to reproduce the problem. For a hang, the session folder shown by the launcher already contains the logs written so far.
+Portable bundles can include the [diagnostic launchers](scripts/portable) alongside the game executables. Extract the portable bundle and open `OpenNox-Diagnostics.command` on macOS, `OpenNox-Diagnostics.bat` on Windows, or `OpenNox-Diagnostics.sh` on Linux. Reproduce the problem and close the game. The launcher shows the path to `opennox-diagnostics.zip`. Review the report before sharing it with the steps to reproduce the problem. For a hang, the session folder shown by the launcher already contains the logs written so far.
 
 The report includes the build, OS, exit status, selected video and timing settings, and the game and process logs. The launcher prints a separate startup log if the game executable cannot be opened. For an existing installation, place `-diagnostics` before the ordinary arguments to the OpenNox executable.
 
@@ -49,10 +49,12 @@ Use `-mouse-timing=false` or `-frame-timing=0` to disable the corresponding meas
 
 ## Download OpenNox
 
+To run the `port/go1.27-multiarch` branch, build this checkout.
+Supply your own legally obtained Nox game data.
+
 [Upstream releases](https://github.com/opennox/opennox/releases),
 [Snap](https://snapcraft.io/opennox) and the [Arch packages](https://aur.archlinux.org/packages/opennox)
-follow their own release schedules. To run the `port/go1.27-multiarch` branch, build this checkout.
-Supply your own legally obtained Nox game data.
+follow their own release schedules. The [changelog](CHANGELOG.md) covers upstream releases.
 
 ## Build OpenNox
 
@@ -94,7 +96,7 @@ Install the desktop libraries with `brew install sdl2 openal-soft`, then build a
 CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxbuild \
   -go=../scripts/go.sh -os=darwin -arch=arm64 -o=../build/darwin-arm64 \
   client client-hd server server-hd
-CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxbuild -verify \
+CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxbuild -go=../scripts/go.sh -verify \
   ../build/darwin-arm64/opennox ../build/darwin-arm64/opennox-hd \
   ../build/darwin-arm64/opennox-server ../build/darwin-arm64/opennox-server-hd
 ```
@@ -150,14 +152,13 @@ This mode requires access to the default playback device and the complete origin
 The opt-in OpenAL integration tests use generated silent PCM/ADPCM on the actual default device and verify pause/resume, short-clip draining, playback accounting, and resource teardown:
 
 ```sh
-cd src
-NOX_TEST_OPENAL=true ../scripts/go.sh test ./legacy/client/audio/ail -run '^TestOpenAL' -count=3
+CGO_ENABLED=0 NOX_TEST_OPENAL=true ./scripts/go.sh -C src test ./legacy/client/audio/ail -run '^TestOpenAL' -count=3
 ```
 
 ## Contributing
-Read [CONTRIBUTING](CONTRIBUTING.md)!
-
-The [original Nox behavior record](docs/original-differences.md) tracks confirmed differences, fixes, and open comparisons against `GAME.EXE`.
+Read the [contribution guidelines](CONTRIBUTING.md) and the [refactoring guide](docs/refactoring.md).
+The [behavior record](docs/original-differences.md) tracks differences and open comparisons
+against [the reference `GAME.EXE`](toolchain/oracle/README.md).
 
 ## Legal
 

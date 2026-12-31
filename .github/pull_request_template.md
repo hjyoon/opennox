@@ -1,17 +1,17 @@
 <!--
-Describe what your PR changes and why. Please link related issues.
-
-Make sure to split large changes into separate commits to allow bisecting in the future.
-
-Ideally each commit should include one of the following (but not everything at once!):
-
-- Rename of variables/functions.
-- Rename of struct fields.
-- Fixes to function signatures.
-- Reconstruction of data structures.
-- Reconstruction of functions.
+Keep renames, layout changes and behavior changes in separate commits.
+See CONTRIBUTING.md for the compatibility and verification guidelines.
 -->
 
+## Change
+
+<!-- Describe the change, its purpose and related issues. If behavior differs
+from GAME.EXE, include the reason and link to the record in docs/original-differences.md. -->
+
+## Verification
+
+<!-- List the platform, product, inputs, expected and observed results, and
+remaining checks. Report CGO_ENABLED=0 product checks and optional ABI tests separately. -->
 
 ## Required sign-off
 

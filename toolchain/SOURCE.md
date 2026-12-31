@@ -1,11 +1,15 @@
-# 소스 provenance
+# 포팅을 시작한 OpenNox 소스
 
-- 업스트림: `https://github.com/opennox/opennox.git`
-- 기준 커밋: `b184030e76be2b681a7f6d2bcdef52b091d94b9b`
-- 커밋 시각: `2026-07-04T14:10:29Z`
-- 커밋 제목: `Update Go version.`
-- 로컬 포팅 브랜치: `port/go1.27-multiarch`
-- 체크아웃 날짜: `2026-08-12` (`Asia/Seoul`)
-- Git 서브모듈: 없음
+| 항목 | 포팅 시작 시점의 값 |
+| --- | --- |
+| 업스트림 | [opennox/opennox](https://github.com/opennox/opennox) |
+| 기준 커밋 | [`b184030e76be2b681a7f6d2bcdef52b091d94b9b`](https://github.com/opennox/opennox/commit/b184030e76be2b681a7f6d2bcdef52b091d94b9b) |
+| 커밋 시각 | `2026-07-04T14:10:29Z` |
+| 커밋 제목 | `Update Go version.` |
+| 체크아웃 날짜 | 2026-08-12 (한국 시간) |
+| Git 서브모듈 | 없음 |
 
-기준 커밋을 체크아웃한 직후 작업 트리가 깨끗한 것을 확인한 다음 포팅을 시작했다. 바이너리 비교와 회귀 분석은 이 전체 커밋 ID를 원본 식별자로 사용한다.
+[이전 Linux 386 빌드](BASELINE-linux-386.md)는 위 커밋을 수정하기 전에 만들었다.
+`port/go1.27-multiarch`의 [제품 검증 기록](../docs/porting-completion.md)은
+플랫폼별로 실제 빌드한 커밋을 표시한다. Westwood 원본 동작을 대조할 때는
+[`GAME.EXE`의 SHA-256과 이미지 정보](oracle/README.md)를 사용한다.

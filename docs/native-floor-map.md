@@ -1,7 +1,8 @@
 # Floor maps and brush state
 
-This historical record describes the native C ABI tests for floor maps and brush operations.
-See [current porting checks](porting-completion.md) for the Pure Go products.
+This record covers the R300–R305 C ABI checks. Run the examples from the repository
+root with a C toolchain. Several tests have a `cgo` build constraint. The
+[product checks](porting-completion.md) use `CGO_ENABLED=0`.
 
 `nox_server_mapRWFloorMap_422230` and its version-3 delegate
 `nox_xxx_tile_422C10` receive a native `void*` region. Receiving that argument
@@ -31,7 +32,7 @@ functions against controlled I/O, allocation and geometry services. It checks:
 Run these tests from the repository root:
 
 ```sh
-NOX_E2E_SEAT=headless ./scripts/go.sh -C src test ./legacy \
+CGO_ENABLED=1 NOX_E2E_SEAT=headless ./scripts/go.sh -C src test ./legacy \
   -run '^TestFloorMap.*R300$' -count=1
 NOX_E2E_SEAT=headless ./scripts/test-cgocheck2.sh \
   -race -gcflags=all=-d=checkptr=2 -run '^TestFloorMap.*R300$' -count=1 ./legacy
@@ -54,7 +55,7 @@ grids, exact bytes/callback order and allocation canaries. The seven cases
 pass optimized and ASan+UBSan execution; the original R300 cases also pass.
 
 ```sh
-NOX_E2E_SEAT=headless ./scripts/go.sh -C src test ./legacy \
+CGO_ENABLED=1 NOX_E2E_SEAT=headless ./scripts/go.sh -C src test ./legacy \
   -run '^TestFloorMap.*R(300|302)$' -count=1
 ```
 
@@ -108,7 +109,7 @@ so its extent is recorded as a derived code interval rather than a Ghidra
 function body.
 
 ```sh
-NOX_E2E_SEAT=headless ./scripts/go.sh -C src test ./legacy \
+CGO_ENABLED=1 NOX_E2E_SEAT=headless ./scripts/go.sh -C src test ./legacy \
   -run '^Test(FloorMap|RegionBounds).*R30[023]$' -count=1
 ```
 
@@ -180,7 +181,7 @@ expressions still need their file/player pointer conversions. A successful
 complete stock or custom map-generation run remains unverified.
 
 ```sh
-NOX_E2E_SEAT=headless ./scripts/go.sh -C src test ./legacy \
+CGO_ENABLED=1 NOX_E2E_SEAT=headless ./scripts/go.sh -C src test ./legacy \
   -run '^TestFloorBrush.*R304$' -count=1
 ```
 
@@ -230,6 +231,6 @@ previous record and its relative order remains. The original executable
 remains unchanged and unexecuted.
 
 ```sh
-NOX_E2E_SEAT=headless ./scripts/go.sh -C src test ./legacy \
+CGO_ENABLED=1 NOX_E2E_SEAT=headless ./scripts/go.sh -C src test ./legacy \
   -run '^TestFloorBrushFillPointsOriginalR305$' -count=1
 ```

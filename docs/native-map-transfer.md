@@ -1,12 +1,17 @@
 # Native UDP map-transfer validation
 
+This procedure describes a [historical localhost run](#historical-run).
+See [platform verification](porting-completion.md) for the current product revisions
+and [the behavior record](original-differences.md#멀티플레이로비접속) for multiplayer changes.
+
 [client-native-map-transfer.yaml](../scripts/e2e/client-native-map-transfer.yaml)
-drives an actual remote client through a missing So_Beach download, movement,
+drives a client through a missing So_Beach download, movement,
 and a connected transition to a missing Estate map.
 [client-native-map-reconnect.yaml](../scripts/e2e/client-native-map-reconnect.yaml)
 then connects a fresh client process to the same running server and downloads
-Estate again. This is fresh-process reconnection, not restoration of the same
-application session. The existing `client-live-peer.yaml` remains unchanged.
+Estate again. Each client has its own data directory. This checks reconnection
+from a new installation. Reusing a downloaded map in the first client's data
+directory requires a separate check.
 
 Use separate owned copies of the stock data for the dedicated server and
 both clients. Preserve copied Save/config files in owned backups before
@@ -25,7 +30,7 @@ is So_Beach with zero players. When client 1 logs `STATE: request estate
 transition`, post `estate` to the owned server's `/api/v0/game/map` with its
 ephemeral `X-Token`; keep that server process and endpoint for both clients.
 
-Native `MSG_REQUEST_MAP` currently calls `PlayerGoObserver` before transfer.
+In this run, `MSG_REQUEST_MAP` called `PlayerGoObserver` before transfer.
 Closing the stock chat-help/MOTD windows does not itself join play. The
 scenarios therefore use normal Action input after each native download.
 The initial stock chat-help OK center is `(512,486)` and MOTD OK is `(463,330)`

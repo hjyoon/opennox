@@ -9,7 +9,7 @@ unset so the builder itself runs on Linux. Its `-os` and `-arch` flags select
 CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxbuild \
   -go=../scripts/go.sh -os=windows -arch=amd64 -o=../build/windows-amd64 \
   client client-hd server server-hd
-CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxbuild -verify \
+CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxbuild -go=../scripts/go.sh -verify \
   ../build/windows-amd64/opennox.exe ../build/windows-amd64/opennox-hd.exe \
   ../build/windows-amd64/opennox-server.exe ../build/windows-amd64/opennox-server-hd.exe
 ```

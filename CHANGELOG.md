@@ -1,5 +1,8 @@
 # Changelog
 
+This file records upstream releases. For `port/go1.27-multiarch`, see the
+[platform checks](docs/porting-completion.md) and [behavior record](docs/original-differences.md).
+
 ## v1.8.11
 
 - Preparations to make more spells moddable.

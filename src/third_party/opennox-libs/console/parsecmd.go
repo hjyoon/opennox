@@ -3,24 +3,36 @@ package console
 
 import (
 	"context"
+	"strings"
+	"unicode/utf16"
 
 	"github.com/opennox/libs/strman"
 )
 
-var secretChars = `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz`
+const secretChars = `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz`
 
 // EncodeSecret encodes a flagged command token before lookup.
-// The original GAME.EXE entry point is 00443BF0.
+// GAME.EXE 00443BF0 counts UTF-16 code units up to the first NUL.
 func EncodeSecret(s string) string {
-	if s == "" {
-		return ""
+	var out strings.Builder
+	out.Grow(len(s))
+	emit := func(unit rune) {
+		j := out.Len() * int(unit-1) % len(secretChars)
+		out.WriteByte(secretChars[j])
 	}
-	var out []byte
-	for i, c := range s {
-		j := (i * int(c-1)) % len(secretChars)
-		out = append(out, secretChars[j])
+	for _, c := range s {
+		if c == 0 {
+			break
+		}
+		if c > 0xffff {
+			hi, lo := utf16.EncodeRune(c)
+			emit(hi)
+			emit(lo)
+		} else {
+			emit(c)
+		}
 	}
-	return string(out)
+	return out.String()
 }
 
 // Flags represents console command flags.

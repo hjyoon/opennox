@@ -16,8 +16,30 @@ import (
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
 
+func TestCountCampaignSaveFilesWithGaps4DC550(t *testing.T) {
+	setSaveScanDataRoot(t)
+	for _, step := range []struct {
+		name string
+		want int
+	}{
+		{"SAVE0007", 1}, {"SAVE0013", 2}, {"AUTOSAVE", 3}, {"SAVE0001", 4},
+		{"SAVE0000", 4}, {"SAVE0014", 4},
+	} {
+		dir := datapath.Save(step.name)
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, common.PlayerFile), nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if got := CountCampaignSaveFiles_4DC550(); got != step.want {
+			t.Errorf("after adding %s: got %d saves, want %d", step.name, got, step.want)
+		}
+	}
+}
+
 func TestCountCampaignSaveFilesIgnoresBlockedSlotPaths4DC550(t *testing.T) {
-	for _, slot := range []string{common.SaveAuto, "SAVE0000"} {
+	for _, slot := range []string{common.SaveAuto, "SAVE0001", "SAVE0013"} {
 		t.Run(slot, func(t *testing.T) {
 			setSaveScanDataRoot(t)
 			if err := os.Mkdir(datapath.Save(), 0o755); err != nil {

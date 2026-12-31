@@ -36,7 +36,7 @@ const (
 )
 
 // GAME.EXE 0046CE40 lists an autosave and thirteen numbered slots.
-const maxSaveSlots = 14
+const maxSaveSlots = legacy.CampaignSaveSlotCount
 
 // GAME.EXE 004A55E9 disables New for a Quest player with this many saves.
 const maxQuestCharacterSaves_4A55E9 = 14
@@ -377,14 +377,6 @@ var saveClasses = []string{
 	"Conjurer",
 }
 
-// The save dialog uses the row number for both preview and creation.
-func campaignSlotName(row int) string {
-	if row == 0 {
-		return common.SaveAuto
-	}
-	return fmt.Sprintf(common.SaveFormat, row)
-}
-
 func populateCampaignSaveSlots_46CE40(saveList, dateColumn, descriptionColumn *gui.Window, slots []server.SaveGameInfo) int {
 	saveDirectory := datapath.Save()
 	ifs.Mkdir(saveDirectory)
@@ -393,7 +385,7 @@ func populateCampaignSaveSlots_46CE40(saveList, dateColumn, descriptionColumn *g
 	descriptionColumn.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	savedSlotCount := 0
 	for i := range maxSaveSlots {
-		slotPath := filepath.Join(saveDirectory, campaignSlotName(i), common.PlayerFile)
+		slotPath := filepath.Join(saveDirectory, legacy.CampaignSlotName(i), common.PlayerFile)
 		if legacy.ReadPlayerSavePreview_41A000(slotPath, &slots[i]) != 0 {
 			savedSlotCount++
 		}
@@ -878,7 +870,7 @@ func saveSelectedCampaignSlot_46CA9A(window *gui.Window) {
 			confirmCampaignSaveOverwrite_46CC70, recaptureCampaignSaveWindow_46CC90)
 		return
 	}
-	SaveCoop(campaignSlotName(saveNum))
+	SaveCoop(legacy.CampaignSlotName(saveNum))
 	hideCampaignSaveWindow_46D6F0()
 }
 

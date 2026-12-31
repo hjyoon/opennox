@@ -14,26 +14,30 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const CampaignSaveSlotCount = 14
+
+// CampaignSlotName maps the same row to the same path for startup, preview and save.
+func CampaignSlotName(row int) string {
+	if row == 0 {
+		return common.SaveAuto
+	}
+	return fmt.Sprintf(common.SaveFormat, row)
+}
+
 func CountCampaignSaveFiles_4DC550() int {
 	dir := datapath.Save()
 	_ = ifs.Mkdir(dir)
-	hasPlayerFile := func(slot string) bool {
-		_, err := ifs.Stat(filepath.Join(dir, slot, common.PlayerFile))
-		return err == nil
-	}
 	count := 0
-	if hasPlayerFile(common.SaveAuto) {
-		count++
-	}
-	// The original omits the numbered slot argument to sprintf. Use the
-	// portable scan's consecutive slot index for each of the 13 probes.
-	for attempt := 0; attempt < 13; attempt++ {
-		if hasPlayerFile(fmt.Sprintf(common.SaveFormat, count)) {
+	// GAME.EXE omits the numbered argument to sprintf. Probe each visible
+	// row once so an empty slot cannot hide a later save (Q517).
+	for row := range CampaignSaveSlotCount {
+		if _, err := ifs.Stat(filepath.Join(dir, CampaignSlotName(row), common.PlayerFile)); err == nil {
 			count++
 		}
 	}
 	return count
 }
+
 func CountMultiplayerCharacterFiles_4DC630() int {
 	return countCharacterSaveFiles(0x02)
 }

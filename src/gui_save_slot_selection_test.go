@@ -7,6 +7,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -40,7 +41,7 @@ func TestSaveListSelectedSlotNative(t *testing.T) {
 		if selected == 0 {
 			name = "AUTOSAVE"
 		}
-		if got := campaignSlotName(selected); got != name {
+		if got := legacy.CampaignSlotName(selected); got != name {
 			t.Fatalf("row %d: slot name %q, want %q", selected, got, name)
 		}
 		copy(slots[selected].PathBuf[:], "Save\\"+name+"\\Player.plr")

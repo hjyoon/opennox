@@ -41,20 +41,21 @@ func endAudioVoiceSample_43EFD0(voicePtr unsafe.Pointer) int {
 }
 
 func allocateAudioVoiceSample_43EC30(voicePtr unsafe.Pointer) int {
-	handle := digitalAudioDriver_69BAC4.AllocateSample()
 	sample, _ := alloc.New(legacy.AudioSample{})
 	(*legacy.AudioVoiceNative)(voicePtr).Sample = sample
 	sample.Driver = digitalAudioDriver_69BAC4
 	sample.OwnerVoice = voicePtr
-	sample.Handle = handle
 	buffer0, _ := alloc.Make([]byte{}, sound.SampleCopyBufferSize_43EE5A)
-	buffer1, _ := alloc.Make([]byte{}, sound.SampleCopyBufferSize_43EE5A)
 	sample.Buffer0 = &buffer0[0]
+	buffer1, _ := alloc.Make([]byte{}, sound.SampleCopyBufferSize_43EE5A)
 	sample.Buffer1 = &buffer1[0]
-	if handle == 0 {
+	// GAME.EXE 0043EC7E requests the handle after attaching both buffers.
+	// A failed request still leaves the record for freeAudioVoiceSample_43ECB0.
+	sample.Handle = sample.Driver.AllocateSample()
+	if sample.Handle == 0 {
 		return -2147221504 // 0x80040000
 	}
-	handle.SetUserData(sample)
+	sample.Handle.SetUserData(sample)
 	return 0
 }
 

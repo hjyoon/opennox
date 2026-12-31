@@ -1,6 +1,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -12,23 +13,42 @@ spec = importlib.util.spec_from_file_location(
     'campaign_e2e', Path(__file__).resolve().parents[1] / 'run-campaign-e2e.py')
 runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)
+CAMPAIGN = Path(runner.__file__).parent / 'e2e' / 'campaign'
 
 
 class SuiteFieldsTests(unittest.TestCase):
+    def test_guide_covers_published_suites_sequences_and_diagnostics(self):
+        guide = (CAMPAIGN / 'README.md').read_text(encoding='utf-8')
+        links = set(re.findall(r'\]\(([^)]+\.json)\)', guide))
+        self.assertEqual(links, {p.relative_to(CAMPAIGN).as_posix() for p in CAMPAIGN.rglob('*.json')})
+        scenarios = set(re.findall(r'\]\(([^)]+\.yaml)\)', guide))
+        for name in sorted(links):
+            with self.subTest(name=name):
+                plan = json.loads((CAMPAIGN / name).read_bytes())
+                if 'stages' in plan:
+                    stages = len(plan['stages'])
+                    self.assertRegex(guide, rf'\]\({re.escape(name)}\)\s*\|\s*{stages}\s*\|')
+                else:
+                    scenarios.update(case['scenario'] for case in plan['cases'])
+        self.assertEqual(scenarios, {p.name for p in CAMPAIGN.glob('*.yaml')})
+
     def test_published_suites_keep_their_outcome_requirements(self):
-        for path in (Path(runner.__file__).parent / 'e2e' / 'campaign').glob('*.json'):
+        for path in CAMPAIGN.glob('*.json'):
             if path.name.endswith('.sequence.json'):
                 continue
             with self.subTest(path=path.name):
                 runner.validate_suite_fields(json.loads(path.read_text()))
 
     def test_published_scenarios_only_replay_allowed_inputs(self):
-        for path in (Path(runner.__file__).parent / 'e2e' / 'campaign').glob('*.json'):
+        for path in CAMPAIGN.glob('*.json'):
             if path.name.endswith('.sequence.json'):
                 continue
             for case in json.loads(path.read_text())['cases']:
                 with self.subTest(suite=path.name, case=case['name']):
-                    runner.validate_scenario(path.parent / case['scenario'])
+                    steps = runner.validate_scenario(path.parent / case['scenario'])
+                    frames = [s['name'] for s in steps if s['action'] == 'capture-quest-map-audit-frame']
+                    for label in case.get('required_checkpoints', []):
+                        self.assertTrue(any(label in frame for frame in frames), label)
 
     def test_map_pickup_requires_an_unambiguous_original_item(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -216,8 +236,7 @@ class PlayerOutcomeTests(unittest.TestCase):
 
 class SequenceTests(unittest.TestCase):
     def test_published_sequences_validate_all_stages_without_gameplay(self):
-        directory = Path(runner.__file__).parent / 'e2e' / 'campaign'
-        paths = sorted(directory.glob('*.sequence.json')) + sorted((directory / 'sequences').glob('*.json'))
+        paths = sorted(CAMPAIGN.glob('*.sequence.json')) + sorted((CAMPAIGN / 'sequences').glob('*.json'))
         self.assertTrue(paths)
         for path in paths:
             with self.subTest(path=path.name):

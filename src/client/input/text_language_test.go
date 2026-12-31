@@ -7,8 +7,41 @@ import (
 	"testing"
 
 	"github.com/opennox/libs/client/keybind"
+	"github.com/opennox/libs/client/seat"
 	seatheadless "github.com/opennox/opennox/v1/client/seat/headless"
 )
+
+func TestPlatformCompositionCommitsWholeString(t *testing.T) {
+	st := seatheadless.New(image.Pt(640, 480))
+	t.Cleanup(func() { _ = st.Close() })
+	h := New(slog.Default(), st, false, 8)
+	h.SetTextInput(true)
+	var commits []string
+	h.OnInputString(func(text string) {
+		if pending := h.GetTextEditBuf(); pending != "" {
+			t.Errorf("composition %q visible during commit", pending)
+		}
+		commits = append(commits, text)
+	})
+	for _, text := range []string{"한", "한글", "A한글B"} {
+		st.QueueInput(&seat.TextEditEvent{Text: text})
+		h.Tick()
+		if h.GetTextEditBuf() != text || len(commits) != 0 {
+			t.Fatalf("pending %q, commits %q", h.GetTextEditBuf(), commits)
+		}
+	}
+	st.QueueInput(&seat.TextInputEvent{Text: "A한글B"})
+	h.Tick()
+	if len(commits) != 1 || commits[0] != "A한글B" || h.GetTextEditBuf() != "" {
+		t.Fatalf("after commit: pending %q, commits %q", h.GetTextEditBuf(), commits)
+	}
+	st.QueueInput(&seat.TextEditEvent{Text: "끝"})
+	h.Tick()
+	h.SetTextInput(false)
+	if h.GetTextEditBuf() != "" || len(commits) != 1 {
+		t.Fatal("turning off text input must discard uncommitted text")
+	}
+}
 
 func TestTextLanguageAccessor(t *testing.T) {
 	for _, code := range []int{-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 255} {

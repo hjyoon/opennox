@@ -77,6 +77,23 @@ func isolateVideoBackBuffer(t *testing.T) {
 	})
 }
 
+func TestBackBufferRowLayout48A3D0(t *testing.T) {
+	pitch := memmap.PtrUint32(0x973F18, backBufferBytePitchOffset_973FA0)
+	words := memmap.PtrUint32(0x973F18, backBufferDwordsPerRowOffset_974844)
+	flip := memmap.PtrUint32(0x973F18, backBufferCanFlipOffset_974858)
+	oldPitch, oldWords, oldFlip := *pitch, *words, *flip
+	t.Cleanup(func() { *pitch, *words, *flip = oldPitch, oldWords, oldFlip })
+	for _, width := range []int{1, 2, 17, 639, 640, 800, 1024, 1920, 2560} {
+		// Match a tightly packed RGB555 surface with DDSCAPS_FLIP.
+		frame := noximage.NewImage16(image.Rect(0, 0, width, 2))
+		*pitch, *words, *flip = 0, 0, 0
+		if setBackBufferRowLayout_48A3D0(frame.Rect.Size()) != 1 || *pitch != uint32(frame.Stride*2) ||
+			*words != uint32(width/2) || *flip != 1 {
+			t.Fatalf("width %d: pitch %d, words %d, flip %d", width, *pitch, *words, *flip)
+		}
+	}
+}
+
 func TestClientRenderResourcesClearPalette433C20(t *testing.T) {
 	isolateVideoBackBuffer(t)
 	palette := memmap.PtrUint32(0x973F18, displayPaletteAppliedFlagOffset_975388)

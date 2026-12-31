@@ -9,12 +9,17 @@ import (
 	"strconv"
 )
 
+type screenshotRequest struct {
+	capture func(*NoxRender) image.Image
+	out     chan<- image.Image
+}
+
 type screenshots struct {
-	req chan chan<- image.Image
+	req chan screenshotRequest
 }
 
 func (c *screenshots) Init(cli *Client) {
-	c.req = make(chan chan<- image.Image)
+	c.req = make(chan screenshotRequest)
 }
 
 func init() {
@@ -23,19 +28,23 @@ func init() {
 
 func (c *Client) maybeScreenshot() {
 	select {
-	case out := <-c.screenshots.req:
-		defer close(out)
-		out <- c.r.CopyPixBuffer()
+	case req := <-c.screenshots.req:
+		defer close(req.out)
+		req.out <- req.capture(c.r)
 	default:
 	}
 }
 
 func (c *Client) Screenshot(ctx context.Context) (image.Image, error) {
+	return c.captureFrame(ctx, func(r *NoxRender) image.Image { return r.CopyPixBuffer() })
+}
+
+func (c *Client) captureFrame(ctx context.Context, capture func(*NoxRender) image.Image) (image.Image, error) {
 	out := make(chan image.Image, 1)
 	select {
 	case <-ctx.Done():
 		return nil, ctx.Err()
-	case c.screenshots.req <- out:
+	case c.screenshots.req <- screenshotRequest{capture: capture, out: out}:
 	}
 	select {
 	case <-ctx.Done():

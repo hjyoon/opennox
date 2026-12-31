@@ -4,9 +4,10 @@ import (
 	"context"
 	"fmt"
 	"image"
-	"image/png"
 	"os"
 	"sync/atomic"
+
+	"golang.org/x/image/bmp"
 
 	"github.com/opennox/libs/console"
 	"github.com/opennox/libs/datapath"
@@ -32,7 +33,7 @@ func makeScreenshot() {
 	// Screenshot will wait for the next clean frame, so must run in a goroutine
 	go func() {
 		log := noxClient.Log
-		img, err := noxClient.Screenshot(context.Background())
+		img, err := noxClient.captureFrame(context.Background(), captureConsoleBitmap_46D9D0)
 		if err != nil {
 			log.Error("cannot take screenshot", "err", err)
 			return
@@ -43,9 +44,27 @@ func makeScreenshot() {
 	}()
 }
 
+// GAME.EXE 0046D9D0 ignores bit 15 and shifts the RGB555 channels into
+// the high five bits of each byte. The normal screenshot API uses alpha.
+func captureConsoleBitmap_46D9D0(r *NoxRender) image.Image {
+	src := r.PixBuffer()
+	dst := image.NewRGBA(src.Rect)
+	for y := range src.Rect.Dy() {
+		row := src.Row(src.Rect.Min.Y + y)
+		out := dst.Pix[y*dst.Stride:][:dst.Stride]
+		for x, v := range row {
+			out[4*x+0] = byte(v>>7) & 0xf8
+			out[4*x+1] = byte(v>>2) & 0xf8
+			out[4*x+2] = byte(v<<3) & 0xf8
+			out[4*x+3] = 0xff
+		}
+	}
+	return dst
+}
+
 func writeScreenshot(base string, img image.Image, seq *atomic.Uint32) error {
 	for {
-		path := fmt.Sprintf("%s%d.png", base, seq.Add(1))
+		path := fmt.Sprintf("%s%d.bmp", base, seq.Add(1))
 		f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0644)
 		if os.IsExist(err) {
 			continue
@@ -53,9 +72,9 @@ func writeScreenshot(base string, img image.Image, seq *atomic.Uint32) error {
 		if err != nil {
 			return err
 		}
-		if err := png.Encode(f, img); err != nil {
+		if err := bmp.Encode(f, img); err != nil {
 			_ = f.Close()
-			return fmt.Errorf("encode PNG: %w", err)
+			return fmt.Errorf("encode BMP: %w", err)
 		}
 		return f.Close()
 	}

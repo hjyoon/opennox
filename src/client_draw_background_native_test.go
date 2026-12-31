@@ -160,6 +160,7 @@ func TestMovieCompletionClearsPackedBackground_4B0600(t *testing.T) {
 		}
 	}
 	finishMoviePlayback_4B05D0()
+	finishMoviePlayback_4B05D0()
 	if calls != 1 {
 		t.Errorf("completion callbacks = %d, want 1", calls)
 	}

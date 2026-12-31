@@ -19,6 +19,75 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+func TestAdvancedServerRefreshTarget_4BDFC4(t *testing.T) {
+	previousRoot, previousTab := advancedServerWindow, advancedServerTabIndex
+	previousWindows := *serverWindows
+	equipmentKind := &legacyWords.serverEquipmentFilterArmorSelected_6D3968
+	counts := memmap.PtrT[[2]uint32](0x5D4594, serverEquipmentFilterRowCountsOffset_6D3974)
+	spells, weapons, armor := serverSpellAllowanceMask_453F90(), serverWeaponAllowanceMask_453600(), serverArmorFilterMask_6D3964()
+	previousKind, previousCounts := *equipmentKind, *counts
+	previousSpells, previousWeapons, previousArmor := *spells, *weapons, *armor
+	t.Cleanup(func() {
+		advancedServerWindow, advancedServerTabIndex = previousRoot, previousTab
+		*serverWindows, *equipmentKind, *counts = previousWindows, previousKind, previousCounts
+		*spells, *weapons, *armor = previousSpells, previousWeapons, previousArmor
+	})
+
+	g := gui.NewHigh(nil)
+	t.Cleanup(g.DestroyAll)
+	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 200, 100, nil)
+	serverWindows.spellFilter = g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 100, 100, nil)
+	serverWindows.objectFilter = g.NewWindowRaw(root, gui.StatusEnabled, 100, 0, 100, 100, nil)
+	serverWindows.spellNames = g.NewWindowRaw(serverWindows.spellFilter, gui.StatusEnabled, 0, 0, 100, 60, nil)
+	serverWindows.objectList = g.NewWindowRaw(serverWindows.objectFilter, gui.StatusEnabled, 0, 0, 100, 60, nil)
+	spellBox := g.NewWindowRaw(serverWindows.spellFilter, gui.StatusEnabled, 0, 60, 20, 20, nil)
+	spellBox.SetID(1120)
+	equipmentBox := g.NewWindowRaw(serverWindows.objectFilter, gui.StatusEnabled, 0, 60, 20, 20, nil)
+	equipmentBox.SetID(1520)
+	*counts = [2]uint32{3, 3}
+
+	settings := &server.GameSettingsRecord{
+		AllowedSpellMask:  server.SpellAllowanceMask{Words: [5]uint32{1, 2, 3, 4, 5}},
+		AllowedWeaponMask: server.WeaponAllowanceMaskFromWord(1 << 2),
+		AllowedArmorMask:  1 << 30,
+	}
+	for _, opened := range []bool{false, true} {
+		for tab := range uint32(4) {
+			advancedServerWindow, advancedServerTabIndex = nil, tab
+			if opened {
+				advancedServerWindow = root
+			}
+			*equipmentKind = legacyUint32(bool2int(tab == 3))
+			*spells, *weapons, *armor = server.SpellAllowanceMask{}, server.WeaponAllowanceMask{}, 0
+			spellBox.SetHidden(false)
+			spellBox.DrawData().StateFlags = 4
+			equipmentBox.SetHidden(true)
+			equipmentBox.DrawData().StateFlags = 0
+
+			wantSpellRefresh := opened && tab == 1
+			wantEquipmentRefresh := opened && tab >= 2
+			wantResult := int32(0)
+			if opened && tab == 2 {
+				wantResult = 4 // Bit 2 is allowed by the newly applied weapon mask.
+			}
+			if got := refreshOpenAdvancedServerOptions_4BDF70(settings); got != wantResult {
+				t.Fatalf("open=%t tab=%d: refresh returned %d, want %d", opened, tab, got, wantResult)
+			}
+			if spellBox.GetFlags().Has(gui.StatusHidden) != wantSpellRefresh ||
+				equipmentBox.GetFlags().Has(gui.StatusHidden) == wantEquipmentRefresh {
+				t.Fatalf("open=%t tab=%d: refresh changed the wrong panel", opened, tab)
+			}
+			if opened {
+				if *spells != settings.AllowedSpellMask || *weapons != settings.AllowedWeaponMask || *armor != settings.AllowedArmorMask {
+					t.Fatalf("tab=%d: refresh did not apply the three settings fields", tab)
+				}
+			} else if *spells != (server.SpellAllowanceMask{}) || *weapons != (server.WeaponAllowanceMask{}) || *armor != 0 {
+				t.Fatalf("tab=%d: refresh changed filters without an open window", tab)
+			}
+		}
+	}
+}
+
 func TestServerFilterRefreshOriginal453750(t *testing.T) {
 	// GAME.EXE ran the refresh routines, the shared first-visible-row routine,
 	// and the window operations with actual equipment and spell ID masks.

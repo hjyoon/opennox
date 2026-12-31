@@ -659,28 +659,41 @@ func optionsAuditListFirst(win *gui.Window) int {
 		return 0
 	}
 	data := (*gui.ScrollListBoxData)(win.WidgetData)
+	return optionsAuditListFirstAtOffset(data, uint32(data.ScrollOffset))
+}
+
+func optionsAuditListFirstAtOffset(data *gui.ScrollListBoxData, offset uint32) int {
 	if data.Items == nil {
 		return 0
 	}
 	for i, item := range unsafe.Slice(data.Items, int(data.ItemCount)) {
-		if item.ContentBottom > uint32(data.ScrollOffset) {
+		if item.ContentBottom > offset {
 			return i
 		}
 	}
 	return 0
 }
 
+func optionsAuditInputColumnFirst(data *gui.ScrollListBoxData, ownerRow int) int {
+	// 004A39C7 clamps the requested row to this column's own viewport.
+	limit := uint32(max(int(data.ContentHeight)-int(data.ViewportHeight), 0))
+	return min(ownerRow, optionsAuditListFirstAtOffset(data, limit))
+}
+
 func (a *optionsAudit) inputScroll(root *gui.Window, label string) {
 	first := optionsAuditListFirst(root.ChildByID(910))
-	offset := (*gui.ScrollListBoxData)(root.ChildByID(911).WidgetData).ScrollOffset
+	reference := root.ChildByID(911)
+	referenceRow := optionsAuditListFirst(reference)
+	offset := (*gui.ScrollListBoxData)(reference.WidgetData).ScrollOffset
 	for _, id := range []uint{911, 912, 913} {
 		win := root.ChildByID(id)
+		data := (*gui.ScrollListBoxData)(win.WidgetData)
 		row := optionsAuditListFirst(win)
-		got := (*gui.ScrollListBoxData)(win.WidgetData).ScrollOffset
-		// The container may be partway through a row after dragging; the
-		// original input dialog synchronizes columns by first visible row.
-		a.check(row == first && got == offset, fmt.Sprintf("input %s synchronized %d", label, id),
-			fmt.Sprintf("parentRow=%d columnRow=%d columnOffset=%d referenceOffset=%d", first, row, got, offset))
+		want := optionsAuditInputColumnFirst(data, first)
+		a.check(row == want && row == referenceRow && data.ScrollOffset == offset,
+			fmt.Sprintf("input %s synchronized %d", label, id),
+			fmt.Sprintf("parentRow=%d columnRow=%d expectedRow=%d columnOffset=%d referenceOffset=%d",
+				first, row, want, data.ScrollOffset, offset))
 	}
 }
 

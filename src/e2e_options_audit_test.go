@@ -44,6 +44,21 @@ func TestOptionsAuditListTextBounds(t *testing.T) {
 	}
 }
 
+func TestOptionsAuditInputColumnFirst(t *testing.T) {
+	items := []gui.ScrollListBoxItem{{ContentBottom: 18}, {ContentBottom: 36}, {ContentBottom: 54}}
+	data := gui.ScrollListBoxData{Items: &items[0], ItemCount: uint16(len(items)), ContentHeight: 54}
+	for _, tc := range []struct {
+		viewport uint16
+		ownerRow int
+		want     int
+	}{{17, 2, 2}, {19, 0, 0}, {19, 1, 1}, {19, 2, 1}, {65, 2, 0}} {
+		data.ViewportHeight = tc.viewport
+		if got := optionsAuditInputColumnFirst(&data, tc.ownerRow); got != tc.want {
+			t.Errorf("viewport=%d owner row=%d: first=%d, want %d", tc.viewport, tc.ownerRow, got, tc.want)
+		}
+	}
+}
+
 func TestAuditClientOptionsRejectsInvalidMode(t *testing.T) {
 	for _, mode := range []int{-1, 2, 99} {
 		func() {

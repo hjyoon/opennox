@@ -24,13 +24,22 @@ func ClearSpriteFixedParametersPending_973F90() {
 	*memmap.PtrUint32(0x973F18, spriteFixedParametersPendingOffset_973F90) = 0
 }
 
+// The order of the six inputs differs from the order of the destination words.
+func storeSpriteFixedParameters(values [6]int32) {
+	for i, address := range [...]uintptr{0x973F80, 0x973F20, 0x973F3C, 0x973F38, 0x973F7C, 0x973F2C} {
+		*memmap.PtrUint32(0x973F18, address-0x973F18) = uint32(values[i]) << 16
+	}
+}
+
+func setSpriteFixedParameters_47D420(values [6]int32) {
+	*memmap.PtrUint32(0x973F18, spriteFixedParametersPendingOffset_973F90) = 1
+	storeSpriteFixedParameters(values)
+}
+
 // ResetSpriteDrawParameters_47D200 clears the auxiliary sprite parameters.
-// The six 16.16 inputs follow the order of the setter at GAME.EXE 0047D420.
 func ResetSpriteDrawParameters_47D200() {
 	*memmap.PtrUint32(0x973F18, spriteDrawParameterOffset_973F44) = 0
-	for _, address := range [...]uintptr{0x973F80, 0x973F20, 0x973F3C, 0x973F38, 0x973F7C, 0x973F2C} {
-		*memmap.PtrUint32(0x973F18, address-0x973F18) = 0
-	}
+	storeSpriteFixedParameters([6]int32{})
 	ClearSpriteFixedParametersPending_973F90()
 }
 

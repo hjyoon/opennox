@@ -122,12 +122,84 @@ def text_helpers(vm):
     assert released == [helper, helper + 32]
 
 
+def fixed_sprite_parameters(vm):
+    addresses = (0x973F80, 0x973F20, 0x973F3C, 0x973F38, 0x973F7C, 0x973F2C)
+    for sample in ((1, 2, 3, 4, 5, 6), (-1, -2, 0, 32767, 32768, 65535),
+                   (65536, -65537, 0x7FFFFFFF, -0x80000000, 123, -45)):
+        vm.write(0x973F90, 0)
+        vm.write(0x973F44, 17)
+        vm.run(0x47D420, *sample)
+        assert vm.read(0x973F90) == [1] and vm.read(0x973F44) == [17]
+        assert [vm.read(a)[0] for a in addresses] == [(x << 16) & 0xFFFFFFFF for x in sample]
+
+
+def floor_dump(vm):
+    # Observe text handed to the CRT, before Windows newline translation.
+    def string(p):
+        return bytes(vm.cpu.mem_read(p, 64)).split(b"\0")[0]
+
+    def filename():
+        name = string(vm.arg(1)) % vm.arg(2)
+        vm.cpu.mem_write(vm.arg(0), name + b"\0")
+        vm.ret(len(name))
+
+    def open_file():
+        assert string(vm.arg(1)) == b"w"
+        events.append(string(vm.arg(0)))
+        vm.ret(7 if opened else 0)
+
+    def write():
+        assert vm.arg(0) == 7
+        fmt = string(vm.arg(1))
+        args = tuple(vm.arg(i + 2) for i in range(fmt.count(b"%d")))
+        data = fmt % args
+        output.extend(data)
+        vm.ret(len(data))
+
+    def lookup():
+        assert vm.arg(1) == 0
+        vm.ret(vm.arg(0))
+
+    def message():
+        assert string(vm.arg(1)) == events[0]
+        events.append(string(vm.arg(0)))
+        vm.ret()
+
+    def close():
+        assert vm.arg(0) == 7
+        events.append(b"close")
+        vm.ret()
+
+    vm.callbacks.update({0x565C27: filename, 0x56586C: open_file, 0x566945: write,
+                         0x40F1D0: lookup, 0x4517A0: message, 0x407533: close})
+    vm.write(0x699188, 9)
+    vm.write(0x973C90, vm.data)
+    vm.cpu.mem_write(0x9753C0, bytes([1, 2, 3]) + bytes(254 * 3) + bytes([255, 128, 0]))
+    for width, height, opened, row_data, want in (
+        (1, 1, False, b"\0", b""),
+        (1, 2, True, b"\xff\0\xff\0", b"255 128 0 1 2 3 "),
+        (61, 1, True, bytes(60) + b"\xff", b"1 2 3 " * 60 + b"\n255 128 0 "),
+    ):
+        seq = vm.read(0x699188)[0]
+        events, output = [], bytearray()
+        vm.write(0x97484C, width, height)
+        vm.write(0x974864, width + 2)
+        vm.cpu.mem_write(vm.data, row_data)
+        vm.run(0x430F00)
+        assert vm.read(0x699188) == [seq + 1]
+        assert events == [b"sshot%03d.ppm" % seq] + ([b"SnapshotWritten", b"close"] if opened else [b"BadOpen"])
+        assert output == (b"P3\n#Nox Bitmap dump\n640 480 256\n" + want if opened else b"")
+
+
 def check(vm):
     fills(vm)
     rays(vm)
     camera_and_queue(vm)
     options(vm)
     text_helpers(vm)
+    fixed_sprite_parameters(vm)
+    floor_dump(vm)
+    print("3 six-word sprite parameter sets, 3 indexed floor dumps")
     print("280 span fills, 81 ray lookups, 3 camera copies, 3 queues, 2 shaded windows, text cleanup")
 
 

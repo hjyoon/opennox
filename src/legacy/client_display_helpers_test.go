@@ -3,6 +3,8 @@ package legacy
 import (
 	"bytes"
 	"image"
+	"io"
+	"strings"
 	"testing"
 
 	"github.com/opennox/libs/strman"
@@ -12,6 +14,87 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+type floorDumpBuffer struct {
+	bytes.Buffer
+	closed bool
+}
+
+func (b *floorDumpBuffer) Close() error {
+	b.closed = true
+	return nil
+}
+
+func TestIndexedFloorDump430F00(t *testing.T) {
+	const header = "P3\r\n#Nox Bitmap dump\r\n640 480 256\r\n"
+	palette := [256][3]byte{0: {1, 2, 3}, 255: {255, 128, 0}}
+	sequence := int32(9)
+	for _, tc := range []struct {
+		name, key     string
+		width, height int
+		data          []byte
+		want          string
+	}{
+		{"sshot009.ppm", "BadOpen", 1, 1, []byte{0}, ""},
+		{"sshot010.ppm", "SnapshotWritten", 1, 2, []byte{255, 0, 255, 0}, header + "255 128 0 1 2 3 "},
+		{"sshot011.ppm", "SnapshotWritten", 61, 1, append(make([]byte, 60), 255), header + strings.Repeat("1 2 3 ", 60) + "\r\n255 128 0 "},
+	} {
+		var out floorDumpBuffer
+		var messages int
+		src := &image.Gray{Rect: image.Rect(0, 0, tc.width, tc.height), Stride: tc.width + 2, Pix: tc.data}
+		dumpFloorBitmap_430F00(&sequence, src, &palette, func(name string) (io.WriteCloser, error) {
+			if name != tc.name {
+				t.Fatalf("name = %q, want %q", name, tc.name)
+			}
+			if tc.key == "BadOpen" {
+				return nil, io.ErrClosedPipe
+			}
+			return &out, nil
+		}, func(key, name string) {
+			messages++
+			if name != tc.name || key != tc.key || out.closed {
+				t.Fatalf("notify %q %q closed=%v", key, name, out.closed)
+			}
+		})
+		if messages != 1 || out.closed != (tc.want != "") || out.String() != tc.want {
+			t.Fatalf("%s: messages=%d closed=%v output=%q", tc.name, messages, out.closed, out.String())
+		}
+	}
+	if sequence != 12 {
+		t.Fatalf("next number %d", sequence)
+	}
+}
+
+func TestSpriteFixedParameters47D420(t *testing.T) {
+	addresses := [...]uintptr{0x973F80, 0x973F20, 0x973F3C, 0x973F38, 0x973F7C, 0x973F2C, 0x973F90, 0x973F44}
+	var words [len(addresses)]*uint32
+	for i, a := range addresses {
+		ptr := memmap.PtrUint32(0x973F18, a-0x973F18)
+		old := *ptr
+		t.Cleanup(func() { *ptr = old })
+		words[i] = ptr
+	}
+	for _, values := range [][6]int32{
+		{1, 2, 3, 4, 5, 6}, {-1, -2, 0, 32767, 32768, 65535}, {65536, -65537, 1<<31 - 1, -1 << 31, 123, -45},
+	} {
+		*words[7] = 17
+		setSpriteFixedParameters_47D420(values)
+		for i, v := range values {
+			if *words[i] != uint32(uint16(v))*65536 {
+				t.Fatalf("parameter %#x = %#x", addresses[i], *words[i])
+			}
+		}
+		if *words[6] != 1 || *words[7] != 17 {
+			t.Fatal("wrong pending or draw parameter")
+		}
+		ResetSpriteDrawParameters_47D200()
+		for i, p := range words {
+			if *p != 0 {
+				t.Fatalf("reset left %#x at %#x", *p, addresses[i])
+			}
+		}
+	}
+}
 
 func TestRGB555FloorSpanDispatch49D1C0(t *testing.T) {
 	const length = 40

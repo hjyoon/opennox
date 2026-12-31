@@ -102,6 +102,23 @@ func newWallDamageOriginalGrid(t *testing.T, cells [][2]int) *Server {
 	return s
 }
 
+func TestWallDamageUnmappedDirectionFallback53502F(t *testing.T) {
+	// The lowest signed WORD indices address memory preceding the first
+	// data blob. Q75 uses the low byte only for entries unavailable in Go.
+	for i := range 256 {
+		direction := Dir16(0x8000 + i)
+		entry := wallDamageDirectionEntry_53502F(direction)
+		if entry.entry != nil {
+			t.Fatalf("direction %#x no longer exercises the unmapped range", direction)
+		}
+		x, y := entry.components()
+		wantX, wantY := SinCosDir(byte(i))
+		if math.Float32bits(x) != math.Float32bits(wantX) || math.Float32bits(y) != math.Float32bits(wantY) {
+			t.Fatalf("direction %#x returned (%g, %g), want (%g, %g)", direction, x, y, wantX, wantY)
+		}
+	}
+}
+
 func TestWallDamageAreaOriginalGrid534FC0(t *testing.T) {
 	for _, sample := range wallDamageAreaOriginalCases(t) {
 		cells := sample.RealWalls

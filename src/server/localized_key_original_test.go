@@ -9,6 +9,31 @@ import (
 	"github.com/opennox/libs/strman"
 )
 
+func TestLocalizedKeysOpenNoxExtensions40F1D0(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "labels.json")
+	data := []byte(`{"entries":[{"id":"dialog.c:Hello","vals":[{"str":"Welcome"}]}]}`)
+	if err := os.WriteFile(path, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	catalog := strman.New()
+	if err := catalog.ReadJSON(path); err != nil {
+		t.Fatal(err)
+	}
+	world := New(nil, nil, catalog)
+	t.Cleanup(world.Close)
+	for _, source := range []string{`C:\Nox\dialog.c`, "dialog.c", "/src/dialog.c"} {
+		if got := world.OriginalLocalizedText_40F1D0("Hello", source); got != "Welcome" {
+			t.Errorf("%q greeting = %q", source, got)
+		}
+		if got := world.OriginalLocalizedText_40F1D0("Absent", source); got != "Absent" {
+			t.Errorf("%q game fallback = %q", source, got)
+		}
+		if got := world.LocalizedString_40F1D0("Absent", source); got != "MISSING:'dialog.c:Absent'" {
+			t.Errorf("%q developer diagnostic = %q", source, got)
+		}
+	}
+}
+
 func TestLocalizedKeysMatchGAMEEXE_40F1D0(t *testing.T) {
 	data, err := os.ReadFile("testdata/localized_key_original_40f1d0.json")
 	if err != nil {

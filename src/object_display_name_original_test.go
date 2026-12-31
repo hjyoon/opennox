@@ -70,6 +70,16 @@ func TestObjectDisplayNameMatchesGAMEEXE_4E39F0(t *testing.T) {
 	world := scriptNSRoamFlagServer515C80(t)
 	world.FreeObjectTypes()
 	t.Cleanup(world.FreeObjectTypes)
+	if got := world.LocalizedObjectDisplayName_4E39F0(nil); got != "" {
+		t.Fatalf("absent NPC name = %q, want empty", got)
+	}
+	t.Run("missing type uses the empty NPC key", func(t *testing.T) {
+		world.Strings().ReplaceWith(catalogs["single"])
+		unknown := &server.Object{TypeInd: 0xffff}
+		if got, want := world.LocalizedObjectDisplayName_4E39F0(unknown), original.Catalogs["single"]["NPC:"][0]; got != want {
+			t.Fatalf("missing NPC type name = %q, want %q", got, want)
+		}
+	})
 	for _, tc := range original.Cases {
 		t.Run(tc.Label, func(t *testing.T) {
 			catalog := catalogs[tc.Catalog]
@@ -140,6 +150,13 @@ func TestObjectDisplayNameMatchesGAMEEXE_4E39F0(t *testing.T) {
 						end := route.start + len(route.title)/2
 						if got := hex.EncodeToString(packet[route.start:end]); got != route.title {
 							t.Errorf("name field = %s, GAME.EXE = %s", got, route.title)
+						}
+						if route.name == "shop" {
+							for i, b := range packet[end:54] {
+								if b != 0 {
+									t.Fatalf("shop name padding at byte %d = %#x", end+i, b)
+								}
+							}
 						}
 						if route.name == "story" && playerUpdate.DialogWith != npc {
 							t.Error("story packet queued before setting the active NPC")

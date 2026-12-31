@@ -87,12 +87,41 @@ func (r *originalWeaponGaugeRenderer) DrawRectFilledOpaquePacked(x, y, width, he
 
 type originalWeaponGaugeClient struct {
 	Client
-	render   *originalWeaponGaugeRenderer
-	sequence uint
+	render     *originalWeaponGaugeRenderer
+	sequence   uint
+	onSequence func()
 }
 
-func (c *originalWeaponGaugeClient) R2() Render2       { return c.render }
-func (c *originalWeaponGaugeClient) GetInputSeq() uint { return c.sequence }
+func (c *originalWeaponGaugeClient) R2() Render2 { return c.render }
+
+func (c *originalWeaponGaugeClient) GetInputSeq() uint {
+	if c.onSequence != nil {
+		c.onSequence()
+	}
+	return c.sequence
+}
+
+func TestWeaponChargeInvalidatedDuringInput471315(t *testing.T) {
+	// 00471315 divides by the maximum reloaded after the input callback.
+	// Q84 stops just this draw if the meter changed to a nonpositive value.
+	meter := &clientTubeMeters[0]
+	oldMeter, oldClient := *meter, GetClient
+	t.Cleanup(func() { *meter, GetClient = oldMeter, oldClient })
+	front := &originalWeaponGaugeClient{render: &originalWeaponGaugeRenderer{}}
+	GetClient = func() Client { return front }
+	for _, maximum := range []uint32{0, 0xffffffff} {
+		*meter = clientTubeRecord{current: 1, maximum: 2}
+		calls := 0
+		front.onSequence = func() {
+			calls++
+			meter.maximum = maximum
+		}
+		if result := drawWeaponCharges_471250(new(gui.Window), nil); result != 1 || calls != 1 ||
+			len(front.render.stream) != 0 || front.render.data.IsAlphaEnabled() {
+			t.Fatalf("maximum %#x: draw=%d, callbacks=%d, rendered %d bytes", maximum, result, calls, len(front.render.stream))
+		}
+	}
+}
 
 func TestWeaponChargeRowsMatchGAMEEXE_471250(t *testing.T) {
 	reference := readWeaponHUDOriginal(t)

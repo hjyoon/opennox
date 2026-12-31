@@ -1,0 +1,31 @@
+{
+  "revision": "23ede703e4f3f2c1d3df0fe8ce5310b6b58d068a",
+  "go": "go1.27.5",
+  "cgo_enabled": false,
+  "targets": {
+    "linux/amd64": {
+      "products": {
+        "client": {"build": "pass", "help": "pass", "wine_help": "na", "headless": "pass"},
+        "client-hd": {"build": "pass", "help": "pass", "wine_help": "na", "headless": "pass"},
+        "server": {"build": "pass", "help": "pass", "wine_help": "na", "headless": "pass"},
+        "server-hd": {"build": "pass", "help": "pass", "wine_help": "na", "headless": "pass"}
+      }
+    },
+    "windows/amd64": {
+      "products": {
+        "client": {"build": "pass", "help": "unrun", "wine_help": "blocked", "headless": "unrun"},
+        "client-hd": {"build": "pass", "help": "unrun", "wine_help": "blocked", "headless": "unrun"},
+        "server": {"build": "pass", "help": "unrun", "wine_help": "blocked", "headless": "unrun"},
+        "server-hd": {"build": "pass", "help": "unrun", "wine_help": "blocked", "headless": "unrun"}
+      }
+    },
+    "darwin/arm64": {
+      "products": {
+        "client": {"build": "pass", "help": "pass", "wine_help": "na", "headless": "pass"},
+        "client-hd": {"build": "pass", "help": "pass", "wine_help": "na", "headless": "pass"},
+        "server": {"build": "pass", "help": "pass", "wine_help": "na", "headless": "pass"},
+        "server-hd": {"build": "pass", "help": "pass", "wine_help": "na", "headless": "pass"}
+      }
+    }
+  }
+}

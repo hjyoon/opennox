@@ -1,31 +1,61 @@
 # 플랫폼 포팅 검증 현황
 
-[지원 대상](../README.md#supported-platforms)은 Linux amd64, Windows amd64,
-macOS arm64다. 각 대상에서 일반·HD 클라이언트와 일반·HD 전용 서버를 확인한다.
-제품 빌드, 프로그램 시작, 게임 동작, 원본 대조는 따로 집계한다.
+대상은 Linux amd64, Windows amd64, macOS arm64다. 각 플랫폼에서 일반·HD
+클라이언트와 일반·HD 전용 서버를 빌드한다. [지원 대상과 빌드 명령](../README.md#supported-platforms)
 
 ## 제품 빌드와 시작
 
-[검증한 소스](https://github.com/hjyoon/opennox/commit/09e05af90705040eae21e885fb56251d83c8805c)는
-Go 1.27.5와 `CGO_ENABLED=0`을 사용했다. 다음 표는 해당 리비전의 로컬 검증 결과다.
+아래 결과는 이 Mac에서 확보했다. 빌드 검증에서는 Go 버전, 아키텍처,
+cgo 설정, Git 리비전, XWIS 모듈과 일반·HD 및 클라이언트·서버 태그를 확인했다.
+`-h`의 통과 조건은 도움말 출력과 종료 코드 0이다. [제품 검증 방법](../toolchain/README.md#빌드-검증)
 
-| 플랫폼 | Go 대상 | 빌드와 메타데이터 검증 | `-h` 실행 확인 | 실행 환경 |
-| --- | --- | ---: | ---: | --- |
-| Linux amd64 | `linux/amd64` | 4/4 | 4/4 | Mac의 Docker Desktop |
-| Windows amd64 | `windows/amd64` | 4/4 | 미실행 | Mac에서 교차 빌드 |
-| macOS arm64 | `darwin/arm64` | 4/4 | 4/4 | Apple Silicon Mac |
-| 합계 | 3개 대상 | 12/12 | 8/12 | |
+<!-- porting-status platforms start -->
 
-[빌드와 검증 명령](../README.md#build-opennox)은 네 제품을 명시한다.
-[검증기](../toolchain/README.md#빌드-검증)는 실행 파일의 빌드 정보를 읽는다.
-`-h`는 프로세스 시작과 도움말 출력까지만 확인한다. 그래픽·음향·입력, 캠페인 진행과
-멀티플레이 호환성은 해당 환경에서 별도 시험이 필요하다. 다른 아키텍처와
-32비트 비교용 제품은 이 표의 분모에서 제외한다.
+검증 리비전 `23ede703e`, `go1.27.5`, `CGO_ENABLED=0`. [검증 커밋](https://github.com/hjyoon/opennox/commit/23ede703e4f3f2c1d3df0fe8ce5310b6b58d068a)
+
+| 플랫폼 | Go 대상 | 제품 빌드 | `-h` 실행 | Wine `-h` | 헤드리스 경기 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Linux amd64 | `linux/amd64` | 4/4 | 4/4 | — | 4/4 |
+| Windows amd64 | `windows/amd64` | 4/4 | 미실행 | 환경 오류 4건 | 미실행 |
+| macOS arm64 | `darwin/arm64` | 4/4 | 4/4 | — | 4/4 |
+| 합계 | 세 플랫폼 | 12/12 | 8/12 | 환경 오류 4건 | 8/12 |
+
+<details>
+<summary>제품별 결과</summary>
+
+| 플랫폼 | 제품 | 빌드 | `-h` 실행 | Wine `-h` | 헤드리스 경기 |
+| --- | --- | --- | --- | --- | --- |
+| Linux amd64 | `client` | 통과 | 통과 | — | 통과 |
+| Linux amd64 | `client-hd` | 통과 | 통과 | — | 통과 |
+| Linux amd64 | `server` | 통과 | 통과 | — | 통과 |
+| Linux amd64 | `server-hd` | 통과 | 통과 | — | 통과 |
+| Windows amd64 | `client` | 통과 | 미실행 | 환경 오류 | 미실행 |
+| Windows amd64 | `client-hd` | 통과 | 미실행 | 환경 오류 | 미실행 |
+| Windows amd64 | `server` | 통과 | 미실행 | 환경 오류 | 미실행 |
+| Windows amd64 | `server-hd` | 통과 | 미실행 | 환경 오류 | 미실행 |
+| macOS arm64 | `client` | 통과 | 통과 | — | 통과 |
+| macOS arm64 | `client-hd` | 통과 | 통과 | — | 통과 |
+| macOS arm64 | `server` | 통과 | 통과 | — | 통과 |
+| macOS arm64 | `server-hd` | 통과 | 통과 | — | 통과 |
+
+</details>
+
+<!-- porting-status platforms end -->
+
+- macOS arm64는 Apple Silicon에서 실행했다. Linux amd64는 Docker Desktop의 amd64 컨테이너에서 실행했다.
+- Windows amd64는 교차 빌드했다. Wine 8에서는 Go 시작 중 `bcryptprimitives.dll`을 찾지 못했다.
+  Wine 10에서는 네 제품 모두 Rosetta의 `invalid gdt selector index 5` 오류를 기록했다.
+  Windows의 직접 실행과 게임 플레이 확인은 남아 있다.
 
 ## 동작 검증
 
-위 리비전의 macOS arm64 단축 시험(`CGO_ENABLED=0`)에서 테스트가 있는
-45개 Go 패키지가 통과했다. 테스트 파일이 없는 21개 패키지는 통과 수에서 제외했다.
+- macOS와 Linux의 일반·HD 클라이언트에서 CTF, FlagBall 점수와 왕관 획득·반납을 검증했다.
+  헤드리스 화면과 무음 출력을 사용했다. [멀티플레이 목표 시나리오](../scripts/e2e/host-game-objective-modes.yaml)
+- 두 플랫폼의 일반·HD 전용 서버에서 So_Beach 시작, Estate·Trilevel·Estate 전환과 종료 코드 0을 확인했다.
+  로컬 HTTP 요청으로 맵 전환과 종료를 요청했다. [전용 서버 회귀 절차](../scripts/run-headless-server-e2e.sh)
+- macOS arm64에서 `CGO_ENABLED=0` 단축 시험 45개 패키지와 번들 맵 스크립트 회귀가 통과했다.
+  Linux amd64의 UDP 스트림 `netstr` 패키지는 43개 시험이 통과했고, Windows amd64의
+  같은 패키지 시험 실행 파일도 교차 빌드했다. [Go 회귀 시험](refactoring.md#go-regression-tests)
 
 | 확인할 내용 | 근거와 한계 |
 | --- | --- |
@@ -37,13 +67,60 @@ Go 1.27.5와 `CGO_ENABLED=0`을 사용했다. 다음 표는 해당 리비전의 
 | 멀티플레이 | [네트워크와 로비](original-differences.md#멀티플레이로비접속), [UDP 맵 전송 시험](native-map-transfer.md). |
 | 맵 생성과 저장 | [테마 판독](native-theme-reader.md), [바닥 타일](native-floor-map.md). 당시 검증한 입력과 ABI를 명시한다. |
 
-기능 단위 전체 목록과 가중치가 확정되지 않아 게임 전체의 완료율은 산출하지 않는다.
-빌드 성공률과 원본 주소 등록률은 각 검사의 범위 안에서만 해석한다.
+플랫폼별 실제 창·음향·입력 장치, 전체 캠페인과 외부 호스트 접속은 각각 재현 조건이 필요하다.
+
+## 원본과의 차이 기록
+
+각 행은 이전에 기록한 재현 결과와 현재 연결되는 자료에 따라 판정했다.
+진행률은 차이 기록에 등록한 항목을 분모로 계산한다. [상태 기준과 항목별 근거](original-differences.md#상태-기준)
+
+<!-- porting-status records start -->
+
+| 분류 | 전체 | 확인 완료 | 부분 확인 | 미확인 | 보류 | 의도적 차이 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 호환성 차이와 보호 동작 | 106 | 0 | 2 | 0 | 0 | 104 |
+| 요청 기능 | 12 | 1 | 0 | 0 | 1 | 10 |
+| 멀티플레이와 접속 | 50 | 39 | 9 | 1 | 0 | 1 |
+| UI와 입력 | 78 | 65 | 10 | 0 | 0 | 3 |
+| 게임플레이·저장·상점·캠페인 | 1,024 | 992 | 11 | 0 | 0 | 21 |
+| 성능과 진단 | 7 | 0 | 2 | 0 | 0 | 5 |
+| 원본 대조 | 552 | 310 | 221 | 1 | 3 | 17 |
+| 합계 | 1,829 | 1,407 | 255 | 2 | 4 | 161 |
+
+기록된 검증 범위에서 판정이 끝난 항목은 **1,568/1,829건 (85.7%)**이다.
+이 중 1,407건은 확인 완료, 161건은 의도적 차이다. 남은 항목은 261건이다.
+
+| 저장소에서 자동으로 확인한 근거 | 연결된 항목 |
+| --- | ---: |
+| 구현 파일 링크 또는 Go 선언 | 1,449 |
+| Go 회귀 또는 E2E 시나리오 링크 | 1,340 |
+| 원본 매니페스트가 덮는 주소 | 1,586 |
+
+<!-- porting-status records end -->
+
+자동 검사는 현재 소스의 링크와 Go 선언, 시험 파일과 원본 주소 범위를 찾는다.
+원본 주소 확인에는 `GAME.EXE`의 두 매니페스트를 사용한다. 주 매니페스트의 코드 13,687개·데이터 2,572개와
+보조 매니페스트의 코드 11개·데이터 45개의 해시를 다시 확인했다.
+스캐너가 찾은 진입 주소 8,118개는 모두 등록돼 있다. [원본 대조 명령](../toolchain/oracle/README.md#실행-파일과-go-소스-대조)
+
+사용자가 보류한 외부 macOS 좌클릭 지연과 원본 11장 전체 경로의 CD 환경은 각각 Q01·Q02에 기록했다.
+일반 메시지 큐가 비었을 때의 전송, 맵 메타데이터 조회, 역순 맵 조각 처리는 Q107–Q109에 남아 있다.
+[확인 과제 목록](original/comparisons.md)
 
 ## 검증 자료 관리
 
-목표 플랫폼과 매니페스트 집계, 차이 기록의 번호·링크를 수정한 뒤에는 저장소 루트에서
-`python3 -B -m unittest discover -s scripts/tests -p test_porting_docs.py`를 실행한다.
+제품 시험의 결과는 `docs/platform-verification.json`에, 원본 대조의 판정은 각 행에 기록한다.
+집계 갱신, 검증과 미완료 목록 출력은 저장소 루트에서 실행한다. [플랫폼별 시험 결과](platform-verification.json)
+
+```sh
+python3 -B toolchain/porting-status.py --write
+python3 -B toolchain/porting-status.py --check
+python3 -B toolchain/porting-status.py --pending
+```
+
+`--json`은 전체 항목의 상태, 구현·회귀 링크, 관련 Go 선언과 원본 주소 조회 결과를 출력한다.
+`other_address_literals`에는 매니페스트에 없는 주소 표기가 포함된다. 런타임 메모리나 비교용
+값에도 주소 형식이 쓰이므로, 그 위치의 실제 역할을 대조한 뒤 코드 범위를 등록할 수 있다.
 
 `src/**/testdata`의 원본 비교 입력, 예상 결과와 `*.proof.json`은 시험의 근거다.
 과거 수집 환경의 절대 경로나 명령행이 포함된 경우에도 이를 실행 경로로 사용하지 않는다.

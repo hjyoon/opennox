@@ -44,6 +44,7 @@ the entry discovery procedure and the limits of each check.
 
 ## Changes of the variable types
 
+Use the [original name tables](enums.md) to check flags, equipment masks and damage types.
 Check the original load, arithmetic and store widths, signedness and field
 offsets before changing a type. Distinguish a PE32 address, a file offset,
 an object ID and a live Go pointer. Keep fixed-width encodings in save files

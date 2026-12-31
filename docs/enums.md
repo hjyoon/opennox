@@ -1,155 +1,186 @@
 # Nox enums and flags
 
+The addresses below are virtual addresses in the [reference GAME.EXE](../toolchain/oracle/README.md).
+The unit, class and monster tables list names in bit order, starting at bit zero.
+Each table describes a separate field. A weapon mask identifies equipment, while
+a damage type is a signed integer.
+
 ## Unit flags
 
-Name | Value | Comment
----- | ----- | -------
-`BELOW` | `0x1` |  object does not collide with airborne units
-`NO_UPDATE` | `0x2` |  O is ignored while executing update queue
-`ACTIVE` | `0x4` |  UNKNOWN
-`ALLOW_OVERLAP` | `0x8` |  O will not be pushed upon collision with obstacles (effects, decorations)
-`SHORT` | `0x10` |  Jumping PC and airborne objects will not collide with O
-`DESTROYED` | `0x20` |  O is going to be removed next frame
-`NO_COLLIDE` | `0x40` |  O ignores collisions with anything (static decorations)
-`MISSILE_HIT` | `0x80` |  O triggers missile collisions
-`EQUIPPED` | `0x100` |  O is being worn by NPC or PC, any armor/weapons for example
-`PARTITIONED` | `0x200` |  UNKNOWN
-`NO_COLLIDE_OWNER` | `0x400` |  O does not collide with its parent
-`OWNER_VISIBLE` | `0x800` |  O is only visible to its parent (`TeleportGlyphX`)
-`EDIT_VISIBLE` | `0x1000` |  O is only visible in NoxEdit; O with `OWNER_VISIBLE` / `EDIT_VISIBLE` will not render at all, even with show extents mode enabled
-`NO_PUSH_CHARACTERS` | `0x2000` |  O does not collide with PC
-`AIRBORNE` | `0x4000` |  O ignores collision with some objects
-`DEAD` | `0x8000` |  O is a monster/PC and is dead; used for various tests
-`SHADOW` | `0x10000` |  O blocks PC's line of sight; examples `ColumnX`, `StoneBlock`, `Boulder`
-`FALLING` | `0x20000` |  UNKNOWN, probably related to Pits
-`IN_HOLE` | `0x40000` |  UNKNOWN, probably related to Pits
-`RESPAWN` | `0x80000` |  O is added in respawn list upon creation (only in MP)
-`ON_OBJECT` | `0x100000` |  fall logic related - prevents smth
-`SIGHT_DESTROY` | `0x200000` |  UNKNOWN
-`TRANSIENT` | `0x400000` |  decaying object
-`BOUNCY` | `0x800000` |  obj has special fall logic
-`ENABLED` | `0x1000000` |  O is in "active" state (valid only for interactive objects - elevators, buttons...)
-`PENDING` | `0x2000000` |  set on recently created O's, probably forces `MSG_SIMPLE_OBJECT`
-`TRANSLUCENT` | `0x4000000` |  UNKNOWN, probably something related to lighting system
-`STILL` | `0x8000000` |  UNKNOWN
-`NO_AUTO_DROP` | `0x10000000` |  O does not drop upon death of its current holder; example `OblivionOrb`
-`FLICKER` | `0x20000000` |  UNKNOWN, something related to projectiles
-`SELECTED` | `0x40000000` | 
-`MARKED` | `0x80000000` |
+[Go flags](../src/third_party/opennox-libs/object/flags.go) correspond to the
+32 names at `0x00595DA0`. The notes describe selected uses in the
+[world object lists](../src/object.go), [collision filter](../src/legacy/server_collision_geometry.go),
+[vertical motion](../src/server/object_motion_51b810.go) and [client drawables](../src/client/drawable.go).
+
+| Name | Value | Use |
+| --- | ---: | --- |
+| `BELOW` | `0x1` | Low object in the airborne collision check |
+| `NO_UPDATE` | `0x2` | Excluded from the normal update path |
+| `ACTIVE` | `0x4` | Active in the world |
+| `ALLOW_OVERLAP` | `0x8` | Allows overlap in the collision filter |
+| `SHORT` | `0x10` | Uses the same low-object check as `BELOW` |
+| `DESTROYED` | `0x20` | Marked for removal |
+| `NO_COLLIDE` | `0x40` | Disables collision processing |
+| `MISSILE_HIT` | `0x80` | Missile hit flag |
+| `EQUIPPED` | `0x100` | Equipped by a unit |
+| `PARTITIONED` | `0x200` | Inserted into the [spatial index](../src/server/map.go) |
+| `NO_COLLIDE_OWNER` | `0x400` | Used in owner and team collision checks |
+| `OWNER_VISIBLE` | `0x800` | Owner visibility restriction |
+| `EDIT_VISIBLE` | `0x1000` | Editor visibility flag |
+| `NO_PUSH_CHARACTERS` | `0x2000` | Character push restriction |
+| `AIRBORNE` | `0x4000` | Used in aerial movement and collision checks |
+| `DEAD` | `0x8000` | Dead unit |
+| `SHADOW` | `0x10000` | Registers a shadow for line-of-sight processing |
+| `FALLING` | `0x20000` | Set during descent and cleared on landing |
+| `IN_HOLE` | `0x40000` | Selects the fall-through-hole path, including elevator shafts |
+| `RESPAWN` | `0x80000` | Registers eligible items for respawn outside Quest |
+| `ON_OBJECT` | `0x100000` | Skips the ordinary fall step while supported |
+| `SIGHT_DESTROY` | `0x200000` | Linked for removal when the drawable leaves the scene |
+| `TRANSIENT` | `0x400000` | Temporary object with a decay time |
+| `BOUNCY` | `0x800000` | Selects the bouncing fall path |
+| `ENABLED` | `0x1000000` | Enabled state for interactive objects |
+| `PENDING` | `0x2000000` | Waiting for insertion into the world lists |
+| `TRANSLUCENT` | `0x4000000` | [Sprite alpha](../src/legacy/draw_object_native_4c4770.go) of `0x80` or half the current fade alpha for non-ghost sprites |
+| `STILL` | `0x8000000` | Set when [motion processing](../src/server_update.go) leaves the unit at rest |
+| `NO_AUTO_DROP` | `0x10000000` | Prevents automatic equipment drops |
+| `FLICKER` | `0x20000000` | Varies [light intensity and radius](../src/client_world_light.go) |
+| `SELECTED` | `0x40000000` | Marks a [selected summon](../src/legacy/client_summon_window.go) |
+| `MARKED` | `0x80000000` | Used for marker list membership on the client |
 
 ## Class flags
 
-Name | Value | Comment
----- | ----- | -------
-`MISSILE` | `0x1` | O is treated as projectile (some special update handling)
-`MONSTER` | `0x2` | O is treated as monster, used mostly in validating
-`PLAYER` | `0x4` | O represents player in game world. (`NewPlayer`, `PhantomPlayer`, `Player`, `PlayerFemale`)
-`OBSTACLE` | `0x8` | O blocks movement, used mostly in monster AI code for static decorations
-`FOOD` | `0x10` | O is a useful healing item, used in monster AI (`ACTION_RETREAT`)
-`EXIT` | `0x20` | O is level finish (exit) point, examples: `ExitX`, `TeleporterExit`, `PitExit`
-`KEY` | `0x40` | O is a key used for opening locked doors
-`DOOR` | `0x80` | Object is a door
-`INFO_BOOK` | `0x100` | O is a spell book or field guide
-`TRIGGER` | `0x200` | O executes some event upon interaction (Buttons, levers, pressure plates, wells)
-`TRANSPORTER` | `0x400` | O is used for instant travelling (`TeleportPentagram`, `TeleportExitStoneX`)
-`HOLE` | `0x800` | `PitCrumblingFloor` / `ForestPit`
-`WAND` | `0x1000` | O is a weapon for magic users (`InfinitePainWand`, `LesserFireballWand`, `ForceWand`...)
-`FIRE` | `0x2000` | O is an instance of fire (`Flame`, `FlameCleanse`, `BlueFlame`...)
-`ELEVATOR` | `0x4000` | `XElevator`, never (?) used in code
-`ELEVATOR_SHAFT` | `0x8000` | `XElevatorPit`
-`DANGEROUS` | `0x10000` | Marks O as dangerous for AI, used for pathfinding
-`MONSTERGENERATOR` | `0x20000` | `XGenerator`
-`READABLE` | `0x40000` | Various signs, never used in code
-`LIGHT` | `0x80000` | Object is a light source
-`SIMPLE` | `0x100000` | Most objects have this in declaration. `MSG_SIMPLE_OBJ` contains netID and obj position
-`COMPLEX` | `0x200000` | Like `SIMPLE`, but used only (?) for monsters; `MSG_COMPLEX_OBJ` also contains animation frame
-`IMMOBILE` | `0x400000` | Used for static decorations. Objects with this class are only synchronized with clients by special packets (`MSG_DOOR_ANGLE`)
-`VISIBLE_ENABLE` | `0x800000` | Object is only rendered if `ENABLED` flag set
-`WEAPON` | `0x1000000` | 
-`ARMOR` | `0x2000000` | 
-`NOT_STACKABLE` | `0x4000000` | Multiple objects do not stack in inventory, any `WEAPON`/`ARMOR` has this
-`TREASURE` | `0x8000000` | Object is used in Scavenger Hunt game mode
-`FLAG` | `0x10000000` | Object is a flag used in CTF game mode
-`CLIENT_PERSIST` | `0x20000000` | 
-`CLIENT_PREDICT` | `0x40000000` | 
-`PICKUP` | `0x80000000` | 
+[Go classes](../src/third_party/opennox-libs/object/class.go) correspond to the
+32 names at `0x00595E24`. Multiple bits can apply. In the
+[network sender](../src/server/object_update_dispatch_native_519410.go),
+`IMMOBILE` takes priority over `COMPLEX`, which takes priority over `SIMPLE`.
+
+| Name | Value | Use |
+| --- | ---: | --- |
+| `MISSILE` | `0x1` | Projectile |
+| `MONSTER` | `0x2` | Monster or NPC |
+| `PLAYER` | `0x4` | Player character |
+| `OBSTACLE` | `0x8` | Movement obstacle |
+| `FOOD` | `0x10` | Food, including items sought by monster AI |
+| `EXIT` | `0x20` | Map exit |
+| `KEY` | `0x40` | Key |
+| `DOOR` | `0x80` | Door |
+| `INFO_BOOK` | `0x100` | Spell book or field guide |
+| `TRIGGER` | `0x200` | Interactive trigger such as a button or lever |
+| `TRANSPORTER` | `0x400` | Transporter or teleport pad |
+| `HOLE` | `0x800` | Hole or pit |
+| `WAND` | `0x1000` | Wand |
+| `FIRE` | `0x2000` | Fire object |
+| `ELEVATOR` | `0x4000` | Elevator platform |
+| `ELEVATOR_SHAFT` | `0x8000` | Elevator shaft |
+| `DANGEROUS` | `0x10000` | Hazard for AI pathfinding |
+| `MONSTERGENERATOR` | `0x20000` | Monster generator |
+| `READABLE` | `0x40000` | Sign or another [readable object](../src/network_object_activation_48ea70.go) |
+| `LIGHT` | `0x80000` | Light source |
+| `SIMPLE` | `0x100000` | Simple object update |
+| `COMPLEX` | `0x200000` | Monster, player or phantom update according to the other class bits |
+| `IMMOBILE` | `0x400000` | Immobile object update |
+| `VISIBLE_ENABLE` | `0x800000` | Visibility depends on `ENABLED` |
+| `WEAPON` | `0x1000000` | Weapon |
+| `ARMOR` | `0x2000000` | Armor |
+| `NOT_STACKABLE` | `0x4000000` | Separate inventory entries |
+| `TREASURE` | `0x8000000` | Scavenger Hunt treasure |
+| `FLAG` | `0x10000000` | Capture the Flag objective |
+| `CLIENT_PERSIST` | `0x20000000` | Persistent client object |
+| `CLIENT_PREDICT` | `0x40000000` | Client prediction |
+| `PICKUP` | `0x80000000` | Can be picked up |
 
 ## Weapon flags
 
-Name | Value | Comment
----- | ----- | -------
-`Flag` | `0x1` | 
-`Quiver` | `0x2` | 
-`Bow` | `0x4` | 
-`CrossBow` | `0x8` | 
-`RoundChakram` | `0x40` | 
-`FanChakram` | `0x80` | 
-`Sword` | `0x100` | 
-`Longsword` | `0x200` | 
-`GreatSword` | `0x400` | 
-`MorningStar` | `0x800` | 
-`BattleAxe` | `0x1000` | 
-`OgreAxe` | `0x2000` | 
-`WarHammer` | `0x4000` | 
-`StaffWooden` | `0x8000` | 
-`SulphorousFlareWand` | `0x10000` | 
-`SulphorousShowerWand` | `0x20000` | 
-`ForceWand` | `0x40000` | 
-`LesserFireballWand` | `0x80000` | 
-`DemonsBreathWand` | `0x80000` |  Those two have equal masks...
-`InfinitePainWand` | `0x200000` | 
-`DeathRayWand` | `0x400000` | 
-`OblivionHalberd` | `0x800000` | 
-`OblivionHeart` | `0x1000000` | 
-`OblivionWierdling` | `0x2000000` | 
-`OblivionOrb` | `0x4000000` | 
+The [equipment table](../src/server/object_weapon.go) at `0x0058F128` has 26 entries.
+Each original 12-byte record stores a name pointer, a type index and a mask.
+The table below is sorted by mask. `LesserFireballWand` and `DemonsBreathWand`
+share `0x80000`. The spelling `OblivionWierdling` is the original identifier.
+
+| Name | Value |
+| --- | ---: |
+| `Flag` | `0x1` |
+| `Quiver` | `0x2` |
+| `Bow` | `0x4` |
+| `CrossBow` | `0x8` |
+| `RoundChakram` | `0x40` |
+| `FanChakram` | `0x80` |
+| `Sword` | `0x100` |
+| `Longsword` | `0x200` |
+| `GreatSword` | `0x400` |
+| `MorningStar` | `0x800` |
+| `BattleAxe` | `0x1000` |
+| `OgreAxe` | `0x2000` |
+| `WarHammer` | `0x4000` |
+| `StaffWooden` | `0x8000` |
+| `SulphorousFlareWand` | `0x10000` |
+| `SulphorousShowerWand` | `0x20000` |
+| `ForceWand` | `0x40000` |
+| `LesserFireballWand` | `0x80000` |
+| `DemonsBreathWand` | `0x80000` |
+| `FireStormWand` | `0x100000` |
+| `InfinitePainWand` | `0x200000` |
+| `DeathRayWand` | `0x400000` |
+| `OblivionHalberd` | `0x800000` |
+| `OblivionHeart` | `0x1000000` |
+| `OblivionWierdling` | `0x2000000` |
+| `OblivionOrb` | `0x4000000` |
 
 ## Damage type
 
-Name | Value | Comment
----- | ----- | -------
-`BLADE` | `0` | Weapons
-`FLAME` | `1` | `FlameX`, `Fireball`
-`CRUSH` | `2` | `Bear`, `Golem`
-`IMPALE` | `3` | `Halberd`, `Wasp`
-`DRAIN` | `4` | `Ghost`, `Shade`
-`POISON` | `5` | Poison, Toxic cloud
-`DISPEL_UNDEAD` | `6` | Dispel undead
-`EXPLOSION` | `7` | `BlackPowderBarrel` explosions
-`BITE` | `8` | Spiders, Wolves
-`ELECTRIC` | `9` | Lightning?
-`CLAW` | `10` | `EmberDemon`
-`IMPACT` | `11` | `Ogres`, `Troll`, `Hammer`?
-`LAVA` | `12` | Lava tiles
-`DEATH_MAGIC` | `13` | Death spell
-`PLASMA` | `14` | Plasma spell (Staff of Oblivion)
-`MANA_BOMB` | `15` | Mana Bomb spell
-`ZAP_RAY` | `16` | Death Ray spell
-`AIRBORNE_ELECTRIC` | `17` | unknown
+The original tables at `0x005B8018` and `0x005C36A8` contain the same 18 names
+with the `DAMAGE_` prefix. [Go damage types](../src/third_party/opennox-libs/object/damage.go)
+use the following indices. Examples identify sources that can use each type.
+
+| Name | Value | Use |
+| --- | ---: | --- |
+| `BLADE` | `0` | Bladed weapons |
+| `FLAME` | `1` | Fireball or flame |
+| `CRUSH` | `2` | Bear or golem |
+| `IMPALE` | `3` | Halberd or wasp |
+| `DRAIN` | `4` | Ghost or shade |
+| `POISON` | `5` | Toxic Cloud |
+| `DISPEL_UNDEAD` | `6` | Dispel Undead |
+| `EXPLOSION` | `7` | Black Powder Barrel |
+| `BITE` | `8` | Spiders and wolves |
+| `ELECTRIC` | `9` | Electrical damage |
+| `CLAW` | `10` | Ember Demon |
+| `IMPACT` | `11` | Impact damage |
+| `LAVA` | `12` | Lava tiles |
+| `DEATH_MAGIC` | `13` | Death spell |
+| `PLASMA` | `14` | Staff of Oblivion plasma |
+| `MANA_BOMB` | `15` | Mana Bomb |
+| `ZAP_RAY` | `16` | Death Ray |
+| `AIRBORNE_ELECTRIC` | `17` | [Chain Lightning](../src/spells_dur.go) |
+
+OpenNox also defines [`DAMAGE_TRUE` (`-1`)](original-differences.md#c106).
+Scripts can apply direct HP damage through this extension.
 
 ## Monster status
 
-Name | Value | Comment
----- | ----- | -------
-`DESTROY_WHEN_DEAD` | `0x1` | 
-`CHECK` | `0x2` | 
-`CAN_BLOCK` | `0x4` | 
-`CAN_DODGE` | `0x8` | 
-`unused` | `0x10` | 
-`CAN_CAST_SPELLS` | `0x20` | 
-`HOLD_YOUR_GROUND` | `0x40` | 
-`SUMMONED` | `0x80` | 
-`ALERT` | `0x100` | 
-`INJURED` | `0x200` | 
-`CAN_SEE_FRIENDS` | `0x400` | 
-`CAN_HEAL_SELF` | `0x800` | 
-`CAN_HEAL_OTHERS` | `0x1000` | 
-`CAN_RUN` | `0x2000` | 
-`RUNNING` | `0x4000` | 
-`ALWAYS_RUN` | `0x8000` | 
-`NEVER_RUN` | `0x10000` | 
-`BOT` | `0x20000` | 
-`MORPHED` | `0x40000` | 
-`STAY_DEAD` | `0x80000` | 
-`ON_FIRE` | `0x100000` | 
-`FRUSTRATED` | `0x200000` | 
+The 22 names at `0x005C36F0` match the [Go status bits](../src/third_party/opennox-libs/object/subclass_monster.go).
+`ON_FIRE` is bit 19 and `STAY_DEAD` is bit 20. The `unused` slot keeps the original bit positions.
+
+| Name | Value |
+| --- | ---: |
+| `DESTROY_WHEN_DEAD` | `0x1` |
+| `CHECK` | `0x2` |
+| `CAN_BLOCK` | `0x4` |
+| `CAN_DODGE` | `0x8` |
+| `unused` | `0x10` |
+| `CAN_CAST_SPELLS` | `0x20` |
+| `HOLD_YOUR_GROUND` | `0x40` |
+| `SUMMONED` | `0x80` |
+| `ALERT` | `0x100` |
+| `INJURED` | `0x200` |
+| `CAN_SEE_FRIENDS` | `0x400` |
+| `CAN_HEAL_SELF` | `0x800` |
+| `CAN_HEAL_OTHERS` | `0x1000` |
+| `CAN_RUN` | `0x2000` |
+| `RUNNING` | `0x4000` |
+| `ALWAYS_RUN` | `0x8000` |
+| `NEVER_RUN` | `0x10000` |
+| `BOT` | `0x20000` |
+| `MORPHED` | `0x40000` |
+| `ON_FIRE` | `0x80000` |
+| `STAY_DEAD` | `0x100000` |
+| `FRUSTRATED` | `0x200000` |

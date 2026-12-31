@@ -91,6 +91,8 @@ func TestControlBindingDevices_42D220(t *testing.T) {
 		wantMatch       bool
 	}{
 		{name: "joystick bit uses low five bits of its native key", keys: []keybind.Key{joystick}, joystickMask: 1 << 1, wantMatch: true},
+		{name: "absent joystick supplies no pressed buttons", keys: []keybind.Key{joystick}},
+		{name: "another joystick button does not match", keys: []keybind.Key{joystick}, joystickMask: 1 << 2},
 		{name: "joystick blocked flag rejects pressed button", keys: []keybind.Key{joystick}, joystickMask: 1 << 1, joystickBlocked: true},
 		{name: "mode two bypasses the mouse state check", keys: []keybind.Key{keybind.KeyLeftMouse, keybind.KeyMouseWheelDown}, mode: 2, wantMatch: true},
 		{name: "mode two still checks joystick state", keys: []keybind.Key{keybind.KeyLeftMouse, joystick}, mode: 2},

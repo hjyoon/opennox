@@ -29,6 +29,18 @@ func (d *serverMapDebug) Add(key, value string) {
 	d.records = append(d.records, mapDebugRecord{key: key, value: value})
 }
 
+// remove_57C5A0 removes only the newest exact C-string match. The editor
+// operation is separate from Reset, which discards every record on map load.
+func (d *serverMapDebug) remove_57C5A0(key string) {
+	key, _, _ = strings.Cut(key, "\x00")
+	for i, record := range slices.Backward(d.records) {
+		if record.key == key {
+			d.records = slices.Delete(d.records, i, i+1)
+			return
+		}
+	}
+}
+
 // Get returns records in lookup order. GAME.EXE 0057C490 (PE32 offset
 // 0x17C490) takes the first exact key match in that order.
 func (d *serverMapDebug) Get(key string) []string {

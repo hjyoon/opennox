@@ -12,6 +12,29 @@ import (
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
 
+func TestMapDebugRemoveFirstExactMatch_57C5A0(t *testing.T) {
+	var d serverMapDebug
+	d.Add("name", "old")
+	d.Add("name", "new")
+	d.Add("Name", "other")
+	for _, tc := range []struct {
+		key  string
+		want []string
+	}{
+		{"NAME", []string{"other", "new", "old"}},
+		{"name\x00tail", []string{"other", "old"}},
+		{"Name", []string{"old"}},
+		{"name", nil},
+	} {
+		d.remove_57C5A0(tc.key)
+		var got []string
+		d.Each(nil, func(_, value string) { got = append(got, value) })
+		if !slices.Equal(got, tc.want) {
+			t.Fatalf("after %q got %v, want %v", tc.key, got, tc.want)
+		}
+	}
+}
+
 func TestMapDebugRecordsUseOriginalLookupAndWriteOrder(t *testing.T) {
 	previousGameFlags := noxflags.GetGame()
 	noxflags.ResetGame()

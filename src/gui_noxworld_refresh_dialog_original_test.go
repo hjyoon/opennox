@@ -331,14 +331,11 @@ func testWestwoodLobbyWaits(t *testing.T) {
 			require.Same(t, root, modalDialogOwner_69F0A8)
 			require.Equal(t, "Updating...", text())
 			require.False(t, st.wait.ChildByID(guiDialogDisconnectID).GetFlags().IsHidden())
-			rows := (*gui.ScrollListBoxData)(rooms.WidgetData)
-			require.EqualValues(t, 3, rows.ItemCount)
-			for i, name := range []string{"Brin\t3", "Ix\t2", "Dun Mir\t0"} {
-				require.Equal(t, name, alloc.GoString16S(rows.AllocatedRows()[i].Text[:]))
-			}
 			room := st.rooms[0]
+			wantRows := []string{"Brin\t4", "Ix\t2", "Dun Mir\t0"}
 			if tc.previous != "" {
 				room = st.rooms[1]
+				wantRows = []string{"Brin\t3", "Ix\t3", "Dun Mir\t0"}
 			}
 			expect("JOIN " + room.ID)
 			expect("NAMES " + room.ID)
@@ -346,6 +343,12 @@ func testWestwoodLobbyWaits(t *testing.T) {
 			require.Nil(t, st.wait)
 			require.Same(t, entry, g.Focused())
 			require.Equal(t, tc.joined, st.channelName())
+			// Check the live count after the join reply has added this player.
+			rows := (*gui.ScrollListBoxData)(rooms.WidgetData)
+			require.EqualValues(t, len(wantRows), rows.ItemCount)
+			for i, name := range wantRows {
+				require.Equal(t, name, alloc.GoString16S(rows.AllocatedRows()[i].Text[:]))
+			}
 			lines := (*gui.ScrollListBoxData)(messages.WidgetData)
 			require.EqualValues(t, 1, lines.ItemCount)
 			require.Equal(t, "You have joined the "+tc.joined+" channel.", alloc.GoString16S(lines.AllocatedRows()[0].Text[:]))

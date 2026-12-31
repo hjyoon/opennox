@@ -178,6 +178,54 @@ func TestMapSendPacketReorderedTransferR298(t *testing.T) {
 	}
 }
 
+func TestMapSendPacketDrainsEveryContiguousBlock4AB88E(t *testing.T) {
+	// GAME.EXE scans the pending list once. In order 3,2,1 it leaves
+	// block 3 waiting forever unless another packet arrives.
+	const contents = "abcdefghij"
+	ends := [...]int{0, 1, 3, 6, 10}
+	check := func(t *testing.T, order []int) {
+		total := ends[len(order)]
+		c, path, acks := mapDownloadClientR298(t, uint(total))
+		var seen [5]bool
+		prefix := 0
+		for _, block := range order {
+			data := []byte(contents[ends[block-1]:ends[block]])
+			packet := mapPacketR298(t, uint16(block), data, nil)
+			if n := callMapPacketR298(t, c, packet); n != len(packet) {
+				t.Fatalf("block %d consumed %d of %d bytes", block, n, len(packet))
+			}
+			seen[block] = true
+			for prefix < len(order) && seen[prefix+1] {
+				prefix++
+			}
+			if prefix < len(order) {
+				written, size := c.mapsend.udpReceiver.ProgressBytes()
+				if written != uint(ends[prefix]) || size != uint(total) || *acks != 0 || !c.mapsend.Downloading() {
+					t.Fatalf("after block %d: progress %d/%d, expected %d/%d, acks %d", block, written, size, ends[prefix], total, *acks)
+				}
+			}
+		}
+		got, err := os.ReadFile(path)
+		if err != nil || string(got) != contents[:total] || *acks != 1 || c.mapsend.Downloading() || !c.mapsend.canLoadDownloadedMap_5B1514 {
+			t.Fatalf("final archive %q, acks %d, error %v", got, *acks, err)
+		}
+	}
+	var permute func([]int, int)
+	permute = func(order []int, start int) {
+		if start == len(order) {
+			t.Run(fmt.Sprint(order), func(t *testing.T) { check(t, order) })
+			return
+		}
+		for i := start; i < len(order); i++ {
+			order[start], order[i] = order[i], order[start]
+			permute(order, start+1)
+			order[start], order[i] = order[i], order[start]
+		}
+	}
+	permute([]int{1, 2, 3}, 0)
+	permute([]int{1, 2, 3, 4}, 0)
+}
+
 func TestMapSendPacketAfterCompletion4929F6(t *testing.T) {
 	c, path, acknowledgments := mapDownloadClientR298(t, 3)
 	if got := callMapPacketR298(t, c, mapPacketR298(t, 1, []byte("map"), nil)); got != 9 || *acknowledgments != 1 {

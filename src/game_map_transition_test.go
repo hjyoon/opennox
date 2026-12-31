@@ -186,6 +186,9 @@ func TestSwitchMapPreservesFilenameCaseAndWaypointRequest4D2450(t *testing.T) {
 		pending                     bool
 		wantMode                    mapModeFlags
 	}{
+		// GAME.EXE 004D248B looks up "War01A.map:" and can inherit the
+		// previous map's item flags. Use the actual destination for Gate.
+		{"War01A.map:Gate", "War01A.map", "Gate", true, mapModeCampaign},
 		{"War01A.map:Gate:East", "War01A.map", "Gate:East", true, mapModeCampaign},
 		{"War01A.map:", "War01A.map", "", true, mapModeCampaign},
 		{"War01A.map:West", "War01A.map", "West", true, mapModeCampaign},

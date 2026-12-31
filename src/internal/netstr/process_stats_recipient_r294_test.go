@@ -123,8 +123,9 @@ func (f *processStatsFixtureR294) checkDatagram(t *testing.T, index int, wantTo 
 	if err := receiver.SetReadDeadline(time.Now().Add(2 * time.Second)); err != nil {
 		t.Fatal(err)
 	}
-	var packet [32]byte
-	n, from, err := receiver.ReadFromUDP(packet[:])
+	// One byte of headroom also detects a longer datagram with a matching prefix.
+	packet := make([]byte, len(want)+1)
+	n, from, err := receiver.ReadFromUDP(packet)
 	if err != nil {
 		t.Fatal(err)
 	}

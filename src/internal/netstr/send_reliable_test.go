@@ -9,6 +9,32 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestEmptyBatchPreservesMapAnnouncementSequence555130(t *testing.T) {
+	// GAME.EXE 00552B67 drops a header-only datagram without advancing
+	// the expected sequence. Leave that number for the next MSG_USE_MAP.
+	f := newProcessStatsFixtureR294(t)
+	f.listener.addr = f.peerAddr
+	f.listener.reliable.seq = 0xff
+	for i, empty := range [][]byte{nil, {}} {
+		want := byte(0xff + i)
+		seq, err := f.listener.SendReliable(empty)
+		require.Error(t, err)
+		require.Equal(t, -2, seq)
+		require.Len(t, f.pc.writes, i)
+		require.Equal(t, i, f.listener.ReliableInQueue())
+		require.Equal(t, want, f.listener.reliable.seq)
+
+		var announcement [41]byte
+		announcement[0] = byte(netmsg.MSG_USE_MAP)
+		copy(announcement[1:], "War01A.map")
+		seq, err = f.listener.SendReliable(announcement[:])
+		require.NoError(t, err)
+		require.Equal(t, int(want), seq)
+		require.Equal(t, i+1, f.listener.ReliableInQueue(netmsg.MSG_USE_MAP))
+		f.checkDatagram(t, i, f.peerAddr, append([]byte{0x80, want}, announcement[:]...))
+	}
+}
+
 func TestReliableSweepUsesWholeMilliseconds(t *testing.T) {
 	t.Run("sweep starts after the 1000 millisecond tick", func(t *testing.T) {
 		f := newProcessStatsFixtureR294(t)

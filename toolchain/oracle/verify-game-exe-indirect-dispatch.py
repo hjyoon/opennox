@@ -17,6 +17,7 @@ from unicorn.x86_const import (
 )
 
 from game_exe_action_dispatch import verify_classic_builtins, verify_monster_actions
+from game_exe_combat_dispatch import COMBAT_SITES, verify_combat_dispatch
 from game_exe_dialog_dispatch import verify_window_dialogs, verify_window_property_dispatch
 from game_exe_menu_dispatch import MENU_SITES, verify_menu_continuations
 
@@ -858,6 +859,14 @@ def main():
     verify_window_property_dispatch(probe)
     assert probe.visits == {0x4A0F38: 18}, probe.visits
     print("Window and dialog dispatch: 36 cases, including 18 registered property parsers.")
+
+    probe = instrument(COMBAT_SITES)
+    verify_combat_dispatch(probe)
+    expected = dict.fromkeys(COMBAT_SITES, 1)
+    expected.update({0x52E934: 2, 0x52EB4B: 2})
+    assert probe.visits == expected, probe.visits
+    print(f"Combat dispatch: {sum(probe.visits.values())} indirect transfers at {len(COMBAT_SITES)} damage, "
+          "sound, collision and death call sites, plus two direct fallback sound cases.")
 
     if options.sites_json is not None:
         totals = Counter()

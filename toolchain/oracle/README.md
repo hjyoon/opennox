@@ -8183,3 +8183,7 @@ NOX_ORIGINAL_CLASSIC_BUILTINS=/tmp/opennox-builtin-context.json CGO_ENABLED=0 \
 ## 창과 대화상자의 간접 호출 열 곳
 
 36건에서 모달 교체와 응답, 수량창의 확인·취소, 하위 창 그리기, 도구 설명, 부모 알림, 미리보기 그리기와 등록 속성 18개의 파서 선택을 검증했다. 효과음 요청 중에 버튼 ID가 바뀌는 경우 원본은 저장한 버튼을 처리했다. Go의 이전 읽기 순서를 원본과 맞췄고 확인·취소와 수량 상한 회귀를 실행했다. [원본 창과 대화상자 시험](game_exe_dialog_dispatch.py) · [Go 모달 회귀](../../src/gui_dialog_449a10_test.go) · [수량 선택 회귀](../../src/legacy/item_amount_dispatch_test.go) · [Q552](../../docs/original-differences.md#L1933)
+
+## 피해, 충돌과 사망 콜백의 인수 검증
+
+피해 함수의 필드 참조 47곳에서 대상·공격원·무기·피해량·피해 종류를 확인했다. Energy Bolt 두 위치에서 피해량을 계산하는 도중에 콜백 슬롯과 공격원을 변경했고, 최초 대상의 유지와 교체를 각각 확인했다. 피격음은 공격원과 무기를 각각 사용해 등록된 함수와 기본 함수를 대조했다. 충돌 여덟 곳과 사망 네 곳의 오브젝트 인수도 확인했다. 각 전투 서비스의 반환값과 콜백은 시험에서 제어했다. [원본 전투 시험](game_exe_combat_dispatch.py) · [Go Energy Bolt 회귀](../../src/spell_channel_balance_test.go) · [Go 충돌 회귀](../../src/server/projectile_collision_537770_test.go) · [Q430](../../docs/original-differences.md#L1807)

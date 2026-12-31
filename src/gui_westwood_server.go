@@ -28,7 +28,8 @@ type westwoodServerListResult struct {
 }
 
 func requestWestwoodServerList(load func(context.Context) ([]xwis.LobbyServer, error)) (context.CancelFunc, <-chan westwoodServerListResult) {
-	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
+	// GAME.EXE 0041D564 passes 30 to RequestServerList.
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	result := make(chan westwoodServerListResult, 1)
 	go func() {
 		servers, err := load(ctx)

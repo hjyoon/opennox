@@ -4,7 +4,7 @@ import hashlib
 import sys
 from pathlib import Path
 
-from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_ESP
+from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EIP, UC_X86_REG_ESP
 
 from game_exe_x86 import OriginalX86
 
@@ -17,6 +17,7 @@ def call(vm, entry, *args, pop=0):
     vm.cpu.emu_start(entry, vm.stop, count=500000)
     assert vm.cpu.reg_read(UC_X86_REG_EIP) == vm.stop, hex(entry)
     assert vm.cpu.reg_read(UC_X86_REG_ESP) == vm.stack + 4 * (1 + pop)
+    return vm.cpu.reg_read(UC_X86_REG_EAX)
 
 
 def verify_chat(vm):
@@ -68,6 +69,31 @@ def verify_directory(vm):
             assert calls == expected, calls
 
 
+def verify_products(vm):
+    # Supply the per-thread CRT record used by the original strtok.
+    vm.callbacks[0x4027FC] = lambda: vm.ret(vm.data + 0x2000)
+    services = [
+        (b"IRC", b"0"), (b"LAD", b"0"), (b"irc", b"1,0"), (b"IRC", b"10,20"),
+        (b"IRC", b"00"), (b"IRC", b"X,0"), (b"IRC", b"0,1"), (b"IRC", b"1,0,3"),
+    ]
+    vm.write(0x656EAC, vm.data)
+    for i, (kind, products) in enumerate(services):
+        record = vm.data + 256 * i
+        vm.write(record + 0x14, record + 256 if i + 1 < len(services) else 0)
+        vm.cpu.mem_write(record + 0x18, products + b":Lobby\0")
+        vm.cpu.mem_write(record + 0x5F, kind + b"\0")
+    for product, indexes in ((0, [0, 2, 4, 6, 7]), (1, [2, 6, 7]), (10, [3]), (5, [])):
+        vm.write(0x595AA8, 9472 + product)
+        assert vm.run(0x4200F0) == product
+        assert vm.run(0x420100) == 37
+        record = call(vm, 0x4205B0, product)
+        for index in indexes:
+            assert record == vm.data + 256 * index, (product, index, hex(record))
+            record = call(vm, 0x4206B0, record)
+        assert record == 0
+        assert call(vm, 0x4207A0, product) == len(indexes)
+
+
 def verify_ranks(vm):
     # INetUtilEvent serves ping, ladder, game results, registration and WDT.
     assert vm.read(0x582C34, 9) == [
@@ -102,5 +128,6 @@ if __name__ == "__main__":
     probe = OriginalX86(data, {})
     verify_chat(probe)
     verify_directory(probe)
+    verify_products(probe)
     verify_ranks(probe)
-    print("5 nicknames, 4 pages, 4 wide messages, 4 directory requests and 6 ladder replies checked")
+    print("5 nicknames, 4 pages, 4 wide messages, 4 requests, 4 product lists and 6 ladder replies checked")

@@ -272,6 +272,15 @@ func TestCancelGameRegistrationKeepsConnection(t *testing.T) {
 }
 
 func TestParseDirectoryService(t *testing.T) {
+	for _, prefix := range []string{"0", "00", "1,0", "0,1", "1,0,3", "IRC", "irc"} {
+		kind, server := parseDirectoryService("test.example 4000 '" + prefix + ":Nox Lobby' 0 0 0")
+		require.Equal(t, "IRC", kind, prefix)
+		require.Equal(t, LobbyServer{Addr: "test.example:4000", Name: "Nox Lobby"}, server)
+	}
+	for _, prefix := range []string{"1", "10,20", "1,2,3", "X,0", "", "0x10"} {
+		kind, _ := parseDirectoryService("test.example 4000 '" + prefix + ":Wrong' 0 0 0")
+		require.Empty(t, kind, prefix)
+	}
 	kind, server := parseDirectoryService("xwis.net 4000 '0:XWIS' -8 36.1083 -115.0582")
 	require.Equal(t, "IRC", kind)
 	require.Equal(t, LobbyServer{Addr: "xwis.net:4000", Name: "XWIS"}, server)
@@ -297,9 +306,18 @@ func TestLobbyDirectoryKeepsFirstValidGameServices(t *testing.T) {
 	serverErr := make(chan error, 1)
 	go func() {
 		r := newReader(peer)
-		for range 5 {
-			if _, err := r.ReadLine(); err != nil {
+		for _, want := range []string{
+			"verchk 32512 65551", "verchk 9472 65540", "lobcount 9472",
+			"whereto TestNox TestNox 9472 65540 2227973051451322323085", "QUIT",
+		} {
+			line, err := r.ReadLine()
+			if err != nil {
 				serverErr <- err
+				return
+			}
+			if line != want {
+				serverErr <- fmt.Errorf("directory request %q, want %q", line, want)
+				_ = peer.Close()
 				return
 			}
 		}
@@ -309,6 +327,8 @@ func TestLobbyDirectoryKeepsFirstValidGameServices(t *testing.T) {
 			":wol 605 TestNox :127.0.0.1 5001 'LAD:Primary' 0 0 0\r\n"+
 			":wol 605 TestNox :127.0.0.1 5002 'lad:Secondary' 0 0 0\r\n"+
 			":wol 605 TestNox :127.0.0.1 5003 'IRC:Westwood West' 0 0 0\r\n"+
+			":wol 605 TestNox :127.0.0.1 5007 '1,0:Shared' 0 0 0\r\n"+
+			":wol 605 TestNox :127.0.0.1 5008 '1,10:Other' 0 0 0\r\n"+
 			":wol 605 TestNox :127.0.0.1 0 'GAM:Gameres server' 0 0 0\r\n"+
 			":wol 605 TestNox :127.0.0.1 5999 'GAM:Unknown service' 0 0 0\r\n"+
 			":wol 605 TestNox :127.0.0.1 5004 'GAM:Gameres server' 0 0 0\r\n"+
@@ -324,6 +344,7 @@ func TestLobbyDirectoryKeepsFirstValidGameServices(t *testing.T) {
 	require.Equal(t, []LobbyServer{
 		{Addr: "127.0.0.1:5000", Name: "Westwood East", LadderAddr: "127.0.0.1:5001", GameServices: services},
 		{Addr: "127.0.0.1:5003", Name: "Westwood West", LadderAddr: "127.0.0.1:5001", GameServices: services},
+		{Addr: "127.0.0.1:5007", Name: "Shared", LadderAddr: "127.0.0.1:5001", GameServices: services},
 	}, servers)
 }
 

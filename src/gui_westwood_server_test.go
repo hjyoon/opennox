@@ -12,6 +12,7 @@ import (
 	"strings"
 	"syscall"
 	"testing"
+	"time"
 
 	"github.com/opennox/xwis"
 	"github.com/stretchr/testify/require"
@@ -23,6 +24,29 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestWestwoodDirectoryRequest41D530(t *testing.T) {
+	start := time.Now()
+	ready := make(chan time.Time, 1)
+	cancel, result := requestWestwoodServerList(func(ctx context.Context) ([]xwis.LobbyServer, error) {
+		deadline, _ := ctx.Deadline()
+		ready <- deadline
+		<-ctx.Done()
+		return nil, ctx.Err()
+	})
+	defer cancel()
+	deadline := <-ready
+	require.False(t, deadline.Before(start.Add(30*time.Second)))
+	require.False(t, deadline.After(time.Now().Add(30*time.Second)))
+	cancel()
+	select {
+	case reply := <-result:
+		require.ErrorIs(t, reply.err, context.Canceled)
+		require.Empty(t, reply.servers)
+	case <-time.After(time.Second):
+		t.Fatal("directory request kept waiting after cancellation")
+	}
+}
 
 func TestWestwoodServerPickerMatchesOriginal449530(t *testing.T) {
 	if isDedicatedServer {

@@ -149,6 +149,20 @@ func listLobbyServers(ctx context.Context, conn net.Conn, name string) ([]LobbyS
 	}
 }
 
+// GAME.EXE 004200F0 selects the low nibble of the SKU for the IRC list.
+// XWIS puts the comma-separated product numbers before the lobby name.
+func supportsNoxLobby(products string) bool {
+	if products == "" || products[0] < '0' || products[0] > '9' {
+		return false
+	}
+	for number := range strings.SplitSeq(products, ",") {
+		if id, err := strconv.ParseUint(number, 10, 32); err == nil && id == NoxProductSKU&0xf {
+			return true
+		}
+	}
+	return false
+}
+
 func parseDirectoryService(line string) (string, LobbyServer) {
 	parts := strings.SplitN(line, " ", 3)
 	if len(parts) != 3 || parts[0] == "" {
@@ -166,9 +180,7 @@ func parseDirectoryService(line string) (string, LobbyServer) {
 	}
 	kind := "IRC"
 	if prefix, name, ok := strings.Cut(label, ":"); ok {
-		// XWIS sends the numeric chat service type. Other WOL directories
-		// use the IRC service label.
-		if prefix != "0" {
+		if !supportsNoxLobby(prefix) {
 			kind = strings.ToUpper(prefix)
 		}
 		if kind != "IRC" && kind != "LAD" && kind != "GAM" {

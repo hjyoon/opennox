@@ -5,6 +5,23 @@ import (
 	"testing"
 )
 
+func TestObjectTypeByIndex4E3B70(t *testing.T) {
+	// Leave a real entry under the reserved ID so this check is independent
+	// of the slice bounds check.
+	types := &serverObjTypes{byInd: make([]*ObjectType, 1<<16)}
+	types.byInd[0], types.byInd[1], types.byInd[0xffff] = new(ObjectType), new(ObjectType), new(ObjectType)
+	for _, index := range []int{0, 1, 2, 0xfffe} {
+		if got := types.ByInd(index); got != types.byInd[index] {
+			t.Fatalf("index %d = %p, want %p", index, got, types.byInd[index])
+		}
+	}
+	for _, index := range []int{-1, 0xffff, len(types.byInd)} {
+		if got := types.ByInd(index); got != nil {
+			t.Fatalf("index %d returned %p", index, got)
+		}
+	}
+}
+
 func TestObjectTypeByIDUsesNativeDuplicateOrder(t *testing.T) {
 	var definitions serverObjTypes
 	definitions.init(slog.Default())

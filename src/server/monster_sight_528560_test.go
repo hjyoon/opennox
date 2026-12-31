@@ -114,6 +114,32 @@ func TestMonsterSightNativeList528560(t *testing.T) {
 	}
 }
 
+func TestMonsterSightTargetMembership528950(t *testing.T) {
+	ud := &MonsterUpdateData{}
+	var candidates [17]Object
+	for i := range ud.SightTargets {
+		ud.SightTargets[i] = &candidates[i]
+	}
+	for count := 0; count <= len(ud.SightTargets); count++ {
+		ud.SightTargetCount = uint8(count)
+		for i := range candidates {
+			want := -1
+			if i < count {
+				want = i
+			}
+			if got := ud.SightTargetIndex_528950(&candidates[i]); got != want ||
+				ud.HasSightTarget_528950(&candidates[i]) != (want >= 0) {
+				t.Fatalf("count %d, candidate %d: index %d, want %d", count, i, got, want)
+			}
+		}
+	}
+	ud.SightTargetCount, ud.SightTargets[0] = 17, nil
+	if (*MonsterUpdateData)(nil).HasSightTarget_528950(&candidates[0]) || ud.HasSightTarget_528950(nil) ||
+		ud.HasSightTarget_528950(&candidates[16]) || ud.SightTargetIndex_528950(&candidates[15]) != 15 {
+		t.Fatal("missing data or excess count changed membership in the bounded list")
+	}
+}
+
 func TestMonsterSightNativeListBounds528560(t *testing.T) {
 	const originalSightTargetCapacity = 16 // GAME.EXE 005287C4 uses this capacity.
 	ud := &MonsterUpdateData{SightTargetCount: 255}

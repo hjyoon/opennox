@@ -33,6 +33,26 @@ func (s *sightTestScript5281F0) ScriptCallback(block *server.ScriptCallback, cal
 	return nil
 }
 
+func TestMonsterSightCandidateInput5286D0(t *testing.T) {
+	previous := GetServer
+	t.Cleanup(func() { GetServer = previous })
+	GetServer = func() Server {
+		t.Fatal("discarded candidate reached the server")
+		return nil
+	}
+	monster := &server.Object{ObjClass: object.ClassMonster}
+	player := &server.Object{ObjClass: object.ClassPlayer}
+	considerMonsterSightCandidate_5286D0(nil, monster)
+	considerMonsterSightCandidate_5286D0(player, nil)
+	considerMonsterSightCandidate_5286D0(monster, player)
+	considerMonsterSightCandidate_5286D0(monster, monster)
+	considerMonsterSightCandidate_5286D0(&server.Object{ObjClass: object.ClassObstacle}, monster)
+	for _, flag := range []object.Flags{object.FlagDead, object.FlagDestroyed} {
+		player.ObjFlags = flag
+		considerMonsterSightCandidate_5286D0(player, monster)
+	}
+}
+
 func TestMonsterSightReadsClockAfterLossAndAcquisition_5281F0(t *testing.T) {
 	world := new(server.Server)
 	world.Map.Init()

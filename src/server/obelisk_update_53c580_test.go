@@ -260,6 +260,29 @@ func TestObeliskUpdate53C580PassiveRegenerationAndNearbySuppression(t *testing.T
 	}
 }
 
+func TestObeliskRechargeItem53C520(t *testing.T) {
+	for _, item := range []*Object{nil, {ObjClass: object.ClassWand}} {
+		if obeliskRechargeItem53C520(item, 1) || obeliskRechargeRate53C940(item, obeliskUpdateNativeDeps53C580{}) != 0 {
+			t.Fatal("missing item or charge data produced a recharge")
+		}
+	}
+	wand := &WandUseData{MaxCharge: 10, Charge: 8, Progress: 80}
+	item := &Object{ObjClass: object.ClassWand, UseData: UseDataPtr{Ptr: unsafe.Pointer(wand)}}
+	for _, step := range []struct {
+		amount   int32
+		progress uint32
+		charge   uint8
+		changed  bool
+	}{
+		{9, 89, 8, false}, {1, 90, 9, true}, {11, 100, 10, true}, {1, 100, 10, false},
+	} {
+		if changed := obeliskRechargeItem53C520(item, step.amount); changed != step.changed ||
+			wand.Progress != step.progress || wand.Charge != step.charge {
+			t.Fatalf("step %+v: got progress %d, charge %d, changed %t", step, wand.Progress, wand.Charge, changed)
+		}
+	}
+}
+
 func TestObeliskRechargeRate53C940(t *testing.T) {
 	replenishment := byte(1)
 	other := byte(2)

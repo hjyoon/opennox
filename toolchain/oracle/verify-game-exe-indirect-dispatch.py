@@ -397,10 +397,94 @@ def verify_window_procedures(probe):
 
 
 
+def verify_options_audio(probe):
+    menu, ingame = 0x4AABE0, 0x4ADF30
+    window_slots = ((0x7141B4, 0x7141B8, 0x7141BC), (0x714218, 0x714220, 0x71421C))
+    timer_slots = (0x5A601C, 0x5A4FE4, 0x59DBEC)
+    enable_slots = (0x5A6014, 0x5A4FE0, 0x59DBE4)
+    slider, box, thumb, other, parent = (probe.data + i*0x300 for i in range(5))
+    timers = [probe.data + 0x2000 + i*0x80 for i in range(3)]
+    mock_checkbox = probe.data + 0x1300
+    events = []
+
+    def sound():
+        events.append(f"sound:{probe.arg(0)}:{probe.arg(1)}")
+        probe.ret()
+
+    def preview():
+        events.append("preview")
+        probe.ret()
+
+    def observe_checkbox():
+        assert tuple(probe.arg(i) for i in range(4)) == (box, 21, 28, 2)
+
+    def checkbox():
+        observe_checkbox()
+        events.append(f"check:{probe.read(box)[0]}:21:28:2")
+        probe.ret()
+
+    def observe_parent():
+        if (probe.arg(0), probe.arg(1), probe.arg(2)) == (parent, 0x4007, box):
+            events.append(f"activate:{probe.read(box)[0]}:{probe.arg(1)}:{probe.arg(3)}")
+
+    probe.callbacks.update({
+        0x452D80: sound,
+        0x4AA650: preview,
+        mock_checkbox: checkbox,
+        0x4A8C00: observe_checkbox,
+        0x46B490: observe_parent,
+    })
+
+    def run_case(screen, channel, event, enabled, value, capture, has_proc, driver, stock_checkbox=False):
+        events.clear()
+        entry = (menu, ingame)[screen]
+        for slot in window_slots[screen]:
+            probe.write(slot, box)
+        probe.write(box, 361 + channel, 0x80)
+        probe.write(box + 0x24, 4 if enabled == 1 else 0)
+        probe.write(box + 0x34, parent)
+        probe.write(parent + 0x178, entry)
+        if stock_checkbox:
+            probe.run(0x4A8E60, box)
+            assert probe.read(box + 0x174) == [0x4A8C00]
+        else:
+            probe.write(box + 0x174, mock_checkbox if has_proc else 0)
+        probe.write(slider, (361 if event == 0x4007 else 351) + channel)
+        probe.write(0x6D8568, thumb if capture else 0)
+        probe.write(thumb + 0x18C, slider if capture == 1 else other)
+        for index, record in enumerate(timers):
+            probe.write(timer_slots[index], record)
+            probe.write(record, 0xAA, 0x2F011234, 0x27560000)
+            probe.write(enable_slots[index], enabled if index == channel else 2)
+        probe.write(0x69BA8C, int(driver))
+        probe.write(0x69F408, int(driver))
+        result = probe.run(entry, parent, event, slider, value)
+        flags, _, target = probe.read(timers[channel], 3)
+        return dict(screen=screen, channel=channel, event=event, enabled=enabled, driver=driver,
+                    has_proc=has_proc, value=value, capture=capture, result=result, flags=flags, target=target,
+                    next=probe.read(enable_slots[channel])[0], events=events[:], stock_checkbox=stock_checkbox,
+                    selected=bool(probe.read(box + 0x24)[0] & 4))
+
+    fixture = []
+    for screen, channel, event, enabled in product(range(2), range(3), (0x4005, 0x4007, 0x4009, 0x400C), range(3)):
+        values = ((0, 0, False),)
+        if event in (0x4009, 0x400C):
+            values = product((0, 1234, 0x80000000, 0x100000000), range(3), (False, True))
+        for value, capture, has_proc in values:
+            fixture.append(run_case(screen, channel, event, enabled, value, capture, has_proc, channel != 0 and enabled == 2))
+    for screen, channel, event, enabled, value, capture, driver in product(
+        range(2), range(3), (0x4009, 0x400C), range(3), (0, 1234), (0, 1), (False, True)
+    ):
+        fixture.append(run_case(screen, channel, event, enabled, value, capture, True, driver, stock_checkbox=True))
+    return fixture
+
+
+
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--exe", type=Path, required=True, help="private original GAME.EXE")
     args.add_argument("--manifest", type=Path, default=Path(__file__).with_name("game-exe-functions.json"))
+    args.add_argument("--options-audio-json", type=Path, help="write the original audio cases for the Go regression")
     options = args.parse_args()
     if not __debug__:
         args.error("the dispatch checks require Python assertions")
@@ -428,6 +512,19 @@ def main():
     verify_window_procedures(probe)
     assert probe.visits == expected_calls, probe.visits
     print(f"Executed {sum(probe.visits.values())} transfers at {len(expected_calls)} original indirect call sites.")
+
+    sites = {
+        0x4AAE19, 0x4AAE4C, 0x4AAE98, 0x4AAEC3, 0x4AAF24, 0x4AAFB1, 0x4AB01B, 0x4AB046,
+        0x4AE0D6, 0x4AE109, 0x4AE154, 0x4AE17F, 0x4AE1E0, 0x4AE26C, 0x4AE2D6, 0x4AE301,
+    }
+    probe = OriginalX86(image, sites)
+    cases = verify_options_audio(probe)
+    assert len(cases) == 1188 and set(probe.visits) == sites, probe.visits
+    print(f"Options audio: {len(cases)} cases and {sum(probe.visits.values())} transfers at {len(sites)} indirect call sites.")
+    if options.options_audio_json is not None:
+        with options.options_audio_json.open("x") as out:
+            json.dump(cases, out)
+            out.write("\n")
 
 
 if __name__ == "__main__":

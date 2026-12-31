@@ -8130,3 +8130,16 @@ Pure Go 전체 short 시험과 변경 구간의 C 호환 회귀 시험을 통과
 게임 루프의 `0043E30C`·`0043E363`·`0043E37B`에서 기본 콜백, 키 입력, 실패 시 중단과 틱 콜백이 이번 프레임의 그리기 처리기를 교체하는 경우를 포함해 여덟 프레임을 실행했다. 공용 창의 `0046B4A9`·`0046B4D9`에서는 창 없음, 기본 처리, 메시지 인자와 부호 있는 반환값, 교체된 콜백을 포함해 여덟 경우를 실행했다. 다섯 주소에서 원본 간접 호출 26회를 관찰했다.
 
 Go의 헤드리스 프레임 회귀와 창 콜백 회귀에서 입력 순서, 중단, 인자 전달과 콜백 교체를 확인했다. 이전에 적용된 창 폐기 보호는 Q550에 기록했다. [프레임 회귀](../../src/input_gui_click_test.go) · [창 콜백 회귀](../../src/client/gui/window_callbacks_test.go) · [원본 호출 조건](../../docs/original-differences.md#L1931)
+
+## Options 오디오의 간접 입력 호출 재검증
+
+메인 메뉴와 인게임의 오디오 이벤트 1,188건을 원본에서 다시 실행했다. 창의 입력 처리기에 Enter 이벤트를 전달하는 16곳에서 간접 호출 184회를 관찰했다. 288건은 원본 체크박스 처리기를 실행했고, 나머지 900건은 체크박스 인자와 주변 요청을 기록했다.
+
+새로 생성한 결과를 Go 시험에 적용해 메인 메뉴와 인게임의 반환값, 채널 활성 상태, 음량 타이머, 체크박스 선택, 상위 창 알림과 효과음 요청을 비교했다. 체크박스가 빠진 창의 기존 보호는 Q449에 기록했다. [원본 실행 시험](verify-game-exe-indirect-dispatch.py) · [Go 오디오 이벤트 회귀](../../src/legacy/options_audio_controls_test.go)
+
+```sh
+python3 -B toolchain/oracle/verify-game-exe-indirect-dispatch.py --exe ../Nox/GAME.EXE \
+  --options-audio-json /tmp/opennox-options-audio.json
+NOX_ORIGINAL_OPTIONS_AUDIO_EVENTS=/tmp/opennox-options-audio.json CGO_ENABLED=0 \
+  ./scripts/go.sh -C src test -count=1 -run TestOptionsAudioEventsFollowOriginalCallbacks ./legacy
+```

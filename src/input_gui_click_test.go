@@ -41,11 +41,13 @@ func TestClientFrameDispatchesInputAfterSuccessfulTick_43E32A(t *testing.T) {
 	for _, tc := range []struct {
 		name           string
 		tickOK, drawOK bool
+		replaceDraw    bool
 		order          []string
 	}{
 		{name: "tick stops", order: []string{"platform", "tick"}},
 		{name: "draw stops", tickOK: true, order: []string{"platform", "tick", "mouse", "key", "draw"}},
 		{name: "service stops", tickOK: true, drawOK: true, order: []string{"platform", "tick", "mouse", "key", "draw", "service"}},
+		{name: "tick replaces the draw callback", tickOK: true, replaceDraw: true, order: []string{"platform", "tick", "mouse", "key", "replacement", "service"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var gameFlags noxflags.GameFlagState
@@ -100,6 +102,12 @@ func TestClientFrameDispatchesInputAfterSuccessfulTick_43E32A(t *testing.T) {
 				order = append(order, "tick")
 				if seq := inp.CurrentSeq(); seq != 0 {
 					t.Errorf("input advanced to tick %d before the server callback", seq)
+				}
+				if tc.replaceDraw {
+					c.SetClientIdleDrawCallback_43DE20(func() bool {
+						order = append(order, "replacement")
+						return true
+					})
 				}
 				return tc.tickOK
 			})

@@ -291,6 +291,112 @@ def verify_x87(probe):
 
 
 
+def verify_game_loop(probe):
+    setters = (0x43DDF0, 0x43DE20, 0x43DE40)
+    slots = (0x69BA98, 0x69BAA0, 0x69BA9C)
+    targets = tuple(probe.data + 4 * i for i in range(4))
+    key_buffer = probe.data + 0x1000
+    trace = []
+    result = [1, 1, 1, 1]
+    replacement = None
+    def tick():
+        trace.append('tick')
+        if replacement is not None:
+            probe.write(slots[1], replacement)
+        probe.ret(result[0])
+    def draw():
+        trace.append('draw')
+        probe.ret(result[1])
+    def service():
+        trace.append('service')
+        probe.ret(result[2])
+    def new_draw():
+        trace.append('replacement')
+        probe.ret(result[3])
+    for address, cb in zip(targets, (tick, draw, service, new_draw)):
+        probe.callbacks[address] = cb
+    for addr in (0x435780, 0x435740, 0x430880, 0x4308A0, 0x46B740):
+        probe.callbacks[addr] = probe.ret
+    probe.callbacks[0x430940] = lambda: probe.ret(key_buffer)
+
+    def key():
+        trace.append(f'key:{probe.arg(0) - key_buffer}')
+        probe.ret()
+
+    def continued():
+        trace.append('continue')
+        probe.ret(1)
+
+    def stopped():
+        trace.append('stop')
+        probe.ret(0)
+
+    probe.callbacks[0x46B6B0] = key
+    probe.callbacks[0x43E389] = continued
+    probe.callbacks[0x43E898] = stopped
+
+    cases = (
+        ('defaults', [None, None, None], (1, 1, 1, 1), False, False, ['continue']),
+        ('default draw after custom tick', [0, None, 2], (1, 1, 1, 1), True, False, ['tick', 'key:0', 'key:8', 'service', 'continue']),
+        ('tick stops before keys', [0, 1, 2], (0, 1, 1, 1), True, False, ['tick', 'stop']),
+        ('draw stops before service', [0, 1, 2], (1, 0, 1, 1), True, False, ['tick', 'key:0', 'key:8', 'draw', 'stop']),
+        ('service stops', [0, 1, 2], (1, 1, 0, 1), False, False, ['tick', 'draw', 'service', 'stop']),
+        ('all active', [0, 1, 2], (1, 1, 1, 1), True, False, ['tick', 'key:0', 'key:8', 'draw', 'service', 'continue']),
+        ('tick replaces draw', [0, 1, 2], (1, 0, 1, 1), False, True, ['tick', 'replacement', 'service', 'continue']),
+        ('replacement stops', [0, 1, 2], (1, 1, 1, 0), False, True, ['tick', 'replacement', 'stop']),
+    )
+    for name, choice, returns, with_keys, replace, expected in cases:
+        trace.clear()
+        result[:] = returns
+        replacement = targets[3] if replace else None
+        probe.write(key_buffer, 1 if with_keys else 0, 0, 2, 0, 0, 0)
+        for setter, slot, handler in zip(setters, slots, choice):
+            address = 0 if handler is None else targets[handler]
+            assert probe.run(setter, address) == 1
+            assert probe.read(slot) == [address or 0x43DE10]
+        assert probe.run(0x43E30C) == int(expected[-1] == 'continue'), name
+        assert trace == expected, (name, trace, expected)
+    print('0043E30C, 0043E363 and 0043E37B: 8 frame cases check success, early return and replacement')
+
+
+def verify_window_procedures(probe):
+    window = probe.data + 0x2000
+    primary, replacement = probe.data, probe.data + 4
+    trace = []
+    expected_args = None
+    offset = 0
+
+    def first():
+        assert tuple(probe.arg(i) for i in range(4)) == expected_args
+        trace.append('first')
+        probe.write(window + offset, replacement)
+        probe.ret(0xfffffff9)
+
+    def second():
+        assert tuple(probe.arg(i) for i in range(4)) == expected_args
+        trace.append('replacement')
+        probe.ret(81)
+
+    probe.callbacks[primary] = first
+    probe.callbacks[replacement] = second
+    for wrapper, setter, offset, default, event in (
+        (0x46B490, 0x46B2C0, 0x178, 0x46B2F0, (0x4004, 800, 600)),
+        (0x46B4C0, 0x46B300, 0x174, 0x46B330, (21, 0x1c, 2)),
+    ):
+        trace.clear()
+        expected_args = (window, *event)
+        assert probe.run(wrapper, 0, *event) == 0
+        assert probe.run(setter, window, 0) == 0
+        assert probe.read(window + offset) == [default]
+        assert probe.run(wrapper, *expected_args) == 0
+        assert probe.run(setter, window, primary) == 0
+        assert probe.run(wrapper, *expected_args) == 0xfffffff9
+        assert probe.run(wrapper, *expected_args) == 81
+        assert trace == ['first', 'replacement']
+    print('0046B4A9 and 0046B4D9: 8 dispatch cases check null window, default, argument words and replacement')
+
+
+
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--exe", type=Path, required=True, help="private original GAME.EXE")
@@ -315,6 +421,13 @@ def main():
     verify_x87(probe)
     assert probe.visits == expected, probe.visits
     print(f"Executed {sum(probe.visits.values())} transfers at {len(expected)} original indirect jump sites.")
+
+    expected_calls = {0x43E30C: 8, 0x43E363: 7, 0x43E37B: 5, 0x46B4A9: 3, 0x46B4D9: 3}
+    probe = OriginalX86(image, expected_calls)
+    verify_game_loop(probe)
+    verify_window_procedures(probe)
+    assert probe.visits == expected_calls, probe.visits
+    print(f"Executed {sum(probe.visits.values())} transfers at {len(expected_calls)} original indirect call sites.")
 
 
 if __name__ == "__main__":

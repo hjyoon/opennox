@@ -58,39 +58,7 @@ func TestMapgenTileScratchNativeCEntries(t *testing.T) {
 }
 
 func TestMapgenTileRestoreAgainstGameEXENativeC(t *testing.T) {
-	// 004D3C50 stores all 18 words in ascending address order.
-	fixture := readMapgenTileStateOriginalFixture(t)
-	preserveMapgenWorkspaceSettings(t)
-	raw := memmap.Slice(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60-4)[:80]
-	old := bytes.Clone(raw)
-	t.Cleanup(func() { copy(raw, old) })
-	for _, sample := range fixture.Direct {
-		t.Run(sample.Name, func(t *testing.T) {
-			setMapgenTileWordsForTest(sample.Before)
-			binary.LittleEndian.PutUint32(raw[:4], sample.LowerGuard)
-			binary.LittleEndian.PutUint32(raw[76:], sample.UpperGuard)
-			floorEditorState.edgeSelectionActive_8341F0 = 2
-			source := (*[72]byte)(raw[4+sample.SourceOffset:])
-			if sample.External {
-				image := encodeMapgenTileWordsForTest(sample.After)
-				source = &image
-			}
-			cfixture.WriteMapgenTileStateC(source)
-			if got := liveMapgenTileWordsForTest(); got != sample.After {
-				t.Errorf("live restored words = %x, want %x", got, sample.After)
-			}
-			packed := cfixture.MapgenTileStateC()
-			if want := encodeMapgenTileWordsForTest(sample.After); packed != mapgenTileInitState() || *packed != want {
-				t.Errorf("C snapshot address or bytes differ: got %x, want %x", packed, want)
-			}
-			if lower, upper := binary.LittleEndian.Uint32(raw[:4]), binary.LittleEndian.Uint32(raw[76:]); lower != sample.LowerGuard || upper != sample.UpperGuard {
-				t.Errorf("adjacent words = %08x/%08x, want %08x/%08x", lower, upper, sample.LowerGuard, sample.UpperGuard)
-			}
-			if got := floorEditorState.edgeSelectionActive_8341F0; got != 2 {
-				t.Errorf("edge selection active after direct restore = %d, want 2", got)
-			}
-		})
-	}
+	checkMapgenTileRestoreAgainstGameEXE(t, cfixture.WriteMapgenTileStateC, cfixture.MapgenTileStateC)
 }
 
 func TestRandomMapNameNativeCEntries(t *testing.T) {

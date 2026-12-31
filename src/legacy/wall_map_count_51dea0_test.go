@@ -1,10 +1,34 @@
 package legacy
 
 import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
 	"testing"
 
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestSavedMapOriginAcrossByteGrid51DEA0(t *testing.T) {
+	// GAME.EXE 0051DEA0, X and Y at wall +5/+6. Hash the two resulting
+	// DWORDs at 00833968 in input order, including unchanged negative minima.
+	const want = "ab1788145e335c1ea1b373984d29fb99d1b71b0c6181c663f58a24f9cf17d137"
+	h := sha256.New()
+	for _, initial := range []uint32{0, 1, 127, 128, 254, 255, 256, 0x7fffffff, 0x80000000, 0xffffffff} {
+		for x := range 256 {
+			origin := mapWallGridOriginPE32{Column: initial, Row: initial}
+			wall := server.Wall{GridX: byte(x), GridY: byte(255 - x)}
+			includeWallInSavedMapOrigin_51DEA0(&wall, &origin)
+			var buf [8]byte
+			binary.LittleEndian.PutUint32(buf[:], origin.Column)
+			binary.LittleEndian.PutUint32(buf[4:], origin.Row)
+			h.Write(buf[:])
+		}
+	}
+	if got := fmt.Sprintf("%x", h.Sum(nil)); got != want {
+		t.Fatalf("saved wall origins = %s, want GAME.EXE %s", got, want)
+	}
+}
 
 func TestMapCountWalls51DEA0(t *testing.T) {
 	// GAME.EXE 0051DEA0 reads unsigned wall coordinates and signed minima.

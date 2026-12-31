@@ -84,6 +84,16 @@ def check(vm):
                 events.clear()
     print("team: 48 command dispatches")
 
+    overlay = 0x69A914
+    vm.callbacks[0x452D80] = lambda: event("sound", vm.arg(0), vm.arg(1), vm.read(overlay)[0])
+    for before in (0, 1, 0xFFFFFFFF):
+        vm.write(overlay, before)
+        assert vm.run(0x4414E0, 2, 2, args) == 1
+        assert events == [("sound", 921, 100, before)]
+        assert vm.read(overlay) == [(1 - before) & 0xFFFFFFFF]
+        events.clear()
+    print("show info: command sound precedes all three overlay toggles")
+
 
 if __name__ == "__main__":
     image = Path(sys.argv[1]).read_bytes()

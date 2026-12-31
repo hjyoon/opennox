@@ -247,7 +247,7 @@ func (c *Client) prepareFrameLimit() {
 			c.srv.ResetFrameClock_416D40()
 		}
 	}
-	if !useFrameLimit || !c.joinedClientPacingActive() {
+	if !useFrameLimit || env.IsE2EVirtualTime() || !c.joinedClientPacingActive() {
 		c.joinedFrameDeadline = 0
 		c.joinedDrawStarted = 0
 		c.joinedDrawDeadline = time.Time{}
@@ -364,7 +364,9 @@ func (c *Client) waitForJoinedDraw() {
 }
 
 func (c *Client) mainloopFrameLimit() {
-	if !useFrameLimit {
+	// A command may enable the setting during playback. The virtual clock
+	// still advances at input steps, so there is no real frame deadline.
+	if !useFrameLimit || env.IsE2EVirtualTime() {
 		return
 	}
 	if c.usesJoinedFramePacing() {

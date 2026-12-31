@@ -201,7 +201,12 @@ func (sc *e2eScenario) CheckConsoleCommands(name string) {
 		sc.consoleCommand("LIST "+group.name, "", func() bool { return e2eConsoleListsClass(group.class) })
 	}
 	sc.consoleCommand("CHEAT GOLD 25", "", func() bool {
-		return noxServer.Players.Host().GoldVal == gold+25 && legacy.Nox_client_gold_4674A0() == gold+25
+		// GAME.EXE 00442081 skips gold cheats in online games.
+		want := gold
+		if !noxflags.HasGame(noxflags.GameOnline) {
+			want += 25
+		}
+		return noxServer.Players.Host().GoldVal == want && legacy.Nox_client_gold_4674A0() == want
 	})
 	sc.consoleCommand("CHEAT HEALTH 777", "", func() bool { return noxServer.Players.HostUnit().HealthData.Max == 777 })
 	sc.consoleCommand("CHEAT MANA 333", "", func() bool { _, max := noxServer.Players.HostUnit().Mana(); return max == 333 })

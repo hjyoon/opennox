@@ -183,18 +183,6 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinGetScore:             readScriptPlayerScore_516EA0,
 }
 
-// builtinOffsetTableScanWord_508C92 returns the original ECX word for
-// builtins outside the map offset table. Unqualified calls enter with zero
-// at 00508C16. Qualified calls enter with the end of the five-entry table
-// at 005C3408. GAME.EXE PE32 file offset 0x108C92.
-func (s *noxScript) builtinOffsetTableScanWord_508C92() uint32 {
-	const classicBuiltinMapOffsetTableEnd_5C3408 = 0x005C3408
-	if s.NameSuff() != "" {
-		return classicBuiltinMapOffsetTableEnd_5C3408
-	}
-	return 0
-}
-
 // GAME.EXE PE32 file offset 0x112320. The seconds word is multiplied by
 // the tick rate at 0085B3FC with a 32-bit result.
 func nsSecondTimer_512320(vm noxscript.VM) int {

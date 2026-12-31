@@ -9,14 +9,39 @@ func (s *NoxScriptVM) callQualifiedBuiltin_508B70(function *ScriptFunc, builtinI
 			return nil
 		}
 	}
-	s.vm.nameSuffix = function.NamePref
 	// The original takes the unqualified route at 00508C16 when +0x24 is empty.
-	if function.NamePref != "" && classicBuiltinUsesMapOffset_508C70(builtinIndex) {
-		s.vm.dpos = function.PosOff
+	if function.NamePref != "" {
+		if classicBuiltinUsesNameSuffix_508C30(builtinIndex) {
+			s.vm.nameSuffix = function.NamePref
+		}
+		if classicBuiltinUsesMapOffset_508C70(builtinIndex) {
+			s.vm.dpos = function.PosOff
+			s.vm.builtinDispatchWord = uint32(function.PosOff.X)
+		} else {
+			s.vm.builtinDispatchWord = 0x005C3408 // End of the five-entry offset table.
+		}
 	}
 	err := s.CallBuiltinNative(builtinIndex)
 	s.ResetBuiltin()
 	return err
+}
+
+// classicBuiltinUsesNameSuffix_508C30 matches the six builtin targets
+// shared by the name table at 005C33DC and the dispatch table at 005C308C.
+func classicBuiltinUsesNameSuffix_508C30(builtin asm.Builtin) bool {
+	switch builtin {
+	case asm.BuiltinWall, asm.BuiltinObject, asm.BuiltinWaypoint,
+		asm.BuiltinObjectGroup, asm.BuiltinWaypointGroup, asm.BuiltinWallGroup:
+		return true
+	default:
+		return false
+	}
+}
+
+// BuiltinOffsetTableScanWord_508C92 returns ECX at builtin entry. Music
+// commands and missing-object predicates consume it even without a name suffix.
+func (s *NoxScriptVM) BuiltinOffsetTableScanWord_508C92() uint32 {
+	return s.vm.builtinDispatchWord
 }
 
 // classicBuiltinUsesMapOffset_508C70 checks the five entries selected by the

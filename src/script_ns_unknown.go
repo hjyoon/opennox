@@ -34,7 +34,7 @@ func readScriptMigrateSubclassFlag_516790(vm noxscript.VM) int {
 	if unit := script.PopObject(); unit != nil {
 		script.PushBool(server.ScriptObjectHasSubclassBit8_516790(unit))
 	} else {
-		script.PushU32(script.builtinOffsetTableScanWord_508C92())
+		script.PushU32(script.BuiltinOffsetTableScanWord_508C92())
 	}
 	return 0
 }
@@ -46,7 +46,7 @@ func readScriptMonitorSubclassFlag_516850(vm noxscript.VM) int {
 	if unit := script.PopObject(); unit != nil {
 		script.PushBool(server.ScriptObjectHasSubclassBit7_516850(unit))
 	} else {
-		script.PushU32(script.builtinOffsetTableScanWord_508C92())
+		script.PushU32(script.BuiltinOffsetTableScanWord_508C92())
 	}
 	return 0
 }

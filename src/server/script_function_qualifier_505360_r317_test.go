@@ -105,7 +105,7 @@ func TestScriptQualifier505360BuiltinContextR317(t *testing.T) {
 			sentinel := errors.New("controlled builtin error")
 			vm.CallBuiltinNative = func(fi asm.Builtin) error {
 				called = true
-				if fi != asm.BuiltinMoveObject || vm.NameSuff() != "%tag" || vm.DPos() != image.Pt(13, -29) {
+				if fi != asm.BuiltinMoveObject || vm.NameSuff() != "" || vm.DPos() != image.Pt(13, -29) || vm.BuiltinOffsetTableScanWord_508C92() != 13 {
 					t.Fatalf("builtin saw wrong qualifier context: %v/%q/%v", fi, vm.NameSuff(), vm.DPos())
 				}
 				if fail {
@@ -117,7 +117,7 @@ func TestScriptQualifier505360BuiltinContextR317(t *testing.T) {
 			if !called || (fail && err != sentinel) || (!fail && err != nil) {
 				t.Fatal("builtin dispatch outcome changed")
 			}
-			if vm.NameSuff() != "" || vm.DPos() != (image.Point{}) {
+			if vm.NameSuff() != "" || vm.DPos() != (image.Point{}) || vm.BuiltinOffsetTableScanWord_508C92() != 0 {
 				t.Fatal("builtin left temporary qualifier context")
 			}
 			if fn.Name() != "Probe%tag%13%-29" || fn.PosOff != image.Pt(13, -29) {
@@ -162,6 +162,7 @@ func TestClassicBuiltinDispatchAgainstGAMEEXE_508B70(t *testing.T) {
 		Index                       asm.Builtin
 		Suffix, OriginalSuffix      string
 		InputOffset, OriginalOffset [2]int
+		OriginalDispatchWord        uint32
 	}
 	if err := json.Unmarshal(raw, &cases); err != nil || len(cases) != 2*(int(asm.BuiltinGetScore)+1) {
 		t.Fatalf("want both original routes for every builtin, got %d cases: %v", len(cases), err)
@@ -184,25 +185,17 @@ func TestClassicBuiltinDispatchAgainstGAMEEXE_508B70(t *testing.T) {
 		calls := 0
 		vm.CallBuiltinNative = func(index asm.Builtin) error {
 			calls++
-			if index != tc.Index || vm.NameSuff() != tc.Suffix || vm.DPos() != image.Pt(tc.OriginalOffset[0], tc.OriginalOffset[1]) {
-				t.Fatalf("builtin %d: Go selected %d with suffix %q and offset %v", tc.Index, index, vm.NameSuff(), vm.DPos())
+			if index != tc.Index || vm.NameSuff() != tc.OriginalSuffix || vm.DPos() != image.Pt(tc.OriginalOffset[0], tc.OriginalOffset[1]) {
+				t.Errorf("builtin %d: Go selected %d with suffix %q and offset %v, want suffix %q and offset %v", tc.Index, index, vm.NameSuff(), vm.DPos(), tc.OriginalSuffix, tc.OriginalOffset)
 			}
-			// Q315 records that the Go VM stores the suffix for every builtin.
-			// The original dispatch attaches it only to the six lookup operations.
-			suffixAtLookup := ""
-			switch index {
-			case asm.BuiltinWall, asm.BuiltinObject, asm.BuiltinWaypoint,
-				asm.BuiltinObjectGroup, asm.BuiltinWaypointGroup, asm.BuiltinWallGroup:
-				suffixAtLookup = vm.NameSuff()
-			}
-			if suffixAtLookup != tc.OriginalSuffix {
-				t.Fatalf("builtin %d: lookup suffix %q, want %q", index, suffixAtLookup, tc.OriginalSuffix)
+			if got := vm.BuiltinOffsetTableScanWord_508C92(); got != tc.OriginalDispatchWord {
+				t.Errorf("builtin %d: entry ECX %#x, want %#x", tc.Index, got, tc.OriginalDispatchWord)
 			}
 			return nil
 		}
-		if err := vm.callQualifiedBuiltin_508B70(fn, tc.Index); err != nil || calls != 1 || vm.NameSuff() != "" || vm.DPos() != (image.Point{}) {
+		if err := vm.callQualifiedBuiltin_508B70(fn, tc.Index); err != nil || calls != 1 || vm.NameSuff() != "" || vm.DPos() != (image.Point{}) || vm.BuiltinOffsetTableScanWord_508C92() != 0 {
 			t.Fatalf("builtin %d: %d calls, err %v, retained suffix %q and offset %v", tc.Index, calls, err, vm.NameSuff(), vm.DPos())
 		}
 	}
-	t.Logf("matched dispatch indices and map offsets for %d original builtin calls", len(cases))
+	t.Logf("compared indices, name suffixes, map offsets and ECX for %d original builtin calls", len(cases))
 }

@@ -70,6 +70,7 @@ type NoxScriptVM struct {
 		operandWords_979740      []uint32            // Length is the GAME.EXE operand count at 0075AE40.
 		dpos                     image.Point         // GAME.EXE 009795D8 (X) and 009795DC (Y).
 		nameSuffix               string              // GAME.EXE 009795E0. Appended to builtin names at 005134C9.
+		builtinDispatchWord      uint32              // ECX at the call through 005C308C.
 		caller                   *Object             // GAME.EXE 00979720. Read at 00511B6D for handle -1.
 		trigger                  *Object             // GAME.EXE 00979724. Read at 00511B8E for handle -2.
 		callbacks                []noxScriptCallback // GAME.EXE queue at 0075AC00 with count at 0075AD80.
@@ -148,6 +149,7 @@ func (s *NoxScriptVM) FuncByName(functionName string) (*ScriptFunc, int) {
 func (s *NoxScriptVM) ResetBuiltin() {
 	s.vm.dpos = image.Point{}
 	s.vm.nameSuffix = ""
+	s.vm.builtinDispatchWord = 0
 }
 
 func (s *NoxScriptVM) NameSuff() string {

@@ -82,7 +82,7 @@ def verify_classic_builtins(probe):
         name = bytes(probe.cpu.mem_read(name_context, len(label) + 1)).split(b"\0", 1)[0]
         offset = tuple(value if value < 0x80000000 else value - 0x100000000
                        for value in probe.read(map_context, 2))
-        seen.append((target, name, offset))
+        seen.append((target, name, offset, probe.cpu.reg_read(UC_X86_REG_ECX)))
         probe.ret(0x155E0000 + index)
 
     for index, target in enumerate(slots):
@@ -94,8 +94,10 @@ def verify_classic_builtins(probe):
         assert probe.run(0x508B70, 0, index) == 0x155E0000 + index
         name = label if qualified and target in name_targets else b""
         offset = coordinates if qualified and target in map_targets else (0, 0)
-        assert seen == [(target, name, offset)], (index, qualified, seen)
+        word = coordinates[0] if target in map_targets else 0x5C3408
+        assert seen == [(target, name, offset, word if qualified else 0)], (index, qualified, seen)
         assert probe.cpu.mem_read(name_context, 1) == b"\0" and probe.read(map_context, 2) == [0, 0]
         cases.append(dict(Index=index, Suffix=label.decode() if qualified else "", InputOffset=coordinates,
-                          OriginalSuffix=seen[0][1].decode(), OriginalOffset=seen[0][2]))
+                          OriginalSuffix=seen[0][1].decode(), OriginalOffset=seen[0][2],
+                          OriginalDispatchWord=seen[0][3]))
     return cases

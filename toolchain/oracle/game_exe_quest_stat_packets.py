@@ -1,4 +1,4 @@
-"""Exercise the seven legacy Quest reports through queue and receive dispatch."""
+"""Exercise seven legacy Quest reports and the standalone player details sender."""
 
 import hashlib
 import sys
@@ -17,9 +17,10 @@ def check(vm):
     vm.write(player + 0x122C, 0xFFFF1234, 0x10002, 0x8000FFFF, 0x13572468,
              0x1234ABCD, 0xFFF08000, 0x1111, 0x2222, 0xDEAD5678, 0x3333)
     queued, reads = [], []
+    recipient = 7
 
     def enqueue():
-        assert (vm.arg(0), vm.arg(3), vm.arg(4)) == (7, 0, 1)
+        assert (vm.arg(0), vm.arg(3), vm.arg(4)) == (recipient, 0, 1)
         queued.append(bytes(vm.cpu.mem_read(vm.arg(1), vm.arg(2))))
         vm.ret(77)
 
@@ -47,6 +48,33 @@ def check(vm):
             assert reads == [connected]
             reads.clear()
         print(hex(addr), msg.hex())
+
+    def lookup():
+        lookups.append(vm.arg(0))
+        vm.ret(target)
+
+    vm.callbacks[0x417040] = lookup
+    for recipient, code, details, expected in (
+        (7, 0x12347654, 0xABCDEF01, "f01501efcdab5476"),
+        (3, 0x8000FFFF, 0, "f01500000000ffff"),
+        (0, 0, 0xFFFFFFFF, "f015ffffffff0000"),
+    ):
+        vm.write(unit + 0x24, code)
+        assert vm.run(0x4D9DB0, recipient, unit, details) == 77
+        assert queued == [bytes.fromhex(expected)]
+        msg = queued.pop()
+        vm.cpu.mem_write(packet, msg + b"\xf0\x0c")
+        for connected, target in ((0, player), (1, 0), (1, player)):
+            lookups = []
+            vm.write(player + 0x12D4, 7)
+            vm.cpu.reg_write(UC_X86_REG_EBP, packet)
+            vm.run_fragment(0x493B1A, 0x494290)
+            assert vm.cpu.reg_read(UC_X86_REG_EBP) == packet + 8
+            assert reads == [connected]
+            reads.clear()
+            assert lookups == ([code & 0xFFFF] if connected else [])
+            assert vm.read(player + 0x12D4) == [details if connected and target else 7]
+        print("0x4d9db0", recipient, msg.hex())
 
 
 if __name__ == "__main__":

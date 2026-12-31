@@ -10,7 +10,9 @@ const (
 	SecretsFound        = 0x09
 	BonusPoints         = 0x0a
 	StatSummary         = 0x0b
+	PlayerDetails       = 0x15
 
-	StatSize        = 4
-	StatSummarySize = 16
+	StatSize          = 4
+	StatSummarySize   = 16
+	PlayerDetailsSize = 8
 )

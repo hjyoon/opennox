@@ -140,11 +140,26 @@ func TestQuestPlayerDetails4D9DB0OriginalPacket(t *testing.T) {
 
 	// GAME.EXE 004D9DB0 places the details DWORD before the unit netcode.
 	packet := [...]byte{0xf0, 0x15, 0x01, 0xef, 0xcd, 0xab, 0x54, 0x76}
-	if consumed := clientQuestPacket(packet[:]); consumed != len(packet) {
+	for n := 0; n < len(packet); n++ {
+		if got := clientQuestPacket(packet[:n]); got != -1 || player.QuestClientDetails != 0 {
+			t.Fatalf("short details packet length %d consumed %d bytes or changed player", n, got)
+		}
+	}
+	if consumed := clientQuestPacket(append(packet[:], 0xf0, 0x0c)); consumed != len(packet) {
 		t.Fatalf("Quest player details consumed %d bytes, want %d", consumed, len(packet))
 	}
 	if player.QuestClientDetails != 0xabcdef01 || other.QuestClientDetails != 7 {
 		t.Fatalf("Quest details = %#x for target and %#x for other player", player.QuestClientDetails, other.QuestClientDetails)
+	}
+	packet[2] = 0xfe
+	Nox_client_isConnected = func() bool { return false }
+	if consumed := clientQuestPacket(packet[:]); consumed != 8 || player.QuestClientDetails != 0xabcdef01 {
+		t.Fatal("disconnected client did not skip exactly one details packet")
+	}
+	Nox_client_isConnected = func() bool { return true }
+	packet[6] = 0x56 // No player with code 0x7656.
+	if consumed := clientQuestPacket(packet[:]); consumed != 8 || player.QuestClientDetails != 0xabcdef01 || other.QuestClientDetails != 7 {
+		t.Fatal("unknown player changed a roster entry or consumed the wrong length")
 	}
 }
 

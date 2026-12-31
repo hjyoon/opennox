@@ -5,6 +5,31 @@ import (
 	"testing"
 )
 
+func TestLegacyQuestPlayerDetails4D9DB0(t *testing.T) {
+	s := new(Server)
+	for _, tc := range []struct {
+		recipient     int
+		code, details uint32
+		want          string
+	}{
+		{7, 0x12347654, 0xabcdef01, "f01501efcdab5476"},
+		{3, 0x8000ffff, 0, "f01500000000ffff"},
+		{0, 0, 0xffffffff, "f015ffffffff0000"},
+	} {
+		calls := 0
+		s.NetSendPacketXxx = func(to int, data []byte, related *Object, remove, sequence int) int {
+			calls++
+			if to != tc.recipient || related != nil || remove != 1 || sequence != ImportantPacketUnsequenced || hex.EncodeToString(data) != tc.want {
+				t.Fatalf("queued details %d %x %p %d %d, want recipient %d, packet %s", to, data, related, remove, sequence, tc.recipient, tc.want)
+			}
+			return 77
+		}
+		if got := s.sendQuestPlayerDetails_4D9DB0(tc.recipient, &Object{NetCode: tc.code}, tc.details); got != 77 || calls != 1 {
+			t.Fatalf("send returned %d, calls = %d", got, calls)
+		}
+	}
+}
+
 func TestLegacyQuestReports4D6290(t *testing.T) {
 	s, updates, units := newQuestStatsServer4D6540(make([]questStatsPlayerFixture4D6540, 8))
 	p := updates[7].Player

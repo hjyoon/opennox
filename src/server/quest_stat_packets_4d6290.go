@@ -78,3 +78,13 @@ func (s *Server) sendQuestBonusPoints_4D64F0(unit *Object) int {
 	p := unit.PlayerSlotUpdateData().Player
 	return s.sendQuestStat(p, questwire.BonusPoints, p.questBonusPoints)
 }
+
+// sendQuestPlayerDetails_4D9DB0 uses the low word of the pool code at
+// unit +0x24. The recipient is independent of the unit being described.
+// No automatic send site was found for this standalone report.
+func (s *Server) sendQuestPlayerDetails_4D9DB0(recipient int, unit *Object, details uint32) int {
+	packet := [questwire.PlayerDetailsSize]byte{byte(netmsg.MSG_GAUNTLET), questwire.PlayerDetails}
+	binary.LittleEndian.PutUint32(packet[2:6], details)
+	binary.LittleEndian.PutUint16(packet[6:], uint16(unit.NetCode))
+	return s.QueueUnsequencedImportantPacket_4E5420(recipient, packet[:], nil, 1)
+}

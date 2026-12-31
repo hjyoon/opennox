@@ -8,8 +8,6 @@ import (
 	"github.com/opennox/opennox/v1/internal/questwire"
 )
 
-const gauntletPlayerDetails = 21 // GAME.EXE 004D9DD9 writes this subtype.
-
 var clientQuestPacketSizes = [...]uint8{
 	0: 2, 1: 4,
 	questwire.GameOver:            questwire.GameOverSize,
@@ -23,7 +21,8 @@ var clientQuestPacketSizes = [...]uint8{
 	questwire.StatSummary:         questwire.StatSummarySize,
 	questwire.Scoreboard:          questwire.ScoreboardSize,
 	13:                            69, 14: 69, 15: 4, 16: 12, 17: 4, 18: 4, 19: 4,
-	20: 2, gauntletPlayerDetails: 8, 22: 5, 23: 5, 24: 3, 25: 7, 26: 6,
+	20: 2, questwire.PlayerDetails: questwire.PlayerDetailsSize,
+	22: 5, 23: 5, 24: 3, 25: 7, 26: 6,
 	questwire.SaveTransferStatus: questwire.SaveTransferSize,
 	29:                           4, 30: 5, 31: 5, 32: 5, 33: 52,
 }
@@ -120,7 +119,7 @@ func clientQuestPacket(data []byte) int {
 		if rankViewVisible_470580() == 0 {
 			openRankViewFromFirstPage_4705B0()
 		}
-	case gauntletPlayerDetails:
+	case questwire.PlayerDetails:
 		if player := lookupPlayerByNetCode417040(uint32(word(6))); player != nil {
 			player.QuestClientDetails = binary.LittleEndian.Uint32(data[2:6])
 		}

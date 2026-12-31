@@ -292,6 +292,21 @@ func TestConsoleGamma4422D0(t *testing.T) {
 	}
 }
 
+func TestGammaSliderRange(t *testing.T) {
+	oldClient, oldGamma := noxClient, noxVideoGamma
+	t.Cleanup(func() { noxClient, noxVideoGamma = oldClient, oldGamma })
+	noxClient = new(Client)
+	for i := -1; i <= 101; i++ {
+		setGammaSlider(i)
+		if got, want := getGammaSlider(), min(100, max(0, i)); got != want {
+			t.Fatalf("slider %d returned %d, want %d", i, got, want)
+		}
+		if (i <= 0 && getGamma() != 0.1) || (i >= 100 && getGamma() != 3) {
+			t.Fatalf("slider %d gamma %v", i, getGamma())
+		}
+	}
+}
+
 func TestConsoleSetNameAndQuotedMacro(t *testing.T) {
 	c, _ := consoleCommandTestConsole(t)
 	oldName := legacy.ServerName_40A4C0()

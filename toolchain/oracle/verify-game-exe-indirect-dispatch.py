@@ -16,6 +16,8 @@ from unicorn.x86_const import (
     UC_X86_REG_FPSW, UC_X86_REG_FPTAG,
 )
 
+from game_exe_action_dispatch import verify_classic_builtins, verify_monster_actions
+
 
 class OriginalX86:
     def __init__(self, image, branches):
@@ -744,6 +746,8 @@ def main():
     args.add_argument("--manifest", type=Path, default=Path(__file__).with_name("game-exe-functions.json"))
     args.add_argument("--options-audio-json", type=Path, help="write the original audio cases for the Go regression")
     args.add_argument("--floor-stamp-json", type=Path, help="write the original RGB555 stamp cases for the Go regression")
+    args.add_argument("--builtin-json", type=Path, help="write the original classic script builtin contexts")
+    args.add_argument("--sites-json", type=Path, help="write the visited original branch addresses and counts")
     options = args.parse_args()
     if not __debug__:
         args.error("the dispatch checks require Python assertions")
@@ -751,11 +755,19 @@ def main():
     catalog = json.loads(options.manifest.read_bytes())
     if sha256(image).hexdigest() != catalog["file_sha256"]:
         args.error("the executable hash does not match the catalog")
+
+    visit_counts = []
+
+    def instrument(sites):
+        probe = OriginalX86(image, sites)
+        visit_counts.append(probe.visits)
+        return probe
+
     expected = {
         0x416BB0: 10, 0x4AD170: 8, 0x4B0605: 6, 0x4BDFC4: 3,
         0x5664D4: 1, 0x5664E2: 1, 0x5664E9: 1, 0x569EB5: 8, 0x569F41: 64,
     }
-    probe = OriginalX86(image, expected)
+    probe = instrument(expected)
     verify_clock(probe)
     verify_renderer(probe)
     verify_movie(probe)
@@ -766,7 +778,7 @@ def main():
     print(f"Executed {sum(probe.visits.values())} transfers at {len(expected)} original indirect jump sites.")
 
     expected_calls = {0x43E30C: 8, 0x43E363: 7, 0x43E37B: 5, 0x46B4A9: 3, 0x46B4D9: 3}
-    probe = OriginalX86(image, expected_calls)
+    probe = instrument(expected_calls)
     verify_game_loop(probe)
     verify_window_procedures(probe)
     assert probe.visits == expected_calls, probe.visits
@@ -776,7 +788,7 @@ def main():
         0x4AAE19, 0x4AAE4C, 0x4AAE98, 0x4AAEC3, 0x4AAF24, 0x4AAFB1, 0x4AB01B, 0x4AB046,
         0x4AE0D6, 0x4AE109, 0x4AE154, 0x4AE17F, 0x4AE1E0, 0x4AE26C, 0x4AE2D6, 0x4AE301,
     }
-    probe = OriginalX86(image, sites)
+    probe = instrument(sites)
     cases = verify_options_audio(probe)
     assert len(cases) == 1188 and set(probe.visits) == sites, probe.visits
     print(f"Options audio: {len(cases)} cases and {sum(probe.visits.values())} transfers at {len(sites)} indirect call sites.")
@@ -789,7 +801,7 @@ def main():
     fixture = json.loads((root / "src/legacy/testdata/important_flush_original_4e5770.json").read_bytes())
     assert fixture["sha256"] == catalog["file_sha256"]
     sites = {0x4E58EB, 0x4E5922, 0x4E59A9, 0x4E59C8}
-    probe = OriginalX86(image, sites)
+    probe = instrument(sites)
     outputs, targets = replay_important_flush(probe, fixture["cases"])
     for case, result in zip(fixture["cases"], outputs, strict=True):
         assert all(case[key] == value for key, value in result.items()), (case["name"], result)
@@ -798,10 +810,10 @@ def main():
     print(f"Important packets: {len(outputs)} cases and {sum(probe.visits.values())} sends. "
           "Both queue routes executed at each of the three dynamic send sites.")
 
-    probe = OriginalX86(image, {0x474644})
+    probe = instrument({0x474644})
     verify_floor_dispatch(probe)
     assert probe.visits == {0x474644: 3}
-    probe = OriginalX86(image, set(FLOOR_COPY_SITES))
+    probe = instrument(set(FLOOR_COPY_SITES))
     cases = verify_floor_stamps(probe)
     assert len(cases) == 12
     print(f"Floor stamps: indexed and packed selection in six cases, 57 stamps, "
@@ -811,10 +823,33 @@ def main():
             json.dump(cases, out)
             out.write("\n")
 
-    probe = OriginalX86(image, {0x481297, 0x481356})
+    probe = instrument({0x481297, 0x481356})
     verify_gradient_wall_dispatch(probe)
     assert probe.visits == {0x481297: 4, 0x481356: 12}
     print("Gradient walls: scalar and MMX spans at both sites, 16 calls with and without left clipping.")
+
+    probe = instrument({0x50A1E4, 0x50A2E6, 0x50A792, 0x50A7B5})
+    verify_monster_actions(probe)
+    assert probe.visits == {0x50A1E4: 7, 0x50A2E6: 15, 0x50A792: 12, 0x50A7B5: 77}, probe.visits
+    print("Monster action dispatch: 38 actions, 152 regular phase cases and one live head replacement.")
+
+    probe = instrument({0x508BF2, 0x508C1A})
+    cases = verify_classic_builtins(probe)
+    assert probe.visits == {0x508BF2: 211, 0x508C1A: 211}, probe.visits
+    print("Classic script builtin dispatch: 211 targets on both paths, temporary name and map contexts cleared.")
+    if options.builtin_json is not None:
+        with options.builtin_json.open("x") as out:
+            json.dump(cases, out)
+            out.write("\n")
+
+    if options.sites_json is not None:
+        totals = Counter()
+        for counts in visit_counts:
+            totals.update(counts)
+        receipt = {"sha256": catalog["file_sha256"], "visits": {f"0x{site:08X}": totals[site] for site in sorted(totals)}}
+        with options.sites_json.open("x") as out:
+            json.dump(receipt, out, indent=2)
+            out.write("\n")
 
 
 if __name__ == "__main__":

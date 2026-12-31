@@ -10,7 +10,8 @@ func (s *NoxScriptVM) callQualifiedBuiltin_508B70(function *ScriptFunc, builtinI
 		}
 	}
 	s.vm.nameSuffix = function.NamePref
-	if classicBuiltinUsesMapOffset_508C70(builtinIndex) {
+	// The original takes the unqualified route at 00508C16 when +0x24 is empty.
+	if function.NamePref != "" && classicBuiltinUsesMapOffset_508C70(builtinIndex) {
 		s.vm.dpos = function.PosOff
 	}
 	err := s.CallBuiltinNative(builtinIndex)

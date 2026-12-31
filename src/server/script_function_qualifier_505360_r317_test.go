@@ -3,8 +3,10 @@ package server
 import (
 	"bytes"
 	"encoding/binary"
+	"encoding/json"
 	"errors"
 	"image"
+	"os"
 	"strings"
 	"testing"
 
@@ -131,4 +133,76 @@ func TestScriptQualifier505360KeepsExistingNameBoundaryR317(t *testing.T) {
 	if err == nil || err.Error() != "function name too long: 1024" {
 		t.Fatalf("name boundary error = %v", err)
 	}
+}
+
+func TestClassicBuiltinDispatchIgnoresPositionWithoutSuffix_508C1A(t *testing.T) {
+	var vm NoxScriptVM
+	fn := &ScriptFunc{FuncDef: asm.FuncDef{PosOff: image.Pt(13, -29)}}
+	vm.CallBuiltinNative = func(index asm.Builtin) error {
+		if index != asm.BuiltinWall || vm.DPos() != (image.Point{}) {
+			t.Fatalf("unqualified call selected %d with offset %v", index, vm.DPos())
+		}
+		return nil
+	}
+	if err := vm.callQualifiedBuiltin_508B70(fn, asm.BuiltinWall); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestClassicBuiltinDispatchAgainstGAMEEXE_508B70(t *testing.T) {
+	path := os.Getenv("NOX_ORIGINAL_CLASSIC_BUILTINS")
+	if path == "" {
+		t.Skip("set NOX_ORIGINAL_CLASSIC_BUILTINS to the original callback replay output")
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases []struct {
+		Index                       asm.Builtin
+		Suffix, OriginalSuffix      string
+		InputOffset, OriginalOffset [2]int
+	}
+	if err := json.Unmarshal(raw, &cases); err != nil || len(cases) != 2*(int(asm.BuiltinGetScore)+1) {
+		t.Fatalf("want both original routes for every builtin, got %d cases: %v", len(cases), err)
+	}
+	var vm NoxScriptVM
+	seen := make(map[asm.Builtin]int)
+	for _, tc := range cases {
+		if tc.Index < 0 || tc.Index > asm.BuiltinGetScore {
+			t.Fatalf("unexpected original builtin number %d", tc.Index)
+		}
+		mode := 1
+		if tc.Suffix != "" {
+			mode = 2
+		}
+		if seen[tc.Index]&mode != 0 {
+			t.Fatalf("duplicate case for builtin %d with suffix %q", tc.Index, tc.Suffix)
+		}
+		seen[tc.Index] |= mode
+		fn := &ScriptFunc{FuncDef: asm.FuncDef{NamePref: tc.Suffix, PosOff: image.Pt(tc.InputOffset[0], tc.InputOffset[1])}}
+		calls := 0
+		vm.CallBuiltinNative = func(index asm.Builtin) error {
+			calls++
+			if index != tc.Index || vm.NameSuff() != tc.Suffix || vm.DPos() != image.Pt(tc.OriginalOffset[0], tc.OriginalOffset[1]) {
+				t.Fatalf("builtin %d: Go selected %d with suffix %q and offset %v", tc.Index, index, vm.NameSuff(), vm.DPos())
+			}
+			// Q315 records that the Go VM stores the suffix for every builtin.
+			// The original dispatch attaches it only to the six lookup operations.
+			suffixAtLookup := ""
+			switch index {
+			case asm.BuiltinWall, asm.BuiltinObject, asm.BuiltinWaypoint,
+				asm.BuiltinObjectGroup, asm.BuiltinWaypointGroup, asm.BuiltinWallGroup:
+				suffixAtLookup = vm.NameSuff()
+			}
+			if suffixAtLookup != tc.OriginalSuffix {
+				t.Fatalf("builtin %d: lookup suffix %q, want %q", index, suffixAtLookup, tc.OriginalSuffix)
+			}
+			return nil
+		}
+		if err := vm.callQualifiedBuiltin_508B70(fn, tc.Index); err != nil || calls != 1 || vm.NameSuff() != "" || vm.DPos() != (image.Point{}) {
+			t.Fatalf("builtin %d: %d calls, err %v, retained suffix %q and offset %v", tc.Index, calls, err, vm.NameSuff(), vm.DPos())
+		}
+	}
+	t.Logf("matched dispatch indices and map offsets for %d original builtin calls", len(cases))
 }

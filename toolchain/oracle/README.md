@@ -8162,3 +8162,16 @@ python3 -B toolchain/oracle/verify-game-exe-indirect-dispatch.py --exe ../Nox/GA
 NOX_ORIGINAL_FLOOR_STAMPS=/tmp/opennox-floor-stamps.json CGO_ENABLED=0 \
   ./scripts/go.sh -C src test -count=1 -run TestPackedFloorStampsAgainstGAMEEXE_476AE0 ./legacy
 ```
+
+## 몬스터 행동과 클래식 스크립트 선택 재검증
+
+몬스터 행동의 간접 호출 `0050A1E4`·`0050A2E6`·`0050A792`·`0050A7B5`에서 행동 38개를 선택했다. 152건에서 시작 플래그와 네 콜백 슬롯을 대조했다. 시작 콜백이 현재 행동을 교체한 경우에는 교체된 행동의 시작과 갱신이 순서대로 실행됐다. [원본 선택 시험](game_exe_action_dispatch.py) · [Go 행동 구현](../../src/unit_ai.go)
+
+클래식 스크립트는 `00508BF2`와 `00508C1A`에서 각각 211개 슬롯을 선택했다. 이전 Go는 접미사 없이도 함수 레코드에 들어 있는 위치 값을 넘겼다. 원본처럼 접미사가 있는 경우에만 위치 오프셋을 전달하도록 수정했다. 원본 422건에서 내장 함수 번호, 위치 값과 호출 뒤 문맥 초기화를 Go와 대조했다. Go VM의 접미사 보관 방식은 Q315에, 이번 위치 오프셋 수정은 Q551에 기록했다. [Go 문맥 회귀](../../src/server/script_function_qualifier_505360_r317_test.go) · [원본과의 차이](../../docs/original-differences.md)
+
+```sh
+python3 -B toolchain/oracle/verify-game-exe-indirect-dispatch.py --exe ../Nox/GAME.EXE \
+  --builtin-json /tmp/opennox-builtin-context.json --sites-json /tmp/opennox-visited-branches.json
+NOX_ORIGINAL_CLASSIC_BUILTINS=/tmp/opennox-builtin-context.json CGO_ENABLED=0 \
+  ./scripts/go.sh -C src test -count=1 -run TestClassicBuiltinDispatch ./server
+```

@@ -373,13 +373,18 @@ func TestGroundCrownWorldDraw(t *testing.T) {
 	for _, tc := range []struct {
 		name     string
 		teams    bool
-		crowned  bool
+		carriers []bool
+		crown    bool
 		wantDraw bool
 	}{
-		{"no teams, no carrier", false, false, true},
-		{"no teams, carrier", false, true, false},
-		{"teams, no carrier", true, false, true},
-		{"teams, carrier", true, true, true},
+		{"no teams, no players", false, nil, true, true},
+		{"no teams, no carrier", false, []bool{false}, true, true},
+		{"no teams, carrier", false, []bool{true}, true, false},
+		{"no teams, second player carries", false, []bool{false, true}, true, false},
+		{"no teams, ordinary item", false, []bool{true}, false, true},
+		{"teams, no players", true, nil, true, true},
+		{"teams, no carrier", true, []bool{false}, true, true},
+		{"teams, carrier", true, []bool{true}, true, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			world := server.New(nil, console.NewMultiPrinter(), strman.New())
@@ -390,18 +395,23 @@ func TestGroundCrownWorldDraw(t *testing.T) {
 			}
 			world.SetFrame(17)
 			cl := &Client{Client: &client.Client{}, srv: &Server{Server: world}}
-			carrier := &client.Drawable{ObjClass: object.ClassPlayer}
-			if tc.crowned {
-				carrier.Buffs = 1 << server.ENCHANT_CROWN
+			for i := len(tc.carriers) - 1; i >= 0; i-- {
+				player := &client.Drawable{ObjClass: object.ClassPlayer}
+				if tc.carriers[i] {
+					player.Buffs = 1 << server.ENCHANT_CROWN
+				}
+				cl.Objs.LinkPlayerDrawable_459ED0(player)
 			}
-			cl.Objs.LinkPlayerDrawable_459ED0(carrier)
-			crown := &client.Drawable{TypeIDVal: crownType}
-			cl.DrawableQueue = []*client.Drawable{crown}
+			item := &client.Drawable{TypeIDVal: crownType}
+			if !tc.crown {
+				item.TypeIDVal++
+			}
+			cl.DrawableQueue = []*client.Drawable{item}
 
 			cl.mergeWorldDrawQueues_475BFB(&noxrender.Viewport{})
 			// The world draw pass records its frame after processing the drawable.
-			if drew := crown.LastVisibleDrawFrame == world.Frame(); drew != tc.wantDraw {
-				t.Fatalf("ground crown drawn = %t, want %t", drew, tc.wantDraw)
+			if drew := item.LastVisibleDrawFrame == world.Frame(); drew != tc.wantDraw {
+				t.Fatalf("ground item drawn = %t, want %t", drew, tc.wantDraw)
 			}
 		})
 	}

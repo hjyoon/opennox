@@ -17,6 +17,7 @@ import (
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func TestMapgenArchiveDimensionsAndNamesAgainstGameEXE(t *testing.T) {
@@ -81,6 +82,73 @@ func TestMapgenArchiveDimensionsAndNamesAgainstGameEXE(t *testing.T) {
 		if got := mapgenArchiveNameAddress_5029F0(tc.index); got != tc.want {
 			t.Errorf("area %d name address = %p, want %p", tc.index, got, tc.want)
 		}
+	}
+}
+
+type mapgenArchiveTellFixture struct {
+	*bytes.Reader
+	secondPosition int64
+}
+
+func (r mapgenArchiveTellFixture) Seek(offset int64, whence int) (int64, error) {
+	pos, err := r.Reader.Seek(offset, whence)
+	// Only replace ftell after the second record's length. This also
+	// exercises the 2 GiB boundary without a large file.
+	if err == nil && offset == 0 && whence == io.SeekCurrent && pos == 24 {
+		return r.secondPosition, nil
+	}
+	return pos, err
+}
+
+func TestMapgenArchiveRejectsInvalidRecordPosition502B10(t *testing.T) {
+	data := binary.LittleEndian.AppendUint32(nil, mapgenMagic502ED0)
+	for _, name := range []byte{'A', 'B'} {
+		data = binary.LittleEndian.AppendUint32(data, 12)
+		data = append(data, 1, name, 0, 0)
+		data = binary.LittleEndian.AppendUint64(data, 0)
+	}
+	data = binary.LittleEndian.AppendUint32(data, 0)
+	for _, tc := range []struct {
+		position int64
+		accepted bool
+	}{
+		{-1, false}, {3, false}, {4, true}, {24, true}, {math.MaxInt32, true},
+		{1 << 31, false}, {1 << 32, false},
+	} {
+		file := mapgenArchiveTellFixture{bytes.NewReader(data), tc.position}
+		var entries []server.MapgenArchiveEntry
+		ok := readMapgenArchiveEntries_502B10(file, func(e server.MapgenArchiveEntry) {
+			entries = append(entries, e)
+		})
+		if ok != tc.accepted || len(entries) == 0 || entries[0].Name != "A" || entries[0].FileOffset != 4 {
+			t.Fatalf("ftell %d returned %t, entries %+v", tc.position, ok, entries)
+		}
+		if tc.accepted {
+			if len(entries) != 2 || entries[1].Name != "B" || entries[1].FileOffset != int32(tc.position-4) {
+				t.Errorf("ftell %d: invalid second entry %+v", tc.position, entries)
+			}
+		} else if len(entries) != 1 {
+			t.Errorf("ftell %d: published the invalid second entry", tc.position)
+		}
+	}
+}
+
+func TestMapgenArchiveRejectsUnterminatedPath502B10(t *testing.T) {
+	oldStaging, oldArchive := *mapStaging, *mapArchive
+	t.Cleanup(func() { *mapStaging, *mapArchive = oldStaging, oldArchive })
+	var path, scratch mapgenPathBuffer
+	var record mapgenArchiveRecord
+	*mapStaging = mapStagingState{archivePath: &path, stagingPath: &scratch}
+	*mapArchive = mapArchiveState{archiveRecords: &record, archiveRecordCount: 1}
+	path[len(path)-1] = 'X'
+	source := bytes.Repeat([]byte{'A'}, len(path)-1)
+	source = append(source, 0)
+	setMapgenArchivePath_502A50(&source[0])
+	if path[len(path)-1] != 'X' || bytes.IndexByte(path[:], 0) != -1 {
+		t.Fatal("the path copy changed the reserved byte")
+	}
+	if readMapgenArchiveIndex_502B10() != 0 || mapStaging.archiveHandle != nil || mapArchive.archiveRecordCount != 0 {
+		t.Fatal("an unterminated 2048-byte path left an open or indexed archive")
 	}
 }
 

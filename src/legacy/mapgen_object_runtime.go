@@ -100,6 +100,17 @@ func selectMapgenObjectTypeByName_527940(name string, world *server.Server) {
 	})
 }
 
+// 0052798E accepts the reported limit itself. This selects a number only,
+// so the caller must still resolve an object definition before spawning.
+func selectMapgenObjectTypeByIndex_527980(index int32, world *server.Server) bool {
+	if index < 0 || int(index) > mapgenServerInWorld(world).Types.Count() {
+		return false
+	}
+	selected, _ := mapgenObjectPlacementWords(world)
+	*selected = uint32(index)
+	return true
+}
+
 func spawnMapgenObject(point *mapgenWorldPoint, world *server.Server) *server.Object {
 	selected, extent := mapgenObjectPlacementWords(world)
 	return placeSelectedMapgenObject_5279B0(point, *selected, extent, mapgenObjectPlacementProductionAccess(world))

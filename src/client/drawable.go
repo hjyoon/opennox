@@ -94,6 +94,39 @@ func (c *Client) SetDrawablePosition_49AA90(drawable *Drawable, worldX, worldY i
 	c.Objs.UpdateDrawableSpatialCell_49AA00(drawable)
 }
 
+// ExtrapolateSimpleAndComplexDrawables_45A750 is the standalone PE32 pass.
+// player is the local drawable cached at 00852980 on entry. A signed shift
+// rounds negative odd steps down, unlike integer division by two.
+func (c *Client) ExtrapolateSimpleAndComplexDrawables_45A750(player *Drawable) {
+	for dr := c.Objs.FirstDrawable_45A060(); dr != nil; dr = dr.NextDrawable {
+		if dr.ObjClass&(object.ClassSimple|object.ClassComplex) == 0 {
+			continue
+		}
+		x, y := int32(dr.WorldPosition.X), int32(dr.WorldPosition.Y)
+		if dr.PreviousPositionX == 0 {
+			dr.PreviousPositionX, dr.PreviousPositionY = uint32(x), uint32(y)
+			continue
+		}
+		dx := (x - int32(dr.PreviousPositionX)) >> 1
+		dy := (y - int32(dr.PreviousPositionY)) >> 1
+		if dx < -10 || dx > 10 || dy < -10 || dy > 10 {
+			continue
+		}
+		if dx >= -1 && dx <= 1 {
+			dx = 0
+		}
+		if dy >= -1 && dy <= 1 {
+			dy = 0
+		}
+		// Even a stationary sample advances the frame and spatial links.
+		dr.LastNetworkUpdateFrame = c.Server.Frame()
+		c.SetDrawablePosition_49AA90(dr, int(x+dx), int(y+dy))
+		if dr == player && (dx != 0 || dy != 0) {
+			c.UpdateCameraCenter_435600(dr.WorldPosition.X, dr.WorldPosition.Y)
+		}
+	}
+}
+
 func (c *Client) DeactivateDrawable_45A9A0(drawable *Drawable) {
 	//c.Objs.Ext.Delete(drawable)
 	drawable.ObjFlags &^= object.FlagActive
@@ -195,6 +228,24 @@ func (c *clientDrawables) freeDrawableSpatialGrid_49A950() {
 
 func (c *clientDrawables) FirstDrawable_45A060() *Drawable {
 	return c.DrawableHead_6D3DC0
+}
+
+// The mask is tested at PE32 +0x78 (flags). The class word is at +0x70.
+func (c *clientDrawables) firstPendingDrawable_45A0C0() *Drawable {
+	return pendingDrawableFrom(c.DrawableHead_6D3DC0)
+}
+
+func (dr *Drawable) nextPendingDrawable_45A0E0() *Drawable {
+	return pendingDrawableFrom(dr.NextDrawable)
+}
+
+func pendingDrawableFrom(dr *Drawable) *Drawable {
+	for ; dr != nil; dr = dr.NextDrawable {
+		if dr.ObjFlags.Has(object.FlagPending) {
+			return dr
+		}
+	}
+	return nil
 }
 
 func (c *clientDrawables) AllDrawables() []*Drawable {
@@ -580,6 +631,24 @@ func (c *clientDrawables) ForEachDrawableInRect_49AB00(worldBounds image.Rectang
 			}
 		}
 	}
+}
+
+// findDrawableByCodeInNeighboringCells_49AD20 searches the 3x3 neighborhood
+// in row-major order. The stored code includes all 32 bits.
+func (c *clientDrawables) findDrawableByCodeInNeighboringCells_49AD20(point image.Point, code uint32) *Drawable {
+	x := int(int32(point.X)) / DrawableSpatialCellSize
+	y := int(int32(point.Y)) / DrawableSpatialCellSize
+	last := c.SpatialGridSide_7122B0 - 1
+	for row := max(0, y-1); row <= min(last, y+1); row++ {
+		for col := max(0, x-1); col <= min(last, x+1); col++ {
+			for dr := c.SpatialCells_7122AC[col][row]; dr != nil; dr = dr.NextSpatialDrawable() {
+				if dr.NetCode32 == code {
+					return dr
+				}
+			}
+		}
+	}
+	return nil
 }
 
 // FindNearestVisibleDrawable_49ABF0 selects the first visible drawable at the

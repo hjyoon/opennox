@@ -189,10 +189,33 @@ func (c *clientObjTypes) ReadType(file *binfile.MemFile, scratch []byte) error {
 	return nil
 }
 
+func (c *clientObjTypes) firstClientObjectType_44D310() *ObjectType {
+	return c.definitionHead_69F220
+}
+
+func (t *ObjectType) nextClientObjectType_44D320() *ObjectType {
+	if t == nil {
+		return nil
+	}
+	return t.NextDefinition
+}
+
+// calculateScratchBoxesForClientTypeList_44D2C0 uses the dimensions already
+// in scratch. The original loop only sets kind, radius and radius squared.
+func (c *clientObjTypes) calculateScratchBoxesForClientTypeList_44D2C0(scratch *server.Shape) {
+	for t := c.firstClientObjectType_44D310(); t != nil; t = t.nextClientObjectType_44D320() {
+		if server.ShapeKind(uint8(t.ShapeKind)) == server.ShapeKindBox {
+			scratch.Kind = server.ShapeKindBox
+			scratch.SetCircleRadius(t.ShapeRadius)
+			scratch.Box.Calc()
+		}
+	}
+}
+
 func (c *clientObjTypes) Each(fnc func(it *ObjectType)) {
 	var next *ObjectType
-	for definition := c.definitionHead_69F220; definition != nil; definition = next {
-		next = definition.NextDefinition
+	for definition := c.firstClientObjectType_44D310(); definition != nil; definition = next {
+		next = definition.nextClientObjectType_44D320()
 		fnc(definition)
 	}
 }

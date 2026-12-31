@@ -80368,18 +80368,18 @@
       "purpose": "Read the player-list forward link at drawable +0x1A0. PE32 file offset 0x05A010."
     },
     {
-      "name": "firstArmorDrawable_45A0C0",
+      "name": "firstPendingDrawable_45A0C0",
       "address": "0x0045A0C0",
       "size": 32,
       "sha256": "c337934ba2d46532823b6e6e7ba43b7c4a84da225417b505a0a87b7216638de1",
-      "purpose": "Walk the global drawable list from 006D3DC0 and return the first entry with the Armor class bit."
+      "purpose": "Walk the global drawable list at 006D3DC0 for the first entry with flag 0x02000000 (Pending) at +0x78."
     },
     {
-      "name": "nextArmorDrawable_45A0E0",
+      "name": "nextPendingDrawable_45A0E0",
       "address": "0x0045A0E0",
       "size": 37,
       "sha256": "a1d18c6af74c64b0253308703a1ab599d7e4728279e306ed64b387617198624b",
-      "purpose": "Follow the live drawable's +0x170 link and skip entries without the Armor class bit."
+      "purpose": "Follow the live drawable's +0x170 link and skip entries without the Pending flag at +0x78."
     },
     {
       "name": "linkEvictableDrawable_45A110",

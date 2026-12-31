@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/opennox/libs/client/seat"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/xwis"
 )
@@ -90,8 +91,13 @@ func (sc *e2eScenario) scheduleMultiplayerStep(step e2eStepYML, dt time.Duration
 			st.authenticate = func(context.Context, xwis.LobbyServer, westwoodProfile, int, westwoodChatOptions) westwoodLoginResult {
 				return westwoodLoginResult{}
 			}
+			// The layout without Register places Login one row higher.
+			login := st.root.ChildByID(westwoodOnlineLogin)
+			pos := login.GlobalPos().Add(login.Size().Div(2))
+			e2eQueueInput(&seat.MouseMoveEvent{Pos: pos})
 		})
-		sc.ClickSlowLeft(202, 624, "log in to Westwood Online")
+		sc.Input(1, "log in to Westwood Online", &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true})
+		sc.Input(1, "", &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: false})
 		sc.addWhen(0, "wait for the Westwood Online server list", 120, func() bool {
 			st := winWestwoodOnline
 			return st != nil && st.attempt != nil && st.attempt.serverList != nil

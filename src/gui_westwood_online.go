@@ -125,8 +125,8 @@ func showWestwoodOnline() bool {
 		registerAccount: registerWestwoodAccount,
 	}
 	login := root.ChildByID(westwoodOnlineLogin)
-	if st.name == nil || st.password == nil || st.save == nil || st.list == nil ||
-		root.ChildByID(westwoodRegister) == nil || login == nil || root.ShowModal() != 0 {
+	// GAME.EXE 0044A560 opens the login without looking up Register (1705).
+	if st.name == nil || st.password == nil || st.save == nil || st.list == nil || login == nil || root.ShowModal() != 0 {
 		root.Destroy()
 		return false
 	}

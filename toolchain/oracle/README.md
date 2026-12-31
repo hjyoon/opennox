@@ -8187,3 +8187,11 @@ NOX_ORIGINAL_CLASSIC_BUILTINS=/tmp/opennox-builtin-context.json CGO_ENABLED=0 \
 ## 피해, 충돌과 사망 콜백의 인수 검증
 
 피해 함수의 필드 참조 47곳에서 대상·공격원·무기·피해량·피해 종류를 확인했다. Energy Bolt 두 위치에서 피해량을 계산하는 도중에 콜백 슬롯과 공격원을 변경했고, 최초 대상의 유지와 교체를 각각 확인했다. 피격음은 공격원과 무기를 각각 사용해 등록된 함수와 기본 함수를 대조했다. 충돌 여덟 곳과 사망 네 곳의 오브젝트 인수도 확인했다. 각 전투 서비스의 반환값과 콜백은 시험에서 제어했다. [원본 전투 시험](game_exe_combat_dispatch.py) · [Go Energy Bolt 회귀](../../src/spell_channel_balance_test.go) · [Go 충돌 회귀](../../src/server/projectile_collision_537770_test.go) · [Q430](../../docs/original-differences.md#L1807)
+
+## 드로어블과 입자의 실행 검증
+
+인벤토리·상점·거래·월드와 오버레이에서 드로어블을 그리는 20곳의 뷰포트와 수신 객체를 확인했다. 입자 함수 여덟 곳에서는 화면 입자, 풀의 그리기·갱신, 수명 종료와 방출의 인수를 확인했다. 주 갱신 함수가 비어 있는 상태, 0을 반환하는 상태와 보조 갱신 함수를 바꾸고 1을 반환하는 상태도 실행했다. 세 경우 모두 원본이 호출한 보조 슬롯을 확인했다. [원본 렌더링 콜백 시험](game_exe_render_dispatch.py) · [Go 드로어블 순회](../../src/drawable.go#L388) · [Go 입자 회귀](../../src/particle_sweep_headless_4afd40_test.go)
+
+## 간접 분기 실행 검증 집계
+
+`--sites-json`은 이 실행 시험에서 실제로 지난 원본 주소와 횟수를 내보낸다. 같은 원본 해시의 주소 검사에서 단일 목적지로 정할 수 없는 간접 점프는 9곳이고 간접 호출은 717곳이다. 이번 실행 시험은 점프 9곳과 호출 156곳을 포함한다. 고정 목적지인 중요 패킷 호출 한 곳을 포함해 간접 전송 1,124회를 기록했다. 나머지 호출 561곳도 정적 검사에서 호출의 문맥을 확인했으며, 이 실행 시험의 주소 목록에는 포함되지 않는다. 각 시험은 콜백, Windows 전용 API나 주변 서비스를 대체한 범위를 설명한다. [실행 시험](verify-game-exe-indirect-dispatch.py) · [정적 주소 검사](find-game-exe-function-entries.py)

@@ -20,6 +20,7 @@ from game_exe_action_dispatch import verify_classic_builtins, verify_monster_act
 from game_exe_combat_dispatch import COMBAT_SITES, verify_combat_dispatch
 from game_exe_dialog_dispatch import verify_window_dialogs, verify_window_property_dispatch
 from game_exe_menu_dispatch import MENU_SITES, verify_menu_continuations
+from game_exe_render_dispatch import RENDER_SITES, verify_drawable_dispatch
 
 
 class OriginalX86:
@@ -867,6 +868,13 @@ def main():
     assert probe.visits == expected, probe.visits
     print(f"Combat dispatch: {sum(probe.visits.values())} indirect transfers at {len(COMBAT_SITES)} damage, "
           "sound, collision and death call sites, plus two direct fallback sound cases.")
+
+    probe = instrument(RENDER_SITES)
+    verify_drawable_dispatch(probe)
+    expected = dict.fromkeys(RENDER_SITES, 1)
+    expected.update({0x49BDA3: 2, 0x49BDB8: 2})
+    assert probe.visits == expected, probe.visits
+    print("Drawable and particle dispatch: 32 transfers at 30 sites, including a replacement update callback.")
 
     if options.sites_json is not None:
         totals = Counter()

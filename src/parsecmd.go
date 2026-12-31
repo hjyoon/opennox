@@ -84,7 +84,7 @@ var (
 		{Token: "sysop", HelpID: "setsysophelp", Flags: console.Server, Func: consoleSetSysopPassword_440E10},
 		{Token: "time", HelpID: "settimehelp", Flags: console.Server, LegacyFunc: legacy.BindMapRuleConsoleCommand(legacy.ConsoleSetTimeInServer)},
 		{Token: "weapons", HelpID: "setweaponshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.BindMapRuleConsoleCommand(legacy.ConsoleSetWeaponsInServer)},
-		{Token: "team", HelpID: "officialonly", Flags: console.Server | console.Cheat | console.FlagDedicated, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleTeam)},
+		{Token: "team", HelpID: "officialonly", Flags: console.Server | console.Cheat | console.FlagDedicated, LegacyFunc: legacy.BindMapRuleConsoleCommand(legacy.ConsoleTeamInServer)},
 		{Token: "mode", HelpID: "officialonly", Flags: console.Server | console.Cheat | console.FlagDedicated, Func: consoleDedicatedOnly(consoleSetMode_440CE0)},
 	}}
 	noxCmdUnSet = &console.Command{Token: "unset", HelpID: "unsethelp", Flags: console.ClientServer, Sub: []*console.Command{

@@ -424,10 +424,36 @@ func ConsoleKick(index, count int, token func(int) *uint16) bool {
 	return true
 }
 
-func ConsoleTeam(_, count int, _ func(int) *uint16) bool {
-	if count != 2 {
+func ConsoleTeam(index, count int, token func(int) *uint16) bool {
+	return ConsoleTeamInServer(nil, index, count, token)
+}
+
+// 00440CC0 enters the Chat guard at 00980E30 and the action at 00980DCC.
+// Require an exact 0 to remove teams. The original also removes them on typos.
+func ConsoleTeamInServer(s Server, _, count int, token func(int) *uint16) bool {
+	if count != 3 {
 		return false
 	}
-	Nox_xxx_wndGuiTeamCreate_4185B0()
+	if s == nil {
+		s = GetServer()
+	}
+	if s == nil {
+		return false
+	}
+	world := s.S()
+	if !GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeChat) {
+		return false
+	}
+	switch alloc.GoString16(token(2)) {
+	case "1":
+		if world.Teams.Count() != 2 {
+			createChatTeamsInWorld_4185B0(world)
+			TeamAutoAssignInWorld_4181F0(world, false)
+		}
+	case "0":
+		s.TeamsRemoveActive(true)
+	default:
+		return false
+	}
 	return true
 }

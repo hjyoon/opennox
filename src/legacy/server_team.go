@@ -26,7 +26,7 @@ func assignTeamFlags(world *server.Server, rename bool) {
 				team.SetNameUTF16(title, 1)
 			}
 			team.ColorInd = server.TeamColor(index)
-			sendTeamDescriptor_4184D0(team)
+			sendTeamDescriptorInWorld_4184D0(world, team)
 		} else {
 			team.ColorInd = server.TeamColor(index)
 		}
@@ -35,10 +35,18 @@ func assignTeamFlags(world *server.Server, rename bool) {
 }
 
 func Nox_xxx_wndGuiTeamCreate_4185B0() {
-	world := GetServer().S()
-	noxflags.SetGamePlay(noxflags.GameplayUseTeams)
-	world.Teams.Create(0)
-	world.Teams.Create(0)
+	createChatTeamsInWorld_4185B0(GetServer().S())
+}
+
+func createChatTeamsInWorld_4185B0(world *server.Server) {
+	if world == activeGameSettingsWorld() {
+		noxflags.SetGamePlay(noxflags.GameplayUseTeams)
+	} else {
+		world.GameFlags.GameplayFlags_654D60 |= noxflags.GameplayUseTeams
+	}
+	for range 2 {
+		createChatTeam(world)
+	}
 	assignTeamFlags(world, true)
 }
 
@@ -77,6 +85,10 @@ func teamWithoutPrivateID_418A10(world *server.Server) *server.Team {
 			return team
 		}
 	}
+	return createChatTeam(world)
+}
+
+func createChatTeam(world *server.Server) *server.Team {
 	if usesSharedMapState(world) {
 		return world.Teams.Create(0)
 	}

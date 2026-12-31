@@ -6,6 +6,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/console"
+	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
@@ -14,6 +15,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -77,6 +79,81 @@ func prepareChatTeamWorldTest(t *testing.T) {
 	oldLatencyTick := *latencyTick
 	t.Cleanup(func() { noxServer, *latencyTick = previous, oldLatencyTick })
 	*latencyTick = 0
+}
+
+func TestConsoleTeam440CC0UsesChatWorld(t *testing.T) {
+	prepareChatTeamWorldTest(t)
+	active, other := newChatTeamWorldFixture(t), newChatTeamWorldFixture(t)
+	noxServer = active.Server
+	active.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameModeArena
+	defer noxflags.BindGameFlagState(&active.GameFlags, &active.ServerRuleWords().Dirty_5D5360)()
+	noxflags.SetEngine(noxflags.EngineNoRendering)
+	other.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameModeChat
+	run := func(s *Server, args ...string) bool {
+		token := func(i int) *uint16 {
+			if i != 2 || len(args) != 1 {
+				t.Fatalf("unexpected argument %d for %q", i, args)
+			}
+			return alloc.InternCString16(args[0])
+		}
+		return legacy.ConsoleTeamInServer(s, 2, 2+len(args), token)
+	}
+	if run(active.Server, "0") || run(other.Server) || run(other.Server, "0", "1") {
+		t.Fatal("accepted wrong mode or wrong argument count")
+	}
+	for _, input := range []string{"", "bad", "01", "1more", "2"} {
+		if run(other.Server, input) {
+			t.Fatalf("accepted invalid selection %q", input)
+		}
+	}
+	if !run(other.Server, "1") || other.Teams.Count() != 2 || other.newcomer.TeamVal.ID != 0 || len(other.reports) != 0 {
+		t.Fatal("two existing teams must skip creation and auto-assignment")
+	}
+	if !run(other.Server, "0") || other.Teams.Count() != 0 || other.mover.TeamVal.ID != 0 ||
+		len(other.reports) != 2 || !bytes.Equal(other.reports[0], []byte{byte(netmsg.MSG_RESET_FRIENDS)}) ||
+		!bytes.Equal(other.reports[1], []byte{byte(netmsg.MSG_TEAM_MSG), 7}) {
+		t.Fatalf("chat removal: teams %d, member %d, reports %x", other.Teams.Count(), other.mover.TeamVal.ID, other.reports)
+	}
+	if !run(other.Server, "1") || other.Teams.Count() != 2 ||
+		other.mover.TeamVal.ID == 0 || other.newcomer.TeamVal.ID == 0 || other.newcomer.TeamVal.ID == other.mover.TeamVal.ID ||
+		!legacy.GameplayFlagsInWorld_417D90(other.S()).Has(noxflags.GameplayUseTeams) {
+		t.Fatalf("chat creation: %d teams, assignments %d and %d", other.Teams.Count(), other.mover.TeamVal.ID, other.newcomer.TeamVal.ID)
+	}
+	if active.Teams.Count() != 2 || active.mover.TeamVal.ID != 1 || active.newcomer.TeamVal.ID != 0 ||
+		noxflags.HasGamePlay(noxflags.GameplayUseTeams) || len(active.reports) != 0 {
+		t.Fatal("console modified the active Arena match")
+	}
+}
+
+func TestConsoleTeam440CC0DedicatedDispatch(t *testing.T) {
+	prepareChatTeamWorldTest(t)
+	match := NewServer(nil, console.NewMultiPrinter(), strman.New())
+	t.Cleanup(match.Close)
+	noxServer = match
+	match.NetSendPacketXxx = func(int, []byte, *server.Object, int, int) int { return 1 }
+	match.Teams.Create(0)
+	match.Teams.Create(0)
+	match.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameModeChat
+	defer noxflags.BindGameFlagState(&match.GameFlags, &match.ServerRuleWords().Dirty_5D5360)()
+	c, _ := consoleCommandTestConsole(t)
+	consoleCommandTestExec(c, "set team 0")
+	if match.Teams.Count() != 2 {
+		t.Fatal("dedicated command ran in graphical host")
+	}
+	noxflags.SetEngine(noxflags.EngineNoRendering)
+	for _, cmd := range []string{"set team", "set team 1", "set team off", "set team 0extra"} {
+		consoleCommandTestExec(c, cmd)
+		if match.Teams.Count() != 2 {
+			t.Fatalf("%q changed existing teams", cmd)
+		}
+	}
+	if !consoleCommandTestExec(c, "set team 0") || match.Teams.Count() != 0 {
+		t.Fatal("dedicated Chat team removal failed")
+	}
+	match.Teams.Create(0)
+	if !consoleCommandTestExec(c, "set team 1") || match.Teams.Count() != 3 {
+		t.Fatalf("one existing team should trigger two creations, got %d", match.Teams.Count())
+	}
 }
 
 func TestChatNearestTeamAssignmentUsesTheTickingMatch(t *testing.T) {

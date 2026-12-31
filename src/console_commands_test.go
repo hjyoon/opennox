@@ -265,13 +265,22 @@ func TestConsoleSetNameAndQuotedMacro(t *testing.T) {
 	c, _ := consoleCommandTestConsole(t)
 	oldName := legacy.ServerName_40A4C0()
 	t.Cleanup(func() { legacy.SetServerName_40A440(oldName) })
-	for _, name := range []string{"Red Dragon", "한글 서버", strings.Repeat("한", 10), "abcdefghijklmnop"} {
+	for _, tc := range []struct{ name, want string }{
+		{"Red Dragon", "Red Dragon"},
+		{"한글 서버", "한글 서버"},
+		{strings.Repeat("한", 10), strings.Repeat("한", 5)},
+		{"abcdefghijklmnop", "abcdefghijklmno"},
+		{"abcdefghijkl한", "abcdefghijkl한"},
+		{"abcdefghijklm한", "abcdefghijklm"},
+		{"abcdefghijklmn한", "abcdefghijklmn"},
+	} {
+		name := tc.name
 		if !consoleCommandTestExec(c, `SET NAME "`+name+`"`) {
 			t.Fatal("name command was rejected")
 		}
 		got := legacy.ServerName_40A4C0()
-		if !utf8.ValidString(got) || len(got) > 15 || !strings.HasPrefix(name, got) {
-			t.Fatalf("unsafe server name: %q from %q", got, name)
+		if !utf8.ValidString(got) || got != tc.want {
+			t.Fatalf("server name from %q: %q, want %q", name, got, tc.want)
 		}
 	}
 	c.SetExec(func(_ context.Context, input string) bool { return consoleCommandTestExec(c, input) })
@@ -715,11 +724,21 @@ func TestConsoleLogFileStopAndMMX(t *testing.T) {
 		t.Fatal("file logging not enabled")
 	}
 	_, _ = (fileLogWriter{}).Write([]byte("new log\n"))
+	previous := logFile
+	lines := len(output.lines)
+	// A directory cannot be opened for writing, even by a privileged user.
+	if !consoleCommandTestExec(c, `LOG FILE "`+filepath.Dir(path)+`"`) || len(output.lines) == lines ||
+		logFile != previous || !noxflags.HasEngine(noxflags.EngineLogToFile) {
+		t.Fatal("failed replacement lost the stream, logging flag or error message")
+	}
+	if _, err := (fileLogWriter{}).Write([]byte("continued\n")); err != nil {
+		t.Fatal(err)
+	}
 	noxflags.SetEngine(noxflags.EngineLogToConsole)
 	if !consoleCommandTestExec(c, "LOG STOP") || logFile != nil || noxflags.HasEngine(noxflags.EngineLogToFile|noxflags.EngineLogToConsole) {
 		t.Fatal("log stop failed")
 	}
-	if got, err := os.ReadFile(path); err != nil || string(got) != "old log\nnew log\n" {
+	if got, err := os.ReadFile(path); err != nil || string(got) != "old log\nnew log\ncontinued\n" {
 		t.Fatalf("log lost content: %q %v", got, err)
 	}
 	if consoleLogFile_441870(context.Background(), c, nil) || consoleLogStop_4418F0(context.Background(), c, []string{"invalid"}) {

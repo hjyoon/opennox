@@ -7,7 +7,33 @@ import (
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/common/memmap"
 )
+
+func TestSpellFlashWriteAndReset460EB0(t *testing.T) {
+	// Include one guard byte on each side of the 140 writable entries.
+	data := memmap.Slice(0x5D4594, spellFlashCounterOffset_6D495C-1)[:142]
+	previous := [142]byte(data)
+	t.Cleanup(func() { copy(data, previous[:]) })
+	var want [142]byte
+	for i := range data {
+		data[i], want[i] = 0xcc, 0xcc
+	}
+	for id := int32(-1); id <= 140; id++ {
+		setClientSpellFlash_460EB0(id, byte(id+7))
+		if id >= 0 && id < 140 {
+			want[id+1] = byte(id + 7)
+		}
+		if [142]byte(data) != want {
+			t.Fatalf("unexpected spell flash write for index %d", id)
+		}
+	}
+	ResetSpellFlashCounters_45DB90()
+	clear(want[1:138])
+	if [142]byte(data) != want {
+		t.Fatalf("reset must clear exactly 137 entries, tail = % x", data[136:])
+	}
+}
 
 type quickbarArrowTestClient struct {
 	Client

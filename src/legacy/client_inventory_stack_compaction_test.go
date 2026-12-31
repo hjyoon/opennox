@@ -31,6 +31,43 @@ func useInventoryCompactionFixture(t *testing.T) *inventoryCompactionClient {
 	return cl
 }
 
+func TestInventoryStackRemove461E60(t *testing.T) {
+	cl := useInventoryCompactionFixture(t)
+	appearance := &client.Drawable{TypeIDVal: 7}
+	for count := 1; count <= inventoryStackMax; count++ {
+		for index := range count {
+			cell := inventoryCell{drawable: appearance, count: uint8(count), equipped: 0x77}
+			for i := range cell.codes {
+				cell.codes[i] = uint32(1000 + i)
+			}
+			want := cell
+			// 00461E7F shifts only the suffix and leaves the last word intact.
+			for i := index; i < count-1; i++ {
+				want.codes[i] = cell.codes[i+1]
+			}
+			want.count--
+			if count == 1 {
+				want.drawable = nil
+			}
+			removeInventoryStackEntry_461E60(&cell, uint32(index))
+			if cell != want || len(cl.freed) != 1 || cl.freed[0] != appearance {
+				t.Fatalf("count %d index %d left %+v, frees %d", count, index, cell, len(cl.freed))
+			}
+		}
+	}
+	for _, tc := range []struct {
+		count uint8
+		index uint32
+	}{{0, 0}, {2, 2}, {2, 3}, {2, 0xffffffff}, {33, 32}} {
+		cell := inventoryCell{drawable: appearance, count: tc.count, alternate: 1}
+		before := cell
+		removeInventoryStackEntry_461E60(&cell, tc.index)
+		if cell != before || len(cl.freed) != 1 {
+			t.Fatalf("invalid count %d, index %d changed the stack or freed the drawable", tc.count, tc.index)
+		}
+	}
+}
+
 func TestInventoryCompactionFillsOneStackPerRow_461B50(t *testing.T) {
 	cl := useInventoryCompactionFixture(t)
 	first, second := saveInventoryCell(0, 0), saveInventoryCell(0, 1)

@@ -1038,13 +1038,26 @@ func (st *noxWorldNativeState) applyDiscoveryResult(result noxWorldDiscoveryResu
 		st.cancel()
 		st.cancel = nil
 	}
-	if !st.online {
+	var ownChannel string
+	if st.online {
+		// GAME.EXE 0043ACC0 ignores late lists without dismissing the current dialog.
+		if len(st.rows) != 0 || legacy.LobbyJoinPending_69B558() != 0 {
+			return
+		}
+		if lobby := winWestwoodLobby; lobby != nil && lobby.profile.Name != "" {
+			ownChannel = lobby.profile.Name + "'s_game"
+		}
+	} else {
 		st.closeRefreshDialog()
 	}
 	if result.err != nil && !isCtxTimeout(result.err) {
 		noxlog.WithSystem(noxClient.Log, "discover").Warn("server refresh failed", "err", result.err)
 	}
 	servers := slices.DeleteFunc(result.servers, func(srv discover.Server) bool {
+		// The relay includes the IRC prefix. WOL compares the bare channel byte for byte.
+		if ownChannel != "" && strings.TrimPrefix(srv.WestwoodChannel, "#") == ownChannel {
+			return true
+		}
 		return !noxWorldServerPassesFilter(srv, st.online)
 	})
 	st.rows = noxWorldServerRows(servers, noxWorldLocalizedString)

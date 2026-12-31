@@ -41,6 +41,66 @@ func (room noxWorldOriginalSortRoom) server() discover.Server {
 	}
 }
 
+func TestNoxWorldWestwoodResults43ACC0(t *testing.T) {
+	oldClient, oldServer, oldLobby := noxClient, noxServer, winWestwoodLobby
+	mode, filter := legacy.ServerBrowserFilter_48A020(1)
+	oldSort, joining := *legacy.WOLServerSortMode_5AFB30(), legacy.LobbyJoinPending_69B558()
+	t.Cleanup(func() {
+		noxClient, noxServer, winWestwoodLobby = oldClient, oldServer, oldLobby
+		legacy.StoreServerBrowserFilter_489FF0(1, mode, filter)
+		*legacy.WOLServerSortMode_5AFB30() = oldSort
+		legacy.SetLobbyJoinPending_69B558(joining)
+	})
+	log := slog.Default()
+	srv := server.New(log, nil, strman.New())
+	t.Cleanup(srv.Close)
+	noxServer = &Server{Server: srv}
+	winWestwoodLobby = &westwoodLobbyScreen{profile: westwoodProfile{Name: "Bob"}}
+	legacy.StoreServerBrowserFilter_489FF0(1, 2, legacy.WOLServerFilter{CheckLatency: 1, MaxLatency: 50})
+	room := func(port, ping int, channel string) discover.Server {
+		r := noxWorldOriginalSortRoom{Name: "Bob's_game", Port: port, Ping: ping}.server()
+		r.HostName, r.WestwoodChannel = "Bob", channel
+		return r
+	}
+	for _, tc := range []struct {
+		sort  uint32
+		ports []int
+		pings []string
+	}{
+		{6, []int{18592, 18593, 18594}, []string{"27", "41", "--"}},
+		{7, []int{18594, 18593, 18592}, []string{"--", "41", "27"}},
+	} {
+		st := newNoxWorldScrollbarTestState(t, 12, 50)
+		noxClient = &Client{Client: &client.Client{Log: log, Server: srv, GUI: st.root.GUI()}}
+		st.online = true
+		*legacy.WOLServerSortMode_5AFB30() = tc.sort
+		late := noxWorldDiscoveryResult{servers: []discover.Server{room(18599, 10, "#Ix")}}
+		legacy.SetLobbyJoinPending_69B558(1)
+		st.applyDiscoveryResult(late)
+		if len(st.rows) != 0 {
+			t.Fatalf("published %d rooms during join", len(st.rows))
+		}
+		legacy.SetLobbyJoinPending_69B558(0)
+		st.applyDiscoveryResult(noxWorldDiscoveryResult{servers: []discover.Server{
+			room(18590, 11, "Bob's_game"), room(18591, 12, "#Bob's_game"),
+			room(18593, 41, "#Bob's_game2"), room(18594, 0, ""),
+			room(18592, 27, "#bob's_game"), room(18592, 13, "#duplicate"),
+			room(18595, 51, "#slow"),
+		}})
+		st.applyDiscoveryResult(late)
+		var ports []int
+		var pings []string
+		column := (*gui.ScrollListBoxData)(st.columns[3].WidgetData)
+		for i, row := range st.rows {
+			ports = append(ports, row.server.Port)
+			pings = append(pings, alloc.GoString16S(column.AllocatedRows()[i].Text[:]))
+		}
+		if !slices.Equal(ports, tc.ports) || !slices.Equal(pings, tc.pings) {
+			t.Errorf("sort %d: ports %v, ping column %v, want %v, %v", tc.sort, ports, pings, tc.ports, tc.pings)
+		}
+	}
+}
+
 func TestNoxWorldSortControlsMatchOriginal43A4D4(t *testing.T) {
 	var fixture struct {
 		GameExeSHA256 string

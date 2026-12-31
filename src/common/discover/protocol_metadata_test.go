@@ -232,6 +232,57 @@ func TestDiscoveryProtocolSurvivesAllPingMergePaths(t *testing.T) {
 	}
 }
 
+func TestPingerAcceptsOnlyFirstValidReply(t *testing.T) {
+	listen := func() *net.UDPConn {
+		t.Helper()
+		pc, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { pc.Close() })
+		return pc
+	}
+	local, remote := listen(), listen()
+	p := NewPinger(slog.Default(), local)
+	defer p.Close()
+	out := make(chan *Server, 3)
+	request := func() uint32 {
+		t.Helper()
+		if err := p.sendPingServer(out, remote.LocalAddr().(*net.UDPAddr).AddrPort()); err != nil {
+			t.Fatal(err)
+		}
+		var buf [12]byte
+		remote.SetReadDeadline(time.Now().Add(3 * time.Second))
+		if n, _, err := remote.ReadFromUDP(buf[:]); err != nil || n != len(buf) {
+			t.Fatalf("discovery request: %d bytes, %v", n, err)
+		}
+		return binary.LittleEndian.Uint32(buf[8:])
+	}
+	send := func(data []byte) {
+		t.Helper()
+		if _, err := remote.WriteTo(data, local.LocalAddr()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	token := request()
+	send(discoveryProtocolPacket(t, 1, token)[:48])
+	send(discoveryProtocolPacket(t, 2, token))
+	send(discoveryProtocolPacket(t, 3, token))
+	// A second request on the same socket puts an observable reply after the duplicate.
+	send(discoveryProtocolPacket(t, 4, request()))
+	for _, want := range []uint32{2, 4} {
+		select {
+		case got := <-out:
+			requireDiscoveryProtocol(t, *got, want)
+			if got.Ping < 0 {
+				t.Fatalf("negative ping: %v", got.Ping)
+			}
+		case <-time.After(3 * time.Second):
+			t.Fatalf("missing reply %d", want)
+		}
+	}
+}
+
 func TestListServersPingExcludesDirectoryWait(t *testing.T) {
 	const directoryWait = 300 * time.Millisecond
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))

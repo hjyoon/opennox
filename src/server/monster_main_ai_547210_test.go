@@ -242,6 +242,8 @@ func TestMonsterMainNative547210ConfusionReadsLiveStack(t *testing.T) {
 	}{
 		{"already confused on live stack", ai.ACTION_WAIT, ai.ACTION_CONFUSED, 0},
 		{"confused only on cached stack", ai.ACTION_CONFUSED, ai.ACTION_WAIT, 2},
+		{"waiting on both stacks", ai.ACTION_WAIT, ai.ACTION_WAIT, 2},
+		{"confused on both stacks", ai.ACTION_CONFUSED, ai.ACTION_CONFUSED, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			s := unitFollowTestServer5158C0(t)
@@ -263,6 +265,12 @@ func TestMonsterMainNative547210ConfusionReadsLiveStack(t *testing.T) {
 			}
 			if live.AIStackIndex != tc.wantIndex || live.AIStackHead().Type() != ai.ACTION_CONFUSED {
 				t.Fatalf("live action %v at %d, want CONFUSED at %d", live.AIStackHead().Type(), live.AIStackIndex, tc.wantIndex)
+			}
+			if live.AIStack[0].Type() != tc.liveHead || cached.AIStackIndex != 0 || cached.AIStack[0].Type() != tc.cachedHead {
+				t.Fatal("stored action overwritten")
+			}
+			if tc.wantIndex == 2 && (live.AIStack[1].Type() != ai.DEPENDENCY_IS_ENCHANTED || live.AIStack[1].ArgU32(0) != uint32(ENCHANT_CONFUSED)) {
+				t.Fatal("confusion is missing its enchantment dependency")
 			}
 		})
 	}

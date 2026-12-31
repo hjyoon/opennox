@@ -278,6 +278,19 @@ func (f *e2eMutualStatusFixture) sample(label string) {
 		e2eError(fmt.Errorf("mutual status server/client/HUD target mismatch"))
 		return
 	}
+	if f.buff == server.ENCHANT_CONFUSED && !f.fromNPC {
+		confusedActions := 0
+		for _, action := range f.target.UpdateDataMonster().GetAIStack() {
+			if action.Type() == ai.ACTION_CONFUSED {
+				confusedActions++
+			}
+		}
+		if confusedActions != 1 {
+			e2eError(fmt.Errorf("confused NPC has %d confusion actions, want one", confusedActions))
+			return
+		}
+		e2eLog.Printf("NPC CONFUSION ACTION: sample=%s actions=%d frame=%d", label, confusedActions, noxServer.Frame())
+	}
 	if f.visual != nil {
 		index, matched, total := e2eMutualStatusBirdiesPixels(f.visual.ref, dr)
 		if total < 10 || matched*100 < total*80 || label == "advanced" && index == f.visual.first {

@@ -1,4 +1,4 @@
-"""Execute the separate directional search, polygon test and AI name converters."""
+"""Execute original direction, polygon and monster action queries."""
 
 import hashlib
 import struct
@@ -92,11 +92,46 @@ def check_labels(vm):
         assert label(vm.run(0x534530, index)) == names[0]
 
 
+def check_confusion_stack(vm):
+    vm.callbacks.clear()
+    monster, cached, live = (vm.data + o for o in (0x1000, 0x2000, 0x3000))
+    wait, confused, dependency = 1, 36, 62
+    vm.write(monster + 8, 2)
+    vm.write(monster + 0x154, 1 << 3)
+    vm.callbacks[0x4E39D0] = vm.ret  # object name for AI logging
+    vm.callbacks[0x5341A0] = vm.ret  # AI logging
+    vm.write(0x5D53A4, 0x800)  # co-op reaches the cursor-state read
+
+    def replace_at_cursor_query():
+        vm.write(monster + 0x2EC, live)
+        vm.ret(1)
+
+    for before, current in ((wait, confused), (confused, wait), (wait, wait), (confused, confused)):
+        vm.write(cached + 0x220, 0)
+        vm.write(cached + 0x228, before)
+        vm.write(live + 0x220, 0)
+        vm.write(live + 0x228, current)
+        vm.write(monster + 0x2EC, cached)
+        vm.write(vm.stack, vm.stop, monster)
+        vm.callbacks[0x477600] = replace_at_cursor_query
+        # Stop at inversion after the original confusion check and pushes.
+        vm.run_fragment(0x547210, 0x54742D)
+        assert vm.read(monster + 0x2EC) == [live]
+        assert vm.read(cached + 0x228) == [before]
+        assert vm.read(live + 0x220)[0] & 255 == int(current != confused) * 2
+        assert vm.read(live + 0x228) == [current]
+        if current == wait:
+            assert vm.read(live + 0x240, 2) == [dependency, 3]
+            assert vm.read(live + 0x258) == [confused]
+    print("GAME.EXE: confusion reads the live action stack in all four cursor-query fixtures.")
+
+
 def check(vm):
     check_search(vm)
     check_zones(vm)
     check_labels(vm)
     print("GAME.EXE: two radii, five cone candidates, audio polygons and both AI label tables.")
+    check_confusion_stack(vm)
 
 
 if __name__ == "__main__":

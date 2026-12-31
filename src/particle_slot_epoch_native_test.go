@@ -45,6 +45,31 @@ func TestParticleSlotEpochNativeResetInvalidatesOldHandle(t *testing.T) {
 	}
 }
 
+func TestParticleSlotExpiryRespectsSpriteOwner(t *testing.T) {
+	handles.InitHigh()
+	var owner partFXes
+	owner.Init(nil)
+	defer owner.Free()
+	other := owner.newParticleEffect_4AF990(image.Point{}, 1, 10, color.White)
+	for _, shared := range []bool{false, true} {
+		p := owner.newParticleEffect_4AF990(image.Point{}, 1, 0, color.White)
+		handle := p.handle
+		sprite := &client.Drawable{ParticleEffectHandle: handle}
+		if shared {
+			sprite.ParticleEffectHandle = other.handle
+		}
+		emitter := &particleEmitter{emit: func(*particleEmitter) bool { return true }}
+		p.spriteDrawable, p.emitter, p.drawFunc = sprite, emitter, nil
+		p.drawAndUpdate_4AFD66()
+		if owner.particleForHandle(handle) != nil || emitter.emit != nil {
+			t.Fatalf("stale particle or emitter, shared=%v", shared)
+		}
+		if shared && sprite.ParticleEffectHandle != other.handle || !shared && sprite.ParticleEffectHandle != nil {
+			t.Fatalf("wrong sprite owner, shared=%v", shared)
+		}
+	}
+}
+
 func TestParticleSlotEpochNativeInitClearsRawRecord(t *testing.T) {
 	handles.InitHigh()
 	var owner partFXes

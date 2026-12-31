@@ -17,6 +17,31 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 )
 
+// Run in a fresh process with no enabled OpenAL Soft backend. An open
+// failure must unwind the driver timer, even on repeated caller attempts.
+func TestOpenALFailedOpenReleasesTimer(t *testing.T) {
+	if os.Getenv("ALSOFT_DRIVERS") != "unavailable" {
+		t.Skip("set ALSOFT_DRIVERS=unavailable for isolated driver failure")
+	}
+	if useE2EMockAudio() {
+		t.Fatal("driver failure test needs the real backend")
+	}
+	runtime.LockOSThread()
+	t.Cleanup(runtime.UnlockOSThread)
+	initTimerTest(t)
+	for i := range milesTimerSlotCount + 1 {
+		if d := WaveOutOpen(); d != 0 {
+			_ = d.Close()
+			t.Fatal("unexpected playback device")
+		}
+		for _, slot := range audioTimers.slots {
+			if slot.handle != 0 || slot.callback != nil {
+				t.Fatalf("attempt %d leaked timer %v", i, slot.handle)
+			}
+		}
+	}
+}
+
 // These tests use the actual default playback device, not OpenAL's null driver.
 // The generated PCM is silent so desktop verification does not produce a tone.
 func openPlaybackTestDriver(t *testing.T) Driver {

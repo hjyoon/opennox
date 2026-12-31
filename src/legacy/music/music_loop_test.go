@@ -197,6 +197,25 @@ func TestMusicLoopChild(t *testing.T) {
 		}
 	})
 	var tick uint64
+	// The child's directory is empty. Only the fallback path can reach
+	// the supplied file. The dialog guard must run before the path lookup.
+	t.Run("install-file-fallback", func(t *testing.T) {
+		m := newMusicLoopModule(t, ".", driver, &tick)
+		request := MusicState{TrackIndex: 1, Volume: 50}
+		blocked, lookups := true, 0
+		m.dialogBlocksCDFallback = func() bool { return blocked }
+		m.LegacyCDInstallPath_413890 = func() string {
+			lookups++
+			return filepath.Dir(path)
+		}
+		if m.startTrack_43D6C0(&request) || lookups != 0 || *m.usingCDInstallPath_59DBE8 != 0 {
+			t.Fatal("blocked fallback reached the install directory")
+		}
+		blocked = false
+		if !m.startTrack_43D6C0(&request) || lookups != 1 || *m.usingCDInstallPath_59DBE8 != 1 {
+			t.Fatal("missing local file did not fall back to the install directory")
+		}
+	})
 	m := newMusicLoopModule(t, filepath.Dir(path), driver, &tick)
 	const savedBytePosition = dataBytes - 22050
 	const resumedBlock = 731136

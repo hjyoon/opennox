@@ -35,6 +35,51 @@ func TestDarkenScreenRectAgainstRGB555MMX49DC70(t *testing.T) {
 	}
 }
 
+func TestAdditiveScreenFadeFrames(t *testing.T) {
+	const width = 35
+	pixels := noximage.NewImage16(image.Rect(0, 0, width, 1))
+	r := new(NoxRender)
+	r.SetData(newRenderData(width, 1))
+	r.SetPixBuffer(pixels)
+	h := sha256.New()
+	for direction, schedule := range []func(int, bool, func()) bool{
+		r.ScheduleIncreasingAdditiveScreenFade_44DBA0, r.ScheduleDecreasingAdditiveScreenFade_44DBF0,
+	} {
+		for _, duration := range []int{1, 3, 7, 255} {
+			menu := duration == 7
+			r.FadeReset()
+			done := false
+			if !schedule(duration, menu, func() { done = true }) {
+				t.Fatal("no free slot")
+			}
+			r.DrawFade(!menu)
+			if r.fade.slots[0].remainingFrames != duration {
+				t.Fatal("frame advanced on other layer")
+			}
+			for frame := 0; frame <= duration; frame++ {
+				for i := range width {
+					pixels.Pix[i] = uint16(i*1103 + frame*271)
+				}
+				r.DrawFade(menu)
+				level := int(byte((frame + 1) * (0xff0000 / duration) >> 16))
+				if direction == 1 {
+					level = 255 - level
+				}
+				if done != (frame == duration) || r.Data().ParticleColor() != (RGB{level, level, level}) {
+					t.Fatalf("direction %d, frame %d/%d: done=%t color=%v", direction, frame, duration, done, r.Data().ParticleColor())
+				}
+				if err := binary.Write(h, binary.LittleEndian, pixels.Pix[:width]); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+	}
+	// Original 0044D9F0 -> 0044DDF0/0044DE30 -> MMX rectangle raster.
+	if got := fmt.Sprintf("%x", h.Sum(nil)); got != "0f68aa6c070915d780498ce4f8b43648857a2056c3054a5bb5a677c0a6b6c3ee" {
+		t.Fatalf("additive RGB555 digest %s", got)
+	}
+}
+
 func TestCheckFadeOriginalSlots44DFD0(t *testing.T) {
 	r := new(NoxRender)
 	for _, key := range []FadeKey{FadeInCinemaKey, FadeOutCinemaKey, FadeInScreenKey, FadeOutScreenKey, FadeClearScreenKey} {

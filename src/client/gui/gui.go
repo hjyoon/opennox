@@ -278,6 +278,18 @@ func (g *GUI) NewWindowRaw(parent *Window, status StatusFlags, px, py, w, h int,
 	return win
 }
 
+// createOverlappingClientWindows_46C610 uses the same draw-data template
+// twice. The two constants are raw words, not packed display colors.
+func (g *GUI) createOverlappingClientWindows_46C610(template WindowData) bool {
+	for i, background := range [...]uint32{4, 8} {
+		offset := 100 + 50*i
+		win := g.NewWindowRaw(nil, StatusEnabled|StatusDraggable, offset, offset, 200, 200, nil)
+		template.BgColorVal = background
+		win.CopyDrawData(&template)
+	}
+	return true
+}
+
 func (g *GUI) NewUserWindow(parent *Window, id uint, status StatusFlags, px, py, w, h int, drawData *WindowData, fnc WindowFunc) *Window {
 	win := g.NewWindowRaw(parent, status, px, py, w, h, fnc)
 	drawData.Style |= StyleUserWindow

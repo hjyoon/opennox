@@ -93,16 +93,7 @@ def pixel_modes(vm):
                              (0, 0))[mode]
             assert vm.read(0x713204, 2) == [dim, subtract]
 
-    vm.write(0x974848, 1)
-    vm.run(0x49CB50)
-    # RGB555 settings of the 16-bit target. Use the game's own color setter.
-    for i, (mask, shift) in enumerate(((0x7C00, 7), (0x03E0, 2), (0x001F, 3))):
-        vm.write(0x975280 + i * 8, *([mask * 0x10001] * 2))
-        vm.write(0x9752B0 + i * 8, shift, 0)
-    vm.write(0x973FA8, 0x974420)
-    vm.write(0x973C94, vm.data)
-    pixels = vm.data + 64
-    vm.write(vm.data, pixels)
+    pixels = screen_row(vm)
     digest = hashlib.sha256()
     for amount in range(256):
         words = [(i * 1103 + amount * 271) & 0xFFFF for i in range(35)]
@@ -114,10 +105,70 @@ def pixel_modes(vm):
     print("RGB555 subtract 256 x 35", digest.hexdigest())
 
 
+def screen_row(vm):
+    vm.write(0x974848, 1)
+    vm.write(0x974860, 1)
+    vm.run(0x49CB50)
+    # RGB555 settings of the 16-bit target. Use the game's own color setter.
+    for i, (mask, shift) in enumerate(((0x7C00, 7), (0x03E0, 2), (0x001F, 3))):
+        vm.write(0x975280 + i * 8, *([mask * 0x10001] * 2))
+        vm.write(0x9752B0 + i * 8, shift, 0)
+    vm.write(0x973FA8, 0x974420)
+    vm.write(0x973C94, vm.data)
+    pixels = vm.data + 64
+    vm.write(vm.data, pixels)
+    return pixels
+
+
+def additive_fades(vm):
+    pixels = screen_row(vm)
+    vm.write(0x97484C, 35, 1)
+    vm.callbacks[0x567B7D] = lambda: vm.ret(41)
+    completed = []
+
+    def finish(index):
+        assert not vm.read(0x69F418 + 28 * index)[0] & 1
+        completed.append(index)
+        vm.ret()
+
+    for i in range(4):
+        vm.callbacks[vm.data + 512 + 4 * i] = lambda i=i: finish(i)
+    digest = hashlib.sha256()
+    for start in (0x44DBA0, 0x44DBF0):
+        for duration in (1, 3, 7, 255):
+            layer = int(duration == 7)
+            vm.run(0x44D9D0)
+            completed.clear()
+            assert vm.run(start, duration, layer, vm.data + 512) == 1
+            vm.run(0x44D9F0, 1 - layer)
+            assert vm.read(0x69F41C, 2) == [duration, 0]
+            for frame in range(duration + 1):
+                words = [(i * 1103 + frame * 271) & 0xFFFF for i in range(35)]
+                vm.cpu.mem_write(pixels, struct.pack("<35H", *words))
+                vm.run(0x44D9F0, layer)
+                amount = ((frame + 1) * (0xFF0000 // duration) >> 16) & 255
+                if start == 0x44DBF0:
+                    amount = 255 - amount
+                assert vm.read(0x974420 + 216, 3) == [amount] * 3
+                assert completed == ([0] if frame == duration else [])
+                digest.update(vm.cpu.mem_read(pixels, 70))
+    assert digest.hexdigest() == "0f68aa6c070915d780498ce4f8b43648857a2056c3054a5bb5a677c0a6b6c3ee"
+    print("RGB555 additive fades 540 x 35", digest.hexdigest())
+    # Both direction-specific stops cancel the ordinary fade first.
+    vm.run(0x44D9D0)
+    completed.clear()
+    for i, draw in enumerate((0x44DE30, 0x44DDF0, 0x44DD20, 0x44DD70)):
+        vm.write(0x69F418 + i * 28, 1, 7, 0, 0, 0, vm.data + 512 + 4 * i, draw)
+    assert vm.run(0x44DBA0, 2, 0, 0) == 0
+    vm.run(0x44E070)
+    vm.run(0x44E090)
+    assert completed == [3, 0, 2, 1], completed
+
+
 if __name__ == "__main__":
     image = Path(sys.argv[1]).read_bytes()
     if hashlib.sha256(image).hexdigest() != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a":
         raise ValueError("unexpected GAME.EXE")
-    for check in (drawing, options, scanlines, pixel_modes):
+    for check in (drawing, options, scanlines, pixel_modes, additive_fades):
         check(OriginalX86(image, {}))
         print(check.__name__, "OK")

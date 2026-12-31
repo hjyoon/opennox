@@ -33,10 +33,12 @@ func (c *Client) Nox_video_stopAllFades44E040() {
 
 func (c *Client) stopScreenFadeOut_44E070() {
 	c.r.StopFade(noxrender.FadeOutScreenKey)
+	c.r.StopFade(noxrender.FadeDecreaseLightKey)
 }
 
 func (c *Client) stopScreenFadeIn_44E090() {
 	c.r.StopFade(noxrender.FadeInScreenKey)
+	c.r.StopFade(noxrender.FadeIncreaseLightKey)
 }
 
 // showBlackScreen_44E0B0 stops the screen fades, suppresses world drawing

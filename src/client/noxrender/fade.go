@@ -8,11 +8,13 @@ import (
 type FadeKey int
 
 const (
-	FadeInCinemaKey    = FadeKey(iota) // Original draw callback 0044DE80.
-	FadeOutCinemaKey                   // Original draw callback 0044DEE0.
-	FadeInScreenKey                    // Original draw callback 0044DD20.
-	FadeOutScreenKey                   // Original draw callback 0044DD70.
-	FadeClearScreenKey                 // Original draw callback 0044DDC0.
+	FadeInCinemaKey      = FadeKey(iota) // Original draw callback 0044DE80.
+	FadeOutCinemaKey                     // Original draw callback 0044DEE0.
+	FadeInScreenKey                      // Original draw callback 0044DD20.
+	FadeOutScreenKey                     // Original draw callback 0044DD70.
+	FadeClearScreenKey                   // Original draw callback 0044DDC0.
+	FadeIncreaseLightKey                 // Original draw callback 0044DDF0.
+	FadeDecreaseLightKey                 // Original draw callback 0044DE30.
 )
 
 type noxRenderFade struct {
@@ -258,6 +260,62 @@ func (r *NoxRender) FadeOutScreen(durationFrames int, menuLayer bool, onComplete
 	}
 	r.StopFade(FadeClearScreenKey)
 	return 1
+}
+
+func (r *NoxRender) ScheduleIncreasingAdditiveScreenFade_44DBA0(frames int, menu bool, done func()) bool {
+	return r.scheduleLightFade(FadeIncreaseLightKey, frames, menu, done)
+}
+
+func (r *NoxRender) ScheduleDecreasingAdditiveScreenFade_44DBF0(frames int, menu bool, done func()) bool {
+	return r.scheduleLightFade(FadeDecreaseLightKey, frames, menu, done)
+}
+
+func (r *NoxRender) scheduleLightFade(key FadeKey, frames int, menu bool, done func()) bool {
+	var flags fadeFlags
+	if menu {
+		flags = fadeMenu
+	}
+	slot := r.allocateFadeSlot_44DF50(key, frames, flags)
+	if slot == nil {
+		return false
+	}
+	slot.onComplete = done
+	step := fixedFadeStep_44DC76(0xff<<16, frames)
+	var progress int32
+	slot.drawFrame = func(_ *fadeSlot) {
+		// Both callbacks advance before drawing, including the completion frame.
+		progress += step
+		amount := int(byte(progress >> 16))
+		if key == FadeDecreaseLightKey {
+			amount = 255 - amount
+		}
+		r.Data().SetParticleColor_433F10(RGB{R: amount, G: amount, B: amount})
+		r.addColorToRectangle_49D050(r.PixBuffer().Rect)
+	}
+	return true
+}
+
+func (r *NoxRender) addColorToRectangle_49D050(bounds image.Rectangle) {
+	data := r.Data()
+	if data.Clip() {
+		bounds = bounds.Intersect(data.ImageClipBounds())
+	}
+	if bounds.Empty() {
+		return
+	}
+	add := data.ParticleColor()
+	pix := r.PixBuffer()
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		row := pix.Row(y)
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			i := x - pix.Rect.Min.X
+			rgb := SplitColor16(row[i])
+			rgb.R += uint16(add.R)
+			rgb.G += uint16(add.G)
+			rgb.B += uint16(add.B)
+			row[i] = rgb.Saturate().Make16()
+		}
+	}
 }
 
 func (r *NoxRender) darkenScreenRect_49D0F0(bounds image.Rectangle, darkenAmount int) {

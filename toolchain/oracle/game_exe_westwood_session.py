@@ -1,0 +1,106 @@
+"""Exercise Westwood chat, directory and ladder callbacks without contacting a service."""
+
+import hashlib
+import sys
+from pathlib import Path
+
+from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_ESP
+
+from game_exe_x86 import OriginalX86
+
+SHA256 = "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a"
+
+
+def call(vm, entry, *args, pop=0):
+    vm.write(vm.stack, vm.stop, *args)
+    vm.cpu.reg_write(UC_X86_REG_ESP, vm.stack)
+    vm.cpu.emu_start(entry, vm.stop, count=500000)
+    assert vm.cpu.reg_read(UC_X86_REG_EIP) == vm.stop, hex(entry)
+    assert vm.cpu.reg_read(UC_X86_REG_ESP) == vm.stack + 4 * (1 + pop)
+
+
+def verify_chat(vm):
+    vm.cpu.mem_write(0x656E78, b"Bob\0")
+    for nick in (b"Bob", b"bob", b"BOB", b"Bo", b"Bobby"):
+        vm.cpu.mem_write(vm.data + 0x24, nick + b"\0")
+        assert vm.run(0x41F9E0, vm.data) == int(nick == b"Bob")
+    for page in (b"", b"Hi", b"\x7f\x80\xff", "A한글B".encode()):
+        vm.cpu.mem_write(vm.data, page + b"\0")
+        vm.run(0x447410, vm.data)
+        expected = bytes(x for x in page if x < 128) + b"\0"
+        assert vm.cpu.mem_read(vm.data, len(expected)) == expected
+    src, framed, out = vm.data, vm.data + 256, vm.data + 512
+    for message in ("A", "가", "A한글B", "Brin 로비"):
+        wide = message.encode("utf-16-le") + bytes(2)
+        vm.cpu.mem_write(src, wide + bytes(8))
+        vm.cpu.mem_write(framed, bytes(128))
+        vm.cpu.mem_write(out, b"\xff" * 128)
+        call(vm, 0x425550, src, framed, 8 * len(wide))
+        call(vm, 0x425680, framed, out)
+        assert vm.cpu.mem_read(out, len(wide)) == wide
+
+
+def verify_directory(vm):
+    calls = []
+    name, password = vm.data, vm.data + 32
+
+    def profile():
+        vm.write(vm.arg(0), name)
+        vm.write(vm.arg(1), password)
+        vm.ret(selected)
+
+    def clear():
+        calls.append("clear")
+        vm.ret()
+
+    def request():
+        calls.append([vm.arg(i) for i in range(5)])
+        vm.ret(success)
+
+    vm.write(0x595AA8, 9472)
+    assert vm.run(0x4200F0) == 0
+    vm.callbacks.update({0x41FBE0: profile, 0x420580: clear, 0x40D280: request})
+    for selected in (0, 1):
+        for success in (0, 1):
+            calls.clear()
+            assert vm.run(0x41D530) == selected
+            expected = ["clear", [9472, 65540, name, password, 30]] if selected else []
+            assert calls == expected, calls
+
+
+def verify_ranks(vm):
+    # INetUtilEvent serves ping, ladder, game results, registration and WDT.
+    assert vm.read(0x582C34, 9) == [
+        0x40E890, 0x40E490, 0x40E850, 0x40DD00, 0x40DD10,
+        0x40DD60, 0x40DD70, 0x40DE10, 0x40DE90,
+    ]
+    calls = []
+
+    def rank():
+        calls.append((vm.arg(0), vm.arg(1)))
+        vm.ret()
+
+    vm.callbacks[0x417C00] = rank
+    for i, nick in enumerate((b"Alice", b"", b"BOB")):
+        row = vm.data + 128 * i
+        vm.write(row + 0x1C, i + 7)
+        vm.write(row + 0x3C, row + 128 if i < 2 else 0)
+        vm.cpu.mem_write(row + 0x40, nick + b"\0")
+    for phase in (7, 8, 9):
+        vm.write(0x655408, phase)
+        for error in (0, 1):
+            calls.clear()
+            call(vm, 0x40DD10, 0, error, vm.data, 0, 0, 0, pop=6)
+            expected = [(vm.data + 64, 7), (vm.data + 320, 9)]
+            assert calls == (expected if phase == 8 and not error else [])
+
+
+if __name__ == "__main__":
+    data = Path(sys.argv[1]).read_bytes()
+    if hashlib.sha256(data).hexdigest() != SHA256:
+        raise ValueError("unexpected GAME.EXE")
+    probe = OriginalX86(data, {})
+    verify_chat(probe)
+    verify_directory(probe)
+    verify_ranks(probe)
+    print("5 nicknames, 4 pages, 4 wide messages, 4 directory requests and 6 ladder replies checked")

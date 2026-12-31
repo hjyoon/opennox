@@ -189,6 +189,41 @@ func TestChatIgnoreFiltersNicknamesLocally(t *testing.T) {
 	require.Equal(t, []ChatMessage{{Sequence: 2, From: "Bob", Text: "page after unmuting", Page: true}}, snap.Messages)
 }
 
+func TestChatUTF8AcrossMessagesAndPages(t *testing.T) {
+	conn, peer := net.Pipe()
+	defer conn.Close()
+	defer peer.Close()
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+	defer cancel()
+	deadline, _ := ctx.Deadline()
+	require.NoError(t, peer.SetDeadline(deadline))
+	cli := &Client{login: "TestNox", c: conn, w: newWriter(conn), stop: make(chan struct{}), done: make(chan struct{})}
+	ch := &Chat{client: cli, channel: "#Brin"}
+	command := make(chan string, 1)
+	go func() {
+		line, _ := bufio.NewReader(peer).ReadString('\n')
+		command <- line
+	}()
+	require.NoError(t, ch.Send(ctx, "", "Brin 로비", false))
+	require.Equal(t, "PRIVMSG #Brin :Brin 로비\n", <-command)
+	for _, line := range []string{
+		":Bob!user@local PRIVMSG #Brin :A한글B",
+		":Bob!user@local PAGE TestNox :가",
+		":Bob!user@local PRIVMSG TestNox :한\xff글",
+		":Bob!user@local PAGE TestNox :A\xffB",
+	} {
+		ch.receive(irc.MustParseMessage(line))
+	}
+	snap, _ := ch.Snapshot(^uint64(0))
+	require.Equal(t, []ChatMessage{
+		{Sequence: 1, From: "TestNox", Text: "Brin 로비"},
+		{Sequence: 2, From: "Bob", Text: "A한글B"},
+		{Sequence: 3, From: "Bob", Text: "가", Page: true},
+		{Sequence: 4, From: "Bob", To: "TestNox", Text: "한\uFFFD글"},
+		{Sequence: 5, From: "Bob", Text: "A\uFFFDB", Page: true},
+	}, snap.Messages)
+}
+
 func TestChatIgnorePreservesOutgoingPrivateMessage(t *testing.T) {
 	conn, peer := net.Pipe()
 	defer conn.Close()

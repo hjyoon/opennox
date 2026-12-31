@@ -97342,7 +97342,7 @@
       "address": "0x0040CE60",
       "size": 651,
       "sha256": "e60cd95287bc773e0553132a721ce5cce48351e2ff10abe124537f10fc8b810f",
-      "purpose": "Initializes COM, constructs the chat, download and registration services, attaches their event sinks and prepares chat properties.",
+      "purpose": "Initializes COM, constructs the chat, download and network utility services, attaches their event sinks and prepares chat properties.",
       "direct_call_site": "0x0041D455"
     },
     {
@@ -97378,7 +97378,7 @@
       "address": "0x0040D0F0",
       "size": 347,
       "sha256": "e17dbe3bdc6803deb97ba2e9491b3faa112e702740a085a0db79391521b9f0fb",
-      "purpose": "Detaches and releases the registration, transfer and chat services, then destroys the auxiliary resources and clears the service-ready word.",
+      "purpose": "Detaches and releases the network utility, transfer and chat services, then destroys the auxiliary resources and clears the service-ready word.",
       "direct_call_site": "0x0041D4D4"
     },
     {
@@ -97702,54 +97702,54 @@
       "direct_call_site": "0x0040E69C"
     },
     {
-      "name": "createWestwoodRegistrationEventSink_40E800",
+      "name": "createWestwoodNetUtilEventSink_40E800",
       "address": "0x0040E800",
       "size": 76,
       "sha256": "ee97edde68463a69b4d62bc5bac48512c015e91377cf7e2b721b60205f693e96",
-      "purpose": "Allocates the COM sink for registration and results events and installs its vtable.",
+      "purpose": "Allocates the INetUtilEvent sink for ping, ladder, game results, registration and WDT state notifications and installs its vtable.",
       "direct_call_site": "0x0040D02B"
     },
     {
-      "name": "releaseWestwoodRegistrationEventSink_40E850",
+      "name": "releaseWestwoodNetUtilEventSink_40E850",
       "address": "0x0040E850",
       "size": 49,
       "sha256": "50f25fe0f7f2afbf9379b5b73c438027281acdb1b323ef4244e44b0244387f90",
-      "purpose": "Drops a reference to the registration event sink and destroys it when the count reaches zero."
+      "purpose": "Drops a reference to the INetUtilEvent sink and destroys it when the count reaches zero."
     },
     {
-      "name": "queryWestwoodRegistrationEventSinkInterface_40E890",
+      "name": "queryWestwoodNetUtilEventSinkInterface_40E890",
       "address": "0x0040E890",
       "size": 243,
       "sha256": "3f0a40c7856d0add4a5ffb93eaa6c5dc7d8b5a5977f35ee59978b0cb91e32c54",
-      "purpose": "Returns and retains the registration event sink for a supported COM interface ID."
+      "purpose": "Returns and retains the INetUtilEvent sink for a supported COM interface ID."
     },
     {
-      "name": "callWestwoodRegistrationSinkIUnknownAddRef_40E8E6",
+      "name": "callWestwoodNetUtilSinkIUnknownAddRef_40E8E6",
       "address": "0x0040E8E6",
       "size": 3,
       "sha256": "7a91b81e4d5efb2d4c6a540d2894c03080d5d5d0dab1d29ebba39b35fa49d7c2",
       "purpose": "Original IUnknown::AddRef call at vtable offset 0x04. The Windows interface supplies the runtime target."
     },
     {
-      "name": "callWestwoodRegistrationSinkCustomInterfaceQuery_40E945",
+      "name": "callWestwoodNetUtilSinkCustomInterfaceQuery_40E945",
       "address": "0x0040E945",
       "size": 2,
       "sha256": "491e503ba40e8d303d46b4b51b14826ae08e8c8c3ded6f1441ef1d5d53c42534",
       "purpose": "Dispatches a custom QueryInterface handler from the current map entry. The stock event sink map has a simple interface entry followed by its terminator."
     },
     {
-      "name": "callWestwoodRegistrationSinkEventInterfaceAddRef_40E975",
+      "name": "callWestwoodNetUtilSinkEventInterfaceAddRef_40E975",
       "address": "0x0040E975",
       "size": 3,
       "sha256": "6c859319848ff999b0fdd114fa0556e9f88f5e5868b7f4ae40af7ff42b1885db",
       "purpose": "Original IUnknown::AddRef call at vtable offset 0x04. The Windows interface supplies the runtime target."
     },
     {
-      "name": "destroyWestwoodRegistrationEventSink_40E990",
+      "name": "destroyWestwoodNetUtilEventSink_40E990",
       "address": "0x0040E990",
       "size": 49,
       "sha256": "7a0cd6f5a9ac50edf5f4e42064bf53748ddf19856a80c416a21c02a586151775",
-      "purpose": "Drops the shared instance count and deletes the critical section of the registration event sink.",
+      "purpose": "Drops the shared instance count and deletes the critical section of the INetUtilEvent sink.",
       "direct_call_site": "0x0040E86C"
     },
     {
@@ -113098,11 +113098,11 @@
       "callback_table_indexed": true
     },
     {
-      "name": "westwoodRegistrationEventSinkMethods_582C34",
+      "name": "westwoodNetUtilEventSinkMethods_582C34",
       "address": "0x00582C34",
       "size": 36,
       "sha256": "dee042570d11aa476a3ef57acd46fa2c83afd827599603d22fc0754e06a55a81",
-      "purpose": "The original nine-slot Westwood registration event sink vtable including the three IUnknown methods.",
+      "purpose": "The original nine-slot Westwood INetUtilEvent sink vtable including the three IUnknown methods.",
       "callback_table_stride": 4,
       "callback_table_indexed": true
     },

@@ -10,6 +10,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy"
 )
@@ -114,6 +115,7 @@ func TestWestwoodBrowserPhasesMatchOriginal(t *testing.T) {
 		t.Fatal("missing original Westwood browser phase cases")
 	}
 	t.Chdir(t.TempDir())
+	t.Run("release chat before continuation", testWestwoodChatExit)
 	for _, tc := range fixture.Cases {
 		t.Run(tc.Name, func(t *testing.T) {
 			g := gui.New(nil)
@@ -157,5 +159,44 @@ func TestWestwoodBrowserPhasesMatchOriginal(t *testing.T) {
 				t.Errorf("Westwood phase = %d, want %d", got, tc.State)
 			}
 		})
+	}
+}
+
+func testWestwoodChatExit(t *testing.T) {
+	render := noxrender.NewRender(slog.Default(), nil)
+	render.SetTabWidth(120)
+	g := gui.New(render)
+	t.Cleanup(g.DestroyAll)
+	noxClient = &Client{Client: &client.Client{GUI: g, Log: slog.Default()}}
+	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+	anim := gui.NewAnim(root, image.Point{}, image.Pt(0, -480), image.Pt(0, 20), image.Pt(0, -40))
+	root.SetPos(image.Point{})
+	anim.SetState(gui.AnimInDone)
+	canceled := 0
+	st := &westwoodLobbyScreen{
+		root: root, anim: anim, previousTabWidth: 24,
+		request: &westwoodLobbyRequest{cancel: func() { canceled++ }},
+	}
+	winWestwoodLobby = st
+	continued := 0
+	st.slideOut(func() {
+		if st.root != nil || st.anim != nil || render.TabWidth() != 24 {
+			t.Error("chat window and text state were not released before the next screen")
+		}
+		continued++
+	})
+	if continued != 0 || render.TabWidth() != 120 {
+		t.Fatal("chat exited before the slide completed")
+	}
+	for range 20 {
+		gui.AnimTick()
+	}
+	if continued != 1 || canceled != 0 {
+		t.Fatal("expected one screen transition with the lobby session intact")
+	}
+	closeWestwoodLobby()
+	closeWestwoodLobby()
+	if winWestwoodLobby != nil || st.request != nil || canceled != 1 {
+		t.Fatal("closing the lobby did not cancel the request exactly once")
 	}
 }

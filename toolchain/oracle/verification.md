@@ -1560,7 +1560,7 @@ Mac의 Docker Desktop에서 DirectInput을 시험용 콜백으로 대체해 원�
 
 `0040E260`과 `0040E320`은 서비스의 `QueryInterface`로 연결 컨테이너를 얻고 이벤트 IID를 `FindConnectionPoint`에 전달한다. 수신기 등록은 `Advise`로 연결 번호를 받고, 해제는 이전 연결 번호를 `Unadvise`에 넘긴다. 두 함수는 확보한 참조를 역순으로 해제하고 연결 처리 중 마지막 HRESULT를 반환한다. 이 호출 10곳을 `westwood_connection_point_methods`에 기록했다.
 
-채팅·전송·등록 수신기에서 `IUnknown` 또는 지원 이벤트 IID를 요청하면 해당 인터페이스의 `AddRef`를 호출한다. 각 수신기에 대응하는 읽기 전용 인터페이스 표에는 단순 항목과 종료 항목이 있다. 주소 검사기는 `westwood_event_sink_add_refs`에 6곳을 기록하고, 해당 표와 코드가 검증되면 사용자 정의 콜백 분기 3곳을 `westwood_event_sink_inactive_queries`에 기록한다.
+채팅·전송·네트워크 유틸리티 수신기에서 `IUnknown` 또는 지원 이벤트 IID를 요청하면 해당 인터페이스의 `AddRef`를 호출한다. 각 수신기에 대응하는 읽기 전용 인터페이스 표에는 단순 항목과 종료 항목이 있다. 주소 검사기는 `westwood_event_sink_add_refs`에 6곳을 기록하고, 해당 표와 코드가 검증되면 사용자 정의 콜백 분기 3곳을 `westwood_event_sink_inactive_queries`에 기록한다.
 
 Mac의 Docker Desktop에서 원본 x86으로 연결 성공·실패 30건과 인터페이스 조회 15건을 실행했다. 테스트용 COM 객체로 인수와 HRESULT, 반환한 연결 번호와 참조 해제 순서를 확인했다. 인터페이스 조회에서는 원본 표의 동작과 시험용 콜백을 넣었을 때의 분기를 각각 확인했다. [서비스 수명 차이 Q295](../../docs/original/comparisons.md#q295)
 

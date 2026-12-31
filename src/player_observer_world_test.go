@@ -193,6 +193,7 @@ func TestObserverExitUsesItsMatch_4E6AA0(t *testing.T) {
 		mode noxflags.GameFlag
 	}{
 		{"Arena restarts its timer", noxflags.GameModeArena},
+		{"King of the Realm resumes after the team disappears", noxflags.GameModeKOTR},
 		{"Quest legacy entry reports its players' enchantments", noxflags.GameModeQuest},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -230,7 +231,17 @@ func TestObserverExitUsesItsMatch_4E6AA0(t *testing.T) {
 				return 1
 			}
 			want := []observerWorldReport{{255, "\x6a\x03\x12\x02\x04\x00\x00"}}
-			if tc.mode == noxflags.GameModeArena {
+			if tc.mode == noxflags.GameModeKOTR {
+				match.GameFlags.GameplayFlags_654D60 = noxflags.GameplayUseTeams
+				unit.TeamVal.ID = 2
+				if match.Teams.ByID(unit.TeamVal.ID) != nil {
+					t.Fatal("expected an absent team")
+				}
+				match.playerLeaveObserver_4E6AA0(observer)
+				if unit.TeamVal.ID != 2 || unit.InvFirstItem != nil {
+					t.Fatal("resuming without a team changed membership or awarded a crown")
+				}
+			} else if tc.mode == noxflags.GameModeArena {
 				if _, err := match.NetStr.Listen(&netstr.Options{Max: 4}); err != nil {
 					t.Fatal(err)
 				}
@@ -263,5 +274,25 @@ func TestObserverExitUsesItsMatch_4E6AA0(t *testing.T) {
 				t.Errorf("reliable packets = %+x, want %+x", packets, want)
 			}
 		})
+	}
+}
+
+func TestObserverMapReadyWithoutUnit4DD180(t *testing.T) {
+	legacy.InitBlobData()
+	consoleCommandTestFlags(t)
+	previous := noxServer
+	t.Cleanup(func() { noxServer = previous })
+	noxServer = newObserverTestWorld(t)
+	match := newObserverTestWorld(t)
+	match.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameModeArena
+	p := match.Players.ResetInd(3)
+	p.Active, p.PlayerInd, p.StatusFlags = 1, 3, server.PlayerStatusObserver
+	center := types.Pointf{X: 21, Y: 35}
+	p.SetViewCenter(center)
+	if result := legacy.FinishPlayerMapLoadInServer_4DD180(match, 3); result != 0 {
+		t.Fatalf("stat multiplier result without a unit = %d", result)
+	}
+	if p.ViewCenter() != center || p.StatusFlags != server.PlayerStatusObserver|server.PlayerStatusMapReady {
+		t.Fatalf("observer center %v, status %#x", p.ViewCenter(), p.StatusFlags)
 	}
 }

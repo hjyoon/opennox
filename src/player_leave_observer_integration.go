@@ -36,7 +36,13 @@ func (s *Server) playerLeaveObserver_4E6AA0(player *server.Player) {
 			return legacy.GameplayFlagsInWorld_417D90(s.Server).Has(mask)
 		},
 		teamCrown: func(unit *server.Object) *server.Object {
-			return s.Teams.TeamFlag(s.Teams.ByID(unit.TeamVal.ID))
+			// A team can disappear while its member observes. Skip only
+			// the crown lookup that would fault at 004E6B2B (Q218).
+			team := s.Teams.ByID(unit.TeamVal.ID)
+			if team == nil {
+				return nil
+			}
+			return s.Teams.TeamFlag(team)
 		},
 		pickupTeamCrown: func(unit, crown *server.Object) {
 			legacy.PickupCrown_4F3400(s.S(), unit, crown, 1, 1)

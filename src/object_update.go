@@ -321,8 +321,13 @@ func drainPlayerHealthInSuddenDeath_4F9E70(unit *server.Object) {
 	}
 	lifetimeSeconds := legacy.SuddenDeathLifeTimeInWorld_40AA50(world)
 	health := unit.HealthData
-	if !unit.Flags().Has(object.FlagDead) && health != nil && health.Cur != 0 &&
-		world.Frame()%(lifetimeSeconds*world.TickRate()/uint32(health.Max)) == 0 {
+	if unit.Flags().Has(object.FlagDead) || health == nil || health.Cur == 0 || health.Max == 0 {
+		return
+	}
+	// Q202: skip this tick if either GAME.EXE division (004F9EA5 or
+	// 004F9EB1) would trap. Keep the original 32-bit product and phase.
+	interval := lifetimeSeconds * world.TickRate() / uint32(health.Max)
+	if interval != 0 && world.Frame()%interval == 0 {
 		legacy.ApplySuddenDeathDamageInWorld_4F9EBA(world, unit)
 	}
 }

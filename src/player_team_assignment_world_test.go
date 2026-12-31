@@ -11,6 +11,19 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+func TestPlayerTeamAssignmentMissingRecords4DF3C0(t *testing.T) {
+	legacy.InitBlobData()
+	match := newObserverTestWorld(t)
+	team := match.Teams.GetOrCreate(1)
+	p := match.Players.ResetInd(3)
+	p.Active, p.PlayerInd = 1, 3
+	legacy.AssignPlayerTeamInWorld_4DF3C0(match.Server, nil)
+	legacy.AssignPlayerTeamInWorld_4DF3C0(match.Server, p)
+	if p.PlayerUnit != nil || match.Teams.FirstObjectTeam(team) != nil || match.Teams.MemberCount(team) != 0 {
+		t.Fatal("missing player or unit changed team membership")
+	}
+}
+
 func TestPlayerTeamAssignmentUsesItsMatch_4DF3C0(t *testing.T) {
 	legacy.InitBlobData()
 	consoleCommandTestFlags(t)

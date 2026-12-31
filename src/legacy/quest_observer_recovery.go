@@ -52,8 +52,10 @@ func RecoverQuestObserversInWorld_4D7150(world *server.Server) {
 }
 
 func recoverQuestObserversInWorld4D7150(world *server.Server) {
-	for unit := world.Players.FirstUnit(); unit != nil; unit = world.NextPlayerUnit4DA7F0(unit) {
-		update := (*server.PlayerUpdateData)(unit.UpdateData)
+	// Q222: use the guarded 004DA7F0 walk. Without the current update
+	// or player there is no roster slot from which to find a successor.
+	for unit := world.Players.FirstUnit(); unit != nil; unit = world.Players.NextUnit(unit) {
+		update := unit.PlayerSlotUpdateData()
 		if player := questObserverReadyPlayer4D7150(update); player != nil {
 			AssignPlayerTeamInWorld_4DF3C0(world, player)
 			// 004D71B9 reads the player from the same update record after team assignment.

@@ -11,6 +11,44 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+func TestQuestObserverRecoveryStopsAtMissingRecord4D7150(t *testing.T) {
+	legacy.InitBlobData()
+	consoleCommandTestFlags(t)
+	previous := noxServer
+	t.Cleanup(func() { noxServer = previous })
+	noxServer = newObserverTestWorld(t)
+	match := newObserverTestWorld(t)
+	match.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameModeQuest
+	legacy.SetQuestObserverRecoveryFrameInWorld_4D7140(match.Server, 130)
+	match.SetFrame(131)
+	first := addObserverTestPlayer(t, match, 3)
+	next := addObserverTestPlayer(t, match, 5)
+	const ready = server.PlayerStatusObserver | server.PlayerStatusMapReady
+	first.StatusFlags, first.QuestParticipation = ready, 1
+	next.StatusFlags, next.QuestParticipation = ready, 1
+	unit := first.PlayerUnit
+	original := unit.UpdateData
+	t.Cleanup(func() {
+		unit.UpdateData = original
+		unit.PlayerSlotUpdateData().Player = first
+	})
+	for _, missing := range []string{"player", "update"} {
+		t.Run(missing, func(t *testing.T) {
+			unit.UpdateData = original
+			unit.PlayerSlotUpdateData().Player = first
+			if missing == "player" {
+				unit.PlayerSlotUpdateData().Player = nil
+			} else {
+				unit.UpdateData = nil
+			}
+			legacy.RecoverQuestObserversInWorld_4D7150(match.Server)
+			if first.StatusFlags != ready || next.StatusFlags != ready || match.QuestObserverRecoveryAfterFrame_750444 != 130 {
+				t.Fatal("recovery passed an incomplete player or changed its deadline")
+			}
+		})
+	}
+}
+
 func TestQuestObserverRecoveryUsesItsMatch_4D7150(t *testing.T) {
 	legacy.InitBlobData()
 	consoleCommandTestFlags(t)

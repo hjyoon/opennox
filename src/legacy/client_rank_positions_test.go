@@ -11,6 +11,7 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -79,6 +80,56 @@ func TestRankPageInputPreservesColumnFlags(t *testing.T) {
 			}
 			if got := column.Flags; got != columnFlags[page] {
 				t.Errorf("column flags on page %d = %v, want %v", page, got, columnFlags[page])
+			}
+		}
+	}
+}
+
+func TestRankWestwoodAccountColumn(t *testing.T) {
+	handles.InitHigh()
+	ui := gui.NewHigh(nil)
+	t.Cleanup(ui.DestroyAll)
+	world := server.NewHigh(nil, nil, strman.New())
+	t.Cleanup(world.Close)
+	oldClient, oldServer, oldMode := GetClient, GetServer, activeRankView_6DE7DC
+	oldWindows, oldInternet := clientRankWindows, InternetGameFlag_85B7B0()
+	widths := memmap.PtrT[[rankColumnCount]int32](rankStateBase, rankColumnWidthsOffset_6DD018)
+	scratch := memmap.PtrT[[512]uint16](rankStateBase, rankFormattedCellOffset_6DE37C)
+	oldWidths, oldScratch := *widths, *scratch
+	t.Cleanup(func() {
+		GetClient, GetServer, activeRankView_6DE7DC = oldClient, oldServer, oldMode
+		clientRankWindows, *widths, *scratch = oldWindows, oldWidths, oldScratch
+		SetInternetGameFlag_85B7B0(oldInternet)
+	})
+	GetClient = func() Client { return rankNameTestClient{} }
+	GetServer = func() Server { return clientInformTestServer{core: world} }
+	clientRankWindows = [len(clientRankWindows)]*gui.Window{}
+	activeRankView_6DE7DC = RankViewLadder
+	const code = 0x1234
+	player := world.Players.NewRaw(code)
+	row := clientRankPlayerRow{NetCode: code, TeamID: -1, Score: 1}
+	for page := range rankPageCount {
+		win := ui.NewWindowRaw(nil, 0, 0, 0, 100, 80, nil)
+		var lines []string
+		win.SetMessageProc(func(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+			if event.EventCode() == gui.EventListAddText {
+				ptr, _ := event.EventArgsC()
+				lines = append(lines, alloc.GoString16((*uint16)(alloc.PointerFromNativeWord(ptr))))
+			}
+			return nil
+		})
+		clientRankStoreWindow(rankColumnWindowOffset(page, 1), win)
+		SetInternetGameFlag_85B7B0(page)
+		world.Announce = page == 0
+		const wantWidth = 11*rankTestGlyphWidth + 14
+		if got := clientRankMeasureColumns()[1]; got != wantWidth {
+			t.Fatalf("account column width %d, want %d", got, wantWidth)
+		}
+		for i, name := range []string{"probe00ff", "Alice", "Bob"} {
+			player.SetWOLLoginName(name)
+			clientRankDisplayPlayer_46F46E(0, page, &row)
+			if len(lines) != i+1 || lines[i] != "("+name+")" {
+				t.Fatalf("page %d, account %q: rows %q", page, name, lines)
 			}
 		}
 	}

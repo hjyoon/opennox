@@ -58,6 +58,24 @@ func TestClientNewPlayerScoreWords491D3C(t *testing.T) {
 	}
 }
 
+func TestClientNewPlayerRefreshesWestwoodAccount(t *testing.T) {
+	c := newRemotePlayerAnnouncementClient(t)
+	sender := server.Player{NetCodeVal: 0x1234}
+	var packet [server.NewPlayerPacketSize]byte
+	var timestamps clientDatagramTimestamps48EA70
+	for _, name := range []string{"probe00ff", "Alice", "Bob", ""} {
+		sender.SetWOLLoginName(name)
+		sender.EncodeNewPlayerPacket(packet[:])
+		if n := c.decodeClientPacket_48EA70(0, netmsg.MSG_NEW_PLAYER, packet[:], &timestamps); n != len(packet) {
+			t.Fatalf("%q: announcement consumed %d bytes", name, n)
+		}
+		player := c.srv.Players.ByNetCode_417040(sender.NetCodeVal)
+		if player == nil || player.WOLLoginName() != name {
+			t.Fatalf("announcement did not set account %q", name)
+		}
+	}
+}
+
 func TestClientNewPlayerPreservesNameWords491D3C(t *testing.T) {
 	c := newRemotePlayerAnnouncementClient(t)
 	const netCode = 0x1234

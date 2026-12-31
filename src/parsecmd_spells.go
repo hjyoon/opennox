@@ -15,7 +15,7 @@ func init() {
 	noxCmdList.Register(&console.Command{
 		Token:  "spells",
 		HelpID: "listspellshelp",
-		Flags:  console.ClientServer,
+		Flags:  console.ClientServer | console.WorldScoped,
 		Func:   consoleListSpells_441210,
 	})
 }

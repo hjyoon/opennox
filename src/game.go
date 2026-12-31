@@ -714,7 +714,9 @@ func execConsoleCmd(ctx context.Context, cmd string) bool { // nox_server_parseC
 	if len(cmd) == 0 {
 		return false
 	}
-	if consoleWaitSysOpPass && consoleCommandServer(ctx) == noxServer {
+	if owner := legacy.MapRuleConsoleServer(ctx); owner != nil && (noxServer == nil || owner.S() != noxServer.Server) {
+		ctx = console.WithWorldCommandsOnly(ctx)
+	} else if consoleWaitSysOpPass && consoleCommandServer(ctx) == noxServer {
 		nox_console_sendSysOpPass_4409D0(cmd)
 		consoleWaitSysOpPass = false
 		return true

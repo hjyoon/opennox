@@ -220,6 +220,10 @@ func TestLoadedMapRefreshesAndCopiesTheOwnersSettings(t *testing.T) {
 func TestLoadedMapConsoleMatchSettingsBelongToTheLoadingWorld(t *testing.T) {
 	legacy.InitBlobData()
 	consoleCommandTestFlags(t)
+	oldClient, oldGamma := noxClient, noxVideoGamma
+	t.Cleanup(func() { noxClient, noxVideoGamma = oldClient, oldGamma })
+	noxClient = new(Client)
+	setGammaSlider(50)
 	oldServer, oldConsole, oldData := noxServer, noxConsole, datapath.Data()
 	oldMode, oldInternet := legacy.ConnectionMode_43AF70(), legacy.InternetGameFlag_85B7B0()
 	t.Cleanup(func() {
@@ -234,13 +238,18 @@ func TestLoadedMapConsoleMatchSettingsBelongToTheLoadingWorld(t *testing.T) {
 	writeCatalogTestMap(t, name, &maps.MapInfo{Format: 3, Flags: uint32(mapModeElimination)})
 	mapDir := datapath.Maps(name)
 	const rules = `[ELIMINATION]
+GAMMA 77
+set savedebugcmd
 set time 260
 set lessons 65560
 set players 30
-set name "Second Host"
 set cycle off
 `
-	if err := os.WriteFile(filepath.Join(mapDir, "user.rul"), []byte(rules), 0o600); err != nil {
+	nested := filepath.Join(mapDir, "nested rules.rul")
+	if err := os.WriteFile(nested, []byte("gamma 95\nset name \"Second Host\"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(mapDir, "user.rul"), []byte(rules+"execrul \""+nested+"\"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
@@ -265,6 +274,12 @@ set cycle off
 	s := &Server{Server: loading}
 	s.applyLoadedServerMapRules_4CF8E0(filepath.Join(mapDir, name+maps.Ext))
 
+	if got := getGammaSlider(); got != 50 {
+		t.Errorf("loading another world changed the active display gamma from 50 to %d", got)
+	}
+	if noxflags.HasEngine(noxflags.EngineSaveDebug) {
+		t.Error("loading another world enabled the application's save debugging")
+	}
 	timeLimit := legacy.GameModeTimeLimitCellInWorld_5D5340(loading, int16(elimination))
 	scoreLimit := legacy.GameModeScoreLimitInWorld_40A020(loading, elimination)
 	if *timeLimit != 4 || scoreLimit != 24 || legacy.ServerPlayerLimitInWorld_409FA0(loading) != 30 ||
@@ -292,6 +307,15 @@ set cycle off
 	if *timeLimit != 255 || live.ScoreLimit != 0 || legacy.ServerPlayerLimitInWorld_409FA0(loading) != 999 {
 		t.Errorf("Win32 decimal saturation: time %d, score %d, players %d", *timeLimit, live.ScoreLimit,
 			legacy.ServerPlayerLimitInWorld_409FA0(loading))
+	}
+
+	activeRules := filepath.Join(t.TempDir(), "active")
+	if err := os.WriteFile(activeRules+".rul", []byte("gamma 77\nset savedebugcmd\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	legacy.LoadMapRulesInWorld_4D0550(&Server{Server: active}, activeRules+maps.Ext)
+	if getGammaSlider() != 77 || !noxflags.HasEngine(noxflags.EngineSaveDebug) {
+		t.Error("the active world's rules could not run display and application commands")
 	}
 }
 

@@ -55,6 +55,8 @@ const (
 	FlagDedicated = Flags(1 << 6)
 	// Secret flag is used when the command token should be encrypted.
 	Secret = Flags(1 << 7)
+	// WorldScoped allows a command in rule files for a separate game world.
+	WorldScoped = Flags(1 << 8)
 )
 
 const (

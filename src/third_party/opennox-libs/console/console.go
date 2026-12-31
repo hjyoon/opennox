@@ -96,6 +96,7 @@ type isClientKey struct{}
 type isDedicatedKey struct{}
 type isCheatsKey struct{}
 type curCmdKey struct{}
+type worldCommandsOnlyKey struct{}
 
 // AsClient marks the commands as executed client-side.
 func AsClient(ctx context.Context) context.Context {
@@ -115,6 +116,11 @@ func AsDedicated(ctx context.Context) context.Context {
 // WithCheats forces a cheats-enabled flag for this context.
 func WithCheats(ctx context.Context) context.Context {
 	return context.WithValue(ctx, isCheatsKey{}, true)
+}
+
+// WithWorldCommandsOnly limits execution to commands bound to the caller's world.
+func WithWorldCommandsOnly(ctx context.Context) context.Context {
+	return context.WithValue(ctx, worldCommandsOnlyKey{}, true)
 }
 
 // IsClient checks if it's a client-side command context.
@@ -394,6 +400,9 @@ func (cn *Console) ParseToken(ctx context.Context, tokInd int, tokens []string, 
 	cmd := cmdForToken(cmds, tokens[tokInd])
 	if cmd == nil {
 		return false
+	}
+	if len(cmd.Sub) == 0 && ctx.Value(worldCommandsOnlyKey{}) == true && !cmd.Flags.Has(WorldScoped) {
+		return true
 	}
 	if cmd.Flags.Has(Cheat) && !IsDedicated(ctx) && !cn.Cheats() && !IsCheats(ctx) {
 		return false

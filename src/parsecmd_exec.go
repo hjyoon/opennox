@@ -91,7 +91,7 @@ func init() {
 	noxConsole.Register(&console.Command{
 		Token:  "execrul",
 		HelpID: "execrulhelp",
-		Flags:  console.ClientServer,
+		Flags:  console.ClientServer | console.WorldScoped,
 		Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 			if len(tokens) != 1 {
 				return false

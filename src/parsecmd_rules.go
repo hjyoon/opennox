@@ -15,19 +15,19 @@ func init() {
 	noxCmdSet.Register(&console.Command{
 		Token:  "armor",
 		HelpID: "setarmorhelp",
-		Flags:  console.Server,
+		Flags:  console.Server | console.WorldScoped,
 		Func:   noxCmdSetArmor,
 	})
 	noxCmdSet.Register(&console.Command{
 		Token:  "staff",
 		HelpID: "setstaffhelp",
-		Flags:  console.Server | console.Cheat,
+		Flags:  console.Server | console.Cheat | console.WorldScoped,
 		Func:   consoleSetStaff_443050,
 	})
 	noxCmdSet.Register(&console.Command{
 		Token:  "weapon",
 		HelpID: "setweaponhelp",
-		Flags:  console.Server,
+		Flags:  console.Server | console.WorldScoped,
 		Func:   noxCmdSetWeapon,
 	})
 }

@@ -31,6 +31,15 @@ func LobbyMapRegionAt_437860(x, y int) int {
 	return 0
 }
 
+// UpdateLobbyHostCursor follows GAME.EXE 00438D8A after popup dismissal.
+func UpdateLobbyHostCursor(mouse image.Point) {
+	if LobbyHostSelectionActive_69B55C() != 0 && lobbyMapPanelContainsPoint_438DD0(uint32(mouse.X), uint32(mouse.Y)) {
+		GetClient().Nox_client_setCursorType(gui.CursorCreateGame)
+	} else if HasModalDialog_44A4A0() == 0 {
+		GetClient().Nox_client_setCursorType(gui.CursorSelect)
+	}
+}
+
 func lobbyMapPanelContainsPoint_438DD0(x, y uint32) bool {
 	if LobbySelectedRegion_59C574() == -1 {
 		return x > 216 && x < 600 && y > 27 && y < 451

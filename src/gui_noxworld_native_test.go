@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"image"
+	"log/slog"
 	"net/netip"
 	"os"
 	"slices"
@@ -16,6 +17,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/input"
+	"github.com/opennox/opennox/v1/client/seat/headless"
 	"github.com/opennox/opennox/v1/common/discover"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy"
@@ -627,8 +629,22 @@ func TestNoxWorldHostButtonsChooseExactOriginalMode(t *testing.T) {
 
 func TestNoxWorldHostCursorPrecedesPlayerSelection(t *testing.T) {
 	previousClient, previousBrowser := noxClient, noxWorldNative
-	t.Cleanup(func() { noxClient, noxWorldNative = previousClient, previousBrowser })
-	noxClient = &Client{Client: &client.Client{Cursor: gui.CursorSelect}}
+	previousActive, previousRegion := legacy.LobbyHostSelectionActive_69B55C(), legacy.LobbySelectedRegion_59C574()
+	t.Cleanup(func() {
+		noxClient, noxWorldNative = previousClient, previousBrowser
+		legacy.SetLobbyHostSelectionActive_69B55C(previousActive)
+		legacy.SetLobbySelectedRegion_59C574(previousRegion)
+	})
+	screen := headless.New(image.Pt(640, 480))
+	defer screen.Close()
+	inp := input.New(slog.Default(), screen, false, 0)
+	inp.SetWinSize(image.Rect(0, 0, 640, 480))
+	inp.SetDrawWinSize(image.Pt(640, 480))
+	noxClient = &Client{Client: &client.Client{Cursor: gui.CursorSelect, Inp: inp}}
+	plan := noxWorldPlanHost(0, false)
+	legacy.SetLobbyHostSelectionActive_69B55C(plan.createOrJoin)
+	legacy.SetLobbySelectedRegion_59C574(plan.mapIndex)
+	noxClient.ChangeMousePos(plan.mouse, true)
 	selected := 0
 	noxWorldNative = &noxWorldNativeState{
 		hostCursorPending: true,
@@ -650,6 +666,45 @@ func TestNoxWorldHostCursorPrecedesPlayerSelection(t *testing.T) {
 	if selected != 1 {
 		t.Fatalf("player selection opened %d times, want once", selected)
 	}
+	previousModal := activeModalDialog_69F0A4
+	t.Cleanup(func() { activeModalDialog_69F0A4 = previousModal })
+	activeModalDialog_69F0A4 = nil
+	noxWorldNative.hostSelection = func() error {
+		t.Fatal("selection before cursor draw")
+		return nil
+	}
+	check := func(x, y int, want gui.Cursor) {
+		t.Helper()
+		noxWorldNative.hostCursorPending = true
+		noxClient.Cursor = gui.CursorBusy
+		noxClient.ChangeMousePos(image.Pt(x, y), true)
+		noxWorldPoll()
+		if noxClient.Cursor != want {
+			t.Fatalf("region %d, (%d,%d): cursor %d, want %d", legacy.LobbySelectedRegion_59C574(), x, y, noxClient.Cursor, want)
+		}
+	}
+	// game_exe_lobby_entry.py tests each side of the two open rectangles.
+	for region, bounds := range map[int]image.Rectangle{
+		0: image.Rect(226, 37, 590, 441), -1: image.Rect(216, 27, 600, 451),
+	} {
+		legacy.SetLobbySelectedRegion_59C574(region)
+		check(408, 239, gui.CursorCreateGame)
+		check(bounds.Min.X, 239, gui.CursorSelect)
+		check(bounds.Min.X+1, 239, gui.CursorCreateGame)
+		check(bounds.Max.X-1, 239, gui.CursorCreateGame)
+		check(bounds.Max.X, 239, gui.CursorSelect)
+		check(408, bounds.Min.Y, gui.CursorSelect)
+		check(408, bounds.Min.Y+1, gui.CursorCreateGame)
+		check(408, bounds.Max.Y-1, gui.CursorCreateGame)
+		check(408, bounds.Max.Y, gui.CursorSelect)
+	}
+	activeModalDialog_69F0A4 = new(gui.Window)
+	check(0, 0, gui.CursorBusy)
+	check(408, 239, gui.CursorCreateGame)
+	legacy.SetLobbyHostSelectionActive_69B55C(0)
+	check(408, 239, gui.CursorBusy)
+	activeModalDialog_69F0A4 = nil
+	check(408, 239, gui.CursorSelect)
 }
 
 func TestNoxWorldServerInfoDismissesBeyondPointerMargin(t *testing.T) {

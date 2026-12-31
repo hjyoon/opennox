@@ -35,11 +35,7 @@ func handleNoxWorldPopupPointer_438C80() int32 {
 		closeNearbyWOLServers_4A2890()
 		nox_xxx_windowFocus_46B500(wolWindows.root)
 	}
-	if LobbyHostSelectionActive_69B55C() != 0 && lobbyMapPanelContainsPoint_438DD0(uint32(mouse.x), uint32(mouse.y)) {
-		GetClient().Nox_client_setCursorType(gui.CursorCreateGame)
-	} else if HasModalDialog_44A4A0() == 0 {
-		GetClient().Nox_client_setCursorType(gui.CursorSelect)
-	}
+	UpdateLobbyHostCursor(image.Pt(int(mouse.x), int(mouse.y)))
 	return 1
 }
 

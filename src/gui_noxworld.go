@@ -986,10 +986,9 @@ func noxWorldPoll() bool {
 	}
 	if selectPlayer := st.hostSelection; selectPlayer != nil {
 		if st.hostCursorPending {
-			// GAME.EXE 438C80 selects cursor 9 in create mode. Leave the
-			// browser open for the draw that follows this update.
+			// Movement can leave the map between the host warp and this draw.
 			st.hostCursorPending = false
-			noxClient.Nox_client_setCursorType(gui.CursorCreateGame)
+			legacy.UpdateLobbyHostCursor(noxClient.GetMousePos())
 			return true
 		}
 		st.hostSelection = nil

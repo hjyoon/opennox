@@ -121,6 +121,48 @@ def verify_ranks(vm):
             assert calls == (expected if phase == 8 and not error else [])
 
 
+def verify_lobby_waits(vm):
+    root = vm.data + 0x2000
+    calls = []
+
+    def text():
+        vm.ret(vm.arg(0))
+
+    def string_at(address):
+        return bytes(vm.cpu.mem_read(address, 64)).split(b"\0")[0].decode("ascii").lower()
+
+    def record(*event):
+        calls.append(event)
+        vm.ret()
+
+    vm.write(0x69EDBC, root)
+    vm.callbacks.update({
+        0x40F1D0: text,
+        0x449A10: lambda: record("show", vm.arg(0), string_at(vm.arg(1)), string_at(vm.arg(2)), vm.arg(3)),
+        0x44A4B0: lambda: record("restore"),
+        0x40D2F0: lambda: record("list", vm.arg(0), vm.arg(1)),
+        0x446CC0: lambda: record("clear channel", vm.arg(0)),
+        0x41F140: lambda: record("join", vm.arg(0)),
+        0x44A400: lambda: record("close"),
+    })
+
+    for phase, label in ((7, "wolchat.c:loadingchannels"), (8, "noxworld.c:loadinggames")):
+        vm.write(0x655408, phase)
+        vm.run(0x41F3A0, 17, 29)
+        assert calls == [
+            ("show", 0, "wolchat.c:pleasewait", label, 0x120),
+            ("restore",), ("list", 17, 29),
+        ], calls
+        calls.clear()
+
+    vm.run(0x446A20, 17)
+    assert calls == [
+        ("clear channel", 0), ("join", 17), ("close",),
+        ("show", root, "pleasewait", "updatingchannels", 0x120), ("restore",),
+    ], calls
+    print("Lobby waits: ownerless directory dialog, then a separate lobby-owned channel dialog")
+
+
 if __name__ == "__main__":
     data = Path(sys.argv[1]).read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
@@ -131,3 +173,4 @@ if __name__ == "__main__":
     verify_products(probe)
     verify_ranks(probe)
     print("5 nicknames, 4 pages, 4 wide messages, 4 requests, 4 product lists and 6 ladder replies checked")
+    verify_lobby_waits(probe)

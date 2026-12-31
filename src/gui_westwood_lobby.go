@@ -34,6 +34,8 @@ const (
 	westwoodLobbyTabWidth = 150
 
 	westwoodNoxChannelPrefix = "#lob_37_"
+	westwoodLoadingChannels  = "Wolchat.c:LoadingChannels"
+	westwoodUpdatingChannels = "Wolchat.c:UpdatingChannels"
 )
 
 // GAME.EXE 4471A0, 447250, 447310, 447380 and 4484D0 use these list box palette indices.
@@ -438,16 +440,16 @@ func (st *westwoodLobbyScreen) run(wait strman.ID, fn func(context.Context) west
 
 func (st *westwoodLobbyScreen) join(id string) bool {
 	chat := st.chat
-	return st.run("Wolchat.c:UpdatingChannels", func(ctx context.Context) westwoodLobbyResult {
+	return st.run(westwoodUpdatingChannels, func(ctx context.Context) westwoodLobbyResult {
 		return westwoodLobbyResult{err: chat.Join(ctx, id)}
 	}, nil)
 }
 
 func (st *westwoodLobbyScreen) loadRooms(enterLobby bool) {
-	wait := strman.ID("Wolchat.c:UpdatingChannels")
+	wait := strman.ID(westwoodUpdatingChannels)
 	var next func(error)
 	if enterLobby {
-		wait = "Wolchat.c:LoadingChannels"
+		wait = westwoodLoadingChannels
 		next = func(err error) {
 			if err == nil {
 				st.joinDefaultRoom()
@@ -556,8 +558,9 @@ func (st *westwoodLobbyScreen) showWait(id strman.ID) bool {
 	// downloading the channel list and joining the selected channel.
 	st.closeWestwoodRosterMenu_448380()
 	owner := st.root
-	if id == westwoodServerConnectText {
-		owner = nil // The server picker at 00449990 opens an ownerless wait.
+	if id == westwoodLoadingChannels || id == westwoodServerConnectText {
+		// GAME.EXE 0041F416 and 00449990 open these dialogs without an owner.
+		owner = nil
 	}
 	NewDialogWindow(owner, westwoodChatText("Wolchat.c:PleaseWait"), westwoodChatText(id),
 		gui.DialogDisconnectButton|gui.DialogCloseOnResponse, nil, nil)
@@ -565,6 +568,7 @@ func (st *westwoodLobbyScreen) showWait(id strman.ID) bool {
 	if st.wait == nil {
 		return false
 	}
+	restoreModalDialog_44A4B0()
 	st.wait.SetMessageProc(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		if click, ok := ev.(*WindowControlActivated); ok && click.Control.ID() == guiDialogDisconnectID {
 			// GAME.EXE 00449D99 starts returning to Login before clearing the wait.
@@ -679,7 +683,14 @@ func (st *westwoodLobbyScreen) poll() {
 			if next := st.request; next == nil || next.wait == "" {
 				st.closeWait()
 			} else if st.wait != nil && st.wait == activeModalDialog_69F0A4 && next.wait != request.wait {
-				setModalDialogText_449E30(westwoodChatText(next.wait))
+				if request.wait == westwoodLoadingChannels && next.wait == westwoodUpdatingChannels {
+					// GAME.EXE 00446A34 dismisses the directory dialog before
+					// opening the channel dialog on the lobby window.
+					st.closeWait()
+					st.showWait(next.wait)
+				} else {
+					setModalDialogText_449E30(westwoodChatText(next.wait))
+				}
 			}
 		default:
 		}

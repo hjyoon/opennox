@@ -15,6 +15,7 @@ import (
 
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/lobby"
+	"github.com/stretchr/testify/require"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
@@ -86,7 +87,12 @@ func TestNoxWorldRefreshDialogsMatchOriginal(t *testing.T) {
 	catalog := []byte(`{"entries":[
 		{"id":"WindowDir:Blank","vals":[{"str":""}]},
 		{"id":"Wolchat.c:PleaseWait","vals":[{"str":"Wolchat.c:PleaseWait"}]},
-		{"id":"noxworld.c:LoadingGames","vals":[{"str":"noxworld.c:LoadingGames"}]}
+		{"id":"noxworld.c:LoadingGames","vals":[{"str":"noxworld.c:LoadingGames"}]},
+		{"id":"Wolchat.c:LoadingChannels","vals":[{"str":"Download..."}]},
+		{"id":"Wolchat.c:UpdatingChannels","vals":[{"str":"Updating..."}]},
+		{"id":"WolChat.c:NoChannel","vals":[{"str":"%s"}]},
+		{"id":"WolChat.c:messageTitle","vals":[{"str":"%s: %s"}]},
+		{"id":"WolChat.c:Joined","vals":[{"str":"You have joined the %s channel."}]}
 	]}`)
 	if err := os.WriteFile("fixtures.json", catalog, 0o600); err != nil {
 		t.Fatal(err)
@@ -256,6 +262,93 @@ func TestNoxWorldRefreshDialogsMatchOriginal(t *testing.T) {
 				t.Errorf("dialog visible = %t, discovery = %v, WOL state = %d",
 					visible, ctx.Err(), legacy.WOLState_41E2F0())
 			}
+		})
+	}
+	t.Run("Westwood lobby downloads then rejoins a channel", testWestwoodLobbyWaits)
+}
+
+func testWestwoodLobbyWaits(t *testing.T) {
+	for _, tc := range []struct{ name, previous, joined string }{
+		{"first visit", "", "Brin"},
+		{"returning from games", "#Lob_37_1", "Ix"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+			account, expect := startWestwoodLobbyTestRelay(t, ctx)
+			log := slog.Default()
+			renderer := noxrender.NewRender(log, nil)
+			g := gui.New(renderer)
+			t.Cleanup(g.DestroyAll)
+			noxClient = &Client{Client: &client.Client{GUI: g, Server: noxServer.S(), Log: log}, r: NewNoxRender(renderer)}
+			root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+			newList := func(id uint) *gui.Window {
+				list := gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 0, 0, 180, 100,
+					&gui.WindowData{Style: gui.StyleScrollListBox}, &gui.ScrollListBoxData{Capacity: 16, LineHeight: 10})
+				list.SetID(id)
+				return list
+			}
+			messages, rooms := newList(1907), newList(1908)
+			newList(westwoodLobbyUsers)
+			for _, id := range []uint{1903, 1913, 1916} {
+				g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 20, 10, nil).SetID(id)
+			}
+			entry := gui.NewEntryFieldRaw(g, root, gui.StatusEnabled, 32, 410, 350, 15,
+				&gui.WindowData{Window: root, Style: gui.StyleEntryField}, &gui.EntryFieldData{TextCapacity: 40})
+			entry.SetID(westwoodLobbyEntry)
+			st := westwoodLobbyScreen{root: root, client: account, chat: account.Chat(), lastChannel: tc.previous,
+				profile: westwoodProfile{Name: "TestNox"}}
+			st.anim = gui.NewAnim(root, image.Point{}, image.Pt(0, -480), image.Pt(0, 20), image.Pt(0, -40))
+			t.Cleanup(st.anim.Free)
+			t.Cleanup(st.cancelRequest)
+			st.anim.SetState(gui.AnimIn)
+			st.loadRooms(true)
+			expect("LIST -1 37")
+			st.poll()
+			wait := st.wait
+			text := func() string {
+				data := (*gui.StaticTextData)(st.wait.ChildByID(guiDialogTextID).WidgetData)
+				return alloc.GoString16(data.Text)
+			}
+			require.NotNil(t, wait)
+			require.Nil(t, modalDialogOwner_69F0A8)
+			require.Equal(t, "Download...", text())
+			require.False(t, wait.ChildByID(guiDialogDisconnectID).GetFlags().IsHidden())
+			closed := false
+			wait.AddCleanup(func() { closed = true })
+			st.anim.SetState(gui.AnimInDone)
+			until := func(done func() bool) {
+				t.Helper()
+				for !done() && ctx.Err() == nil {
+					st.poll()
+					time.Sleep(time.Millisecond)
+				}
+				require.True(t, done(), "lobby did not reach the expected state")
+			}
+			until(func() bool { return st.request != nil && st.request.wait == westwoodUpdatingChannels })
+			g.FreeDestroyed()
+			require.True(t, closed)
+			require.Same(t, root, modalDialogOwner_69F0A8)
+			require.Equal(t, "Updating...", text())
+			require.False(t, st.wait.ChildByID(guiDialogDisconnectID).GetFlags().IsHidden())
+			rows := (*gui.ScrollListBoxData)(rooms.WidgetData)
+			require.EqualValues(t, 3, rows.ItemCount)
+			for i, name := range []string{"Brin\t3", "Ix\t2", "Dun Mir\t0"} {
+				require.Equal(t, name, alloc.GoString16S(rows.AllocatedRows()[i].Text[:]))
+			}
+			room := st.rooms[0]
+			if tc.previous != "" {
+				room = st.rooms[1]
+			}
+			expect("JOIN " + room.ID)
+			expect("NAMES " + room.ID)
+			until(func() bool { return st.request == nil && st.channel != "" })
+			require.Nil(t, st.wait)
+			require.Same(t, entry, g.Focused())
+			require.Equal(t, tc.joined, st.channelName())
+			lines := (*gui.ScrollListBoxData)(messages.WidgetData)
+			require.EqualValues(t, 1, lines.ItemCount)
+			require.Equal(t, "You have joined the "+tc.joined+" channel.", alloc.GoString16S(lines.AllocatedRows()[0].Text[:]))
 		})
 	}
 }

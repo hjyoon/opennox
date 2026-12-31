@@ -178,6 +178,10 @@ func serveWestwoodLobbyTestRelay(listener net.Listener, ctx context.Context, com
 		line := scan.Text()
 		verb, target, _ := strings.Cut(line, " ")
 		switch verb {
+		case "LIST":
+			_, err = io.WriteString(peer, ":wol 327 TestNox #Lob_37_0 3 0 388\r\n"+
+				":wol 327 TestNox #Lob_37_1 2 0 388\r\n:wol 327 TestNox #Lob_37_2 0 0 388\r\n"+
+				":wol 323 TestNox :End of list\r\n")
 		case "PART", "JOIN":
 			_, err = fmt.Fprintf(peer, ":TestNox!u@h %s :%s\r\n", verb, target)
 		case "NAMES":

@@ -5,57 +5,59 @@
 
 ## 제품 빌드와 시작
 
-아래 결과는 이 Mac에서 확보했다. 빌드 검증에서는 Go 버전, 아키텍처,
-cgo 설정, Git 리비전, XWIS 모듈과 일반·HD 및 클라이언트·서버 태그를 확인했다.
+제품은 Mac에서 빌드했다. Go 버전, 아키텍처, cgo 설정, Git 리비전, XWIS 모듈과
+일반·HD 및 클라이언트·서버 태그를 확인했다.
 `-h`의 통과 조건은 도움말 출력과 종료 코드 0이다. [제품 검증 방법](../toolchain/README.md#빌드-검증)
 
 <!-- porting-status platforms start -->
 
-검증 리비전 `23ede703e`, `go1.27.5`, `CGO_ENABLED=0`. [검증 커밋](https://github.com/hjyoon/opennox/commit/23ede703e4f3f2c1d3df0fe8ce5310b6b58d068a)
+`go1.27.5`와 `CGO_ENABLED=0`로 빌드했다.
 
-| 플랫폼 | Go 대상 | 제품 빌드 | `-h` 실행 | Wine `-h` | 헤드리스 경기 |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Linux amd64 | `linux/amd64` | 4/4 | 4/4 | — | 4/4 |
-| Windows amd64 | `windows/amd64` | 4/4 | 미실행 | 환경 오류 4건 | 미실행 |
-| macOS arm64 | `darwin/arm64` | 4/4 | 4/4 | — | 4/4 |
-| 합계 | 세 플랫폼 | 12/12 | 8/12 | 환경 오류 4건 | 8/12 |
+| 플랫폼 | Go 대상 | 검증 리비전 | 제품 빌드 | `-h` 실행 | 헤드리스 경기 |
+| --- | --- | --- | ---: | ---: | ---: |
+| Linux amd64 | `linux/amd64` | [`23ede703e`](https://github.com/hjyoon/opennox/commit/23ede703e4f3f2c1d3df0fe8ce5310b6b58d068a) | 4/4 | 4/4 | 4/4 |
+| Windows amd64 | `windows/amd64` | [`2f36b1011`](https://github.com/hjyoon/opennox/commit/2f36b1011deeca7a1b941f5b1c6083213891cc7d) | 4/4 | 4/4 | 4/4 |
+| macOS arm64 | `darwin/arm64` | [`23ede703e`](https://github.com/hjyoon/opennox/commit/23ede703e4f3f2c1d3df0fe8ce5310b6b58d068a) | 4/4 | 4/4 | 4/4 |
+| 합계 | 세 플랫폼 | — | 12/12 | 12/12 | 12/12 |
 
 <details>
 <summary>제품별 결과</summary>
 
-| 플랫폼 | 제품 | 빌드 | `-h` 실행 | Wine `-h` | 헤드리스 경기 |
-| --- | --- | --- | --- | --- | --- |
-| Linux amd64 | `client` | 통과 | 통과 | — | 통과 |
-| Linux amd64 | `client-hd` | 통과 | 통과 | — | 통과 |
-| Linux amd64 | `server` | 통과 | 통과 | — | 통과 |
-| Linux amd64 | `server-hd` | 통과 | 통과 | — | 통과 |
-| Windows amd64 | `client` | 통과 | 미실행 | 환경 오류 | 미실행 |
-| Windows amd64 | `client-hd` | 통과 | 미실행 | 환경 오류 | 미실행 |
-| Windows amd64 | `server` | 통과 | 미실행 | 환경 오류 | 미실행 |
-| Windows amd64 | `server-hd` | 통과 | 미실행 | 환경 오류 | 미실행 |
-| macOS arm64 | `client` | 통과 | 통과 | — | 통과 |
-| macOS arm64 | `client-hd` | 통과 | 통과 | — | 통과 |
-| macOS arm64 | `server` | 통과 | 통과 | — | 통과 |
-| macOS arm64 | `server-hd` | 통과 | 통과 | — | 통과 |
+| 플랫폼 | 제품 | 빌드 | `-h` 실행 | 헤드리스 경기 |
+| --- | --- | --- | --- | --- |
+| Linux amd64 | `client` | 통과 | 통과 | 통과 |
+| Linux amd64 | `client-hd` | 통과 | 통과 | 통과 |
+| Linux amd64 | `server` | 통과 | 통과 | 통과 |
+| Linux amd64 | `server-hd` | 통과 | 통과 | 통과 |
+| Windows amd64 | `client` | 통과 | 통과 | 통과 |
+| Windows amd64 | `client-hd` | 통과 | 통과 | 통과 |
+| Windows amd64 | `server` | 통과 | 통과 | 통과 |
+| Windows amd64 | `server-hd` | 통과 | 통과 | 통과 |
+| macOS arm64 | `client` | 통과 | 통과 | 통과 |
+| macOS arm64 | `client-hd` | 통과 | 통과 | 통과 |
+| macOS arm64 | `server` | 통과 | 통과 | 통과 |
+| macOS arm64 | `server-hd` | 통과 | 통과 | 통과 |
 
 </details>
 
 <!-- porting-status platforms end -->
 
 - macOS arm64는 Apple Silicon에서 실행했다. Linux amd64는 Docker Desktop의 amd64 컨테이너에서 실행했다.
-- Windows amd64는 교차 빌드했다. Wine 8에서는 Go 시작 중 `bcryptprimitives.dll`을 찾지 못했다.
-  Wine 10에서는 네 제품 모두 Rosetta의 `invalid gdt selector index 5` 오류를 기록했다.
-  Windows의 직접 실행과 게임 플레이 확인은 남아 있다.
+- Windows amd64는 `archcraft`를 경유해 교차 빌드한 실행 파일을 전송하고, SHA-256을
+  대조한 뒤 Windows `10.0.26300.0`의 OpenSSH 세션 0에서 직접 실행했다.
+- 이전 Mac의 Wine 시험에서 Wine 8은 `bcryptprimitives.dll`을 찾지 못했고, Wine 10은
+  네 제품 모두 Rosetta의 `invalid gdt selector index 5` 오류를 기록했다.
 
 ## 동작 검증
 
-- macOS와 Linux의 일반·HD 클라이언트에서 CTF, FlagBall 점수와 왕관 획득·반납을 검증했다.
+- 세 플랫폼의 일반·HD 클라이언트에서 CTF, FlagBall 점수와 왕관 획득·반납을 검증했다.
   헤드리스 화면과 무음 출력을 사용했다. [멀티플레이 목표 시나리오](../scripts/e2e/host-game-objective-modes.yaml)
-- 두 플랫폼의 일반·HD 전용 서버에서 So_Beach 시작, Estate·Trilevel·Estate 전환과 종료 코드 0을 확인했다.
+- 세 플랫폼의 일반·HD 전용 서버에서 So_Beach 시작, Estate·Trilevel·Estate 전환과 종료 코드 0을 확인했다.
   로컬 HTTP 요청으로 맵 전환과 종료를 요청했다. [전용 서버 회귀 절차](../scripts/run-headless-server-e2e.sh)
 - macOS arm64에서 `CGO_ENABLED=0` 단축 시험 45개 패키지와 번들 맵 스크립트 회귀가 통과했다.
-  Linux amd64의 UDP 스트림 `netstr` 패키지는 43개 시험이 통과했고, Windows amd64의
-  같은 패키지 시험 실행 파일도 교차 빌드했다. [Go 회귀 시험](refactoring.md#go-regression-tests)
+  UDP 스트림 `netstr` 시험은 Linux amd64에서 43개, Windows amd64에서 44개가 통과했다.
+  Windows에서 소켓 읽기 가능 여부, 점유 포트 재시도와 로비 참가 26개 시나리오를 확인했다.
+  [Go 회귀 시험](refactoring.md#go-regression-tests) · [로비 참가 시험](../src/gui_noxworld_join_native_test.go)
 
 | 확인할 내용 | 근거와 한계 |
 | --- | --- |
@@ -68,6 +70,16 @@ cgo 설정, Git 리비전, XWIS 모듈과 일반·HD 및 클라이언트·서버
 | 맵 생성과 저장 | [테마 판독](native-theme-reader.md), [바닥 타일](native-floor-map.md). 당시 검증한 입력과 ABI를 명시한다. |
 
 플랫폼별 실제 창·음향·입력 장치, 전체 캠페인과 외부 호스트 접속은 각각 재현 조건이 필요하다.
+
+### Windows amd64에서 발견한 호환성 차이
+
+- Winsock이 UDP 포트 점유를 보고하면 이전 OpenNox의 방 개설이나 게임 참가가 실패했다.
+  `GAME.EXE`가 사용하는 `WSAEADDRINUSE` 처리를 복원했다. 로컬 UDP 소켓을 먼저 점유한
+  뒤 서버와 클라이언트가 다음 사용 가능한 포트로 이동하는 것을 확인했다. [원본 분기와 회귀](original-differences.md#n51)
+- 시험 호스트의 `window/wolapi.wnd`에는 Register 버튼이 없다. 로그인 창을 열 때 이 버튼을
+  요구하지 않도록 수정했다. 같은 설치본의 데이터를 복제해 두 클라이언트가 로그인 창과
+  서버 목록을 열고 로컬 경기를 시작하는 것을 확인했다. 로그인에는 시나리오의 테스트용
+  응답을 사용했다. [로그인 창 대조](original-differences.md#n52)
 
 ### Linux amd64 단축 회귀
 
@@ -97,21 +109,21 @@ Arena 참가 시험에서 대소문자를 구분하는 Linux가 `Save`를 찾지
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 호환성 차이와 보호 동작 | 106 | 0 | 2 | 0 | 0 | 104 |
 | 요청 기능 | 12 | 1 | 0 | 0 | 1 | 10 |
-| 멀티플레이와 접속 | 50 | 39 | 9 | 1 | 0 | 1 |
+| 멀티플레이와 접속 | 52 | 41 | 9 | 1 | 0 | 1 |
 | UI와 입력 | 78 | 65 | 10 | 0 | 0 | 3 |
 | 게임플레이·저장·상점·캠페인 | 1,024 | 992 | 11 | 0 | 0 | 21 |
 | 성능과 진단 | 7 | 0 | 2 | 0 | 0 | 5 |
 | 원본 대조 | 552 | 310 | 221 | 1 | 3 | 17 |
-| 합계 | 1,829 | 1,407 | 255 | 2 | 4 | 161 |
+| 합계 | 1,831 | 1,409 | 255 | 2 | 4 | 161 |
 
-기록된 검증 범위에서 판정이 끝난 항목은 **1,568/1,829건 (85.7%)**이다.
-이 중 1,407건은 확인 완료, 161건은 의도적 차이다. 남은 항목은 261건이다.
+기록된 검증 범위에서 판정이 끝난 항목은 **1,570/1,831건 (85.7%)**이다.
+이 중 1,409건은 확인 완료, 161건은 의도적 차이다. 남은 항목은 261건이다.
 
 | 저장소에서 자동으로 확인한 근거 | 연결된 항목 |
 | --- | ---: |
-| 구현 파일 링크 또는 Go 선언 | 1,449 |
-| Go 회귀 또는 E2E 시나리오 링크 | 1,340 |
-| 원본 매니페스트가 덮는 주소 | 1,586 |
+| 구현 파일 링크 또는 Go 선언 | 1,451 |
+| Go 회귀 또는 E2E 시나리오 링크 | 1,342 |
+| 원본 매니페스트가 덮는 주소 | 1,588 |
 
 <!-- porting-status records end -->
 

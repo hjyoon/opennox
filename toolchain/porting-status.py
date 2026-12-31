@@ -39,7 +39,6 @@ PRODUCTS = ("client", "client-hd", "server", "server-hd")
 CHECKS = {
     "build": "빌드",
     "help": "`-h` 실행",
-    "wine_help": "Wine `-h`",
     "headless": "헤드리스 경기",
 }
 RESULTS = {"pass": "통과", "fail": "실패", "blocked": "환경 오류", "unrun": "미실행", "na": "—"}
@@ -223,18 +222,17 @@ def platform_tables():
     evidence = json.loads(read(path))
     if set(evidence["targets"]) != PLATFORMS.keys():
         raise ValueError("Unexpected set of porting targets in platform-verification.json")
-    revision = evidence["revision"]
-    if not re.fullmatch(r"[0-9a-f]{40}", revision):
-        raise ValueError("Expected a full Git revision in platform-verification.json")
-    out = [f"검증 리비전 `{revision[:9]}`, `{evidence['go']}`, `CGO_ENABLED={int(evidence['cgo_enabled'])}`. "
-           f"[검증 커밋](https://github.com/hjyoon/opennox/commit/{revision})",
+    out = [f"`{evidence['go']}`와 `CGO_ENABLED={int(evidence['cgo_enabled'])}`로 빌드했다.",
            "",
-           "| 플랫폼 | Go 대상 | 제품 빌드 | `-h` 실행 | Wine `-h` | 헤드리스 경기 |",
-           "| --- | --- | ---: | ---: | ---: | ---: |"]
+           "| 플랫폼 | Go 대상 | 검증 리비전 | 제품 " + " | ".join(CHECKS.values()) + " |",
+           "| --- | --- | --- |" + " ---: |" * len(CHECKS)]
     totals = {check: Counter() for check in CHECKS}
     details = []
     for go_target, name in PLATFORMS.items():
         target = evidence["targets"][go_target]
+        revision = target["revision"]
+        if not re.fullmatch(r"[0-9a-f]{40}", revision):
+            raise ValueError(f"Expected a full Git revision for {go_target}")
         if set(target["products"]) != set(PRODUCTS):
             raise ValueError(f"Unexpected products for {go_target}")
         counts = {check: Counter() for check in CHECKS}
@@ -247,8 +245,9 @@ def platform_tables():
             details.append(f"| {name} | `{product}` | " + " | ".join(RESULTS[result[k]] for k in CHECKS) + " |")
         for check in CHECKS:
             totals[check].update(counts[check])
-        out.append(f"| {name} | `{go_target}` | " + " | ".join(check_count(counts[k]) for k in CHECKS) + " |")
-    out.append("| 합계 | 세 플랫폼 | " + " | ".join(check_count(totals[k]) for k in CHECKS) + " |")
+        commit = f"[`{revision[:9]}`](https://github.com/hjyoon/opennox/commit/{revision})"
+        out.append(f"| {name} | `{go_target}` | {commit} | " + " | ".join(check_count(counts[k]) for k in CHECKS) + " |")
+    out.append("| 합계 | 세 플랫폼 | — | " + " | ".join(check_count(totals[k]) for k in CHECKS) + " |")
     out.extend(["", "<details>", "<summary>제품별 결과</summary>", "",
                 "| 플랫폼 | 제품 | " + " | ".join(CHECKS.values()) + " |",
                 "| --- | --- |" + " --- |" * len(CHECKS),

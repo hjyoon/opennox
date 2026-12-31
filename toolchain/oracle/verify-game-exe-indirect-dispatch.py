@@ -2,7 +2,7 @@
 """Execute selected indirect dispatch paths of the verified original GAME.EXE."""
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 from hashlib import sha256
 from itertools import product
 import json
@@ -480,6 +480,102 @@ def verify_options_audio(probe):
 
 
 
+def replay_important_flush(probe, cases):
+    pool, head, tail = 0x7528D8, 0x7528DC, 0x7528E0
+    scratch, rates = 0x7526B8, 0x752758
+    player, related, allocation = (probe.data + offset for offset in (0, 0x1000, 0x2000))
+    scratch_before = bytes((0x70 + i*13) & 0xff for i in range(154))
+    targets = defaultdict(set)
+    outputs = []
+    writes = probe.cpu.mem_write
+    reads = probe.cpu.mem_read
+
+    def capture_send(target):
+        assert (probe.arg(0), probe.arg(1)) == (index, case["kind"])
+        assert target == (0x40EBC0 if index == 31 else 0x40ECA0)
+        continuation = probe.read(probe.cpu.reg_read(UC_X86_REG_ESP))[0]
+        targets[continuation - 4].add(target)
+        sends.append(bytes(reads(probe.arg(2), probe.arg(3))))
+        probe.ret(int(len(sends) not in case.get("reject", [])))
+
+    def adjust():
+        adjustments.append(probe.arg(0))
+        probe.ret()
+
+    def free():
+        assert probe.arg(0) == allocation
+        freed.add(records.index(probe.arg(1)))
+        probe.ret(1)
+
+    probe.callbacks.update({
+        0x40EBC0: lambda: capture_send(0x40EBC0),
+        0x40ECA0: lambda: capture_send(0x40ECA0),
+        0x417090: lambda: probe.ret(player if case.get("has_player") else 0),
+        0x4E5670: adjust,
+        0x414330: free,
+    })
+    for case in cases:
+        index = case["player"]
+        specs = case["packets"]
+        records = [probe.data + 0x3000 + i*0x200 for i in range(len(specs))]
+        sends, adjustments, freed = [], [], set()
+        probe.write(pool, allocation, records[0] if records else 0, records[-1] if records else 0)
+        probe.write(0x85B404, case["active"])
+        probe.write(0x5D53A4, int(case.get("host", False)))
+        probe.write(0x85B7A0, 0x400000 if case.get("replay") else 0)
+        probe.write(0x84EA04, case["frame"])
+        probe.write(0x85B3FC, case["fps"])
+        probe.write(0x588278, case["rate"])
+        probe.write(player+0xE60, 0x10 if case.get("map_ready") else 0)
+        writes(rates + index*12, bytes((case["cap"], case["interval"])))
+        writes(scratch-1, b'\x37' + scratch_before + b'\x48')
+        for i, (spec, address) in enumerate(zip(specs, records)):
+            writes(address, bytes(0x1a0))
+            body = bytes.fromhex(spec["data"])
+            writes(address + 0xFA, bytes((spec["recipient"],)) + body)
+            writes(address + 0x191, bytes((len(body),)))
+            writes(address + 0xA4, bytes((spec.get("resends", 0),)))
+            writes(address + 0x84 + index, bytes((spec.get("delay", 0),)))
+            probe.write(address + 0xA8, spec.get("ack", 0), spec.get("sent", 0), case["active"], int(spec.get("remove", False)))
+            if "sequence" in spec:
+                writes(address + 0xB8, b'\x01')
+                writes(address + 0xBA + 2*index, struct.pack("<H", spec["sequence"]))
+            object_address = 0
+            if "object_flags" in spec:
+                object_address = related
+                probe.write(related + 0x10, spec["object_flags"])
+                probe.write(related + 0x94, spec.get("known", 0))
+            previous = records[i-1] if i else 0
+            following = records[i+1] if i+1 < len(records) else 0
+            probe.write(address + 0x194, object_address, following, previous)
+
+        probe.run(0x4E5770, index, case["kind"])
+        remaining = []
+        address = probe.read(head)[0]
+        while address:
+            position = records.index(address)
+            assert position not in remaining and position not in freed, case["name"]
+            remaining.append(position)
+            address = probe.read(address+0x198)[0]
+        assert probe.read(tail) == [records[remaining[-1]] if remaining else 0]
+        assert sorted(remaining + list(freed)) == list(range(len(records)))
+        assert reads(scratch-1, 1) == b'\x37' and reads(scratch+154, 1) == b'\x48'
+        scratch_used = max((len(packet) for packet in sends if packet[0] == 0xCC), default=0)
+        assert bytes(reads(scratch + scratch_used, 154 - scratch_used)) == scratch_before[scratch_used:]
+        results = []
+        for i in remaining:
+            address = records[i]
+            results.append(dict(
+                index=i, sent=probe.read(address+0xAC)[0], delay=reads(address+0x84+index, 1)[0],
+                resends=reads(address+0xA4, 1)[0], last_send=probe.read(address+4+index*4)[0],
+                ack=probe.read(address+0xA8)[0], related=bool(probe.read(address+0x194)[0]),
+            ))
+        outputs.append(dict(sent=[data.hex() for data in sends], adjustments=adjustments,
+                            scratch=reads(scratch, scratch_used).hex(), remaining=results))
+    return outputs, targets
+
+
+
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--exe", type=Path, required=True, help="private original GAME.EXE")
@@ -525,6 +621,19 @@ def main():
         with options.options_audio_json.open("x") as out:
             json.dump(cases, out)
             out.write("\n")
+
+    root = Path(__file__).resolve().parents[2]
+    fixture = json.loads((root / "src/legacy/testdata/important_flush_original_4e5770.json").read_bytes())
+    assert fixture["sha256"] == catalog["file_sha256"]
+    sites = {0x4E58EB, 0x4E5922, 0x4E59A9, 0x4E59C8}
+    probe = OriginalX86(image, sites)
+    outputs, targets = replay_important_flush(probe, fixture["cases"])
+    for case, result in zip(fixture["cases"], outputs, strict=True):
+        assert all(case[key] == value for key, value in result.items()), (case["name"], result)
+    assert set(probe.visits) == sites and targets[0x4E58EB] == {0x40ECA0}
+    assert all(targets[site] == {0x40EBC0, 0x40ECA0} for site in sites - {0x4E58EB})
+    print(f"Important packets: {len(outputs)} cases and {sum(probe.visits.values())} sends. "
+          "Both queue routes executed at each of the three dynamic send sites.")
 
 
 if __name__ == "__main__":

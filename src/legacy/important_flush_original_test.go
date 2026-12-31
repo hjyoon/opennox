@@ -67,7 +67,7 @@ func TestImportantFlushMatchesGAMEEXE4E5770(t *testing.T) {
 		t.Fatal(err)
 	}
 	if native.SHA256 != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a" ||
-		len(native.Cases) != 23 {
+		len(native.Cases) != 27 {
 		t.Fatal("unexpected original flush reference")
 	}
 

@@ -8143,3 +8143,9 @@ python3 -B toolchain/oracle/verify-game-exe-indirect-dispatch.py --exe ../Nox/GA
 NOX_ORIGINAL_OPTIONS_AUDIO_EVENTS=/tmp/opennox-options-audio.json CGO_ENABLED=0 \
   ./scripts/go.sh -C src test -count=1 -run TestOptionsAudioEventsFollowOriginalCallbacks ./legacy
 ```
+
+## 중요 패킷의 송신 대기열 선택
+
+`004E5922`의 머리말, `004E59A9`의 순번 포장과 `004E59C8`의 일반 본문 송신에서 로컬 호스트용 `0040EBC0`과 원격 참가자용 `0040ECA0`이 모두 실행됐다. 한 바이트 머리말을 보내는 `004E58EB`은 원격 참가자 경로에서 실행됐다.
+
+기존 시험에 호스트의 순번 전송과 원격 참가자의 종류 0 순번 전송을 추가했다. 원본 x86의 27건에서 전송 시도 48회의 바이트, 대기열과 재전송 상태를 기록했다. 같은 사례의 Go 시험과 로컬 호스트 패킷 포장 및 서버별 큐 소유권 시험이 통과했다. [원본 실행 시험](verify-game-exe-indirect-dispatch.py) · [Go 중요 패킷 회귀](../../src/legacy/important_flush_original_test.go)

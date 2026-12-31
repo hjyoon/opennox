@@ -79,7 +79,17 @@ steps:
     name: settle inventory animation
   - action: drag-inventory-item-out
     item: RedPotion
-    name: drag potion from inventory into the world
+    x: 100
+    y: 400
+    name: attempt to drop potion through the BluDeath wall
+  - action: assert-ground-item-picked
+    dt: 8
+    name: verify the wall blocked the drop
+  - action: drag-inventory-item-out
+    item: RedPotion
+    x: 480
+    y: 417
+    name: drop potion on the clear floor beside the player
   - action: assert-ground-item-dropped
     name: verify MSG_TRY_DROP and world reappearance
   - action: quit

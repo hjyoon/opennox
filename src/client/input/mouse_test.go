@@ -294,7 +294,7 @@ func TestWorldAttackBurstPreservesNextTargetAndControl(t *testing.T) {
 
 	firstAttack := image.Pt(210, 260)
 	item := image.Pt(280, 200)
-	for i := range 16 {
+	for i := range 30 {
 		tap(firstAttack.Add(image.Pt(0, i%2)))
 	}
 	tap(item)

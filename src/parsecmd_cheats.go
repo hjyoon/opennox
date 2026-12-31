@@ -2,16 +2,18 @@ package opennox
 
 import (
 	"context"
+	"errors"
+	"math"
 	"strconv"
 	"strings"
 
+	"github.com/opennox/libs/console"
 	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
 
-	"github.com/opennox/libs/console"
-
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -39,8 +41,7 @@ func init() {
 			return noxCmdSetPlayerUnitParam(c, tokens, "mana", func(u *server.Object, v int) {
 				asObjectS(u).SetMaxMana(v)
 			}, func(u *server.Object) {
-				_, max := u.Mana()
-				asObjectS(u).SetMana(max)
+				legacy.Nox_xxx_playerManaAdd_4EEB80(u, 2000)
 			})
 		},
 	})
@@ -138,6 +139,12 @@ func init() {
 		HelpID: "cheatspellshelp",
 		Flags:  console.Server | console.Cheat,
 		Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
+			if len(tokens) == 1 {
+				if level, ok := consolePlayerNumber(tokens[0]); ok {
+					consoleSetSpellLevels_441FC0(level)
+					return true
+				}
+			}
 			all := false
 			spl := spell.SPELL_INVALID
 			if len(tokens) > 0 {
@@ -264,24 +271,59 @@ func init() {
 	})
 }
 
+// The original decimal arguments use a 32-bit Windows long. Keep the
+// signed saturation on overflow and report malformed input separately.
+func consolePlayerNumber(input string) (int, bool) {
+	value, err := strconv.ParseInt(input, 10, 32)
+	if errors.Is(err, strconv.ErrRange) {
+		// ParseInt can report overflow before it encounters a trailing typo.
+		if input[0] == '+' || input[0] == '-' {
+			input = input[1:]
+		}
+		return int(value), strings.TrimLeft(input, "0123456789") == ""
+	}
+	return int(value), err == nil
+}
+
+func consoleForEachPlayerUnit(apply func(*server.Object)) {
+	for p := noxServer.Players.First(); p != nil; p = noxServer.Players.Next(p) {
+		if p.PlayerUnit != nil {
+			apply(p.PlayerUnit)
+		}
+	}
+}
+
+func consoleSetSpellLevels_441FC0(level int) {
+	if noxflags.HasGame(noxflags.GameOnline) {
+		return
+	}
+	level = min(5, max(1, level))
+	for p := noxServer.Players.First(); p != nil; p = noxServer.Players.Next(p) {
+		for i := range p.SpellLvl {
+			// 00442023 and 00442033 each write the slot and notify the player record.
+			for range 2 {
+				p.SpellLvl[i] = uint32(level)
+				legacy.Nox_xxx_playerAwardSpellProtectionCRC_56FCE0(p.ProtSpellLevels, i, level)
+			}
+		}
+	}
+}
+
 func consoleCheatGold_442070(ctx context.Context, c *console.Console, tokens []string) bool {
+	if noxflags.HasGame(noxflags.GameOnline) {
+		return true
+	}
 	if len(tokens) != 1 {
 		return false
 	}
-	v, err := strconv.Atoi(tokens[0])
-	if err != nil {
-		if _, err2 := strconv.ParseUint(tokens[0], 10, 64); err2 == nil {
-			err = nil
-			v = 999999999 // a lot, but still some space before overflowing int32
-		}
-	}
-	if err != nil {
+	v, ok := consolePlayerNumber(tokens[0])
+	if !ok {
 		c.Print(console.ColorLightRed, "failed to parse the value")
 		return true
 	}
-	for _, u := range noxServer.Players.ListUnits() {
-		asObjectS(u).AddGold(v)
-	}
+	// AddGold passes the magnitude to subtraction. 004420C7 passes a
+	// negative amount as an unsigned DWORD, usually emptying the wallet.
+	consoleForEachPlayerUnit(func(u *server.Object) { asObjectS(u).AddGold(v) })
 	c.Printf(console.ColorLightYellow, "added %d gold to all players", v)
 	return true
 }
@@ -422,14 +464,11 @@ func noxCmdSetPlayerUnitParam(c *console.Console, tokens []string, param string,
 		return false
 	}
 	if len(tokens) == 0 {
-		p := s.Players.Host()
-		u := p.PlayerUnit
-		if u == nil {
-			c.Printf(console.ColorLightRed, "player %q doesn't have a unit", p.Name())
+		// 00441EB0 and 00441F00 use the active roster, including non-hosts.
+		if noxflags.HasGame(noxflags.GameOnline) {
 			return true
 		}
-		def(u)
-		c.Printf(console.ColorLightYellow, "set %q player %s to max", p.Name(), param)
+		consoleForEachPlayerUnit(def)
 		return true
 	}
 	var p *Player
@@ -471,41 +510,38 @@ func noxCmdPlayerByIndex(c *console.Console, sind string) *Player {
 	return list[ind]
 }
 
-func consoleCheatGoto_441D80(ctx context.Context, c *console.Console, tokens []string) bool {
+func consoleCheatGoto_441D80(_ context.Context, c *console.Console, tokens []string) bool {
+	if noxflags.HasGame(noxflags.GameOnline) {
+		return true
+	}
 	s := noxServer
-	var pos types.Pointf
 	switch len(tokens) {
-	case 1: // waypoint name
+	case 1:
 		wp := s.WPs.ByID(tokens[0])
 		if wp == nil {
 			c.Printf(console.ColorLightRed, "cannot find waypoint %q", tokens[0])
 			return true
 		}
-		pos = wp.Pos()
-	case 2: // coordinates
-		x, err := strconv.Atoi(tokens[0])
-		if err != nil {
-			c.Printf(console.ColorLightRed, "%s must be an integer", tokens[0])
-			return true
+		consoleForEachPlayerUnit(func(u *server.Object) { asObjectS(u).SetPos(wp.Pos()) })
+	case 2:
+		p := clientPlayer()
+		if p == nil || p.PlayerUnit == nil {
+			return false
 		}
-		y, err := strconv.Atoi(tokens[1])
-		if err != nil {
-			c.Printf(console.ColorLightRed, "%s must be an integer", tokens[1])
-			return true
+		// 00441E5F and 00441E80 return doubles before the two x87 stores.
+		var coords [2]float32
+		for i, text := range tokens {
+			value, err := strconv.ParseFloat(text, 64)
+			if err != nil || math.IsNaN(value) || math.Abs(value) > math.MaxFloat32 {
+				c.Printf(console.ColorLightRed, "%q is not a valid coordinate", text)
+				return true
+			}
+			coords[i] = legacycrt.Float32TowardZero(value)
 		}
-		pos = types.Pointf{X: float32(x), Y: float32(y)}
+		asObjectS(p.PlayerUnit).SetPos(types.Ptf(coords[0], coords[1]))
 	default:
 		c.Print(console.ColorLightRed, "expected two coordinates or a waypoint name")
 		return false
-	}
-	for _, p := range s.Players.List() {
-		u := p.PlayerUnit
-		if u == nil {
-			c.Printf(console.ColorLightRed, "player %q doesn't have a unit", p.Name())
-			continue
-		}
-		asObjectS(u).SetPos(pos)
-		c.Printf(console.ColorLightYellow, "teleported player %q to (%v, %v)", p.Name(), pos.X, pos.Y)
 	}
 	return true
 }

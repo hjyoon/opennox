@@ -65,17 +65,33 @@ func announceMonsterSightTarget_528876(world *server.Server, monster, target *se
 		return
 	}
 	// 00424300 reads the live sound set after any eviction callback.
-	if monster.Class().Has(object.ClassMonster) {
-		if soundSet := monster.UpdateDataMonster().SoundSet; soundSet != nil {
-			recognizeSound := *(*uint32)(unsafe.Add(soundSet, monsterRecognizeSoundOffset_5288B0))
-			if recognizeSound != 0 {
-				world.Audio.EventObj(sound.ID(int32(recognizeSound)), monster, 0, 0)
-			}
-		}
+	if id, ok := monsterRecognizeSound(monster); ok && id != 0 {
+		world.Audio.EventObj(id, monster, 0, 0)
 	}
 	tickRate := world.TickRate()
 	delay := uint32(world.Rand.Logic.IntClamp(int(2*tickRate), int(4*tickRate)))
 	update.NextEnemySightSoundFrame = world.Frame() + delay // GAME.EXE 005288E1.
+}
+
+func monsterRecognizeSound(monster *server.Object) (sound.ID, bool) {
+	data := Nox_xxx_monsterGetSoundSet_424300(monster)
+	if data == nil {
+		return 0, false
+	}
+	return sound.ID(*(*int32)(unsafe.Add(data, monsterRecognizeSoundOffset_5288B0))), true
+}
+
+// This independent report uses event 12 even when there is no sound set.
+// Event 14 and the cooldown belong to the normal sight-list insertion path.
+func notifyMonsterEnemySighted_533030(monster, target *server.Object,
+	audio func(sound.ID, server.Obj, int, uint32),
+	script func(*server.ScriptCallback, *server.Object, *server.Object, server.ScriptEventType) unsafe.Pointer,
+) unsafe.Pointer {
+	update := monster.UpdateDataMonster()
+	if id, ok := monsterRecognizeSound(monster); ok {
+		audio(id, monster, 0, 0)
+	}
+	return script(&update.ScriptEnemySighted, target, monster, server.NoxEventMonsterReportEnemySighted_533030)
 }
 
 // considerMonsterSightCandidate_5286D0 is the circle callback in GAME.EXE

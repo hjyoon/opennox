@@ -1,4 +1,4 @@
-//go:build cgo && !server
+//go:build !server
 
 package opennox
 
@@ -33,17 +33,14 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
 	"github.com/opennox/opennox/v1/server"
 )
 
 const videoModeTransitionChild = "NOX_TEST_VIDEO_MODE_TRANSITION_CHILD"
 
-// This is a non-E2E video/API integration, not a stock GUI/game-loop playback.
-// It uses the options selection and gameResetVideoMode paths, render initialization,
-// fonts, C-owned pixbuffer/row table, upload and queued headless mouse events.
-// Only the seat and font assets are fixtures. No production video callback is
-// replaced; no stock/personal data, config or Save directory is accessed.
+// This test exercises the video API with a headless seat and local font fixtures.
+// It uses the normal options, video reset, render initialization, row table,
+// upload and mouse input paths in an isolated data directory.
 func TestVideoModeTransitionsHeadless(t *testing.T) {
 	runVideoModeTransitionChild(t, "frames")
 }
@@ -396,7 +393,7 @@ func verifyHeadlessPersistentGUIFonts(t *testing.T, c *Client, sc *headless.Seat
 	} {
 		if !step.menu {
 			guiOptionsRes = step.size
-			ccall.CallVoidVoid(legacy.OptionsApplyVideoModeCEntry)
+			legacy.Nox_video_applyOptions()
 		}
 		if err := c.gameResetVideoMode(step.menu, step.force); err != nil {
 			t.Fatal(err)
@@ -425,8 +422,8 @@ func verifyHeadlessVideoFrame(t *testing.T, c *Client, sc *headless.Seat, label 
 	if pix == nil || pix.Size() != want || pix.Stride != want.X || len(pix.Pix) != want.X*want.Y || c.r.PixBuffer() != pix {
 		t.Fatalf("%s: wrong live pixel buffer for %v", label, want)
 	}
-	if len(noxPixBuffer.rows) != want.Y || *legacy.VideoModeRowsC != &noxPixBuffer.rows[0] || *legacy.VideoModeRenderDataC != c.r.Data() {
-		t.Fatalf("%s: C row/render-data globals are stale", label)
+	if len(noxPixBuffer.rows) != want.Y || *legacy.VideoModeRowsC != &noxPixBuffer.rows[0] {
+		t.Fatalf("%s: published row table is stale", label)
 	}
 	crows := unsafe.Slice(*legacy.VideoModeRowsC, want.Y)
 	for y := 0; y < want.Y; y++ {
@@ -434,10 +431,18 @@ func verifyHeadlessVideoFrame(t *testing.T, c *Client, sc *headless.Seat, label 
 			t.Fatalf("%s: native row %d has the wrong width/pointer", label, y)
 		}
 	}
-	if pitch := ccall.CallIntVoid(legacy.VideoModePitchCEntry); pitch != 2*want.X {
-		t.Fatalf("%s: actual C backbuffer pitch = %d, want %d", label, pitch, 2*want.X)
+	if pitch := legacy.Nox_getBackbufferPitch(); pitch != 2*want.X {
+		t.Fatalf("%s: backbuffer pitch = %d, want %d", label, pitch, 2*want.X)
 	}
 	d := c.r.Data()
+	flag := d.ClipFlag()
+	probe := flag ^ 1
+	previous := legacy.SwapRenderClipFlag_49F6D0(int(probe))
+	got := d.ClipFlag()
+	legacy.SwapRenderClipFlag_49F6D0(previous)
+	if int32(previous) != flag || got != probe {
+		t.Fatalf("%s: render clip operations did not use the live render data", label)
+	}
 	if d.RenderBounds() != pix.Rect || d.ImageClipBounds() != pix.Rect || d.PrimitiveClipBounds() != image.Rect(0, 0, want.X-1, want.Y-1) {
 		t.Fatalf("%s: stale full-screen clipping: %v / %v / %v", label, d.RenderBounds(), d.ImageClipBounds(), d.PrimitiveClipBounds())
 	}

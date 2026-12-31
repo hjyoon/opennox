@@ -3,6 +3,8 @@
 package sdl
 
 import (
+	"image"
+	"log/slog"
 	"runtime"
 	"slices"
 	"testing"
@@ -64,5 +66,57 @@ func TestSDLWindowFocusAndComposition(t *testing.T) {
 	win.SetTextInput(false)
 	if win.textInp || !slices.Equal(pending, []string{"하"}) || !slices.Equal(commits, want) {
 		t.Fatalf("pending %q, committed %q", pending, commits)
+	}
+}
+
+func TestSDLWindowRestoresDeferredGameSize(t *testing.T) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	t.Setenv("SDL_VIDEODRIVER", "dummy")
+	t.Setenv("SDL_VIDEO_DRIVER", "dummy")
+	if err := sdl.Init(sdl.INIT_VIDEO); err != nil {
+		t.Fatal(err)
+	}
+	defer sdl.Quit()
+	native, err := sdl.CreateWindow("OpenNox resize", 0, 0, 640, 480, sdl.WINDOW_RESIZABLE)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer native.Destroy()
+	w := &Window{win: native, log: slog.Default(), requestedMode: seat.Windowed}
+	w.SetWindowResizable(true)
+	if w.LogicalSize() != image.Pt(640, 480) || native.GetFlags()&sdl.WINDOW_RESIZABLE == 0 {
+		t.Fatalf("initial menu window is %v with flags %#x, want 640×480 and resizable", w.LogicalSize(), native.GetFlags())
+	}
+	w.InputTick()
+	if err := native.SetFullscreen(sdl.WINDOW_FULLSCREEN_DESKTOP); err != nil {
+		t.Fatal(err)
+	}
+	w.InputTick()
+	full := w.LogicalSize()
+	if native.GetFlags()&sdl.WINDOW_FULLSCREEN == 0 {
+		t.Fatal("the SDL window did not enter fullscreen")
+	}
+	// The window manager may report fullscreen before the application does.
+	game := image.Pt(800, 600)
+	w.ResizeScreen(image.Pt(720, 540))
+	w.ResizeScreen(game)
+	w.InputTick()
+	if w.LogicalSize() != full || w.pendingLogicalSize != game {
+		t.Fatalf("fullscreen size = %v, pending = %v; want %v and %v", w.LogicalSize(), w.pendingLogicalSize, full, game)
+	}
+	if err := native.SetFullscreen(0); err != nil {
+		t.Fatal(err)
+	}
+	native.SetSize(640, 480)
+	w.InputTick()
+	if w.LogicalSize() != game || w.pendingLogicalSize != (image.Point{}) {
+		t.Fatalf("restored size = %v, pending = %v; want %v and no pending resize", w.LogicalSize(), w.pendingLogicalSize, game)
+	}
+	manual := image.Pt(900, 650)
+	native.SetSize(int32(manual.X), int32(manual.Y))
+	w.InputTick()
+	if w.LogicalSize() != manual {
+		t.Fatalf("manual size = %v, want %v", w.LogicalSize(), manual)
 	}
 }

@@ -8198,4 +8198,10 @@ NOX_ORIGINAL_CLASSIC_BUILTINS=/tmp/opennox-builtin-context.json CGO_ENABLED=0 \
 
 ## 간접 분기 실행 검증 집계
 
-`--sites-json`은 이 실행 시험에서 실제로 지난 원본 주소와 횟수를 내보낸다. 같은 원본 해시의 주소 검사에서 단일 목적지로 정할 수 없는 간접 점프는 9곳이고 간접 호출은 717곳이다. 이번 실행 시험은 점프 9곳과 호출 162곳을 포함한다. 고정 목적지인 중요 패킷 호출 한 곳을 포함해 간접 전송 1,130회를 기록했다. 나머지 호출 555곳의 호출 문맥도 정적 검사에서 확인했다. 각 시험은 콜백, Windows 전용 API나 주변 서비스를 대체한 범위를 설명한다. [실행 시험](verify-game-exe-indirect-dispatch.py) · [정적 주소 검사](find-game-exe-function-entries.py)
+`--sites-json`은 이 실행 시험에서 실제로 지난 원본 주소와 횟수를 내보낸다. 같은 원본 해시의 주소 검사에서 단일 목적지로 정할 수 없는 간접 점프는 9곳이고 간접 호출은 717곳이다. 실행 시험은 점프 9곳과 호출 200곳을 포함한다. 고정 목적지인 중요 패킷 호출 한 곳을 포함해 간접 전송 1,370회를 기록했다. 각 시험은 콜백, Windows 전용 API나 주변 서비스를 대체한 범위를 설명한다. [실행 시험](verify-game-exe-indirect-dispatch.py) · [정적 주소 검사](find-game-exe-function-entries.py)
+
+## DirectInput 장치와 Westwood 이벤트 인터페이스 재실행
+
+DirectInput 간접 호출 19곳에서 원본 초기화 17건, 버퍼 읽기 45건과 종료·포커스 전환 진입점 3곳을 시험했다. 마우스·키보드의 장치별 인수, 읽기 오류별 재획득, 호출 순서와 반환 레코드를 확인했다. 현재 Go의 입력 테스트를 실행했으며 SDL과 Headless 입력의 기존 차이는 Q453에 기록돼 있다. [원본 DirectInput 시험](game_exe_directinput.py) · [Go 입력 회귀](../../src/client/input/keyboard_poll_test.go)
+
+Westwood에서는 구독·구독 해제 30건과 인터페이스 조회 15건으로 간접 호출 19곳을 시험했다. `Advise`·`Unadvise`의 연결 번호와 오류 반환 시 역순 참조 해제를 확인했다. 조회 표의 사용자 정의 함수 세 곳은 시험용 항목을 명시적으로 설치해 실행했다. Go의 Westwood 화면 전환과 세션 수명은 Q295에 기록했다. [원본 구독 시험](game_exe_westwood_sinks.py) · [Go 로그인 진행 회귀](../../src/gui_westwood_progress_test.go)

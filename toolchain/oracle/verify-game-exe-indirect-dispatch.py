@@ -9,83 +9,22 @@ import json
 from pathlib import Path
 import struct
 
-from unicorn import Uc, UC_ARCH_X86, UC_HOOK_CODE, UC_MODE_32
 from unicorn.x86_const import (
     UC_X86_REG_EAX, UC_X86_REG_EBP, UC_X86_REG_EBX, UC_X86_REG_ECX,
-    UC_X86_REG_EDX, UC_X86_REG_EFLAGS, UC_X86_REG_EIP, UC_X86_REG_ESP, UC_X86_REG_FPCW,
+    UC_X86_REG_EDX, UC_X86_REG_EIP, UC_X86_REG_ESP, UC_X86_REG_FPCW,
     UC_X86_REG_FPSW, UC_X86_REG_FPTAG,
 )
 
 from game_exe_action_dispatch import verify_classic_builtins, verify_monster_actions
 from game_exe_combat_dispatch import COMBAT_SITES, verify_combat_dispatch
 from game_exe_dialog_dispatch import verify_window_dialogs, verify_window_property_dispatch
+from game_exe_directinput import DIRECTINPUT_VISITS, verify_directinput
 from game_exe_menu_dispatch import MENU_SITES, verify_menu_continuations
 from game_exe_object_dispatch import verify_object_lifecycle
 from game_exe_render_dispatch import RENDER_SITES, verify_drawable_dispatch
+from game_exe_westwood_sinks import WESTWOOD_SINK_VISITS, verify_westwood_sinks
+from game_exe_x86 import OriginalX86, replay_scenarios
 
-
-class OriginalX86:
-    def __init__(self, image, branches):
-        # The caller has verified the executable against the catalog hash.
-        header, = struct.unpack_from("<I", image, 0x3C)
-        optional = header + 24
-        base, = struct.unpack_from("<I", image, optional + 28)
-        image_size, = struct.unpack_from("<I", image, optional + 56)
-        count, = struct.unpack_from("<H", image, header + 6)
-        optional_size, = struct.unpack_from("<H", image, header + 20)
-        self.cpu = Uc(UC_ARCH_X86, UC_MODE_32)
-        self.cpu.mem_map(base, (image_size + 4095) & ~4095)
-        for index in range(count):
-            section = optional + optional_size + 40 * index
-            _, virtual, size, source = struct.unpack_from("<IIII", image, section + 8)
-            if size:
-                self.cpu.mem_write(base + virtual, image[source:source + size])
-        self.cpu.mem_map(0x21000000, 0x20000)
-        self.stack, self.stop, self.data = 0x21003000, 0x21004000, 0x21010000
-        self.cpu.mem_write(self.stop, b"\x90")
-        self.callbacks = {}
-        self.branches = branches
-        self.visits = Counter()
-        self.cpu.hook_add(UC_HOOK_CODE, self.on_instruction)
-
-    def on_instruction(self, cpu, address, size, data):
-        if address in self.branches:
-            self.visits[address] += 1
-        callback = self.callbacks.get(address)
-        if callback is not None:
-            callback()
-
-    def write(self, address, *words):
-        data = struct.pack("<" + "I" * len(words), *(word & 0xffffffff for word in words))
-        self.cpu.mem_write(address, data)
-
-    def read(self, address, count=1):
-        return list(struct.unpack("<" + "I" * count, self.cpu.mem_read(address, 4 * count)))
-
-    def arg(self, index):
-        stack = self.cpu.reg_read(UC_X86_REG_ESP)
-        return self.read(stack + 4 * (index + 1))[0]
-
-    def ret(self, result=0, pop=0):
-        stack = self.cpu.reg_read(UC_X86_REG_ESP)
-        resume = self.read(stack)[0]
-        self.cpu.reg_write(UC_X86_REG_ESP, stack + 4 + pop * 4)
-        self.cpu.reg_write(UC_X86_REG_EAX, result)
-        self.cpu.reg_write(UC_X86_REG_EIP, resume)
-
-    def run(self, entry, *args):
-        self.write(self.stack, self.stop, *args)
-        self.cpu.reg_write(UC_X86_REG_ESP, self.stack)
-        self.cpu.emu_start(entry, self.stop, count=4000)
-        assert self.cpu.reg_read(UC_X86_REG_EIP) == self.stop, hex(entry)
-        assert self.cpu.reg_read(UC_X86_REG_ESP) == self.stack + 4, hex(entry)
-        return self.cpu.reg_read(UC_X86_REG_EAX)
-
-    def run_fragment(self, entry, end, *, stack=None):
-        self.cpu.reg_write(UC_X86_REG_ESP, self.stack if stack is None else stack)
-        self.cpu.reg_write(UC_X86_REG_EFLAGS, 2)
-        self.cpu.emu_start(entry, end, count=1000)
-        assert self.cpu.reg_read(UC_X86_REG_EIP) == end, hex(entry)
 
 
 def clock_result(probe):
@@ -888,6 +827,9 @@ def main():
     verify_object_lifecycle(probe)
     assert probe.visits == dict.fromkeys(sites, 1), probe.visits
     print("Object lifecycle: 23 cases at six initialization and world/missile update call sites.")
+
+    visit_counts.append(replay_scenarios(image, DIRECTINPUT_VISITS, verify_directinput))
+    visit_counts.append(replay_scenarios(image, WESTWOOD_SINK_VISITS, verify_westwood_sinks))
 
     if options.sites_json is not None:
         totals = Counter()

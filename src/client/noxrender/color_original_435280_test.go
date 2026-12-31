@@ -10,6 +10,18 @@ import (
 	noxcolor "github.com/opennox/libs/color"
 )
 
+// game_exe_display_modes.py runs the original component-table initializer
+// with both the indexed and 16-bit converter slots.
+func TestRGB555ComponentTables_434CC0(t *testing.T) {
+	for i := range 256 {
+		got := [3]uint16{uint16(colorTable.R[i]), uint16(colorTable.G[i]), uint16(colorTable.B[i])}
+		level := uint16(i >> 3)
+		if want := [3]uint16{level << 10, level << 5, level}; got != want {
+			t.Fatalf("RGB555 component %d: %x, want %x", i, got, want)
+		}
+	}
+}
+
 type originalMaterialRow struct {
 	Index   int
 	Input   [3]int

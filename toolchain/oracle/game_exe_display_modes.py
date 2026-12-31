@@ -5,6 +5,8 @@ import struct
 import sys
 from pathlib import Path
 
+from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_ESP
+
 from game_exe_x86 import OriginalX86
 
 
@@ -75,6 +77,37 @@ def scanlines(vm):
     vm.run(0x49B3C0)
     assert vm.read(0x7122C4, 3) == [0, 0, 0] and vm.read(0x7122B8) == [0]
     assert vm.read(0x7122C0) == [3]
+
+
+def color_tables(vm):
+    # The component tables have 257 allocated words but only 256 writes.
+    def alloc():
+        assert (vm.arg(0), vm.arg(1)) == (257, 2)
+        calls.append(vm.read(0x69A014)[0])
+        address = vm.data + 1024 * len(calls)
+        vm.cpu.mem_write(address, b"\0" * 514)
+        vm.ret(0 if len(calls) == fail_at else address)
+
+    vm.callbacks[0x4041D0] = alloc
+    for indexed in (False, True):
+        initial = 0x4351C0 if not indexed else 0x12345678
+        vm.write(0x974848, int(not indexed))
+        for fail_at in (1, 2, 3, 0):
+            vm.write(0x69A014, initial)
+            calls = []
+            vm.write(vm.stack, vm.stop)
+            vm.cpu.reg_write(UC_X86_REG_ESP, vm.stack)
+            vm.cpu.emu_start(0x434CC0, vm.stop, count=60000)
+            assert vm.cpu.reg_read(UC_X86_REG_EIP) == vm.stop
+            assert calls == [0x4351C0] * (fail_at or 3)
+            assert vm.read(0x69A014)[0] == (0x4351C0 if fail_at else initial)
+            if fail_at:
+                continue
+            for field, shift in ((0x975394, 10), (0x975384, 5), (0x97538C, 0)):
+                table = vm.read(field)[0]
+                words = struct.unpack("<257H", vm.cpu.mem_read(table, 514))
+                assert words == tuple((i >> 3) << shift for i in range(256)) + (0,)
+    print("RGB555 768 component entries for each mode and 6 allocation failures")
 
 
 def pixel_modes(vm):
@@ -169,6 +202,6 @@ if __name__ == "__main__":
     image = Path(sys.argv[1]).read_bytes()
     if hashlib.sha256(image).hexdigest() != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a":
         raise ValueError("unexpected GAME.EXE")
-    for check in (drawing, options, scanlines, pixel_modes, additive_fades):
+    for check in (drawing, options, scanlines, color_tables, pixel_modes, additive_fades):
         check(OriginalX86(image, {}))
         print(check.__name__, "OK")

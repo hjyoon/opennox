@@ -2,9 +2,44 @@ package noxrender
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
 	"reflect"
 	"testing"
 )
+
+func TestSpriteColorizeIndices4C8D60(t *testing.T) {
+	r := &NoxRender{p: new(RenderData)}
+	r.initColorTablesRev()
+	r.p.SetSpriteColorMultiplier(Color16{R: 255, G: 177, B: 37})
+	const count = 1 << 16
+	src, dst := make([]byte, 2*count+2), make([]uint16, count+1)
+	for i := range count {
+		binary.LittleEndian.PutUint16(src[2*i:], uint16(i))
+		dst[i] = 0xffff
+	}
+	dst[count] = 0x1234
+	left, remaining := r.colorizeSpriteRun_4C8D60(dst, src, count)
+	if len(left) != 1 || left[0] != 0x1234 || len(remaining) != 2 {
+		t.Fatal("colorization advanced beyond the run")
+	}
+	// RGB555 mode, GAME.EXE tables 00434CC0 and 00434DA0, then
+	// 004C8D60 over all valid indices in ascending order.
+	var pixels [65536]byte
+	for i, pixel := range dst[:0x8000] {
+		binary.LittleEndian.PutUint16(pixels[2*i:], pixel)
+	}
+	const original = "c0a622f3c4a5651202e90d6d7f8764a9de9cfb92578acbe261531677166ba06f"
+	if got := fmt.Sprintf("%x", sha256.Sum256(pixels[:])); got != original {
+		t.Fatalf("RGB555 colorization digest = %s, want %s", got, original)
+	}
+	for i := 0x8000; i < count; i++ {
+		if dst[i] != 0 {
+			t.Fatalf("index %#x used intensity outside RGB555: pixel %#x", i, dst[i])
+		}
+	}
+}
 
 // This reference widens before arithmetic and does not use ColorIntensity,
 // SplitColor16, the table-index expression or any renderer blend routine.

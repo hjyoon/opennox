@@ -62,6 +62,76 @@ func TestMonsterSpawnRegistry50D780NativeLinksAndCleanup(t *testing.T) {
 	}
 }
 
+func TestMonsterSpawnRegistry50D780PoolBoundaries(t *testing.T) {
+	s := new(Server)
+	t.Cleanup(s.MonsterSpawnFree50D820)
+	s.MonsterSpawnInit50D780()
+	generator, data := monsterSpawnTestGenerator50D780(0)
+	register := MonsterSpawnRegisterRuntime50E030{}
+	screen := s.monsterSpawnRuntime50D890(MonsterSpawnDeleteRuntime50E210{})
+	// Both GAME.EXE pools run out after 96 active records. The Go
+	// registry and temporary screen list intentionally grow past that.
+	var monsters [97]*Object
+	for i := range monsters {
+		monster, update := monsterSpawnTestMonster50D780(0)
+		monsters[i] = monster
+		if !s.MonsterSpawnRegister50E030(generator, monster, register) || update.SpawnRegistryLink != s.monsterSpawns50D780.head ||
+			update.SpawnGenerator != generator || int(data.ActiveCount) != i+1 {
+			t.Fatalf("registration %d failed or lost its back-reference", i+1)
+		}
+		record := s.newMonsterSpawnScreen50D960(monster, screen)
+		if record == nil || s.MonsterSpawnScratchFind50DE60(monster) != record || int(s.monsterSpawns50D780.screenCount) != i+1 {
+			t.Fatalf("missing screen record %d", i+1)
+		}
+	}
+	state := &s.monsterSpawns50D780
+	if !s.MonsterSpawnRegister50E030(generator, monsters[0], register) || data.ActiveCount != 97 ||
+		len(state.pins) != 97 || state.head.Object != monsters[96] {
+		t.Fatal("repeat registration changed the list")
+	}
+	s.MonsterSpawnCleanup50E140(monsters[40])
+	if data.ActiveCount != 96 || len(state.pins) != 96 || len(state.screenPins) != 97 {
+		t.Fatal("cleanup changed the wrong pool")
+	}
+	s.MonsterSpawnReset50D7E0()
+	if state.head != nil || state.screenHead != nil || state.screenCount != 0 ||
+		len(state.pins) != 0 || len(state.screenPins) != 0 || data.ActiveCount != 0 {
+		t.Fatal("reset retained spawn or screen owners")
+	}
+	for i, monster := range monsters {
+		if update := monster.UpdateDataMonster(); update.SpawnGenerator != nil || update.SpawnRegistryLink != nil {
+			t.Fatalf("reset retained registration %d", i)
+		}
+	}
+}
+
+func TestMonsterSpawnIncompleteOwners50E140(t *testing.T) {
+	s := new(Server)
+	t.Cleanup(s.MonsterSpawnFree50D820)
+	s.MonsterSpawnInit50D780()
+	generator, data := monsterSpawnTestGenerator50D780(0)
+	monster, update := monsterSpawnTestMonster50D780(0)
+	rt := MonsterSpawnRegisterRuntime50E030{}
+	if s.MonsterSpawnRegister50E030(nil, monster, rt) || s.MonsterSpawnRegister50E030(generator, nil, rt) ||
+		s.monsterSpawns50D780.head != nil || data.ActiveCount != 0 {
+		t.Fatal("missing object created a registration")
+	}
+	if !s.MonsterSpawnRegister50E030(generator, monster, rt) {
+		t.Fatal("registration failed")
+	}
+	s.MonsterSpawnCleanup50E140(nil)
+	s.MonsterSpawnCleanup50E140(&Object{})
+	if data.ActiveCount != 1 || update.SpawnRegistryLink == nil {
+		t.Fatal("unrelated cleanup changed a live entry")
+	}
+	generator.UpdateData = nil
+	s.MonsterSpawnCleanup50E140(monster)
+	if data.ActiveCount != 1 || update.SpawnRegistryLink != nil || update.SpawnGenerator != nil ||
+		s.monsterSpawns50D780.head != nil || len(s.monsterSpawns50D780.pins) != 0 {
+		t.Fatal("missing generator data prevented cleanup or changed the detached counter")
+	}
+}
+
 func TestMonsterSpawnRegister50E030RequiresSessionAllocator(t *testing.T) {
 	s := new(Server)
 	generator, _ := monsterSpawnTestGenerator50D780(0)
@@ -129,6 +199,25 @@ func TestMonsterSpawnTick50D890CachesNextAcrossImmediateCleanup(t *testing.T) {
 	}
 	if firstData.SpawnRegistryLink != nil || secondData.SpawnRegistryLink != nil || s.monsterSpawns50D780.head != nil {
 		t.Fatal("immediate cleanup left a tracked spawn")
+	}
+}
+
+func TestMonsterSpawnTick50D890WithoutTickRate(t *testing.T) {
+	s := new(Server)
+	t.Cleanup(s.MonsterSpawnFree50D820)
+	s.MonsterSpawnInit50D780()
+	s.SetTickRate(0)
+	s.SetFrame(15)
+	checks := 0
+	s.MonsterSpawnTick50D890(MonsterSpawnDeleteRuntime50E210{
+		MaxOnscreen: func() float64 { checks++; return 10 },
+	})
+	if checks != 1 {
+		t.Fatalf("visible checks = %d, want 1", checks)
+	}
+	s.SetFrame(31)
+	if got := s.MonsterSpawnTick50D890(MonsterSpawnDeleteRuntime50E210{}); got != 2 {
+		t.Fatalf("frame quotient = %d, want 2", got)
 	}
 }
 

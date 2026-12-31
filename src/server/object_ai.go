@@ -217,7 +217,7 @@ func (monster *Object) MonsterCancelDurSpell(spellID spell.ID) {
 // FindVisibleEnemy_5335D0 uses the search radius as the initial distance score.
 // GAME.EXE 005335F1 stores this bound before the circular map query.
 func (s *Server) FindVisibleEnemy_5335D0(searcher *Object, searchRadius float32) *Object {
-	return s.findVisibleEnemyInCircle_533460(searcher, searchRadius, searchRadius)
+	return s.findVisibleEnemyInCircle_533460(searcher, searchRadius, searchRadius, false)
 }
 
 // Deprecated: Use FindVisibleEnemy_5335D0.
@@ -227,10 +227,10 @@ func (s *Server) EnemyAggroYyy(searcher *Object, searchRadius float32) *Object {
 
 // Deprecated: Use FindVisibleEnemy_5335D0 or FindPixieTarget_533570 for their original search rules.
 func (s *Server) EnemyAggroXxx(searcher *Object, searchRadius, initialDistanceScore float32) *Object {
-	return s.findVisibleEnemyInCircle_533460(searcher, searchRadius, initialDistanceScore)
+	return s.findVisibleEnemyInCircle_533460(searcher, searchRadius, initialDistanceScore, false)
 }
 
-func (s *Server) findVisibleEnemyInCircle_533460(searcher *Object, searchRadius, initialDistanceScore float32) *Object {
+func (s *Server) findVisibleEnemyInCircle_533460(searcher *Object, searchRadius, initialDistanceScore float32, requireFacing bool) *Object {
 	const (
 		distanceBias_583B28  = float64(float32(0.001))     // GAME.EXE 005334E3.
 		villainWeight_583BF4 = float64(float32(1.0 / 3.0)) // GAME.EXE 0053353D.
@@ -262,6 +262,9 @@ func (s *Server) findVisibleEnemyInCircle_533460(searcher *Object, searchRadius,
 		distanceSquared := add(mul(deltaY, float64(spill(deltaY))), mul(deltaX, deltaX))
 		distance := float64(spill(monsterMoveForceSqrtChop53_50D50C(distanceSquared))) // 00419AF0.
 		distanceScore := float64(spill(add(distance, distanceBias_583B28)))
+		if requireFacing && !insideEnemySearchCone(searcher.FacingDirection, deltaX, float64(spill(deltaY)), distanceScore) {
+			return true
+		}
 		if candidate.HasEnchant(ENCHANT_VILLAIN) {
 			distanceScore = mul(distanceScore, villainWeight_583BF4)
 		}

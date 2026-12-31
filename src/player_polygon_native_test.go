@@ -84,6 +84,28 @@ func TestPlayerPolygonReadsIDAfterEnterHandler421C70(t *testing.T) {
 	}
 }
 
+func TestUnitsShareAudioZone533610(t *testing.T) {
+	world, first, update := newPlayerPolygonFixture421C70(t)
+	_, second, other := newPlayerPolygonFixture421C70(t)
+	update.Player.SetCurrentPolygonID(12)
+	other.Player.SetCurrentPolygonID(13)
+	a, b := world.polygonByIDNative4214A0(12), world.polygonByIDNative4214A0(13)
+	a.Words[legacy.MapPolygonVertexCountAndZoneWord] = 213 << legacy.MapPolygonAudioZoneShift
+	if world.unitsShareAudioZone_533610(first, second) {
+		t.Fatal("different zones were treated as equal")
+	}
+	b.Words[legacy.MapPolygonVertexCountAndZoneWord] = 213 << legacy.MapPolygonAudioZoneShift
+	if !world.unitsShareAudioZone_533610(first, second) {
+		t.Fatal("matching zone rejected")
+	}
+	for _, class := range []object.Class{object.ClassMonster, object.ClassWeapon} {
+		untracked := &server.Object{ObjClass: class}
+		if !world.unitsShareAudioZone_533610(first, untracked) || !world.unitsShareAudioZone_533610(untracked, first) {
+			t.Fatal("absent polygon rejected")
+		}
+	}
+}
+
 func TestQuestSecretCreditsPlayerAfterLeaveHandler421DC3(t *testing.T) {
 	consoleCommandTestFlags(t)
 	noxflags.SetGame(noxflags.GameModeQuest)

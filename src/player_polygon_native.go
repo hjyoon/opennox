@@ -55,6 +55,23 @@ func polygonAudioZoneNative501C00(polygon *legacy.Nox_player_polygon_check_data)
 	return byte(polygon.Words[legacy.MapPolygonVertexCountAndZoneWord] >> legacy.MapPolygonAudioZoneShift)
 }
 
+func (s *Server) unitAudioZonePolygon_533660(unit *server.Object) *legacy.Nox_player_polygon_check_data {
+	switch {
+	case unit.Class().Has(object.ClassPlayer):
+		return s.polygonByIDNative4214A0(unit.UpdateDataPlayer().Player.CurrentPolygonID())
+	case unit.Class().Has(object.ClassMonster):
+		return s.polygonAtPointNative4217B0(unit.Pos(), 0)
+	default:
+		return nil
+	}
+}
+
+func (s *Server) unitsShareAudioZone_533610(first, second *server.Object) bool {
+	a := s.unitAudioZonePolygon_533660(first)
+	b := s.unitAudioZonePolygon_533660(second)
+	return a == nil || b == nil || polygonAudioZoneNative501C00(a) == polygonAudioZoneNative501C00(b)
+}
+
 func (s *Server) polygonScriptCallbackNative421C70(polygon *legacy.Nox_player_polygon_check_data, handlerWord int, unit *server.Object, event server.ScriptEventType) {
 	callback := (*server.ScriptCallback)(unsafe.Pointer(&polygon.Words[handlerWord]))
 	if callback.Func != -1 {

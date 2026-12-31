@@ -24,12 +24,15 @@ func (obj *Object) UpdateDataPixie() *PixieUpdateData {
 
 // FindPixieTarget_533570 uses the game mode to select a circular search radius.
 func (s *Server) FindPixieTarget_533570(pixie *Object) *Object {
-	searchRadius := float32(640.0) // GAME.EXE 0053357E sets the Quest radius.
-	if !noxflags.HasGame(noxflags.GameModeQuest) {
-		searchRadius = 250.0 // GAME.EXE 0053358A sets the standard radius.
+	return s.findVisibleEnemyInCircle_533460(pixie, enemySearchRadius(), 10_000_000, false)
+}
+
+// GAME.EXE 005333FE and 0053357E select the same circular search radius.
+func enemySearchRadius() float32 {
+	if noxflags.HasGame(noxflags.GameModeQuest) {
+		return 640
 	}
-	const initialDistanceScore = 10_000_000 // GAME.EXE 005335A6.
-	return s.findVisibleEnemyInCircle_533460(pixie, searchRadius, initialDistanceScore)
+	return 250
 }
 
 // Deprecated: Use FindPixieTarget_533570.

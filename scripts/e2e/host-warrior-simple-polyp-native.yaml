@@ -1,4 +1,4 @@
-# Three public raw C entries with real stock-map services and prepared stock source objects.
+# Three registered Go death handlers with real stock-map services and prepared stock source objects.
 # Explicit diagnostic; no natural ImpEgg/Polyp death or earned campaign credit.
 map-profile: arena-fortress
 steps:
@@ -83,7 +83,7 @@ steps:
     ev: {type: key, key: 59, pressed: false}
   - action: wait
     dt: 96
-    name: direct C flags/deletion and stock cloud client replication
+    name: registered handler flags/deletion and stock cloud client replication
   - action: raw
     ev: {type: key, key: 59, pressed: true}
   - action: raw
@@ -106,6 +106,6 @@ steps:
     ev: {type: key, key: 59, pressed: false}
   - action: wait
     dt: 12
-    name: finish three-entry direct C diagnostic
+    name: finish three-entry registered handler diagnostic
   - action: quit
     dt: 1

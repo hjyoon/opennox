@@ -20,6 +20,7 @@ import (
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -79,9 +80,19 @@ func TestFailedMapTransitionReportsToItsOwnMatch(t *testing.T) {
 		s.GameFlags.Flags_5D53A4 = noxflags.GameModeCoopTeam
 		for _, index := range recipients {
 			player := s.Players.ResetInd(index)
-			update := &server.PlayerUpdateData{Player: player}
+			// The player list is outside the Go heap and does not keep Go
+			// objects alive. Allocate the fixture like a game player unit.
+			update, freeUpdate := alloc.New(server.PlayerUpdateData{})
+			unit, freeUnit := alloc.New(server.Object{})
+			t.Cleanup(func() {
+				player.PlayerUnit = nil
+				freeUnit()
+				freeUpdate()
+			})
+			update.Player = player
+			unit.ObjClass, unit.UpdateData = object.ClassPlayer, unsafe.Pointer(update)
 			player.Active, player.PlayerInd = 1, uint8(index)
-			player.PlayerUnit = &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
+			player.PlayerUnit = unit
 		}
 		return s
 	}

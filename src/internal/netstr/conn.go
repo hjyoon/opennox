@@ -61,6 +61,8 @@ type Conn struct {
 	max                  uint32
 	openPeerCount        int           // GAME.EXE PE32 listener +0x54 includes pending handshakes.
 	lastRoundTrip        time.Duration // PE32 connection +0x60 in milliseconds.
+	speedProbeSequence   uint32        // PE32 connection +0x64, zero disables speed reports.
+	speedProbeSentMS     uint32        // PE32 connection +0x68.
 	seqRecv              int8
 	sendPoll             Handler
 	onReceive            Handler
@@ -402,14 +404,56 @@ func (ns *Conn) encodePingReply(peer *Conn, out []byte, token uint32) int {
 	return 7
 }
 
-func (ns *Conn) processSpeedResponse_5534C5(ns2 *Conn, out []byte) int {
-	if ns2 == nil {
+// SendLegacySpeedProbe_552F20 is an explicit diagnostic. The normal ping
+// schedule uses SendClientPing_552E70 and never starts this measurement.
+func (ns *Conn) SendLegacySpeedProbe_552F20() int {
+	if !ns.isRegistered() {
+		return -3
+	}
+	if ns.id != -1 {
+		ns.sendSpeedProbe()
 		return 0
 	}
-	ms := uint32((ns.g.networkClock - ns2.lastRoundTrip) / time.Millisecond)
+	for _, peer := range ns.g.streams {
+		if peer != nil && peer.listener == ns {
+			peer.sendSpeedProbe()
+		}
+	}
+	return 0
+}
+
+func (ns *Conn) sendSpeedProbe() {
+	ns.speedProbeSequence++
+	ns.speedProbeSentMS = uint32(ns.g.networkClock / time.Millisecond)
+	// 00552F94 passes a 256-byte payload. Only the opcode and sequence
+	// have defined values in GAME.EXE. Keep the unused 251 bytes zero.
+	var probe [256]byte
+	probe[0] = byte(codeSpeedProbe)
+	binary.LittleEndian.PutUint32(probe[1:], ns.speedProbeSequence)
+	_, _ = ns.sendUnreliableNow(probe[:], udpSendOptions{})
+}
+
+func (ns *Conn) replyLegacySpeedProbe_5534A8(out, payload []byte) int {
+	if len(payload) < 4 {
+		return 0
+	}
+	out[0] = ns.data2hdr()[0]
+	out[1] = 0
+	out[2] = byte(codeSpeedProbeAck)
+	copy(out[3:7], payload[:4])
+	return 7
+}
+
+func (ns *Conn) processSpeedResponse_5534C5(ns2 *Conn, out []byte) int {
+	if ns2 == nil || ns2.speedProbeSequence == 0 {
+		return 0
+	}
+	// 005534DC subtracts two DWORDs, then compares the signed result.
+	now := uint32(ns.g.networkClock / time.Millisecond)
+	ms := int32(now - ns2.speedProbeSentMS - uint32(ns2.lastRoundTrip/time.Millisecond))
 	speed := int32(-1)
 	if ms >= 1 {
-		speed = int32(256000 / ms)
+		speed = 256000 / ms
 	}
 	out[0] = byte(netmsg.MSG_SPEED)
 	binary.LittleEndian.PutUint32(out[1:], uint32(speed))
@@ -578,15 +622,7 @@ func (ns *Conn) processLegacyStreamDatagram_553210(packet []byte, out []byte, da
 			ns.id = -13
 			ns.g.Responded = true
 		case codeSpeedProbe:
-			if len(packetCur) < 4 {
-				return 0
-			}
-			v := binary.LittleEndian.Uint32(packetCur[:4])
-			out[0] = ns.xorKey
-			out[1] = 0
-			out[2] = byte(codeSpeedProbeAck)
-			binary.LittleEndian.PutUint32(out[3:], v)
-			return 7
+			return ns.replyLegacySpeedProbe_5534A8(out, packetCur)
 		case netmsg.MSG_CLIENT_PING:
 			return ns.processClientPing_553359(pid.Get(), out, packetCur, datagram.replied)
 		case codeSpeedProbeAck:

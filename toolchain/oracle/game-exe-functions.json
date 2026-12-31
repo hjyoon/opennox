@@ -78436,11 +78436,11 @@
       "purpose": "Record positive sub-second round trips and average each complete five-sample batch."
     },
     {
-      "name": "replyLegacyStreamClockEcho_5534A8",
+      "name": "replyLegacySpeedProbe_5534A8",
       "address": "0x005534A8",
       "size": 29,
       "sha256": "bf9fc5e6759bceb6366ba20b750bdd0e6ecd050fee948e1e62c71bc9ac317afc",
-      "purpose": "Echo the four-byte stream clock value in response operation 7."
+      "purpose": "Echo the four-byte speed probe sequence with the local stream ID and response operation 7."
     },
     {
       "name": "processSpeedResponse_5534C5",
@@ -86019,11 +86019,11 @@
       "purpose": "Services pending game stream work on the main loop, including timed connection probes and queue maintenance. Registered by the main-loop callback call at 0x005520B7."
     },
     {
-      "name": "sendLegacySpeedProbe_552F20",
+      "name": "SendLegacySpeedProbe_552F20",
       "address": "0x00552F20",
       "size": 174,
       "sha256": "f6e42beadf3a8573f0ad008bb12741a961048e531457b48b8550210953fe6870",
-      "purpose": "Select the peer or a listener's active children, increment each probe sequence and queue a two-byte speed probe using the stream clock."
+      "purpose": "Send a 256-byte speed probe with flag 2 to the peer or the listener's children. The original writes opcode 5 and a DWORD sequence, records the stream clock locally and leaves the last 251 bytes untouched."
     },
     {
       "name": "queryLegacyStreamSocketReadableBytes_552FD0",

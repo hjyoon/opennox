@@ -6,8 +6,40 @@ import (
 	"testing"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestWOLServerFilterRecordRoundTrip48A020(t *testing.T) {
+	// GAME.EXE 00489FF0 returns 11*index. 0048A020 returns the mode and
+	// the address of the saved record, including all four reserved words.
+	lan := WOLServerFilter{1, 2, 3, 4, 5, 6, [4]uint32{7, 8, 9, 10}, 11}
+	online := WOLServerFilter{12, 13, 14, 15, 16, 17, [4]uint32{18, 19, 20, 21}, 22}
+	modes := [2]int32{-1, -2147483648}
+	for i, filter := range []WOLServerFilter{lan, online} {
+		index := int32(i)
+		prevMode, prev := ServerBrowserFilter_48A020(index)
+		t.Cleanup(func() { StoreServerBrowserFilter_489FF0(index, prevMode, prev) })
+		if got := StoreServerBrowserFilter_489FF0(index, modes[i], filter); got != 11*index {
+			t.Fatalf("profile %d saved offset %d", i, got)
+		}
+	}
+	for i, want := range []WOLServerFilter{lan, online} {
+		mode, got := ServerBrowserFilter_48A020(int32(i))
+		if mode != modes[i] || got != want {
+			t.Fatalf("profile %d returned mode %d and %+v", i, mode, got)
+		}
+		got.Reserved[0] = 0
+		if *wolServerFilterRecord(int32(i)) != want {
+			t.Fatal("editing a Go snapshot changed the saved filter before applying it")
+		}
+	}
+	for i := range 22 {
+		if got := memmap.Uint32(0x5D4594, 0x6F7B40-0x5D4594+uintptr(4*i)); got != uint32(i+1) {
+			t.Fatalf("PE32 filter word %d = %x, want %x", i, got, i+1)
+		}
+	}
+}
 
 func TestWOLServerFilterUnsignedPingAndSignedResolution(t *testing.T) {
 	oldConnection, oldInternet := ConnectionMode_43AF70(), InternetGameFlag_85B7B0()

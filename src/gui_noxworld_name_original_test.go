@@ -11,8 +11,30 @@ import (
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/discover"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
+
+func TestNoxWorldLabelWidthLowByte43BC10(t *testing.T) {
+	// GAME.EXE 0043BC10 with 0043F840 reporting ten pixels per code unit.
+	// The first retry measures the full label again before shortening it.
+	for _, tc := range []struct{ width, kept, calls int }{
+		{10, 0, 12}, {19, 0, 12}, {20, 1, 11}, {99, 8, 4}, {100, 9, 3},
+		{109, 9, 3}, {110, 10, 1}, {255, 10, 1}, {266, 0, 12},
+		{355, 8, 4}, {356, 9, 3}, {366, 10, 1}, {-156, 9, 3},
+	} {
+		const text = "ABCDEFGHIJ"
+		label := utf16.Encode([]rune(text))
+		calls := 0
+		legacy.ClipWOLRowLabel_43BC10(label, tc.width, func(s []uint16) int {
+			calls++
+			return 10 * len(s)
+		})
+		if got := alloc.GoString16S(label); got != text[:tc.kept] || calls != tc.calls {
+			t.Errorf("width %d: %q in %d calls, want %q in %d", tc.width, got, calls, text[:tc.kept], tc.calls)
+		}
+	}
+}
 
 func TestNoxWorldNameColumnMatchesOriginal43B7C0(t *testing.T) {
 	type measurement struct {

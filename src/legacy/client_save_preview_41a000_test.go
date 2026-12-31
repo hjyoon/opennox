@@ -72,3 +72,25 @@ func TestReadPlayerSavePreview_41A000(t *testing.T) {
 		t.Fatalf("preview changed padding after the PE32 record: %x", got)
 	}
 }
+
+func TestSavePreviewMissingRegistrationSkipsOnlyPayload(t *testing.T) {
+	initCharacterSaveScanHeaders(t)
+	path := filepath.Join(t.TempDir(), "preview.plr")
+	writePlayerScanHeader(t, path, 4)
+	record := clientSaveFileInfo()
+	old := *record
+	t.Cleanup(func() { *record = old })
+	record.Flags = 2
+	for _, row := range []uintptr{0, 1} {
+		present := memmap.PtrUint32(0x587000, clientSaveSectionTableOffset_594A80+row*clientSaveSectionDescriptorSize)
+		*present = 0
+		var output server.SaveGameInfo
+		if ReadPlayerSavePreview_41A000(path, &output) != 1 || output.Flags != 2 || output.Path() != path {
+			t.Fatalf("missing row %d: flags=%d path=%q", row, output.Flags, output.Path())
+		}
+		*present = 1
+		if ReadPlayerSavePreview_41A000(path, &output) != 1 || output.Flags != 4 || record.Flags != 2 {
+			t.Fatalf("restored row %d: flags=%d global=%d", row, output.Flags, record.Flags)
+		}
+	}
+}

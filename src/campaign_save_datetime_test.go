@@ -38,3 +38,20 @@ func TestCampaignSaveTimestampKeepsStoredClock_46D413(t *testing.T) {
 		t.Errorf("timestamp in the C locale = %q, want C short date and stored clock", got)
 	}
 }
+
+func TestCampaignSaveTimestampFields_46D413(t *testing.T) {
+	seen := make(map[string]bool)
+	for _, tm := range [][2]uint16{{0, 0}, {2, 45}, {12, 1}, {23, 59}} {
+		stamp := server.SystemTime{Year: 2026, Month: 3, Day: 8, Hour: tm[0], Minute: tm[1], Second: 53, Milliseconds: 729}
+		got := formatCampaignSaveTimestamp_46D413(stamp)
+		date, clock, ok := strings.Cut(got, ", ")
+		if !ok || date == "" || strings.TrimSpace(clock) == "" || !strings.HasSuffix(clock, " ") || seen[clock] {
+			t.Errorf("missing or repeated clock for %02d:%02d: %q", tm[0], tm[1], got)
+		}
+		seen[clock] = true
+		stamp.Second, stamp.Milliseconds = 0, 0
+		if changed := formatCampaignSaveTimestamp_46D413(stamp); got != changed {
+			t.Errorf("seconds changed the displayed time: %q to %q", got, changed)
+		}
+	}
+}

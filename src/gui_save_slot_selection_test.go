@@ -7,6 +7,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func TestSaveListSelectedSlotNative(t *testing.T) {
@@ -33,9 +34,21 @@ func TestSaveListSelectedSlotNative(t *testing.T) {
 	if ind, ok := saveListSelectedSlot(win, maxSaveSlots); ind != -1 || ok {
 		t.Fatalf("unselected list = (%d, %t), want (-1, false)", ind, ok)
 	}
-	for _, selected := range []int{0, 1, maxSaveSlots - 1} {
+	var slots [maxSaveSlots]server.SaveGameInfo
+	for selected := range slots {
+		name := fmt.Sprintf("SAVE%04d", selected)
+		if selected == 0 {
+			name = "AUTOSAVE"
+		}
+		if got := campaignSlotName(selected); got != name {
+			t.Fatalf("row %d: slot name %q, want %q", selected, got, name)
+		}
+		copy(slots[selected].PathBuf[:], "Save\\"+name+"\\Player.plr")
 		win.DispatchWindowMessage(gui.AsWindowEvent(0x4013, uintptr(selected), 0))
 		before := *d
+		if got, ok := confirmedCampaignSave(win, slots[:]); !ok || got != name {
+			t.Fatalf("confirmation row %d = (%q, %t), want %q", selected, got, ok, name)
+		}
 		if ind, ok := saveListSelectedSlot(win, maxSaveSlots); ind != selected || !ok {
 			t.Fatalf("native selected slot = (%d, %t), want (%d, true)", ind, ok, selected)
 		}

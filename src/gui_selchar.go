@@ -377,19 +377,23 @@ var saveClasses = []string{
 	"Conjurer",
 }
 
+// The save dialog uses the row number for both preview and creation.
+func campaignSlotName(row int) string {
+	if row == 0 {
+		return common.SaveAuto
+	}
+	return fmt.Sprintf(common.SaveFormat, row)
+}
+
 func populateCampaignSaveSlots_46CE40(saveList, dateColumn, descriptionColumn *gui.Window, slots []server.SaveGameInfo) int {
 	saveDirectory := datapath.Save()
 	ifs.Mkdir(saveDirectory)
 	saveList.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	dateColumn.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	descriptionColumn.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
-	slotPath := filepath.Join(saveDirectory, common.SaveAuto, common.PlayerFile)
-	var savedSlotCount int32 = 0
-	if legacy.ReadPlayerSavePreview_41A000(slotPath, &slots[0]) != 0 {
-		savedSlotCount++
-	}
-	for i := int32(1); i < maxSaveSlots; i++ {
-		slotPath = filepath.Join(saveDirectory, fmt.Sprintf(common.SaveFormat, i), common.PlayerFile)
+	savedSlotCount := 0
+	for i := range maxSaveSlots {
+		slotPath := filepath.Join(saveDirectory, campaignSlotName(i), common.PlayerFile)
 		if legacy.ReadPlayerSavePreview_41A000(slotPath, &slots[i]) != 0 {
 			savedSlotCount++
 		}
@@ -874,23 +878,26 @@ func saveSelectedCampaignSlot_46CA9A(window *gui.Window) {
 			confirmCampaignSaveOverwrite_46CC70, recaptureCampaignSaveWindow_46CC90)
 		return
 	}
-	name := common.SaveAuto
-	if saveNum != 0 {
-		name = fmt.Sprintf(common.SaveFormat, saveNum)
-	}
-	SaveCoop(name)
+	SaveCoop(campaignSlotName(saveNum))
 	hideCampaignSaveWindow_46D6F0()
 }
 
+// Query the list again at confirmation time. The selection can change
+// after the dialog was opened.
+func confirmedCampaignSave(list *gui.Window, slots []server.SaveGameInfo) (string, bool) {
+	i, selected := saveListSelectedSlot(list, len(slots))
+	if !selected {
+		return "", false
+	}
+	path := slots[i].Path()
+	return datapath.SaveNameFromPath(path), path != ""
+}
+
 func loadSelectedCampaignSave_46CBD0() {
-	i, selected := saveListSelectedSlot(campaignSaveDateColumn_6DCB84, len(campaignSaveSlots_6D8588))
+	saveName, selected := confirmedCampaignSave(campaignSaveDateColumn_6DCB84, campaignSaveSlots_6D8588[:])
 	if !selected {
 		return
 	}
-	if alloc.GoStringS(campaignSaveSlots_6D8588[i].PathBuf[:]) == "" {
-		return
-	}
-	saveName := datapath.SaveNameFromPath(alloc.GoStringS(campaignSaveSlots_6D8588[i].PathBuf[:]))
 	if !clientLoadCoopGame_4DB790(saveName) {
 		errorTitle := strMan.GetStringInFile("SaveErrorTitle", "GUISave.c")
 		NewDialogWindow(nil, errorTitle, errorTitle, gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)

@@ -9,7 +9,7 @@ screen-references:
     text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
     frames:
       "campaign pets before autosave reload": e82d5114149ddd010b6f004495620d9f8a9ff905d85c004169aea7dd35e82e40
-  # Match the map, text and font used for the 1024x768 software-renderer capture.
+  # Match the 1024x768 software-renderer capture with sound effects disabled.
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
     environment:
@@ -18,8 +18,9 @@ screen-references:
       height: 768
       language: 8
       original-english-font: false
+      sound-effects: inactive
     frames:
-      "campaign pets before autosave reload": f9dbfb8666627ec15ade4ac91abd7d3edcfda61d8d92767818f3c10fb4c1d24a
+      "campaign pets before autosave reload": 931d104238222e569556b679dfee52df6a0be5a9fa0b7e2a7f149734a0a6f7e1
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
     environment:
@@ -28,8 +29,9 @@ screen-references:
       height: 768
       language: 8
       original-english-font: true
+      sound-effects: inactive
     frames:
-      "campaign pets before autosave reload": f7cccf2ca77636b614f5829aafb09d289896aada633cffca9b5dd41d9acdcf24
+      "campaign pets before autosave reload": 637ef5ddbbaea91e55604686003707fae76d77fa5d4b128c54aa9746b3cf8af0
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
     environment:
@@ -38,8 +40,9 @@ screen-references:
       height: 768
       language: 8
       original-english-font: false
+      sound-effects: inactive
     frames:
-      "campaign pets before autosave reload": bd33e685c60a87d24336692534149811d32ee8a1a515eef5fa46dbecca06af75
+      "campaign pets before autosave reload": be63163f39198b4b8a843627207b4ad961ab6ef031d1ff0f40de9604e99ae1af
 
 steps:
   - action: slow

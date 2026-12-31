@@ -11,7 +11,7 @@ screen-references:
     frames:
       "campaign pets restored from autosave": 5e0e1c7e1097a0b0bf67eecf83d4cfe9b43a901e11ab9fb00edd77513f249471
       "campaign loaded pets after next chapter transition": cec4797f1ab57c3d4ae68e84f61920f1300623ed980a7f4ffa5ee1f21d281936
-  # Match the map, text and font used for the 1024x768 software-renderer capture.
+  # Match the 1024x768 software-renderer capture with sound effects disabled.
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
     environment:
@@ -20,8 +20,9 @@ screen-references:
       height: 768
       language: 8
       original-english-font: false
+      sound-effects: inactive
     frames:
-      "campaign pets restored from autosave": decbe28b3a47da7cac46bfc2c03c0d5c45a4287b49fb808add2ba2cd10d77f99
+      "campaign pets restored from autosave": 91120882b50efbb64a8df0f517d1e39be47326d9601058c32582366dba3fb70d
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
     environment:
@@ -30,8 +31,9 @@ screen-references:
       height: 768
       language: 8
       original-english-font: false
+      sound-effects: inactive
     frames:
-      "campaign loaded pets after next chapter transition": 9baad43dd48c8c60688604ea51442c60665d0fd5d13ac6dfa43faa5eed74aa53
+      "campaign loaded pets after next chapter transition": b60512de3f3a35a1e93432e3c53f44972bccbf175bbafed87c0a71ecd61626dc
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
     environment:
@@ -40,8 +42,9 @@ screen-references:
       height: 768
       language: 8
       original-english-font: true
+      sound-effects: inactive
     frames:
-      "campaign pets restored from autosave": bff0568fcd24dc17f27163015391e9d42991fcd8662fa6e6487582a9ee1b2549
+      "campaign pets restored from autosave": 76c20c211a053f8e2ac6cbc147d778f1578dad226024b9fe771a544c8a67ad03
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
     environment:
@@ -50,8 +53,9 @@ screen-references:
       height: 768
       language: 8
       original-english-font: true
+      sound-effects: inactive
     frames:
-      "campaign loaded pets after next chapter transition": 7a515ddadf79a8f048b0517e2e3a107b4d973363b556be78b32cb3a305c463dc
+      "campaign loaded pets after next chapter transition": 8bff08f7b790063828625dff8472b0146e500a374cced89d37bddf5ed5b4dac5
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
     environment:
@@ -60,8 +64,9 @@ screen-references:
       height: 768
       language: 8
       original-english-font: false
+      sound-effects: inactive
     frames:
-      "campaign pets restored from autosave": c27eed5788ecf73320121d3a918c31dfb5df0900870e805e9aded5d899321980
+      "campaign pets restored from autosave": e4c0c97292f13e40b9a36ead586c6f26eb91d2e673d4732486766433b5392365
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
     environment:
@@ -70,8 +75,9 @@ screen-references:
       height: 768
       language: 8
       original-english-font: false
+      sound-effects: inactive
     frames:
-      "campaign loaded pets after next chapter transition": ecd36b4b424b4484f30e09ee7075b9132b27f9a7b9dd0b99907a4bfe4534e206
+      "campaign loaded pets after next chapter transition": ec66de65e030fd24c6d58d4b6755607e3d0d084e8420c8a31fcb37761fa77bb0
 
 steps:
   - action: slow

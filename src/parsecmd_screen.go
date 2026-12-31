@@ -3,8 +3,8 @@ package opennox
 import (
 	"context"
 	"fmt"
+	"image"
 	"image/png"
-	"io"
 	"os"
 	"sync/atomic"
 
@@ -26,7 +26,7 @@ func consoleCaptureImage_442120(ctx context.Context, c *console.Console, tokens 
 	return true
 }
 
-var screenshotSeq uint32
+var screenshotSeq atomic.Uint32
 
 func makeScreenshot() {
 	// Screenshot will wait for the next clean frame, so must run in a goroutine
@@ -37,30 +37,26 @@ func makeScreenshot() {
 			log.Error("cannot take screenshot", "err", err)
 			return
 		}
-		base := datapath.Data("nox")
-		var w io.WriteCloser
-		for {
-			i := atomic.AddUint32(&screenshotSeq, 1)
-			f, err := os.OpenFile(fmt.Sprintf("%s%d.png", base, i), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0644)
-			if os.IsExist(err) {
-				continue
-			} else if err != nil {
-				log.Error("cannot save screenshot", "err", err)
-				return
-			}
-			w = f
-			break
-		}
-		defer w.Close()
-		err = png.Encode(w, img)
-		if err != nil {
-			log.Error("cannot encode screenshot", "err", err)
-			return
-		}
-		err = w.Close()
-		if err != nil {
+		if err := writeScreenshot(datapath.Data("nox"), img, &screenshotSeq); err != nil {
 			log.Error("cannot save screenshot", "err", err)
-			return
 		}
 	}()
+}
+
+func writeScreenshot(base string, img image.Image, seq *atomic.Uint32) error {
+	for {
+		path := fmt.Sprintf("%s%d.png", base, seq.Add(1))
+		f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0644)
+		if os.IsExist(err) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if err := png.Encode(f, img); err != nil {
+			_ = f.Close()
+			return fmt.Errorf("encode PNG: %w", err)
+		}
+		return f.Close()
+	}
 }

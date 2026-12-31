@@ -100283,6 +100283,13 @@
       "purpose": "Immediate effect selected by original spell acceptance for SPELL_MAGIC_MISSILE."
     },
     {
+      "name": "missileVolleyDirection_54022E",
+      "address": "0x0054022E",
+      "size": 86,
+      "sha256": "e54087d87852e00d146812a91b65127addfc9623fd4c593d4743fa5ab6eb9344",
+      "purpose": "Jump table and angle normalization in castMagicMissile_540160. Slots zero to four offset the caster direction by 0, -16, +16, -32 and +32 before wrapping to 256 directions."
+    },
+    {
       "name": "castPixieSwarm_540440",
       "address": "0x00540440",
       "size": 459,

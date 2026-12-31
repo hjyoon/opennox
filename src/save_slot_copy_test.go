@@ -12,7 +12,56 @@ import (
 	"github.com/opennox/libs/ifs"
 
 	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/server"
 )
+
+func TestCoopSaveDirectories4DB1D0(t *testing.T) {
+	previousData := datapath.Data()
+	t.Cleanup(func() { datapath.SetData(previousData) })
+	s := &Server{Server: new(server.Server)}
+	legacy.SelectMapFilenameInWorld_409D70(s.Server, "War01A.map")
+	if got := s.getServerMap(); got != "War01A" {
+		t.Fatalf("selected map = %q, want War01A", got)
+	}
+	t.Run("new and existing directories", func(t *testing.T) {
+		datapath.SetData(t.TempDir())
+		for range 2 {
+			if !s.prepareCoopSaveDirectories_4DB1D0() {
+				t.Fatal("directory setup failed")
+			}
+			if info, err := ifs.Stat(datapath.Save(common.SaveTmp, "War01A")); err != nil || !info.IsDir() {
+				t.Fatalf("missing map directory: %v", err)
+			}
+		}
+	})
+	t.Run("missing data root", func(t *testing.T) {
+		datapath.SetData(filepath.Join(t.TempDir(), "absent"))
+		if s.prepareCoopSaveDirectories_4DB1D0() {
+			t.Fatal("missing root accepted")
+		}
+	})
+	for _, name := range []string{"save root", "temporary slot"} {
+		t.Run("file blocks "+name, func(t *testing.T) {
+			datapath.SetData(t.TempDir())
+			blocker := datapath.Save()
+			if name == "temporary slot" {
+				if err := ifs.Mkdir(blocker); err != nil {
+					t.Fatal(err)
+				}
+				blocker = datapath.Save(common.SaveTmp)
+			}
+			if err := os.WriteFile(blocker, []byte("keep"), 0600); err != nil {
+				t.Fatal(err)
+			}
+			if s.prepareCoopSaveDirectories_4DB1D0() {
+				t.Fatal("accepted a non-directory parent")
+			}
+			if data, err := os.ReadFile(blocker); err != nil || string(data) != "keep" {
+				t.Fatalf("blocking file changed: %q, %v", data, err)
+			}
+		})
+	}
+}
 
 func TestCopySaveSlot4DC100(t *testing.T) {
 	previousData := datapath.Data()

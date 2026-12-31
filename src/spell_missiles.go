@@ -52,16 +52,22 @@ func (sp *spellMissiles) castSpellMissiles_540160(spellID spell.ID, _, owner, ca
 	return 1
 }
 
+// missileVolleyDirection_54022E extends the original five jump-table slots
+// with alternating pairs for spells with a custom count or spread.
+func missileVolleyDirection_54022E(facing server.Dir16, index int, spread uint16) server.Dir16 {
+	offset := int16(spread * uint16((index+1)/2))
+	if index%2 == 1 {
+		offset = -offset
+	}
+	return server.RoundDir(int(int16(facing) + offset))
+}
+
 func (sp *spellMissiles) castMissileVolley(spellID spell.ID, owner, caster *server.Object, options things.MissilesSpell) {
 	casterPosition := caster.Pos()
 	casterVelocity := caster.Vel()
 	spawnDistance := caster.Shape.Circle.Radius + options.Offset
 	for index := 0; index < options.Count; index++ {
-		directionOffset := int16(options.Spread * uint16((index+1)/2))
-		if index%2 == 1 {
-			directionOffset = -directionOffset
-		}
-		direction := server.RoundDir(int(int16(caster.FacingDirection) + directionOffset))
+		direction := missileVolleyDirection_54022E(caster.FacingDirection, index, options.Spread)
 		directionVector := direction.Vec()
 		spawnPosition := casterPosition.Add(casterVelocity).Add(directionVector.Mul(spawnDistance))
 		if !sp.server.MapTraceRay(casterPosition, spawnPosition, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {

@@ -861,23 +861,13 @@ func saveCoopGame(name string) bool {
 	if u.Flags().Has(object.FlagDead) {
 		return false
 	}
-	if err := ifs.Mkdir(datapath.Save()); err != nil {
-		saveLog.Printf("cannot create common saves dir: %v", err)
-		return false
-	}
-	if _, err := makeSaveDir(common.SaveTmp); err != nil {
-		saveLog.Printf("cannot create temp save dir: %v", err)
-		return false
-	}
-	mname := s.getServerMap()
-	if err := ifs.Mkdir(datapath.Save(common.SaveTmp, mname)); err != nil {
-		saveLog.Printf("cannot create save dir: %v", err)
+	if !s.prepareCoopSaveDirectories_4DB1D0() {
 		return false
 	}
 	if !createSavePlayerLocation_4DB600(coopSaveExit_4DB1C0()) {
 		return false
 	}
-	mname = s.getServerMap()
+	mname := s.getServerMap()
 	path := datapath.Save(common.SaveTmp, mname, mname+".map")
 	if !legacy.SaveMapFileInWorld_51E010(s.Server, path, 0) {
 		return false
@@ -904,6 +894,25 @@ func saveCoopGame(name string) bool {
 	}
 	coopSave.delayFrames = 0
 	coopSave.requestFrame = 0
+	return true
+}
+
+// The original calls 004DB1D0, 004DB540 and 004DB5A0 in this order.
+// Stop before creating a save marker if any directory cannot be prepared.
+func (s *Server) prepareCoopSaveDirectories_4DB1D0() bool {
+	if err := ifs.Mkdir(datapath.Save()); err != nil {
+		saveLog.Printf("cannot create common saves dir: %v", err)
+		return false
+	}
+	if _, err := makeSaveDir(common.SaveTmp); err != nil {
+		saveLog.Printf("cannot create temp save dir: %v", err)
+		return false
+	}
+	mname := s.getServerMap()
+	if err := ifs.Mkdir(datapath.Save(common.SaveTmp, mname)); err != nil {
+		saveLog.Printf("cannot create save dir: %v", err)
+		return false
+	}
 	return true
 }
 

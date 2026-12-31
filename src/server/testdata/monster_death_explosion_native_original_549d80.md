@@ -37,12 +37,14 @@ The independent generator regenerates the input byte for byte. The producer
 reads only GAME.EXE and its adjacent input fixture; it does not read native
 source or derive expected values from the new implementation.
 
-With Unicorn 2 and Capstone 5 installed, reproduce each profile into a fresh
-output path:
+Reproduction requires Unicorn 2 and Capstone 5.
+
+Run the commands from this directory with `NOX_ORIGINAL_DATA` set to the directory containing `GAME.EXE`.
 
 ```sh
-python3 original_monster_death_explosion_native_549d80.py --exe /path/to/GAME.EXE --control 0xe3f --output /tmp/death-tozero.json.gz --proof /tmp/death-tozero-proof.json
-python3 original_monster_death_explosion_native_549d80.py --exe /path/to/GAME.EXE --control 0x23f --output /tmp/death-nearest.json.gz --proof /tmp/death-nearest-proof.json
+out=$(mktemp -d)
+python3 -B original_monster_death_explosion_native_549d80.py --exe "$NOX_ORIGINAL_DATA/GAME.EXE" --control 0xe3f --output "$out/death-tozero.json.gz" --proof "$out/death-tozero-proof.json"
+python3 -B original_monster_death_explosion_native_549d80.py --exe "$NOX_ORIGINAL_DATA/GAME.EXE" --control 0x23f --output "$out/death-nearest.json.gz" --proof "$out/death-nearest-proof.json"
 ```
 
 Local complete proofs and preparation files remain under

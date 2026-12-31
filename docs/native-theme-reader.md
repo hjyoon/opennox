@@ -1,4 +1,7 @@
-# Native classic map-generator theme reader
+# Classic map-generator theme reader
+
+This historical record describes the R310–R318 native theme reader and generation checks.
+See [current porting checks](porting-completion.md) for the Pure Go products.
 
 R310 fixes the theme-reader pointer transport used by the classic `#name`
 generator entry. The native entry accepts a `const char*` name, retains the
@@ -46,7 +49,7 @@ the 256-byte path buffer is checked with a 244-byte theme name and the value
 buffer with tokens up to 59 bytes.
 
 `TestMapgenThemeNativeEncryptedBinfileR310` creates encrypted themes in a
-test-owned temporary directory and uses the actual CGo/binfile implementation.
+test-owned temporary directory and uses the actual cgo/binfile implementation.
 Its four cases exercise a native name, a registered high-bit name token,
 the 244-byte theme-name boundary and premature ambient-light EOF. On ARM64,
 the theme, name, file handle and allocated room/hall pointers are all above
@@ -220,7 +223,7 @@ The CRT updates its unsigned dword with `214013 * state + 2531011` modulo
 that stream and seed width. Its seed shim still calls the existing Go platform
 hook exactly once with the unchanged unsigned seed; the Go platform generator
 itself is unchanged. The original thread-local game-thread stream is represented
-as one mutex-serialized stream across CGo callbacks. Separate concurrent CRT
+as one mutex-serialized stream across cgo callbacks. Separate concurrent CRT
 thread states and arbitrary-input range-helper equivalence are outside this
 correction. Original GAME.EXE was inspected statically and never executed.
 
@@ -419,17 +422,9 @@ The actual native-merger test covers the two-file branch independently.
 Arbitrary compiled-script behaviors, external original prefab assets, the two
 rejected definitions and the full connection/overlap matrix remain unverified.
 
-## Remaining scope
+## Limits of these checks
 
-The retained stock map inventory lacks original external theme/AreaMap inputs.
-Broader room, recursive-hall, prefab-section and player-dependent conditional
-combinations remain outside the bounded authored variants above.
-Arbitrary-length tokens and out-of-capacity records are outside the
-bounded evidence above. Remaining callback/layout classification is unfinished.
-
-All 3,271 pre-existing protected tests, fixtures and YAML files retain their
-hashes in the independently recovered workspace repository. All 1,562 personal
-installation files totaling 571,159,691 bytes remain unchanged. The existing
-manual-save PNG comparisons remain failed pending their separate
-fixture decision. These parser checks leave the overall weighted maturity
-estimate at 79%; they do not provide a measured feature-coverage denominator.
+The original data set used for this comparison lacked external theme and
+AreaMap inputs. These authored variants cover a subset of rooms, recursive
+halls, prefab sections and player-dependent conditions. The tests also
+exclude arbitrary-length tokens and records beyond capacity.

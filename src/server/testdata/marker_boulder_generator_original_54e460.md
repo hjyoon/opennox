@@ -44,13 +44,16 @@ Invalid-index and alias transport does not certify arbitrary native aliases.
 The sibling producers and input/output gzip files retain exact original
 hashes in their proof JSON. Both input generators and both complete original
 references reproduce byte for byte before native implementation. Reproduce
-using the pinned Unicorn/Capstone environment and exclusive output paths:
+using the pinned Unicorn and Capstone environment and fresh output paths.
+
+Run the commands from this directory with `NOX_ORIGINAL_DATA` set to the directory containing `GAME.EXE`.
 
 ```sh
-python generate_independent_inputs_54e460.py --output /private/tmp/death-inputs.json.gz
-python generate_credit_inputs_4d61b0.py --output /private/tmp/credit-inputs.json.gz
-python original_special_death_54e460.py --exe "$NOX_ORIGINAL_DATA/GAME.EXE" --control 0xe3f --output /private/tmp/death-tozero.json.gz --proof /private/tmp/death-tozero-proof.json
-python original_credit_4d61b0.py --exe "$NOX_ORIGINAL_DATA/GAME.EXE" --control 0xe3f --output /private/tmp/credit-tozero.json.gz --proof /private/tmp/credit-tozero-proof.json
+out=$(mktemp -d)
+python3 -B generate_independent_inputs_54e460.py --output "$out/death-inputs.json.gz"
+python3 -B generate_credit_inputs_4d61b0.py --output "$out/credit-inputs.json.gz"
+python3 -B original_special_death_54e460.py --exe "$NOX_ORIGINAL_DATA/GAME.EXE" --control 0xe3f --output "$out/death-tozero.json.gz" --proof "$out/death-tozero-proof.json"
+python3 -B original_credit_4d61b0.py --exe "$NOX_ORIGINAL_DATA/GAME.EXE" --control 0xe3f --output "$out/credit-tozero.json.gz" --proof "$out/credit-tozero-proof.json"
 ```
 
 Repeat with `--control 0x23f`. Input files are read beside the producers, so

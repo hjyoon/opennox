@@ -1,10 +1,13 @@
-# Native floor maps and brush state
+# Floor maps and brush state
+
+This historical record describes the native C ABI tests for floor maps and brush operations.
+See [current porting checks](porting-completion.md) for the Pure Go products.
 
 `nox_server_mapRWFloorMap_422230` and its version-3 delegate
 `nox_xxx_tile_422C10` receive a native `void*` region. Receiving that argument
 as `int` truncated a valid allocation above 4GiB before the bounds reader
 accessed it. The Go wrapper now calls the declared C function directly, so
-CGo checks the argument type when generating the call.
+cgo checks the argument type when generating the call.
 
 Region pointers remain separate from signed row deltas, row counts, byte
 offsets and column indices. File fields retain their existing widths.
@@ -74,9 +77,9 @@ earlier unsigned view reversed mixed-sign endpoints before the clamps. It
 retains the original asymmetric rules: clamp negative minima to zero and
 maxima at or above 5888 to 5887, without normalizing inverted results.
 `TestRegionBoundsSignedOriginalR303` and
-`TestRegionBoundsSignedCGoR303` cover 20 literal original-derived vectors,
+`TestRegionBoundsSignedcgoR303` cover 20 literal original-derived vectors,
 including mixed signs, equal endpoints and integer extremes. The latter
-uses the existing CGo entry with native C-owned input/output and canaries.
+uses the existing cgo entry with native C-owned input/output and canaries.
 
 ## Whole-byte flags in version-4 bounds
 
@@ -162,7 +165,7 @@ terminal Go test events. Together with the seven unchanged declaration
 guards, 131 events pass normally and with race, checkptr level 2 and
 `GOEXPERIMENT=cgocheck2`. The new source-bound C cases use controlled callbacks
 and native structures; they do not execute a complete classic map generator
-or directly exercise its Go/CGo boundary.
+or directly exercise its Go/cgo boundary.
 
 REA/Ghidra decoded 14 complete original procedure bodies for this path,
 including the two coordinate producers. Independent PE reads match every
@@ -217,7 +220,7 @@ Optimized cases run on every supported 64-bit target. Sanitizer mode is
 required on Darwin/Linux and skips on other targets, avoiding an additional
 runtime dependency in the existing Windows MinGW gate. The macOS runs skip
 neither mode. Source-bound callbacks do not establish a complete generator
-run or a direct Go/CGo call into these producers. Integer return checks retain
+run or a direct Go/cgo call into these producers. Integer return checks retain
 the current C declarations; Ghidra infers void for two original routines.
 
 REA/Ghidra complete bodies for these three functions total 1,168 bytes and

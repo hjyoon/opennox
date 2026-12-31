@@ -1,6 +1,8 @@
-# Original melee native-entry references
+# Original melee actions and blocker
 
-`original_monster_melee_actions_532130.py` executes the unchanged original
+## Start and update
+
+The [action generator](original_monster_melee_actions_532130.py) executes the unchanged original
 start `00532130` and update `00532440`, calling the original blocker,
 Push/Pop/reset, stamina, RNG, morph, sound getter and enemy predicates.
 Each FPU profile contains 3,664 inputs: 2,255 start and 1,409 update inputs.
@@ -23,14 +25,18 @@ behavior or all transitive attack/action bodies. Full allocation guards,
 unchanged code/RNG/caches/registry, nonvolatile registers, stack bounds,
 FPU control and empty TOP are checked.
 
-`original_monster_melee_blocker_532390.py` independently executes the service-free
+## Blocker
+
+The [blocker generator](original_monster_melee_blocker_532390.py) independently executes the service-free
 176-byte callback interval for 14,112 inputs per profile, covering all 161 body
 bytes. It checks guarded objects, packed globals, original direction table
 and constants, stack, code, nonvolatile registers and FPU control. There are
 1,326 differing profile outputs. FPSW/FPTAG values are not row outputs and
 are not claimed equivalent to native Go/C.
 
-The native actual-C comparators use guarded C-owned records above 4 GiB on
+## Comparison scope
+
+The native C comparators use guarded C-owned records above 4 GiB on
 64-bit hosts, native stack/object/update/sound pointers, all 24 stack slots,
 unused arguments, packed-global neighbors, raw return words or char bytes,
 and actual native RNG/enemy code. Their allocation controls are separate
@@ -48,5 +54,8 @@ The shared pointer uses `memmap.PtrPtr(0x5d4594, 2487948)` and distance uses
 the separate packed float at offset 2487952. `Field516` remains a DWORD;
 native weapon associations preserve exact cached update identity and known
 nil values. Ordinary C equip/dequip and owner-address reuse have a separate
-regression. Passing these bounded references does not establish overall
-porting completion or the final nine chapter 1-3 audits.
+regression.
+
+See the [Go action tests](../monster_melee_actions_original_532130_test.go)
+and the cgo [action](../../legacy/monster_melee_actions_original_532130_test.go)
+and [blocker](../../legacy/monster_melee_blocker_original_532390_test.go) checks.

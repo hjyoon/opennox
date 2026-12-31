@@ -64,7 +64,9 @@ The original ready500/wait500/walk120/settle30 budgets are retained. Keep
 failed runs and their inputs; verify complete terminal/filesystem capture,
 owned-process settlement, binary digests and original personal-file hashes.
 
-Clean Go 1.26.9 ARM64 products from `e6673a55be5ef3357e4391482cdc925dbeb391f8`
+## Historical run
+
+Go 1.26.9 ARM64 products from `e6673a55be5ef3357e4391482cdc925dbeb391f8`
 passed both normal and highres profiles. Each completed three actual native
 transfers, reproduced both file formats exactly, made all three walks and
 exited naturally. The recorded handoff durations are 11.248 and 11.459 seconds;

@@ -1,0 +1,439 @@
+{
+  "schema": "opennox-game-exe-code-v2",
+  "oracle_id": "nox-2023-1003-01",
+  "path": "GAME.EXE",
+  "file_sha256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "format": "PE32/I386",
+  "image_base": "0x00400000",
+  "functions": [
+    {
+      "name": "ApplyDefaultDamageBody_4E0B30",
+      "address": "0x004E0B30",
+      "size": 1783,
+      "sha256": "4cf4af9b19b58d3912660df35a7b47010c363e5f595aa4ac1e74c3adae541fe1",
+      "purpose": "Complete original DefaultDamage body through the final return. The primary manifest verifies the prefix and subsequent instructions separately."
+    },
+    {
+      "name": "CallDefaultDamage_4E14E5",
+      "address": "0x004E14E5",
+      "size": 5,
+      "sha256": "3b7fbb257e469fbb2c1004a0f0d8952391aa741b1af051b5f223f03abe0625c1",
+      "purpose": "Direct call instruction targeting DefaultDamage at 0x004E0B30."
+    },
+    {
+      "name": "CallDefaultDamage_4E154A",
+      "address": "0x004E154A",
+      "size": 5,
+      "sha256": "2431aa388135c6a274f022d42d75999acdabb5aea3f7f7df46d1437688dd3f24",
+      "purpose": "Direct call instruction targeting DefaultDamage at 0x004E0B30."
+    },
+    {
+      "name": "CallDefaultDamage_4E2098",
+      "address": "0x004E2098",
+      "size": 5,
+      "sha256": "236648d3427452b33de394cc6e08d465780ea93740ca79b0dfb8653ff848f591",
+      "purpose": "Direct call instruction targeting DefaultDamage at 0x004E0B30."
+    },
+    {
+      "name": "CallDefaultDamage_4E249D",
+      "address": "0x004E249D",
+      "size": 5,
+      "sha256": "7f63593fb6a357a2f75d60e6b92b1e027afa504fafb315f7be4f0778702382b0",
+      "purpose": "Direct call instruction targeting DefaultDamage at 0x004E0B30."
+    },
+    {
+      "name": "CallDefaultDamage_4E24C9",
+      "address": "0x004E24C9",
+      "size": 5,
+      "sha256": "fcfe33e593b42fa2b01aaa79bce276ad7ee861ccb6dc771ec801c3cfa958124d",
+      "purpose": "Direct call instruction targeting DefaultDamage at 0x004E0B30."
+    },
+    {
+      "name": "CallDefaultDamage_4E250B",
+      "address": "0x004E250B",
+      "size": 5,
+      "sha256": "ebc6f36bc650e19e1ab5baab1b36a68ba9120475f2db08f1b3887b70cb137690",
+      "purpose": "Direct call instruction targeting DefaultDamage at 0x004E0B30."
+    },
+    {
+      "name": "CallDefaultDamage_4E254D",
+      "address": "0x004E254D",
+      "size": 5,
+      "sha256": "7ef3c35ba9866d6260f1ca71b6370dd0e2d3f0e7eab6b7e7b6e380427072e0b2",
+      "purpose": "Direct call instruction targeting DefaultDamage at 0x004E0B30."
+    },
+    {
+      "name": "CallDefaultDamage_4E258F",
+      "address": "0x004E258F",
+      "size": 5,
+      "sha256": "9ccbb24b562e50906decb047c351ccda9c155845abd944591a26fb0672800bf4",
+      "purpose": "Direct call instruction targeting DefaultDamage at 0x004E0B30."
+    },
+    {
+      "name": "CallDefaultDamage_4E28C7",
+      "address": "0x004E28C7",
+      "size": 5,
+      "sha256": "b5b94e09b8696aa9b46e416d0ea0c38570c7b895a20f65e200eb989257d1f7e4",
+      "purpose": "Direct call instruction targeting DefaultDamage at 0x004E0B30."
+    },
+    {
+      "name": "InstallDefaultDamageCallback_4E2D3A",
+      "address": "0x004E2D3A",
+      "size": 10,
+      "sha256": "ad9fbc349f429650a1f6d260a7a6c8c40ae7b05284ec3518c8cef7d866e6e57c",
+      "purpose": "Store of the DefaultDamage callback address during initialization."
+    }
+  ],
+  "data": [
+    {
+      "name": "ReplaceServerRuleFlagsAlignment_409E5E",
+      "address": "0x00409E5E",
+      "size": 2,
+      "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
+      "purpose": "NOP alignment following ReplaceServerRuleFlags_409E40.",
+      "executable_section": true
+    },
+    {
+      "name": "EnableServerRuleFlagsAlignment_409EB5",
+      "address": "0x00409EB5",
+      "size": 11,
+      "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
+      "purpose": "NOP alignment following EnableServerRuleFlags_409E70.",
+      "executable_section": true
+    },
+    {
+      "name": "DisableServerRuleFlagsAlignment_409EE3",
+      "address": "0x00409EE3",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment following DisableServerRuleFlags_409EC0.",
+      "executable_section": true
+    },
+    {
+      "name": "ToggleServerRuleFlagsAlignment_409F36",
+      "address": "0x00409F36",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment following ToggleServerRuleFlags_409EF0.",
+      "executable_section": true
+    },
+    {
+      "name": "ServerSettingFlagEnabledAlignment_409F74",
+      "address": "0x00409F74",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment following ServerSettingFlagEnabled_409F40.",
+      "executable_section": true
+    },
+    {
+      "name": "GameModeTimeLimitMinutesAlignment_40A194",
+      "address": "0x0040A194",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment following GameModeTimeLimitMinutes_40A180.",
+      "executable_section": true
+    },
+    {
+      "name": "SetMatchTimerEnabledAlignment_40A219",
+      "address": "0x0040A219",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment following SetMatchTimerEnabled_40A1F0.",
+      "executable_section": true
+    },
+    {
+      "name": "MatchTimerEnabledAlignment_40A226",
+      "address": "0x0040A226",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment following MatchTimerEnabled_40A220.",
+      "executable_section": true
+    },
+    {
+      "name": "MatchTimerRemainingMillisAlignment_40A249",
+      "address": "0x0040A249",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment following MatchTimerRemainingMillis_40A230.",
+      "executable_section": true
+    },
+    {
+      "name": "ResetMatchTimerDeadlineFromModeLimitAlignment_40A299",
+      "address": "0x0040A299",
+      "size": 7,
+      "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
+      "purpose": "NOP alignment following ResetMatchTimerDeadlineFromModeLimit_40A250.",
+      "executable_section": true
+    },
+    {
+      "name": "SetMatchTimerDeadlineFromRemainingMillisAlignment_40A331",
+      "address": "0x0040A331",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment following SetMatchTimerDeadlineFromRemainingMillis_40A310.",
+      "executable_section": true
+    },
+    {
+      "name": "SetDefaultServerPortAlignment_40A3D8",
+      "address": "0x0040A3D8",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment following SetDefaultServerPort_40A3C0.",
+      "executable_section": true
+    },
+    {
+      "name": "SetLatencyCompensationReportPendingAlignment_40A6AA",
+      "address": "0x0040A6AA",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment following SetLatencyCompensationReportPending_40A6A0.",
+      "executable_section": true
+    },
+    {
+      "name": "LatencyCompensationReportPendingAlignment_40A6B6",
+      "address": "0x0040A6B6",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment following LatencyCompensationReportPending_40A6B0.",
+      "executable_section": true
+    },
+    {
+      "name": "defaultServerUpdateRateAlignment_40A738",
+      "address": "0x0040A738",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment following defaultServerUpdateRate_40A710.",
+      "executable_section": true
+    },
+    {
+      "name": "PrivateChatTeamsEnabledAlignment_40A76A",
+      "address": "0x0040A76A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment following PrivateChatTeamsEnabled_40A740.",
+      "executable_section": true
+    },
+    {
+      "name": "CountRoundParticipantsAlignment_40A82C",
+      "address": "0x0040A82C",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment following CountRoundParticipants_40A770.",
+      "executable_section": true
+    },
+    {
+      "name": "ResetSuddenDeathAlignment_40A9FC",
+      "address": "0x0040A9FC",
+      "size": 4,
+      "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
+      "purpose": "NOP alignment following ResetSuddenDeath_40A970.",
+      "executable_section": true
+    },
+    {
+      "name": "EliminationDeathStatusReportedAlignment_40AA26",
+      "address": "0x0040AA26",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment following EliminationDeathStatusReported_40AA20.",
+      "executable_section": true
+    },
+    {
+      "name": "SetEliminationDeathStatusReportedAlignment_40AA3A",
+      "address": "0x0040AA3A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment following SetEliminationDeathStatusReported_40AA30.",
+      "executable_section": true
+    },
+    {
+      "name": "SuddenDeathPlayerThresholdAlignment_40AA46",
+      "address": "0x0040AA46",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment following SuddenDeathPlayerThreshold_40AA40.",
+      "executable_section": true
+    },
+    {
+      "name": "setMatchReentryAllowedAlignment_40AA6A",
+      "address": "0x0040AA6A",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment following setMatchReentryAllowed_40AA60.",
+      "executable_section": true
+    },
+    {
+      "name": "checkMatchEntryEligibilityAlignment_40ABCA",
+      "address": "0x0040ABCA",
+      "size": 6,
+      "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
+      "purpose": "NOP alignment following checkMatchEntryEligibility_40AA70.",
+      "executable_section": true
+    },
+    {
+      "name": "EnableWOLServiceCallsAlignment_40E09B",
+      "address": "0x0040E09B",
+      "size": 5,
+      "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
+      "purpose": "NOP alignment following EnableWOLServiceCalls_40E090.",
+      "executable_section": true
+    },
+    {
+      "name": "attachMapDrawableToWallAlignment_410421",
+      "address": "0x00410421",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "NOP alignment following attachMapDrawableToWall_410390.",
+      "executable_section": true
+    },
+    {
+      "name": "ResolveFloorTileAtPointAlignment_411393",
+      "address": "0x00411393",
+      "size": 13,
+      "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
+      "purpose": "NOP alignment following ResolveFloorTileAtPoint_411350.",
+      "executable_section": true
+    },
+    {
+      "name": "floorEdgeShapeDestinationsAlignment_411488",
+      "address": "0x00411488",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment following floorEdgeShapeDestinations_411458.",
+      "executable_section": true
+    },
+    {
+      "name": "floorEdgeSelectorAlignment_411534",
+      "address": "0x00411534",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment following floorEdgeSelector_411490.",
+      "executable_section": true
+    },
+    {
+      "name": "ItemReadinessEffectStrengthAlignment_4E09A4",
+      "address": "0x004E09A4",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment following ItemReadinessEffectStrength_4E0960.",
+      "executable_section": true
+    },
+    {
+      "name": "DefaultDamageAlignment_4E1227",
+      "address": "0x004E1227",
+      "size": 9,
+      "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
+      "purpose": "NOP alignment following the complete DefaultDamage body at 0x004E0B30.",
+      "executable_section": true
+    },
+    {
+      "name": "SkeletonDamageAlignment_4E24AD",
+      "address": "0x004E24AD",
+      "size": 3,
+      "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
+      "purpose": "NOP alignment following SkeletonDamage_4E23C0.",
+      "executable_section": true
+    },
+    {
+      "name": "StoneDamageAlignment_4E24D2",
+      "address": "0x004E24D2",
+      "size": 14,
+      "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
+      "purpose": "NOP alignment following StoneDamage_4E24B0.",
+      "executable_section": true
+    },
+    {
+      "name": "MechGolemDamageAlignment_4E2514",
+      "address": "0x004E2514",
+      "size": 12,
+      "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
+      "purpose": "NOP alignment following MechGolemDamage_4E24E0.",
+      "executable_section": true
+    },
+    {
+      "name": "FlammableDamageAlignment_4E2556",
+      "address": "0x004E2556",
+      "size": 10,
+      "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
+      "purpose": "NOP alignment following FlammableDamage_4E2520.",
+      "executable_section": true
+    },
+    {
+      "name": "BlackPowderDamageAlignment_4E2598",
+      "address": "0x004E2598",
+      "size": 8,
+      "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
+      "purpose": "NOP alignment following BlackPowderDamage_4E2560.",
+      "executable_section": true
+    },
+    {
+      "name": "DefaultServerPort_58822C",
+      "address": "0x0058822C",
+      "size": 4,
+      "sha256": "3e53cf4e2a5c4bbe9c0ed8b856fb52eff259dd2f6c2333c708e670f87d6307f0",
+      "purpose": "File initializer for the default server port."
+    },
+    {
+      "name": "MatchTimerEnabled_588234",
+      "address": "0x00588234",
+      "size": 4,
+      "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+      "purpose": "File initializer for the match timer flag."
+    },
+    {
+      "name": "GameModeRuleMasks_588260",
+      "address": "0x00588260",
+      "size": 24,
+      "sha256": "aa8a38bc917cf27323d40d5ed7169a89736fbd4ccbbf8d495065d122378e3600",
+      "purpose": "Six original 32-bit masks in game mode rule lookup order."
+    },
+    {
+      "name": "SuddenDeathPlayerThresholdKey_5883F8",
+      "address": "0x005883F8",
+      "size": 27,
+      "sha256": "200de403a3d396c6349217160a56f9ba27717a7d1672a9a71b0b5b72b5165a75",
+      "purpose": "Null-terminated player threshold key for sudden death."
+    },
+    {
+      "name": "SuddenDeathLifeTimeKey_588414",
+      "address": "0x00588414",
+      "size": 20,
+      "sha256": "44e6b2303f508a9a5fcbbae65ee409129130b18e60c01e8ad48bf43a20aadcf3",
+      "purpose": "Null-terminated lifetime key for sudden death."
+    },
+    {
+      "name": "InstallDirectorySuffix_58EE38",
+      "address": "0x0058EE38",
+      "size": 11,
+      "sha256": "76b1b63f75d16d1556eaf0b21cc3caef84f4b6533aeacce6c2a15479190c9872",
+      "purpose": "Null-terminated installation directory suffix."
+    },
+    {
+      "name": "FirstPauseLabel_58EE44",
+      "address": "0x0058EE44",
+      "size": 6,
+      "sha256": "55b2a63e68fc41ee4673a22eb2e735993a21a9d8ae1da5307ec7cb353678e04d",
+      "purpose": "First null-terminated Pause string in the startup and pause reference."
+    },
+    {
+      "name": "SecondPauseLabel_58EE4C",
+      "address": "0x0058EE4C",
+      "size": 6,
+      "sha256": "55b2a63e68fc41ee4673a22eb2e735993a21a9d8ae1da5307ec7cb353678e04d",
+      "purpose": "Second null-terminated Pause string in the startup and pause reference."
+    },
+    {
+      "name": "DefaultDamageRegistration_5CA058",
+      "address": "0x005CA058",
+      "size": 8,
+      "sha256": "51591b559880b9a7a8adea08847ce61770e6e182c1ad9d021d294e80be136cc4",
+      "purpose": "DefaultDamage name pointer and callback address in the registration table."
+    },
+    {
+      "name": "DefaultDamageName_5CA0D0",
+      "address": "0x005CA0D0",
+      "size": 16,
+      "sha256": "8fdbbbbbeebe888e76c1f47ade89c7386e47378612d468c4d0512f16b7c0e348",
+      "purpose": "Null-terminated DefaultDamage name and two alignment bytes."
+    }
+  ]
+}

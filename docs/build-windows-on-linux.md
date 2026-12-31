@@ -14,5 +14,5 @@ CGO_ENABLED=0 ./scripts/go.sh -C src run ./internal/noxbuild -verify \
   ../build/windows-amd64/opennox-server.exe ../build/windows-amd64/opennox-server-hd.exe
 ```
 
-The [metadata check](../toolchain/README.md#verification) reads the Windows binaries
+The [metadata check](../toolchain/README.md#빌드-검증) reads the Windows binaries
 on the build host. To run them, follow the [Windows runtime and packaging instructions](build-windows.md#running).

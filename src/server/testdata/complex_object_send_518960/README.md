@@ -50,13 +50,16 @@ production caller. The 14,110-context network-code test independently
 checks the full zero-extended helper result, including unsigned secondary
 code bounds on 386. Existing fixtures and expected values are retained.
 
-Reproduction requires Python with Unicorn and a legally held original:
+Reproduction requires Python with Unicorn and a legally held original.
+
+Run the commands from this directory with `NOX_ORIGINAL_DATA` set to the directory containing `GAME.EXE`.
 
 ```sh
-python original_complex_object_send_phaseA_v2.py --game /path/GAME.EXE \
-  --control 0xe3f --fixture /tmp/phaseA.json.gz --proof /tmp/phaseA-proof.json
-python original_complex_object_send_phaseB_v1.py --game /path/GAME.EXE \
-  --control 0xe3f --fixture /tmp/phaseB.json.gz --proof /tmp/phaseB-proof.json
+out=$(mktemp -d)
+python3 -B original_complex_object_send_phaseA_v2.py --game "$NOX_ORIGINAL_DATA/GAME.EXE" \
+  --control 0xe3f --fixture "$out/phaseA.json.gz" --proof "$out/phaseA-proof.json"
+python3 -B original_complex_object_send_phaseB_v1.py --game "$NOX_ORIGINAL_DATA/GAME.EXE" \
+  --control 0xe3f --fixture "$out/phaseB.json.gz" --proof "$out/phaseB-proof.json"
 ```
 
 Use separate outputs for 0x023f. Original inputs, outputs and producer

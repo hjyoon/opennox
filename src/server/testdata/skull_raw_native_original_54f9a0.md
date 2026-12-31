@@ -76,12 +76,15 @@ named-field aliasing or represent a running original campaign snapshot.
 Actual C/Go layout and service controls, unchanged-C reproductions, native
 consumers and implementation are subsequent gates.
 
-Reproduce with the original asset and the pinned Unicorn/Capstone environment:
+Reproduction uses the original asset and the pinned Unicorn and Capstone environment.
+
+Run the commands from this directory with `NOX_ORIGINAL_DATA` set to the directory containing `GAME.EXE`.
 
 ```sh
-python generate_skull_raw_inputs_54f9a0.py --output /private/tmp/skull-input-reproduction.json.gz
-python original_skull_raw_54f9a0.py --exe "$NOX_ORIGINAL_DATA/GAME.EXE" --control 0xe3f --output /private/tmp/skull-tozero.json.gz --proof /private/tmp/skull-tozero-proof.json
-python original_skull_raw_54f9a0.py --exe "$NOX_ORIGINAL_DATA/GAME.EXE" --control 0x23f --output /private/tmp/skull-nearest.json.gz --proof /private/tmp/skull-nearest-proof.json
+out=$(mktemp -d)
+python3 -B generate_skull_raw_inputs_54f9a0.py --output "$out/skull-input-reproduction.json.gz"
+python3 -B original_skull_raw_54f9a0.py --exe "$NOX_ORIGINAL_DATA/GAME.EXE" --control 0xe3f --output "$out/skull-tozero.json.gz" --proof "$out/skull-tozero-proof.json"
+python3 -B original_skull_raw_54f9a0.py --exe "$NOX_ORIGINAL_DATA/GAME.EXE" --control 0x23f --output "$out/skull-nearest.json.gz" --proof "$out/skull-nearest-proof.json"
 ```
 
 Output files use exclusive creation. The producer reads the pinned sibling

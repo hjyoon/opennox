@@ -23,5 +23,5 @@ The [client](../README.md#multiplayer-build-variants) loads `libSDL2-2.0.so.0` a
 ./build/linux-amd64/opennox -data /path/to/Nox
 ```
 
-Use the path to your original Nox data. See [verification](../toolchain/README.md#verification)
+Use the path to your original Nox data. See [verification](../toolchain/README.md#빌드-검증)
 for build metadata and [native Linux checks](../toolchain/linux-native-ci.md) for optional ABI tests.

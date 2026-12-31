@@ -18,7 +18,7 @@ Windows amd64, macOS arm64 기준이다. [검증 현황](../docs/porting-complet
   `GOEXPERIMENT`를 비운다. 저장소 루트에서 `./scripts/go.sh env GOVERSION` 또는
   `.\scripts\go.ps1 env GOVERSION`으로 `go1.27.5`를 확인한다.
 
-## Verification
+## 빌드 검증
 
 제품 빌드와 `noxbuild -verify`에는 같은 커밋의 깨끗한 Git 체크아웃을 사용한다.
 검증기는 실행 파일에서 명령 패키지, Go 버전, OS와 아키텍처, Git 리비전,

@@ -1,8 +1,13 @@
-# Raw damage predicates: original reference and pending native preparation
+# Original damage predicates at 004E1400 and 004E1470
 
-This reference covers the complete original `sub_4E1400` and `sub_4E1470`
-leaves. It does not implement their native public C entries, change the
-ordinary Go helpers or port their raw DefaultDamage parent.
+The [primary manifest](../../../toolchain/oracle/game-exe-functions.json) records
+`defaultDamageAttackQualifies_4E1400` and `defaultDamageFriendlyException_4E1470`.
+The [supplement](../../../toolchain/oracle/game-exe-supplement.json) retains
+the separate parent body and incoming call instructions. Run the
+[manifest checks](../../../toolchain/oracle/README.md#실행-파일과-go-소스-대조)
+to verify both files.
+
+## Reference results
 
 The unchanged original GAME.EXE SHA256 is
 `0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a`.
@@ -31,28 +36,24 @@ Complete 64KiB initial/final heaps and stacks, read widths/values, stimulus
 writes, caller words, actual argument lists, returns, all integer registers,
 fault EIP/address/width, full original image hashes and FPU certificates remain
 in the canonical output and two independent proof records. Final heaps
-reconstruct from declared stimuli; stacks, caller words and original image
-remain unchanged. These statements describe retained original executions;
-no original emulator was rerun during reference installation planning.
+reconstruct from declared stimuli. Stacks, caller words and the original
+image remain unchanged.
 
-Canonical output compressed SHA256:
-`1148775df123f822dcc2d5b8b2d97b311edba63eeaa3fbfecb7bb07d548247b7`.
-Decoded SHA256:
-`81f7a5a71486d1ee3904ca9087f72b8aa4bc40d48bfeb670e592e881c97f74f3`.
-The canonical gzip is retained once. Installation copies the canonical
-synthetic data byte for byte; it does not create a second large planning copy.
-The original executable, maps/audio/video/assets and Save files stay outside
-source and are not duplicated by this reference.
+| [Canonical output](damage_predicates_original_4e1400.json.gz) | SHA-256 |
+| --- | --- |
+| Compressed | `1148775df123f822dcc2d5b8b2d97b311edba63eeaa3fbfecb7bb07d548247b7` |
+| Decoded | `81f7a5a71486d1ee3904ca9087f72b8aa4bc40d48bfeb670e592e881c97f74f3` |
 
-The existing main `game-exe-functions.json` already seals these exact two
-ranges. Preserve its entire 3373-code/713-data file and all earlier seals byte
-for byte. The separate `game-exe-damage-predicates-4e1400.json` repeats just the
-two existing canonical records, with the same code-v2 full-tree/executable
-binding and strict nonoverlap. It introduces zero new original PE ranges.
-Future actual CLI verification of main and dedicated manifests must be recorded
-separately; a static PE hash check is not a noxoracle CLI execution.
+The [original producer](original_damage_predicates_4e1400.py) reads the two
+function records from the primary file passed with `--manifest`. The
+[toward-zero](damage_predicates_original_4e1400_tozero.proof.json) and
+[nearest](damage_predicates_original_4e1400_nearest.proof.json) proofs retain
+the manifest hash from their original runs. That hash covers the whole file
+at the time, including records outside the two tested functions.
 
-The raw declarations remain `int sub_4E1400(int source, uint32_t* weapon)` and
+## ABI and access order
+
+The historical C declarations were `int sub_4E1400(int source, uint32_t* weapon)` and
 `int sub_4E1470(int weapon)`. Attack reads the weapon class first when weapon
 is non-null. Its WAND path conditionally reads weapon subclass, then the PE32
 UseData pointer and one flags byte. Its WEAPON path conditionally reads
@@ -68,78 +69,10 @@ BYTE+12, weapon class DWORD+8, weapon subclass DWORD+12, UseData pointer
 DWORD+736 and Wand flags BYTE+96. A DWORD access in place of either BYTE read
 can introduce a protected-boundary fault even if its mask gives the same bit.
 
-The five separate native-initial draft files are still pending compiled
-verification and old-C positive controls. They reconstruct all 487 initial
-heaps from independent inputs only and expose 2922 individual field probes,
-including 1222 unreadable field domains. Those 1222 domains are not the 45
-original executed root faults. All initial fixture bytes and existing draft
-sources remain unchanged by this reference plan.
-
-Partial and unaligned domains are intentional. On the current 64-bit native
-layout, class is offset12, subclass16 and UseData848, derived from current
-named C offsetof/static assertions and named Go unsafe.Offsetof facts. An
-original last-source-subclass-byte case is relocated to leave exactly17 native
-readable bytes; its base is misaligned by7 modulo8. The subclass byte remains
-readable while following bytes stay protected. Eight chosen inputs use this
-shape. Twelve weapon inputs are unaligned by1 and four by3; their native
-UseData storage retains that unalignment. Boundary UseData storage expands
-from4 PE bytes to the actual pointer width with exact reverse correspondence.
-No whole-object padding or forced alignment may erase these wanted domains.
-
-Static v2 initial review found an additional strict-control issue: computing
-`unsafe.Add(nil, offset)` can trigger nonrecoverable checkptr arithmetic before
-an intended nil-field memory fault. The separately retained v2 draft performs
-an actual width-appropriate nil scalar read before nonnil offset arithmetic.
-It never returns a synthetic zero or inserts an admission nil guard. All v1
-files and original/initial gzip bytes remain exact. Native compiler nilchecks
-can report address0; this control preserves original PE role/field/read-domain
-projection and does not claim identical native physical fault addresses/PCs.
-
-The initial Go controls intentionally read pointer-free BYTE/DWORD/native-sized
-scalar storage at actual named offsets. They never cast the partial base to a
-whole pointer-bearing `server.Object`; strict checkptr can terminate on that
-misaligned conversion before the intended field access. The C getters use
-memcpy only for already independently readable fields and are never called
-on a wanted protected field. This establishes an initial correspondence design,
-not a production raw getter, runtime fault transport or Go-heap/GC result.
-
-A future full consumer/runtime must keep potentially faulting memory reads in
-Go, with before/after observation and exact widths. C memcpy of a protected
-field can kill the process outside Go recovery. Properly aligned real Go-owned
-pointer fields must load as actual unsafe.Pointer values so GC tracing survives.
-For unaligned C-owned pointer storage, one proposed transport is a full-width
-pointer-free scalar Go load, followed by a pure C uintptr_t-to-void* conversion
-which never dereferences. Keep the base live until conversion; legal C graphs
-retaining Go pointees additionally require those pointees to remain explicitly
-pinned/live. A KeepAlive on a C buffer alone does not root a Go pointee hidden
-inside integer bytes. Never cast Go-heap uintptr bits back to unsafe.Pointer in
-Go or use the scalar path to evade cgo checks. The aligned Go graph, unaligned
-C graph, protected reads, cross-transport fault handling and real pinned Go
-GC cases must all be validated before runtime fidelity is claimed.
-
-The active raw C call-site audit finds two attack calls and one friendly call,
-all inside `int nox_xxx_damageDefaultProc_4E0B30(int,int,int,int,int)`.
-Its source `a2` and weapon `a3` are already integer arguments. Widening only the
-two child signatures or zero-extending their low DWORD cannot restore native
-high pointer bits lost before the parent boundary. That raw parent remains a
-separate unresolved port. Static references do not establish actual gameplay
-admission, so neither dead-code nor product-fix credit is assigned here.
-
-The ordinary Go `defaultDamageAttackQualifies4E1400` and
-`defaultDamageFriendlyException4E1470` remain unchanged. Their nil/class
-methods and eager subclass policy are separate admission contracts; they must
-not be exported as raw replacements without preserving the raw read/fault
-contract. Their legitimate native gameplay paths receive no regression or
-completion assertion from this reference.
-
-Installation must wait for every current local Go/full-five/product driver to
-terminate. Root reviews and commits eight additive reference files first,
-keeping the current76 source inputs and entire main manifest exact. Independent
-native initial controls must then execute and freeze; complete whole consumers
-must freeze before either engine is installed. Historical proof source hashes
-retain their original values: whole GAME3_2.c/header hashes have since changed
-for the Readiness port, while these two raw predicates and their raw parent
-remain byte-identical to the historical initial-draft commit.
-
-This reference does not close a raw predicate, parent, product, campaign,
-cross-platform or overall100% gate.
+The [initial memory tests](../damage_predicates_initial_4e1400_test.go) distinguish
+1,222 inaccessible field domains among 2,922 probes from the 45 faults reached
+during each original execution. The [native comparisons](../damage_predicates_raw_original_4e1400_test.go)
+and [Go heap tests](../damage_predicates_raw_goheap_4e1400_test.go) exercise
+partial and unaligned inputs and pointer lifetime. The [original preparation
+notes](https://github.com/hjyoon/opennox/blob/7336abd69dad43a4292b3bfd7d842805f7347722/src/legacy/testdata/damage_predicates_original_4e1400.md)
+describe the earlier layout and fault controls.

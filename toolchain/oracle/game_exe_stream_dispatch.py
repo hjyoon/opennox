@@ -249,4 +249,3 @@ def verify_game_stream(fixture):
     client_accept(fixture)
     lobby_listings(fixture)
     print("Game stream and discovery: 22 accept, receive, send, close and listing cases.")
-

@@ -4,7 +4,7 @@ from itertools import product
 
 from unicorn.x86_const import (
     UC_X86_REG_EAX, UC_X86_REG_EBP, UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EDI,
-    UC_X86_REG_EDX, UC_X86_REG_EFLAGS, UC_X86_REG_EIP, UC_X86_REG_ESI, UC_X86_REG_ESP,
+    UC_X86_REG_EDX, UC_X86_REG_ESI, UC_X86_REG_ESP,
 )
 
 
@@ -26,13 +26,6 @@ COMBAT_SITES = (set(DAMAGE_CALLS) | set(COLLISION_CALLS) | {0x52E934, 0x52EB4B, 
                 | {site for _, site, _ in (*COLLISION_REGISTER_CALLS, *DEATH_CALLS)})
 REGISTER_BY_ENCODING = (UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX,
                         UC_X86_REG_ESP, UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI)
-
-
-def run_fragment(probe, entry, end, stack=None):
-    probe.cpu.reg_write(UC_X86_REG_ESP, probe.stack if stack is None else stack)
-    probe.cpu.reg_write(UC_X86_REG_EFLAGS, 2)
-    probe.cpu.emu_start(entry, end, count=1000)
-    assert probe.cpu.reg_read(UC_X86_REG_EIP) == end, hex(entry)
 
 
 def object_callback_register(probe, site, field):
@@ -60,7 +53,7 @@ def verify_combat_dispatch(probe):
         assert register != UC_X86_REG_ESP
         probe.cpu.reg_write(register, receiver)
         probe.write(probe.stack, source, weapon, -7, 0x11)
-        run_fragment(probe, site - 1, site + 6)
+        probe.run_fragment(site - 1, site + 6)
         assert probe.cpu.reg_read(UC_X86_REG_EAX) == 1 and probe.cpu.reg_read(UC_X86_REG_ESP) == probe.stack - 4
         assert calls == [(callback, (receiver, source, weapon, 0xfffffff9, 0x11))], hex(site)
 
@@ -85,7 +78,7 @@ def verify_combat_dispatch(probe):
         probe.cpu.reg_write(UC_X86_REG_EBP, 0)
         probe.cpu.reg_write(UC_X86_REG_EDI, 0)
         entry, end = (0x52E8FE, 0x52E936) if glyph else (0x52EB2B, 0x52EB51)
-        run_fragment(probe, entry, end, probe.stack - 16 if glyph else probe.stack)
+        probe.run_fragment(entry, end, stack=probe.stack - 16 if glyph else probe.stack)
         assert calls == [(callback, (target, source, 0, 37, 0x11))], (glyph, replace_target, calls)
 
     watch(2)
@@ -97,7 +90,7 @@ def verify_combat_dispatch(probe):
         probe.cpu.reg_write(UC_X86_REG_ESI, receiver)
         probe.cpu.reg_write(UC_X86_REG_EDI, source)
         probe.cpu.reg_write(UC_X86_REG_EBX, weapon if has_weapon else 0)
-        run_fragment(probe, 0x4E1039, 0x4E1064)
+        probe.run_fragment(0x4E1039, 0x4E1064)
         assert probe.cpu.reg_read(UC_X86_REG_ESP) == probe.stack
         assert calls == [(callback if installed else default_sound, (receiver, weapon if has_weapon else source))]
 
@@ -108,17 +101,17 @@ def verify_combat_dispatch(probe):
         register = object_callback_register(probe, site, 0x2B8)
         probe.cpu.reg_write(register, receiver)
         if site in (0x52BD0A, 0x53BED6):
-            run_fragment(probe, site - 5, site + 6)
+            probe.run_fragment(site - 5, site + 6)
             assert calls == [(callback, (receiver, 0, 0))], hex(site)
         else:
             probe.write(probe.stack, source, weapon)
-            run_fragment(probe, site - 1, site + 6)
+            probe.run_fragment(site - 1, site + 6)
             assert calls == [(callback, (receiver, source, weapon))], hex(site)
     for entry, site, register in COLLISION_REGISTER_CALLS:
         calls.clear()
         probe.cpu.reg_write(register, receiver)
         probe.cpu.reg_write(UC_X86_REG_EBP, source if site == 0x51C04F else 0)
-        run_fragment(probe, entry, site + 2)
+        probe.run_fragment(entry, site + 2)
         assert calls == [(callback, (receiver, source if site == 0x51C04F else 0, 0))], hex(site)
 
     watch(1)
@@ -126,5 +119,5 @@ def verify_combat_dispatch(probe):
     for entry, site, register in DEATH_CALLS:
         calls.clear()
         probe.cpu.reg_write(register, receiver)
-        run_fragment(probe, entry, site + 2)
+        probe.run_fragment(entry, site + 2)
         assert calls == [(callback, (receiver,))], hex(site)

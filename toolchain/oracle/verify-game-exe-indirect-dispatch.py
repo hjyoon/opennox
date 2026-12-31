@@ -12,7 +12,7 @@ import struct
 from unicorn import Uc, UC_ARCH_X86, UC_HOOK_CODE, UC_MODE_32
 from unicorn.x86_const import (
     UC_X86_REG_EAX, UC_X86_REG_EBP, UC_X86_REG_EBX, UC_X86_REG_ECX,
-    UC_X86_REG_EDX, UC_X86_REG_EIP, UC_X86_REG_ESP, UC_X86_REG_FPCW,
+    UC_X86_REG_EDX, UC_X86_REG_EFLAGS, UC_X86_REG_EIP, UC_X86_REG_ESP, UC_X86_REG_FPCW,
     UC_X86_REG_FPSW, UC_X86_REG_FPTAG,
 )
 
@@ -20,6 +20,7 @@ from game_exe_action_dispatch import verify_classic_builtins, verify_monster_act
 from game_exe_combat_dispatch import COMBAT_SITES, verify_combat_dispatch
 from game_exe_dialog_dispatch import verify_window_dialogs, verify_window_property_dispatch
 from game_exe_menu_dispatch import MENU_SITES, verify_menu_continuations
+from game_exe_object_dispatch import verify_object_lifecycle
 from game_exe_render_dispatch import RENDER_SITES, verify_drawable_dispatch
 
 
@@ -79,6 +80,12 @@ class OriginalX86:
         assert self.cpu.reg_read(UC_X86_REG_EIP) == self.stop, hex(entry)
         assert self.cpu.reg_read(UC_X86_REG_ESP) == self.stack + 4, hex(entry)
         return self.cpu.reg_read(UC_X86_REG_EAX)
+
+    def run_fragment(self, entry, end, *, stack=None):
+        self.cpu.reg_write(UC_X86_REG_ESP, self.stack if stack is None else stack)
+        self.cpu.reg_write(UC_X86_REG_EFLAGS, 2)
+        self.cpu.emu_start(entry, end, count=1000)
+        assert self.cpu.reg_read(UC_X86_REG_EIP) == end, hex(entry)
 
 
 def clock_result(probe):
@@ -875,6 +882,12 @@ def main():
     expected.update({0x49BDA3: 2, 0x49BDB8: 2})
     assert probe.visits == expected, probe.visits
     print("Drawable and particle dispatch: 32 transfers at 30 sites, including a replacement update callback.")
+
+    sites = {0x4DAD39, 0x4DE010, 0x4EF771, 0x51B1AD, 0x51B1CF, 0x51B3E5}
+    probe = instrument(sites)
+    verify_object_lifecycle(probe)
+    assert probe.visits == dict.fromkeys(sites, 1), probe.visits
+    print("Object lifecycle: 23 cases at six initialization and world/missile update call sites.")
 
     if options.sites_json is not None:
         totals = Counter()
